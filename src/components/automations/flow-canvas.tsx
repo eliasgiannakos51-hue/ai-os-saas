@@ -40,58 +40,74 @@ import {
 import "@xyflow/react/dist/style.css";
 import { useTranslations } from "next-intl";
 import { AlertTriangle, ArrowUpDown, BarChart3, Calendar, Check, Clock, Code2, FileOutput, Filter, GitBranch, GitCompare, GitMerge, Globe, Hash, Heart, FileText, Layers, List, ListFilter, PauseCircle, RefreshCw, Reply, Scissors, Send, Sparkles, Split, Table2, Terminal, Timer, Type, X as XIcon, Zap, Play, Mail, Database, Webhook, ChevronRight, Plus, Search } from "lucide-react";
+import dagre from "@dagrejs/dagre";
 import { deriveEdgesFromList, type Box, type StartBox, type FlowEdge, type FlowGroup, type NodePosition } from "@/lib/automations/boxes";
 import type { Connected } from "@/components/automations/flow-boxes";
 import { matchesSearch } from "@/lib/text/search-match";
 import type { BoxState, RunProgress } from "@/lib/automations/run-progress";
 import type { ShownFlow } from "@/lib/automations/flow-view";
 
-/* ───────────────────── n8n COLOR SYSTEM ───────────────────── */
+/* ───────────────────── IONEXA COLOR PALETTE (spec §2) ───────────────────── */
+
+/** Dark navy design system — premium enterprise SaaS styling. */
+const C = {
+  bg: "#0B0D16",        // canvas background
+  panel: "#101321",     // panels and menus
+  node: "#151A2B",      // node card background
+  border: "#252C40",    // borders
+  text: "#F5F7FF",      // primary text
+  textSub: "#9299AC",   // secondary text
+  blue: "#2684FF",      // primary blue
+  green: "#20C997",     // green
+  purple: "#8B5CF6",    // purple
+  orange: "#F59E0B",    // orange
+  red: "#EF4444",       // red
+} as const;
 
 const THEME: Record<Box["kind"], { accent: string }> = {
-  start:     { accent: "#00b050" },
-  read:      { accent: "#1a73e8" },
-  ai:        { accent: "#7c3aed" },
-  condition: { accent: "#ff6d00" },
-  approval:  { accent: "#ff6d00" },
-  filter:    { accent: "#ff6d00" },
-  switch:    { accent: "#ff6d00" },
-  action:    { accent: "#1a73e8" },
+  start:     { accent: C.green },
+  read:      { accent: C.blue },
+  ai:        { accent: C.purple },
+  condition: { accent: C.orange },
+  approval:  { accent: C.orange },
+  filter:    { accent: C.orange },
+  switch:    { accent: C.orange },
+  action:    { accent: C.blue },
   code:      { accent: "#0d7377" },
-  wait:      { accent: "#9c27b0" },
-  delay:     { accent: "#9c27b0" },
-  date_time: { accent: "#9c27b0" },
-  transform: { accent: "#0097a7" },
+  wait:      { accent: C.purple },
+  delay:     { accent: C.purple },
+  date_time: { accent: C.purple },
+  transform: { accent: "#357EF7" },
   note:      { accent: "#8d6e63" },
-  error_handler: { accent: "#d32f2f" },
-  stop_error:    { accent: "#d32f2f" },
-  loop:          { accent: "#1565c0" },
-  split:         { accent: "#00897b" },
-  merge:         { accent: "#6a1b9a" },
-  sort:              { accent: "#0097a7" },
-  limit:             { accent: "#0097a7" },
-  remove_duplicates: { accent: "#0097a7" },
-  summarize:         { accent: "#7c3aed" },
-  set:               { accent: "#0097a7" },
-  compare:           { accent: "#0097a7" },
-  aggregate:         { accent: "#0097a7" },
-  split_out:         { accent: "#0097a7" },
-  rename_keys:       { accent: "#0097a7" },
-  xml:               { accent: "#2e7d32" },
-  markdown:          { accent: "#2e7d32" },
-  html_extract:      { accent: "#2e7d32" },
-  spreadsheet_parse: { accent: "#2e7d32" },
-  crypto:            { accent: "#2e7d32" },
-  text_classifier:   { accent: "#7c3aed" },
-  sentiment:         { accent: "#7c3aed" },
-  extract_info:      { accent: "#7c3aed" },
-  ai_agent:          { accent: "#7c3aed" },
-  llm_chain:         { accent: "#7c3aed" },
-  retrieval_qa:      { accent: "#7c3aed" },
-  summarization_chain: { accent: "#7c3aed" },
-  respond_webhook:   { accent: "#1a73e8" },
-  http_response:     { accent: "#1a73e8" },
-  graphql:           { accent: "#1a73e8" },
+  error_handler: { accent: C.red },
+  stop_error:    { accent: C.red },
+  loop:          { accent: "#357EF7" },
+  split:         { accent: C.green },
+  merge:         { accent: C.purple },
+  sort:              { accent: "#357EF7" },
+  limit:             { accent: "#357EF7" },
+  remove_duplicates: { accent: "#357EF7" },
+  summarize:         { accent: C.purple },
+  set:               { accent: "#357EF7" },
+  compare:           { accent: "#357EF7" },
+  aggregate:         { accent: "#357EF7" },
+  split_out:         { accent: "#357EF7" },
+  rename_keys:       { accent: "#357EF7" },
+  xml:               { accent: C.green },
+  markdown:          { accent: C.green },
+  html_extract:      { accent: C.green },
+  spreadsheet_parse: { accent: C.green },
+  crypto:            { accent: C.green },
+  text_classifier:   { accent: C.purple },
+  sentiment:         { accent: C.purple },
+  extract_info:      { accent: C.purple },
+  ai_agent:          { accent: C.purple },
+  llm_chain:         { accent: C.purple },
+  retrieval_qa:      { accent: C.purple },
+  summarization_chain: { accent: C.purple },
+  respond_webhook:   { accent: C.blue },
+  http_response:     { accent: C.blue },
+  graphql:           { accent: C.blue },
   smtp_send:         { accent: "#1a73e8" },
   ftp:               { accent: "#1a73e8" },
   ssh:               { accent: "#0d7377" },
@@ -290,11 +306,11 @@ function AutomationNode({ data, selected }: NodeProps) {
   const accent = theme.accent;
 
   // State-based border
-  let borderColor = selected ? accent : "rgb(var(--border) / 0.18)";
+  let borderColor: string = selected ? C.blue : C.border;
   let borderWidth = selected ? 2 : 1;
   let borderStyle = "solid";
-  if (boxState === "failed") { borderColor = "#dc2626"; borderWidth = 2; }
-  if (boxState === "active") { borderColor = "#f97316"; borderWidth = 2; }
+  if (boxState === "failed") { borderColor = C.red; borderWidth = 2; }
+  if (boxState === "active") { borderColor = C.blue; borderWidth = 2; }
   if (isSoon) { borderStyle = "dashed"; }
 
   return (
@@ -303,9 +319,9 @@ function AutomationNode({ data, selected }: NodeProps) {
 
       {/* Wide card: icon LEFT, title+subtitle RIGHT — always readable */}
       <div style={{
-        width: 180, height: 56, borderRadius: 10,
+        width: 190, height: 58, borderRadius: 10,
         display: "flex", alignItems: "center",
-        background: "rgb(var(--panel))",
+        background: C.node,
         border: `${borderWidth}px ${borderStyle} ${borderColor}`,
         boxShadow: selected
           ? `0 0 0 3px ${accent}25, 0 4px 14px rgba(0,0,0,0.18)`
@@ -339,7 +355,7 @@ function AutomationNode({ data, selected }: NodeProps) {
         {/* Input port */}
         {!isStart && (
           <Handle type="target" position={Position.Left} id="left"
-            style={{ background: "rgb(var(--foreground) / 0.4)", border: "2px solid rgb(var(--panel))", width: 10, height: 10, borderRadius: "50%", left: -5 }} />
+            style={{ background: C.textSub, border: `2px solid ${C.panel}`, width: 10, height: 10, borderRadius: "50%", left: -5 }} />
         )}
 
         {/* Circular icon */}
@@ -354,14 +370,14 @@ function AutomationNode({ data, selected }: NodeProps) {
         {/* Title + subtitle INSIDE card */}
         <div style={{ marginLeft: 10, overflow: "hidden", flex: 1, paddingRight: 10 }}>
           <div style={{
-            fontSize: 12, fontWeight: 600, color: "rgb(var(--foreground) / 0.9)",
+            fontSize: 12, fontWeight: 600, color: C.text,
             lineHeight: "16px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
           }}>
             {kindName}
           </div>
           {description && (
             <div style={{
-              fontSize: 10, color: "rgb(var(--foreground) / 0.45)",
+              fontSize: 10, color: C.textSub,
               lineHeight: "13px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 1,
             }}>
               {description}
@@ -371,7 +387,7 @@ function AutomationNode({ data, selected }: NodeProps) {
 
         {/* Output port */}
         <Handle type="source" position={Position.Right} id="right"
-          style={{ background: accent, border: "2px solid rgb(var(--panel))", width: 10, height: 10, borderRadius: "50%", right: -5 }} />
+          style={{ background: accent, border: `2px solid ${C.panel}`, width: 10, height: 10, borderRadius: "50%", right: -5 }} />
       </div>
 
       {/* IF true/false labels */}
@@ -422,18 +438,18 @@ function AddNode({ data }: NodeProps) {
   return (
     <div style={{ position: "relative" }}>
       <Handle type="target" position={Position.Left}
-        style={{ background: "rgb(var(--foreground) / 0.4)", border: "2px solid rgb(var(--panel))", width: 10, height: 10, borderRadius: "50%", left: -5 }} />
+        style={{ background: C.textSub, border: `2px solid ${C.panel}`, width: 10, height: 10, borderRadius: "50%", left: -5 }} />
       <button type="button" onClick={() => { setOpen(!open); setSearch(""); }}
-        style={{ width: 36, height: 36, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", border: "2px dashed rgb(var(--border) / 0.3)", background: "rgb(var(--panel))", color: "rgb(var(--foreground) / 0.35)", cursor: "pointer", transition: "all 0.15s" }}>
+        style={{ width: 36, height: 36, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", border: `2px dashed ${C.border}`, background: C.panel, color: C.textSub, cursor: "pointer", transition: "all 0.15s" }}>
         <Plus style={{ width: 16, height: 16 }} />
       </button>
       {open && (
-        <div style={{ position: "absolute", top: 44, left: -110, zIndex: 50, width: 260, borderRadius: 10, background: "rgb(var(--panel))", border: "1px solid rgb(var(--border) / 0.3)", boxShadow: "0 8px 30px rgba(0,0,0,0.2)", overflow: "hidden" }}>
-          <div style={{ padding: "8px 8px 4px", borderBottom: "1px solid rgb(var(--border) / 0.15)" }}>
+        <div style={{ position: "absolute", top: 44, left: -110, zIndex: 50, width: 260, borderRadius: 10, background: C.panel, border: `1px solid ${C.border}`, boxShadow: "0 8px 30px rgba(0,0,0,0.4)", overflow: "hidden" }}>
+          <div style={{ padding: "8px 8px 4px", borderBottom: `1px solid ${C.border}` }}>
             <div style={{ position: "relative" }}>
-              <Search style={{ position: "absolute", left: 7, top: 6, width: 13, height: 13, color: "rgb(var(--foreground) / 0.3)" }} />
+              <Search style={{ position: "absolute", left: 7, top: 6, width: 13, height: 13, color: C.textSub }} />
               <input ref={inputRef} type="text" value={search} onChange={(e) => setSearch(e.target.value)} placeholder={t("nodeEdit.canvasSearch")}
-                style={{ width: "100%", padding: "5px 8px 5px 26px", borderRadius: 6, border: "1px solid rgb(var(--border) / 0.3)", background: "rgb(var(--background))", color: "rgb(var(--foreground))", fontSize: 11, outline: "none" }} />
+                style={{ width: "100%", padding: "5px 8px 5px 26px", borderRadius: 6, border: `1px solid ${C.border}`, background: C.bg, color: C.text, fontSize: 11, outline: "none" }} />
             </div>
           </div>
           <div style={{ maxHeight: 300, overflowY: "auto", padding: "2px 0" }}>
@@ -441,19 +457,19 @@ function AddNode({ data }: NodeProps) {
               if (cat.kinds.length === 0) return null;
               return (
                 <div key={cat.label}>
-                  <div style={{ padding: "5px 10px 2px", fontSize: 9, fontWeight: 600, color: "rgb(var(--foreground) / 0.3)", textTransform: "uppercase", letterSpacing: "0.05em" }}>{cat.label}</div>
+                  <div style={{ padding: "5px 10px 2px", fontSize: 9, fontWeight: 600, color: C.textSub, textTransform: "uppercase", letterSpacing: "0.05em" }}>{cat.label}</div>
                   {cat.kinds.map((k) => {
                     const th = themes[k];
                     const soon = SOON_KINDS.has(k);
                     return (
                       <button key={k} type="button" onClick={() => { setOpen(false); setSearch(""); onAdd(k); }}
                         style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "5px 10px", border: "none", background: "transparent", cursor: "pointer", textAlign: "left", transition: "background 0.1s" }}
-                        onMouseEnter={(e) => { e.currentTarget.style.background = "rgb(var(--foreground) / 0.05)"; }}
+                        onMouseEnter={(e) => { e.currentTarget.style.background = `${C.border}40`; }}
                         onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}>
                         <div style={{ width: 22, height: 22, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: th.accent, color: "#fff", flexShrink: 0, opacity: soon ? 0.5 : 1 }}>
                           <NodeIcon kind={k} size={11} />
                         </div>
-                        <span style={{ fontSize: 11, fontWeight: 500, color: "rgb(var(--foreground))", opacity: soon ? 0.5 : 1 }}>{kindNames[k] ?? k}</span>
+                        <span style={{ fontSize: 11, fontWeight: 500, color: C.text, opacity: soon ? 0.5 : 1 }}>{kindNames[k] ?? k}</span>
                         {soon && <span style={{ fontSize: 8, fontWeight: 600, color: "#78909c", marginLeft: "auto" }}>SOON</span>}
                       </button>
                     );
@@ -462,7 +478,7 @@ function AddNode({ data }: NodeProps) {
               );
             })}
             {q && cats[0]?.kinds.length === 0 && (
-              <div style={{ padding: "14px 10px", textAlign: "center", fontSize: 11, color: "rgb(var(--foreground) / 0.4)" }}>{t("nodeEdit.canvasNone")}</div>
+              <div style={{ padding: "14px 10px", textAlign: "center", fontSize: 11, color: C.textSub }}>{t("nodeEdit.canvasNone")}</div>
             )}
           </div>
         </div>
@@ -514,40 +530,38 @@ const NOTE_OFFSET_Y = 250; // sticky notes go below the main flow
 const BRANCH_KINDS = new Set(["condition", "switch", "filter", "error_handler"]);
 
 /**
- * Tree layout from the edges, or null when the flow is a straight line.
- * The column of a box is the longest path to it from a box nothing points
- * at; boxes in one column are stacked, centred on the main line.
+ * Dagre auto-layout: LR direction, nodesep 50, ranksep 80 (spec §10).
+ * Returns positions for every workflow box, or null when the graph is
+ * too trivial for dagre (no edges at all).
  */
-function treeLayout(ids: string[], edges: FlowEdge[] | null): Map<string, { x: number; y: number }> | null {
-  if (!edges || edges.length === 0) return null;
-  const known = new Set(ids);
-  const use = edges.filter((e) => known.has(e.from) && known.has(e.to) && e.from !== e.to);
-  const outCount = new Map<string, number>();
-  const inCount = new Map<string, number>();
-  for (const e of use) {
-    outCount.set(e.from, (outCount.get(e.from) ?? 0) + 1);
-    inCount.set(e.to, (inCount.get(e.to) ?? 0) + 1);
-  }
-  const branches = [...outCount.values(), ...inCount.values()].some((n) => n > 1);
-  if (!branches) return null;
-  const depth = new Map<string, number>(ids.map((id) => [id, 0]));
-  // Relax at most ids.length times: a loop back-edge cannot spin forever.
-  for (let pass = 0; pass < ids.length; pass++) {
-    let moved = false;
-    for (const e of use) {
-      const d = (depth.get(e.from) ?? 0) + 1;
-      if (d > (depth.get(e.to) ?? 0) && d < ids.length) { depth.set(e.to, d); moved = true; }
+function dagreLayout(
+  ids: string[], edges: FlowEdge[] | null, nodeW: number, nodeH: number,
+): Map<string, { x: number; y: number }> | null {
+  const edgeList = edges && edges.length > 0 ? edges : null;
+  // For a straight chain of ≤ 10 nodes, the simple linear layout is fine.
+  if (!edgeList && ids.length <= 10) return null;
+
+  const g = new dagre.graphlib.Graph();
+  g.setGraph({ rankdir: "LR", nodesep: 50, ranksep: 80, marginx: 20, marginy: 20 });
+  g.setDefaultEdgeLabel(() => ({}));
+  for (const id of ids) g.setNode(id, { width: nodeW, height: nodeH });
+
+  if (edgeList) {
+    const known = new Set(ids);
+    for (const e of edgeList) {
+      if (known.has(e.from) && known.has(e.to) && e.from !== e.to) g.setEdge(e.from, e.to);
     }
-    if (!moved) break;
+  } else {
+    // Linear chain fallback for large flows
+    for (let i = 0; i < ids.length - 1; i++) g.setEdge(ids[i], ids[i + 1]);
   }
-  const columns = new Map<number, string[]>();
-  for (const id of ids) {
-    const d = depth.get(id) ?? 0;
-    columns.set(d, [...(columns.get(d) ?? []), id]);
-  }
+
+  dagre.layout(g);
+
   const out = new Map<string, { x: number; y: number }>();
-  for (const [d, members] of columns) {
-    members.forEach((id, i) => out.set(id, { x: d * X_STEP, y: CENTER_Y + Math.round((i - (members.length - 1) / 2) * Y_STEP) }));
+  for (const id of ids) {
+    const n = g.node(id);
+    if (n) out.set(id, { x: n.x - nodeW / 2, y: n.y - nodeH / 2 });
   }
   return out;
 }
@@ -578,46 +592,37 @@ function boxesToNodes(
     }
   }
 
-  // Auto-layout for workflow boxes without saved positions. A long flow is
-  // wrapped into rows of WRAP_COLS cards (reading order, left to right, then
-  // the next row down) so 113 nodes are not one 18 000 px line that can only
-  // be seen as specks; the edge that returns to the left is drawn smoothstep
-  // by graphToEdges (goesLeft).
-  let noteX = 0;
-  let col = 0;
-  let row = 0;
-  let branchY = 0;
-  for (let i = 0; i < workflowBoxes.length; i++) {
-    const box = workflowBoxes[i];
-    if (positions.has(box.id)) continue;
-
-    const prevIsBranch = i > 0 && BRANCH_KINDS.has(workflowBoxes[i - 1].kind);
-    const isMerge = box.kind === "merge" || box.kind === "aggregate";
-
-    if (i > 0) {
-      col += 1;
-      if (col >= WRAP_COLS) { col = 0; row += 1; branchY = 0; }
+  // Dagre auto-layout: positions every workflow box that has no saved
+  // position. 190×58 card, LR direction, nodesep 50, ranksep 80.
+  const needsAuto = workflowBoxes.filter((b) => !positions.has(b.id));
+  if (needsAuto.length > 0) {
+    const dagrePos = dagreLayout(
+      workflowBoxes.map((b) => b.id), graphEdges ?? null, 190, 58,
+    );
+    if (dagrePos) {
+      for (const box of needsAuto) {
+        const at = dagrePos.get(box.id);
+        if (at) positions.set(box.id, at);
+      }
+    } else {
+      // Simple linear fallback for very small flows
+      let noteX_ = 0;
+      for (const box of needsAuto) {
+        positions.set(box.id, { x: noteX_ * X_STEP, y: CENTER_Y });
+        noteX_++;
+      }
     }
-    if (prevIsBranch) branchY = Math.round(Y_STEP * 0.5);
-    else if (isMerge) branchY = 0;
-    positions.set(box.id, { x: col * X_STEP, y: CENTER_Y + row * ROW_STEP + branchY });
-  }
-
-  // A flow whose edges really branch or join is laid out as a tree: one
-  // column per step from the start, the parallel branches stacked in that
-  // column — the n8n picture. A straight line keeps the line above.
-  const tree = treeLayout(workflowBoxes.map((b) => b.id), graphEdges);
-  if (tree) for (const box of workflowBoxes) {
-    if (savedLayout?.[box.id]) continue;
-    const at = tree.get(box.id);
-    if (at) positions.set(box.id, at);
   }
 
   // Place note sticky notes below the flow
+  let noteXPos = 0;
+  // Find the bottom-most y position among positioned workflow boxes
+  let maxY = 0;
+  for (const [, pos] of positions) if (pos.y > maxY) maxY = pos.y;
   for (const note of noteBoxes) {
     if (!positions.has(note.id)) {
-      positions.set(note.id, { x: noteX, y: NOTE_OFFSET_Y + row * ROW_STEP });
-      noteX += 180;
+      positions.set(note.id, { x: noteXPos, y: maxY + NOTE_OFFSET_Y });
+      noteXPos += 180;
     }
   }
 
@@ -790,7 +795,7 @@ function FlowCanvasInner({
   }, [chosen, onDelete, onUndo, onAdd, boxes, reactFlowInstance]);
 
   return (
-    <div style={{ height: 600, borderRadius: 10, border: "1px solid rgb(var(--border) / 0.2)", overflow: "hidden", position: "relative" }}
+    <div style={{ height: 600, borderRadius: 10, border: `1px solid ${C.border}`, overflow: "hidden", position: "relative" }}
       onKeyDown={onKeyDown} tabIndex={0}>
       <ReactFlow
         nodes={nodes.map((n) => ({ ...n, selected: n.id === chosen, deletable: false }))}
@@ -802,29 +807,29 @@ function FlowCanvasInner({
         nodesConnectable={Boolean(onGraphChange)}
         onConnect={onConnect} onEdgesDelete={onEdgesDelete} onNodeDragStop={onNodeDragStop}
         minZoom={0.3} panOnDrag zoomOnScroll panOnScroll
-        proOptions={{ hideAttribution: true }} style={{ background: "transparent" }}
+        proOptions={{ hideAttribution: true }} style={{ background: C.bg }}
         deleteKeyCode={onGraphChange ? ["Delete", "Backspace"] : null} defaultEdgeOptions={{ type: "default" }}>
-        <Background variant={BackgroundVariant.Dots} gap={20} size={1} color="rgb(var(--foreground) / 0.16)" />
-        <Controls showInteractive={false} style={{ background: "rgb(var(--panel))", border: "1px solid rgb(var(--border) / 0.2)", borderRadius: 8, boxShadow: "0 1px 4px rgba(0,0,0,0.1)" }} />
+        <Background variant={BackgroundVariant.Dots} gap={20} size={1} color={`${C.textSub}30`} />
+        <Controls showInteractive={false} style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: "0 1px 4px rgba(0,0,0,0.25)" }} />
         {/* Minimap only when canvas is bigger than viewport (spec #15) */}
         {boxes.length > 8 && (
           <MiniMap
             nodeColor={(n) => THEME[(n.data as { box: Box })?.box?.kind]?.accent ?? "#6b7280"}
-            maskColor="rgb(var(--panel) / 0.85)"
-            style={{ background: "rgb(var(--panel) / 0.7)", border: "1px solid rgb(var(--border) / 0.2)", borderRadius: 8, height: 100, width: 160 }} />
+            maskColor={`${C.bg}d9`}
+            style={{ background: `${C.panel}b3`, border: `1px solid ${C.border}`, borderRadius: 8, height: 100, width: 160 }} />
         )}
       </ReactFlow>
 
       {contextMenu && (
-        <div style={{ position: "fixed", left: contextMenu.x, top: contextMenu.y, zIndex: 50, minWidth: 140, borderRadius: 8, background: "rgb(var(--panel))", border: "1px solid rgb(var(--border) / 0.3)", boxShadow: "0 4px 16px rgba(0,0,0,0.15)", padding: "4px 0" }}>
+        <div style={{ position: "fixed", left: contextMenu.x, top: contextMenu.y, zIndex: 50, minWidth: 140, borderRadius: 8, background: C.panel, border: `1px solid ${C.border}`, boxShadow: "0 4px 16px rgba(0,0,0,0.35)", padding: "4px 0" }}>
           {[
-            { label: "Edit", color: "rgb(var(--foreground))", action: () => { onChoose(contextMenu.nodeId); closeContext(); } },
-            ...(onAdd ? [{ label: "Duplicate", color: "rgb(var(--foreground))", action: () => { const box = boxes.find((b) => b.id === contextMenu.nodeId); if (box && box.kind !== "start") onAdd(box.kind); closeContext(); } }] : []),
-            ...(onDelete ? [{ label: "Delete", color: "#ef4444", action: () => { onDelete(contextMenu.nodeId); closeContext(); } }] : []),
+            { label: "Edit", color: C.text, action: () => { onChoose(contextMenu.nodeId); closeContext(); } },
+            ...(onAdd ? [{ label: "Duplicate", color: C.text, action: () => { const box = boxes.find((b) => b.id === contextMenu.nodeId); if (box && box.kind !== "start") onAdd(box.kind); closeContext(); } }] : []),
+            ...(onDelete ? [{ label: "Delete", color: C.red, action: () => { onDelete(contextMenu.nodeId); closeContext(); } }] : []),
           ].map((item) => (
             <button key={item.label} type="button" onClick={item.action}
               style={{ display: "flex", width: "100%", alignItems: "center", padding: "6px 12px", border: "none", background: "transparent", cursor: "pointer", fontSize: 11, color: item.color, textAlign: "left" }}
-              onMouseEnter={(e) => { e.currentTarget.style.background = "rgb(var(--foreground) / 0.05)"; }}
+              onMouseEnter={(e) => { e.currentTarget.style.background = `${C.border}40`; }}
               onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}>
               {item.label}
             </button>
@@ -832,7 +837,7 @@ function FlowCanvasInner({
         </div>
       )}
 
-      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 12px", background: "rgb(var(--panel) / 0.95)", borderTop: "1px solid rgb(var(--border) / 0.15)", fontSize: 9, color: "rgb(var(--foreground) / 0.3)" }}>
+      <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 12px", background: `${C.panel}f2`, borderTop: `1px solid ${C.border}`, fontSize: 9, color: C.textSub }}>
         <span>{boxes.length} node{boxes.length !== 1 ? "s" : ""}</span>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           {/* Tidy up button — spec #13 */}
@@ -842,7 +847,7 @@ function FlowCanvasInner({
             // Note: this only updates the visual; saving layout requires the graph migration
             reactFlowInstance.setNodes(newNodes.map((n) => ({ ...n, selected: n.id === chosen })));
             setTimeout(() => reactFlowInstance.fitView({ padding: 0.08, duration: 300, minZoom: 0.7 }), 50);
-          }} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 9, color: "rgb(var(--foreground) / 0.4)", textDecoration: "underline" }}>
+          }} style={{ background: "none", border: "none", cursor: "pointer", fontSize: 9, color: C.textSub, textDecoration: "underline" }}>
             {t("nodeEdit.canvasTidy")}
           </button>
           <span>{t("nodeEdit.canvasKeys")}</span>

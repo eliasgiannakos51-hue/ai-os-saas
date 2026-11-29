@@ -1,3 +1,22 @@
+## 2026-11-29 (IONEXA palette + dagre layout — flow-canvas.tsx)
+
+- **IONEXA color palette (spec §2) εφαρμόστηκε πλήρως** στο `flow-canvas.tsx`:
+  - Canvas background: `#0B0D16` (C.bg)
+  - Node background: `#151A2B` (C.node), borders: `#252C40` (C.border)
+  - Text: `#F5F7FF` (C.text), subtitle: `#9299AC` (C.textSub)
+  - Panel/menus: `#101321` (C.panel) — context menu, add-node picker, status bar, controls
+  - Handle colors: `C.textSub` input, accent output, `C.panel` border
+  - Dots grid: subtle `C.textSub` at 30% opacity
+  - Minimap mask: `C.bg` at 85%, background: `C.panel` at 70%
+  - All `rgb(var(--foreground/--panel/--border/--background))` references replaced with IONEXA `C.*` constants
+- **Dagre auto-layout** (`@dagrejs/dagre@3.1.4`) ολοκληρώθηκε:
+  - LR direction, nodesep 50, ranksep 80 (spec §10)
+  - Αντικαθιστά τον παλιό treeLayout + linear fallback
+  - 190×58 node dimensions passed to dagre
+  - Saved positions (from savedLayout) still take priority
+  - Fallback: simple linear for ≤10 nodes without edges
+- **Build πέρασε**: `npx next build` clean (μετρήθηκε 2026-11-29)
+
 ## 2026-11-26 (fix/n8n-canvas-switches — διορθώσεις του n8n canvas)
 
 Μετράται με: `npm run gates`, `node scripts/tests/<όνομα>.test.mjs` (μετρήθηκε 2026-11-26).

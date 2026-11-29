@@ -717,44 +717,26 @@ function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], positions: { 
       };
     });
   }
-  // Section-based edges: connect last node of each section to first node
-  // of the next section — the n8n look. Within a section, nodes in the
-  // same column are siblings (not chained): one entry, one exit.
+  // Linear edges: every node connects to the next in the boxes array
+  // (skip notes). This shows the execution order — which is first,
+  // which is next — with a line between every pair.
   const connected = boxes.filter((b) => b.kind !== "note");
-  if (connected.length === 0) return [];
-
-  // Group into sections by kind (same order as SECTION_ORDER)
-  const sectionEdges: Edge[] = [];
-  const placed = new Set<string>();
-  const orderedSections: Box[][] = [];
-  for (const sec of SECTION_ORDER) {
-    const members = connected.filter((b) => sec.kinds.has(b.kind) && !placed.has(b.id));
-    if (members.length > 0) {
-      orderedSections.push(members);
-      for (const b of members) placed.add(b.id);
-    }
-  }
-  const rest = connected.filter((b) => !placed.has(b.id));
-  if (rest.length > 0) orderedSections.push(rest);
-
-  // Connect sections: last of section N → first of section N+1
-  for (let s = 0; s < orderedSections.length - 1; s++) {
-    const from = orderedSections[s];
-    const to = orderedSections[s + 1];
-    // Connect the middle node of each section to the next section's middle
-    const fromNode = from[Math.floor(from.length / 2)];
-    const toNode = to[Math.floor(to.length / 2)];
-    sectionEdges.push({
-      id: `e-sec-${fromNode.id}-${toNode.id}`,
-      source: fromNode.id, sourceHandle: "right",
-      target: toNode.id, targetHandle: "left",
-      type: "default",
+  return connected.slice(0, -1).map((box, i) => {
+    const next = connected[i + 1];
+    const si = boxes.indexOf(box), ti = boxes.indexOf(next);
+    const sp = positions[si], tp = positions[ti];
+    // Use smoothstep when the line goes backward (wraps to next row)
+    const goesLeft = tp && sp && tp.x < sp.x;
+    return {
+      id: `e-${box.id}-${next.id}`,
+      source: box.id, sourceHandle: "right",
+      target: next.id, targetHandle: "left",
+      type: goesLeft ? "smoothstep" : "default",
       animated: false,
-      style: { stroke: `${C.blue}60`, strokeWidth: 2 },
-      markerEnd: { type: MarkerType.ArrowClosed, width: 12, height: 12, color: `${C.blue}60` },
-    });
-  }
-  return sectionEdges;
+      style: { stroke: `${C.blue}50`, strokeWidth: 1.5 },
+      markerEnd: { type: MarkerType.ArrowClosed, width: 10, height: 10, color: `${C.blue}50` },
+    };
+  });
 }
 
 /* ───────────────────── CANVAS ───────────────────── */

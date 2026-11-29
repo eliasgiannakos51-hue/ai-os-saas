@@ -720,21 +720,19 @@ function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], positions: { 
   // Linear edges: every node connects to the next in the boxes array
   // (skip notes). This shows the execution order — which is first,
   // which is next — with a line between every pair.
+  // ALL edges use smoothstep so they route cleanly in any direction:
+  // horizontal (same row), vertical (same column), or diagonal (row wrap).
   const connected = boxes.filter((b) => b.kind !== "note");
   return connected.slice(0, -1).map((box, i) => {
     const next = connected[i + 1];
-    const si = boxes.indexOf(box), ti = boxes.indexOf(next);
-    const sp = positions[si], tp = positions[ti];
-    // Use smoothstep when the line goes backward (wraps to next row)
-    const goesLeft = tp && sp && tp.x < sp.x;
     return {
       id: `e-${box.id}-${next.id}`,
       source: box.id, sourceHandle: "right",
       target: next.id, targetHandle: "left",
-      type: goesLeft ? "smoothstep" : "default",
+      type: "smoothstep",
       animated: false,
-      style: { stroke: `${C.blue}50`, strokeWidth: 1.5 },
-      markerEnd: { type: MarkerType.ArrowClosed, width: 10, height: 10, color: `${C.blue}50` },
+      style: { stroke: `${C.blue}70`, strokeWidth: 1.5 },
+      markerEnd: { type: MarkerType.ArrowClosed, width: 10, height: 10, color: `${C.blue}70` },
     };
   });
 }

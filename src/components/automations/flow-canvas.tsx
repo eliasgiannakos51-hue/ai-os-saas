@@ -811,32 +811,19 @@ function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], posMap: Map<s
     });
   }
   // Linear edges: every node connects to the next in execution order.
-  // Pick handles based on relative position:
-  //   target is to the right → right → left (horizontal)
-  //   target is below/left   → bottom → top (row wrap)
+  // Always right→left bezier — React Flow draws a clean curve even when
+  // the target is below and to the left (row wrap).
   const connected = boxes.filter((b) => b.kind !== "note");
   return connected.slice(0, -1).map((box, i) => {
     const next = connected[i + 1];
-    const sp = posMap.get(box.id);
-    const tp = posMap.get(next.id);
-    let srcHandle = "right";
-    let tgtHandle = "left";
-    if (sp && tp) {
-      const dx = tp.x - sp.x;
-      const dy = tp.y - sp.y;
-      if (dx < 50 && Math.abs(dy) > 20) {
-        srcHandle = "bottom";
-        tgtHandle = "top";
-      }
-    }
     return {
       id: `e-${box.id}-${next.id}`,
-      source: box.id, sourceHandle: srcHandle,
-      target: next.id, targetHandle: tgtHandle,
-      type: "smoothstep",
+      source: box.id, sourceHandle: "right",
+      target: next.id, targetHandle: "left",
+      type: "default",
       animated: false,
-      style: { stroke: `${C.blue}90`, strokeWidth: 1.5 },
-      markerEnd: { type: MarkerType.ArrowClosed, width: 10, height: 10, color: `${C.blue}90` },
+      style: { stroke: `${C.blue}90`, strokeWidth: 2 },
+      markerEnd: { type: MarkerType.ArrowClosed, width: 12, height: 12, color: `${C.blue}90` },
     };
   });
 }

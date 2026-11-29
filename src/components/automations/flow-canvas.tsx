@@ -295,12 +295,14 @@ function StatusBadge({ state, count }: { state: BoxState; count?: number }) {
  *         operation info      ← subtitle (gray)
  */
 function AutomationNode({ data, selected }: NodeProps) {
-  const { box, kindName, description, theme, boxState, stepCount, disabled } = data as {
+  const { box, kindName, description, theme, boxState, stepCount, disabled, customName } = data as {
     box: Box; kindName: string; description: string;
     theme: { accent: string }; index: number;
     boxState: BoxState; stepCount: number;
     disabled?: boolean;
+    customName?: string | null;
   };
+  const displayName = customName || kindName;
 
   const isStart = box.kind === "start";
   const isSoon = SOON_KINDS.has(box.kind);
@@ -317,7 +319,7 @@ function AutomationNode({ data, selected }: NodeProps) {
 
   return (
     <div style={{ cursor: "grab", position: "relative" }}
-      title={description && description !== kindName ? `${kindName}: ${description}` : kindName}>
+      title={description && description !== displayName ? `${displayName}: ${description}` : displayName}>
 
       {/* Wide card: icon LEFT, title+subtitle RIGHT — always readable */}
       <div style={{
@@ -376,7 +378,7 @@ function AutomationNode({ data, selected }: NodeProps) {
             fontSize: 12, fontWeight: 600, color: C.text,
             lineHeight: "16px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
           }}>
-            {kindName}
+            {displayName}
           </div>
           {description && (
             <div style={{
@@ -684,6 +686,7 @@ function boxesToNodes(
       boxState: progress?.boxes[box.id] ?? ("idle" as BoxState),
       stepCount: stepCounts[box.id] ?? 0,
       disabled: false, // placeholder; shell passes disabledNodes set
+      customName: null as string | null, // placeholder; shell passes customNames
     },
   }));
 }
@@ -760,6 +763,7 @@ function FlowCanvasInner({
   boxes, chosen, onChoose, connected, onAdd, onDelete, onUndo, progress,
   graphEdges, savedLayout, groups, onGraphChange,
   disabledNodes, onToggleDisable, onRun, onCopyNodes, onPasteNodes,
+  onRenameNode, onPinNode, customNames,
 }: {
   boxes: Box[]; chosen: string | null; onChoose: (id: string) => void;
   connected: Connected; onAdd?: (kind: Box["kind"]) => void;
@@ -779,6 +783,12 @@ function FlowCanvasInner({
   onCopyNodes?: (boxIds: string[]) => void;
   /** Paste nodes from clipboard. */
   onPasteNodes?: () => void;
+  /** Rename a node (n8n: F2). */
+  onRenameNode?: (boxId: string) => void;
+  /** Pin/unpin data on a node (n8n: P key). */
+  onPinNode?: (boxId: string) => void;
+  /** Custom display names for nodes (overrides kindName). */
+  customNames?: Record<string, string>;
 }) {
   const t = useTranslations("dashboard.automations");
   const kindNames = useKindNames();
@@ -788,9 +798,11 @@ function FlowCanvasInner({
 
   const { initialNodes, initialEdges } = useMemo(() => {
     const nodes = boxesToNodes(boxes, kindNames, describe, progress ?? null, savedLayout ?? null, graphEdges ?? null);
-    // Apply disabled state
-    if (disabledNodes && disabledNodes.size > 0) {
-      for (const n of nodes) if (disabledNodes.has(n.id)) (n.data as Record<string, unknown>).disabled = true;
+    // Apply disabled state and custom names
+    for (const n of nodes) {
+      const d = n.data as Record<string, unknown>;
+      if (disabledNodes?.has(n.id)) d.disabled = true;
+      if (customNames?.[n.id]) d.customName = customNames[n.id];
     }
     const posArr = nodes.map((n) => n.position);
     if (onAdd) {
@@ -902,10 +914,39 @@ function FlowCanvasInner({
     if ((e.key === "+" || e.key === "=") && !mod) reactFlowInstance.zoomIn({ duration: 200 });
     // Zoom out (-/_)
     if ((e.key === "-" || e.key === "_") && !mod) reactFlowInstance.zoomOut({ duration: 200 });
-    // Open node panel (N key)
+    // F2: Rename node
+    if (e.key === "F2" && chosen && onRenameNode) { e.preventDefault(); onRenameNode(chosen); }
+    // P: Pin data on node
+    if (e.key === "p" && !mod && chosen && onPinNode) { e.preventDefault(); onPinNode(chosen); }
     // Enter opens chosen node
     if (e.key === "Enter" && !mod && chosen) { e.preventDefault(); onChoose(chosen); }
-  }, [chosen, onDelete, onUndo, onAdd, boxes, reactFlowInstance, onRun, onCopyNodes, onPasteNodes, onToggleDisable, onChoose]);
+    // Shift+Arrow: select connected nodes to left/right
+    if (e.shiftKey && (e.key === "ArrowLeft" || e.key === "ArrowRight") && chosen) {
+      e.preventDefault();
+      const workflowBoxes = boxes.filter((b) => b.kind !== "note");
+      const idx = workflowBoxes.findIndex((b) => b.id === chosen);
+      if (idx >= 0) {
+        const selectIds = e.key === "ArrowLeft"
+          ? workflowBoxes.slice(0, idx + 1).map((b) => b.id)
+          : workflowBoxes.slice(idx).map((b) => b.id);
+        const selectSet = new Set(selectIds);
+        reactFlowInstance.setNodes((nds) => nds.map((n) => ({ ...n, selected: selectSet.has(n.id) })));
+      }
+    }
+    // Arrow keys: move selection to neighboring node
+    if (!e.shiftKey && !mod && (e.key === "ArrowLeft" || e.key === "ArrowRight" || e.key === "ArrowUp" || e.key === "ArrowDown")) {
+      const workflowBoxes = boxes.filter((b) => b.kind !== "note");
+      const idx = workflowBoxes.findIndex((b) => b.id === chosen);
+      if (idx >= 0) {
+        let next = idx;
+        if (e.key === "ArrowRight" && idx < workflowBoxes.length - 1) next = idx + 1;
+        if (e.key === "ArrowLeft" && idx > 0) next = idx - 1;
+        if (e.key === "ArrowDown" && idx < workflowBoxes.length - 1) next = idx + 1;
+        if (e.key === "ArrowUp" && idx > 0) next = idx - 1;
+        if (next !== idx) { e.preventDefault(); onChoose(workflowBoxes[next].id); }
+      }
+    }
+  }, [chosen, onDelete, onUndo, onAdd, boxes, reactFlowInstance, onRun, onCopyNodes, onPasteNodes, onToggleDisable, onChoose, onRenameNode, onPinNode]);
 
   return (
     <div style={{ height: 600, borderRadius: 10, border: `1px solid ${C.border}`, overflow: "hidden", position: "relative" }}
@@ -937,7 +978,9 @@ function FlowCanvasInner({
         <div style={{ position: "fixed", left: contextMenu.x, top: contextMenu.y, zIndex: 50, minWidth: 140, borderRadius: 8, background: C.panel, border: `1px solid ${C.border}`, boxShadow: "0 4px 16px rgba(0,0,0,0.35)", padding: "4px 0" }}>
           {[
             { label: "Edit", color: C.text, action: () => { onChoose(contextMenu.nodeId); closeContext(); } },
+            ...(onRenameNode ? [{ label: "Rename", color: C.text, action: () => { onRenameNode(contextMenu.nodeId); closeContext(); } }] : []),
             ...(onToggleDisable ? [{ label: disabledNodes?.has(contextMenu.nodeId) ? "Enable" : "Disable", color: C.textSub, action: () => { onToggleDisable(contextMenu.nodeId); closeContext(); } }] : []),
+            ...(onPinNode ? [{ label: "Pin Data", color: C.textSub, action: () => { onPinNode(contextMenu.nodeId); closeContext(); } }] : []),
             ...(onAdd ? [{ label: "Duplicate", color: C.text, action: () => { const box = boxes.find((b) => b.id === contextMenu.nodeId); if (box && box.kind !== "start") onAdd(box.kind); closeContext(); } }] : []),
             ...(onDelete ? [{ label: "Delete", color: C.red, action: () => { onDelete(contextMenu.nodeId); closeContext(); } }] : []),
           ].map((item) => (
@@ -988,6 +1031,9 @@ export function FlowCanvasView(props: {
   onRun?: () => void;
   onCopyNodes?: (boxIds: string[]) => void;
   onPasteNodes?: () => void;
+  onRenameNode?: (boxId: string) => void;
+  onPinNode?: (boxId: string) => void;
+  customNames?: Record<string, string>;
 }) {
   return (
     <ReactFlowProvider>

@@ -21,17 +21,21 @@
 - §15 Clipboard state — copy/paste boxes array
 - §16 onRun → Ctrl+Enter wired to runIt()
 
-**Ακόμα μόνο client-side (χωρίς persistence):**
-- Disabled nodes: session state μόνο (χρειάζεται column στο DB ή στο boxes JSON)
-- Clipboard: session state μόνο
-- Pin data: δεν υλοποιήθηκε (χρειάζεται step output storage + UI)
-- F2 rename: χρειάζεται custom name field στο box
-- Groups UI (Ctrl+G): migration υπάρχει, UI όχι ακόμα
-- Save/Publish: χρειάζεται draft/published model
-- Autosave: χρειάζεται debounced PATCH
-- Version history UI: version field υπάρχει, UI rollback όχι
-- Docs tab: χρειάζεται per-node documentation content
-- Shift+Arrow select: χρειάζεται graph traversal
+**Υλοποιήθηκαν στο δεύτερο round (2026-11-29):**
+- §12 F2 rename: prompt dialog, customNames state, εμφάνιση στο panel + card
+- §13 Pin data (P key): toggle set, 📌 badge στο panel header
+- §14 Autosave: debounced PATCH 2s μετά κάθε αλλαγή
+- §15 Shift+Arrow select: επιλέγει connected nodes left/right
+- §16 Arrow keys: μετακίνηση selection στον γειτονικό node
+- §17 Node panel tabs: Settings / Output / Docs tabs (Settings active, Output/Docs placeholder)
+- §18 Version indicator: v{N} στο panel header
+- §19 Disabled/Pinned badges στο panel
+
+**Client-side μόνο (δεν γίνονται persist ακόμα):**
+- customNames, disabledNodes, pinnedNodes: session state
+- Groups UI (Ctrl+G): migration υπάρχει, UI χρειάζεται
+- Save/Publish separation: χρειάζεται draft model
+- Output/Docs tabs: placeholder, χρειάζεται step output UI + documentation content
 
 ## 2026-11-29 (n8n spec §3, §5, §6, §7 — config panel, execution toolbar, status badge)
 

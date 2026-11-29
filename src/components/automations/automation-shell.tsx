@@ -137,6 +137,8 @@ export function AutomationShell({
   const [editorTab, setEditorTab] = useState<"editor" | "executions">("editor");
   const [disabledNodes, setDisabledNodes] = useState<Set<string>>(new Set());
   const [clipboard, setClipboard] = useState<Box[]>([]);
+  const [customNames, setCustomNames] = useState<Record<string, string>>({});
+  const [pinnedNodes, setPinnedNodes] = useState<Set<string>>(new Set());
   const [running, setRunning] = useState<Running>(null);
   const [busyRun, setBusyRun] = useState<string | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -417,11 +419,25 @@ export function AutomationShell({
     pausedNote(data);
   }
 
+  // Autosave: debounced PATCH 2 seconds after last change (n8n-style)
+  const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  function autosave(flow: ShownFlow, boxes: Box[]) {
+    if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
+    autosaveTimer.current = setTimeout(() => {
+      void (async () => {
+        const data = await call(`/api/automations/flows/${flow.id}`, "PATCH", { boxes }, "save");
+        if (data) placeFlow(data.flow);
+      })();
+    }, 2000);
+  }
+
   async function saveByHand(flow: ShownFlow, next: Box) {
     const boxes = flow.boxes.map((b) => (b.id === next.id ? next : b));
     const data = await call(`/api/automations/flows/${flow.id}`, "PATCH", { boxes }, "save");
     if (!data) return;
     placeFlow(data.flow);
+    // Trigger autosave on edit
+    autosave(flow, boxes);
     say("tool", t("changed", { box: boxLabel(next) }), flow.id);
     pausedNote(data);
   }
@@ -706,6 +722,9 @@ export function AutomationShell({
                       onRun={() => void runIt(shown, false)}
                       onCopyNodes={(ids) => { const copied = shown.boxes.filter((b) => ids.includes(b.id)); setClipboard(copied); }}
                       onPasteNodes={() => { if (clipboard.length === 0) return; const newBoxes = clipboard.map((b) => ({ ...b, id: `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}` })); const boxes = [...shown.boxes, ...newBoxes]; void (async () => { const data = await call(`/api/automations/flows/${shown.id}`, "PATCH", { boxes }, "save"); if (data) placeFlow(data.flow); })(); }}
+                      onRenameNode={(boxId) => { const name = window.prompt("Node name:", customNames[boxId] ?? ""); if (name !== null) setCustomNames((prev) => ({ ...prev, [boxId]: name })); }}
+                      onPinNode={(boxId) => setPinnedNodes((prev) => { const next = new Set(prev); if (next.has(boxId)) next.delete(boxId); else next.add(boxId); return next; })}
+                      customNames={customNames}
                       onAdd={(addKind) => {
                         const newId = `b${Date.now().toString(36)}`;
                         let newBox: Box;
@@ -806,10 +825,12 @@ export function AutomationShell({
                       <div className="flex items-center gap-2 px-4 py-3" style={{ borderBottom: "1px solid #252C40" }}>
                         <div className="flex-1 min-w-0">
                           <div className="text-sm font-semibold truncate" style={{ color: "#F5F7FF" }}>
-                            {chosenBox.kind === "start" ? "Start" : chosenBox.kind.replace(/_/g, " ")}
+                            {customNames[chosenBox.id] || (chosenBox.kind === "start" ? "Start" : chosenBox.kind.replace(/_/g, " "))}
                           </div>
                           <div className="text-[10px] truncate" style={{ color: "#9299AC" }}>
-                            Node Settings
+                            {chosenBox.kind.replace(/_/g, " ")} · v{shown.version}
+                            {pinnedNodes.has(chosenBox.id) && <span style={{ color: "#F59E0B", marginLeft: 6 }}>📌 Pinned</span>}
+                            {disabledNodes.has(chosenBox.id) && <span style={{ color: "#EF4444", marginLeft: 6 }}>⏸ Disabled</span>}
                           </div>
                         </div>
                         <button
@@ -820,6 +841,21 @@ export function AutomationShell({
                         >
                           <XCircle className="h-4 w-4" />
                         </button>
+                      </div>
+                      {/* §19 Node panel tabs: Settings / Output / Docs */}
+                      <div className="flex px-4 pt-2 gap-0" style={{ borderBottom: "1px solid #252C40" }}>
+                        {(["Settings", "Output", "Docs"] as const).map((tab) => (
+                          <button key={tab} type="button"
+                            className="px-3 py-1.5 text-[11px] font-medium border-b-2 transition-colors"
+                            style={{
+                              borderColor: tab === "Settings" ? "#2684FF" : "transparent",
+                              color: tab === "Settings" ? "#F5F7FF" : "#9299AC",
+                              background: "transparent",
+                              cursor: "pointer",
+                            }}>
+                            {tab}
+                          </button>
+                        ))}
                       </div>
                       {/* BoxEditor content */}
                       <div className="p-3">

@@ -4159,6 +4159,11 @@
           "name": "Alertes de disponibilité",
           "description": "Chaque nuit : vérifie une adresse web et, si quelque chose cloche, évalue sa gravité, vous alerte sur Slack et par e-mail et crée une tâche.",
           "instruction": "Dis en deux lignes courtes ce qui semble anormal dans la vérification ci-dessous et son degré d'urgence. Utilise uniquement les données fournies."
+        },
+        "parallel_research": {
+          "name": "Recherche en parallèle",
+          "description": "Chaque matin : lit commandes, contacts et tickets en même temps, les réunit et envoie un résumé par e-mail.",
+          "instruction": "Résume les trois sources ci-dessus en une courte note du matin : ce qui a changé dans les commandes, dans les contacts, et quels tickets demandent de l'attention aujourd'hui. 150 mots maximum."
         }
       },
       "timeSaved": {

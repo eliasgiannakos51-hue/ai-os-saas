@@ -89,5 +89,15 @@ check("PATCH takes connections and positions only behind automation-canvas-cards
 check("PATCH checks them against the boxes the flow will have", /validateEdges\(body\.edges, boxIds\)/.test(patchRoute) && /validateLayout\(body\.layout, boxIds\)/.test(patchRoute));
 check("connections follow a box edit", /reconcileStoredEdges\(id, user\.id, before\.boxes, verdict\.boxes\)/.test(patchRoute));
 
+console.log("\n== 9. the template that branches ==");
+const tpl = await loadTs("src/lib/automations/templates.ts");
+const tplBoxes = tpl.templateBoxes("parallel_research", "Summarise the three sources above in one short brief for the morning.");
+const tplEdges = tpl.templateEdges("parallel_research");
+check("its connections are valid for ITS OWN boxes (no unknown box, no cycle)", edit.validateEdges(tplEdges, new Set(tplBoxes.map((b) => b.id))).ok === true);
+check("they really branch and join, so the runner walks it as a graph", walk.isBranching(tplEdges) === true);
+check("the walk order puts the Merge after all three reads", (() => { const o = walk.walkOrder(tplBoxes.map((b) => b.id), tplEdges); return o && o.indexOf("b5") > Math.max(o.indexOf("b2"), o.indexOf("b3"), o.indexOf("b4")); })());
+check("every other template is a plain chain (no connections of its own)", tpl.TEMPLATE_IDS.filter((id) => id !== "parallel_research").every((id) => tpl.templateEdges(id) === null));
+check("the route keeps the connections it saved (reply carries them)", /flow: await withGraph\(row, id, user\.id\)/.test(readFileSync("src/app/api/automations/templates/route.ts", "utf8")) && /\.\.\.\(edges \? \{ edges \} : \{\}\)/.test(readFileSync("src/app/api/automations/templates/route.ts", "utf8")));
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

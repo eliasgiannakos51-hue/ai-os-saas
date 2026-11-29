@@ -4159,6 +4159,11 @@
           "name": "Verfügbarkeitsalarme",
           "description": "Jede Nacht: prüft eine Webadresse und bewertet bei einem Problem dessen Schwere, alarmiert dich per Slack und E-Mail und legt eine Aufgabe an.",
           "instruction": "Sage in zwei kurzen Zeilen, was bei der folgenden Prüfung falsch aussieht und wie dringend es ist. Verwende nur die gegebenen Daten."
+        },
+        "parallel_research": {
+          "name": "Parallele Recherche",
+          "description": "Jeden Morgen: liest Bestellungen, Kontakte und Tickets gleichzeitig, führt sie zusammen und sendet eine Zusammenfassung per E-Mail.",
+          "instruction": "Fasse die drei Quellen oben in einem kurzen Morgenbericht zusammen: was sich bei den Bestellungen und Kontakten geändert hat und welche Tickets heute Aufmerksamkeit brauchen. Höchstens 150 Wörter."
         }
       },
       "timeSaved": {

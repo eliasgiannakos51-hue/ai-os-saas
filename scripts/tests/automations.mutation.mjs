@@ -330,9 +330,9 @@ const MUTANTS = [
   {
     name: "a «Σύντομα» template becomes something to press",
     file: TEMPLATES,
-    from: '"webhook_processor", "crm_sync", "content_pipeline", "alert_system",\n] as const;',
-    to: '"webhook_processor", "crm_sync", "content_pipeline", "alert_system", "instagram_to_telegram",\n] as const;',
-    expect: "the ready templates are exactly these sixteen",
+    from: '"parallel_research",\n] as const;',
+    to: '"parallel_research", "instagram_to_telegram",\n] as const;',
+    expect: "the ready templates are exactly these seventeen",
   },
   {
     name: "a «Σύντομα» card grows a button",
@@ -358,8 +358,8 @@ const MUTANTS = [
   {
     name: "a template is made already switched on",
     file: TEMPLATE_ROUTE,
-    from: "boxes, version: 1, is_active: false, time_zone: timeZone })",
-    to: "boxes, version: 1, is_active: true, time_zone: timeZone })",
+    from: "boxes, version: 1, is_active: false, time_zone: timeZone, ...(edges ? { edges } : {}) })",
+    to: "boxes, version: 1, is_active: true, time_zone: timeZone, ...(edges ? { edges } : {}) })",
     expect: "made off, version 1",
   },
   // Time saved: a number invented, a trial counted, a screen emptied by a migration not yet run.

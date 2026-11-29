@@ -4159,6 +4159,11 @@
           "name": "Avvisi di disponibilità",
           "description": "Ogni notte: controlla un indirizzo web e, se qualcosa non va, valuta la gravità, ti avvisa su Slack e via email e crea un'attività.",
           "instruction": "Indica in due righe brevi cosa sembra non andare nel controllo qui sotto e quanto è urgente. Usa solo i dati forniti."
+        },
+        "parallel_research": {
+          "name": "Ricerca in parallelo",
+          "description": "Ogni mattina: legge ordini, contatti e ticket contemporaneamente, li unisce e invia un riepilogo via email.",
+          "instruction": "Riassumi le tre fonti qui sopra in un breve resoconto del mattino: cosa è cambiato negli ordini, cosa è cambiato nei contatti e quali ticket richiedono attenzione oggi. Massimo 150 parole."
         }
       },
       "timeSaved": {

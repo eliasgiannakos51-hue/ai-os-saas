@@ -701,15 +701,11 @@ function boxesToNodes(
   }));
 }
 
-function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], positions: { x: number; y: number }[]): Edge[] {
+function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], posMap: Map<string, { x: number; y: number }>): Edge[] {
   if (graphEdges && graphEdges.length > 0) {
-    // Use real graph edges
     return graphEdges.map((ge) => {
-      const si = boxes.findIndex((b) => b.id === ge.from);
-      const ti = boxes.findIndex((b) => b.id === ge.to);
-      const sp = positions[si], tp = positions[ti];
+      const sp = posMap.get(ge.from), tp = posMap.get(ge.to);
       const goesLeft = tp && sp && tp.x < sp.x;
-      // Color edge by port type
       let strokeColor = `${C.blue}80`;
       if (ge.fromPort === "true") strokeColor = C.green;
       if (ge.fromPort === "false") strokeColor = C.red;
@@ -727,25 +723,20 @@ function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], positions: { 
       };
     });
   }
-  // Linear edges: every node connects to the next in the boxes array
-  // (skip notes). This shows the execution order — which is first,
-  // which is next — with a line between every pair.
-  // Pick the best handles based on relative position:
-  //   same row (target right of source) → right → left
-  //   next row (target below and left)  → bottom → top
-  //   same column (target below)        → bottom → top
+  // Linear edges: every node connects to the next in execution order.
+  // Pick handles based on relative position:
+  //   target is to the right → right → left (horizontal)
+  //   target is below/left   → bottom → top (row wrap)
   const connected = boxes.filter((b) => b.kind !== "note");
   return connected.slice(0, -1).map((box, i) => {
     const next = connected[i + 1];
-    const si = boxes.indexOf(box), ti = boxes.indexOf(next);
-    const sp = positions[si], tp = positions[ti];
-    // Determine best handle pair
+    const sp = posMap.get(box.id);
+    const tp = posMap.get(next.id);
     let srcHandle = "right";
     let tgtHandle = "left";
     if (sp && tp) {
       const dx = tp.x - sp.x;
       const dy = tp.y - sp.y;
-      // Target is below and to the left (row wrap) or same column
       if (dx < 50 && Math.abs(dy) > 20) {
         srcHandle = "bottom";
         tgtHandle = "top";
@@ -810,7 +801,7 @@ function FlowCanvasInner({
       if (disabledNodes?.has(n.id)) d.disabled = true;
       if (customNames?.[n.id]) d.customName = customNames[n.id];
     }
-    const posArr = nodes.map((n) => n.position);
+    const posMap = new Map(nodes.map((n) => [n.id, n.position]));
     if (onAdd) {
       const lastPos = nodes.length > 0 ? nodes[nodes.length - 1].position : { x: 0, y: 0 };
       nodes.push({
@@ -820,7 +811,7 @@ function FlowCanvasInner({
         draggable: false, selectable: false,
       });
     }
-    const edges = graphToEdges(graphEdges ?? null, boxes, posArr);
+    const edges = graphToEdges(graphEdges ?? null, boxes, posMap);
     // Animate edges during execution (n8n: flowing dots on active paths)
     if (isLive) for (const e of edges) e.animated = true;
     if (onAdd && boxes.length > 0) {

@@ -1,4 +1,4 @@
-import { readFlow, type Box } from "@/lib/automations/boxes";
+import { readFlow, type Box, FlowEdge } from "@/lib/automations/boxes";
 
 /**
  * READY-MADE AUTOMATIONS, ONE PRESS AWAY (the owner, 2026-11-05, after the
@@ -38,6 +38,8 @@ export const TEMPLATE_IDS = [
   "data_pipeline", "customer_onboarding", "social_monitor",
   "invoice_processor", "competitor_tracker", "report_generator",
   "webhook_processor", "crm_sync", "content_pipeline", "alert_system",
+  // The first template whose boxes BRANCH (2026-11-29): three reads in parallel, joined.
+  "parallel_research",
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
@@ -53,7 +55,7 @@ export const GALLERY: readonly { group: TemplateGroup; ready: readonly TemplateI
   { group: "support", ready: ["support_triage", "alert_system"], soon: [] },
   { group: "marketing", ready: ["content_repurpose", "social_monitor", "content_pipeline"], soon: [] },
   { group: "sales", ready: ["lead_enrich", "crm_sync", "customer_onboarding"], soon: [] },
-  { group: "data", ready: ["data_pipeline", "report_generator"], soon: [] },
+  { group: "data", ready: ["data_pipeline", "report_generator", "parallel_research"], soon: [] },
   { group: "operations", ready: ["webhook_processor"], soon: [] },
   { group: "monitoring", ready: ["competitor_tracker"], soon: [] },
   { group: "instagram", ready: [], soon: ["instagram_to_telegram"] },
@@ -70,6 +72,20 @@ export function isTemplateId(value: unknown): value is TemplateId {
  * Telegram» — Monday at 08:30, the start of the week the summary is for.
  */
 export function templateBoxes(id: TemplateId, instruction: string): Box[] {
+  // PARALLEL RESEARCH: the start feeds three reads at once, a Merge joins them,
+  // one AI box writes the summary, one email sends it. The connections are in
+  // templateEdges below; the row order here is the order a chain would run.
+  if (id === "parallel_research") {
+    return [
+      { id: "b1", kind: "start", when: "time", every: "day", at: "07:00" },
+      { id: "b2", kind: "read", source: "shopify_orders" },
+      { id: "b3", kind: "read", source: "hubspot_contacts" },
+      { id: "b4", kind: "read", source: "jira_issues" },
+      { id: "b5", kind: "merge", mode: "append" },
+      { id: "b6", kind: "ai", instruction },
+      { id: "b7", kind: "action", do: "send_email" },
+    ];
+  }
   if (id === "finance_daily") {
     return [
       { id: "b1", kind: "start", when: "time", every: "day", at: "08:30" },
@@ -302,4 +318,16 @@ export function templateBoxes(id: TemplateId, instruction: string): Box[] {
 export function templateFlow(id: TemplateId, instruction: string): Box[] | null {
   const verdict = readFlow(templateBoxes(id, instruction));
   return verdict.ok ? verdict.boxes : null;
+}
+
+/**
+ * The connections a template brings with its boxes, or null for a plain
+ * chain. Only a template that branches has any (automation_flows.edges,
+ * 20261126000000). They name the template's own box ids, so they are valid
+ * for exactly the boxes templateBoxes gives.
+ */
+export function templateEdges(id: TemplateId): FlowEdge[] | null {
+  if (id !== "parallel_research") return null;
+  const e = (from: string, to: string): FlowEdge => ({ id: `e-${from}-${to}`, from, fromPort: "main", to, toPort: "main" });
+  return [e("b1", "b2"), e("b1", "b3"), e("b1", "b4"), e("b2", "b5"), e("b3", "b5"), e("b4", "b5"), e("b5", "b6"), e("b6", "b7")];
 }

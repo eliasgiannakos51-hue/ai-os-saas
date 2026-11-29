@@ -1,12 +1,13 @@
 import { NextResponse } from "next/server";
 import { getTranslations } from "next-intl/server";
 import { createClient } from "@/lib/supabase/server";
+import { withGraph } from "@/lib/automations/graph-store";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logApiError } from "@/lib/log-error";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { FLOW_COLUMNS, MAX_FLOWS, flowGate, readTimeZone, refuse } from "@/lib/automations/flow-access";
-import { isTemplateId, templateFlow, type TemplateId } from "@/lib/automations/templates";
+import { isTemplateId, templateFlow, templateEdges, type TemplateId } from "@/lib/automations/templates";
 
 export const dynamic = "force-dynamic";
 
@@ -89,6 +90,7 @@ export async function POST(request: Request) {
     webhook_processor: { name: "Webhook Processor", said: "Receive webhooks, validate, process with AI, store results, and respond.", instruction: "Process this webhook payload. Validate the data, extract the relevant fields, determine the appropriate action, and format a structured response." },
     crm_sync: { name: "CRM Sync", said: "Daily sync between Salesforce and HubSpot: find new contacts, enrich, and update.", instruction: "For each new contact, enrich with available data: company size, industry, likely role, and engagement score (1-100). Flag high-priority leads." },
     content_pipeline: { name: "Content Pipeline", said: "Read RSS feeds, create social media posts for all platforms, get approval, and publish.", instruction: "Create 3 social media posts from this content: LinkedIn (professional), Twitter/X (280 chars), Facebook (casual). Each with a different angle." },
+    parallel_research: { name: "Parallel Research", said: "Every morning: read orders, contacts and issues at the same time, join them, and email one summary.", instruction: "Summarise the three sources above in one short morning brief: what changed in orders, what changed in contacts, and which issues need attention today. Keep it under 150 words." },
     alert_system: { name: "Alert System", said: "Monitor APIs, detect failures, classify severity, and alert the team.", instruction: "Analyze this API response. If there are errors, diagnose the cause, assess severity (critical/warning/info), and suggest remediation steps." },
   };
   const words: Record<TemplateId, { name: string; said: string; instruction: string }> = {
@@ -103,6 +105,7 @@ export async function POST(request: Request) {
   } as Record<TemplateId, { name: string; said: string; instruction: string }>;
   const { name, said, instruction } = words[template];
   const boxes = templateFlow(template, instruction);
+  const edges = templateEdges(template);
   if (!boxes) {
     // The template's own words did not make a row: a translation shorter
     // than an AI box allows. scripts/tests/automations.test.mjs §12 holds
@@ -116,7 +119,7 @@ export async function POST(request: Request) {
     const id = crypto.randomUUID();
     const { data: row, error: saveError } = await admin
       .from("automation_flows")
-      .insert({ id, user_id: user.id, name: name.slice(0, 60), said, boxes, version: 1, is_active: false, time_zone: timeZone })
+      .insert({ id, user_id: user.id, name: name.slice(0, 60), said, boxes, version: 1, is_active: false, time_zone: timeZone, ...(edges ? { edges } : {}) })
       .select(FLOW_COLUMNS)
       .single();
     if (saveError || !row) {
@@ -125,7 +128,7 @@ export async function POST(request: Request) {
     }
     const { error: versionError } = await admin.from("automation_flow_versions").insert({ flow_id: id, user_id: user.id, version: 1, boxes, said });
     if (versionError) logApiError("/api/automations/templates", versionError, { stage: "version", template });
-    return NextResponse.json({ ok: true, flow: row });
+    return NextResponse.json({ ok: true, flow: await withGraph(row, id, user.id) });
   } catch (err) {
     logApiError("/api/automations/templates", err, { template });
     return refuse("save_failed", 500);

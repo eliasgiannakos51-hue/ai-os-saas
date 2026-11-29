@@ -4159,6 +4159,11 @@
           "name": "Alertas de disponibilidade",
           "description": "Todas as noites: verifica um endereço web e, se algo falhar, avalia a gravidade, avisa-o no Slack e por e-mail e cria uma tarefa.",
           "instruction": "Diga em duas linhas curtas o que parece errado na verificação abaixo e quão urgente é. Use apenas os dados fornecidos."
+        },
+        "parallel_research": {
+          "name": "Pesquisa em paralelo",
+          "description": "Todas as manhãs: lê pedidos, contactos e tickets ao mesmo tempo, junta-os e envia um resumo por e-mail.",
+          "instruction": "Resume as três fontes acima num breve relatório da manhã: o que mudou nos pedidos, o que mudou nos contactos e que tickets precisam de atenção hoje. No máximo 150 palavras."
         }
       },
       "timeSaved": {

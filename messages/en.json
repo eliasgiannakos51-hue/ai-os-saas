@@ -4159,6 +4159,11 @@
           "name": "Uptime alerts",
           "description": "Every night: checks a web address, and if something is wrong, rates how serious it is and alerts you on Slack and email and creates a task.",
           "instruction": "Say in two short lines what looks wrong in the check below and how urgent it is. Use only the data given."
+        },
+        "parallel_research": {
+          "name": "Parallel Research",
+          "description": "Every morning: read orders, contacts and issues at the same time, join them, and email one summary.",
+          "instruction": "Summarise the three sources above in one short morning brief: what changed in orders, what changed in contacts, and which issues need attention today. Keep it under 150 words."
         }
       },
       "timeSaved": {

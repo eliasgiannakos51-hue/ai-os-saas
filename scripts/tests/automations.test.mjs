@@ -496,7 +496,7 @@ console.log("\n== 12. ready-made automations, one press, then the person's own (
 const templates = await loadTs("src/lib/automations/templates.ts");
 // Six at the start (2026-11-05), sixteen since the node-library templates of
 // 2026-11-24: the list is pinned whole, so a «Σύντομα» id cannot slip into it.
-check("the ready templates are exactly these sixteen", templates.TEMPLATE_IDS.join() === "finance_daily,finance_weekly,ecommerce_daily,support_triage,content_repurpose,lead_enrich,data_pipeline,customer_onboarding,social_monitor,invoice_processor,competitor_tracker,report_generator,webhook_processor,crm_sync,content_pipeline,alert_system");
+check("the ready templates are exactly these seventeen", templates.TEMPLATE_IDS.join() === "finance_daily,finance_weekly,ecommerce_daily,support_triage,content_repurpose,lead_enrich,data_pipeline,customer_onboarding,social_monitor,invoice_processor,competitor_tracker,report_generator,webhook_processor,crm_sync,content_pipeline,alert_system,parallel_research");
 for (const file of LOCALES) {
   const words = JSON.parse(readFileSync(`messages/${file}`, "utf8")).dashboard?.automations?.templates ?? {};
   for (const id of templates.TEMPLATE_IDS) {
@@ -544,7 +544,7 @@ check("…no model is called and nothing is held: it writes boxes out", !/runCom
 check("…bounded as a free insert is: a limit per hour per account, and the person's MAX_FLOWS",
   /const limited = await checkRateLimit\(\{ scope: "automation_template", identifier: user\.id, maxAttempts: 20, windowMinutes: 60 \}\);\s*if \(!limited\.allowed\) return refuse\("rate_limited", 429\);/.test(tplRoute) && /if \(\(count \?\? 0\) >= MAX_FLOWS\) return refuse\("too_many", 409, \{ limit: MAX_FLOWS \}\);/.test(tplRoute));
 check("…made off, version 1, the person's own row — an ordinary automation from then on",
-  /\.insert\(\{ id, user_id: user\.id, name: name\.slice\(0, 60\), said, boxes, version: 1, is_active: false, time_zone: timeZone \}\)/.test(tplRoute) && /from\("automation_flow_versions"\)\.insert\(\{ flow_id: id, user_id: user\.id, version: 1, boxes, said \}\)/.test(tplRoute));
+  /\.insert\(\{ id, user_id: user\.id, name: name\.slice\(0, 60\), said, boxes, version: 1, is_active: false, time_zone: timeZone, \.\.\.\(edges \? \{ edges \} : \{\}\) \}\)/.test(tplRoute) && /from\("automation_flow_versions"\)\.insert\(\{ flow_id: id, user_id: user\.id, version: 1, boxes, said \}\)/.test(tplRoute));
 // templates ? ( — not "? [": since the Approval Center (§14) joined it in
 // optionButtons, both option buttons are array ENTRIES now, not the
 // whole array's own ternary.

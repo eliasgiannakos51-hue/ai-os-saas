@@ -529,31 +529,77 @@ const NOTE_OFFSET_Y = 250; // sticky notes go below the main flow
 
 const BRANCH_KINDS = new Set(["condition", "switch", "filter", "error_handler"]);
 
+/* ── SECTION GROUPS for n8n-style layout (spec §8) ──
+ * When no graph edges exist the 113 nodes are grouped into logical
+ * sections that flow left→right: START → DATA → TRANSFORM → AI →
+ * CONVERT → FLOW → DEV → OUTPUT. Each section is one column, its
+ * nodes stacked vertically — exactly the n8n look. */
+
+const SECTION_ORDER: { key: string; kinds: Set<Box["kind"]> }[] = [
+  { key: "start",     kinds: new Set<Box["kind"]>(["start"]) },
+  { key: "data",      kinds: new Set<Box["kind"]>(["read", "read_file"]) },
+  { key: "transform", kinds: new Set<Box["kind"]>(["transform", "merge", "sort", "limit", "remove_duplicates", "summarize", "set", "compare", "aggregate", "split_out", "rename_keys", "filter"]) },
+  { key: "ai",        kinds: new Set<Box["kind"]>(["ai", "ai_agent", "llm_chain", "retrieval_qa", "summarization_chain", "text_classifier", "sentiment", "extract_info"]) },
+  { key: "convert",   kinds: new Set<Box["kind"]>(["xml", "markdown", "html_extract", "spreadsheet_parse", "crypto", "date_time"]) },
+  { key: "flow",      kinds: new Set<Box["kind"]>(["condition", "switch", "loop", "split", "error_handler", "no_op", "stop_error", "execute_workflow", "wait", "delay"]) },
+  { key: "dev",       kinds: new Set<Box["kind"]>(["code", "execute_command", "ssh", "graphql", "ftp"]) },
+  { key: "output",    kinds: new Set<Box["kind"]>(["action", "write_file", "respond_webhook", "http_response", "smtp_send", "approval"]) },
+];
+
 /**
- * Dagre auto-layout: LR direction, nodesep 50, ranksep 80 (spec §10).
- * Returns positions for every workflow box, or null when the graph is
- * too trivial for dagre (no edges at all).
+ * n8n-style section layout: nodes grouped by kind into vertical columns
+ * that flow left→right. Each column holds one logical section (data,
+ * transform, AI, etc.), nodes within it are stacked vertically with
+ * nodesep spacing. Columns are spaced by ranksep.
+ */
+function sectionLayout(
+  boxes: Box[], nodeW: number, nodeH: number,
+): Map<string, { x: number; y: number }> {
+  const nodesep = 16;    // vertical gap between nodes in same section
+  const ranksep = 60;    // horizontal gap between sections
+
+  // Assign each box to a section
+  const sections: { key: string; boxes: Box[] }[] = [];
+  const placed = new Set<string>();
+  for (const sec of SECTION_ORDER) {
+    const members = boxes.filter((b) => sec.kinds.has(b.kind) && !placed.has(b.id));
+    if (members.length > 0) {
+      sections.push({ key: sec.key, boxes: members });
+      for (const b of members) placed.add(b.id);
+    }
+  }
+  // Uncategorized remainder
+  const rest = boxes.filter((b) => !placed.has(b.id));
+  if (rest.length > 0) sections.push({ key: "other", boxes: rest });
+
+  const out = new Map<string, { x: number; y: number }>();
+  let x = 0;
+  for (const sec of sections) {
+    const totalH = sec.boxes.length * nodeH + (sec.boxes.length - 1) * nodesep;
+    const startY = -totalH / 2;
+    for (let i = 0; i < sec.boxes.length; i++) {
+      out.set(sec.boxes[i].id, { x, y: startY + i * (nodeH + nodesep) });
+    }
+    x += nodeW + ranksep;
+  }
+  return out;
+}
+
+/**
+ * Dagre auto-layout for flows that have REAL graph edges.
+ * LR direction, nodesep 50, ranksep 80 (spec §10).
  */
 function dagreLayout(
-  ids: string[], edges: FlowEdge[] | null, nodeW: number, nodeH: number,
-): Map<string, { x: number; y: number }> | null {
-  const edgeList = edges && edges.length > 0 ? edges : null;
-  // For a straight chain of ≤ 10 nodes, the simple linear layout is fine.
-  if (!edgeList && ids.length <= 10) return null;
-
+  ids: string[], edges: FlowEdge[], nodeW: number, nodeH: number,
+): Map<string, { x: number; y: number }> {
   const g = new dagre.graphlib.Graph();
   g.setGraph({ rankdir: "LR", nodesep: 50, ranksep: 80, marginx: 20, marginy: 20 });
   g.setDefaultEdgeLabel(() => ({}));
   for (const id of ids) g.setNode(id, { width: nodeW, height: nodeH });
 
-  if (edgeList) {
-    const known = new Set(ids);
-    for (const e of edgeList) {
-      if (known.has(e.from) && known.has(e.to) && e.from !== e.to) g.setEdge(e.from, e.to);
-    }
-  } else {
-    // Linear chain fallback for large flows
-    for (let i = 0; i < ids.length - 1; i++) g.setEdge(ids[i], ids[i + 1]);
+  const known = new Set(ids);
+  for (const e of edges) {
+    if (known.has(e.from) && known.has(e.to) && e.from !== e.to) g.setEdge(e.from, e.to);
   }
 
   dagre.layout(g);
@@ -592,25 +638,21 @@ function boxesToNodes(
     }
   }
 
-  // Dagre auto-layout: positions every workflow box that has no saved
-  // position. 190×58 card, LR direction, nodesep 50, ranksep 80.
+  // Auto-layout for workflow boxes without saved positions.
+  // With real graph edges → dagre for proper branching layout.
+  // Without graph edges → section layout: group by kind into vertical
+  // columns that flow left→right (the n8n look).
   const needsAuto = workflowBoxes.filter((b) => !positions.has(b.id));
   if (needsAuto.length > 0) {
-    const dagrePos = dagreLayout(
-      workflowBoxes.map((b) => b.id), graphEdges ?? null, 190, 58,
-    );
-    if (dagrePos) {
-      for (const box of needsAuto) {
-        const at = dagrePos.get(box.id);
-        if (at) positions.set(box.id, at);
-      }
+    let autoPos: Map<string, { x: number; y: number }>;
+    if (graphEdges && graphEdges.length > 0) {
+      autoPos = dagreLayout(workflowBoxes.map((b) => b.id), graphEdges, 190, 58);
     } else {
-      // Simple linear fallback for very small flows
-      let noteX_ = 0;
-      for (const box of needsAuto) {
-        positions.set(box.id, { x: noteX_ * X_STEP, y: CENTER_Y });
-        noteX_++;
-      }
+      autoPos = sectionLayout(needsAuto, 190, 58);
+    }
+    for (const box of needsAuto) {
+      const at = autoPos.get(box.id);
+      if (at) positions.set(box.id, at);
     }
   }
 
@@ -651,10 +693,10 @@ function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], positions: { 
       const sp = positions[si], tp = positions[ti];
       const goesLeft = tp && sp && tp.x < sp.x;
       // Color edge by port type
-      let strokeColor = "#9ca3af";
-      if (ge.fromPort === "true") strokeColor = "#16a34a";
-      if (ge.fromPort === "false") strokeColor = "#dc2626";
-      if (ge.fromPort === "error") strokeColor = "#dc2626";
+      let strokeColor = `${C.blue}80`;
+      if (ge.fromPort === "true") strokeColor = C.green;
+      if (ge.fromPort === "false") strokeColor = C.red;
+      if (ge.fromPort === "error") strokeColor = C.red;
       return {
         id: ge.id,
         source: ge.from, sourceHandle: "right",
@@ -668,22 +710,44 @@ function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], positions: { 
       };
     });
   }
-  // Fallback: linear edges from boxes order (skip notes — they're sticky notes, not connected)
+  // Section-based edges: connect last node of each section to first node
+  // of the next section — the n8n look. Within a section, nodes in the
+  // same column are siblings (not chained): one entry, one exit.
   const connected = boxes.filter((b) => b.kind !== "note");
-  return connected.slice(0, -1).map((box, i) => {
-    const si = boxes.indexOf(box), ti = boxes.indexOf(connected[i + 1]);
-    const sp = positions[si], tp = positions[ti];
-    const goesLeft = tp && sp && tp.x < sp.x;
-    return {
-      id: `e-${box.id}-${connected[i + 1].id}`,
-      source: box.id, sourceHandle: "right",
-      target: connected[i + 1].id, targetHandle: "left",
-      type: goesLeft ? "smoothstep" : "default",
+  if (connected.length === 0) return [];
+
+  // Group into sections by kind (same order as SECTION_ORDER)
+  const sectionEdges: Edge[] = [];
+  const placed = new Set<string>();
+  const orderedSections: Box[][] = [];
+  for (const sec of SECTION_ORDER) {
+    const members = connected.filter((b) => sec.kinds.has(b.kind) && !placed.has(b.id));
+    if (members.length > 0) {
+      orderedSections.push(members);
+      for (const b of members) placed.add(b.id);
+    }
+  }
+  const rest = connected.filter((b) => !placed.has(b.id));
+  if (rest.length > 0) orderedSections.push(rest);
+
+  // Connect sections: last of section N → first of section N+1
+  for (let s = 0; s < orderedSections.length - 1; s++) {
+    const from = orderedSections[s];
+    const to = orderedSections[s + 1];
+    // Connect the middle node of each section to the next section's middle
+    const fromNode = from[Math.floor(from.length / 2)];
+    const toNode = to[Math.floor(to.length / 2)];
+    sectionEdges.push({
+      id: `e-sec-${fromNode.id}-${toNode.id}`,
+      source: fromNode.id, sourceHandle: "right",
+      target: toNode.id, targetHandle: "left",
+      type: "default",
       animated: false,
-      style: { stroke: "#9ca3af", strokeWidth: 2, opacity: 0.85 },
-      markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: "#9ca3af" },
-    };
-  });
+      style: { stroke: `${C.blue}60`, strokeWidth: 2 },
+      markerEnd: { type: MarkerType.ArrowClosed, width: 12, height: 12, color: `${C.blue}60` },
+    });
+  }
+  return sectionEdges;
 }
 
 /* ───────────────────── CANVAS ───────────────────── */
@@ -723,7 +787,7 @@ function FlowCanvasInner({
         id: `e-${boxes[boxes.length - 1].id}-__add__`,
         source: boxes[boxes.length - 1].id, sourceHandle: "right",
         target: "__add__", targetHandle: "left", type: "default",
-        animated: false, style: { stroke: "#6b7280", strokeWidth: 1.5, strokeDasharray: "6 4", opacity: 0.3 },
+        animated: false, style: { stroke: C.border, strokeWidth: 1.5, strokeDasharray: "6 4", opacity: 0.5 },
       });
     }
     return { initialNodes: nodes, initialEdges: edges };

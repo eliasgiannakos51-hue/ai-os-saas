@@ -390,9 +390,19 @@ function AutomationNode({ data, selected }: NodeProps) {
           )}
         </div>
 
-        {/* Output port */}
+        {/* Output port — right */}
         <Handle type="source" position={Position.Right} id="right"
           style={{ background: accent, border: `2px solid ${C.panel}`, width: 10, height: 10, borderRadius: "50%", right: -5 }} />
+
+        {/* Bottom output port — for connecting to next row */}
+        <Handle type="source" position={Position.Bottom} id="bottom"
+          style={{ background: accent, border: `2px solid ${C.panel}`, width: 8, height: 8, borderRadius: "50%", bottom: -4, opacity: 0.6 }} />
+
+        {/* Top input port — for receiving from previous row */}
+        {!isStart && (
+          <Handle type="target" position={Position.Top} id="top"
+            style={{ background: C.textSub, border: `2px solid ${C.panel}`, width: 8, height: 8, borderRadius: "50%", top: -4, opacity: 0.6 }} />
+        )}
       </div>
 
       {/* IF true/false labels */}
@@ -720,15 +730,31 @@ function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], positions: { 
   // Linear edges: every node connects to the next in the boxes array
   // (skip notes). This shows the execution order — which is first,
   // which is next — with a line between every pair.
-  // ALL edges use smoothstep so they route cleanly in any direction:
-  // horizontal (same row), vertical (same column), or diagonal (row wrap).
+  // Pick the best handles based on relative position:
+  //   same row (target right of source) → right → left
+  //   next row (target below and left)  → bottom → top
+  //   same column (target below)        → bottom → top
   const connected = boxes.filter((b) => b.kind !== "note");
   return connected.slice(0, -1).map((box, i) => {
     const next = connected[i + 1];
+    const si = boxes.indexOf(box), ti = boxes.indexOf(next);
+    const sp = positions[si], tp = positions[ti];
+    // Determine best handle pair
+    let srcHandle = "right";
+    let tgtHandle = "left";
+    if (sp && tp) {
+      const dx = tp.x - sp.x;
+      const dy = tp.y - sp.y;
+      // Target is below and to the left (row wrap) or same column
+      if (dx < 50 && Math.abs(dy) > 20) {
+        srcHandle = "bottom";
+        tgtHandle = "top";
+      }
+    }
     return {
       id: `e-${box.id}-${next.id}`,
-      source: box.id, sourceHandle: "right",
-      target: next.id, targetHandle: "left",
+      source: box.id, sourceHandle: srcHandle,
+      target: next.id, targetHandle: tgtHandle,
       type: "smoothstep",
       animated: false,
       style: { stroke: `${C.blue}70`, strokeWidth: 1.5 },

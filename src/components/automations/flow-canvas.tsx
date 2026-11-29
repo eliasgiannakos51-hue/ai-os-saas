@@ -477,19 +477,9 @@ function AutomationNode({ data, selected }: NodeProps) {
           )}
         </div>
 
-        {/* Output port — right */}
+        {/* Output port */}
         <Handle type="source" position={Position.Right} id="right"
           style={{ background: accent, border: `2px solid ${C.panel}`, width: 10, height: 10, borderRadius: "50%", right: -5 }} />
-
-        {/* Bottom output port — for connecting to next row */}
-        <Handle type="source" position={Position.Bottom} id="bottom"
-          style={{ background: accent, border: `2px solid ${C.panel}`, width: 8, height: 8, borderRadius: "50%", bottom: -4, opacity: 0.6 }} />
-
-        {/* Top input port — for receiving from previous row */}
-        {!isStart && (
-          <Handle type="target" position={Position.Top} id="top"
-            style={{ background: C.textSub, border: `2px solid ${C.panel}`, width: 8, height: 8, borderRadius: "50%", top: -4, opacity: 0.6 }} />
-        )}
       </div>
 
       {/* IF true/false labels */}
@@ -910,6 +900,14 @@ function FlowCanvasInner({
   // ("Maximum update depth", seen in the browser harness, 2026-11-28).
   useEffect(() => { setNodes(initialNodes); setEdges(initialEdges); }, [boxes, graphEdges, savedLayout, progress]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Performance: hide edges while dragging to prevent lag with 113 nodes.
+  const [dragging, setDragging] = useState(false);
+  const dragTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const onNodeDragStart = useCallback(() => {
+    setDragging(true);
+    if (dragTimeout.current) clearTimeout(dragTimeout.current);
+  }, []);
+
   // THE CONNECTIONS A PERSON DRAWS. The whole new set goes to the server
   // (PATCH edges), which refuses a cycle, a duplicate or an unknown box; the
   // canvas redraws from what it keeps. A flow with no saved connections is a
@@ -926,6 +924,8 @@ function FlowCanvasInner({
     onGraphChange({ edges: currentEdges.filter((e) => !ids.has(e.id)) });
   }, [onGraphChange, currentEdges]);
   const onNodeDragStop = useCallback(() => {
+    // Restore edges after drag (hidden during drag for performance)
+    dragTimeout.current = setTimeout(() => setDragging(false), 100);
     if (!onGraphChange) return;
     const layout: Record<string, NodePosition> = {};
     for (const n of reactFlowInstance.getNodes()) if (n.id !== "__add__") layout[n.id] = { x: n.position.x, y: n.position.y };
@@ -1024,13 +1024,14 @@ function FlowCanvasInner({
       onKeyDown={onKeyDown} tabIndex={0}>
       <ReactFlow
         nodes={nodes.map((n) => ({ ...n, selected: n.id === chosen, deletable: false }))}
-        edges={edges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
+        edges={dragging ? [] : edges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
         onNodeClick={(e, n) => { closeContext(); onNodeClick(e, n); }}
         onNodeDoubleClick={(_, n) => { if (n.id !== "__add__") onChoose(n.id); }}
         onNodeContextMenu={onNodeContextMenu} onPaneClick={closeContext}
         nodeTypes={nodeTypes}
         nodesConnectable={Boolean(onGraphChange)}
-        onConnect={onConnect} onEdgesDelete={onEdgesDelete} onNodeDragStop={onNodeDragStop}
+        onConnect={onConnect} onEdgesDelete={onEdgesDelete}
+        onNodeDragStart={onNodeDragStart} onNodeDragStop={onNodeDragStop}
         minZoom={0.3} panOnDrag zoomOnScroll panOnScroll
         proOptions={{ hideAttribution: true }} style={{ background: C.bg }}
         deleteKeyCode={onGraphChange ? ["Delete", "Backspace"] : null} defaultEdgeOptions={{ type: "default", style: { stroke: `${C.blue}60`, strokeWidth: 2 }, markerEnd: { type: MarkerType.ArrowClosed, width: 12, height: 12, color: `${C.blue}60` } }}>

@@ -134,6 +134,9 @@ export function AutomationShell({
   const [open, setOpen] = useState<Open>(initialOpenId ? "flow" : null);
   const [runs, setRuns] = useState<ShownRun[]>(() => initialRuns.map(readShownRun));
   const [chosen, setChosen] = useState<string | null>(null);
+  const [editorTab, setEditorTab] = useState<"editor" | "executions">("editor");
+  const [disabledNodes, setDisabledNodes] = useState<Set<string>>(new Set());
+  const [clipboard, setClipboard] = useState<Box[]>([]);
   const [running, setRunning] = useState<Running>(null);
   const [busyRun, setBusyRun] = useState<string | null>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -637,7 +640,36 @@ export function AutomationShell({
                 </button>
               </div>
 
-              {shown.boxes.length === 0 ? (
+              {/* ── §1 EDITOR / EXECUTIONS TABS (n8n-style) ── */}
+              <div className="flex items-center gap-0 rounded-lg overflow-hidden mb-2" style={{ background: "#101321", border: "1px solid #252C40", width: "fit-content" }}>
+                {(["editor", "executions"] as const).map((tab) => (
+                  <button key={tab} type="button" onClick={() => setEditorTab(tab)}
+                    className="px-4 py-1.5 text-xs font-medium transition-colors"
+                    style={{
+                      background: editorTab === tab ? "#2684FF" : "transparent",
+                      color: editorTab === tab ? "#F5F7FF" : "#9299AC",
+                    }}>
+                    {tab === "editor" ? "Editor" : "Executions"}
+                  </button>
+                ))}
+              </div>
+
+              {editorTab === "executions" ? (
+                <section className="space-y-2 rounded-lg p-3" style={{ background: "#101321", border: "1px solid #252C40" }}>
+                  <h2 className="text-xs font-medium mb-2" style={{ color: "#F5F7FF" }}>Execution History</h2>
+                  <RunHistory
+                    key={shown.id}
+                    runs={runs.filter((r) => r.flowId === shown.id)}
+                    boxes={shown.boxes}
+                    locale={locale}
+                    timeZone={shown.timeZone}
+                    busy={busyRun}
+                    onApprove={(run) => void decide(run, true)}
+                    onCancel={(run) => void decide(run, false)}
+                    openId={initialRunId}
+                  />
+                </section>
+              ) : shown.boxes.length === 0 ? (
                 <p className="text-xs text-warning">{t("errors.broken")}</p>
               ) : (
                 /* ── n8n-STYLE LAYOUT: canvas + right panel ── */
@@ -669,6 +701,11 @@ export function AutomationShell({
                         })();
                       }}
                       onUndo={() => { if (shown.version > 1) void undo(shown); }}
+                      disabledNodes={disabledNodes}
+                      onToggleDisable={(boxId) => setDisabledNodes((prev) => { const next = new Set(prev); if (next.has(boxId)) next.delete(boxId); else next.add(boxId); return next; })}
+                      onRun={() => void runIt(shown, false)}
+                      onCopyNodes={(ids) => { const copied = shown.boxes.filter((b) => ids.includes(b.id)); setClipboard(copied); }}
+                      onPasteNodes={() => { if (clipboard.length === 0) return; const newBoxes = clipboard.map((b) => ({ ...b, id: `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}` })); const boxes = [...shown.boxes, ...newBoxes]; void (async () => { const data = await call(`/api/automations/flows/${shown.id}`, "PATCH", { boxes }, "save"); if (data) placeFlow(data.flow); })(); }}
                       onAdd={(addKind) => {
                         const newId = `b${Date.now().toString(36)}`;
                         let newBox: Box;

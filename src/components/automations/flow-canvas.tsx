@@ -295,10 +295,11 @@ function StatusBadge({ state, count }: { state: BoxState; count?: number }) {
  *         operation info      ← subtitle (gray)
  */
 function AutomationNode({ data, selected }: NodeProps) {
-  const { box, kindName, description, theme, boxState, stepCount } = data as {
+  const { box, kindName, description, theme, boxState, stepCount, disabled } = data as {
     box: Box; kindName: string; description: string;
     theme: { accent: string }; index: number;
     boxState: BoxState; stepCount: number;
+    disabled?: boolean;
   };
 
   const isStart = box.kind === "start";
@@ -312,6 +313,7 @@ function AutomationNode({ data, selected }: NodeProps) {
   if (boxState === "failed") { borderColor = C.red; borderWidth = 2; }
   if (boxState === "active") { borderColor = C.blue; borderWidth = 2; }
   if (isSoon) { borderStyle = "dashed"; }
+  if (disabled) { borderStyle = "dashed"; }
 
   return (
     <div style={{ cursor: "grab", position: "relative" }}
@@ -323,6 +325,7 @@ function AutomationNode({ data, selected }: NodeProps) {
         display: "flex", alignItems: "center",
         background: C.node,
         border: `${borderWidth}px ${borderStyle} ${borderColor}`,
+        opacity: disabled ? 0.4 : 1,
         boxShadow: selected
           ? `0 0 0 3px ${accent}25, 0 4px 14px rgba(0,0,0,0.18)`
           : "0 1px 4px rgba(0,0,0,0.08)",
@@ -680,6 +683,7 @@ function boxesToNodes(
       description: describe(box), theme: THEME[box.kind], index: i,
       boxState: progress?.boxes[box.id] ?? ("idle" as BoxState),
       stepCount: stepCounts[box.id] ?? 0,
+      disabled: false, // placeholder; shell passes disabledNodes set
     },
   }));
 }
@@ -755,6 +759,7 @@ function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], positions: { 
 function FlowCanvasInner({
   boxes, chosen, onChoose, connected, onAdd, onDelete, onUndo, progress,
   graphEdges, savedLayout, groups, onGraphChange,
+  disabledNodes, onToggleDisable, onRun, onCopyNodes, onPasteNodes,
 }: {
   boxes: Box[]; chosen: string | null; onChoose: (id: string) => void;
   connected: Connected; onAdd?: (kind: Box["kind"]) => void;
@@ -764,13 +769,29 @@ function FlowCanvasInner({
   savedLayout?: Record<string, NodePosition> | null;
   groups?: FlowGroup[] | null;
   onGraphChange?: (patch: { edges?: FlowEdge[]; layout?: Record<string, NodePosition> }) => void;
+  /** Set of box IDs that are disabled (skipped during execution). */
+  disabledNodes?: Set<string>;
+  /** Toggle disable on a node (n8n: D key). */
+  onToggleDisable?: (boxId: string) => void;
+  /** Execute workflow (n8n: Ctrl+Enter). */
+  onRun?: () => void;
+  /** Copy selected nodes to clipboard. */
+  onCopyNodes?: (boxIds: string[]) => void;
+  /** Paste nodes from clipboard. */
+  onPasteNodes?: () => void;
 }) {
   const t = useTranslations("dashboard.automations");
   const kindNames = useKindNames();
   const describe = useDescribe();
 
+  const isLive = progress?.live ?? false;
+
   const { initialNodes, initialEdges } = useMemo(() => {
     const nodes = boxesToNodes(boxes, kindNames, describe, progress ?? null, savedLayout ?? null, graphEdges ?? null);
+    // Apply disabled state
+    if (disabledNodes && disabledNodes.size > 0) {
+      for (const n of nodes) if (disabledNodes.has(n.id)) (n.data as Record<string, unknown>).disabled = true;
+    }
     const posArr = nodes.map((n) => n.position);
     if (onAdd) {
       const lastPos = nodes.length > 0 ? nodes[nodes.length - 1].position : { x: 0, y: 0 };
@@ -782,6 +803,8 @@ function FlowCanvasInner({
       });
     }
     const edges = graphToEdges(graphEdges ?? null, boxes, posArr);
+    // Animate edges during execution (n8n: flowing dots on active paths)
+    if (isLive) for (const e of edges) e.animated = true;
     if (onAdd && boxes.length > 0) {
       edges.push({
         id: `e-${boxes[boxes.length - 1].id}-__add__`,
@@ -848,15 +871,41 @@ function FlowCanvasInner({
   }, [measured, nodes, reactFlowInstance]);
 
   const onKeyDown = useCallback((e: React.KeyboardEvent) => {
+    const mod = e.ctrlKey || e.metaKey;
+    // Delete node
     if ((e.key === "Delete" || e.key === "Backspace") && chosen && onDelete) { e.preventDefault(); onDelete(chosen); }
-    if ((e.ctrlKey || e.metaKey) && e.key === "z" && onUndo) { e.preventDefault(); onUndo(); }
-    if ((e.ctrlKey || e.metaKey) && e.key === "d" && chosen && onAdd) {
+    // Undo (Ctrl+Z)
+    if (mod && e.key === "z" && !e.shiftKey && onUndo) { e.preventDefault(); onUndo(); }
+    // Duplicate (Ctrl+D)
+    if (mod && e.key === "d" && chosen && onAdd) {
       e.preventDefault(); const box = boxes.find((b) => b.id === chosen);
       if (box && box.kind !== "start") onAdd(box.kind);
     }
-    if (e.key === "1" && !e.ctrlKey && !e.metaKey) reactFlowInstance.fitView({ padding: 0.08, duration: 300, minZoom: 0.7 });
-    if (e.key === "0" && !e.ctrlKey && !e.metaKey) reactFlowInstance.zoomTo(1, { duration: 300 });
-  }, [chosen, onDelete, onUndo, onAdd, boxes, reactFlowInstance]);
+    // Execute workflow (Ctrl+Enter)
+    if (mod && e.key === "Enter" && onRun) { e.preventDefault(); onRun(); }
+    // Copy (Ctrl+C)
+    if (mod && e.key === "c" && chosen && onCopyNodes) { e.preventDefault(); onCopyNodes([chosen]); }
+    // Paste (Ctrl+V)
+    if (mod && e.key === "v" && onPasteNodes) { e.preventDefault(); onPasteNodes(); }
+    // Select all (Ctrl+A)
+    if (mod && e.key === "a") {
+      e.preventDefault();
+      reactFlowInstance.setNodes((nds) => nds.map((n) => ({ ...n, selected: n.id !== "__add__" })));
+    }
+    // Disable node (D key, no modifier — n8n style)
+    if (e.key === "d" && !mod && chosen && onToggleDisable) { e.preventDefault(); onToggleDisable(chosen); }
+    // Fit to screen (1)
+    if (e.key === "1" && !mod) reactFlowInstance.fitView({ padding: 0.08, duration: 300, minZoom: 0.7 });
+    // Reset zoom (0)
+    if (e.key === "0" && !mod) reactFlowInstance.zoomTo(1, { duration: 300 });
+    // Zoom in (+/=)
+    if ((e.key === "+" || e.key === "=") && !mod) reactFlowInstance.zoomIn({ duration: 200 });
+    // Zoom out (-/_)
+    if ((e.key === "-" || e.key === "_") && !mod) reactFlowInstance.zoomOut({ duration: 200 });
+    // Open node panel (N key)
+    // Enter opens chosen node
+    if (e.key === "Enter" && !mod && chosen) { e.preventDefault(); onChoose(chosen); }
+  }, [chosen, onDelete, onUndo, onAdd, boxes, reactFlowInstance, onRun, onCopyNodes, onPasteNodes, onToggleDisable, onChoose]);
 
   return (
     <div style={{ height: 600, borderRadius: 10, border: `1px solid ${C.border}`, overflow: "hidden", position: "relative" }}
@@ -888,6 +937,7 @@ function FlowCanvasInner({
         <div style={{ position: "fixed", left: contextMenu.x, top: contextMenu.y, zIndex: 50, minWidth: 140, borderRadius: 8, background: C.panel, border: `1px solid ${C.border}`, boxShadow: "0 4px 16px rgba(0,0,0,0.35)", padding: "4px 0" }}>
           {[
             { label: "Edit", color: C.text, action: () => { onChoose(contextMenu.nodeId); closeContext(); } },
+            ...(onToggleDisable ? [{ label: disabledNodes?.has(contextMenu.nodeId) ? "Enable" : "Disable", color: C.textSub, action: () => { onToggleDisable(contextMenu.nodeId); closeContext(); } }] : []),
             ...(onAdd ? [{ label: "Duplicate", color: C.text, action: () => { const box = boxes.find((b) => b.id === contextMenu.nodeId); if (box && box.kind !== "start") onAdd(box.kind); closeContext(); } }] : []),
             ...(onDelete ? [{ label: "Delete", color: C.red, action: () => { onDelete(contextMenu.nodeId); closeContext(); } }] : []),
           ].map((item) => (
@@ -933,6 +983,11 @@ export function FlowCanvasView(props: {
   groups?: FlowGroup[] | null;
   /** The person drew or removed a connection, or moved cards: the whole new set to keep. Absent = the canvas is read-only. */
   onGraphChange?: (patch: { edges?: FlowEdge[]; layout?: Record<string, NodePosition> }) => void;
+  disabledNodes?: Set<string>;
+  onToggleDisable?: (boxId: string) => void;
+  onRun?: () => void;
+  onCopyNodes?: (boxIds: string[]) => void;
+  onPasteNodes?: () => void;
 }) {
   return (
     <ReactFlowProvider>

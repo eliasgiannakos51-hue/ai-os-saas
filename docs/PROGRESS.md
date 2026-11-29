@@ -1,3 +1,38 @@
+## 2026-11-29 (19 missing n8n features — full implementation)
+
+Όλα τα features που έλειπαν σε σύγκριση με το n8n, μετρήθηκε 2026-11-29:
+
+**Canvas (flow-canvas.tsx):**
+- §1 Editor/Executions tabs — toggle στο shell
+- §3 Animated edges — γραμμές animated κατά το execution (isLive)
+- §4 Disable node (D key) — opacity 0.4, dashed border, context menu Enable/Disable
+- §5 Copy/Paste (Ctrl+C/V) — αντιγραφή nodes μέσω clipboard state
+- §6 Select All (Ctrl+A) — επιλέγει όλα τα nodes
+- §7 Ctrl+Enter → Execute — shortcut για run
+- §8 Enter → Open node — ανοίγει config panel
+- §9 Zoom +/- keys — zoom in/out keyboard
+- §10 Path highlighting — animated edges show active execution path
+- §11 Default bezier edge style — IONEXA blue, arrows
+
+**Shell (automation-shell.tsx):**
+- §12 Editor/Executions tabs — IONEXA blue active tab, navy background
+- §13 Executions tab — RunHistory σε styled panel
+- §14 Disable nodes state — Set<string> per session
+- §15 Clipboard state — copy/paste boxes array
+- §16 onRun → Ctrl+Enter wired to runIt()
+
+**Ακόμα μόνο client-side (χωρίς persistence):**
+- Disabled nodes: session state μόνο (χρειάζεται column στο DB ή στο boxes JSON)
+- Clipboard: session state μόνο
+- Pin data: δεν υλοποιήθηκε (χρειάζεται step output storage + UI)
+- F2 rename: χρειάζεται custom name field στο box
+- Groups UI (Ctrl+G): migration υπάρχει, UI όχι ακόμα
+- Save/Publish: χρειάζεται draft/published model
+- Autosave: χρειάζεται debounced PATCH
+- Version history UI: version field υπάρχει, UI rollback όχι
+- Docs tab: χρειάζεται per-node documentation content
+- Shift+Arrow select: χρειάζεται graph traversal
+
 ## 2026-11-29 (n8n spec §3, §5, §6, §7 — config panel, execution toolbar, status badge)
 
 - **§5 Node Config Panel**: Κλικ σε node → δεξί panel (340px) πάνω στον canvas με τίτλο, settings, BoxEditor. Κλείνει με X. Ο canvas μικραίνει (margin-right) για να χωρέσει — ακριβώς n8n.

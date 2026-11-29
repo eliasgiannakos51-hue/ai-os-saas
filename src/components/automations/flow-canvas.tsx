@@ -748,8 +748,8 @@ function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], posMap: Map<s
       target: next.id, targetHandle: tgtHandle,
       type: "smoothstep",
       animated: false,
-      style: { stroke: "#ff4444", strokeWidth: 3 },
-      markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: "#ff4444" },
+      style: { stroke: `${C.blue}90`, strokeWidth: 1.5 },
+      markerEnd: { type: MarkerType.ArrowClosed, width: 10, height: 10, color: `${C.blue}90` },
     };
   });
 }

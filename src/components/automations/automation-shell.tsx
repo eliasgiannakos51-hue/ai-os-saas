@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, Bell, ClipboardPaste, Copy, Crown, FileUp, FlaskConical, LayoutTemplate, Link2, Pause, Play, Power, Sparkles, Trash2, Undo2, Zap } from "lucide-react";
+import { ArrowRight, Bell, Check, ClipboardPaste, Copy, Crown, FileUp, FlaskConical, LayoutTemplate, Link2, Pause, Play, Power, Sparkles, Trash2, Undo2, XCircle, Zap } from "lucide-react";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { LargeActionConfirm } from "@/components/credits/cost-estimate";
 import { useCredits } from "@/components/credits/credits-context";
@@ -612,11 +612,25 @@ export function AutomationShell({
           body: (
             <div className="flex flex-1 flex-col gap-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span data-testid="flow-state" data-active={shown.isActive} className={`text-xs ${shown.isActive ? "text-foreground" : "text-muted"}`}>
-                  {shown.isActive ? t("status.on") : t("status.off")}
-                  {shown.isActive && shown.nextRunAt ? ` · ${t("status.next", { when: when(shown.nextRunAt, shown.timeZone) })}` : ""}
-                  {shown.isActive && shown.boxes[0]?.kind === "start" && shown.boxes[0].when === "file_uploaded" ? ` · ${t("status.onFile")}` : ""}
+                {/* §6 Workflow status badge */}
+                <span data-testid="flow-state" data-active={shown.isActive}
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium"
+                  style={{
+                    background: shown.isActive ? "#20C99718" : progress?.live ? "#2684FF18" : progress?.failed ? "#EF444418" : "#252C4060",
+                    color: shown.isActive ? "#20C997" : progress?.live ? "#2684FF" : progress?.failed ? "#EF4444" : "#9299AC",
+                    border: `1px solid ${shown.isActive ? "#20C99730" : progress?.live ? "#2684FF30" : progress?.failed ? "#EF444430" : "#252C40"}`,
+                  }}
+                >
+                  <span className="inline-block h-1.5 w-1.5 rounded-full" style={{
+                    background: shown.isActive ? "#20C997" : progress?.live ? "#2684FF" : progress?.failed ? "#EF4444" : "#9299AC",
+                  }} />
+                  {progress?.live ? "Executing" : progress?.failed ? "Failed" : shown.isActive ? t("status.on") : t("status.off")}
                 </span>
+                {shown.isActive && shown.nextRunAt && (
+                  <span className="text-[10px]" style={{ color: "#9299AC" }}>
+                    {t("status.next", { when: when(shown.nextRunAt, shown.timeZone) })}
+                  </span>
+                )}
                 <button type="button" disabled={running !== null || shown.boxes.length === 0} onClick={() => void toggle(shown)} data-testid="flow-toggle" className={`${buttonClass} ms-auto`}>
                   {shown.isActive ? <Pause className="h-3.5 w-3.5" aria-hidden="true" /> : <Power className="h-3.5 w-3.5" aria-hidden="true" />}
                   {shown.isActive ? t("turnOff") : t("turnOn")}
@@ -626,126 +640,178 @@ export function AutomationShell({
               {shown.boxes.length === 0 ? (
                 <p className="text-xs text-warning">{t("errors.broken")}</p>
               ) : (
-                <FlowCanvasView
-                  boxes={shown.boxes}
-                  chosen={chosen}
-                  onChoose={(id) => setChosen((c) => (c === id ? null : id))}
-                  connected={connected}
-                  progress={progress}
-                  graphEdges={canvasCards ? shown.edges : null}
-                  savedLayout={canvasCards ? shown.layout : null}
-                  groups={groupsSubflows ? shown.groups : null}
-                  onGraphChange={canvasCards ? (patch) => {
-                    void (async () => {
-                      const data = await call(`/api/automations/flows/${shown.id}`, "PATCH", patch, "save");
-                      if (data) placeFlow(data.flow);
-                    })();
-                  } : undefined}
-                  onDelete={(boxId) => {
-                    const boxes = shown.boxes.filter((b) => b.id !== boxId && b.kind !== "start" ? true : b.kind === "start");
-                    if (boxes.length < 2) return;
-                    setChosen(null);
-                    void (async () => {
-                      const data = await call(`/api/automations/flows/${shown.id}`, "PATCH", { boxes: shown.boxes.filter((b) => b.id !== boxId) }, "save");
-                      if (data) placeFlow(data.flow);
-                    })();
-                  }}
-                  onUndo={() => { if (shown.version > 1) void undo(shown); }}
-                  onAdd={(addKind) => {
-                    const newId = `b${Date.now().toString(36)}`;
-                    let newBox: Box;
-                    switch (addKind) {
-                      case "read": newBox = { id: newId, kind: "read", source: "last_emails" }; break;
-                      case "ai": newBox = { id: newId, kind: "ai", instruction: "Summarise" }; break;
-                      case "filter": newBox = { id: newId, kind: "filter", expression: "data is not empty" }; break;
-                      case "code": newBox = { id: newId, kind: "code", language: "javascript", code: "return items;" }; break;
-                      case "wait": newBox = { id: newId, kind: "wait", duration: 60, unit: "seconds" }; break;
-                      case "transform": newBox = { id: newId, kind: "transform", instruction: "Extract the key fields" }; break;
-                      case "note": newBox = { id: newId, kind: "note", text: "" }; break;
-                      case "error_handler": newBox = { id: newId, kind: "error_handler", fallbackAction: "continue" }; break;
-                      case "loop": newBox = { id: newId, kind: "loop", maxIterations: 10 }; break;
-                      case "split": newBox = { id: newId, kind: "split", batchSize: 10 }; break;
-                      case "merge": newBox = { id: newId, kind: "merge", mode: "append" }; break;
-                      case "delay": newBox = { id: newId, kind: "delay", delay: 5, unit: "seconds" }; break;
-                      case "sort": newBox = { id: newId, kind: "sort", field: "name", direction: "asc" }; break;
-                      case "limit": newBox = { id: newId, kind: "limit", maxItems: 10 }; break;
-                      case "remove_duplicates": newBox = { id: newId, kind: "remove_duplicates", field: "id" }; break;
-                      case "summarize": newBox = { id: newId, kind: "summarize", operation: "count", field: "id" }; break;
-                      case "switch": newBox = { id: newId, kind: "switch", field: "status", rules: [] }; break;
-                      case "set": newBox = { id: newId, kind: "set", assignments: [] }; break;
-                      case "compare": newBox = { id: newId, kind: "compare", mode: "find_new" }; break;
-                      case "date_time": newBox = { id: newId, kind: "date_time", operation: "format" }; break;
-                      case "html_extract": newBox = { id: newId, kind: "html_extract", selector: "h1" }; break;
-                      case "text_classifier": newBox = { id: newId, kind: "text_classifier", categories: ["positive", "negative", "neutral"] }; break;
-                      case "sentiment": newBox = { id: newId, kind: "sentiment" }; break;
-                      case "extract_info": newBox = { id: newId, kind: "extract_info", fields: ["name", "email"] }; break;
-                      case "respond_webhook": newBox = { id: newId, kind: "respond_webhook", statusCode: 200 }; break;
-                      case "execute_command": newBox = { id: newId, kind: "execute_command", command: "" }; break;
-                      case "condition": newBox = { id: newId, kind: "condition", test: "has_content" }; break;
-                      case "approval": newBox = { id: newId, kind: "approval" }; break;
-                      case "action": newBox = { id: newId, kind: "action", do: "send_email" }; break;
-                      default: newBox = { id: newId, kind: "ai", instruction: "Summarise" }; break;
-                    }
-                    const boxes = [...shown.boxes, newBox];
-                    void (async () => {
-                      const data = await call(`/api/automations/flows/${shown.id}`, "PATCH", { boxes }, "save");
-                      if (data) { placeFlow(data.flow); setChosen(newId); }
-                    })();
-                  }}
-                />
-              )}
-              {chosenBox ? (
-                <BoxEditor
-                  key={`${shown.id}-${shown.version}-${chosenBox.id}`}
-                  box={chosenBox}
-                  saving={running === "save"}
-                  onSave={(next) => void saveByHand(shown, next)}
-                  onDuplicate={() => {
-                    const idx = shown.boxes.findIndex((b) => b.id === chosenBox.id);
-                    if (idx < 0) return;
-                    const newId = `b${Date.now().toString(36)}`;
-                    const copy = { ...chosenBox, id: newId } as Box;
-                    const boxes = [...shown.boxes];
-                    boxes.splice(idx + 1, 0, copy);
-                    void (async () => {
-                      const data = await call(`/api/automations/flows/${shown.id}`, "PATCH", { boxes }, "save");
-                      if (data) { placeFlow(data.flow); setChosen(newId); }
-                    })();
-                  }}
-                  lastOutput={shownRuns[0]?.steps?.find((s) => s.box === chosenBox.id)?.status === "ok"
-                    ? shownRuns[0]?.output ?? null
-                    : null}
-                />
-              ) : null}
+                /* ── n8n-STYLE LAYOUT: canvas + right panel ── */
+                <div className="flex gap-0" style={{ position: "relative" }}>
+                  {/* Canvas takes all space; shrinks when panel is open */}
+                  <div className={`flex-1 min-w-0 ${chosenBox ? "me-[340px]" : ""}`} style={{ transition: "margin 0.2s" }}>
+                    <FlowCanvasView
+                      boxes={shown.boxes}
+                      chosen={chosen}
+                      onChoose={(id) => setChosen((c) => (c === id ? null : id))}
+                      connected={connected}
+                      progress={progress}
+                      graphEdges={canvasCards ? shown.edges : null}
+                      savedLayout={canvasCards ? shown.layout : null}
+                      groups={groupsSubflows ? shown.groups : null}
+                      onGraphChange={canvasCards ? (patch) => {
+                        void (async () => {
+                          const data = await call(`/api/automations/flows/${shown.id}`, "PATCH", patch, "save");
+                          if (data) placeFlow(data.flow);
+                        })();
+                      } : undefined}
+                      onDelete={(boxId) => {
+                        const boxes = shown.boxes.filter((b) => b.id !== boxId && b.kind !== "start" ? true : b.kind === "start");
+                        if (boxes.length < 2) return;
+                        setChosen(null);
+                        void (async () => {
+                          const data = await call(`/api/automations/flows/${shown.id}`, "PATCH", { boxes: shown.boxes.filter((b) => b.id !== boxId) }, "save");
+                          if (data) placeFlow(data.flow);
+                        })();
+                      }}
+                      onUndo={() => { if (shown.version > 1) void undo(shown); }}
+                      onAdd={(addKind) => {
+                        const newId = `b${Date.now().toString(36)}`;
+                        let newBox: Box;
+                        switch (addKind) {
+                          case "read": newBox = { id: newId, kind: "read", source: "last_emails" }; break;
+                          case "ai": newBox = { id: newId, kind: "ai", instruction: "Summarise" }; break;
+                          case "filter": newBox = { id: newId, kind: "filter", expression: "data is not empty" }; break;
+                          case "code": newBox = { id: newId, kind: "code", language: "javascript", code: "return items;" }; break;
+                          case "wait": newBox = { id: newId, kind: "wait", duration: 60, unit: "seconds" }; break;
+                          case "transform": newBox = { id: newId, kind: "transform", instruction: "Extract the key fields" }; break;
+                          case "note": newBox = { id: newId, kind: "note", text: "" }; break;
+                          case "error_handler": newBox = { id: newId, kind: "error_handler", fallbackAction: "continue" }; break;
+                          case "loop": newBox = { id: newId, kind: "loop", maxIterations: 10 }; break;
+                          case "split": newBox = { id: newId, kind: "split", batchSize: 10 }; break;
+                          case "merge": newBox = { id: newId, kind: "merge", mode: "append" }; break;
+                          case "delay": newBox = { id: newId, kind: "delay", delay: 5, unit: "seconds" }; break;
+                          case "sort": newBox = { id: newId, kind: "sort", field: "name", direction: "asc" }; break;
+                          case "limit": newBox = { id: newId, kind: "limit", maxItems: 10 }; break;
+                          case "remove_duplicates": newBox = { id: newId, kind: "remove_duplicates", field: "id" }; break;
+                          case "summarize": newBox = { id: newId, kind: "summarize", operation: "count", field: "id" }; break;
+                          case "switch": newBox = { id: newId, kind: "switch", field: "status", rules: [] }; break;
+                          case "set": newBox = { id: newId, kind: "set", assignments: [] }; break;
+                          case "compare": newBox = { id: newId, kind: "compare", mode: "find_new" }; break;
+                          case "date_time": newBox = { id: newId, kind: "date_time", operation: "format" }; break;
+                          case "html_extract": newBox = { id: newId, kind: "html_extract", selector: "h1" }; break;
+                          case "text_classifier": newBox = { id: newId, kind: "text_classifier", categories: ["positive", "negative", "neutral"] }; break;
+                          case "sentiment": newBox = { id: newId, kind: "sentiment" }; break;
+                          case "extract_info": newBox = { id: newId, kind: "extract_info", fields: ["name", "email"] }; break;
+                          case "respond_webhook": newBox = { id: newId, kind: "respond_webhook", statusCode: 200 }; break;
+                          case "execute_command": newBox = { id: newId, kind: "execute_command", command: "" }; break;
+                          case "condition": newBox = { id: newId, kind: "condition", test: "has_content" }; break;
+                          case "approval": newBox = { id: newId, kind: "approval" }; break;
+                          case "action": newBox = { id: newId, kind: "action", do: "send_email" }; break;
+                          default: newBox = { id: newId, kind: "ai", instruction: "Summarise" }; break;
+                        }
+                        const boxes = [...shown.boxes, newBox];
+                        void (async () => {
+                          const data = await call(`/api/automations/flows/${shown.id}`, "PATCH", { boxes }, "save");
+                          if (data) { placeFlow(data.flow); setChosen(newId); }
+                        })();
+                      }}
+                    />
 
-              {/* Clean action bar — just buttons, no wall of text */}
-              <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
-                  disabled={running !== null || !configured || shown.boxes.length === 0}
-                  onClick={() => withConfirm(runPrice, () => void runIt(shown, true))}
-                  data-testid="flow-try"
-                  className={buttonClass}
-                >
-                  {running === "try" ? <ThinkingIndicator size="sm" /> : <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />}
-                  {t("try")}
-                </button>
-                <button
-                  type="button"
-                  disabled={running !== null || !configured || shown.boxes.length === 0}
-                  onClick={() => withConfirm(runPrice, () => void runIt(shown, false))}
-                  data-testid="flow-run-now"
-                  className={buttonClass}
-                >
-                  {running === "run" ? <ThinkingIndicator size="sm" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
-                  {t("runNow")}
-                </button>
-                {runPrice > 0 && (
-                  <span className="text-[10px] text-muted">
-                    <Zap className="inline h-3 w-3" aria-hidden="true" /> {t("priceRun", { count: runPrice })}
-                  </span>
-                )}
-              </div>
+                    {/* ── §7 EXECUTION TOOLBAR (bottom bar, n8n-style) ── */}
+                    <div className="mt-1 flex items-center gap-2 rounded-lg px-3 py-1.5" style={{ background: "#101321", border: "1px solid #252C40" }}>
+                      <button
+                        type="button"
+                        disabled={running !== null || !configured || shown.boxes.length === 0}
+                        onClick={() => withConfirm(runPrice, () => void runIt(shown, true))}
+                        data-testid="flow-try"
+                        className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-white hover:opacity-80 disabled:opacity-40"
+                        style={{ background: "#252C40" }}
+                      >
+                        {running === "try" ? <ThinkingIndicator size="sm" /> : <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />}
+                        {t("try")}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={running !== null || !configured || shown.boxes.length === 0}
+                        onClick={() => withConfirm(runPrice, () => void runIt(shown, false))}
+                        data-testid="flow-run-now"
+                        className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-white hover:opacity-80 disabled:opacity-40"
+                        style={{ background: "#2684FF" }}
+                      >
+                        {running === "run" ? <ThinkingIndicator size="sm" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
+                        {t("runNow")}
+                      </button>
+                      {runPrice > 0 && (
+                        <span className="text-[10px]" style={{ color: "#9299AC" }}>
+                          <Zap className="inline h-3 w-3" aria-hidden="true" /> {t("priceRun", { count: runPrice })}
+                        </span>
+                      )}
+                      {/* Execution status */}
+                      <span className="ms-auto text-[10px]" style={{ color: "#9299AC" }}>
+                        {progress?.live ? (
+                          <span className="flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-full animate-pulse" style={{ background: "#2684FF" }} /> Executing…</span>
+                        ) : progress?.failed ? (
+                          <span className="flex items-center gap-1"><XCircle className="h-3 w-3" style={{ color: "#EF4444" }} /> Failed</span>
+                        ) : running === "run" || running === "try" ? (
+                          <span className="flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-full animate-pulse" style={{ background: "#2684FF" }} /> Running…</span>
+                        ) : null}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* ── §5 NODE CONFIG PANEL (right side, n8n-style) ── */}
+                  {chosenBox && (
+                    <div
+                      className="absolute top-0 bottom-0 overflow-y-auto"
+                      style={{
+                        right: 0, width: 340,
+                        background: "#101321", borderLeft: "1px solid #252C40",
+                        borderRadius: "0 10px 10px 0",
+                        zIndex: 20,
+                      }}
+                    >
+                      {/* Panel header */}
+                      <div className="flex items-center gap-2 px-4 py-3" style={{ borderBottom: "1px solid #252C40" }}>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-semibold truncate" style={{ color: "#F5F7FF" }}>
+                            {chosenBox.kind === "start" ? "Start" : chosenBox.kind.replace(/_/g, " ")}
+                          </div>
+                          <div className="text-[10px] truncate" style={{ color: "#9299AC" }}>
+                            Node Settings
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setChosen(null)}
+                          className="p-1 rounded hover:bg-white/10"
+                          style={{ color: "#9299AC" }}
+                        >
+                          <XCircle className="h-4 w-4" />
+                        </button>
+                      </div>
+                      {/* BoxEditor content */}
+                      <div className="p-3">
+                        <BoxEditor
+                          key={`${shown.id}-${shown.version}-${chosenBox.id}`}
+                          box={chosenBox}
+                          saving={running === "save"}
+                          onSave={(next) => void saveByHand(shown, next)}
+                          onDuplicate={() => {
+                            const idx = shown.boxes.findIndex((b) => b.id === chosenBox.id);
+                            if (idx < 0) return;
+                            const newId = `b${Date.now().toString(36)}`;
+                            const copy = { ...chosenBox, id: newId } as Box;
+                            const boxes = [...shown.boxes];
+                            boxes.splice(idx + 1, 0, copy);
+                            void (async () => {
+                              const data = await call(`/api/automations/flows/${shown.id}`, "PATCH", { boxes }, "save");
+                              if (data) { placeFlow(data.flow); setChosen(newId); }
+                            })();
+                          }}
+                          lastOutput={shownRuns[0]?.steps?.find((s) => s.box === chosenBox.id)?.status === "ok"
+                            ? shownRuns[0]?.output ?? null
+                            : null}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               {modes && (
                 <ModeForm

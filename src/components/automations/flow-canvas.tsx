@@ -872,7 +872,7 @@ function FlowCanvasInner({
         onConnect={onConnect} onEdgesDelete={onEdgesDelete} onNodeDragStop={onNodeDragStop}
         minZoom={0.3} panOnDrag zoomOnScroll panOnScroll
         proOptions={{ hideAttribution: true }} style={{ background: C.bg }}
-        deleteKeyCode={onGraphChange ? ["Delete", "Backspace"] : null} defaultEdgeOptions={{ type: "default" }}>
+        deleteKeyCode={onGraphChange ? ["Delete", "Backspace"] : null} defaultEdgeOptions={{ type: "default", style: { stroke: `${C.blue}60`, strokeWidth: 2 }, markerEnd: { type: MarkerType.ArrowClosed, width: 12, height: 12, color: `${C.blue}60` } }}>
         <Background variant={BackgroundVariant.Dots} gap={20} size={1} color={`${C.textSub}30`} />
         <Controls showInteractive={false} style={{ background: C.panel, border: `1px solid ${C.border}`, borderRadius: 8, boxShadow: "0 1px 4px rgba(0,0,0,0.25)" }} />
         {/* Minimap only when canvas is bigger than viewport (spec #15) */}

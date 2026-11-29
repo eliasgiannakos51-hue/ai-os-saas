@@ -1,3 +1,11 @@
+## 2026-11-29 (n8n spec §3, §5, §6, §7 — config panel, execution toolbar, status badge)
+
+- **§5 Node Config Panel**: Κλικ σε node → δεξί panel (340px) πάνω στον canvas με τίτλο, settings, BoxEditor. Κλείνει με X. Ο canvas μικραίνει (margin-right) για να χωρέσει — ακριβώς n8n.
+- **§7 Execution Toolbar**: Κάτω από τον canvas: Try/Run buttons με IONEXA colors (#2684FF run, #252C40 try), execution status (live pulse / failed icon), credits.
+- **§6 Status Badge**: Pill badge πάνω αριστερά (πράσινο Active, μπλε Executing, κόκκινο Failed, γκρι Off) με χρωματιστό dot.
+- **§3 Bezier Connections**: Default edge options με IONEXA blue, arrow markers. Νέες γραμμές σχεδιάζονται bezier.
+- **Build πέρασε** (μετρήθηκε 2026-11-29).
+
 ## 2026-11-29 (IONEXA palette + dagre layout — flow-canvas.tsx)
 
 - **IONEXA color palette (spec §2) εφαρμόστηκε πλήρως** στο `flow-canvas.tsx`:

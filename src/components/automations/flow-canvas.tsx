@@ -233,7 +233,87 @@ function useDescribe() {
 
 /* ───────────────────── NODE ICON ───────────────────── */
 
-function NodeIcon({ kind, size = 16 }: { kind: Box["kind"]; size?: number }) {
+/** Brand icon letters for services — shown as bold text in colored circles */
+const SOURCE_BRAND: Record<string, { letter: string; color: string }> = {
+  salesforce_records: { letter: "SF", color: "#00A1E0" },
+  google_sheets: { letter: "G", color: "#0F9D58" },
+  last_emails: { letter: "✉", color: "#EA4335" },
+  shopify_orders: { letter: "S", color: "#96BF48" },
+  hubspot_contacts: { letter: "H", color: "#FF7A59" },
+  jira_issues: { letter: "J", color: "#0052CC" },
+  github_issues: { letter: "GH", color: "#6e40c9" },
+  zendesk_tickets: { letter: "Z", color: "#03363D" },
+  notion_pages: { letter: "N", color: "#000000" },
+  discord_messages: { letter: "D", color: "#5865F2" },
+  slack_messages: { letter: "S", color: "#4A154B" },
+  google_drive_files: { letter: "GD", color: "#1FA463" },
+  dropbox_files: { letter: "DB", color: "#0061FF" },
+  postgres_query: { letter: "PG", color: "#336791" },
+  mysql_query: { letter: "MY", color: "#4479A1" },
+  mongodb_query: { letter: "MG", color: "#47A248" },
+  stripe_payments: { letter: "$", color: "#635BFF" },
+  trello_cards: { letter: "T", color: "#0079BF" },
+  asana_tasks: { letter: "A", color: "#F06A6A" },
+  airtable_records: { letter: "AT", color: "#18BFFF" },
+  rss_feed: { letter: "RSS", color: "#F26522" },
+  http_request: { letter: "⇄", color: "#357EF7" },
+  database_query: { letter: "DB", color: "#357EF7" },
+  crm_contacts: { letter: "CRM", color: "#FF7A59" },
+  analytics_report: { letter: "📊", color: "#F9AB00" },
+  bigquery_query: { letter: "BQ", color: "#4285F4" },
+  elasticsearch_query: { letter: "ES", color: "#FEC514" },
+  woocommerce_orders: { letter: "WC", color: "#96588A" },
+  linear_issues: { letter: "L", color: "#5E6AD2" },
+};
+
+const ACTION_BRAND: Record<string, { letter: string; color: string }> = {
+  send_telegram: { letter: "TG", color: "#26A5E4" },
+  send_email: { letter: "✉", color: "#EA4335" },
+  send_slack: { letter: "S", color: "#4A154B" },
+  send_discord: { letter: "D", color: "#5865F2" },
+  send_whatsapp: { letter: "WA", color: "#25D366" },
+  send_sms: { letter: "SMS", color: "#357EF7" },
+  post_instagram: { letter: "IG", color: "#E4405F" },
+  post_facebook: { letter: "FB", color: "#1877F2" },
+  post_twitter: { letter: "X", color: "#000000" },
+  post_linkedin: { letter: "in", color: "#0A66C2" },
+  sheets_write: { letter: "G", color: "#0F9D58" },
+  notion_write: { letter: "N", color: "#000000" },
+  google_drive_upload: { letter: "GD", color: "#1FA463" },
+  jira_create: { letter: "J", color: "#0052CC" },
+  github_create: { letter: "GH", color: "#6e40c9" },
+  hubspot_update: { letter: "H", color: "#FF7A59" },
+  shopify_update: { letter: "S", color: "#96BF48" },
+  http_request: { letter: "⇄", color: "#357EF7" },
+  teams_send: { letter: "T", color: "#6264A7" },
+  google_chat_send: { letter: "GC", color: "#00AC47" },
+  salesforce_create: { letter: "SF", color: "#00A1E0" },
+  stripe_charge: { letter: "$", color: "#635BFF" },
+  s3_upload: { letter: "S3", color: "#FF9900" },
+  wordpress_post: { letter: "WP", color: "#21759B" },
+  youtube_upload: { letter: "YT", color: "#FF0000" },
+  mailchimp_add: { letter: "MC", color: "#FFE01B" },
+  openai_generate: { letter: "AI", color: "#10A37F" },
+  postgres_insert: { letter: "PG", color: "#336791" },
+  mongodb_insert: { letter: "MG", color: "#47A248" },
+  mysql_insert: { letter: "MY", color: "#4479A1" },
+  dropbox_upload: { letter: "DB", color: "#0061FF" },
+  zendesk_create: { letter: "Z", color: "#03363D" },
+};
+
+/** Returns the brand icon for a Read source or Action, or the generic lucide icon. */
+function NodeIcon({ kind, size = 16, box }: { kind: Box["kind"]; size?: number; box?: Box }) {
+  // Brand icon for Read sources
+  if (kind === "read" && box && "source" in box) {
+    const brand = SOURCE_BRAND[box.source as string];
+    if (brand) return <span style={{ fontSize: size * 0.7, fontWeight: 800, color: "#fff", lineHeight: 1 }}>{brand.letter}</span>;
+  }
+  // Brand icon for Actions
+  if (kind === "action" && box && "do" in box) {
+    const brand = ACTION_BRAND[box.do as string];
+    if (brand) return <span style={{ fontSize: size * 0.7, fontWeight: 800, color: "#fff", lineHeight: 1 }}>{brand.letter}</span>;
+  }
+
   const s = { width: size, height: size };
   const icons: Partial<Record<Box["kind"], React.ReactNode>> = {
     start: <Play style={s} />, read: <Database style={s} />, ai: <Sparkles style={s} />,
@@ -257,6 +337,13 @@ function NodeIcon({ kind, size = 16 }: { kind: Box["kind"]; size?: number }) {
     http_response: <Reply style={s} />, action: <Send style={s} />,
   };
   return icons[kind] ?? <Zap style={s} />;
+}
+
+/** Brand accent color for the icon circle — overrides the default THEME color. */
+function brandAccent(box: Box): string | null {
+  if (box.kind === "read" && "source" in box) return SOURCE_BRAND[box.source as string]?.color ?? null;
+  if (box.kind === "action" && "do" in box) return ACTION_BRAND[box.do as string]?.color ?? null;
+  return null;
 }
 
 /* ───────────────────── STATUS BADGE ───────────────────── */
@@ -363,13 +450,13 @@ function AutomationNode({ data, selected }: NodeProps) {
             style={{ background: C.textSub, border: `2px solid ${C.panel}`, width: 10, height: 10, borderRadius: "50%", left: -5 }} />
         )}
 
-        {/* Circular icon */}
+        {/* Circular icon — brand color if available */}
         <div style={{
           marginLeft: 14, width: 34, height: 34, borderRadius: "50%", flexShrink: 0,
           display: "flex", alignItems: "center", justifyContent: "center",
-          background: accent, color: "#fff",
+          background: brandAccent(box) ?? accent, color: "#fff",
         }}>
-          <NodeIcon kind={box.kind} size={16} />
+          <NodeIcon kind={box.kind} size={16} box={box} />
         </div>
 
         {/* Title + subtitle INSIDE card */}

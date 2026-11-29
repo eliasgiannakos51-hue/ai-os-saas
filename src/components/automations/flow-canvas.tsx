@@ -898,15 +898,19 @@ function FlowCanvasInner({
   // Keyed on the PROPS, not on initialNodes: that memo is rebuilt whenever
   // the label hooks hand back a new object, and setting state from it loops
   // ("Maximum update depth", seen in the browser harness, 2026-11-28).
-  useEffect(() => { setNodes(initialNodes); setEdges(initialEdges); }, [boxes, graphEdges, savedLayout, progress]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    // Apply local layout (from drag) on top of auto-layout, so nodes
+    // stay where the user dragged them even if the server resets layout.
+    const withLocal = Object.keys(localLayout).length > 0
+      ? initialNodes.map((n) => localLayout[n.id] ? { ...n, position: localLayout[n.id] } : n)
+      : initialNodes;
+    setNodes(withLocal);
+    setEdges(initialEdges);
+  }, [boxes, graphEdges, savedLayout, progress]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Performance: hide edges while dragging to prevent lag with 113 nodes.
-  const [dragging, setDragging] = useState(false);
-  const dragTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const onNodeDragStart = useCallback(() => {
-    setDragging(true);
-    if (dragTimeout.current) clearTimeout(dragTimeout.current);
-  }, []);
+  // Local layout: save dragged positions in-memory so they survive
+  // re-renders even without the database migration.
+  const [localLayout, setLocalLayout] = useState<Record<string, NodePosition>>({});
 
   // THE CONNECTIONS A PERSON DRAWS. The whole new set goes to the server
   // (PATCH edges), which refuses a cycle, a duplicate or an unknown box; the
@@ -924,12 +928,12 @@ function FlowCanvasInner({
     onGraphChange({ edges: currentEdges.filter((e) => !ids.has(e.id)) });
   }, [onGraphChange, currentEdges]);
   const onNodeDragStop = useCallback(() => {
-    // Restore edges after drag (hidden during drag for performance)
-    dragTimeout.current = setTimeout(() => setDragging(false), 100);
-    if (!onGraphChange) return;
+    // Save positions locally so nodes stay where the user put them,
+    // even if the server can't store layout (migration not run yet).
     const layout: Record<string, NodePosition> = {};
     for (const n of reactFlowInstance.getNodes()) if (n.id !== "__add__") layout[n.id] = { x: n.position.x, y: n.position.y };
-    onGraphChange({ layout });
+    setLocalLayout(layout);
+    if (onGraphChange) onGraphChange({ layout });
   }, [onGraphChange, reactFlowInstance]);
 
   const onNodeClick = useCallback((_: React.MouseEvent, node: Node) => {
@@ -1024,14 +1028,13 @@ function FlowCanvasInner({
       onKeyDown={onKeyDown} tabIndex={0}>
       <ReactFlow
         nodes={nodes.map((n) => ({ ...n, selected: n.id === chosen, deletable: false }))}
-        edges={dragging ? [] : edges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
+        edges={edges} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange}
         onNodeClick={(e, n) => { closeContext(); onNodeClick(e, n); }}
         onNodeDoubleClick={(_, n) => { if (n.id !== "__add__") onChoose(n.id); }}
         onNodeContextMenu={onNodeContextMenu} onPaneClick={closeContext}
         nodeTypes={nodeTypes}
         nodesConnectable={Boolean(onGraphChange)}
-        onConnect={onConnect} onEdgesDelete={onEdgesDelete}
-        onNodeDragStart={onNodeDragStart} onNodeDragStop={onNodeDragStop}
+        onConnect={onConnect} onEdgesDelete={onEdgesDelete} onNodeDragStop={onNodeDragStop}
         minZoom={0.3} panOnDrag zoomOnScroll panOnScroll
         proOptions={{ hideAttribution: true }} style={{ background: C.bg }}
         deleteKeyCode={onGraphChange ? ["Delete", "Backspace"] : null} defaultEdgeOptions={{ type: "default", style: { stroke: `${C.blue}60`, strokeWidth: 2 }, markerEnd: { type: MarkerType.ArrowClosed, width: 12, height: 12, color: `${C.blue}60` } }}>

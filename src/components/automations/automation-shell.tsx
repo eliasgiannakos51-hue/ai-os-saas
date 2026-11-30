@@ -16,7 +16,7 @@ import { FlowCanvasView } from "@/components/automations/flow-canvas";
 import { TemplateGallery } from "@/components/automations/template-gallery";
 import { needsLargeActionConfirmation } from "@/lib/billing/credit-formula";
 import { DEFAULTS } from "@/lib/billing/pricing-config";
-import { aiBoxCount, type Box, type FlowMode } from "@/lib/automations/boxes";
+import { aiBoxCount, connectionsNeeded, type Box, type FlowMode } from "@/lib/automations/boxes";
 import type { FlowPrices } from "@/lib/automations/flow-pricing";
 import { readShownFlow, readShownRun, type ShownFlow, type ShownRun } from "@/lib/automations/flow-view";
 import { PROGRESS_POLL_MS, followedRun, isLive, runProgress, type Watch } from "@/lib/automations/run-progress";
@@ -885,6 +885,31 @@ export function AutomationShell({
                   )}
                 </div>
               )}
+
+              {/* ── CONNECTIONS PANEL: show which services need connecting ── */}
+              {(() => {
+                const needed = connectionsNeeded(shown.boxes) as string[];
+                const missing = needed.filter((k: string) => !connected[k]);
+                if (missing.length === 0) return null;
+                return (
+                  <div className="rounded-lg p-3 space-y-2" style={{ background: "#101321", border: "1px solid #252C40" }}>
+                    <div className="flex items-center gap-2">
+                      <span style={{ fontSize: 12, fontWeight: 600, color: "#F5F7FF" }}>🔗 Connect Services</span>
+                      <span style={{ fontSize: 10, color: "#9299AC" }}>{missing.length} needed</span>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                      {missing.map((key: string) => (
+                        <a key={key} href="/dashboard/integrations"
+                          className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[11px] font-medium transition-colors"
+                          style={{ background: "#252C40", color: "#F5F7FF", border: "1px solid #252C40" }}>
+                          {CONNECTION_NAME[key] ?? key}
+                          <span style={{ color: "#2684FF" }}>→ Connect</span>
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {modes && (
                 <ModeForm

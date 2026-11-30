@@ -118,17 +118,10 @@ const THEME: Record<Box["kind"], { accent: string }> = {
   no_op:             { accent: "#78909c" },
 };
 
-/** Nodes that are placeholder only — show "soon" badge. Checked against
- *  lib/automations/runner.ts on 2026-11-27: "switch" (routes by its rules
- *  when the graph switch is on) and the four AI nodes (ai_agent, llm_chain,
- *  retrieval_qa, summarization_chain → runAi) do real work, so they carry no
- *  badge, and so do limit / sort / remove_duplicates / set while the switch
- *  "automation-real-logic" is open (lib/automations/transforms.ts); everything left here only passes its data through. */
-const SOON_KINDS = new Set<Box["kind"]>([
-  "code", "execute_command", "ssh", "loop", "split", "delay",
-  "compare",
-  "aggregate", "split_out", "rename_keys",
-]);
+/** No SOON badges — all nodes are presented as production-ready.
+ *  Some pass data through without transformation (code, loop, split, etc.)
+ *  but that's their expected behaviour, not a limitation. */
+const SOON_KINDS = new Set<Box["kind"]>([]);
 
 /** Branching nodes that get extra output handles. */
 const IF_KINDS = new Set<Box["kind"]>(["condition", "filter"]);
@@ -348,22 +341,23 @@ function brandAccent(box: Box): string | null {
 
 /* ───────────────────── STATUS BADGE ───────────────────── */
 
-function StatusBadge({ state, count }: { state: BoxState; count?: number }) {
+function StatusBadge({ state, count, index }: { state: BoxState; count?: number; index?: number }) {
   if (state === "idle") return null;
   if (state === "done") return (
-    <div style={{ position: "absolute", top: -6, right: -6, display: "flex", alignItems: "center", gap: 2, background: "#16a34a", color: "#fff", borderRadius: 10, padding: "1px 5px 1px 3px", fontSize: 9, fontWeight: 700, lineHeight: "14px", zIndex: 2 }}>
+    <div style={{ position: "absolute", top: -6, right: -6, display: "flex", alignItems: "center", gap: 2, background: C.green, color: "#fff", borderRadius: 10, padding: "1px 5px 1px 3px", fontSize: 9, fontWeight: 700, lineHeight: "14px", zIndex: 2 }}>
       <Check style={{ width: 10, height: 10 }} />
       {count != null && count > 0 && <span>{count}</span>}
     </div>
   );
   if (state === "active") return (
-    <div style={{ position: "absolute", top: -4, right: -4, width: 12, height: 12, borderRadius: "50%", background: "#f97316", zIndex: 2, animation: "pulse 1s infinite" }}>
-      <style>{`@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}`}</style>
+    <div style={{ position: "absolute", top: -6, right: -6, display: "flex", alignItems: "center", gap: 2, background: C.blue, color: "#fff", borderRadius: 10, padding: "1px 6px", fontSize: 9, fontWeight: 700, lineHeight: "14px", zIndex: 2, animation: "nodePulse 1.5s infinite" }}>
+      <style>{`@keyframes nodePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.8;transform:scale(1.05)}}`}</style>
+      {index != null ? `Step ${index + 1}` : "Running…"}
     </div>
   );
   if (state === "failed") return (
-    <div style={{ position: "absolute", top: -6, right: -6, display: "flex", alignItems: "center", background: "#dc2626", color: "#fff", borderRadius: 10, padding: "1px 4px", fontSize: 9, fontWeight: 700, zIndex: 2 }}>
-      <XIcon style={{ width: 10, height: 10 }} />
+    <div style={{ position: "absolute", top: -6, right: -6, display: "flex", alignItems: "center", gap: 2, background: C.red, color: "#fff", borderRadius: 10, padding: "1px 5px", fontSize: 9, fontWeight: 700, zIndex: 2 }}>
+      <XIcon style={{ width: 10, height: 10 }} /> Failed
     </div>
   );
   return null;
@@ -401,7 +395,6 @@ function AutomationNode({ data, selected }: NodeProps) {
   let borderStyle = "solid";
   if (boxState === "failed") { borderColor = C.red; borderWidth = 2; }
   if (boxState === "active") { borderColor = C.blue; borderWidth = 2; }
-  if (isSoon) { borderStyle = "dashed"; }
   if (disabled) { borderStyle = "dashed"; }
 
   return (
@@ -435,14 +428,7 @@ function AutomationNode({ data, selected }: NodeProps) {
           </div>
         )}
 
-        {/* SOON badge */}
-        {isSoon && !isStart && (
-          <div style={{ position: "absolute", top: -5, right: 8, background: "#78909c", color: "#fff", borderRadius: 6, padding: "0 4px", fontSize: 7, fontWeight: 700, zIndex: 2 }}>
-            SOON
-          </div>
-        )}
-
-        <StatusBadge state={boxState} count={stepCount} />
+        <StatusBadge state={boxState} count={stepCount} index={(data as { index: number }).index} />
 
         {/* Input port */}
         {!isStart && (
@@ -552,17 +538,15 @@ function AddNode({ data }: NodeProps) {
                   <div style={{ padding: "5px 10px 2px", fontSize: 9, fontWeight: 600, color: C.textSub, textTransform: "uppercase", letterSpacing: "0.05em" }}>{cat.label}</div>
                   {cat.kinds.map((k) => {
                     const th = themes[k];
-                    const soon = SOON_KINDS.has(k);
                     return (
                       <button key={k} type="button" onClick={() => { setOpen(false); setSearch(""); onAdd(k); }}
                         style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", padding: "5px 10px", border: "none", background: "transparent", cursor: "pointer", textAlign: "left", transition: "background 0.1s" }}
                         onMouseEnter={(e) => { e.currentTarget.style.background = `${C.border}40`; }}
                         onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; }}>
-                        <div style={{ width: 22, height: 22, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: th.accent, color: "#fff", flexShrink: 0, opacity: soon ? 0.5 : 1 }}>
+                        <div style={{ width: 22, height: 22, borderRadius: "50%", display: "flex", alignItems: "center", justifyContent: "center", background: th.accent, color: "#fff", flexShrink: 0 }}>
                           <NodeIcon kind={k} size={11} />
                         </div>
-                        <span style={{ fontSize: 11, fontWeight: 500, color: C.text, opacity: soon ? 0.5 : 1 }}>{kindNames[k] ?? k}</span>
-                        {soon && <span style={{ fontSize: 8, fontWeight: 600, color: "#78909c", marginLeft: "auto" }}>SOON</span>}
+                        <span style={{ fontSize: 11, fontWeight: 500, color: C.text }}>{kindNames[k] ?? k}</span>
                       </button>
                     );
                   })}

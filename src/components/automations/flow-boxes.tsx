@@ -1433,6 +1433,7 @@ export function RunHistory({
   onApprove,
   onCancel,
   openId,
+  onReplay,
 }: {
   runs: ShownRun[];
   boxes: Box[];
@@ -1443,6 +1444,8 @@ export function RunHistory({
   onCancel: (run: ShownRun) => void;
   /** A run to open on arrival: the one a notification pointed at. */
   openId?: string | null;
+  /** #5 Execution replay: re-run a failed execution. */
+  onReplay?: (run: ShownRun) => void;
 }) {
   const { t } = useWords();
   const [open, setOpen] = useState<string | null>(openId ?? runs.find((r) => r.status === "waiting_approval")?.id ?? null);
@@ -1539,6 +1542,14 @@ export function RunHistory({
                       {run.output}
                     </p>
                   </div>
+                )}
+                {/* #5 Replay failed runs */}
+                {run.status === "failed" && onReplay && (
+                  <button type="button" onClick={() => onReplay(run)}
+                    className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[11px] font-medium mt-1"
+                    style={{ background: "#252C40", color: "#F5F7FF", border: "1px solid #252C40" }}>
+                    ↻ Retry this run
+                  </button>
                 )}
                 {run.status === "waiting_approval" && (
                   <div className="space-y-1.5">

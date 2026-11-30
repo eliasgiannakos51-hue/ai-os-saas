@@ -723,6 +723,7 @@ export function AutomationShell({
                     busy={busyRun}
                     onApprove={(run) => void decide(run, true)}
                     onCancel={(run) => void decide(run, false)}
+                    onReplay={() => void runIt(shown, false)}
                     openId={initialRunId}
                   />
                 </section>
@@ -1005,6 +1006,7 @@ export function AutomationShell({
                   busy={busyRun}
                   onApprove={(run) => void decide(run, true)}
                   onCancel={(run) => void decide(run, false)}
+                  onReplay={() => void runIt(shown, false)}
                   openId={initialRunId}
                 />
               </section>

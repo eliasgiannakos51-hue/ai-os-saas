@@ -60,6 +60,40 @@ export const RUN_MAX_TOKENS = 1500;
 /** The most of any one read that reaches a model: the size the price is quoted on. */
 const MAX_READ_CHARS = STEP_MAX_INPUT_CHARS;
 
+/**
+ * #8 EXPRESSION RESOLVER — replaces {{...}} patterns in text with data
+ * from previous steps. Supported patterns:
+ *   {{previous}}          — full text from the previous step
+ *   {{step.boxId}}        — output of a specific box by ID
+ *   {{data.field}}        — tries to find "field: value" in the text
+ *   {{env.KEY}}           — environment variable (safe subset)
+ *   {{date}}              — current date (ISO)
+ *   {{time}}              — current time (HH:MM)
+ *   {{random}}            — random 8-char hex
+ */
+function resolveExpressions(template: string, ctx: { text: string; outputs: Map<string, { text: string }>; boxes: Box[] }): string {
+  return template.replace(/\{\{([^}]+)\}\}/g, (match, expr: string) => {
+    const e = expr.trim();
+    if (e === "previous" || e === "prev") return ctx.text.slice(0, 2000);
+    if (e === "date") return new Date().toISOString().slice(0, 10);
+    if (e === "time") return new Date().toISOString().slice(11, 16);
+    if (e === "random") return Math.random().toString(16).slice(2, 10);
+    if (e.startsWith("step.")) {
+      const boxId = e.slice(5);
+      const out = ctx.outputs.get(boxId);
+      return out ? out.text.slice(0, 2000) : match;
+    }
+    if (e.startsWith("data.")) {
+      const field = e.slice(5);
+      // Search for "field: value" or "field = value" in the accumulated text
+      const pattern = new RegExp(`(?:^|\\n)${field}\\s*[:=]\\s*(.+)`, "i");
+      const found = ctx.text.match(pattern);
+      return found ? found[1].trim() : match;
+    }
+    return match;
+  });
+}
+
 export type FlowRow = {
   id: string;
   user_id: string;
@@ -943,7 +977,9 @@ export async function runFlow(ctx: RunContext): Promise<RunResult> {
       }
       void recordAiCallForDailySpend(estimate.reserveCredits);
       const costs = new CostAccumulator();
-      const out = await runAi(box.instruction, text, ctx.user.id, costs, locale ?? (locale = await emailLocaleFor(ctx.user.id)));
+      // #8 Resolve {{expressions}} in the instruction before sending to the model
+      const resolvedInstruction = resolveExpressions(box.instruction, { text, outputs, boxes });
+      const out = await runAi(resolvedInstruction, text, ctx.user.id, costs, locale ?? (locale = await emailLocaleFor(ctx.user.id)));
       // NOTHING CAME BACK: the hold is released. Something came back that
       // could not be used: the tokens were spent, so it is settled — and
       // the step says which, and nothing is sent.

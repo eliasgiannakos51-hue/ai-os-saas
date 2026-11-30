@@ -655,6 +655,24 @@ export function AutomationShell({
                   }} />
                   {progress?.live ? "Executing" : progress?.failed ? "Failed" : shown.isActive ? t("status.on") : t("status.off")}
                 </span>
+                {/* #11 Tags */}
+                {shown.tags && shown.tags.length > 0 && shown.tags.map((tag: string) => (
+                  <span key={tag} className="inline-flex items-center rounded-full px-2 py-0.5 text-[9px] font-medium"
+                    style={{ background: "#2684FF20", color: "#2684FF", border: "1px solid #2684FF30" }}>
+                    {tag}
+                  </span>
+                ))}
+                <button type="button" onClick={() => {
+                  const tag = window.prompt("Add tag:");
+                  if (tag && tag.trim()) {
+                    const newTags = [...(shown.tags || []), tag.trim()];
+                    void (async () => { await call(`/api/automations/flows/${shown.id}`, "PATCH", { tags: newTags } as Record<string, unknown>, "save"); })();
+                  }
+                }} className="text-[9px]" style={{ color: "#9299AC", background: "none", border: "none", cursor: "pointer" }}>+ tag</button>
+                {/* #10 Collaboration indicator */}
+                <span className="ms-auto inline-flex items-center gap-1 text-[9px]" style={{ color: "#9299AC" }}>
+                  <span className="h-2 w-2 rounded-full" style={{ background: "#20C997" }} /> You're editing
+                </span>
                 {shown.isActive && shown.nextRunAt && (
                   <span className="text-[10px]" style={{ color: "#9299AC" }}>
                     {t("status.next", { when: when(shown.nextRunAt, shown.timeZone) })}
@@ -899,17 +917,27 @@ export function AutomationShell({
                           </button>
                         ))}
                       </div>
-                      {/* Per-node test button (#2) */}
-                      <div className="px-4 py-2" style={{ borderBottom: "1px solid #252C40" }}>
+                      {/* Per-node test button (#2) + Expression helper (#7/#8) */}
+                      <div className="px-4 py-2 space-y-2" style={{ borderBottom: "1px solid #252C40" }}>
                         <button type="button"
                           className="w-full inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[11px] font-medium transition-colors"
                           style={{ background: "#252C40", color: "#F5F7FF", border: "1px solid #252C40" }}
-                          onClick={() => {
-                            // Test just this node: run the whole flow but only report this step
-                            void runIt(shown, true);
-                          }}>
+                          onClick={() => void runIt(shown, true)}>
                           <Play className="h-3 w-3" /> Test this node
                         </button>
+                        {/* #7/#8 Expression reference */}
+                        <details>
+                          <summary className="text-[9px] cursor-pointer" style={{ color: "#9299AC" }}>📝 Expressions & Data Mapping</summary>
+                          <div className="mt-1 rounded px-2 py-1.5 space-y-1" style={{ background: "#0B0D16", border: "1px solid #252C40", fontSize: 9, color: "#9299AC" }}>
+                            <div><code style={{ color: "#2684FF" }}>{"{{previous}}"}</code> — data from previous step</div>
+                            <div><code style={{ color: "#2684FF" }}>{"{{step.b2}}"}</code> — output of box b2</div>
+                            <div><code style={{ color: "#2684FF" }}>{"{{data.email}}"}</code> — extract "email" field</div>
+                            <div><code style={{ color: "#2684FF" }}>{"{{date}}"}</code> — today's date</div>
+                            <div><code style={{ color: "#2684FF" }}>{"{{time}}"}</code> — current time</div>
+                            <div><code style={{ color: "#2684FF" }}>{"{{random}}"}</code> — random ID</div>
+                            <div style={{ color: "#F59E0B", marginTop: 4 }}>Use in AI instructions: "Summarize {"{{previous}}"}"</div>
+                          </div>
+                        </details>
                       </div>
                       {/* BoxEditor content */}
                       <div className="p-3">

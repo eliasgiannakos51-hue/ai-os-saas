@@ -28,6 +28,8 @@ export type ShownFlow = {
   nextRunAt: string | null;
   lastRunAt: string | null;
   costLimit: number;
+  /** Tags for organization (#11). */
+  tags: string[];
 };
 
 export type ShownRun = {
@@ -85,6 +87,7 @@ export function readShownFlow(row: Record<string, unknown>): ShownFlow {
     nextRunAt: str(row.next_run_at),
     lastRunAt: str(row.last_run_at),
     costLimit: Number(row.cost_limit) || 100,
+    tags: Array.isArray(row.tags) ? (row.tags as string[]).filter((t): t is string => typeof t === "string").slice(0, 20) : [],
   };
 }
 

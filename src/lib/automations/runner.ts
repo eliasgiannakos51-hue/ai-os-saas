@@ -126,12 +126,33 @@ const EXTERNAL_SOURCES = new Set([
   "google_analytics", "mixpanel_events", "woocommerce_orders",
 ]);
 
+/** Sample data for dry/try runs when a source is not connected.
+ *  Lets the user test the entire flow with realistic data. */
+const DEMO_DATA: Partial<Record<string, string>> = {
+  last_emails: `[1] Meeting follow-up\nfrom: maria@example.com\ndate: ${new Date().toISOString().slice(0, 10)}\nexcerpt: Hi, just following up on our meeting yesterday. Can we schedule a call this week?\n\n[2] Invoice #1082\nfrom: accounting@vendor.com\ndate: ${new Date().toISOString().slice(0, 10)}\nexcerpt: Please find attached invoice #1082 for €2,450. Payment due in 30 days.\n\n[3] New partnership opportunity\nfrom: alex@startup.io\ndate: ${new Date().toISOString().slice(0, 10)}\nexcerpt: We'd love to explore a partnership. Our platform has 50K monthly users and we think there's strong synergy.\n\n[4] Server alert - CPU usage high\nfrom: alerts@monitoring.com\ndate: ${new Date().toISOString().slice(0, 10)}\nexcerpt: WARNING: Server prod-01 CPU usage exceeded 90% for 15 minutes. Consider scaling.\n\n[5] Customer complaint\nfrom: john@customer.com\ndate: ${new Date().toISOString().slice(0, 10)}\nexcerpt: I've been waiting 3 days for a response. This is unacceptable for a premium plan.`,
+  google_sheets: `[1] Q4 Revenue\ndate: 2024-12-01\nexcerpt: Total revenue: €45,200. Growth: +12% MoM. Top product: Premium Plan (€28,500).\n\n[2] Q4 Expenses\ndate: 2024-12-01\nexcerpt: Total expenses: €31,800. Largest: Engineering salaries (€18,000), Cloud hosting (€4,200).`,
+  social_mentions: `[1] @ionexa Great product!\nfrom: @techreviewer\ndate: ${new Date().toISOString().slice(0, 10)}\nexcerpt: Just tried @ionexa and I'm impressed. The AI automations are next level!\n\n[2] @ionexa needs improvement\nfrom: @frustrated_user\ndate: ${new Date().toISOString().slice(0, 10)}\nexcerpt: The automation editor crashes when I add more than 20 nodes. Please fix.\n\n[3] Is @ionexa worth it?\nfrom: @curious_dev\ndate: ${new Date().toISOString().slice(0, 10)}\nexcerpt: Thinking about switching from Zapier to @ionexa. Anyone have experience?`,
+  rss_feed: `[1] AI Automation Trends 2025\ndate: ${new Date().toISOString().slice(0, 10)}\nexcerpt: The automation market is expected to reach $25B by 2026. Key trends: AI-first workflows, no-code platforms, and unified automation hubs.\n\n[2] n8n raises $40M Series B\ndate: ${new Date().toISOString().slice(0, 10)}\nexcerpt: n8n announced a $40M Series B round. The company plans to expand its AI capabilities and enterprise features.`,
+  shopify_orders: `[1] Order #1042 - Premium Plan\namount: €299\ndate: ${new Date().toISOString().slice(0, 10)}\nexcerpt: Customer: Tech Corp. Product: Annual Premium. Status: Paid.\n\n[2] Order #1041 - Basic Plan\namount: €49\ndate: ${new Date().toISOString().slice(0, 10)}\nexcerpt: Customer: Startup Ltd. Product: Monthly Basic. Status: Paid.\n\n[3] Order #1040 - Enterprise\namount: €1,200\ndate: ${new Date().toISOString().slice(0, 10)}\nexcerpt: Customer: Big Corp. Product: Enterprise Annual. Status: Pending.`,
+  hubspot_contacts: `[1] Maria Papadopoulou\nemail: maria@techcorp.com\nexcerpt: Company: TechCorp, Role: CTO, Last contact: 2 days ago, Deal value: €15,000, Stage: Negotiation.\n\n[2] Alex Georgiou\nemail: alex@startup.io\nexcerpt: Company: StartupIO, Role: Founder, Last contact: 1 week ago, Deal value: €5,000, Stage: Qualified.\n\n[3] John Smith\nemail: john@enterprise.com\nexcerpt: Company: Enterprise Ltd, Role: VP Engineering, Last contact: today, Deal value: €50,000, Stage: Proposal.`,
+  typeform_responses: `[1] New Lead Submission\nname: Elena Kosta\nemail: elena@newcompany.com\nexcerpt: Company: NewCompany, Budget: €10,000-25,000, Employees: 50-200, Interest: AI automations and CRM integration.\n\n[2] New Lead Submission\nname: Dimitris Nikos\nemail: dimitris@growfast.gr\nexcerpt: Company: GrowFast, Budget: €5,000-10,000, Employees: 10-50, Interest: Email automation and social media posting.`,
+  jira_issues: `[1] IONEXA-342: Canvas lag with 100+ nodes\npriority: High\nstatus: In Progress\nexcerpt: Performance degrades significantly when workflow has more than 100 nodes. Need optimization.\n\n[2] IONEXA-341: Webhook trigger not firing\npriority: Critical\nstatus: Open\nexcerpt: Webhook automation doesn't trigger when receiving POST requests. Affects 3 customers.`,
+  github_issues: `[1] #891: Memory leak in runner\npriority: High\nexcerpt: The automation runner leaks memory after 50+ consecutive runs. Process needs restart.\n\n[2] #890: Add retry logic for failed API calls\npriority: Medium\nexcerpt: When an external API call fails, the entire automation fails. Need configurable retry with backoff.`,
+  discord_messages: `[1] Feature request from #feedback\nfrom: user_dev_123\nexcerpt: Would love to see a visual diff when comparing datasets in the automation editor.\n\n[2] Bug report from #bugs\nfrom: power_automator\nexcerpt: The Switch node doesn't route correctly when the field value contains special characters.`,
+  zendesk_tickets: `[1] Ticket #5521: Can't connect Google Sheets\npriority: High\nexcerpt: Customer reports OAuth flow fails at the redirect step. Browser shows blank page.\n\n[2] Ticket #5520: Billing question\npriority: Low\nexcerpt: Customer asking about annual vs monthly pricing difference.`,
+  notion_pages: `[1] Product Roadmap Q1 2025\nexcerpt: Priorities: 1) Canvas performance, 2) AI Agent improvements, 3) Mobile app, 4) Enterprise SSO.\n\n[2] Meeting Notes - Team Sync\nexcerpt: Decisions: Ship v2.1 by Friday, hire 2 more engineers, move to new monitoring platform.`,
+  salesforce_records: `[1] Opportunity: TechCorp Enterprise Deal\namount: €50,000\nstage: Negotiation\nexcerpt: 60% probability. Next step: Technical demo on Thursday.\n\n[2] Opportunity: StartupIO Partnership\namount: €15,000\nstage: Qualified\nexcerpt: Interested in annual plan. Decision maker: CTO. Timeline: This month.`,
+};
+
 async function readData(box: ReadBox, ctx: RunContext): Promise<{ ok: true; text: string; count: number } | { ok: false; note: "not_connected" | "no_file" | "failed" }> {
   const admin = createAdminClient();
   if (box.source.startsWith("calendar_")) {
-    // The days are the person's: the automation's own zone, midnight to midnight.
     const result = await searchUserData({ userId: ctx.user.id, source: "calendar", query: "*", limit: 10, period: { ...periodFor(box.source, ctx.flow.time_zone), timeZone: ctx.flow.time_zone }, trigger: "agent" });
-    if (!result.ok) return { ok: false, note: result.reason === "not_connected" || result.reason === "revoked" || result.reason === "expired" ? "not_connected" : "failed" };
+    if (!result.ok) {
+      // DRY RUN: use demo calendar data if not connected
+      if (ctx.dry) return { ok: true, text: `[DEMO DATA — connect Google Calendar for real data]\n\n[1] Team standup\ndate: ${new Date().toISOString().slice(0, 10)} 09:00\nexcerpt: Daily sync with engineering team.\n\n[2] Client call - TechCorp\ndate: ${new Date().toISOString().slice(0, 10)} 14:00\nexcerpt: Quarterly review with TechCorp. Prepare revenue numbers.\n\n[3] Product planning\ndate: ${new Date().toISOString().slice(0, 10)} 16:00\nexcerpt: Roadmap discussion for Q1 2025.`, count: 3 };
+      return { ok: false, note: result.reason === "not_connected" || result.reason === "revoked" || result.reason === "expired" ? "not_connected" : "failed" };
+    }
     return { ok: true, text: result.items.length ? formatItemsForModel(result.items) : "", count: result.items.length };
   }
   if (box.source === "finances_week" || box.source === "finances_month") {
@@ -145,6 +166,10 @@ async function readData(box: ReadBox, ctx: RunContext): Promise<{ ok: true; text
       .limit(200);
     if (error) return { ok: false, note: "failed" };
     const rows = (data ?? []) as { description: string; type: string; amount: number; created_at: string }[];
+    if (rows.length === 0 && ctx.dry) {
+      // DRY RUN: demo finance data when no real entries exist
+      return { ok: true, text: `[DEMO DATA — add finance entries for real data]\n\nincome 5200.00 · expense 3150.00 · net 2050.00\n${new Date().toISOString().slice(0, 10)} · income · 2500.00 · Client payment - TechCorp\n${new Date().toISOString().slice(0, 10)} · income · 1500.00 · Subscription revenue\n${new Date().toISOString().slice(0, 10)} · income · 1200.00 · Consulting fee\n${new Date().toISOString().slice(0, 10)} · expense · 1800.00 · Engineering salaries\n${new Date().toISOString().slice(0, 10)} · expense · 850.00 · Cloud hosting (AWS)\n${new Date().toISOString().slice(0, 10)} · expense · 500.00 · Marketing ads`, count: 6 };
+    }
     const income = rows.filter((r) => r.type === "income").reduce((s, r) => s + Number(r.amount || 0), 0);
     const expense = rows.filter((r) => r.type === "expense").reduce((s, r) => s + Number(r.amount || 0), 0);
     const lines = rows.map((r) => `${String(r.created_at).slice(0, 10)} · ${r.type} · ${Number(r.amount || 0).toFixed(2)} · ${String(r.description ?? "").slice(0, 200)}`);
@@ -169,7 +194,18 @@ async function readData(box: ReadBox, ctx: RunContext): Promise<{ ok: true; text
   if (EXTERNAL_SOURCES.has(box.source)) {
     const integration = await readExternalSource(box.source, ctx, box);
     if (integration) return integration;
+    // DRY RUN FALLBACK: use demo data so the user can test the full flow
+    // even without connected services. The data is clearly synthetic.
+    if (ctx.dry) {
+      const demo = DEMO_DATA[box.source];
+      if (demo) return { ok: true, text: `[DEMO DATA — connect ${box.source.replace(/_/g, " ")} for real data]\n\n${demo}`, count: 5 };
+    }
     return { ok: false, note: "not_connected" };
+  }
+  // Fallback for any source: use demo data in dry mode
+  if (ctx.dry) {
+    const demo = DEMO_DATA[box.source];
+    if (demo) return { ok: true, text: `[DEMO DATA — connect ${box.source.replace(/_/g, " ")} for real data]\n\n${demo}`, count: 5 };
   }
   return { ok: false, note: "failed" };
 }

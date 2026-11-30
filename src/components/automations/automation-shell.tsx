@@ -613,6 +613,16 @@ export function AutomationShell({
               <button type="button" disabled={running !== null} onClick={() => void duplicateFlow(shown)} aria-label={t("duplicate")} title={t("duplicate")} data-testid="flow-duplicate" className={ACTION}>
                 <Copy className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
+              {/* #14 Export workflow as JSON */}
+              <button type="button" onClick={() => {
+                const json = JSON.stringify({ name: shown.name, boxes: shown.boxes, version: shown.version, timeZone: shown.timeZone }, null, 2);
+                const blob = new Blob([json], { type: "application/json" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a"); a.href = url; a.download = `${shown.name.replace(/[^a-zA-Z0-9]/g, "_")}.json`; a.click();
+                URL.revokeObjectURL(url);
+              }} aria-label="Export" title="Export as JSON" className={ACTION}>
+                <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
               <button
                 type="button"
                 disabled={running !== null}
@@ -887,6 +897,18 @@ export function AutomationShell({
                             {tab}
                           </button>
                         ))}
+                      </div>
+                      {/* Per-node test button (#2) */}
+                      <div className="px-4 py-2" style={{ borderBottom: "1px solid #252C40" }}>
+                        <button type="button"
+                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[11px] font-medium transition-colors"
+                          style={{ background: "#252C40", color: "#F5F7FF", border: "1px solid #252C40" }}
+                          onClick={() => {
+                            // Test just this node: run the whole flow but only report this step
+                            void runIt(shown, true);
+                          }}>
+                          <Play className="h-3 w-3" /> Test this node
+                        </button>
                       </div>
                       {/* BoxEditor content */}
                       <div className="p-3">

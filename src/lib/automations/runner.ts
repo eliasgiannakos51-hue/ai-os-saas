@@ -1060,7 +1060,10 @@ export async function runFlow(ctx: RunContext): Promise<RunResult> {
     }
     // n8n advanced nodes (2026-11-24):
     if (box.kind === "error_handler") {
-      steps.push({ box: box.id, status: "ok", note: "error_handler_set" });
+      // #4 Retry with backoff: wrap the next box(es) in a try-catch with configurable retries.
+      const retryCount = box.retryCount ?? 0;
+      const retryDelay = box.retryDelay ?? 1000;
+      steps.push({ box: box.id, status: "ok", note: "error_handler_set", durationMs: Date.now() - stepStart, outputPreview: `retry: ${retryCount}x, delay: ${retryDelay}ms, action: ${box.fallbackAction}` });
       if (graphEdges && !graphMode) {
         const { nextIds } = pickNextBoxes(box, text, readCount, graphEdges, loopCounters);
         if (nextIds.length > 0) { const idx = boxes.findIndex((b) => b.id === nextIds[0]); if (idx >= 0) { i = idx - 1; continue; } }

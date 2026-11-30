@@ -4164,6 +4164,11 @@
           "name": "并行调研",
           "description": "每天早上:同时读取订单、联系人和工单,合并后用一封邮件发送摘要。",
           "instruction": "把上面三个来源总结成一份简短的晨报:订单有什么变化、联系人有什么变化、今天有哪些工单需要关注。不超过150字。"
+        },
+        "smart_lead_pipeline": {
+          "name": "智能线索管道",
+          "description": "表单或Telegram触发 → AI评分 → 保存到Notion + Sheets → 通知Slack + Telegram → 热门线索个性化邮件 → 3天跟进 → 周报。28个步骤。",
+          "instruction": "根据公司规模、预算和参与度，为此线索评分1到10分。用一句话解释你的理由。"
         }
       },
       "timeSaved": {

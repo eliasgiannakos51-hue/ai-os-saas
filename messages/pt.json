@@ -4164,6 +4164,11 @@
           "name": "Pesquisa em paralelo",
           "description": "Todas as manhãs: lê pedidos, contactos e tickets ao mesmo tempo, junta-os e envia um resumo por e-mail.",
           "instruction": "Resume as três fontes acima num breve relatório da manhã: o que mudou nos pedidos, o que mudou nos contactos e que tickets precisam de atenção hoje. No máximo 150 palavras."
+        },
+        "smart_lead_pipeline": {
+          "name": "Pipeline Inteligente de Leads",
+          "description": "Formulário ou Telegram → pontuação AI → salvar no Notion + Sheets → notificar Slack + Telegram → email personalizado para leads quentes → follow-up em 3 dias → relatório semanal. 28 passos.",
+          "instruction": "Pontue este lead de 1 a 10 com base no tamanho da empresa, orçamento e envolvimento. Explique o seu raciocínio numa frase."
         }
       },
       "timeSaved": {

@@ -4164,6 +4164,11 @@
           "name": "Parallele Recherche",
           "description": "Jeden Morgen: liest Bestellungen, Kontakte und Tickets gleichzeitig, führt sie zusammen und sendet eine Zusammenfassung per E-Mail.",
           "instruction": "Fasse die drei Quellen oben in einem kurzen Morgenbericht zusammen: was sich bei den Bestellungen und Kontakten geändert hat und welche Tickets heute Aufmerksamkeit brauchen. Höchstens 150 Wörter."
+        },
+        "smart_lead_pipeline": {
+          "name": "Intelligente Lead-Pipeline",
+          "description": "Formular oder Telegram → KI-Bewertung → Speichern in Notion + Sheets → Benachrichtigung Slack + Telegram → personalisierte E-Mail für heiße Leads → Follow-up nach 3 Tagen → Wochenbericht. 28 Schritte.",
+          "instruction": "Bewerte diesen Lead von 1 bis 10 anhand der Unternehmensgröße, des Budgets und des Engagements. Erkläre deine Einschätzung in einem Satz."
         }
       },
       "timeSaved": {

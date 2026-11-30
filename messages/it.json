@@ -4164,6 +4164,11 @@
           "name": "Ricerca in parallelo",
           "description": "Ogni mattina: legge ordini, contatti e ticket contemporaneamente, li unisce e invia un riepilogo via email.",
           "instruction": "Riassumi le tre fonti qui sopra in un breve resoconto del mattino: cosa è cambiato negli ordini, cosa è cambiato nei contatti e quali ticket richiedono attenzione oggi. Massimo 150 parole."
+        },
+        "smart_lead_pipeline": {
+          "name": "Pipeline lead intelligente",
+          "description": "Modulo o Telegram → valutazione IA → salvataggio Notion + Sheets → notifica Slack + Telegram → email personalizzata per lead caldi → follow-up dopo 3 giorni → report settimanale. 28 passaggi.",
+          "instruction": "Valuta questo lead da 1 a 10 in base alle dimensioni dell'azienda, al budget e al livello di coinvolgimento. Spiega il tuo ragionamento in una frase."
         }
       },
       "timeSaved": {

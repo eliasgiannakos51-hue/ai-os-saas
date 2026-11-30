@@ -4164,6 +4164,11 @@
           "name": "Recherche en parallèle",
           "description": "Chaque matin : lit commandes, contacts et tickets en même temps, les réunit et envoie un résumé par e-mail.",
           "instruction": "Résume les trois sources ci-dessus en une courte note du matin : ce qui a changé dans les commandes, dans les contacts, et quels tickets demandent de l'attention aujourd'hui. 150 mots maximum."
+        },
+        "smart_lead_pipeline": {
+          "name": "Pipeline de leads intelligent",
+          "description": "Formulaire ou Telegram → notation IA → sauvegarde Notion + Sheets → notification Slack + Telegram → e-mail personnalisé pour les leads chauds → relance à 3 jours → rapport hebdomadaire. 28 étapes.",
+          "instruction": "Note ce lead de 1 à 10 en fonction de la taille de son entreprise, de son budget et de son engagement. Explique ton raisonnement en une phrase."
         }
       },
       "timeSaved": {

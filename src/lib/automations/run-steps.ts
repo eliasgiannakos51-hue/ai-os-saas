@@ -45,7 +45,14 @@ export const STEP_NOTES = [
 ] as const;
 export type StepNote = (typeof STEP_NOTES)[number];
 
-export type RunStep = { box: string; status: StepStatus; note: StepNote; count?: number; credits?: number; via?: string };
+export type RunStep = {
+  box: string; status: StepStatus; note: StepNote;
+  count?: number; credits?: number; via?: string;
+  /** Milliseconds this step took (feature #16: run duration per step). */
+  durationMs?: number;
+  /** Output preview text from this step (feature #1: execution data preview). */
+  outputPreview?: string;
+};
 
 export function readSteps(raw: unknown): RunStep[] {
   if (!Array.isArray(raw)) return [];
@@ -58,8 +65,10 @@ export function readSteps(raw: unknown): RunStep[] {
       ...(typeof s.count === "number" && Number.isFinite(s.count) ? { count: s.count } : {}),
       ...(typeof s.credits === "number" && Number.isFinite(s.credits) ? { credits: s.credits } : {}),
       ...(typeof s.via === "string" ? { via: s.via.slice(0, 20) } : {}),
+      ...(typeof s.durationMs === "number" && Number.isFinite(s.durationMs) ? { durationMs: s.durationMs } : {}),
+      ...(typeof s.outputPreview === "string" ? { outputPreview: s.outputPreview.slice(0, 500) } : {}),
     }))
-    .slice(0, 16);
+    .slice(0, 200);
 }
 
 export type RunStatus = "queued" | "running" | "waiting_approval" | "done" | "stopped" | "failed" | "cancelled";

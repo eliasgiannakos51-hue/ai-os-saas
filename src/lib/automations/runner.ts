@@ -855,6 +855,7 @@ export async function runFlow(ctx: RunContext): Promise<RunResult> {
 
   for (let i = ctx.resume?.at ?? 0; i < boxes.length; i++) {
     const box = boxes[i];
+    const stepStart = Date.now();
     if (steps.length > 0) await reportProgress(ctx, steps);
     if (graphMode && graphEdges) {
       // What the box that ran last produced, and which of its connections
@@ -872,7 +873,7 @@ export async function runFlow(ctx: RunContext): Promise<RunResult> {
       if (fed.length > 0) ({ text, readCount } = joinInputs(fed.map((e) => e.from), outputs));
     }
     if (box.kind === "start") {
-      steps.push({ box: box.id, status: "ok", note: "started" });
+      steps.push({ box: box.id, status: "ok", note: "started", durationMs: Date.now() - stepStart });
       continue;
     }
     if (box.kind === "read") {
@@ -883,13 +884,13 @@ export async function runFlow(ctx: RunContext): Promise<RunResult> {
       }
       readCount = read.count;
       text = read.text ? (text ? `${text}\n\n${read.text}` : read.text) : text;
-      steps.push({ box: box.id, status: "ok", note: read.count ? "read_items" : "read_nothing", count: read.count });
+      steps.push({ box: box.id, status: "ok", note: read.count ? "read_items" : "read_nothing", count: read.count, durationMs: Date.now() - stepStart, outputPreview: text.slice(0, 300) });
       await storeOutput(box.id, text);
       continue;
     }
     if (box.kind === "condition") {
       const empty = readCount === 0 || !text.trim();
-      steps.push({ box: box.id, status: empty ? "stopped" : "ok", note: empty ? "condition_empty" : "condition_met" });
+      steps.push({ box: box.id, status: empty ? "stopped" : "ok", note: empty ? "condition_empty" : "condition_met", durationMs: Date.now() - stepStart });
       // With graph edges: follow the true/false port to the right box.
       // Without graph edges (linear): stop if empty (original behavior).
       if (graphEdges && !graphMode) {

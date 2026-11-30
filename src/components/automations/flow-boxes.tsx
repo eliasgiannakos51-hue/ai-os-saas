@@ -1396,13 +1396,30 @@ export function BoxEditor({ box, saving, onSave, onDuplicate, lastOutput }: {
 function StepLine({ step, boxes }: { step: RunStep; boxes: Box[] }) {
   const { t, kind } = useWords();
   const noteWords = useNoteWords();
+  const [showOutput, setShowOutput] = useState(false);
   const box = boxes.find((b) => b.id === step.box);
-  const tone = step.status === "failed" ? "text-danger" : step.status === "stopped" || step.status === "waiting" ? "text-warning" : "text-body";
+  const statusColor = step.status === "failed" ? "#EF4444" : step.status === "ok" ? "#20C997" : step.status === "stopped" ? "#F59E0B" : "#9299AC";
+  const durationStr = step.durationMs != null ? (step.durationMs < 1000 ? `${step.durationMs}ms` : `${(step.durationMs / 1000).toFixed(1)}s`) : null;
   return (
-    <li data-testid="flow-step" data-status={step.status} className={`flex items-baseline gap-2 text-xs ${tone}`}>
-      <span className="w-24 shrink-0 text-muted">{box ? kind[box.kind] : step.box}</span>
-      <span className="min-w-0 flex-1 break-words">{noteWords(step)}</span>
-      {typeof step.credits === "number" && step.credits > 0 && <span className="shrink-0 text-muted">{t("credits", { count: step.credits })}</span>}
+    <li data-testid="flow-step" data-status={step.status} className="rounded-md px-2 py-1.5" style={{ background: "#0B0D16", border: "1px solid #252C40", marginBottom: 4 }}>
+      <div className="flex items-center gap-2 text-xs">
+        {/* Status dot */}
+        <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: statusColor }} />
+        <span className="w-20 shrink-0 font-medium" style={{ color: "#F5F7FF", fontSize: 11 }}>{box ? kind[box.kind] : step.box}</span>
+        <span className="min-w-0 flex-1 break-words" style={{ color: "#9299AC", fontSize: 10 }}>{noteWords(step)}</span>
+        {durationStr && <span style={{ color: "#9299AC", fontSize: 9 }}>{durationStr}</span>}
+        {typeof step.credits === "number" && step.credits > 0 && <span style={{ color: "#9299AC", fontSize: 9 }}>{t("credits", { count: step.credits })}</span>}
+        {step.outputPreview && (
+          <button type="button" onClick={() => setShowOutput(!showOutput)} style={{ color: "#2684FF", fontSize: 9, background: "none", border: "none", cursor: "pointer" }}>
+            {showOutput ? "Hide" : "Data"}
+          </button>
+        )}
+      </div>
+      {showOutput && step.outputPreview && (
+        <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-words rounded px-2 py-1" style={{ background: "#101321", color: "#F5F7FF", fontSize: 9, maxHeight: 120, border: "1px solid #252C40" }}>
+          {step.outputPreview}
+        </pre>
+      )}
     </li>
   );
 }
@@ -1495,6 +1512,12 @@ export function RunHistory({
                   : run.status === "waiting_approval" ? "#F59E0B"
                   : "#9299AC",
               }}>{status[run.status]}</span>
+              {/* Duration */}
+              {run.finishedAt && run.startedAt && (
+                <span className="text-[9px]" style={{ color: "#9299AC" }}>
+                  {(() => { const ms = new Date(run.finishedAt).getTime() - new Date(run.startedAt).getTime(); return ms < 1000 ? `${ms}ms` : ms < 60000 ? `${(ms / 1000).toFixed(1)}s` : `${Math.round(ms / 60000)}m`; })()}
+                </span>
+              )}
               <span className="text-[10px]" style={{ color: "#9299AC" }}>{run.credits > 0 ? t("credits", { count: run.credits }) : ""}</span>
               {/* Open/Close indicator */}
               <span className="text-[10px] font-medium" style={{ color: "#2684FF" }}>{expanded ? "Close" : "Open"}</span>

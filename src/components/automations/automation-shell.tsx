@@ -648,6 +648,7 @@ export function AutomationShell({
                 {shown.isActive && shown.nextRunAt && (
                   <span className="text-[10px]" style={{ color: "#9299AC" }}>
                     {t("status.next", { when: when(shown.nextRunAt, shown.timeZone) })}
+                    {(() => { const ms = new Date(shown.nextRunAt).getTime() - Date.now(); if (ms < 0) return ""; const h = Math.floor(ms / 3600000); const m = Math.floor((ms % 3600000) / 60000); return ` (in ${h > 0 ? `${h}h ` : ""}${m}m)`; })()}
                   </span>
                 )}
                 <button type="button" disabled={running !== null || shown.boxes.length === 0} onClick={() => void toggle(shown)} data-testid="flow-toggle" className={`${buttonClass} ms-auto`}>
@@ -672,6 +673,36 @@ export function AutomationShell({
 
               {editorTab === "executions" ? (
                 <section className="space-y-2 rounded-lg p-3" style={{ background: "#101321", border: "1px solid #252C40" }}>
+                  {/* Execution Statistics */}
+                  {(() => {
+                    const flowRuns = runs.filter((r) => r.flowId === shown.id);
+                    const done = flowRuns.filter((r) => r.status === "done").length;
+                    const failed = flowRuns.filter((r) => r.status === "failed").length;
+                    const total = flowRuns.length;
+                    const rate = total > 0 ? Math.round((done / total) * 100) : 0;
+                    const avgMs = flowRuns.filter((r) => r.finishedAt && r.startedAt).reduce((s, r) => s + (new Date(r.finishedAt!).getTime() - new Date(r.startedAt).getTime()), 0) / (done || 1);
+                    const avgStr = avgMs < 1000 ? `${Math.round(avgMs)}ms` : avgMs < 60000 ? `${(avgMs / 1000).toFixed(1)}s` : `${Math.round(avgMs / 60000)}m`;
+                    return (
+                      <div className="flex items-center gap-4 mb-3 pb-2" style={{ borderBottom: "1px solid #252C40" }}>
+                        <div>
+                          <div className="text-[10px]" style={{ color: "#9299AC" }}>Total Runs</div>
+                          <div className="text-sm font-bold" style={{ color: "#F5F7FF" }}>{total}</div>
+                        </div>
+                        <div>
+                          <div className="text-[10px]" style={{ color: "#9299AC" }}>Success Rate</div>
+                          <div className="text-sm font-bold" style={{ color: rate >= 80 ? "#20C997" : rate >= 50 ? "#F59E0B" : "#EF4444" }}>{rate}%</div>
+                        </div>
+                        <div>
+                          <div className="text-[10px]" style={{ color: "#9299AC" }}>Failed</div>
+                          <div className="text-sm font-bold" style={{ color: failed > 0 ? "#EF4444" : "#20C997" }}>{failed}</div>
+                        </div>
+                        <div>
+                          <div className="text-[10px]" style={{ color: "#9299AC" }}>Avg Duration</div>
+                          <div className="text-sm font-bold" style={{ color: "#F5F7FF" }}>{total > 0 ? avgStr : "—"}</div>
+                        </div>
+                      </div>
+                    );
+                  })()}
                   <h2 className="text-xs font-medium mb-2" style={{ color: "#F5F7FF" }}>Execution History</h2>
                   <RunHistory
                     key={shown.id}
@@ -1205,7 +1236,7 @@ export function AutomationShell({
             <div className="flex h-full min-h-0 flex-col">
               <div className="min-h-0 flex-1 overflow-y-auto">
                 <ShellHistoryColumn
-                  rows={flows.map((flow) => ({ id: flow.id, title: flow.name, status: flow.isActive ? t("status.on") : t("status.off") }))}
+                  rows={flows.map((flow) => ({ id: flow.id, title: flow.name, status: flow.isActive ? "🟢 " + t("status.on") : "⚫ " + t("status.off") }))}
                   activeId={open === "flow" ? openId : null}
                   onOpen={(id) => void openFlow(id)}
                   onDelete={async (id) => {

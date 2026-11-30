@@ -1465,46 +1465,54 @@ export function RunHistory({
         const expanded = open === run.id;
         const code = errorCode(run.error);
         return (
-          <li key={run.id} data-testid="flow-run" data-status={run.status} className="overflow-hidden rounded-item" style={{ border: "1px solid rgb(var(--border) / 0.3)" }}>
+          <li key={run.id} data-testid="flow-run" data-status={run.status} className="overflow-hidden rounded-lg" style={{ border: "1px solid #252C40", background: "#101321" }}>
             <button
               type="button"
               onClick={() => setOpen(expanded ? null : run.id)}
               aria-expanded={expanded}
-              className="flex min-h-[44px] w-full items-center gap-2.5 px-3 py-2 text-start text-xs transition-colors hover:bg-panel/80"
-              style={{ background: "rgb(var(--panel) / 0.4)" }}
+              className="flex min-h-[44px] w-full items-center gap-2.5 px-3 py-2 text-start text-xs transition-colors"
+              style={{ background: expanded ? "#151A2B" : "#101321" }}
             >
-              {/* n8n-style status dot */}
+              {/* Status dot */}
               <span
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
                 style={{
-                  background: run.status === "done" ? "#10b981"
-                    : run.status === "failed" ? "#ef4444"
-                    : run.status === "running" ? "#8b5cf6"
-                    : run.status === "waiting_approval" ? "#f59e0b"
-                    : "#6b7280",
+                  background: run.status === "done" ? "#20C997"
+                    : run.status === "failed" ? "#EF4444"
+                    : run.status === "running" ? "#2684FF"
+                    : run.status === "waiting_approval" ? "#F59E0B"
+                    : "#9299AC",
                 }}
               />
               <span className="min-w-0 flex-1">
-                <span className="text-foreground">{when(run.startedAt)}</span>
-                <span className="ms-1.5 text-muted">{by[run.startedBy]}</span>
+                <span style={{ color: "#F5F7FF" }}>{when(run.startedAt)}</span>
+                <span className="ms-1.5" style={{ color: "#9299AC" }}>{by[run.startedBy]}</span>
               </span>
-              <span className={`text-[10px] font-medium ${run.status === "failed" ? "text-danger" : run.status === "waiting_approval" ? "text-warning" : run.status === "done" ? "text-success" : "text-body"}`}>{status[run.status]}</span>
-              <span className="text-[10px] text-muted">{run.credits > 0 ? t("credits", { count: run.credits }) : ""}</span>
+              <span className="text-[10px] font-medium" style={{
+                color: run.status === "done" ? "#20C997"
+                  : run.status === "failed" ? "#EF4444"
+                  : run.status === "running" ? "#2684FF"
+                  : run.status === "waiting_approval" ? "#F59E0B"
+                  : "#9299AC",
+              }}>{status[run.status]}</span>
+              <span className="text-[10px]" style={{ color: "#9299AC" }}>{run.credits > 0 ? t("credits", { count: run.credits }) : ""}</span>
+              {/* Open/Close indicator */}
+              <span className="text-[10px] font-medium" style={{ color: "#2684FF" }}>{expanded ? "Close" : "Open"}</span>
             </button>
             {expanded && (
-              <div className="space-y-2 px-3 pb-3">
-                {code && reason[code] && <p className="text-xs text-muted">{reason[code]}</p>}
+              <div className="space-y-2 px-3 pb-3" style={{ borderTop: "1px solid #252C40" }}>
+                {code && reason[code] && <p className="text-xs" style={{ color: "#EF4444", marginTop: 8 }}>{reason[code]}</p>}
                 {run.steps.length > 0 && (
-                  <ol className="space-y-1">
+                  <ol className="space-y-1 mt-2">
                     {run.steps.map((step, i) => (
                       <StepLine key={`${step.box}-${i}`} step={step} boxes={boxes} />
                     ))}
                   </ol>
                 )}
                 {run.output && (
-                  <div>
-                    <p className="text-[11px] text-muted">{run.startedBy === "dry" ? t("wouldSend") : run.status === "waiting_approval" ? t("toApprove") : t("result")}</p>
-                    <p data-testid="flow-output" className="mt-1 max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-item bg-panel px-3 py-2 text-xs text-foreground">
+                  <div className="mt-2">
+                    <p className="text-[11px] font-medium" style={{ color: "#9299AC" }}>{run.startedBy === "dry" ? t("wouldSend") : run.status === "waiting_approval" ? t("toApprove") : t("result")}</p>
+                    <p data-testid="flow-output" className="mt-1 max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-xs" style={{ background: "#0B0D16", color: "#F5F7FF", border: "1px solid #252C40" }}>
                       {run.output}
                     </p>
                   </div>

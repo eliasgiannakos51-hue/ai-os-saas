@@ -895,6 +895,15 @@ export function AutomationShell({
                 />
               )}
 
+              {/* Email notification toggle */}
+              <div className="flex items-center gap-3 rounded-lg px-3 py-2" style={{ background: "#101321", border: "1px solid #252C40" }}>
+                <label className="flex items-center gap-2 cursor-pointer" style={{ color: "#F5F7FF", fontSize: 12 }}>
+                  <input type="checkbox" className="rounded" style={{ accentColor: "#2684FF" }}
+                    onChange={() => { /* TODO: save email notification preference */ }} />
+                  📧 Email me the results after each run
+                </label>
+              </div>
+
               {minutesSaved && (
                 <TimeSavedForm
                   key={`${shown.id}-${minutesSaved[shown.id] ?? "none"}`}

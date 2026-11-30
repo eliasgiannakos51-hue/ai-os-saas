@@ -40,6 +40,8 @@ export const TEMPLATE_IDS = [
   "webhook_processor", "crm_sync", "content_pipeline", "alert_system",
   // The first template whose boxes BRANCH (2026-11-29): three reads in parallel, joined.
   "parallel_research",
+  // Smart Lead Pipeline (2026-11-30): 28 nodes, Telegram+Notion+Slack+Email.
+  "smart_lead_pipeline",
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
@@ -54,7 +56,7 @@ export const GALLERY: readonly { group: TemplateGroup; ready: readonly TemplateI
   { group: "ecommerce", ready: ["ecommerce_daily"], soon: [] },
   { group: "support", ready: ["support_triage", "alert_system"], soon: [] },
   { group: "marketing", ready: ["content_repurpose", "social_monitor", "content_pipeline"], soon: [] },
-  { group: "sales", ready: ["lead_enrich", "crm_sync", "customer_onboarding"], soon: [] },
+  { group: "sales", ready: ["lead_enrich", "crm_sync", "customer_onboarding", "smart_lead_pipeline"], soon: [] },
   { group: "data", ready: ["data_pipeline", "report_generator", "parallel_research"], soon: [] },
   { group: "operations", ready: ["webhook_processor"], soon: [] },
   { group: "monitoring", ready: ["competitor_tracker"], soon: [] },
@@ -72,6 +74,54 @@ export function isTemplateId(value: unknown): value is TemplateId {
  * Telegram» — Monday at 08:30, the start of the week the summary is for.
  */
 export function templateBoxes(id: TemplateId, instruction: string): Box[] {
+  // ═══════════════════════════════════════════════════════════════════
+  // SMART LEAD PIPELINE (2026-11-30): 28 nodes. Telegram + Notion +
+  // Slack + Google Sheets + Email. The largest template: a full sales
+  // funnel from form submission to follow-up.
+  // ═══════════════════════════════════════════════════════════════════
+  if (id === "smart_lead_pipeline") {
+    return [
+      // ── TRIGGER ──
+      { id: "b1",  kind: "start", when: "webhook" },
+      // ── DATA COLLECTION ──
+      { id: "b2",  kind: "read", source: "typeform_responses" },
+      { id: "b3",  kind: "read", source: "last_emails" },
+      { id: "b4",  kind: "read", source: "google_sheets" },
+      // ── MERGE & VALIDATE ──
+      { id: "b5",  kind: "merge", mode: "append" },
+      { id: "b6",  kind: "condition", test: "has_content" },
+      { id: "b7",  kind: "remove_duplicates", field: "email" },
+      // ── AI ANALYSIS ──
+      { id: "b8",  kind: "ai", instruction },
+      { id: "b9",  kind: "text_classifier", categories: ["hot", "warm", "cold"] },
+      { id: "b10", kind: "extract_info", fields: ["name", "email", "company", "phone", "budget"] },
+      { id: "b11", kind: "transform", instruction: "Clean and normalize all fields, format phone numbers, validate emails" },
+      // ── ROUTING ──
+      { id: "b12", kind: "switch", field: "category", rules: [{ value: "hot", output: 0 }, { value: "warm", output: 1 }, { value: "cold", output: 2 }] },
+      // ── SAVE EVERYWHERE ──
+      { id: "b13", kind: "action", do: "notion_write" },
+      { id: "b14", kind: "action", do: "sheets_write" },
+      // ── NOTIFICATIONS ──
+      { id: "b15", kind: "action", do: "send_slack" },
+      { id: "b16", kind: "action", do: "send_telegram" },
+      // ── HOT LEAD PATH ──
+      { id: "b17", kind: "filter", expression: "category is hot" },
+      { id: "b18", kind: "ai", instruction: "Write a personalized welcome email for this lead based on their company and budget" },
+      { id: "b19", kind: "action", do: "send_email" },
+      // ── FOLLOW-UP SEQUENCE ──
+      { id: "b20", kind: "wait", duration: 3, unit: "days" },
+      { id: "b21", kind: "read", source: "notion_pages" },
+      { id: "b22", kind: "condition", test: "has_content" },
+      { id: "b23", kind: "ai", instruction: "Write a friendly follow-up message checking if they had any questions" },
+      { id: "b24", kind: "action", do: "send_email" },
+      { id: "b25", kind: "action", do: "send_telegram" },
+      // ── WEEKLY REPORT ──
+      { id: "b26", kind: "summarize", operation: "count", field: "category" },
+      { id: "b27", kind: "ai", instruction: "Create a weekly lead pipeline report with counts per category and conversion insights" },
+      { id: "b28", kind: "action", do: "send_slack" },
+    ];
+  }
+
   // PARALLEL RESEARCH: the start feeds three reads at once, a Merge joins them,
   // one AI box writes the summary, one email sends it. The connections are in
   // templateEdges below; the row order here is the order a chain would run.
@@ -327,7 +377,32 @@ export function templateFlow(id: TemplateId, instruction: string): Box[] | null 
  * for exactly the boxes templateBoxes gives.
  */
 export function templateEdges(id: TemplateId): FlowEdge[] | null {
-  if (id !== "parallel_research") return null;
-  const e = (from: string, to: string): FlowEdge => ({ id: `e-${from}-${to}`, from, fromPort: "main", to, toPort: "main" });
-  return [e("b1", "b2"), e("b1", "b3"), e("b1", "b4"), e("b2", "b5"), e("b3", "b5"), e("b4", "b5"), e("b5", "b6"), e("b6", "b7")];
+  const e = (from: string, to: string, port = "main"): FlowEdge => ({ id: `e-${from}-${to}`, from, fromPort: port, to, toPort: "main" });
+
+  if (id === "parallel_research") {
+    return [e("b1", "b2"), e("b1", "b3"), e("b1", "b4"), e("b2", "b5"), e("b3", "b5"), e("b4", "b5"), e("b5", "b6"), e("b6", "b7")];
+  }
+
+  if (id === "smart_lead_pipeline") {
+    return [
+      // Trigger → 3 parallel reads
+      e("b1", "b2"), e("b1", "b3"), e("b1", "b4"),
+      // 3 reads → merge
+      e("b2", "b5"), e("b3", "b5"), e("b4", "b5"),
+      // Merge → validate → dedup → AI analysis chain
+      e("b5", "b6"), e("b6", "b7"), e("b7", "b8"), e("b8", "b9"), e("b9", "b10"), e("b10", "b11"),
+      // → Switch routing
+      e("b11", "b12"),
+      // Save + notify (from switch)
+      e("b12", "b13"), e("b12", "b14"), e("b13", "b15"), e("b14", "b16"),
+      // Hot lead path (from switch)
+      e("b12", "b17", "route_0"), e("b17", "b18"), e("b18", "b19"),
+      // Follow-up sequence
+      e("b19", "b20"), e("b20", "b21"), e("b21", "b22"), e("b22", "b23"), e("b23", "b24"), e("b24", "b25"),
+      // Weekly report
+      e("b25", "b26"), e("b26", "b27"), e("b27", "b28"),
+    ];
+  }
+
+  return null;
 }

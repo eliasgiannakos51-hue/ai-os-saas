@@ -4164,6 +4164,11 @@
           "name": "Parallel Research",
           "description": "Every morning: read orders, contacts and issues at the same time, join them, and email one summary.",
           "instruction": "Summarise the three sources above in one short morning brief: what changed in orders, what changed in contacts, and which issues need attention today. Keep it under 150 words."
+        },
+        "smart_lead_pipeline": {
+          "name": "Smart Lead Pipeline",
+          "description": "Form or Telegram trigger → AI scoring → save to Notion + Sheets → notify Slack + Telegram → personalized email for hot leads → 3-day follow-up → weekly report. 28 steps.",
+          "instruction": "Score this lead from 1 to 10 based on their company size, budget and engagement. Explain your reasoning in one sentence."
         }
       },
       "timeSaved": {

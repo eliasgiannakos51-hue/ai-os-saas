@@ -237,7 +237,8 @@
       "activity": "Actividad",
       "games": "Juegos",
       "skills": "Habilidades",
-      "payments": "Pagos"
+      "payments": "Pagos",
+      "pilot": "Pilot"
     },
     "hints": {
       "chat": "Pregunta lo que sea — sin vínculo a ningún módulo.",
@@ -304,7 +305,8 @@
       "activity": "Tu próximo paso, qué ha cambiado, tu progreso y tus cifras",
       "games": "Describe un juego, cambia su plan con palabras y juégalo aquí, aislado de tu cuenta.",
       "skills": "Procedimientos que le enseñaste a Ionexa una vez, para que siga los mismos pasos cada vez. Por ahora esto solo los muestra.",
-      "payments": "Acepta pagos de tus clientes. Conecta, crea productos, cobra."
+      "payments": "Acepta pagos de tus clientes. Conecta, crea productos, cobra.",
+      "pilot": "Controla tu dispositivo con lenguaje natural — dile a Pilot qué hacer."
     },
     "closeMenu": "Cerrar el menú",
     "rail": {
@@ -330,7 +332,8 @@
       "balanceLow": "Saldo bajo: {amount} créditos",
       "balanceEmpty": "No quedan créditos",
       "balanceUnlimited": "Créditos ilimitados"
-    }
+    },
+    "pilot": "Pilot"
   },
   "landing": {
     "description": "Guarda tus productos, precios, clientes y cifras — y luego escribe con ellos. Una web con tu carta real, una presentación con las cifras reales de septiembre, publicaciones que saben qué vendes. No un borrador genérico que tengas que corregir.",
@@ -410,7 +413,8 @@
       "recordSearch": "Búsqueda en todos los registros",
       "meetings": "Reuniones → acciones",
       "games": "Juegos",
-      "ionexaPayments": "Ionexa Payments"
+      "ionexaPayments": "Ionexa Payments",
+      "pilot": "Pilot"
     },
     "businessTitle": "Business",
     "businessSubtitle": "Para equipos que construyen juntos",
@@ -5295,6 +5299,26 @@
         "refused_permission": "Ionexa nunca da Administrador ni Expulsar miembros.",
         "not_configured": "Discord no está configurado en este despliegue."
       }
+    },
+    "pilot": {
+      "title": "IONEXA Pilot",
+      "subtitle": "Controla tu dispositivo con lenguaje natural. Dile a Pilot qué hacer y mira cómo sucede — rápido.",
+      "canDo": "Qué puede hacer Pilot:",
+      "permissionsNeeded": "Permisos necesarios",
+      "permScreen": "Ver tu pantalla",
+      "permClick": "Hacer clic y desplazar",
+      "permType": "Escribir texto",
+      "permNote": "Puedes revocar el acceso en cualquier momento. Pilot solo actúa cuando confirmas.",
+      "grant": "Permitir acceso a Pilot",
+      "connected": "Conectado a tu dispositivo",
+      "executing": "Ejecutando...",
+      "empty": "Dile a Pilot qué hacer",
+      "emptyHint": "ej. \"Abre YouTube y busca música lofi\"",
+      "placeholder": "Dile a Pilot qué hacer...",
+      "done": "Listo — acción completada.",
+      "suggestion1": "Abre YouTube y pon música lofi",
+      "suggestion2": "Envía un email al equipo",
+      "suggestion3": "Abre Google Docs y crea un documento nuevo"
     }
   },
   "module": {

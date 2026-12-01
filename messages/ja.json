@@ -237,7 +237,8 @@
       "activity": "アクティビティ",
       "games": "ゲーム",
       "skills": "スキル",
-      "payments": "決済"
+      "payments": "決済",
+      "pilot": "Pilot"
     },
     "hints": {
       "chat": "何でも聞けます — どのモジュールにも紐づきません。",
@@ -304,7 +305,8 @@
       "activity": "次の一歩、変化したこと、進捗、そして数字",
       "games": "ゲームを説明し、計画を言葉で変えて、アカウントから隔離されたまま、ここで遊べます。",
       "skills": "Ionexaに一度教えた手順で、毎回同じ手順に従います。今のところここでは表示するだけです。",
-      "payments": "お客様からの支払いを受け付けます。接続、商品作成、入金。"
+      "payments": "お客様からの支払いを受け付けます。接続、商品作成、入金。",
+      "pilot": "自然言語でデバイスを操作 — Pilotに指示を出そう。"
     },
     "closeMenu": "メニューを閉じる",
     "rail": {
@@ -330,7 +332,8 @@
       "balanceLow": "残高が少なくなっています: {amount} クレジット",
       "balanceEmpty": "クレジットが残っていません",
       "balanceUnlimited": "クレジット無制限"
-    }
+    },
+    "pilot": "Pilot"
   },
   "landing": {
     "description": "あなたの商品、価格、顧客、数字を覚えたうえで書きます。本当のメニューが載ったウェブサイト、9月の実際の数字を使ったスライド、何を売っているかを知っている投稿。直しが前提の汎用的な下書きではありません。",
@@ -410,7 +413,8 @@
       "recordSearch": "記録の横断検索",
       "meetings": "会議 → アクション",
       "games": "ゲーム",
-      "ionexaPayments": "Ionexa Payments"
+      "ionexaPayments": "Ionexa Payments",
+      "pilot": "Pilot"
     },
     "businessTitle": "ビジネス",
     "businessSubtitle": "チームで共に構築する",
@@ -5295,6 +5299,26 @@
         "refused_permission": "管理者とメンバーのBANはIonexaが与えることはありません。",
         "not_configured": "このデプロイではDiscordが設定されていません。"
       }
+    },
+    "pilot": {
+      "title": "IONEXA Pilot",
+      "subtitle": "自然言語でデバイスを操作。Pilotに指示を出して、素早く実行されるのを見よう。",
+      "canDo": "Pilotができること：",
+      "permissionsNeeded": "必要な権限",
+      "permScreen": "画面を見る",
+      "permClick": "クリックとスクロール",
+      "permType": "テキスト入力",
+      "permNote": "いつでもアクセスを取り消せます。Pilotは確認後のみ動作します。",
+      "grant": "Pilotアクセスを許可",
+      "connected": "デバイスに接続中",
+      "executing": "実行中...",
+      "empty": "Pilotに指示を出そう",
+      "emptyHint": "例：「YouTubeを開いてlofi musicを検索して」",
+      "placeholder": "Pilotに指示を出す...",
+      "done": "完了 — アクションが完了しました。",
+      "suggestion1": "YouTubeを開いてlofi musicを再生",
+      "suggestion2": "チームにメールを送信",
+      "suggestion3": "Google Docsを開いて新しいドキュメントを作成"
     }
   },
   "module": {

@@ -141,7 +141,8 @@ const MIN_DRAWN_ITEMS = 15;
 // reaches a model and produces a summary and a list of proposals. The
 // three rows still held (Music, Browser agent, Computer agent) meet none
 // of it, and feature-catalog.test.mjs holds that count at three.
-const MAX_DRAWN_ITEMS = 28;
+// 28 -> 29: Pilot (2026-12-01) in the Run group.
+const MAX_DRAWN_ITEMS = 29;
 
 // The real filters, executed. lib/sidebar-visibility.ts imports no icons
 // precisely so this is possible — see its header.

@@ -149,7 +149,8 @@ const MUTANTS = [
     name: "the page's stated row count drifts from what it renders",
     file: PRICING_PAGE,
     // 47 -> 48 on 2026-11-11: Ionexa Payments added one row.
-    from: "ROWS: 48",
+    // 48 -> 49 on 2026-12-01: Pilot device-agent added one row.
+    from: "ROWS: 49",
     to: "ROWS: 43",
     // THE COUNT IS NOT PINNED, 2026-10-01. This expected "returns 45"
     // and the catalog has 46 — so the mutant went red on exactly the
@@ -185,7 +186,7 @@ const MUTANTS = [
     // `pricingSrc` read and never judged if it happened again.
     name: "the page stops stating a row count at all",
     file: PRICING_PAGE,
-    from: "ROWS: 48",
+    from: "ROWS: 49",
     to: "Rows, several of them",
     expect: "the pricing page states its own row count in a form this gate can read",
   },

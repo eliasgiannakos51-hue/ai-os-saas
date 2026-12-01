@@ -78,7 +78,8 @@ const MUTANTS = [
     // without running the mutation suites is how a broken anchor ships.
     // 65 -> 66 on 2026-11-07, agent/discord: /dashboard/discord landed.
     // 66 -> 67 on 2026-11-11: /dashboard/payments landed.
-    from: "                    67 pages instead of 8, and the four components below",
+    // 67 -> 68 on 2026-12-01: /dashboard/pilot landed.
+    from: "                    68 pages instead of 8, and the four components below",
     to: "                    45 pages instead of 8, and the four components below",
     expect: "every marker's number is also written in the sentence it vouches for",
   },

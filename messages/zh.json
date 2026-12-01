@@ -237,7 +237,8 @@
       "activity": "动态",
       "games": "游戏",
       "skills": "技能",
-      "payments": "收款"
+      "payments": "收款",
+      "pilot": "Pilot"
     },
     "hints": {
       "chat": "什么都可以问——不绑定任何模块。",
@@ -304,7 +305,8 @@
       "activity": "下一步、变化、进度和你的数据",
       "games": "描述一个游戏，用文字修改它的计划，然后在这里玩——与你的账户隔离。",
       "skills": "你教给 Ionexa 一次的流程，让它每次都遵循相同的步骤。目前这里只显示它们。",
-      "payments": "接受客户付款。连接、创建产品、收款。"
+      "payments": "接受客户付款。连接、创建产品、收款。",
+      "pilot": "用自然语言控制你的设备 — 告诉Pilot你想做什么。"
     },
     "closeMenu": "关闭菜单",
     "rail": {
@@ -330,7 +332,8 @@
       "balanceLow": "余额不足：{amount} 积分",
       "balanceEmpty": "积分已用完",
       "balanceUnlimited": "无限积分"
-    }
+    },
+    "pilot": "Pilot"
   },
   "landing": {
     "description": "它记住你的产品、价格、客户和数字——然后用这些来写。一个放着你真实菜单的网站，一份用九月真实数字的演示，知道你卖什么的帖子。不是一份还得你自己改的通用草稿。",
@@ -410,7 +413,8 @@
       "recordSearch": "跨模块记录搜索",
       "meetings": "会议 → 行动",
       "games": "游戏",
-      "ionexaPayments": "Ionexa Payments"
+      "ionexaPayments": "Ionexa Payments",
+      "pilot": "Pilot"
     },
     "businessTitle": "商业版",
     "businessSubtitle": "为共同打造的团队而生",
@@ -5295,6 +5299,26 @@
         "refused_permission": "Ionexa 从不授予管理员或封禁成员权限。",
         "not_configured": "此部署未设置 Discord。"
       }
+    },
+    "pilot": {
+      "title": "IONEXA Pilot",
+      "subtitle": "用自然语言控制你的设备。告诉Pilot要做什么，看它快速完成。",
+      "canDo": "Pilot能做什么：",
+      "permissionsNeeded": "需要的权限",
+      "permScreen": "查看你的屏幕",
+      "permClick": "点击和滚动",
+      "permType": "输入文字",
+      "permNote": "你可以随时撤销访问权限。Pilot只在你确认后才会操作。",
+      "grant": "允许Pilot访问",
+      "connected": "已连接到你的设备",
+      "executing": "正在执行...",
+      "empty": "告诉Pilot你想做什么",
+      "emptyHint": "例如：\"打开YouTube搜索lofi音乐\"",
+      "placeholder": "告诉Pilot你想做什么...",
+      "done": "完成 — 操作已完成。",
+      "suggestion1": "打开YouTube播放lofi音乐",
+      "suggestion2": "给团队发邮件",
+      "suggestion3": "打开Google文档创建新文档"
     }
   },
   "module": {

@@ -1149,6 +1149,13 @@ const INTENTIONALLY_IDENTICAL = new Set([
   // loanword that happens to match the English version verbatim.
   "dashboard.automations.sources.http_request",
   "dashboard.automations.actions.http_request",
+  // Pilot is a brand/product name inside IONEXA, the same in every language
+  // (2026-12-01). The sidebar label and the page title carry it unchanged.
+  "sidebar.pilot",
+  "sidebar.items.pilot",
+  "dashboard.pilot.title",
+  "pricing.rows.pilot.name",
+  "pricing.rows.pilot",
 ]);
 
 function flatten(obj, prefix = "") {

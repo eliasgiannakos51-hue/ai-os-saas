@@ -61,6 +61,7 @@ import {
   AppWindow,
   CircleDashed,
   Boxes,
+  MousePointer2,
 } from "lucide-react";
 
 // Single source of truth for module iconography, keyed by module slug (see
@@ -281,3 +282,6 @@ export const HELD_POSITION_ICON: LucideIcon = CircleDashed;
 // A checklist, because what a skill IS is an ordered list of steps
 // followed the same way every time (directive 29, 2026-10-31).
 export const SKILLS_ICON: LucideIcon = ListChecks;
+
+// Pilot — device control agent. The pointer conveys "I act on your screen".
+export const PILOT_ICON: LucideIcon = MousePointer2;

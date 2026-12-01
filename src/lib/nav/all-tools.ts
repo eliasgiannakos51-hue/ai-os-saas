@@ -232,6 +232,8 @@ export const HIDDEN_FROM_ALL_TOOLS: Readonly<Record<string, string>> = {
     "Team belongs to Settings (MASTER 14.1), where the plan that includes it is managed; it still opens at its address",
   "/dashboard/business-health":
     "not among the tools in the final grid; it opens at its address and from the search",
+  "/dashboard/pilot":
+    "IONEXA Pilot (2026-12-01): device control agent, Phase 1 UI only. Behind pilot-device-agent flag; will become a tile when the desktop app connection (Phase 2) ships. The page, its data and every route stay",
 };
 
 export function allToolsGroupOf(href: string): AllToolsGroupKey | null {

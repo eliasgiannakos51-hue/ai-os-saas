@@ -237,7 +237,8 @@
       "activity": "Activité",
       "games": "Jeux",
       "skills": "Compétences",
-      "payments": "Paiements"
+      "payments": "Paiements",
+      "pilot": "Pilot"
     },
     "hints": {
       "chat": "Demandez n'importe quoi — sans lien avec un module.",
@@ -304,7 +305,8 @@
       "activity": "Votre prochaine étape, ce qui a changé, vos progrès et vos chiffres",
       "games": "Décrivez un jeu, changez son plan avec des mots et jouez-y ici, isolé de votre compte.",
       "skills": "Des procédures que tu as enseignées à Ionexa une fois, pour qu'il suive les mêmes étapes chaque fois. Pour l'instant, ceci les affiche seulement.",
-      "payments": "Acceptez les paiements de vos clients. Connectez, créez des produits, encaissez."
+      "payments": "Acceptez les paiements de vos clients. Connectez, créez des produits, encaissez.",
+      "pilot": "Contrôle ton appareil en langage naturel — dis à Pilot quoi faire."
     },
     "closeMenu": "Fermer le menu",
     "rail": {
@@ -330,7 +332,8 @@
       "balanceLow": "Solde faible : {amount} crédits",
       "balanceEmpty": "Plus de crédits",
       "balanceUnlimited": "Crédits illimités"
-    }
+    },
+    "pilot": "Pilot"
   },
   "landing": {
     "description": "Il garde vos produits, vos prix, vos clients et vos chiffres — puis il écrit avec. Un site avec votre vraie carte, une présentation avec les chiffres réels de septembre, des publications qui savent ce que vous vendez. Pas un brouillon générique à corriger.",
@@ -410,7 +413,8 @@
       "recordSearch": "Recherche dans toutes les données",
       "meetings": "Réunions → actions",
       "games": "Jeux",
-      "ionexaPayments": "Ionexa Payments"
+      "ionexaPayments": "Ionexa Payments",
+      "pilot": "Pilot"
     },
     "businessTitle": "Business",
     "businessSubtitle": "Pour les équipes qui construisent ensemble",
@@ -5295,6 +5299,26 @@
         "refused_permission": "Ionexa ne donne jamais Administrateur ni Bannir des membres.",
         "not_configured": "Discord n'est pas configuré sur ce déploiement."
       }
+    },
+    "pilot": {
+      "title": "IONEXA Pilot",
+      "subtitle": "Contrôle ton appareil en langage naturel. Dis à Pilot quoi faire et regarde — vite.",
+      "canDo": "Ce que Pilot peut faire :",
+      "permissionsNeeded": "Autorisations requises",
+      "permScreen": "Voir ton écran",
+      "permClick": "Cliquer et défiler",
+      "permType": "Saisir du texte",
+      "permNote": "Tu peux révoquer l'accès à tout moment. Pilot n'agit que quand tu confirmes.",
+      "grant": "Autoriser l'accès Pilot",
+      "connected": "Connecté à ton appareil",
+      "executing": "Exécution en cours...",
+      "empty": "Dis à Pilot quoi faire",
+      "emptyHint": "ex. \"Ouvre YouTube et cherche de la musique lofi\"",
+      "placeholder": "Dis à Pilot quoi faire...",
+      "done": "Terminé — action réalisée.",
+      "suggestion1": "Ouvre YouTube et mets de la musique lofi",
+      "suggestion2": "Envoie un email à l'équipe",
+      "suggestion3": "Ouvre Google Docs et crée un nouveau document"
     }
   },
   "module": {

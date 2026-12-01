@@ -113,6 +113,8 @@ export const NAV_STATIC_SEGMENTS: readonly string[] = [
   "overview",
   "activity",
   "payments",
+  // IONEXA Pilot (2026-12-01): device control agent, behind "pilot-device-agent".
+  "pilot",
   "predictions",
   "presentations",
   "posts",

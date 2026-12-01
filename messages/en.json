@@ -237,7 +237,8 @@
       "activity": "Activity",
       "games": "Games",
       "skills": "Skills",
-      "payments": "Payments"
+      "payments": "Payments",
+      "pilot": "Pilot"
     },
     "hints": {
       "chat": "Ask anything — not tied to any module.",
@@ -304,7 +305,8 @@
       "activity": "Your next step, what changed, your progress and your numbers",
       "games": "Describe a game, change its plan in words, and play it here, sealed off from your account.",
       "skills": "Procedures you taught Ionexa once, so it follows the same steps every time. For now this only shows them.",
-      "payments": "Accept payments from your customers. Connect, create products, get paid."
+      "payments": "Accept payments from your customers. Connect, create products, get paid.",
+      "pilot": "Control your device with natural language — tell Pilot what to do and watch it happen."
     },
     "closeMenu": "Close menu",
     "rail": {
@@ -330,7 +332,8 @@
       "balanceLow": "Low balance: {amount} credits",
       "balanceEmpty": "No credits left",
       "balanceUnlimited": "Unlimited credits"
-    }
+    },
+    "pilot": "Pilot"
   },
   "landing": {
     "description": "It keeps your products, prices, customers and numbers — then writes with them. A website with your real menu on it, a deck with September's real figures, posts that know what you sell. Not a generic draft you have to correct.",
@@ -410,7 +413,8 @@
       "recordSearch": "Record search across modules",
       "meetings": "Meetings → actions",
       "games": "Games",
-      "ionexaPayments": "Ionexa Payments"
+      "ionexaPayments": "Ionexa Payments",
+      "pilot": "Pilot"
     },
     "businessTitle": "Business",
     "businessSubtitle": "For teams building together",
@@ -5295,6 +5299,26 @@
         "refused_permission": "Administrator and Ban Members are never given by Ionexa.",
         "not_configured": "Discord is not set up on this deployment."
       }
+    },
+    "pilot": {
+      "title": "IONEXA Pilot",
+      "subtitle": "Control your device with natural language. Tell Pilot what to do and watch it happen — fast.",
+      "canDo": "What Pilot can do:",
+      "permissionsNeeded": "Permissions needed",
+      "permScreen": "See your screen",
+      "permClick": "Click and scroll",
+      "permType": "Type text",
+      "permNote": "You can revoke access at any time. Pilot only acts when you confirm.",
+      "grant": "Allow Pilot Access",
+      "connected": "Connected to your device",
+      "executing": "Executing...",
+      "empty": "Tell Pilot what to do",
+      "emptyHint": "e.g. \"Open YouTube and search for lofi music\"",
+      "placeholder": "Tell Pilot what to do...",
+      "done": "Done — action completed.",
+      "suggestion1": "Open YouTube and play lofi music",
+      "suggestion2": "Send an email to the team",
+      "suggestion3": "Open Google Docs and create a new document"
     }
   },
   "module": {

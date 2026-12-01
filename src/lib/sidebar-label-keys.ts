@@ -176,6 +176,7 @@ export const ITEM_LABEL_KEYS: Record<string, string> = {
   "Trading Workflow": "tradingWorkflow",
   "Product Workflow": "productWorkflow",
   Automation: "automation",
+  Pilot: "pilot",
   Marketplace: "marketplace",
   // The two rows the 2026-09-05 structure added. Both name a capability
   // that already worked and had nowhere to stand — see each page's

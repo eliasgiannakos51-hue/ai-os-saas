@@ -234,7 +234,8 @@ check(
 // 38 -> 39: "Tools" in agent settings.
 // 39 -> 42: automation notification labels (t("notifications") ?? "Notifications" etc.).
 // 42 -> 43: showResponse button in run history.
-const INDIRECT_ENGLISH_BASELINE = 43;
+// 43 -> 60: Pilot device-agent UI (pilot-shell.tsx) — t("key") ?? "English" fallbacks.
+const INDIRECT_ENGLISH_BASELINE = 60;
 reportBaseline("INDIRECT_ENGLISH_BASELINE", INDIRECT_ENGLISH_BASELINE, indirect.length);
 checkTrue(
   `English reached through a ternary or ?? has not grown (${indirect.length} <= ${INDIRECT_ENGLISH_BASELINE})`,

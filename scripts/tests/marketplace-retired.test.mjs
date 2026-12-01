@@ -100,11 +100,11 @@ for (const isOwner of [false, true]) {
   check(`${who}: the Run group is still drawn`, Boolean(run), "Run was dropped — every row under it was filtered out");
   const labels = run ? run.items.map((i) => i.label) : [];
   check(
-    `${who}: it has exactly one item (${labels.join(" · ") || "none"})`,
-    labels.length === 1,
+    `${who}: it has exactly two items (${labels.join(" · ") || "none"})`,
+    labels.length === 2,
     `${labels.length}: ${labels.join(", ")}`
   );
-  check(`${who}: Automation, and not AI Agents`, labels.includes("Automation") && !labels.includes("AI Agents"), labels.join(", "));
+  check(`${who}: Automation and Pilot, not AI Agents`, labels.includes("Automation") && labels.includes("Pilot") && !labels.includes("AI Agents"), labels.join(", "));
 }
 
 console.log("\n== 4. the page is still there and still served ==");

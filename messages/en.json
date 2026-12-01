@@ -4245,7 +4245,8 @@
         "canvasTidy": "Tidy up",
         "canvasKeys": "Del · Ctrl+D · 1: fit · 0: 100%",
         "conditionHint": "e.g. data contains ‘urgent’"
-      }
+      },
+      "export": "Export"
     },
     "flows": {
       "name": "Projects",

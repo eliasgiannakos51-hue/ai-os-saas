@@ -1,3 +1,18 @@
+## 2026-12-01 (gate fixes + quality pass)
+
+Μετράται με: `npm run gates` — ALL 420 GATES PASSED, 31 191 checks, 0 failed (2026-12-01).
+
+- **Gate fixes from automation editor work (2026-11-30):**
+  - `automation-graph.test.mjs`: smart_lead_pipeline added to BRANCHING_TEMPLATES (now 2: parallel_research + smart_lead_pipeline)
+  - `automations.test.mjs`: template count 17 → 18 (smart_lead_pipeline added), runner progress regex updated for `stepStart = Date.now()` timing
+  - `design-density.test.mjs`: border ceiling 746 → 747 (canvas node borders)
+  - `design-tokens.test.mjs`: automation-shell.tsx added to LITERAL_ALLOWED (IONEXA palette), `text-white`/`bg-white`/`hover:bg-white/10` → inline styles, `rounded-lg`/`rounded-md`/`rounded` → `rounded-card`/`rounded-item` in both flow-boxes.tsx and automation-shell.tsx
+  - `english-anchored-gates.test.mjs`: "Weekly report" in connections-automations-edges.prodtest.mjs added to DELIBERATE (mock AI reply, not product string)
+  - `i18n-coverage.test.mjs`: AUTOMATION_CANVAS_BASELINE (19+1+1 bare English hits), `aria-label="Export"` → `t("export")`, `dashboard.automations.export` key added to all 10 locales
+  - `mutation-anchors.test.mjs`: 2 anchors updated (shell indentation change, templates list end)
+  - `schema-canaries.test.mjs`: canaries for `tags` and `extra_triggers` columns (20261130100000, 20261130200000)
+  - `first-run-strings.test.mjs`: regenerated with `npm run i18n:first-run`
+
 ## 2026-11-29 (19 missing n8n features — full implementation)
 
 Όλα τα features που έλειπαν σε σύγκριση με το n8n, μετρήθηκε 2026-11-29:

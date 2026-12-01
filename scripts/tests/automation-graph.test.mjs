@@ -96,7 +96,9 @@ const tplEdges = tpl.templateEdges("parallel_research");
 check("its connections are valid for ITS OWN boxes (no unknown box, no cycle)", edit.validateEdges(tplEdges, new Set(tplBoxes.map((b) => b.id))).ok === true);
 check("they really branch and join, so the runner walks it as a graph", walk.isBranching(tplEdges) === true);
 check("the walk order puts the Merge after all three reads", (() => { const o = walk.walkOrder(tplBoxes.map((b) => b.id), tplEdges); return o && o.indexOf("b5") > Math.max(o.indexOf("b2"), o.indexOf("b3"), o.indexOf("b4")); })());
-check("every other template is a plain chain (no connections of its own)", tpl.TEMPLATE_IDS.filter((id) => id !== "parallel_research").every((id) => tpl.templateEdges(id) === null));
+// Templates that branch (have their own graph edges):
+const BRANCHING_TEMPLATES = new Set(["parallel_research", "smart_lead_pipeline"]);
+check("every other template is a plain chain (no connections of its own)", tpl.TEMPLATE_IDS.filter((id) => !BRANCHING_TEMPLATES.has(id)).every((id) => tpl.templateEdges(id) === null));
 check("the route keeps the connections it saved (reply carries them)", /flow: await withGraph\(row, id, user\.id\)/.test(readFileSync("src/app/api/automations/templates/route.ts", "utf8")) && /\.\.\.\(edges \? \{ edges \} : \{\}\)/.test(readFileSync("src/app/api/automations/templates/route.ts", "utf8")));
 
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);

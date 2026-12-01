@@ -755,4 +755,20 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     migration: "20261126100000_automation_run_step_outputs.sql",
     breaks: "the input/output panels of a run stay empty; the run itself still works, because a failed output write is logged and never fails the run",
   },
+  // Tags and multi-trigger (2026-11-30). Both columns are behind feature
+  // switches that read them only when the switch is open.
+  {
+    kind: "column",
+    table: "automation_flows",
+    column: "tags",
+    migration: "20261130100000_automation_tags.sql",
+    breaks: "the tags display on the automation editor shows nothing, and filtering automations by tag returns no results",
+  },
+  {
+    kind: "column",
+    table: "automation_flows",
+    column: "extra_triggers",
+    migration: "20261130200000_automation_multi_trigger.sql",
+    breaks: "adding a second trigger to an automation silently fails to save, and the multi-trigger panel shows no extra triggers",
+  },
 ];

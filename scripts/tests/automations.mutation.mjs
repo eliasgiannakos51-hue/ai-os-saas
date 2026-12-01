@@ -206,8 +206,8 @@ const MUTANTS = [
   {
     name: "the two levels stop reading the same boxes",
     file: AUTO_SHELL,
-    from: "                  boxes={shown.boxes}\n                  chosen={chosen}",
-    to: "                  boxes={shown.boxes.slice(1)}\n                  chosen={chosen}",
+    from: "                      boxes={shown.boxes}\n                      chosen={chosen}",
+    to: "                      boxes={shown.boxes.slice(1)}\n                      chosen={chosen}",
     expect: "Simple and Pro are drawn from the same boxes, not two stores",
   },
   {
@@ -330,9 +330,9 @@ const MUTANTS = [
   {
     name: "a «Σύντομα» template becomes something to press",
     file: TEMPLATES,
-    from: '"parallel_research",\n] as const;',
-    to: '"parallel_research", "instagram_to_telegram",\n] as const;',
-    expect: "the ready templates are exactly these seventeen",
+    from: '"smart_lead_pipeline",\n] as const;',
+    to: '"smart_lead_pipeline", "instagram_to_telegram",\n] as const;',
+    expect: "the ready templates are exactly these eighteen",
   },
   {
     name: "a «Σύντομα» card grows a button",

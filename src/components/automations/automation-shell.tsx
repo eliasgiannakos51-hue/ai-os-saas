@@ -620,7 +620,7 @@ export function AutomationShell({
                 const url = URL.createObjectURL(blob);
                 const a = document.createElement("a"); a.href = url; a.download = `${shown.name.replace(/[^a-zA-Z0-9]/g, "_")}.json`; a.click();
                 URL.revokeObjectURL(url);
-              }} aria-label="Export" title="Export as JSON" className={ACTION}>
+              }} aria-label={t("export")} title={t("export")} className={ACTION}>
                 <FileUp className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
               <button
@@ -686,7 +686,7 @@ export function AutomationShell({
               </div>
 
               {/* ── §1 EDITOR / EXECUTIONS TABS (n8n-style) ── */}
-              <div className="flex items-center gap-0 rounded-lg overflow-hidden mb-2" style={{ background: "#101321", border: "1px solid #252C40", width: "fit-content" }}>
+              <div className="flex items-center gap-0 rounded-card overflow-hidden mb-2" style={{ background: "#101321", border: "1px solid #252C40", width: "fit-content" }}>
                 {(["editor", "executions"] as const).map((tab) => (
                   <button key={tab} type="button" onClick={() => setEditorTab(tab)}
                     className="px-4 py-1.5 text-xs font-medium transition-colors"
@@ -700,7 +700,7 @@ export function AutomationShell({
               </div>
 
               {editorTab === "executions" ? (
-                <section className="space-y-2 rounded-lg p-3" style={{ background: "#101321", border: "1px solid #252C40" }}>
+                <section className="space-y-2 rounded-card p-3" style={{ background: "#101321", border: "1px solid #252C40" }}>
                   {/* Execution Statistics */}
                   {(() => {
                     const flowRuns = runs.filter((r) => r.flowId === shown.id);
@@ -829,14 +829,14 @@ export function AutomationShell({
                     />
 
                     {/* ── §7 EXECUTION TOOLBAR (bottom bar, n8n-style) ── */}
-                    <div className="mt-1 flex items-center gap-2 rounded-lg px-3 py-1.5" style={{ background: "#101321", border: "1px solid #252C40" }}>
+                    <div className="mt-1 flex items-center gap-2 rounded-card px-3 py-1.5" style={{ background: "#101321", border: "1px solid #252C40" }}>
                       <button
                         type="button"
                         disabled={running !== null || !configured || shown.boxes.length === 0}
                         onClick={() => withConfirm(runPrice, () => void runIt(shown, true))}
                         data-testid="flow-try"
-                        className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-white hover:opacity-80 disabled:opacity-40"
-                        style={{ background: "#252C40" }}
+                        className="inline-flex items-center gap-1.5 rounded-item px-3 py-1.5 text-xs font-medium hover:opacity-80 disabled:opacity-40"
+                        style={{ background: "#252C40", color: "#F5F7FF" }}
                       >
                         {running === "try" ? <ThinkingIndicator size="sm" /> : <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />}
                         {t("try")}
@@ -846,8 +846,8 @@ export function AutomationShell({
                         disabled={running !== null || !configured || shown.boxes.length === 0}
                         onClick={() => withConfirm(runPrice, () => void runIt(shown, false))}
                         data-testid="flow-run-now"
-                        className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-white hover:opacity-80 disabled:opacity-40"
-                        style={{ background: "#2684FF" }}
+                        className="inline-flex items-center gap-1.5 rounded-item px-3 py-1.5 text-xs font-medium hover:opacity-80 disabled:opacity-40"
+                        style={{ background: "#2684FF", color: "#F5F7FF" }}
                       >
                         {running === "run" ? <ThinkingIndicator size="sm" /> : <Play className="h-3.5 w-3.5" aria-hidden="true" />}
                         {t("runNow")}
@@ -896,7 +896,7 @@ export function AutomationShell({
                         <button
                           type="button"
                           onClick={() => setChosen(null)}
-                          className="p-1 rounded hover:bg-white/10"
+                          className="p-1 rounded-item hover:opacity-80"
                           style={{ color: "#9299AC" }}
                         >
                           <XCircle className="h-4 w-4" />
@@ -920,7 +920,7 @@ export function AutomationShell({
                       {/* Per-node test button (#2) + Expression helper (#7/#8) */}
                       <div className="px-4 py-2 space-y-2" style={{ borderBottom: "1px solid #252C40" }}>
                         <button type="button"
-                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-md px-3 py-1.5 text-[11px] font-medium transition-colors"
+                          className="w-full inline-flex items-center justify-center gap-1.5 rounded-item px-3 py-1.5 text-[11px] font-medium transition-colors"
                           style={{ background: "#252C40", color: "#F5F7FF", border: "1px solid #252C40" }}
                           onClick={() => void runIt(shown, true)}>
                           <Play className="h-3 w-3" /> Test this node
@@ -928,7 +928,7 @@ export function AutomationShell({
                         {/* #7/#8 Expression reference */}
                         <details>
                           <summary className="text-[9px] cursor-pointer" style={{ color: "#9299AC" }}>📝 Expressions & Data Mapping</summary>
-                          <div className="mt-1 rounded px-2 py-1.5 space-y-1" style={{ background: "#0B0D16", border: "1px solid #252C40", fontSize: 9, color: "#9299AC" }}>
+                          <div className="mt-1 rounded-item px-2 py-1.5 space-y-1" style={{ background: "#0B0D16", border: "1px solid #252C40", fontSize: 9, color: "#9299AC" }}>
                             <div><code style={{ color: "#2684FF" }}>{"{{previous}}"}</code> — data from previous step</div>
                             <div><code style={{ color: "#2684FF" }}>{"{{step.b2}}"}</code> — output of box b2</div>
                             <div><code style={{ color: "#2684FF" }}>{"{{data.email}}"}</code> — extract "email" field</div>
@@ -974,7 +974,7 @@ export function AutomationShell({
                 const missing = needed.filter((k: string) => !connected[k]);
                 if (missing.length === 0) return null;
                 return (
-                  <div className="rounded-lg p-3 space-y-2" style={{ background: "#101321", border: "1px solid #252C40" }}>
+                  <div className="rounded-card p-3 space-y-2" style={{ background: "#101321", border: "1px solid #252C40" }}>
                     <div className="flex items-center gap-2">
                       <span style={{ fontSize: 12, fontWeight: 600, color: "#F5F7FF" }}>🔗 Connect Services</span>
                       <span style={{ fontSize: 10, color: "#9299AC" }}>{missing.length} needed</span>
@@ -982,7 +982,7 @@ export function AutomationShell({
                     <div className="flex flex-wrap gap-2">
                       {missing.map((key: string) => (
                         <a key={key} href="/dashboard/integrations"
-                          className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[11px] font-medium transition-colors"
+                          className="inline-flex items-center gap-1.5 rounded-item px-3 py-1.5 text-[11px] font-medium transition-colors"
                           style={{ background: "#252C40", color: "#F5F7FF", border: "1px solid #252C40" }}>
                           {CONNECTION_NAME[key] ?? key}
                           <span style={{ color: "#2684FF" }}>→ Connect</span>
@@ -1003,9 +1003,9 @@ export function AutomationShell({
               )}
 
               {/* Email notification toggle */}
-              <div className="flex items-center gap-3 rounded-lg px-3 py-2" style={{ background: "#101321", border: "1px solid #252C40" }}>
+              <div className="flex items-center gap-3 rounded-card px-3 py-2" style={{ background: "#101321", border: "1px solid #252C40" }}>
                 <label className="flex items-center gap-2 cursor-pointer" style={{ color: "#F5F7FF", fontSize: 12 }}>
-                  <input type="checkbox" className="rounded" style={{ accentColor: "#2684FF" }}
+                  <input type="checkbox" className="rounded-item" style={{ accentColor: "#2684FF" }}
                     onChange={() => { /* TODO: save email notification preference */ }} />
                   📧 Email me the results after each run
                 </label>

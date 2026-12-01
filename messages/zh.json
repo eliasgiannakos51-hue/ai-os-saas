@@ -4245,7 +4245,8 @@
         "canvasTidy": "整理",
         "canvasKeys": "Del · Ctrl+D · 1：适应 · 0：100%",
         "conditionHint": "例如：数据包含“紧急”"
-      }
+      },
+      "export": "导出"
     },
     "flows": {
       "name": "项目",

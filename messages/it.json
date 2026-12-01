@@ -4245,7 +4245,8 @@
         "canvasTidy": "Riordina",
         "canvasKeys": "Canc · Ctrl+D · 1: adatta · 0: 100%",
         "conditionHint": "es. i dati contengono «urgente»"
-      }
+      },
+      "export": "Esporta"
     },
     "flows": {
       "name": "Progetti",

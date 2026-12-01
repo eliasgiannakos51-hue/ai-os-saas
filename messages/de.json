@@ -4245,7 +4245,8 @@
         "canvasTidy": "Aufräumen",
         "canvasKeys": "Entf · Strg+D · 1: einpassen · 0: 100 %",
         "conditionHint": "z. B. Daten enthalten „dringend“"
-      }
+      },
+      "export": "Exportieren"
     },
     "flows": {
       "name": "Projekte",

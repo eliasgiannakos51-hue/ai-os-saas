@@ -1401,7 +1401,7 @@ function StepLine({ step, boxes }: { step: RunStep; boxes: Box[] }) {
   const statusColor = step.status === "failed" ? "#EF4444" : step.status === "ok" ? "#20C997" : step.status === "stopped" ? "#F59E0B" : "#9299AC";
   const durationStr = step.durationMs != null ? (step.durationMs < 1000 ? `${step.durationMs}ms` : `${(step.durationMs / 1000).toFixed(1)}s`) : null;
   return (
-    <li data-testid="flow-step" data-status={step.status} className="rounded-md px-2 py-1.5" style={{ background: "#0B0D16", border: "1px solid #252C40", marginBottom: 4 }}>
+    <li data-testid="flow-step" data-status={step.status} className="rounded-item px-2 py-1.5" style={{ background: "#0B0D16", border: "1px solid #252C40", marginBottom: 4 }}>
       <div className="flex items-center gap-2 text-xs">
         {/* Status dot */}
         <span className="h-2 w-2 shrink-0 rounded-full" style={{ background: statusColor }} />
@@ -1416,7 +1416,7 @@ function StepLine({ step, boxes }: { step: RunStep; boxes: Box[] }) {
         )}
       </div>
       {showOutput && step.outputPreview && (
-        <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-words rounded px-2 py-1" style={{ background: "#101321", color: "#F5F7FF", fontSize: 9, maxHeight: 120, border: "1px solid #252C40" }}>
+        <pre className="mt-1 overflow-x-auto whitespace-pre-wrap break-words rounded-item px-2 py-1" style={{ background: "#101321", color: "#F5F7FF", fontSize: 9, maxHeight: 120, border: "1px solid #252C40" }}>
           {step.outputPreview}
         </pre>
       )}
@@ -1485,7 +1485,7 @@ export function RunHistory({
         const expanded = open === run.id;
         const code = errorCode(run.error);
         return (
-          <li key={run.id} data-testid="flow-run" data-status={run.status} className="overflow-hidden rounded-lg" style={{ border: "1px solid #252C40", background: "#101321" }}>
+          <li key={run.id} data-testid="flow-run" data-status={run.status} className="overflow-hidden rounded-card" style={{ border: "1px solid #252C40", background: "#101321" }}>
             <button
               type="button"
               onClick={() => setOpen(expanded ? null : run.id)}
@@ -1538,7 +1538,7 @@ export function RunHistory({
                 {run.output && (
                   <div className="mt-2">
                     <p className="text-[11px] font-medium" style={{ color: "#9299AC" }}>{run.startedBy === "dry" ? t("wouldSend") : run.status === "waiting_approval" ? t("toApprove") : t("result")}</p>
-                    <p data-testid="flow-output" className="mt-1 max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-lg px-3 py-2 text-xs" style={{ background: "#0B0D16", color: "#F5F7FF", border: "1px solid #252C40" }}>
+                    <p data-testid="flow-output" className="mt-1 max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-card px-3 py-2 text-xs" style={{ background: "#0B0D16", color: "#F5F7FF", border: "1px solid #252C40" }}>
                       {run.output}
                     </p>
                   </div>
@@ -1546,7 +1546,7 @@ export function RunHistory({
                 {/* #5 Replay failed runs */}
                 {run.status === "failed" && onReplay && (
                   <button type="button" onClick={() => onReplay(run)}
-                    className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[11px] font-medium mt-1"
+                    className="inline-flex items-center gap-1.5 rounded-item px-3 py-1.5 text-[11px] font-medium mt-1"
                     style={{ background: "#252C40", color: "#F5F7FF", border: "1px solid #252C40" }}>
                     ↻ Retry this run
                   </button>

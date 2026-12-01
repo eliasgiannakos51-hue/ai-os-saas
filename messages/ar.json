@@ -4245,7 +4245,8 @@
         "canvasTidy": "ترتيب",
         "canvasKeys": "Del · Ctrl+D · 1: ملاءمة · 0: 100%",
         "conditionHint": "مثال: تحتوي البيانات على «عاجل»"
-      }
+      },
+      "export": "تصدير"
     },
     "flows": {
       "name": "المشاريع",

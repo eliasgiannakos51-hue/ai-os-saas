@@ -4245,7 +4245,8 @@
         "canvasTidy": "整列",
         "canvasKeys": "Del · Ctrl+D · 1: 全体表示 · 0: 100%",
         "conditionHint": "例：データに「緊急」が含まれる"
-      }
+      },
+      "export": "エクスポート"
     },
     "flows": {
       "name": "プロジェクト",

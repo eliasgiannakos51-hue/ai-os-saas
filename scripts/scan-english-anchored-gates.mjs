@@ -202,6 +202,16 @@ export const DELIBERATE = [
       "languages. The scan matched it against dashboard.agents.requestPlaceholder, which " +
       "the screen is not showing — the one mis-attribution in the ten files it found.",
   },
+  {
+    file: "scripts/tests/connections-automations-edges.prodtest.mjs",
+    literal: "Weekly report",
+    reason:
+      "Not a product string. It is the fake AI reply the prodtest's own mock Anthropic " +
+      "returns for a finance-report automation run (a canned answer the mock gives when " +
+      "it recognises 'report|αναφορά' in the material), and the same English text is " +
+      "asserted against in the notification body. The scan matched it against nothing " +
+      "user-visible — the report text is generated content, not a UI label.",
+  },
 ];
 
 const isDeliberate = (file, literal) =>

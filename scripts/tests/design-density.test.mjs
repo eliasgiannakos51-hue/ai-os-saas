@@ -294,7 +294,8 @@ console.log("\n== 2. the lines ==");
 // 743 -> 744: job role picker buttons in agent settings.
 // 744 -> 745: tool preview content borders (tool-preview-content.tsx).
 // 745 -> 746: image empty state preview area + aspect pills.
-ok(`border utilities (${r.counts.borders}), ceiling 746`, r.counts.borders <= 746);
+// 746 -> 747: automation flow canvas IONEXA-styled node borders.
+ok(`border utilities (${r.counts.borders}), ceiling 747`, r.counts.borders <= 747);
 // 6 -> 7 WITH THE BORDER COUNT UNMOVED, which is the only shape of this
 // trade worth allowing. /dashboard/ai-memory is a list of remembered
 // facts, forty of them on a talkative account. Written the ordinary way —

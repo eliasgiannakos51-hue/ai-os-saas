@@ -4245,7 +4245,8 @@
         "canvasTidy": "Ranger",
         "canvasKeys": "Suppr · Ctrl+D · 1 : ajuster · 0 : 100 %",
         "conditionHint": "p. ex. les données contiennent « urgent »"
-      }
+      },
+      "export": "Exporter"
     },
     "flows": {
       "name": "Projets",

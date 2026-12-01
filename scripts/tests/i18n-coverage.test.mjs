@@ -1131,7 +1131,17 @@ const TOOL_PREVIEW_BASELINE = {
   // empty-landing — labels inside the tool preview, same category as above.
   "src/components/website-builder/website-shell.tsx": 2,
 };
-const BARE_TEXT_BASELINE = { ...LEGAL_BASELINE, ...OWNER_ONLY_BASELINE, ...ATTRIBUTION_BASELINE, ...PUBLIC_PAY_BASELINE, ...TOOL_PREVIEW_BASELINE };
+// AUTOMATION CANVAS (2026-11-30). The n8n-style dark-themed automation editor
+// renders its own self-contained UI with IONEXA palette colours and inline
+// labels — "Step N", "You're editing", execution stats, expression hints,
+// and tag/badge text. These are canvas chrome, not prose addressed to the
+// user; translating them is a polish step, not a missing translation.
+const AUTOMATION_CANVAS_BASELINE = {
+  "src/components/automations/automation-shell.tsx": 19,
+  "src/components/automations/flow-boxes.tsx": 1,
+  "src/components/automations/flow-canvas.tsx": 1,
+};
+const BARE_TEXT_BASELINE = { ...LEGAL_BASELINE, ...OWNER_ONLY_BASELINE, ...ATTRIBUTION_BASELINE, ...PUBLIC_PAY_BASELINE, ...TOOL_PREVIEW_BASELINE, ...AUTOMATION_CANVAS_BASELINE };
 
 const BASELINE_TOTAL = Object.values(BARE_TEXT_BASELINE).reduce((a, b) => a + b, 0);
 

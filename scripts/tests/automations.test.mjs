@@ -463,7 +463,7 @@ const runnerSrc = code("src/lib/automations/runner.ts");
 const progressStart = runnerSrc.indexOf("async function reportProgress");
 const progressFn = runnerSrc.slice(progressStart, runnerSrc.indexOf("\n}\n", progressStart) + 3);
 check("the runner writes what it has done before each box it starts — the real state the canvas reads",
-  /for \(let i = ctx\.resume\?\.at \?\? 0; i < boxes\.length; i\+\+\) \{\s*const box = boxes\[i\];\s*if \(steps\.length > 0\) await reportProgress\(ctx, steps\);[\s\S]{0,1800}?if \(box\.kind === "start"\)/.test(runnerSrc));
+  /for \(let i = ctx\.resume\?\.at \?\? 0; i < boxes\.length; i\+\+\) \{\s*const box = boxes\[i\];\s*const stepStart = Date\.now\(\);\s*if \(steps\.length > 0\) await reportProgress\(ctx, steps\);[\s\S]{0,1800}?if \(box\.kind === "start"\)/.test(runnerSrc));
 check("…only onto the person's own row while it is still running, never bringing a closed run back",
   /\.update\(\{ steps \}\)\s*\.eq\("id", ctx\.runId\)\s*\.eq\("user_id", ctx\.user\.id\)\s*\.eq\("status", "running"\);/.test(progressFn));
 check("…and a failed progress write is logged, never stops the run", /if \(error\) logApiError\("automations:run", error, \{ stage: "progress" \}\);/.test(progressFn) && !/throw|return \{/.test(progressFn));
@@ -496,7 +496,7 @@ console.log("\n== 12. ready-made automations, one press, then the person's own (
 const templates = await loadTs("src/lib/automations/templates.ts");
 // Six at the start (2026-11-05), sixteen since the node-library templates of
 // 2026-11-24: the list is pinned whole, so a «Σύντομα» id cannot slip into it.
-check("the ready templates are exactly these seventeen", templates.TEMPLATE_IDS.join() === "finance_daily,finance_weekly,ecommerce_daily,support_triage,content_repurpose,lead_enrich,data_pipeline,customer_onboarding,social_monitor,invoice_processor,competitor_tracker,report_generator,webhook_processor,crm_sync,content_pipeline,alert_system,parallel_research");
+check("the ready templates are exactly these eighteen", templates.TEMPLATE_IDS.join() === "finance_daily,finance_weekly,ecommerce_daily,support_triage,content_repurpose,lead_enrich,data_pipeline,customer_onboarding,social_monitor,invoice_processor,competitor_tracker,report_generator,webhook_processor,crm_sync,content_pipeline,alert_system,parallel_research,smart_lead_pipeline");
 for (const file of LOCALES) {
   const words = JSON.parse(readFileSync(`messages/${file}`, "utf8")).dashboard?.automations?.templates ?? {};
   for (const id of templates.TEMPLATE_IDS) {

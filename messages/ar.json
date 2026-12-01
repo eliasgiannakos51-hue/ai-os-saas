@@ -4250,7 +4250,8 @@
       "notifications": "إشعارات",
       "emailAfterRun": "أرسل لي بريدًا بعد كل تشغيل",
       "emailOnFailure": "أرسل لي بريدًا فقط عند الفشل",
-      "telegramNotify": "إرسال إلى تيليغرام"
+      "telegramNotify": "إرسال إلى تيليغرام",
+      "showResponse": "عرض الرد"
     },
     "flows": {
       "name": "المشاريع",

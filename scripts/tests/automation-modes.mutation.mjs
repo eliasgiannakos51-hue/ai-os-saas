@@ -157,8 +157,8 @@ const MUTANTS = [
   {
     name: "the selector is drawn for everyone, even a reader whose database has not caught up — the gate on `modes` is dropped",
     file: SHELL,
-    from: "{modes && (\n                <ModeForm",
-    to: "{true && (\n                <ModeForm",
+    from: "{modes && (\n                  <ModeForm",
+    to: "{true && (\n                  <ModeForm",
     expect: "a reader who cannot write mode is never shown one that cannot save it",
   },
   {

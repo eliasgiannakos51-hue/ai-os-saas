@@ -233,7 +233,8 @@ check(
 // English words used as labels that happen to match some locale values.
 // 38 -> 39: "Tools" in agent settings.
 // 39 -> 42: automation notification labels (t("notifications") ?? "Notifications" etc.).
-const INDIRECT_ENGLISH_BASELINE = 42;
+// 42 -> 43: showResponse button in run history.
+const INDIRECT_ENGLISH_BASELINE = 43;
 reportBaseline("INDIRECT_ENGLISH_BASELINE", INDIRECT_ENGLISH_BASELINE, indirect.length);
 checkTrue(
   `English reached through a ternary or ?? has not grown (${indirect.length} <= ${INDIRECT_ENGLISH_BASELINE})`,
@@ -1138,7 +1139,7 @@ const TOOL_PREVIEW_BASELINE = {
 // and tag/badge text. These are canvas chrome, not prose addressed to the
 // user; translating them is a polish step, not a missing translation.
 const AUTOMATION_CANVAS_BASELINE = {
-  "src/components/automations/automation-shell.tsx": 18,
+  "src/components/automations/automation-shell.tsx": 16,
   "src/components/automations/flow-boxes.tsx": 1,
   "src/components/automations/flow-canvas.tsx": 1,
 };

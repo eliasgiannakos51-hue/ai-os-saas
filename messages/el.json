@@ -4250,7 +4250,8 @@
       "notifications": "Ειδοποιήσεις",
       "emailAfterRun": "Email μετά κάθε εκτέλεση",
       "emailOnFailure": "Email μόνο αν αποτύχει",
-      "telegramNotify": "Αποστολή στο Telegram"
+      "telegramNotify": "Αποστολή στο Telegram",
+      "showResponse": "Δες Απάντηση"
     },
     "flows": {
       "name": "Έργα",

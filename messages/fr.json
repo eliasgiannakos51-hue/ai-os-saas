@@ -4250,7 +4250,8 @@
       "notifications": "Notifications",
       "emailAfterRun": "M'envoyer un email après chaque exécution",
       "emailOnFailure": "Email uniquement en cas d'échec",
-      "telegramNotify": "Envoyer sur Telegram"
+      "telegramNotify": "Envoyer sur Telegram",
+      "showResponse": "Voir la Réponse"
     },
     "flows": {
       "name": "Projets",

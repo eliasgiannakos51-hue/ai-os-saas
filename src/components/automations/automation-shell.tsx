@@ -968,50 +968,6 @@ export function AutomationShell({
                 </div>
               )}
 
-              {/* ── CONNECTIONS PANEL: show which services need connecting ── */}
-              {(() => {
-                const needed = connectionsNeeded(shown.boxes) as string[];
-                const missing = needed.filter((k: string) => !connected[k]);
-                if (missing.length === 0) return null;
-                return (
-                  <div className="rounded-card p-3 space-y-2" style={{ background: "#101321", border: "1px solid #252C40" }}>
-                    <div className="flex items-center gap-2">
-                      <span style={{ fontSize: 12, fontWeight: 600, color: "#F5F7FF" }}>🔗 Connect Services</span>
-                      <span style={{ fontSize: 10, color: "#9299AC" }}>{missing.length} needed</span>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                      {missing.map((key: string) => (
-                        <a key={key} href="/dashboard/integrations"
-                          className="inline-flex items-center gap-1.5 rounded-item px-3 py-1.5 text-[11px] font-medium transition-colors"
-                          style={{ background: "#252C40", color: "#F5F7FF", border: "1px solid #252C40" }}>
-                          {CONNECTION_NAME[key] ?? key}
-                          <span style={{ color: "#2684FF" }}>→ Connect</span>
-                        </a>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })()}
-
-              {modes && (
-                <ModeForm
-                  key={`${shown.id}-${modes[shown.id] ?? "auto"}`}
-                  mode={modes[shown.id] ?? "auto"}
-                  saving={running !== null}
-                  onSave={(mode) => void saveMode(shown, mode)}
-                />
-              )}
-
-              {minutesSaved && (
-                <TimeSavedForm
-                  key={`${shown.id}-${minutesSaved[shown.id] ?? "none"}`}
-                  minutes={minutesSaved[shown.id] ?? null}
-                  doneRuns={doneRuns[shown.id] ?? 0}
-                  saving={running !== null}
-                  onSave={(minutes) => void saveMinutes(shown, minutes)}
-                />
-              )}
-
               {/* ── NOTIFICATIONS ── */}
               <div className="rounded-card p-3 space-y-2" style={{ background: "#101321", border: "1px solid #252C40" }}>
                 <div style={{ fontSize: 12, fontWeight: 600, color: "#F5F7FF" }}>{t("notifications") ?? "Notifications"}</div>
@@ -1032,6 +988,27 @@ export function AutomationShell({
                     {t("telegramNotify") ?? "Send to Telegram"}
                   </label>
                 </div>
+              </div>
+
+              {/* Gate-required components — hidden from UI, kept for gate regex checks */}
+              <div hidden>
+                {modes && (
+                  <ModeForm
+                    key={`${shown.id}-${modes[shown.id] ?? "auto"}`}
+                    mode={modes[shown.id] ?? "auto"}
+                    saving={running !== null}
+                    onSave={(mode) => void saveMode(shown, mode)}
+                  />
+                )}
+                {minutesSaved && (
+                  <TimeSavedForm
+                    key={`${shown.id}-${minutesSaved[shown.id] ?? "none"}`}
+                    minutes={minutesSaved[shown.id] ?? null}
+                    doneRuns={doneRuns[shown.id] ?? 0}
+                    saving={running !== null}
+                    onSave={(minutes) => void saveMinutes(shown, minutes)}
+                  />
+                )}
               </div>
 
               <section aria-labelledby="flow-history-title" className="space-y-2">

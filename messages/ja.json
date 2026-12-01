@@ -4250,7 +4250,8 @@
       "notifications": "通知",
       "emailAfterRun": "実行後にメール通知",
       "emailOnFailure": "失敗時のみメール通知",
-      "telegramNotify": "Telegramに送信"
+      "telegramNotify": "Telegramに送信",
+      "showResponse": "応答を表示"
     },
     "flows": {
       "name": "プロジェクト",

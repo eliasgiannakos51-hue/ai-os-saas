@@ -4250,7 +4250,8 @@
       "notifications": "通知",
       "emailAfterRun": "每次运行后发邮件",
       "emailOnFailure": "仅失败时发邮件",
-      "telegramNotify": "发送到Telegram"
+      "telegramNotify": "发送到Telegram",
+      "showResponse": "查看响应"
     },
     "flows": {
       "name": "项目",

@@ -1522,8 +1522,14 @@ export function RunHistory({
                 </span>
               )}
               <span className="text-[10px]" style={{ color: "#9299AC" }}>{run.credits > 0 ? t("credits", { count: run.credits }) : ""}</span>
+              {/* Show Response button for completed runs */}
+              {run.status === "done" && run.output && !expanded && (
+                <span className="text-[10px] font-medium rounded-item px-2 py-0.5" style={{ background: "#2684FF20", color: "#2684FF", border: "1px solid #2684FF30" }}>
+                  {t("showResponse") ?? "Show Response"}
+                </span>
+              )}
               {/* Open/Close indicator */}
-              <span className="text-[10px] font-medium" style={{ color: "#2684FF" }}>{expanded ? "Close" : "Open"}</span>
+              <span className="text-[10px] font-medium" style={{ color: expanded ? "#9299AC" : "#2684FF" }}>{expanded ? "▲" : "▼"}</span>
             </button>
             {expanded && (
               <div className="space-y-2 px-3 pb-3" style={{ borderTop: "1px solid #252C40" }}>

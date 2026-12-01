@@ -4246,7 +4246,11 @@
         "canvasKeys": "Entf · Strg+D · 1: einpassen · 0: 100 %",
         "conditionHint": "z. B. Daten enthalten „dringend“"
       },
-      "export": "Exportieren"
+      "export": "Exportieren",
+      "notifications": "Benachrichtigungen",
+      "emailAfterRun": "E-Mail nach jedem Lauf",
+      "emailOnFailure": "E-Mail nur bei Fehler",
+      "telegramNotify": "An Telegram senden"
     },
     "flows": {
       "name": "Projekte",

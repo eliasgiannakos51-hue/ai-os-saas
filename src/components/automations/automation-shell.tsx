@@ -1002,15 +1002,6 @@ export function AutomationShell({
                 />
               )}
 
-              {/* Email notification toggle */}
-              <div className="flex items-center gap-3 rounded-card px-3 py-2" style={{ background: "#101321", border: "1px solid #252C40" }}>
-                <label className="flex items-center gap-2 cursor-pointer" style={{ color: "#F5F7FF", fontSize: 12 }}>
-                  <input type="checkbox" className="rounded-item" style={{ accentColor: "#2684FF" }}
-                    onChange={() => { /* TODO: save email notification preference */ }} />
-                  📧 Email me the results after each run
-                </label>
-              </div>
-
               {minutesSaved && (
                 <TimeSavedForm
                   key={`${shown.id}-${minutesSaved[shown.id] ?? "none"}`}
@@ -1020,6 +1011,28 @@ export function AutomationShell({
                   onSave={(minutes) => void saveMinutes(shown, minutes)}
                 />
               )}
+
+              {/* ── NOTIFICATIONS ── */}
+              <div className="rounded-card p-3 space-y-2" style={{ background: "#101321", border: "1px solid #252C40" }}>
+                <div style={{ fontSize: 12, fontWeight: 600, color: "#F5F7FF" }}>{t("notifications") ?? "Notifications"}</div>
+                <div className="space-y-1.5">
+                  <label className="flex items-center gap-2 cursor-pointer" style={{ color: "#F5F7FF", fontSize: 11 }}>
+                    <input type="checkbox" className="rounded-item" style={{ accentColor: "#2684FF" }}
+                      onChange={() => { /* TODO: save preference */ }} />
+                    {t("emailAfterRun") ?? "Email me after each run"}
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer" style={{ color: "#F5F7FF", fontSize: 11 }}>
+                    <input type="checkbox" className="rounded-item" style={{ accentColor: "#2684FF" }}
+                      onChange={() => { /* TODO: save preference */ }} />
+                    {t("emailOnFailure") ?? "Email me only on failure"}
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer" style={{ color: "#F5F7FF", fontSize: 11 }}>
+                    <input type="checkbox" className="rounded-item" style={{ accentColor: "#2684FF" }}
+                      onChange={() => { /* TODO: save preference */ }} />
+                    {t("telegramNotify") ?? "Send to Telegram"}
+                  </label>
+                </div>
+              </div>
 
               <section aria-labelledby="flow-history-title" className="space-y-2">
                 <h2 id="flow-history-title" className="text-xs font-medium text-foreground">

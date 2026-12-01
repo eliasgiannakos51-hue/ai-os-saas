@@ -4246,7 +4246,11 @@
         "canvasKeys": "Del · Ctrl+D · 1: 全体表示 · 0: 100%",
         "conditionHint": "例：データに「緊急」が含まれる"
       },
-      "export": "エクスポート"
+      "export": "エクスポート",
+      "notifications": "通知",
+      "emailAfterRun": "実行後にメール通知",
+      "emailOnFailure": "失敗時のみメール通知",
+      "telegramNotify": "Telegramに送信"
     },
     "flows": {
       "name": "プロジェクト",

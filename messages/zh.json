@@ -4246,7 +4246,11 @@
         "canvasKeys": "Del · Ctrl+D · 1：适应 · 0：100%",
         "conditionHint": "例如：数据包含“紧急”"
       },
-      "export": "导出"
+      "export": "导出",
+      "notifications": "通知",
+      "emailAfterRun": "每次运行后发邮件",
+      "emailOnFailure": "仅失败时发邮件",
+      "telegramNotify": "发送到Telegram"
     },
     "flows": {
       "name": "项目",

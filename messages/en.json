@@ -4246,7 +4246,11 @@
         "canvasKeys": "Del · Ctrl+D · 1: fit · 0: 100%",
         "conditionHint": "e.g. data contains ‘urgent’"
       },
-      "export": "Export"
+      "export": "Export",
+      "notifications": "Notifications",
+      "emailAfterRun": "Email me after each run",
+      "emailOnFailure": "Email me only on failure",
+      "telegramNotify": "Send to Telegram"
     },
     "flows": {
       "name": "Projects",

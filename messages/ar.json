@@ -4246,7 +4246,11 @@
         "canvasKeys": "Del · Ctrl+D · 1: ملاءمة · 0: 100%",
         "conditionHint": "مثال: تحتوي البيانات على «عاجل»"
       },
-      "export": "تصدير"
+      "export": "تصدير",
+      "notifications": "إشعارات",
+      "emailAfterRun": "أرسل لي بريدًا بعد كل تشغيل",
+      "emailOnFailure": "أرسل لي بريدًا فقط عند الفشل",
+      "telegramNotify": "إرسال إلى تيليغرام"
     },
     "flows": {
       "name": "المشاريع",

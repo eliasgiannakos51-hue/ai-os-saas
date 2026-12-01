@@ -50,6 +50,10 @@ const LOCALE_ALLOWED = new Set([
   // beside the minutes field, 2026-11-05) — every other locale has its own
   // (λεπτά, Minuten, minutos, minuti, 分, 分钟, دقيقة), so it is this one.
   "fr:dashboard.automations.timeSaved.unit",
+  // «Notifications» is the French word too (automation notification settings,
+  // 2026-12-01) — every other locale has its own (Ειδοποιήσεις, Benachrichtigungen,
+  // Notificaciones, Notifiche, 通知, 通知, إشعارات), so it is this one.
+  "fr:dashboard.automations.notifications",
   // The admin Revenue tab (2026-11-04, οδηγία 42 Κομμάτι 6): "Status" is
   // the German noun, and "Date" and "Net" are the French ones, for these
   // senses — a column heading, a date, and a net change. Per locale, NOT in

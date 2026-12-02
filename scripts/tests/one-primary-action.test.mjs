@@ -432,6 +432,10 @@ const BASELINE = {
   // Soon screen, baseline 0 — 2026-10-24, piece 1 of the standalone
   // Translate tool.
   "dashboard/translate/page.tsx": 1,
+  // ONE: the field's send — Pilot uses Chat's own field (2026-12-02, the
+  // owner's "σαν chat να είναι"). Everyone the switch "pilot-device-agent"
+  // is not open to gets the Coming Soon screen.
+  "dashboard/pilot/page.tsx": 1,
   // ONE: the field's send, in the shell the App builder is born in.
   // Everyone the switch "apps-tool" is not open to gets the Coming Soon
   // screen, and an account without the Site's plan gets the wall —

@@ -2,8 +2,9 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { Monitor, Send, CheckCircle2, ExternalLink, ArrowRight, Globe, FileText, Music, Video, Mail, MessageSquare, ShoppingCart, Calendar, Map, Languages, Search, XCircle, AlertTriangle } from "lucide-react";
+import { Monitor, CheckCircle2, ExternalLink, ArrowRight, Globe, FileText, Music, Video, Mail, MessageSquare, ShoppingCart, Calendar, Map, Languages, Search, XCircle, AlertTriangle } from "lucide-react";
 import { planCommand, type PilotPlan, type PilotStepKey } from "@/lib/pilot/intent";
+import { ChatComposer, type ChatComposerHandle } from "@/components/chat/chat-composer";
 
 /**
  * IONEXA Pilot — say it, confirm it, watch it open.
@@ -71,7 +72,7 @@ export function PilotShell() {
   const t = useTranslations("dashboard.pilot");
   const [permitted, setPermitted] = useState(false);
   const [messages, setMessages] = useState<PilotMessage[]>([]);
-  const [input, setInput] = useState("");
+  const composerRef = useRef<ChatComposerHandle>(null);
   const chatEnd = useRef<HTMLDivElement>(null);
 
   // Remembered per browser; a blocked or private storage just asks again.
@@ -94,10 +95,9 @@ export function PilotShell() {
   const setStatus = (id: string, status: PilotStatus) =>
     setMessages((prev) => prev.map((m) => (m.id === id && m.role === "pilot" ? { ...m, status } : m)));
 
-  const submit = () => {
-    const text = input.trim();
+  const submit = (said: string) => {
+    const text = said.trim();
     if (!text || awaiting) return;
-    setInput("");
     const plan = planCommand(text);
     const id = `m${Date.now()}`;
     setMessages((prev) => [
@@ -207,7 +207,7 @@ export function PilotShell() {
             </div>
             <div className="flex flex-wrap justify-center gap-2 mt-4">
               {(["suggestion1", "suggestion2", "suggestion3"] as const).map((k) => (
-                <button key={k} type="button" onClick={() => setInput(t(k))}
+                <button key={k} type="button" onClick={() => { composerRef.current?.setText(t(k)); composerRef.current?.focus(); }}
                   className="min-h-[44px] rounded-item px-3 py-1.5 text-[11px] hover:opacity-80"
                   style={{ background: C.node, color: C.textSub, border: `1px solid ${C.border}` }}>
                   {t(k)}
@@ -292,25 +292,12 @@ export function PilotShell() {
         <div ref={chatEnd} />
       </div>
 
-      <div className="border-t p-4" style={{ borderColor: C.border, background: C.panel }}>
-        <div className="flex items-center gap-2 rounded-card px-3 py-2" style={{ background: C.node, border: `1px solid ${C.border}` }}>
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); submit(); } }}
-            placeholder={t("placeholder")}
-            aria-label={t("placeholder")}
-            className="min-w-0 flex-1 bg-transparent text-sm outline-none"
-            style={{ color: C.text }}
-          />
-          <button type="button" onClick={submit} disabled={!input.trim() || awaiting} aria-label={t("send")}
-            className="flex h-11 w-11 items-center justify-center rounded-full hover:opacity-80 disabled:opacity-30"
-            style={{ background: C.blue }}>
-            <Send className="h-4 w-4" style={{ color: C.text }} />
-          </button>
-        </div>
-        {awaiting && <p className="mt-2 text-[11px]" style={{ color: C.textSub }}>{t("confirmFirst")}</p>}
+      {/* THE SAME FIELD AS CHAT (components/chat/chat-composer.tsx), not a
+          box of Pilot's own: the owner's "σαν chat να είναι" (2026-12-02). */}
+      <div className="mx-auto w-full max-w-3xl px-4 pb-4">
+        <ChatComposer ref={composerRef} sending={false} onSend={submit} holdSend={awaiting} placeholder={t("placeholder")}>
+          {awaiting && <p className="mt-2 text-[11px] text-muted">{t("confirmFirst")}</p>}
+        </ChatComposer>
       </div>
     </div>
   );

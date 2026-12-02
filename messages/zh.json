@@ -3344,6 +3344,7 @@
         "analyze": "分析",
         "files": "文件",
         "automations": "自动化",
+        "pilot": "Pilot",
         "projects": "项目",
         "goals": "目标",
         "meetings": "会议",
@@ -3381,6 +3382,7 @@
         "analyze": "文件、链接和视频，一目了然",
         "files": "就你的文档提问。",
         "automations": "自动运行的任务",
+        "pilot": "确认后打开你要的内容",
         "projects": "为同一目标准备的一切",
         "goals": "把目标拆成步骤。",
         "meetings": "从录音得到摘要和行动项。",
@@ -4805,6 +4807,11 @@
         "translate": {
           "a": "把这段文字翻译成英文",
           "b": "把我的网站翻译成另一种语言"
+        },
+        "pilot": {
+          "a": "打开 YouTube 搜索 lofi music",
+          "b": "去宪法广场的路线",
+          "c": "新建一个 Google 文档"
         }
       }
     },

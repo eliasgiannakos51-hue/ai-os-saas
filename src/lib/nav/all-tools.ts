@@ -30,7 +30,7 @@ export type AllToolsNameKey =
   | "myStuff" | "connect" | "meetings" | "analyze" | "research" | "translate"
   | "rebuild" | "site" | "apps" | "games" | "document" | "slides" | "posts"
   | "image" | "threeD" | "video" | "films" | "editing" | "avatars" | "audio" | "coding"
-  | "agents" | "automations" | "iowork" | "projects"
+  | "agents" | "automations" | "pilot" | "iowork" | "projects"
   // Kept so other screens can still read a name/line that is no longer a
   // tile of its own (components/analyze/analyze-shell.tsx reads
   // names.files for its work pane's title).
@@ -156,6 +156,16 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   // 4. ΤΡΕΞΕ ΜΟΝΟ ΤΟΥ
   { name: "agents", group: "runAlone", href: "/dashboard/agents", ready: true },
   { name: "automations", group: "runAlone", href: "/dashboard/automation", ready: true },
+  // PILOT (2026-12-01/02, the owner's "τετράγωνο στο ionexa"): a command in
+  // words opens, after Confirm, as a real page — lib/pilot/intent.ts. The
+  // 26th tile. Same shape as 3D: the page reads the switch
+  // "pilot-device-agent" (owner + test account first) and everyone else
+  // gets the Coming Soon screen; `ready` flips to true the day the owner
+  // opens the switch to everyone on /dashboard/system-health.
+  {
+    name: "pilot", group: "runAlone", href: "/dashboard/pilot", ready: false,
+    waitingFor: "works for the owner and the test account behind 'pilot-device-agent'; flips to ready when the owner opens that switch to everyone",
+  },
   {
     name: "iowork", group: "runAlone", href: "/dashboard/iowork", ready: false,
     // The security plan is approved (2026-10-25). What is still missing is
@@ -232,8 +242,6 @@ export const HIDDEN_FROM_ALL_TOOLS: Readonly<Record<string, string>> = {
     "Team belongs to Settings (MASTER 14.1), where the plan that includes it is managed; it still opens at its address",
   "/dashboard/business-health":
     "not among the tools in the final grid; it opens at its address and from the search",
-  "/dashboard/pilot":
-    "IONEXA Pilot (2026-12-01): opens what a command asks for (a video at its minute, a search, a route) in a new tab after Confirm. Behind the pilot-device-agent switch until the owner opens it; it becomes a tile then",
 };
 
 export function allToolsGroupOf(href: string): AllToolsGroupKey | null {

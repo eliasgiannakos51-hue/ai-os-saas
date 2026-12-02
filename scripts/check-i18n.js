@@ -1153,6 +1153,7 @@ const INTENTIONALLY_IDENTICAL = new Set([
   // (2026-12-01). The sidebar label and the page title carry it unchanged.
   "sidebar.pilot",
   "sidebar.items.pilot",
+  "dashboard.tools.names.pilot",
   "dashboard.pilot.title",
   "pricing.rows.pilot.name",
   "pricing.rows.pilot",

@@ -3344,6 +3344,7 @@
         "analyze": "Analyze",
         "files": "Files",
         "automations": "Automations",
+        "pilot": "Pilot",
         "projects": "Projects",
         "goals": "Goals",
         "meetings": "Meetings",
@@ -3381,6 +3382,7 @@
         "analyze": "Files, links and videos, explained",
         "files": "Ask about your documents.",
         "automations": "Tasks that run on their own",
+        "pilot": "Opens what you ask, after you confirm",
         "projects": "Everything for one goal, together",
         "goals": "A goal, broken into steps.",
         "meetings": "Summary and actions from a recording.",
@@ -4805,6 +4807,11 @@
         "translate": {
           "a": "Translate this text into English",
           "b": "Translate my site into another language"
+        },
+        "pilot": {
+          "a": "Open YouTube and search for lofi music",
+          "b": "Directions to Syntagma Square",
+          "c": "Create a new Google Doc"
         }
       }
     },

@@ -3344,6 +3344,7 @@
         "analyze": "Análise",
         "files": "Arquivos",
         "automations": "Automações",
+        "pilot": "Pilot",
         "projects": "Projetos",
         "goals": "Metas",
         "meetings": "Reuniões",
@@ -3381,6 +3382,7 @@
         "analyze": "Ficheiros, ligações e vídeos, explicados",
         "files": "Pergunta sobre os teus documentos.",
         "automations": "Tarefas que correm sozinhas",
+        "pilot": "Abre o que pedires, depois de confirmares",
         "projects": "Tudo para um objetivo, junto",
         "goals": "Uma meta, dividida em passos.",
         "meetings": "Resumo e ações a partir de uma gravação.",
@@ -4805,6 +4807,11 @@
         "translate": {
           "a": "Traduz este texto para inglês",
           "b": "Traduz o meu site para outro idioma"
+        },
+        "pilot": {
+          "a": "Abre o YouTube e procura lofi music",
+          "b": "Caminho para a praça Syntagma",
+          "c": "Cria um novo Google Doc"
         }
       }
     },

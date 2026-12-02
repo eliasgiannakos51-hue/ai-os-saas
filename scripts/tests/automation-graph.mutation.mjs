@@ -13,6 +13,8 @@ const EDIT = "src/lib/automations/graph-edit.ts";
 const WALK = "src/lib/automations/graph-walk.ts";
 const RUNNER = "src/lib/automations/runner.ts";
 const CANVAS = "src/components/automations/flow-canvas.tsx";
+const SHELL = "src/components/automations/automation-shell.tsx";
+const PROGRESS = "src/lib/automations/run-progress.ts";
 const PATCH = "src/app/api/automations/flows/[id]/route.ts";
 
 const MUTANTS = [
@@ -34,6 +36,10 @@ const MUTANTS = [
   { name: "the canvas can connect even when nothing saves", file: CANVAS, from: "nodesConnectable={Boolean(onGraphChange)}", to: "nodesConnectable", expect: "the canvas can connect only when it was given a way to save" },
   { name: "PATCH takes connections for everyone", file: PATCH, from: 'if (!(await isFeatureOn("automation-canvas-cards", user))) return refuse("not_enabled", 403);', to: "", expect: "PATCH takes connections and positions only behind" },
   { name: "PATCH skips the check against the boxes", file: PATCH, from: "const verdict = validateEdges(body.edges, boxIds);", to: "const verdict = { ok: true as const, edges: body.edges as never };", expect: "PATCH checks them against the boxes" },
+  { name: "the line says an item count for a skipped box", file: CANVAS, from: 'r.status !== "failed" && r.note !== "skipped" && r.count !== undefined', to: "r.count !== undefined", expect: "a failed or skipped box puts no count on its line" },
+  { name: "the card forgets its result", file: CANVAS, from: "result: results?.[box.id] ?? null,", to: "result: null,", expect: "the card draws a chip from it" },
+  { name: "the screen stops handing results down", file: SHELL, from: "results={results}", to: "", expect: "the screen hands the canvas the followed run's results" },
+  { name: "the first step of a box wins", file: PROGRESS, from: "    out[s.box] = {\n      status: s.status", to: "    if (out[s.box]) continue;\n    out[s.box] = {\n      status: s.status", expect: "the LAST step of a box wins" },
 ];
 
-runMutations({ name: "automation-graph", gate: GATE, targets: [EDIT, WALK, RUNNER, CANVAS, PATCH], mutants: MUTANTS.filter((m) => m.expect !== "never") });
+runMutations({ name: "automation-graph", gate: GATE, targets: [EDIT, WALK, RUNNER, CANVAS, PATCH, SHELL, PROGRESS], mutants: MUTANTS.filter((m) => m.expect !== "never") });

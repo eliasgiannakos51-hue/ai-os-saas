@@ -101,5 +101,25 @@ const BRANCHING_TEMPLATES = new Set(["parallel_research", "smart_lead_pipeline"]
 check("every other template is a plain chain (no connections of its own)", tpl.TEMPLATE_IDS.filter((id) => !BRANCHING_TEMPLATES.has(id)).every((id) => tpl.templateEdges(id) === null));
 check("the route keeps the connections it saved (reply carries them)", /flow: await withGraph\(row, id, user\.id\)/.test(readFileSync("src/app/api/automations/templates/route.ts", "utf8")) && /\.\.\.\(edges \? \{ edges \} : \{\}\)/.test(readFileSync("src/app/api/automations/templates/route.ts", "utf8")));
 
+console.log("\n== 10. what each box produced is shown where it happened (2026-12-02) ==");
+const prog = await loadTs("src/lib/automations/run-progress.ts");
+const R2 = prog.stepResults(
+  [{ id: "a", kind: "start" }, { id: "b", kind: "set" }, { id: "c", kind: "set" }],
+  { steps: [
+    { box: "a", status: "ok", note: "read_items", count: 3, durationMs: 40, outputPreview: "x" },
+    { box: "b", status: "ok", note: "skipped" },
+    { box: "zz", status: "ok", note: "read_items", count: 9 },
+    { box: "a", status: "ok", note: "read_items", count: 5, durationMs: 41 },
+  ] });
+check("a box gets what its step wrote (count, time, preview)", R2.b.note === "skipped" && R2.a.count === 5 && R2.a.durationMs === 41);
+check("the LAST step of a box wins (a loop runs a box twice)", R2.a.count === 5 && R2.a.preview === undefined);
+check("a step for a box that is not in the flow is dropped", !("zz" in R2));
+check("a box with no step has no entry (nothing is invented)", !("c" in R2));
+check("no run gives no results", Object.keys(prog.stepResults([{ id: "a", kind: "start" }], null)).length === 0);
+check("the card draws a chip from it", /\{result && <ResultChip result=\{result\} \/>\}/.test(canvas) && /result: results\?\.\[box\.id\] \?\? null/.test(canvas));
+check("the line out of a box says how many items went through it", /label: edgeCaption\(results\?\.\[ge\.from\], ge\.fromPort\)/.test(canvas) && /label: edgeCaption\(results\?\.\[box\.id\]\)/.test(canvas));
+check("a failed or skipped box puts no count on its line", /r\.status !== "failed" && r\.note !== "skipped" && r\.count !== undefined/.test(canvas));
+check("the screen hands the canvas the followed run's results", /const results = shown && alive \? stepResults\(shown\.boxes, followed\) : null;/.test(shell) && /results=\{results\}/.test(shell));
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

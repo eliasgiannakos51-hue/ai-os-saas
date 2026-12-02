@@ -4,6 +4,7 @@
 
 - Ο owner: «να μην χρειάζεται να προσθέτουμε κάτι καινούργιο κάθε μέρα». Όταν οι κανόνες (`lib/pilot/intent.ts`) δεν ξέρουν μια εντολή, η οθόνη ρωτά το νέο `POST /api/pilot/plan`: Haiku με υποχρεωτικό εργαλείο `open_plan` → μία διεύθυνση, 2–4 βήματα και σημείωση στη γλώσσα του χρήστη.
 - **Ό,τι επιστρέφει το μοντέλο φιλτράρεται** (`lib/pilot/ai-plan.ts`): web μόνο https σε πραγματικό host· app link μόνο από λίστα σχημάτων (tg, spotify, whatsapp, discord, slack, zoom, …)· όχι javascript/data/file/blob, όχι ms-msdt/search-ms/ms-word. Η οδηγία απαγορεύει πληρωμή, αποστολή χρημάτων, παραγγελία, διαγραφή, σύνδεση, και επινοημένα ids. Ανοίγει μόνο με Confirm.
+- **Κατάλογος «απέξω»** (ίδια μέρα, ο owner: «να τα βάλουμε, αλλά να μπαίνει και παντού μόνο του»): 62 sites/εφαρμογές στο `SITES` του `lib/pilot/intent.ts` (Instagram, TikTok, Netflix, Binance, eBay, Wolt, Booking, GitHub, Wikipedia, Steam…) με διεύθυνση αναζήτησης και app link — δωρεάν, αμέσως· ό,τι λείπει πάει στο μοντέλο. Νέο site = μία γραμμή στον πίνακα.
 - **Χρέωση**: όπως το text-actions (κράτηση → μέτρηση → εκκαθάριση ως `pilot_plan`, επιστροφή αν δεν απαντήσει). Ό,τι ξέρουν οι κανόνες μένει δωρεάν. Το υπόλοιπο ενημερώνεται αμέσως (`reportUsage`). Στο `docs/OWNER.md` ο Pilot είναι στη λίστα όσων περνούν σε άλλον πάροχο.
 
 ## 2026-12-02 (Greek typed on an English layout, everywhere; Pilot opens apps)

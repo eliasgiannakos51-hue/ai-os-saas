@@ -70,6 +70,18 @@ check("ETH on 4h", url("open tradingview eth 4h") === "https://www.tradingview.c
 check("a stock ticker, daily", url("tradingview TSLA 1d") === "https://www.tradingview.com/chart/?symbol=TSLA&interval=D");
 check("no coin, no interval: the chart itself", url("άνοιξε το tradingview") === "https://www.tradingview.com/chart/");
 
+console.log("\n== 3e. the sites known by heart ==");
+const site = (cmd) => p.planCommand(cmd);
+check("Instagram search, as he types it", site("anoije to instagram tou cristiano").url === "https://www.instagram.com/explore/search/keyword/?q=cristiano");
+check("…and with nothing to search, the Instagram app", site("άνοιξε το instagram").appUrl === "instagram://app");
+check("Binance at a coin", site("anoije to binance sto btc").url === "https://www.binance.com/en/trade/BTC_USDT");
+check("Netflix search", site("netflix squid game").url === "https://www.netflix.com/search?q=squid%20game");
+check("eBay in Greek", site("ψάξε στο ebay ρολόι").url.startsWith("https://www.ebay.com/sch/i.html?_nkw="));
+check("Wikipedia in Greek", site("βικιπαίδεια Αλέξανδρος").url.startsWith("https://el.wikipedia.org/w/index.php?search="));
+check("the site's own name is what the screen says", site("anoije to binance").appLabel === "Binance");
+check("gmail is not taken for email", site("anoije to gmail").appLabel === "Gmail");
+check("still unknown goes to the model, not to a guess", site("anoije to blahblahapp").kind === "unsupported");
+
 console.log("\n== 4. the screen ==");
 check("it plans with planCommand, not a simulation", /planCommand\(/.test(shell) && !/simulateSteps|Math\.random/.test(shell));
 check("it opens only from the confirm press (or its «Στο web» twin)", /onClick=\{\(\) => confirm\(/.test(shell) && /const confirm = [\s\S]{0,400}openApp\(|openWeb\(/.test(shell) && (shell.match(/window\.open\(/g) ?? []).length === 1 && (shell.match(/window\.location\.href = /g) ?? []).length === 2);

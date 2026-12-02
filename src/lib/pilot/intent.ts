@@ -54,12 +54,15 @@ export type PilotApp =
   | "notion"
   | "vscode"
   | "tradingview"
+  | "site"
   | "link";
 
 export type PilotPlan =
   | {
       kind: "open";
       app: PilotApp;
+      /** The site's own name, for an entry of SITES (app "site"). */
+      appLabel?: string;
       /** The web address — opened in a new tab, or offered when the app does not open. */
       url: string;
       /** The installed app's own address (tg://, spotify:, …), tried first when present. */
@@ -116,7 +119,7 @@ const FILLER = new RegExp(
     "email", "mail", "μέιλ", "μειλ", "μήνυμα", "μηνυμα", "message",
     "να", "πας", "πάς", "θέλεις", "θελεις", "ανοίξεις", "ανοιξεις", "κάνε", "κανε", "φτιάξε", "φτιαξε",
     "μπες", "μπεις", "μπαινε", "app", "εφαρμογή", "εφαρμογη", "telegram", "τελεγραμ", "discord", "slack",
-    "zoom", "teams", "notion", "group", "γκρουπ", "ομάδα", "ομαδα", "channel", "κανάλι", "καναλι",
+    "zoom", "teams", "notion", "group", "γκρουπ", "του", "της", "των", "tou", "ths", "ομάδα", "ομαδα", "channel", "κανάλι", "καναλι",
   ].join("|"),
   "giu",
 );
@@ -129,8 +132,10 @@ const FILLER_WORD = new RegExp(`^(?:${unaccent(FILLER.source)})$`, "iu");
 
 /** Greek typed on an English layout: a Latin word whose Greek reading is
  *  one of the filler words above goes too ("uelv" is θελω, "pas" is πας). */
-function dropTypedFiller(text: string, typedGreek: boolean, alsoDropWord?: RegExp): string {
-  if (!typedGreek) return text;
+// Run on every command, not only on one that reads as Greek as a whole:
+// "anoije to instagram tou cristiano" has one common Greek word, too few to
+// call the sentence Greek, and its «άνοιξε» must still leave the search.
+function dropTypedFiller(text: string, _typedGreek: boolean, alsoDropWord?: RegExp): string {
   return text
     .split(/(\s+)/)
     .map((w) => {
@@ -261,6 +266,96 @@ function chartPlan(typed: string, text: string): PilotPlan {
   };
 }
 
+/**
+ * KNOWN BY HEART: popular sites and apps, each with where a search lands
+ * and its app link when it has one. A command naming one opens it at
+ * once and free; everything not here goes to the model (api/pilot/plan).
+ * Add a row, not a branch: `name` is what the screen says, `re` what a
+ * command calls it (Latin, Greek, and as typed on an English layout).
+ */
+type Site = { name: string; re: RegExp; home: string; search?: (q: string) => string; app?: (q: string) => string };
+const SITES: ReadonlyArray<Site> = [
+  { name: "Instagram", re: /instagram|ινσταγκραμ|ινσταγραμ|(?<![\p{L}])insta(?![\p{L}])/iu, home: "https://www.instagram.com/", search: (q) => `https://www.instagram.com/explore/search/keyword/?q=${enc(q)}`, app: () => "instagram://app" },
+  { name: "TikTok", re: /tik ?tok|τικ ?τοκ/iu, home: "https://www.tiktok.com/", search: (q) => `https://www.tiktok.com/search?q=${enc(q)}` },
+  { name: "Facebook", re: /facebook|φεισμπουκ|(?<![\p{L}])fb(?![\p{L}])/iu, home: "https://www.facebook.com/", search: (q) => `https://www.facebook.com/search/top?q=${enc(q)}`, app: () => "fb://" },
+  { name: "X", re: /twitter|τουιτερ|(?<![\p{L}\p{N}.])x\.com/iu, home: "https://x.com/", search: (q) => `https://x.com/search?q=${enc(q)}` },
+  { name: "Reddit", re: /reddit|ρεντιτ/iu, home: "https://www.reddit.com/", search: (q) => `https://www.reddit.com/search/?q=${enc(q)}` },
+  { name: "LinkedIn", re: /linked ?in|λινκτιν/iu, home: "https://www.linkedin.com/", search: (q) => `https://www.linkedin.com/search/results/all/?keywords=${enc(q)}` },
+  { name: "Pinterest", re: /pinterest|πιντερεστ/iu, home: "https://www.pinterest.com/", search: (q) => `https://www.pinterest.com/search/pins/?q=${enc(q)}` },
+  { name: "Snapchat", re: /snapchat|σναπτσατ/iu, home: "https://www.snapchat.com/" },
+  { name: "Netflix", re: /netflix|νετφλιξ/iu, home: "https://www.netflix.com/", search: (q) => `https://www.netflix.com/search?q=${enc(q)}` },
+  { name: "Twitch", re: /twitch|τουιτς/iu, home: "https://www.twitch.tv/", search: (q) => `https://www.twitch.tv/search?term=${enc(q)}` },
+  { name: "Kick", re: /(?<![\p{L}])kick\.com|(?<![\p{L}])kick stream/iu, home: "https://kick.com/" },
+  { name: "Disney+", re: /disney/iu, home: "https://www.disneyplus.com/" },
+  { name: "Prime Video", re: /prime video/iu, home: "https://www.primevideo.com/", search: (q) => `https://www.primevideo.com/search/?phrase=${enc(q)}` },
+  { name: "IMDb", re: /imdb/iu, home: "https://www.imdb.com/", search: (q) => `https://www.imdb.com/find/?q=${enc(q)}` },
+  { name: "SoundCloud", re: /soundcloud|σαουντκλαουντ/iu, home: "https://soundcloud.com/", search: (q) => `https://soundcloud.com/search?q=${enc(q)}` },
+  { name: "Apple Music", re: /apple music/iu, home: "https://music.apple.com/", search: (q) => `https://music.apple.com/search?term=${enc(q)}` },
+  { name: "Deezer", re: /deezer/iu, home: "https://www.deezer.com/", search: (q) => `https://www.deezer.com/search/${enc(q)}` },
+  { name: "Binance", re: /binance|μπαιναντς|μπαϊνανς|μπαινανς/iu, home: "https://www.binance.com/", search: (q) => { const c = q.match(/[A-Za-z]{2,6}/)?.[0]; return c ? `https://www.binance.com/en/trade/${c.toUpperCase()}_USDT` : "https://www.binance.com/en/markets"; } },
+  { name: "Coinbase", re: /coinbase/iu, home: "https://www.coinbase.com/" },
+  { name: "Bybit", re: /bybit/iu, home: "https://www.bybit.com/" },
+  { name: "CoinMarketCap", re: /coin ?market ?cap|(?<![\p{L}])cmc(?![\p{L}])/iu, home: "https://coinmarketcap.com/", search: (q) => `https://coinmarketcap.com/search/?q=${enc(q)}` },
+  { name: "CoinGecko", re: /coin ?gecko/iu, home: "https://www.coingecko.com/", search: (q) => `https://www.coingecko.com/en/search?query=${enc(q)}` },
+  { name: "Yahoo Finance", re: /yahoo finance/iu, home: "https://finance.yahoo.com/", search: (q) => `https://finance.yahoo.com/quote/${enc(q.toUpperCase())}` },
+  { name: "Investing.com", re: /investing\.com|investing com/iu, home: "https://www.investing.com/", search: (q) => `https://www.investing.com/search/?q=${enc(q)}` },
+  { name: "PayPal", re: /paypal|πεϊπαλ|πειπαλ/iu, home: "https://www.paypal.com/" },
+  { name: "Revolut", re: /revolut|ρεβολουτ/iu, home: "https://app.revolut.com/" },
+  { name: "eBay", re: /(?<![\p{L}])ebay|ιμπει/iu, home: "https://www.ebay.com/", search: (q) => `https://www.ebay.com/sch/i.html?_nkw=${enc(q)}` },
+  { name: "AliExpress", re: /ali ?express/iu, home: "https://www.aliexpress.com/", search: (q) => `https://www.aliexpress.com/wholesale?SearchText=${enc(q)}` },
+  { name: "Temu", re: /(?<![\p{L}])temu(?![\p{L}])|τεμου/iu, home: "https://www.temu.com/", search: (q) => `https://www.temu.com/search_result.html?search_key=${enc(q)}` },
+  { name: "SHEIN", re: /shein|σιν(?![\p{L}])/iu, home: "https://www.shein.com/", search: (q) => `https://www.shein.com/pdsearch/${enc(q)}/` },
+  { name: "Etsy", re: /etsy/iu, home: "https://www.etsy.com/", search: (q) => `https://www.etsy.com/search?q=${enc(q)}` },
+  { name: "Vinted", re: /vinted|βιντεντ/iu, home: "https://www.vinted.gr/", search: (q) => `https://www.vinted.gr/catalog?search_text=${enc(q)}` },
+  { name: "Car.gr", re: /car\.gr|(?<![\p{L}])car gr(?![\p{L}])/iu, home: "https://www.car.gr/", search: (q) => `https://www.car.gr/classifieds/cars/?q=${enc(q)}` },
+  { name: "Spitogatos", re: /spitogatos|σπιτογατος|σπιτόγατος/iu, home: "https://www.spitogatos.gr/" },
+  { name: "Wolt", re: /wolt|βολτ(?![\p{L}])/iu, home: "https://wolt.com/el/grc", search: (q) => `https://wolt.com/el/search?q=${enc(q)}` },
+  { name: "efood", re: /e-?food|ιφουντ/iu, home: "https://www.e-food.gr/" },
+  { name: "Booking.com", re: /booking/iu, home: "https://www.booking.com/", search: (q) => `https://www.booking.com/searchresults.html?ss=${enc(q)}` },
+  { name: "Airbnb", re: /airbnb|ερμπιενμπι/iu, home: "https://www.airbnb.com/", search: (q) => `https://www.airbnb.com/s/${enc(q)}/homes` },
+  { name: "Google Flights", re: /flights|πτήσ|πτησ|εισιτήρια|εισιτηρια/iu, home: "https://www.google.com/travel/flights", search: (q) => `https://www.google.com/travel/flights?q=${enc(`flights ${q}`)}` },
+  { name: "Waze", re: /waze|γουεϊζ|γουειζ/iu, home: "https://www.waze.com/live-map", search: (q) => `https://www.waze.com/ul?q=${enc(q)}&navigate=yes` },
+  { name: "Uber", re: /(?<![\p{L}])uber(?![\p{L}])|ουμπερ/iu, home: "https://m.uber.com/" },
+  { name: "Bolt", re: /(?<![\p{L}])bolt(?![\p{L}])/iu, home: "https://bolt.eu/" },
+  { name: "Gmail", re: /gmail|τζιμειλ/iu, home: "https://mail.google.com/", search: (q) => `https://mail.google.com/mail/u/0/#search/${enc(q)}` },
+  { name: "Outlook", re: /outlook|hotmail/iu, home: "https://outlook.live.com/mail/" },
+  { name: "Google Drive", re: /google drive|(?<![\p{L}])drive(?![\p{L}])|ντραϊβ/iu, home: "https://drive.google.com/", search: (q) => `https://drive.google.com/drive/search?q=${enc(q)}` },
+  { name: "Dropbox", re: /dropbox/iu, home: "https://www.dropbox.com/home" },
+  { name: "Canva", re: /canva|κανβα/iu, home: "https://www.canva.com/", search: (q) => `https://www.canva.com/search/templates?q=${enc(q)}` },
+  { name: "Figma", re: /figma|φιγκμα/iu, home: "https://www.figma.com/files", app: () => "figma://" },
+  { name: "Trello", re: /trello/iu, home: "https://trello.com/" },
+  { name: "GitHub", re: /github|γκιτχαμπ/iu, home: "https://github.com/", search: (q) => `https://github.com/search?q=${enc(q)}` },
+  { name: "Stack Overflow", re: /stack ?overflow/iu, home: "https://stackoverflow.com/", search: (q) => `https://stackoverflow.com/search?q=${enc(q)}` },
+  { name: "ChatGPT", re: /chat ?gpt|τσατ ?τζιπιτι/iu, home: "https://chatgpt.com/" },
+  { name: "Wikipedia", re: /wikipedia|wiki(?![\p{L}])|βικιπαιδεια|βικιπαίδεια/iu, home: "https://www.wikipedia.org/", search: (q) => `https://el.wikipedia.org/w/index.php?search=${enc(q)}` },
+  { name: "Google Images", re: /εικόνες|εικονες|(?<![\p{L}])images(?![\p{L}])|φωτογραφίες|φωτογραφιες/iu, home: "https://images.google.com/", search: (q) => `https://www.google.com/search?tbm=isch&q=${enc(q)}` },
+  { name: "Google News", re: /ειδήσεις|ειδησεις|(?<![\p{L}])news(?![\p{L}])/iu, home: "https://news.google.com/", search: (q) => `https://news.google.com/search?q=${enc(q)}` },
+  { name: "Duolingo", re: /duolingo|ντουολινγκο/iu, home: "https://www.duolingo.com/learn" },
+  { name: "Steam", re: /(?<![\p{L}])steam(?![\p{L}])|στιμ(?![\p{L}])/iu, home: "https://store.steampowered.com/", search: (q) => `https://store.steampowered.com/search/?term=${enc(q)}`, app: () => "steam://open/main" },
+  { name: "Epic Games", re: /epic games/iu, home: "https://store.epicgames.com/", search: (q) => `https://store.epicgames.com/browse?q=${enc(q)}` },
+  { name: "Roblox", re: /roblox|ρομπλοξ/iu, home: "https://www.roblox.com/", search: (q) => `https://www.roblox.com/discover/?Keyword=${enc(q)}` },
+  { name: "Chess.com", re: /chess|σκάκι|σκακι/iu, home: "https://www.chess.com/play" },
+  { name: "Weather", re: /καιρός|καιρος|(?<![\p{L}])weather(?![\p{L}])/iu, home: "https://www.google.com/search?q=weather", search: (q) => `https://www.google.com/search?q=${enc(`καιρός ${q}`)}` },
+];
+
+function sitePlan(site: Site, typed: string, typedGreek: boolean): PilotPlan {
+  const q = readQuery(typed, new RegExp(site.re.source, "giu"), typedGreek);
+  const url = q && site.search ? site.search(q) : site.home;
+  const searched = Boolean(q && site.search);
+  return {
+    kind: "open",
+    app: "site",
+    appLabel: site.name,
+    url,
+    // The app opens at its own home, which would lose a search: a search
+    // goes to the web page that lands on the results.
+    ...(site.app && !searched ? { appUrl: site.app(q) } : {}),
+    query: searched ? q : "",
+    steps: [site.app && !searched ? "openApp" : "openTab", searched ? "typeSearch" : "openSite"],
+    seconds: null,
+  };
+}
+
 /** Apps opened in the app itself when installed: its own address, and the web one. */
 const APP_LINKS: ReadonlyArray<{ app: PilotApp; re: RegExp; appUrl: string; url: string }> = [
   { app: "discord", re: /discord|ντισκορντ/iu, appUrl: "discord://", url: "https://discord.com/app" },
@@ -344,6 +439,7 @@ function planWith(typed: string, typedGreek: boolean): PilotPlan {
   if (has(text, /μετάφρασ|μεταφρασ|translate/i)) {
     return open("translate", `https://translate.google.com/?sl=auto&tl=en&text=${enc(query)}&op=translate`, ["openTab", "typeSearch"]);
   }
+  for (const site of SITES) if (has(text, site.re)) return sitePlan(site, typed, typedGreek);
   if (has(text, /skroutz/i)) return open("shopping", `https://www.skroutz.gr/search?keyphrase=${enc(query)}`, ["openTab", "typeSearch"]);
   if (has(text, /amazon|αγόρασ|αγορασ|(?<![\p{L}\p{N}])buy(?![\p{L}\p{N}])|(?<![\p{L}\p{N}])shop/iu)) return open("shopping", `https://www.amazon.com/s?k=${enc(query)}`, ["openTab", "typeSearch"]);
 

@@ -202,9 +202,9 @@ export function PilotShell() {
     openWeb(id, plan);
   };
 
-  const stepLabel = (step: PilotStepKey, plan: OpenPlan) =>
-    t(`steps.${step}`, { query: plan.query, app: t(`apps.${plan.app}`), time: plan.seconds !== null ? clock(plan.seconds) : "" });
   const appName = (plan: OpenPlan) => plan.appLabel ?? t(`apps.${plan.app}`);
+  const stepLabel = (step: PilotStepKey, plan: OpenPlan) =>
+    t(`steps.${step}`, { query: plan.query, app: appName(plan), time: plan.seconds !== null ? clock(plan.seconds) : "" });
 
   // ── PERMISSION ──
   if (!permitted) {

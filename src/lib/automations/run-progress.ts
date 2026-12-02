@@ -1,6 +1,6 @@
 import type { Box } from "@/lib/automations/boxes";
 import type { ShownRun } from "@/lib/automations/flow-view";
-import type { StepNote } from "@/lib/automations/run-steps";
+import type { RunStep, StepNote } from "@/lib/automations/run-steps";
 
 /**
  * WHERE A RUN IS, BOX BY BOX, FOR THE PRO CANVAS (the owner, 2026-11-05,
@@ -106,6 +106,35 @@ export function followedRun<R extends Pick<ShownRun, "id" | "startedAt">>(runs: 
     return newest.find((r) => !known.has(r.id)) ?? null;
   }
   return newest[0] ?? null;
+}
+
+/**
+ * WHAT EACH BOX PRODUCED IN THE RUN THE CANVAS FOLLOWS (the owner,
+ * 2026-12-02: «ότι βγαίνει να προσθέτει όπου έκανε κάτι»). One entry per
+ * box, from the run's own steps (the last step a box wrote wins, a loop
+ * runs a box more than once). Unlike `runProgress` this is NOT calm when
+ * the run is over: n8n keeps the numbers on the cards after a run, and
+ * so does this. A box with no step has no entry, nothing is invented.
+ */
+export type StepResult = {
+  status: RunStep["status"]; note: StepNote;
+  count?: number; durationMs?: number; preview?: string;
+};
+
+export function stepResults(boxes: Box[], run: Pick<ShownRun, "steps"> | null | undefined): Record<string, StepResult> {
+  const out: Record<string, StepResult> = {};
+  if (!run) return out;
+  const known = new Set(boxes.map((b) => b.id));
+  for (const s of run.steps) {
+    if (!known.has(s.box)) continue;
+    out[s.box] = {
+      status: s.status, note: s.note,
+      ...(s.count !== undefined ? { count: s.count } : {}),
+      ...(s.durationMs !== undefined ? { durationMs: s.durationMs } : {}),
+      ...(s.outputPreview ? { preview: s.outputPreview } : {}),
+    };
+  }
+  return out;
 }
 
 /** How often the screen asks how a live run is going: once a second, only while one is. */

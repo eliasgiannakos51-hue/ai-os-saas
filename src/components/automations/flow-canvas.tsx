@@ -44,7 +44,7 @@ import dagre from "@dagrejs/dagre";
 import { deriveEdgesFromList, type Box, type StartBox, type FlowEdge, type FlowGroup, type NodePosition } from "@/lib/automations/boxes";
 import type { Connected } from "@/components/automations/flow-boxes";
 import { matchesSearch } from "@/lib/text/search-match";
-import type { BoxState, RunProgress } from "@/lib/automations/run-progress";
+import type { BoxState, RunProgress, StepResult } from "@/lib/automations/run-progress";
 import type { ShownFlow } from "@/lib/automations/flow-view";
 
 /* ───────────────────── IONEXA COLOR PALETTE (spec §2) ───────────────────── */
@@ -376,12 +376,13 @@ function StatusBadge({ state, count, index }: { state: BoxState; count?: number;
  *         operation info      ← subtitle (gray)
  */
 function AutomationNode({ data, selected }: NodeProps) {
-  const { box, kindName, description, theme, boxState, stepCount, disabled, customName } = data as {
+  const { box, kindName, description, theme, boxState, stepCount, disabled, customName, result } = data as {
     box: Box; kindName: string; description: string;
     theme: { accent: string }; index: number;
     boxState: BoxState; stepCount: number;
     disabled?: boolean;
     customName?: string | null;
+    result?: StepResult | null;
   };
   const displayName = customName || kindName;
 
@@ -468,12 +469,36 @@ function AutomationNode({ data, selected }: NodeProps) {
           style={{ background: accent, border: `2px solid ${C.panel}`, width: 10, height: 10, borderRadius: "50%", right: -5 }} />
       </div>
 
+      {/* WHAT THIS BOX PRODUCED in the followed run (n8n keeps it on the card). */}
+      {result && <ResultChip result={result} />}
+
       {/* IF true/false labels */}
       {IF_KINDS.has(box.kind) && (
         <>
           <div style={{ position: "absolute", right: -30, top: 10, fontSize: 8, fontWeight: 600, color: "#16a34a" }}>true</div>
           <div style={{ position: "absolute", right: -30, bottom: 8, fontSize: 8, fontWeight: 600, color: "#dc2626" }}>false</div>
         </>
+      )}
+    </div>
+  );
+}
+
+function ResultChip({ result }: { result: StepResult }) {
+  const failed = result.status === "failed";
+  const skipped = result.note === "skipped";
+  const color = failed ? C.red : skipped ? C.textSub : C.green;
+  const bits: string[] = [];
+  if (failed) bits.push("✕");
+  else if (skipped) bits.push("skipped");
+  else bits.push("✓");
+  if (result.count !== undefined && !skipped) bits.push(`${result.count} ${result.count === 1 ? "item" : "items"}`);
+  if (result.durationMs !== undefined && !skipped) bits.push(result.durationMs < 1000 ? `${result.durationMs}ms` : `${(result.durationMs / 1000).toFixed(1)}s`);
+  const preview = result.preview?.replace(/\s+/g, " ").trim();
+  return (
+    <div data-testid="step-result" style={{ position: "absolute", top: 62, left: 0, width: 190, fontSize: 9, lineHeight: "12px", pointerEvents: "none" }}>
+      <div style={{ color, fontWeight: 600 }}>{bits.join(" · ")}</div>
+      {preview && !skipped && (
+        <div style={{ color: C.textSub, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{preview}</div>
       )}
     </div>
   );
@@ -693,6 +718,7 @@ function boxesToNodes(
   describe: (b: Box) => string, progress: RunProgress | null,
   savedLayout: Record<string, NodePosition> | null,
   graphEdges: FlowEdge[] | null = null,
+  results: Record<string, StepResult> | null = null,
 ): Node[] {
   // An empty sticky note says nothing; it is not drawn (owner, 2026-11-28:
   // ten blank yellow squares under «Daily Mega Pipeline»). A note with
@@ -758,11 +784,19 @@ function boxesToNodes(
       stepCount: stepCounts[box.id] ?? 0,
       disabled: false, // placeholder; shell passes disabledNodes set
       customName: null as string | null, // placeholder; shell passes customNames
+      result: results?.[box.id] ?? null,
     },
   }));
 }
 
-function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], posMap: Map<string, { x: number; y: number }>): Edge[] {
+function edgeCaption(r: StepResult | undefined, port?: string): string | undefined {
+  const bits: string[] = [];
+  if (port && port !== "main") bits.push(port);
+  if (r && r.status !== "failed" && r.note !== "skipped" && r.count !== undefined) bits.push(`${r.count} ${r.count === 1 ? "item" : "items"}`);
+  return bits.length ? bits.join(" · ") : undefined;
+}
+
+function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], posMap: Map<string, { x: number; y: number }>, results: Record<string, StepResult> | null = null): Edge[] {
   if (graphEdges && graphEdges.length > 0) {
     return graphEdges.map((ge) => {
       const sp = posMap.get(ge.from), tp = posMap.get(ge.to);
@@ -777,8 +811,11 @@ function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], posMap: Map<s
         target: ge.to, targetHandle: "left",
         type: goesLeft ? "smoothstep" : "default",
         animated: false,
-        label: ge.fromPort !== "main" ? ge.fromPort : undefined,
-        labelStyle: { fontSize: 8, fontWeight: 600, fill: strokeColor },
+        label: edgeCaption(results?.[ge.from], ge.fromPort),
+        labelStyle: { fontSize: 9, fontWeight: 600, fill: C.text },
+        labelBgStyle: { fill: C.node, fillOpacity: 0.95 },
+        labelBgPadding: [4, 2] as [number, number],
+        labelBgBorderRadius: 4,
         style: { stroke: strokeColor, strokeWidth: 2, opacity: 0.85 },
         markerEnd: { type: MarkerType.ArrowClosed, width: 14, height: 14, color: strokeColor },
       };
@@ -796,6 +833,11 @@ function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], posMap: Map<s
       target: next.id, targetHandle: "left",
       type: "default",
       animated: false,
+      label: edgeCaption(results?.[box.id]),
+      labelStyle: { fontSize: 9, fontWeight: 600, fill: C.text },
+      labelBgStyle: { fill: C.node, fillOpacity: 0.95 },
+      labelBgPadding: [4, 2] as [number, number],
+      labelBgBorderRadius: 4,
       style: { stroke: `${C.blue}90`, strokeWidth: 2 },
       markerEnd: { type: MarkerType.ArrowClosed, width: 12, height: 12, color: `${C.blue}90` },
     };
@@ -805,7 +847,7 @@ function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], posMap: Map<s
 /* ───────────────────── CANVAS ───────────────────── */
 
 function FlowCanvasInner({
-  boxes, chosen, onChoose, connected, onAdd, onDelete, onUndo, progress,
+  boxes, chosen, onChoose, connected, onAdd, onDelete, onUndo, progress, results,
   graphEdges, savedLayout, groups, onGraphChange,
   disabledNodes, onToggleDisable, onRun, onCopyNodes, onPasteNodes,
   onRenameNode, onPinNode, customNames,
@@ -814,6 +856,8 @@ function FlowCanvasInner({
   connected: Connected; onAdd?: (kind: Box["kind"]) => void;
   onDelete?: (boxId: string) => void; onUndo?: () => void;
   progress?: RunProgress | null;
+  /** What each box produced in the followed run: drawn under the card and on the line out of it. */
+  results?: Record<string, StepResult> | null;
   graphEdges?: FlowEdge[] | null;
   savedLayout?: Record<string, NodePosition> | null;
   groups?: FlowGroup[] | null;
@@ -842,7 +886,7 @@ function FlowCanvasInner({
   const isLive = progress?.live ?? false;
 
   const { initialNodes, initialEdges } = useMemo(() => {
-    const nodes = boxesToNodes(boxes, kindNames, describe, progress ?? null, savedLayout ?? null, graphEdges ?? null);
+    const nodes = boxesToNodes(boxes, kindNames, describe, progress ?? null, savedLayout ?? null, graphEdges ?? null, results ?? null);
     // Apply disabled state and custom names
     for (const n of nodes) {
       const d = n.data as Record<string, unknown>;
@@ -859,7 +903,7 @@ function FlowCanvasInner({
         draggable: false, selectable: false,
       });
     }
-    const edges = graphToEdges(graphEdges ?? null, boxes, posMap);
+    const edges = graphToEdges(graphEdges ?? null, boxes, posMap, results ?? null);
     // Animate edges during execution (n8n: flowing dots on active paths)
     if (isLive) for (const e of edges) e.animated = true;
     if (onAdd && boxes.length > 0) {
@@ -871,7 +915,7 @@ function FlowCanvasInner({
       });
     }
     return { initialNodes: nodes, initialEdges: edges };
-  }, [boxes, kindNames, describe, onAdd, progress, graphEdges, savedLayout]);
+  }, [boxes, kindNames, describe, onAdd, progress, results, graphEdges, savedLayout]);
 
   const reactFlowInstance = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
@@ -890,7 +934,7 @@ function FlowCanvasInner({
       : initialNodes;
     setNodes(withLocal);
     setEdges(initialEdges);
-  }, [boxes, graphEdges, savedLayout, progress]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [boxes, graphEdges, savedLayout, progress, results]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Local layout: save dragged positions in-memory so they survive
   // re-renders even without the database migration.
@@ -1080,6 +1124,7 @@ export function FlowCanvasView(props: {
   connected: Connected; onAdd?: (kind: Box["kind"]) => void;
   onDelete?: (boxId: string) => void; onUndo?: () => void;
   progress?: RunProgress | null;
+  results?: Record<string, StepResult> | null;
   graphEdges?: FlowEdge[] | null;
   savedLayout?: Record<string, NodePosition> | null;
   groups?: FlowGroup[] | null;

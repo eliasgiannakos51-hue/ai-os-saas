@@ -19,7 +19,7 @@ import { DEFAULTS } from "@/lib/billing/pricing-config";
 import { aiBoxCount, connectionsNeeded, type Box, type FlowMode } from "@/lib/automations/boxes";
 import type { FlowPrices } from "@/lib/automations/flow-pricing";
 import { readShownFlow, readShownRun, type ShownFlow, type ShownRun } from "@/lib/automations/flow-view";
-import { PROGRESS_POLL_MS, followedRun, isLive, runProgress, type Watch } from "@/lib/automations/run-progress";
+import { PROGRESS_POLL_MS, followedRun, isLive, runProgress, stepResults, type Watch } from "@/lib/automations/run-progress";
 import { readMinutes } from "@/lib/automations/time-saved";
 import type { TemplateId } from "@/lib/automations/templates";
 import { resolveBrowserTimeZone } from "@/lib/agents/cron-expression";
@@ -236,6 +236,7 @@ export function AutomationShell({
   const shownRuns = shown ? runs.filter((r) => r.flowId === shown.id) : [];
   const followed = shown ? followedRun(shownRuns, watch && watch.flowId === shown.id ? watch : null) : null;
   const progress = shown && alive ? runProgress(shown.boxes, followed) : null;
+  const results = shown && alive ? stepResults(shown.boxes, followed) : null;
   const pollId = shown && open === "flow" && alive && ((watch && watch.flowId === shown.id) || isLive(followed)) ? shown.id : null;
   useEffect(() => {
     if (!pollId) return;
@@ -758,6 +759,7 @@ export function AutomationShell({
                       onChoose={(id) => setChosen((c) => (c === id ? null : id))}
                       connected={connected}
                       progress={progress}
+                      results={results}
                       graphEdges={canvasCards ? shown.edges : null}
                       savedLayout={canvasCards ? shown.layout : null}
                       groups={groupsSubflows ? shown.groups : null}

@@ -1,0 +1,55 @@
+// Run: node scripts/tests/pilot-intent.test.mjs
+// What a Pilot command opens (src/lib/pilot/intent.ts), and that the
+// screen (src/components/pilot/pilot-shell.tsx) opens it only after a
+// confirm and never says "done" for something that did not open.
+import { readFileSync } from "node:fs";
+import { loadTs } from "./load-ts.mjs";
+
+let pass = 0, fail = 0;
+function check(name, ok, detail = "") { if (ok) { pass++; console.log(`  PASS  ${name}`); } else { fail++; console.log(`  FAIL  ${name}${detail ? `\n        ${detail}` : ""}`); } }
+
+const p = await loadTs("src/lib/pilot/intent.ts");
+const url = (cmd) => { const r = p.planCommand(cmd); return r.kind === "open" ? r.url : `(${r.kind})`; };
+
+console.log("\n== 1. time ==");
+check("2:30 is 150s", p.readSeconds("πήγαινε στο 2:30") === 150);
+check("1:02:03 is 3723s", p.readSeconds("at 1:02:03") === 3723);
+check("«5ο λεπτό» is 300s", p.readSeconds("στο 5ο λεπτό") === 300);
+check("«minute 7» is 420s", p.readSeconds("go to minute 7") === 420);
+check("«3 min» is 180s", p.readSeconds("3 min") === 180);
+check("no time is null", p.readSeconds("lofi music") === null);
+
+console.log("\n== 2. YouTube ==");
+check("a link + minute opens that video at that second",
+  url("Άνοιξε https://www.youtube.com/watch?v=dQw4w9WgXcQ στο 2:30") === "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=150s");
+check("a youtu.be link works too", url("youtu.be/dQw4w9WgXcQ minute 1") === "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=60s");
+check("a link with no time has no &t=", url("https://youtu.be/dQw4w9WgXcQ") === "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+check("a link + time carries the seek step", p.planCommand("youtu.be/dQw4w9WgXcQ 2:00").steps?.includes("seek"));
+check("no link: the search, with the words that are left",
+  url("Άνοιξε το YouTube και ψάξε lofi music") === "https://www.youtube.com/results?search_query=lofi%20music");
+check("…and an English one", url("Open YouTube and search for minecraft speedrun") === "https://www.youtube.com/results?search_query=minecraft%20speedrun");
+check("…and no seek step, since there is no video to seek", !p.planCommand("youtube minecraft στο 5ο λεπτό").steps.includes("seek"));
+check("…but the minute is handed back so the screen can say it could not reach it", p.planCommand("youtube minecraft στο 5ο λεπτό").seconds === 300);
+check("bare «άνοιξε youtube» opens YouTube itself", url("άνοιξε youtube") === "https://www.youtube.com/");
+
+console.log("\n== 3. the other apps ==");
+check("maps", url("Οδηγίες για Σύνταγμα") === "https://www.google.com/maps/search/?api=1&query=%CE%A3%CF%8D%CE%BD%CF%84%CE%B1%CE%B3%CE%BC%CE%B1");
+check("docs", url("Άνοιξε Google Docs και φτιάξε νέο έγγραφο") === "https://docs.new");
+check("sheets", url("new spreadsheet") === "https://sheets.new");
+check("email with an address", url("στείλε email στο a@b.gr γεια σου").startsWith("mailto:a@b.gr?body="));
+check("spotify", url("Βάλε μουσική Drake") === "https://open.spotify.com/search/Drake");
+check("google search", url("ψάξε καιρός Αθήνα") .startsWith("https://www.google.com/search?q="));
+check("a bare link opens", url("https://ionexa.app") === "https://ionexa.app");
+check("something no address can do is unsupported, not faked", url("κλείσε τον υπολογιστή") === "(unsupported)");
+check("empty is unsupported", url("   ") === "(unsupported)");
+
+console.log("\n== 4. the screen ==");
+const shell = readFileSync("src/components/pilot/pilot-shell.tsx", "utf8").replace(/\/\/.*$/gm, "");
+check("it plans with planCommand, not a simulation", /planCommand\(/.test(shell) && !/simulateSteps|Math\.random/.test(shell));
+check("it opens only from the confirm press", /onClick=\{\(\) => confirm\(/.test(shell) && /const confirm = [\s\S]{0,900}window\.open\(/.test(shell));
+check("a blocked tab is said, with a link to open it by hand", /if \(!win\)/.test(shell) && /t\("blocked"\)/.test(shell));
+check("it never waits on a timer to pretend", !/setTimeout\(r,/.test(shell));
+check("the permission is remembered, and a storage failure does not break the page", /localStorage/.test(shell) && /try \{[\s\S]{0,120}localStorage/.test(shell));
+
+console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);
+process.exit(fail === 0 ? 0 : 1);

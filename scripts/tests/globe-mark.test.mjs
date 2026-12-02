@@ -453,10 +453,6 @@ const MECHANICAL = [
   // not model calls. The model call lives in /api/coding/run, which
   // shows the globe through the coding shell.
   "src/components/coding/coding-workspace.tsx",
-  // The Pilot device-agent UI shows a spinner while simulating step execution
-  // (a demo animation), not a model call. The model call will live in a
-  // separate backend route when Phase 2 (real device connection) ships.
-  "src/components/pilot/pilot-shell.tsx",
 ];
 {
   const spinning = allTsx.filter((f) => /animate-spin/.test(stripComments(readFileSync(f, "utf8")))).sort();

@@ -18,8 +18,8 @@ export function generateMetadata(): Promise<Metadata> {
  * Component: src/components/pilot/pilot-shell.tsx
  * Feature flag: pilot-device-agent (lib/flags/flags.ts)
  *
- * Phase 1: UI only (permission screen, chat interface, simulated steps).
- * Phase 2: real device connection via desktop app / browser extension.
+ * A command becomes an address (lib/pilot/intent.ts) that opens in a new
+ * tab after Confirm. Control of other apps on the computer is not part of it.
  */
 export default async function PilotPage() {
   const user = await getCurrentUser();

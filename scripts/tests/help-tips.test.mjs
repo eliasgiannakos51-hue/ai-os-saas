@@ -204,7 +204,7 @@ const NO_HEADER_EXEMPT = new Map([
   ],
   [
     "src/app/dashboard/pilot/page.tsx",
-    "Behind the switch 'pilot-device-agent' and notFound() for everyone else (2026-12-01). Phase 1 is a UI-only permission screen and chat interface for natural-language device commands. The component (pilot-shell.tsx) carries its own title and subtitle in ten languages; a help tip lands with Phase 2 when real device connection ships.",
+    "Behind the switch 'pilot-device-agent' and notFound() for everyone else (2026-12-01). The component (pilot-shell.tsx) carries its own title, a subtitle saying what it does and a «How it works» box saying what it does not, in ten languages; a tip would repeat them.",
   ],
   ...["audio", "avatars", "3d", "editing", "films", "translate", "video-studio"].map((slug) => [
     `src/app/dashboard/${slug}/page.tsx`,

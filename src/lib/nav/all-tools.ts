@@ -233,7 +233,7 @@ export const HIDDEN_FROM_ALL_TOOLS: Readonly<Record<string, string>> = {
   "/dashboard/business-health":
     "not among the tools in the final grid; it opens at its address and from the search",
   "/dashboard/pilot":
-    "IONEXA Pilot (2026-12-01): device control agent, Phase 1 UI only. Behind pilot-device-agent flag; will become a tile when the desktop app connection (Phase 2) ships. The page, its data and every route stay",
+    "IONEXA Pilot (2026-12-01): opens what a command asks for (a video at its minute, a search, a route) in a new tab after Confirm. Behind the pilot-device-agent switch until the owner opens it; it becomes a tile then",
 };
 
 export function allToolsGroupOf(href: string): AllToolsGroupKey | null {

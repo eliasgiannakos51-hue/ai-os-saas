@@ -1156,6 +1156,14 @@ const INTENTIONALLY_IDENTICAL = new Set([
   "dashboard.pilot.title",
   "pricing.rows.pilot.name",
   "pricing.rows.pilot",
+  // The apps Pilot opens, by their own brand names (2026-12-02).
+  "dashboard.pilot.apps.youtube",
+  "dashboard.pilot.apps.google",
+  "dashboard.pilot.apps.spotify",
+  "dashboard.pilot.apps.whatsapp",
+  "dashboard.pilot.apps.docs",
+  "dashboard.pilot.apps.sheets",
+  "dashboard.pilot.apps.slides",
 ]);
 
 function flatten(obj, prefix = "") {

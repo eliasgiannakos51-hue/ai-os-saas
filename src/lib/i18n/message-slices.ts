@@ -207,7 +207,11 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
     // sidebar.tsx's is over its sections. Measured with
     // node scripts/tests/message-slices.test.mjs; a literal-key map of the
     // names would bound them and is the way to bring this back down.
-    unbounded: 78,
+    // 78 -> 80 on 2026-12-02: pilot-shell.tsx reaches `t(\`steps.${step}\`)` and
+    // `t(\`apps.${app}\`)` (the PilotStepKey / PilotApp unions of
+    // lib/pilot/intent.ts) and `t(k)` over its three suggestion and three
+    // permission keys — two entries, one file.
+    unbounded: 80,
   },
   {
     name: "onboarding",

@@ -43,10 +43,21 @@ check("a bare link opens", url("https://ionexa.app") === "https://ionexa.app");
 check("something no address can do is unsupported, not faked", url("κλείσε τον υπολογιστή") === "(unsupported)");
 check("empty is unsupported", url("   ") === "(unsupported)");
 
+console.log("\n== 3b. the owner's own way of typing, and the apps ==");
+const tg = p.planCommand("uelv na anoijeis to telegram na pas sto group grwm kai na pas sht. hmerominia 17 noembrioy");
+check("his Telegram message: the group grwm, in the app, with the web as the other way", tg.app === "telegram" && tg.appUrl === "tg://resolve?domain=grwm" && tg.url === "https://t.me/grwm");
+check("…and the date he named is handed back, since no Telegram link reaches a date", tg.date === "17 νοεμβριου");
+check("«anoije to youtube kai caje lofi music» searches lofi music", url("anoije to youtube kai caje lofi music") === "https://www.youtube.com/results?search_query=lofi%20music");
+check("«bale moysikh Drake» opens Drake in the Spotify app", p.planCommand("bale moysikh Drake").appUrl === "spotify:search:Drake");
+check("«odhgies gia syntagma» is a route to syntagma", url("odhgies gia syntagma") === "https://www.google.com/maps/search/?api=1&query=syntagma");
+check("Discord opens in the app", p.planCommand("anoije to discord").appUrl === "discord://");
+check("an @name opens that Telegram chat", p.planCommand("Open Telegram @durov").appUrl === "tg://resolve?domain=durov");
+
 console.log("\n== 4. the screen ==");
 const shell = readFileSync("src/components/pilot/pilot-shell.tsx", "utf8").replace(/\/\/.*$/gm, "");
 check("it plans with planCommand, not a simulation", /planCommand\(/.test(shell) && !/simulateSteps|Math\.random/.test(shell));
-check("it opens only from the confirm press", /onClick=\{\(\) => confirm\(/.test(shell) && /const confirm = [\s\S]{0,900}window\.open\(/.test(shell));
+check("it opens only from the confirm press (or its «Στο web» twin)", /onClick=\{\(\) => confirm\(/.test(shell) && /const confirm = [\s\S]{0,400}openApp\(|openWeb\(/.test(shell) && (shell.match(/window\.open\(/g) ?? []).length === 1 && (shell.match(/window\.location\.href = /g) ?? []).length === 2);
+check("an app is called opened only when the page saw it leave; otherwise it is said as unsure, with the web link", /setStatus\(id, left \|\| !document\.hasFocus\(\) \? "openedApp" : "appUnsure"\)/.test(shell));
 check("a blocked tab is said, with a link to open it by hand", /if \(!win\)/.test(shell) && /t\("blocked"\)/.test(shell));
 check("it never waits on a timer to pretend", !/setTimeout\(r,/.test(shell));
 check("the permission is remembered, and a storage failure does not break the page", /localStorage/.test(shell) && /try \{[\s\S]{0,120}localStorage/.test(shell));

@@ -5312,12 +5312,12 @@
       "subtitle": "やりたいことを伝え、Pilotの動作を確認して「確認」を押すと、完了した状態で開きます：動画はその分から、検索は入力済み、ルートは地図上に。",
       "canDo": "Pilotが現在開けるもの：",
       "permissionsNeeded": "仕組み",
-      "permScreen": "Pilotはこのブラウザの新しいタブでページを開きます。",
+      "permScreen": "Pilotは新しいタブでページを開くか、インストール済みならアプリ自体（Telegram、Spotify、WhatsApp、Discord、Slack、Zoom）を開きます。",
       "permClick": "検索語・時間・住所を代わりに入力します。",
       "permType": "「確認」を押すまで何も開きません。",
       "permNote": "パソコン上の他のアプリの操作（クリックや入力）にはパソコン接続が必要で、まだPilotには含まれていません。",
       "grant": "Pilotを開始",
-      "connected": "準備完了 — このブラウザでページを開きます",
+      "connected": "準備完了 — ページとアプリを開きます",
       "empty": "Pilotに開くものを伝えましょう",
       "emptyHint": "例：「YouTubeを開いてlofi musicを検索」またはYouTubeのリンクに「2:30から」を付けて貼り付け",
       "placeholder": "Pilotに開くものを伝える…",
@@ -5332,7 +5332,7 @@
       "blocked": "ブラウザが新しいタブをブロックしました。",
       "openHere": "ここで開く",
       "cancelled": "キャンセルしました — 何も開いていません。",
-      "unsupported": "Pilotはまだブラウザからこれを行えません。YouTube、Google、マップ、メール、Docs、カレンダー、Spotify、WhatsApp、翻訳、ショップ、リンクを開けます。",
+      "unsupported": "Pilotはまだこれを行えません。YouTube、Google、マップ、メール、Docs、カレンダー、Telegram、Spotify、WhatsApp、Discord、Slack、Zoom、Teams、Notion、翻訳、ショップ、リンクを開けます。",
       "noSeek": "動画のリンクがないとその時間に移動できないため、検索を開きます。{time}に移動するにはリンクを貼り付けてください。",
       "confirmFirst": "先に上の計画を確認またはキャンセルしてください。",
       "steps": {
@@ -5344,7 +5344,9 @@
         "newDoc": "{app}で新しいファイルを作成",
         "compose": "{app}でメッセージを書く",
         "route": "地図で「{query}」を探す",
-        "newEvent": "{app}で予定を作成"
+        "newEvent": "{app}で予定を作成",
+        "openApp": "{app}アプリを開く",
+        "openChat": "{app}で「{query}」を開く"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5359,8 +5361,21 @@
         "calendar": "カレンダー",
         "translate": "翻訳",
         "shopping": "ショップ",
-        "link": "任意のリンク"
-      }
+        "link": "任意のリンク",
+        "telegram": "Telegram",
+        "discord": "Discord",
+        "slack": "Slack",
+        "zoom": "Zoom",
+        "teams": "Microsoft Teams",
+        "notion": "Notion",
+        "vscode": "VS Code"
+      },
+      "noDate": "Telegramには日付へのリンクがないため、チャットは最新のメッセージで開きます。中で{date}を検索してください。",
+      "inWeb": "ウェブで",
+      "openingApp": "{app}を開いています…ブラウザに聞かれたら許可してください。",
+      "openedApp": "{app}アプリで開きました。",
+      "appUnsure": "{app}アプリが開かなかった可能性があります — インストールされていないかもしれません。",
+      "openWeb": "ウェブで開く"
     }
   },
   "module": {

@@ -5312,12 +5312,12 @@
       "subtitle": "Dis ce que tu veux, vérifie ce que Pilot va faire, appuie sur Confirmer — et ça s'ouvre déjà prêt : la vidéo à sa minute, la recherche tapée, l'itinéraire sur la carte.",
       "canDo": "Ce que Pilot ouvre aujourd'hui :",
       "permissionsNeeded": "Comment ça marche",
-      "permScreen": "Pilot ouvre des pages dans un nouvel onglet de ce navigateur.",
+      "permScreen": "Pilot ouvre des pages dans un nouvel onglet, ou l'app elle-même (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom) si elle est installée.",
       "permClick": "Il remplit la recherche, la minute ou l'adresse à ta place.",
       "permType": "Rien ne s'ouvre avant que tu appuies sur Confirmer.",
       "permNote": "Piloter d'autres applis de ton ordinateur (y cliquer, y taper) demande la connexion de l'ordinateur et ne fait pas encore partie de Pilot.",
       "grant": "Lancer Pilot",
-      "connected": "Prêt — ouvre des pages dans ce navigateur",
+      "connected": "Prêt — ouvre des pages et des apps",
       "empty": "Dis à Pilot quoi ouvrir",
       "emptyHint": "ex. « Ouvre YouTube et cherche lofi music » ou colle un lien YouTube avec « à 2:30 »",
       "placeholder": "Dis à Pilot quoi ouvrir…",
@@ -5332,7 +5332,7 @@
       "blocked": "Le navigateur a bloqué le nouvel onglet.",
       "openHere": "L'ouvrir ici",
       "cancelled": "Annulé — rien ne s'est ouvert.",
-      "unsupported": "Pilot ne peut pas encore faire ça depuis le navigateur. Il ouvre YouTube, Google, Plans, e-mail, Docs, Agenda, Spotify, WhatsApp, Traduction, boutiques et liens.",
+      "unsupported": "Pilot ne peut pas encore faire ça. Il ouvre YouTube, Google, Plans, e-mail, Docs, Agenda, Telegram, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Traduction, boutiques et liens.",
       "noSeek": "Sans le lien de la vidéo, la minute est inaccessible : la recherche s'ouvre. Colle le lien pour aller à {time}.",
       "confirmFirst": "Confirme ou annule d'abord le plan ci-dessus.",
       "steps": {
@@ -5344,7 +5344,9 @@
         "newDoc": "Créer un fichier dans {app}",
         "compose": "Écrire le message dans {app}",
         "route": "Trouver « {query} » sur la carte",
-        "newEvent": "Créer l'événement dans {app}"
+        "newEvent": "Créer l'événement dans {app}",
+        "openApp": "Ouvrir l'app {app}",
+        "openChat": "Ouvrir « {query} » dans {app}"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5359,8 +5361,21 @@
         "calendar": "Agenda",
         "translate": "Traduction",
         "shopping": "Boutiques",
-        "link": "N'importe quel lien"
-      }
+        "link": "N'importe quel lien",
+        "telegram": "Telegram",
+        "discord": "Discord",
+        "slack": "Slack",
+        "zoom": "Zoom",
+        "teams": "Microsoft Teams",
+        "notion": "Notion",
+        "vscode": "VS Code"
+      },
+      "noDate": "Telegram n'a pas de lien vers une date : la conversation s'ouvre au message le plus récent. Cherche {date} dedans.",
+      "inWeb": "Sur le web",
+      "openingApp": "Ouverture de {app}… si le navigateur demande, autorise.",
+      "openedApp": "Ouvert dans l'app {app}.",
+      "appUnsure": "L'app {app} ne s'est peut-être pas ouverte — elle n'est peut-être pas installée.",
+      "openWeb": "L'ouvrir sur le web"
     }
   },
   "module": {

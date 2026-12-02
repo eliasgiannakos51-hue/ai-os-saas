@@ -5312,12 +5312,12 @@
       "subtitle": "Πες τι θέλεις, δες τι θα κάνει ο Pilot, πάτα Επιβεβαίωση — και ανοίγει έτοιμο: το βίντεο στο λεπτό του, η αναζήτηση γραμμένη, η διαδρομή στον χάρτη.",
       "canDo": "Τι ανοίγει ο Pilot σήμερα:",
       "permissionsNeeded": "Πώς δουλεύει",
-      "permScreen": "Ο Pilot ανοίγει σελίδες σε νέα καρτέλα αυτού του browser.",
+      "permScreen": "Ο Pilot ανοίγει σελίδες σε νέα καρτέλα, ή την ίδια την εφαρμογή (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom) όταν είναι εγκατεστημένη.",
       "permClick": "Συμπληρώνει την αναζήτηση, το λεπτό ή τη διεύθυνση αντί για σένα.",
       "permType": "Τίποτα δεν ανοίγει πριν πατήσεις Επιβεβαίωση.",
       "permNote": "Ο έλεγχος άλλων εφαρμογών στον υπολογιστή (κλικ, πληκτρολόγηση μέσα τους) θέλει τη σύνδεση υπολογιστή και δεν είναι ακόμα μέρος του Pilot.",
       "grant": "Ξεκίνα τον Pilot",
-      "connected": "Έτοιμο — ανοίγει σελίδες σε αυτόν τον browser",
+      "connected": "Έτοιμο — ανοίγει σελίδες και εφαρμογές",
       "empty": "Πες στον Pilot τι να ανοίξει",
       "emptyHint": "π.χ. «Άνοιξε το YouTube και ψάξε lofi music» ή βάλε link του YouTube με «στο 2:30»",
       "placeholder": "Πες στον Pilot τι να ανοίξει…",
@@ -5332,7 +5332,7 @@
       "blocked": "Ο browser μπλόκαρε τη νέα καρτέλα.",
       "openHere": "Άνοιξέ το εδώ",
       "cancelled": "Ακυρώθηκε — δεν άνοιξε τίποτα.",
-      "unsupported": "Ο Pilot δεν μπορεί να το κάνει αυτό από τον browser ακόμα. Ανοίγει YouTube, Google, Χάρτες, μέιλ, Docs, Ημερολόγιο, Spotify, WhatsApp, Μετάφραση, καταστήματα και links.",
+      "unsupported": "Ο Pilot δεν μπορεί να το κάνει αυτό ακόμα. Ανοίγει YouTube, Google, Χάρτες, μέιλ, Docs, Ημερολόγιο, Telegram, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Μετάφραση, καταστήματα και links.",
       "noSeek": "Χωρίς το link του βίντεο το λεπτό δεν φτάνεται, οπότε ανοίγει η αναζήτηση. Βάλε το link για να πάει στο {time}.",
       "confirmFirst": "Επιβεβαίωσε ή ακύρωσε πρώτα το παραπάνω.",
       "steps": {
@@ -5344,7 +5344,9 @@
         "newDoc": "Νέο αρχείο στο {app}",
         "compose": "Σύνταξη μηνύματος στο {app}",
         "route": "Εύρεση «{query}» στον χάρτη",
-        "newEvent": "Νέο γεγονός στο {app}"
+        "newEvent": "Νέο γεγονός στο {app}",
+        "openApp": "Άνοιγμα της εφαρμογής {app}",
+        "openChat": "Άνοιγμα «{query}» στο {app}"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5359,8 +5361,21 @@
         "calendar": "Ημερολόγιο",
         "translate": "Μετάφραση",
         "shopping": "Καταστήματα",
-        "link": "Οποιοδήποτε link"
-      }
+        "link": "Οποιοδήποτε link",
+        "telegram": "Telegram",
+        "discord": "Discord",
+        "slack": "Slack",
+        "zoom": "Zoom",
+        "teams": "Microsoft Teams",
+        "notion": "Notion",
+        "vscode": "VS Code"
+      },
+      "noDate": "Το Telegram δεν έχει link για ημερομηνία, οπότε η συνομιλία ανοίγει στο πιο πρόσφατο μήνυμα. Ψάξε μέσα της για {date}.",
+      "inWeb": "Στο web",
+      "openingApp": "Ανοίγει το {app}… αν ο browser ρωτήσει, πάτα «Άνοιγμα».",
+      "openedApp": "Άνοιξε στην εφαρμογή {app}.",
+      "appUnsure": "Η εφαρμογή {app} μάλλον δεν άνοιξε — ίσως δεν είναι εγκατεστημένη.",
+      "openWeb": "Άνοιξέ το στο web"
     }
   },
   "module": {

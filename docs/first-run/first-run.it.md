@@ -1,6 +1,6 @@
 # The first run — it
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **627 strings**. The whole product is 5959, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **627 strings**. The whole product is 5974, which is why this file exists.
 
 **Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 383 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 

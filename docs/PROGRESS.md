@@ -1,3 +1,13 @@
+## 2026-12-02 (Greek typed on an English layout, everywhere; Pilot opens apps)
+
+Μετράται με: `node scripts/tests/greek-keyboard.test.mjs` (25), `node scripts/tests/pilot-intent.test.mjs` (37), `npm run gates` — 422 gates, 0 failed (2026-12-02).
+
+- **Ο owner γράφει ελληνικά με το πληκτρολόγιο στα αγγλικά** («uelv» = θέλω: U=θ, V=ω, W=ς, J=ξ, C=ψ, Y=υ). Κανένα σημείο του app δεν το διάβαζε: το V διαβαζόταν β. Νέο `src/lib/text/greek-keyboard.ts`: αποκωδικοποίηση χωρίς μαντεψιά (κάθε πλήκτρο = ένα γράμμα) και ανίχνευση από κοινές ελληνικές λέξεις.
+- **Κάθε κλήση AI** (`runCompletion`, 50 αρχεία, και το Chat) παίρνει την ελληνική ανάγνωση **δίπλα** στο αρχικό, μόνο για τις γραμμές που γράφτηκαν έτσι. Το αποθηκευμένο μήνυμα μένει όπως γράφτηκε. Το `resolveLanguage` απαντά «el» για τέτοιο κείμενο (και για φωνητικά greeklish).
+- **Αναζήτηση** (⌘K, συνομιλίες, εργαλεία): V διαβάζεται και ω, W και ς, C και ψ (`unicode-patterns.ts`). greeklish/producer-routes/command-palette πράσινα.
+- **Pilot**: καταλαβαίνει την ίδια γραφή· νέο Telegram (group/@όνομα → `tg://resolve`, web `t.me`)· ανοίγει **την ίδια την εφαρμογή** όταν υπάρχει (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, VS Code) με κουμπί «Στο web» δίπλα. «Άνοιξε στην εφαρμογή» λέγεται μόνο αν η σελίδα είδε την εφαρμογή να παίρνει το παράθυρο· αλλιώς «ίσως δεν είναι εγκατεστημένη» + link web.
+- **Όρια που λέγονται**: το Telegram δεν έχει link για ημερομηνία (ο Pilot το λέει). Κλικ/πληκτρολόγηση μέσα σε εφαρμογές θέλει τη σύνδεση υπολογιστή (IOWork, `docs/IOWORK-TECH.md`) — εκκρεμεί στις απαντήσεις του owner εκεί.
+
 ## 2026-12-02 (Pilot: from simulation to real)
 
 Μετράται με: `node scripts/tests/pilot-intent.test.mjs` (29 checks) και `npm run gates` — 421 gates, 0 failed (2026-12-02).

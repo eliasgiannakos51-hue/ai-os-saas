@@ -104,8 +104,9 @@ const MUTANTS = [
   {
     name: "omega stops being the w key",
     file: U,
-    from: '  w: ["o"],',
-    to: '  w: ["v"],',
+    // w also reads ς since 2026-12-02 (the final sigma's key on a Greek layout).
+    from: '  w: ["o", "s"],',
+    to: '  w: ["v", "s"],',
     expect: CORPUS,
   },
   {

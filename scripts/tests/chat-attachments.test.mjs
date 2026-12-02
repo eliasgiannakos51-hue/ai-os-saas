@@ -188,7 +188,9 @@ check("an attachment that cannot be read is said (409) before anything is held o
 check("a message with attachments is never a free one", /withinFreeCost && currentAttachments\.length === 0\s*\? await consumeFreeChatMessage/.test(route));
 check("the price check counts them", /inputChars: message\.length \+ systemPrompt\.length \+ \(currentAttachmentContent \? attachmentInputChars\(currentAttachmentContent\) : 0\)/.test(route));
 check("...and so does the hold, earlier ones included", /inputChars: message\.length \+ historyChars \+ systemPrompt\.length \+ attachmentChars,/.test(route));
-check("they ride on this turn, before the question", /content: \[\s*\.\.\.attachmentBlocks,[\s\S]{0,400}\{ type: "text", text: message \},\s*\],/.test(route));
+// The question is the person's own message, with the Greek reading of a
+// message typed on an English layout appended (lib/text/greek-keyboard.ts).
+check("they ride on this turn, before the question", /content: \[\s*\.\.\.attachmentBlocks,[\s\S]{0,400}\{ type: "text", text: sentMessage \},\s*\],/.test(route) && /const sentMessage = withGreekKeyboardNote\(message\);/.test(route));
 check("what earlier messages carried is read back, checked against the owner", /parseStoredAttachments\(m\.attachments, user\.id\)/.test(route));
 check("the memories are numbered only with the switch on, and the answer asked to name them",
   /const citeMemories = attachmentsOn && memories\.length > 0;/.test(route) &&

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { withGreekKeyboardNote } from "@/lib/text/greek-keyboard";
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
 import { logApiError } from "@/lib/log-error";
@@ -1313,9 +1314,13 @@ export async function POST(request: Request) {
           // the shape a prefix cache wants: the breakpoint goes on the
           // last history turn, so this request reads what the previous
           // one wrote. See lib/ai/cached-system.ts.
+          // GREEK TYPED ON AN ENGLISH LAYOUT ("uelv" for θέλω) is read for
+          // the model beside the original (lib/text/greek-keyboard.ts). Only
+          // what is SENT changes; the stored message stays as typed.
+          const sentMessage = withGreekKeyboardNote(message);
           const conversation = buildCachedMessages(
             effectiveHistory,
-            message,
+            sentMessage,
             MODEL
           ) as Anthropic.MessageParam[];
           // THE ATTACHMENTS RIDE ON THIS TURN: the documents and images
@@ -1331,7 +1336,7 @@ export async function POST(request: Request) {
                     "Τα παραπάνω τα επισύναψε ο χρήστης σε αυτή τη συζήτηση. Όταν απαντάς από ένα έγγραφο, γράψε σε ποια σελίδα το βρήκες· " +
                     "αν η απάντηση δεν υπάρχει σε αυτά, πες το.",
                 },
-                { type: "text", text: message },
+                { type: "text", text: sentMessage },
               ],
             };
           }

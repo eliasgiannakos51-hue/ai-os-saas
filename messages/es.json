@@ -5312,12 +5312,12 @@
       "subtitle": "Di lo que quieres, revisa lo que hará Pilot, pulsa Confirmar — y se abre ya hecho: el vídeo en su minuto, la búsqueda escrita, la ruta en el mapa.",
       "canDo": "Lo que Pilot abre hoy:",
       "permissionsNeeded": "Cómo funciona",
-      "permScreen": "Pilot abre páginas en una pestaña nueva de este navegador.",
+      "permScreen": "Pilot abre páginas en una pestaña nueva, o la propia app (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom) si está instalada.",
       "permClick": "Rellena la búsqueda, el minuto o la dirección por ti.",
       "permType": "Nada se abre hasta que pulses Confirmar.",
       "permNote": "Controlar otras apps del ordenador (hacer clic o escribir en ellas) requiere la conexión del ordenador y aún no forma parte de Pilot.",
       "grant": "Iniciar Pilot",
-      "connected": "Listo — abre páginas en este navegador",
+      "connected": "Listo — abre páginas y apps",
       "empty": "Dile a Pilot qué abrir",
       "emptyHint": "p. ej. «Abre YouTube y busca lofi music» o pega un enlace de YouTube con «en 2:30»",
       "placeholder": "Dile a Pilot qué abrir…",
@@ -5332,7 +5332,7 @@
       "blocked": "El navegador bloqueó la pestaña nueva.",
       "openHere": "Ábrelo aquí",
       "cancelled": "Cancelado — no se abrió nada.",
-      "unsupported": "Pilot aún no puede hacer esto desde el navegador. Abre YouTube, Google, Mapas, correo, Docs, Calendario, Spotify, WhatsApp, Traductor, tiendas y enlaces.",
+      "unsupported": "Pilot aún no puede hacer esto. Abre YouTube, Google, Mapas, correo, Docs, Calendario, Telegram, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Traductor, tiendas y enlaces.",
       "noSeek": "Sin el enlace del vídeo no se puede llegar al minuto, así que se abre la búsqueda. Pega el enlace para saltar a {time}.",
       "confirmFirst": "Primero confirma o cancela el plan de arriba.",
       "steps": {
@@ -5344,7 +5344,9 @@
         "newDoc": "Crear un archivo nuevo en {app}",
         "compose": "Escribir el mensaje en {app}",
         "route": "Buscar «{query}» en el mapa",
-        "newEvent": "Crear el evento en {app}"
+        "newEvent": "Crear el evento en {app}",
+        "openApp": "Abrir la app {app}",
+        "openChat": "Abrir «{query}» en {app}"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5359,8 +5361,21 @@
         "calendar": "Calendario",
         "translate": "Traductor",
         "shopping": "Tiendas",
-        "link": "Cualquier enlace"
-      }
+        "link": "Cualquier enlace",
+        "telegram": "Telegram",
+        "discord": "Discord",
+        "slack": "Slack",
+        "zoom": "Zoom",
+        "teams": "Microsoft Teams",
+        "notion": "Notion",
+        "vscode": "VS Code"
+      },
+      "noDate": "Telegram no tiene enlace a una fecha, así que el chat se abre en el mensaje más reciente. Busca {date} dentro.",
+      "inWeb": "En la web",
+      "openingApp": "Abriendo {app}… si el navegador pregunta, permítelo.",
+      "openedApp": "Abierto en la app {app}.",
+      "appUnsure": "Puede que la app {app} no se haya abierto — quizá no esté instalada.",
+      "openWeb": "Ábrelo en la web"
     }
   },
   "module": {

@@ -5312,12 +5312,12 @@
       "subtitle": "Say what you want, check what Pilot will do, press Confirm — and it opens, already done: the video at its minute, the search typed, the route on the map.",
       "canDo": "What Pilot opens today:",
       "permissionsNeeded": "How it works",
-      "permScreen": "Pilot opens pages in a new tab of this browser.",
+      "permScreen": "Pilot opens pages in a new tab, or the app itself (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom) when it is installed.",
       "permClick": "It fills in the search, the minute or the address for you.",
       "permType": "Nothing opens until you press Confirm.",
       "permNote": "Controlling other apps on your computer (clicking, typing inside them) needs the computer connection and is not part of Pilot yet.",
       "grant": "Start Pilot",
-      "connected": "Ready — opens pages in this browser",
+      "connected": "Ready — opens pages and apps",
       "empty": "Tell Pilot what to open",
       "emptyHint": "e.g. “Open YouTube and search for lofi music” or paste a YouTube link with “at 2:30”",
       "placeholder": "Tell Pilot what to open…",
@@ -5332,7 +5332,7 @@
       "blocked": "The browser blocked the new tab.",
       "openHere": "Open it here",
       "cancelled": "Cancelled — nothing opened.",
-      "unsupported": "Pilot cannot do this from the browser yet. It can open YouTube, Google, Maps, email, Docs, Calendar, Spotify, WhatsApp, Translate, shops and links.",
+      "unsupported": "Pilot cannot do this yet. It opens YouTube, Google, Maps, email, Docs, Calendar, Telegram, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Translate, shops and links.",
       "noSeek": "Without the video's link the minute cannot be reached, so the search opens. Paste the link to jump to {time}.",
       "confirmFirst": "Confirm or cancel the plan above first.",
       "steps": {
@@ -5344,7 +5344,9 @@
         "newDoc": "Create a new file in {app}",
         "compose": "Write the message in {app}",
         "route": "Find “{query}” on the map",
-        "newEvent": "Create the event in {app}"
+        "newEvent": "Create the event in {app}",
+        "openApp": "Open the {app} app",
+        "openChat": "Open “{query}” in {app}"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5359,8 +5361,21 @@
         "calendar": "Calendar",
         "translate": "Translate",
         "shopping": "Shops",
-        "link": "Any link"
-      }
+        "link": "Any link",
+        "telegram": "Telegram",
+        "discord": "Discord",
+        "slack": "Slack",
+        "zoom": "Zoom",
+        "teams": "Microsoft Teams",
+        "notion": "Notion",
+        "vscode": "VS Code"
+      },
+      "noDate": "Telegram has no link to a date, so the chat opens at its newest message. Search inside it for {date}.",
+      "inWeb": "On the web",
+      "openingApp": "Opening {app}… if the browser asks, allow it.",
+      "openedApp": "Opened in the {app} app.",
+      "appUnsure": "The {app} app may not have opened — it may not be installed.",
+      "openWeb": "Open it on the web"
     }
   },
   "module": {

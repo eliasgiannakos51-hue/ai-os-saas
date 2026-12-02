@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { Monitor, CheckCircle2, ExternalLink, ArrowRight, Globe, FileText, Music, Video, Mail, MessageSquare, ShoppingCart, Calendar, Map, Languages, Search, XCircle, AlertTriangle } from "lucide-react";
+import { Monitor, Send, CheckCircle2, ExternalLink, ArrowRight, Globe, FileText, Music, Video, Mail, MessageSquare, ShoppingCart, Calendar, Map, Languages, Search, XCircle, AlertTriangle } from "lucide-react";
 import { planCommand, type PilotPlan, type PilotStepKey } from "@/lib/pilot/intent";
 import { ChatComposer, type ChatComposerHandle } from "@/components/chat/chat-composer";
 
@@ -41,7 +41,7 @@ const C = {
 } as const;
 
 type OpenPlan = Extract<PilotPlan, { kind: "open" }>;
-type PilotStatus = "awaiting" | "opened" | "blocked" | "cancelled" | "unsupported";
+type PilotStatus = "awaiting" | "opened" | "openingApp" | "openedApp" | "appUnsure" | "blocked" | "cancelled" | "unsupported";
 
 type PilotMessage =
   | { id: string; role: "user"; text: string; at: Date }
@@ -49,6 +49,7 @@ type PilotMessage =
 
 const APPS = [
   { icon: Video, key: "youtube", color: "#FF0000" },
+  { icon: Send, key: "telegram", color: "#26A5E4" },
   { icon: Search, key: "google", color: C.blue },
   { icon: Map, key: "maps", color: C.green },
   { icon: Mail, key: "email", color: C.orange },
@@ -56,6 +57,9 @@ const APPS = [
   { icon: Calendar, key: "calendar", color: C.purple },
   { icon: Music, key: "spotify", color: "#1DB954" },
   { icon: MessageSquare, key: "whatsapp", color: "#25D366" },
+  { icon: MessageSquare, key: "discord", color: "#5865F2" },
+  { icon: MessageSquare, key: "slack", color: "#E01E5A" },
+  { icon: Video, key: "zoom", color: "#2D8CFF" },
   { icon: Languages, key: "translate", color: C.blue },
   { icon: ShoppingCart, key: "shopping", color: C.red },
   { icon: Globe, key: "link", color: C.textSub },
@@ -109,17 +113,28 @@ export function PilotShell() {
     ]);
   };
 
-  // THE ONE PLACE ANYTHING OPENS — from the Confirm click itself.
-  const confirm = (id: string, plan: OpenPlan) => {
-    // An email hands off to the mail app; there is no tab to open.
-    if (plan.url.startsWith("mailto:")) {
-      window.location.href = plan.url;
-      setStatus(id, "opened");
-      return;
-    }
-    // Opened WITHOUT "noopener" so the browser answers: with it, every
-    // browser returns null even on success and a block cannot be told
-    // apart. The link back is cut by hand straight after.
+  // AN INSTALLED APP, by its own address (tg://, spotify:, discord://).
+  // A page cannot ask whether an app is installed; what it CAN see is
+  // whether it lost the focus straight after, which is what an app taking
+  // over does. Seen: "opened in the app". Not seen: said as unsure, with
+  // the web link beside it — never claimed either way without evidence.
+  const openApp = (id: string, appUrl: string) => {
+    let left = false;
+    const onBlur = () => { left = true; };
+    window.addEventListener("blur", onBlur);
+    setStatus(id, "openingApp");
+    window.location.href = appUrl;
+    window.setTimeout(() => {
+      window.removeEventListener("blur", onBlur);
+      setStatus(id, left || !document.hasFocus() ? "openedApp" : "appUnsure");
+    }, 1500);
+  };
+
+  // THE WEB VERSION in a new tab — also the "Στο web" press beside Confirm.
+  // Opened WITHOUT "noopener" so the browser answers: with it, every
+  // browser returns null even on success and a block cannot be told
+  // apart. The link back is cut by hand straight after.
+  const openWeb = (id: string, plan: OpenPlan) => {
     const win = window.open(plan.url, "_blank");
     if (!win) {
       setStatus(id, "blocked");
@@ -129,8 +144,24 @@ export function PilotShell() {
     setStatus(id, "opened");
   };
 
+  // THE ONE PLACE ANYTHING OPENS — from the Confirm click itself.
+  const confirm = (id: string, plan: OpenPlan) => {
+    if (plan.appUrl) {
+      openApp(id, plan.appUrl);
+      return;
+    }
+    // An email hands off to the mail app; there is no tab to open.
+    if (plan.url.startsWith("mailto:")) {
+      window.location.href = plan.url;
+      setStatus(id, "opened");
+      return;
+    }
+    openWeb(id, plan);
+  };
+
   const stepLabel = (step: PilotStepKey, plan: OpenPlan) =>
     t(`steps.${step}`, { query: plan.query, app: t(`apps.${plan.app}`), time: plan.seconds !== null ? clock(plan.seconds) : "" });
+  const appName = (plan: OpenPlan) => t(`apps.${plan.app}`);
 
   // ── PERMISSION ──
   if (!permitted) {
@@ -249,7 +280,8 @@ export function PilotShell() {
                     {msg.plan.app === "youtube" && msg.plan.seconds !== null && !msg.plan.steps.includes("seek") && (
                       <p className="text-[11px]" style={{ color: C.orange }}>{t("noSeek", { time: clock(msg.plan.seconds) })}</p>
                     )}
-                    <p className="truncate text-[10px]" style={{ color: C.textSub }} title={msg.plan.url}>{msg.plan.url}</p>
+                    {msg.plan.date && <p className="text-[11px]" style={{ color: C.orange }}>{t("noDate", { date: msg.plan.date })}</p>}
+                    <p className="truncate text-[10px]" style={{ color: C.textSub }} title={msg.plan.appUrl ?? msg.plan.url}>{msg.plan.appUrl ?? msg.plan.url}</p>
 
                     {msg.status === "awaiting" && (
                       <div className="flex gap-2 pt-1">
@@ -258,6 +290,13 @@ export function PilotShell() {
                           style={{ background: C.blue, color: C.text }}>
                           <ExternalLink className="h-3.5 w-3.5" /> {t("confirm")}
                         </button>
+                        {msg.plan.appUrl && (
+                          <button type="button" onClick={() => openWeb(msg.id, msg.plan!)}
+                            className="inline-flex min-h-[44px] items-center rounded-item px-4 text-xs hover:opacity-80"
+                            style={{ background: C.node, color: C.text, border: `1px solid ${C.border}` }}>
+                            {t("inWeb")}
+                          </button>
+                        )}
                         <button type="button" onClick={() => setStatus(msg.id, "cancelled")}
                           className="inline-flex min-h-[44px] items-center rounded-item px-4 text-xs hover:opacity-80"
                           style={{ background: C.node, color: C.textSub, border: `1px solid ${C.border}` }}>
@@ -268,6 +307,22 @@ export function PilotShell() {
                     {msg.status === "opened" && (
                       <p className="flex items-center gap-1.5 text-[12px]" style={{ color: C.green }}>
                         <CheckCircle2 className="h-3.5 w-3.5" /> {t("opened")}
+                      </p>
+                    )}
+                    {msg.status === "openingApp" && (
+                      <p className="text-[12px]" style={{ color: C.textSub }}>{t("openingApp", { app: appName(msg.plan) })}</p>
+                    )}
+                    {msg.status === "openedApp" && (
+                      <p className="flex items-center gap-1.5 text-[12px]" style={{ color: C.green }}>
+                        <CheckCircle2 className="h-3.5 w-3.5" /> {t("openedApp", { app: appName(msg.plan) })}
+                      </p>
+                    )}
+                    {msg.status === "appUnsure" && (
+                      <p className="text-[12px]" style={{ color: C.orange }}>
+                        {t("appUnsure", { app: appName(msg.plan) })}{" "}
+                        <button type="button" onClick={() => openWeb(msg.id, msg.plan!)} className="underline" style={{ color: C.blue }}>
+                          {t("openWeb")}
+                        </button>
                       </p>
                     )}
                     {msg.status === "blocked" && (

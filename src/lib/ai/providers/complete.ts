@@ -6,6 +6,7 @@ import { resolveChain, warnIfPricesUnverified, PROVIDER_KEY_ENV_VARS } from "@/l
 import { recordProviderAttempts } from "@/lib/ai/providers/provider-log";
 import { resolveAccountEuOnly } from "@/lib/ai/providers/eu-only";
 import type { Adapter, AiAttempt, AiOutcome, AiProvider, AiRequest } from "@/lib/ai/providers/types";
+import { withGreekKeyboardNote } from "@/lib/text/greek-keyboard";
 
 /**
  * THE ONE CALL. Everything above this line is a rule; this is where a
@@ -83,10 +84,32 @@ export type CompleteOptions = {
   euOnly?: boolean;
 };
 
+/**
+ * GREEK TYPED ON AN ENGLISH LAYOUT, read for the model (2026-12-02).
+ * The LAST user message only — earlier turns were read when they were
+ * last — and only its text: the lines typed that way get their Greek
+ * reading appended (lib/text/greek-keyboard.ts). Every route that calls a
+ * model reaches it through here, so no route has to remember.
+ */
+export function withNotedLastUserMessage(request: AiRequest): AiRequest {
+  const at = request.messages.map((m) => m.role).lastIndexOf("user");
+  if (at < 0) return request;
+  const last = request.messages[at];
+  const content =
+    typeof last.content === "string"
+      ? withGreekKeyboardNote(last.content)
+      : last.content.map((b) => (b.type === "text" ? { ...b, text: withGreekKeyboardNote(b.text) } : b));
+  if (content === last.content) return request;
+  const messages = request.messages.slice();
+  messages[at] = { ...last, content };
+  return { ...request, messages };
+}
+
 export async function runCompletion(
-  request: AiRequest,
+  incoming: AiRequest,
   options: CompleteOptions = {}
 ): Promise<AiOutcome> {
+  const request = withNotedLastUserMessage(incoming);
   const env = options.env ?? process.env;
   const timeoutMs = options.timeoutMs ?? ATTEMPT_TIMEOUT_MS;
   const requires = request.requires ?? [];

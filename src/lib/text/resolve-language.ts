@@ -38,6 +38,7 @@
 
 import { SUPPORTED_LOCALES } from "@/i18n/constants";
 import { CJK_PATTERN } from "@/lib/text/unicode-patterns";
+import { looksLikeGreekKeyboard } from "@/lib/text/greek-keyboard";
 
 /**
  * How much of the text has to be in a non-Latin script before it decides
@@ -145,6 +146,12 @@ export function resolveLanguage(text: string, uiLocale: string): string {
     if (best.locale === "cjk") return KANA.test(text) ? "ja" : "zh";
     return best.locale;
   }
+
+  // GREEK IN LATIN LETTERS — typed with the English layout left on, or
+  // spelled by sound — is Greek, whatever the interface says. Decided from
+  // common Greek words in it, never from a stopword guess between the six
+  // Latin languages (lib/text/greek-keyboard.ts).
+  if (looksLikeGreekKeyboard(text)) return "el";
 
   // Latin script, or a non-Latin trace too small to mean anything: the
   // interface language is the best answer available. See the header for

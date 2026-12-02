@@ -294,16 +294,21 @@ const LATIN_DIGRAPHS: ReadonlyArray<readonly [string, readonly string[]]> = [
 
 /** A single Latin letter, and every Greek phoneme it can mean. */
 const LATIN_LETTERS: Readonly<Record<string, readonly string[]>> = {
-  a: ["a"], b: ["v"], c: ["k"], d: ["d"], e: ["e"], f: ["f"], g: ["g"],
+  a: ["a"], b: ["v"],
+  // k by sound, or ψ by key (the C key on a Greek layout).
+  c: ["k", "y"], d: ["d"], e: ["e"], f: ["f"], g: ["g"],
   // eta or chi. Both are real: "hmera" is a day, "hara" is joy.
   h: ["i", "x"],
   i: ["i"], j: ["3"], k: ["k"], l: ["l"], m: ["m"], n: ["n"], o: ["o"],
   p: ["p"], q: ["k"], r: ["r"], s: ["s"], t: ["t"],
   // theta on a Greek keyboard, or the vowel upsilon.
   u: ["8", "i"],
-  v: ["v"],
-  // omega on a Greek keyboard.
-  w: ["o"],
+  // beta by sound, OMEGA by key: on a Greek layout the V key is ω, and a
+  // person typing Greek with the English layout left on writes «θέλω» as
+  // "uelv" (lib/text/greek-keyboard.ts, the owner's own typing, 2026-12-02).
+  v: ["v", "o"],
+  // omega by sound ("thelw"), or the final sigma ς by key ("pas" / "paw").
+  w: ["o", "s"],
   // chi or xi. "xara" is joy, "xero" is I know.
   x: ["x", "3"],
   y: ["i"], z: ["z"],

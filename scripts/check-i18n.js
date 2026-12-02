@@ -1172,6 +1172,7 @@ const INTENTIONALLY_IDENTICAL = new Set([
   "dashboard.pilot.apps.teams",
   "dashboard.pilot.apps.notion",
   "dashboard.pilot.apps.vscode",
+  "dashboard.pilot.apps.tradingview",
 ]);
 
 function flatten(obj, prefix = "") {

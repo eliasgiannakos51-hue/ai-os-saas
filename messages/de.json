@@ -5332,7 +5332,7 @@
       "blocked": "Der Browser hat den neuen Tab blockiert.",
       "openHere": "Hier öffnen",
       "cancelled": "Abgebrochen — nichts geöffnet.",
-      "unsupported": "Das kann Pilot noch nicht. Er öffnet YouTube, Google, Karten, E-Mail, Docs, Kalender, Telegram, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Übersetzer, Shops und Links.",
+      "unsupported": "Das kann Pilot noch nicht. Er öffnet YouTube, Google, Karten, E-Mail, Docs, Kalender, Telegram, TradingView, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Übersetzer, Shops und Links.",
       "noSeek": "Ohne den Link des Videos ist die Minute nicht erreichbar, daher öffnet sich die Suche. Füge den Link ein, um zu {time} zu springen.",
       "confirmFirst": "Bestätige oder brich zuerst den Plan oben ab.",
       "steps": {
@@ -5348,7 +5348,8 @@
         "openApp": "Die App {app} öffnen",
         "openChat": "„{query}“ in {app} öffnen",
         "firstMessage": "Zur ersten Nachricht",
-        "openMessage": "Zur verlinkten Nachricht"
+        "openMessage": "Zur verlinkten Nachricht",
+        "openChart": "Chart {query} öffnen"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5370,7 +5371,8 @@
         "zoom": "Zoom",
         "teams": "Microsoft Teams",
         "notion": "Notion",
-        "vscode": "VS Code"
+        "vscode": "VS Code",
+        "tradingview": "TradingView"
       },
       "noDate": "Telegram hat keinen Link zu einem Datum, daher öffnet sich der Chat bei der neuesten Nachricht. Such darin nach {date}.",
       "inWeb": "Im Web",

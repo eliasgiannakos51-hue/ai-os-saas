@@ -5332,7 +5332,7 @@
       "blocked": "El navegador bloqueó la pestaña nueva.",
       "openHere": "Ábrelo aquí",
       "cancelled": "Cancelado — no se abrió nada.",
-      "unsupported": "Pilot aún no puede hacer esto. Abre YouTube, Google, Mapas, correo, Docs, Calendario, Telegram, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Traductor, tiendas y enlaces.",
+      "unsupported": "Pilot aún no puede hacer esto. Abre YouTube, Google, Mapas, correo, Docs, Calendario, Telegram, TradingView, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Traductor, tiendas y enlaces.",
       "noSeek": "Sin el enlace del vídeo no se puede llegar al minuto, así que se abre la búsqueda. Pega el enlace para saltar a {time}.",
       "confirmFirst": "Primero confirma o cancela el plan de arriba.",
       "steps": {
@@ -5348,7 +5348,8 @@
         "openApp": "Abrir la app {app}",
         "openChat": "Abrir «{query}» en {app}",
         "firstMessage": "Ir al primer mensaje",
-        "openMessage": "Ir al mensaje enlazado"
+        "openMessage": "Ir al mensaje enlazado",
+        "openChart": "Abrir el gráfico {query}"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5370,7 +5371,8 @@
         "zoom": "Zoom",
         "teams": "Microsoft Teams",
         "notion": "Notion",
-        "vscode": "VS Code"
+        "vscode": "VS Code",
+        "tradingview": "TradingView"
       },
       "noDate": "Telegram no tiene enlace a una fecha, así que el chat se abre en el mensaje más reciente. Busca {date} dentro.",
       "inWeb": "En la web",

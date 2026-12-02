@@ -5332,7 +5332,7 @@
       "blocked": "Ο browser μπλόκαρε τη νέα καρτέλα.",
       "openHere": "Άνοιξέ το εδώ",
       "cancelled": "Ακυρώθηκε — δεν άνοιξε τίποτα.",
-      "unsupported": "Ο Pilot δεν μπορεί να το κάνει αυτό ακόμα. Ανοίγει YouTube, Google, Χάρτες, μέιλ, Docs, Ημερολόγιο, Telegram, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Μετάφραση, καταστήματα και links.",
+      "unsupported": "Ο Pilot δεν μπορεί να το κάνει αυτό ακόμα. Ανοίγει YouTube, Google, Χάρτες, μέιλ, Docs, Ημερολόγιο, Telegram, TradingView, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Μετάφραση, καταστήματα και links.",
       "noSeek": "Χωρίς το link του βίντεο το λεπτό δεν φτάνεται, οπότε ανοίγει η αναζήτηση. Βάλε το link για να πάει στο {time}.",
       "confirmFirst": "Επιβεβαίωσε ή ακύρωσε πρώτα το παραπάνω.",
       "steps": {
@@ -5348,7 +5348,8 @@
         "openApp": "Άνοιγμα της εφαρμογής {app}",
         "openChat": "Άνοιγμα «{query}» στο {app}",
         "firstMessage": "Μετάβαση στο πρώτο μήνυμα",
-        "openMessage": "Μετάβαση στο μήνυμα του link"
+        "openMessage": "Μετάβαση στο μήνυμα του link",
+        "openChart": "Άνοιγμα γραφήματος {query}"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5370,7 +5371,8 @@
         "zoom": "Zoom",
         "teams": "Microsoft Teams",
         "notion": "Notion",
-        "vscode": "VS Code"
+        "vscode": "VS Code",
+        "tradingview": "TradingView"
       },
       "noDate": "Το Telegram δεν έχει link για ημερομηνία, οπότε η συνομιλία ανοίγει στο πιο πρόσφατο μήνυμα. Ψάξε μέσα της για {date}.",
       "inWeb": "Στο web",

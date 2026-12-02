@@ -64,6 +64,12 @@ check("a t.me link to a message keeps that message", p.planCommand("https://t.me
 check("one word after «group» is a username", p.planCommand("anoije to telegram sto group grwm kai pas sto prvto mhnyma").url === "https://t.me/grwm/1");
 check("the screen hands planCommand what was opened last", /planCommand\(text, previous\)/.test(shell));
 
+console.log("\n== 3d. TradingView ==");
+check("his command: BTC on the 1-minute chart", url("uekv na anoijeis to trading view na me balkeis na blepv to btc se 1m chart") === "https://www.tradingview.com/chart/?symbol=BINANCE%3ABTCUSDT&interval=1");
+check("ETH on 4h", url("open tradingview eth 4h") === "https://www.tradingview.com/chart/?symbol=BINANCE%3AETHUSDT&interval=240");
+check("a stock ticker, daily", url("tradingview TSLA 1d") === "https://www.tradingview.com/chart/?symbol=TSLA&interval=D");
+check("no coin, no interval: the chart itself", url("άνοιξε το tradingview") === "https://www.tradingview.com/chart/");
+
 console.log("\n== 4. the screen ==");
 check("it plans with planCommand, not a simulation", /planCommand\(/.test(shell) && !/simulateSteps|Math\.random/.test(shell));
 check("it opens only from the confirm press (or its «Στο web» twin)", /onClick=\{\(\) => confirm\(/.test(shell) && /const confirm = [\s\S]{0,400}openApp\(|openWeb\(/.test(shell) && (shell.match(/window\.open\(/g) ?? []).length === 1 && (shell.match(/window\.location\.href = /g) ?? []).length === 2);

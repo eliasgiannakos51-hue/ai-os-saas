@@ -30,7 +30,8 @@ export type PilotStepKey =
   | "openApp"
   | "openChat"
   | "firstMessage"
-  | "openMessage";
+  | "openMessage"
+  | "openChart";
 
 export type PilotApp =
   | "youtube"
@@ -52,6 +53,7 @@ export type PilotApp =
   | "teams"
   | "notion"
   | "vscode"
+  | "tradingview"
   | "link";
 
 export type PilotPlan =
@@ -216,6 +218,49 @@ function telegramPlan(typed: string, text: string, previousChat?: string): Pilot
   };
 }
 
+// A coin named in a command, as its Binance pair against USDT.
+const COINS: Readonly<Record<string, string>> = {
+  btc: "BTC", bitcoin: "BTC", μπιτκοιν: "BTC", eth: "ETH", ethereum: "ETH", sol: "SOL", solana: "SOL",
+  xrp: "XRP", bnb: "BNB", doge: "DOGE", dogecoin: "DOGE", ada: "ADA", cardano: "ADA", avax: "AVAX",
+  link: "LINK", dot: "DOT", matic: "MATIC", ltc: "LTC", litecoin: "LTC", trx: "TRX", ton: "TON", pepe: "PEPE", shib: "SHIB",
+};
+
+/** "1m", "5 min", "1 λεπτό", "1h", "4ω", "1d", "ημερήσιο", "weekly" → TradingView's interval. */
+export function readInterval(text: string): string | null {
+  const m = text.match(/(?<![\p{L}\p{N}])(\d{1,3})\s*(m|min|mins|minute|λ|λεπτ\p{L}*|h|hr|hour|ω|ωρ\p{L}*|d|day|μ|μερ\p{L}*|w|week|ε|εβδ\p{L}*)(?![\p{L}])/iu);
+  if (m) {
+    const n = Number(m[1]);
+    const u = unaccent(m[2]).charAt(0);
+    if (/[mλ]/iu.test(u)) return String(n);
+    if (/[hω]/iu.test(u)) return String(n * 60);
+    if (/[dμ]/iu.test(u)) return n === 1 ? "D" : `${n}D`;
+    if (/[wε]/iu.test(u)) return n === 1 ? "W" : `${n}W`;
+  }
+  if (has(text, /daily|ημερησι/iu)) return "D";
+  if (has(text, /weekly|εβδομαδιαι/iu)) return "W";
+  return null;
+}
+
+/** A TradingView chart: the coin or ticker named, at the interval named. */
+function chartPlan(typed: string, text: string): PilotPlan {
+  let symbol: string | null = null;
+  for (const w of typed.split(/[^A-Za-z\p{Script=Greek}]+/u)) {
+    const coin = COINS[w.replace(/[A-Z]/g, (c) => c.toLowerCase())] ?? COINS[unaccent(w).toLocaleLowerCase("el")];
+    if (coin) { symbol = `BINANCE:${coin}USDT`; break; }
+  }
+  if (!symbol) symbol = typed.match(/(?<![A-Za-z])\$?([A-Z]{1,5})(?![A-Za-z])/)?.[1] ?? null;
+  const interval = readInterval(text);
+  const params = [symbol ? `symbol=${enc(symbol)}` : "", interval ? `interval=${interval}` : ""].filter(Boolean).join("&");
+  return {
+    kind: "open",
+    app: "tradingview",
+    url: `https://www.tradingview.com/chart/${params ? `?${params}` : ""}`,
+    query: [symbol?.replace(/^BINANCE:/, ""), interval ? (/^\d+$/.test(interval) ? (Number(interval) >= 60 ? `${Number(interval) / 60}h` : `${interval}m`) : interval) : ""].filter(Boolean).join(" · "),
+    steps: ["openTab", "openChart"],
+    seconds: null,
+  };
+}
+
 /** Apps opened in the app itself when installed: its own address, and the web one. */
 const APP_LINKS: ReadonlyArray<{ app: PilotApp; re: RegExp; appUrl: string; url: string }> = [
   { app: "discord", re: /discord|ντισκορντ/iu, appUrl: "discord://", url: "https://discord.com/app" },
@@ -271,6 +316,7 @@ function planWith(typed: string, typedGreek: boolean): PilotPlan {
     return open("youtube", `https://www.youtube.com/results?search_query=${enc(query)}`, ["openTab", "typeSearch"], seconds);
   }
   if (has(text, /telegram|τελεγκραμ|τελεγραμ|τηλεγκραμ/iu)) return telegramPlan(typed, text);
+  if (has(text, /trading ?view|τρειντινγκ ?βιου|(?<![\p{L}])tv chart/iu)) return chartPlan(typed, text);
   for (const a of APP_LINKS) if (has(text, a.re)) return { kind: "open", app: a.app, url: a.url, appUrl: a.appUrl, query: "", steps: ["openApp"], seconds: null };
   if (has(text, /spotify|μουσικ|(?<![\p{L}\p{N}])music(?![\p{L}\p{N}])|τραγούδ|τραγουδ|(?<![\p{L}\p{N}])song(?![\p{L}\p{N}])/iu)) {
     const song = readQuery(typed, MUSIC_WORDS, typedGreek, MUSIC_WORD);

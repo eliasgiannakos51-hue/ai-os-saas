@@ -5332,7 +5332,7 @@
       "blocked": "حظر المتصفح علامة التبويب الجديدة.",
       "openHere": "افتحه من هنا",
       "cancelled": "أُلغي — لم يُفتح شيء.",
-      "unsupported": "لا يستطيع Pilot فعل هذا بعد. يفتح يوتيوب وجوجل والخرائط والبريد وDocs والتقويم وتيليغرام وSpotify وواتساب وDiscord وSlack وZoom وTeams وNotion والترجمة والمتاجر والروابط.",
+      "unsupported": "لا يستطيع Pilot فعل هذا بعد. يفتح يوتيوب وجوجل والخرائط والبريد وDocs والتقويم وتيليغرام وTradingView وSpotify وواتساب وDiscord وSlack وZoom وTeams وNotion والترجمة والمتاجر والروابط.",
       "noSeek": "بدون رابط الفيديو لا يمكن الوصول إلى الدقيقة، لذا يُفتح البحث. الصق الرابط للانتقال إلى {time}.",
       "confirmFirst": "أكّد الخطة أعلاه أو ألغها أولًا.",
       "steps": {
@@ -5348,7 +5348,8 @@
         "openApp": "فتح تطبيق {app}",
         "openChat": "فتح «{query}» في {app}",
         "firstMessage": "الانتقال إلى أول رسالة",
-        "openMessage": "الانتقال إلى رسالة الرابط"
+        "openMessage": "الانتقال إلى رسالة الرابط",
+        "openChart": "فتح الرسم البياني {query}"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5370,7 +5371,8 @@
         "zoom": "Zoom",
         "teams": "Microsoft Teams",
         "notion": "Notion",
-        "vscode": "VS Code"
+        "vscode": "VS Code",
+        "tradingview": "TradingView"
       },
       "noDate": "لا يوفر تيليغرام رابطًا لتاريخ معيّن، لذا تُفتح المحادثة عند أحدث رسالة. ابحث داخلها عن {date}.",
       "inWeb": "على الويب",

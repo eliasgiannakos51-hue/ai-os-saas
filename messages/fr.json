@@ -5332,7 +5332,7 @@
       "blocked": "Le navigateur a bloqué le nouvel onglet.",
       "openHere": "L'ouvrir ici",
       "cancelled": "Annulé — rien ne s'est ouvert.",
-      "unsupported": "Pilot ne peut pas encore faire ça. Il ouvre YouTube, Google, Plans, e-mail, Docs, Agenda, Telegram, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Traduction, boutiques et liens.",
+      "unsupported": "Pilot ne peut pas encore faire ça. Il ouvre YouTube, Google, Plans, e-mail, Docs, Agenda, Telegram, TradingView, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Traduction, boutiques et liens.",
       "noSeek": "Sans le lien de la vidéo, la minute est inaccessible : la recherche s'ouvre. Colle le lien pour aller à {time}.",
       "confirmFirst": "Confirme ou annule d'abord le plan ci-dessus.",
       "steps": {
@@ -5348,7 +5348,8 @@
         "openApp": "Ouvrir l'app {app}",
         "openChat": "Ouvrir « {query} » dans {app}",
         "firstMessage": "Aller au premier message",
-        "openMessage": "Aller au message du lien"
+        "openMessage": "Aller au message du lien",
+        "openChart": "Ouvrir le graphique {query}"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5370,7 +5371,8 @@
         "zoom": "Zoom",
         "teams": "Microsoft Teams",
         "notion": "Notion",
-        "vscode": "VS Code"
+        "vscode": "VS Code",
+        "tradingview": "TradingView"
       },
       "noDate": "Telegram n'a pas de lien vers une date : la conversation s'ouvre au message le plus récent. Cherche {date} dedans.",
       "inWeb": "Sur le web",

@@ -5332,7 +5332,7 @@
       "blocked": "浏览器阻止了新标签页。",
       "openHere": "在这里打开",
       "cancelled": "已取消——未打开任何内容。",
-      "unsupported": "Pilot 目前还无法完成此操作。它可以打开 YouTube、Google、地图、邮件、Docs、日历、Telegram、Spotify、WhatsApp、Discord、Slack、Zoom、Teams、Notion、翻译、商店和链接。",
+      "unsupported": "Pilot 目前还无法完成此操作。它可以打开 YouTube、Google、地图、邮件、Docs、日历、Telegram、TradingView、Spotify、WhatsApp、Discord、Slack、Zoom、Teams、Notion、翻译、商店和链接。",
       "noSeek": "没有视频链接就无法跳到该时间点，所以打开了搜索。粘贴链接即可跳到 {time}。",
       "confirmFirst": "请先确认或取消上面的计划。",
       "steps": {
@@ -5348,7 +5348,8 @@
         "openApp": "打开 {app} 应用",
         "openChat": "在 {app} 中打开“{query}”",
         "firstMessage": "跳到第一条消息",
-        "openMessage": "跳到链接中的消息"
+        "openMessage": "跳到链接中的消息",
+        "openChart": "打开 {query} 图表"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5370,7 +5371,8 @@
         "zoom": "Zoom",
         "teams": "Microsoft Teams",
         "notion": "Notion",
-        "vscode": "VS Code"
+        "vscode": "VS Code",
+        "tradingview": "TradingView"
       },
       "noDate": "Telegram 没有指向某个日期的链接，所以聊天会在最新消息处打开。请在其中搜索 {date}。",
       "inWeb": "网页版",

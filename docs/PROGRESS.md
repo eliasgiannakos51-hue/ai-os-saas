@@ -7,6 +7,7 @@
 - **Αναζήτηση** (⌘K, συνομιλίες, εργαλεία): V διαβάζεται και ω, W και ς, C και ψ (`unicode-patterns.ts`). greeklish/producer-routes/command-palette πράσινα.
 - **Pilot**: καταλαβαίνει την ίδια γραφή· νέο Telegram (group/@όνομα → `tg://resolve`, web `t.me`)· ανοίγει **την ίδια την εφαρμογή** όταν υπάρχει (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, VS Code) με κουμπί «Στο web» δίπλα. «Άνοιξε στην εφαρμογή» λέγεται μόνο αν η σελίδα είδε την εφαρμογή να παίρνει το παράθυρο· αλλιώς «ίσως δεν είναι εγκατεστημένη» + link web.
 - **Telegram, δεύτερο βήμα** (ίδια μέρα, από το screenshot του owner): μια συνέχεια χωρίς «telegram» μένει στο Telegram και στο ίδιο chat· «πρώτο μήνυμα» → `t.me/όνομα/1` (`tg://resolve?…&post=1`)· link `t.me/x/42` → εκείνο το μήνυμα· όνομα που *φαίνεται* (πολλές λέξεις, π.χ. «community trading titans gold») → ο Pilot εξηγεί ότι χρειάζεται το link/username, δεν μαντεύει.
+- **TradingView** (από screenshot του owner): νόμισμα ή μετοχή + διάστημα → `tradingview.com/chart/?symbol=BINANCE:BTCUSDT&interval=1` (1m/5m/1h/4h/1d/1w, και ελληνικά λεπτό/ώρα/ημέρα).
 - **Όρια που λέγονται**: το Telegram δεν έχει link για ημερομηνία (ο Pilot το λέει). Κλικ/πληκτρολόγηση μέσα σε εφαρμογές θέλει τη σύνδεση υπολογιστή (IOWork, `docs/IOWORK-TECH.md`) — εκκρεμεί στις απαντήσεις του owner εκεί.
 
 ## 2026-12-02 (Pilot: from simulation to real)

@@ -5332,7 +5332,7 @@
       "blocked": "O navegador bloqueou o novo separador.",
       "openHere": "Abrir aqui",
       "cancelled": "Cancelado — nada foi aberto.",
-      "unsupported": "O Pilot ainda não consegue fazer isto. Abre YouTube, Google, Mapas, e-mail, Docs, Calendário, Telegram, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Tradutor, lojas e links.",
+      "unsupported": "O Pilot ainda não consegue fazer isto. Abre YouTube, Google, Mapas, e-mail, Docs, Calendário, Telegram, TradingView, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Tradutor, lojas e links.",
       "noSeek": "Sem o link do vídeo não dá para chegar ao minuto, por isso abre a pesquisa. Cola o link para saltar para {time}.",
       "confirmFirst": "Primeiro confirma ou cancela o plano acima.",
       "steps": {
@@ -5348,7 +5348,8 @@
         "openApp": "Abrir a app {app}",
         "openChat": "Abrir «{query}» no {app}",
         "firstMessage": "Ir para a primeira mensagem",
-        "openMessage": "Ir para a mensagem do link"
+        "openMessage": "Ir para a mensagem do link",
+        "openChart": "Abrir o gráfico {query}"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5370,7 +5371,8 @@
         "zoom": "Zoom",
         "teams": "Microsoft Teams",
         "notion": "Notion",
-        "vscode": "VS Code"
+        "vscode": "VS Code",
+        "tradingview": "TradingView"
       },
       "noDate": "O Telegram não tem link para uma data, por isso a conversa abre na mensagem mais recente. Procura {date} lá dentro.",
       "inWeb": "Na web",

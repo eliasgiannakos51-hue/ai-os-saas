@@ -5332,7 +5332,7 @@
       "blocked": "ブラウザが新しいタブをブロックしました。",
       "openHere": "ここで開く",
       "cancelled": "キャンセルしました — 何も開いていません。",
-      "unsupported": "Pilotはまだこれを行えません。YouTube、Google、マップ、メール、Docs、カレンダー、Telegram、Spotify、WhatsApp、Discord、Slack、Zoom、Teams、Notion、翻訳、ショップ、リンクを開けます。",
+      "unsupported": "Pilotはまだこれを行えません。YouTube、Google、マップ、メール、Docs、カレンダー、Telegram、TradingView、Spotify、WhatsApp、Discord、Slack、Zoom、Teams、Notion、翻訳、ショップ、リンクを開けます。",
       "noSeek": "動画のリンクがないとその時間に移動できないため、検索を開きます。{time}に移動するにはリンクを貼り付けてください。",
       "confirmFirst": "先に上の計画を確認またはキャンセルしてください。",
       "steps": {
@@ -5348,7 +5348,8 @@
         "openApp": "{app}アプリを開く",
         "openChat": "{app}で「{query}」を開く",
         "firstMessage": "最初のメッセージへ移動",
-        "openMessage": "リンク先のメッセージへ移動"
+        "openMessage": "リンク先のメッセージへ移動",
+        "openChart": "{query}のチャートを開く"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5370,7 +5371,8 @@
         "zoom": "Zoom",
         "teams": "Microsoft Teams",
         "notion": "Notion",
-        "vscode": "VS Code"
+        "vscode": "VS Code",
+        "tradingview": "TradingView"
       },
       "noDate": "Telegramには日付へのリンクがないため、チャットは最新のメッセージで開きます。中で{date}を検索してください。",
       "inWeb": "ウェブで",

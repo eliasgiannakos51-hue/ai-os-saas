@@ -9,6 +9,7 @@ let pass = 0, fail = 0;
 function check(name, ok, detail = "") { if (ok) { pass++; console.log(`  PASS  ${name}`); } else { fail++; console.log(`  FAIL  ${name}${detail ? `\n        ${detail}` : ""}`); } }
 
 const p = await loadTs("src/lib/pilot/intent.ts");
+const shell = readFileSync("src/components/pilot/pilot-shell.tsx", "utf8").replace(/\/\/.*$/gm, "");
 const url = (cmd) => { const r = p.planCommand(cmd); return r.kind === "open" ? r.url : `(${r.kind})`; };
 
 console.log("\n== 1. time ==");
@@ -53,8 +54,17 @@ check("«odhgies gia syntagma» is a route to syntagma", url("odhgies gia syntag
 check("Discord opens in the app", p.planCommand("anoije to discord").appUrl === "discord://");
 check("an @name opens that Telegram chat", p.planCommand("Open Telegram @durov").appUrl === "tg://resolve?domain=durov");
 
+console.log("\n== 3c. a follow-up stays in Telegram; a shown name is not a link ==");
+const prevTg = { app: "telegram", chat: "grwm" };
+check("his follow-up without «telegram», naming the group by the name it shows, is told to paste the link",
+  p.planCommand("uel. na ps sto chat tcommunity tradibg titans gold kai na pas sot prot mhnhma ayths ths omadikhs", prevTg).kind === "needsLink");
+check("«first message» of the chat just opened is message 1", p.planCommand("pas sto prvto mhnyma", prevTg).appUrl === "tg://resolve?domain=grwm&post=1");
+check("a t.me link + «πρώτο μήνυμα» opens message 1", p.planCommand("https://t.me/tradingtitans kai pas sto prvto mhnyma").url === "https://t.me/tradingtitans/1");
+check("a t.me link to a message keeps that message", p.planCommand("https://t.me/grwm/42").appUrl === "tg://resolve?domain=grwm&post=42");
+check("one word after «group» is a username", p.planCommand("anoije to telegram sto group grwm kai pas sto prvto mhnyma").url === "https://t.me/grwm/1");
+check("the screen hands planCommand what was opened last", /planCommand\(text, previous\)/.test(shell));
+
 console.log("\n== 4. the screen ==");
-const shell = readFileSync("src/components/pilot/pilot-shell.tsx", "utf8").replace(/\/\/.*$/gm, "");
 check("it plans with planCommand, not a simulation", /planCommand\(/.test(shell) && !/simulateSteps|Math\.random/.test(shell));
 check("it opens only from the confirm press (or its «Στο web» twin)", /onClick=\{\(\) => confirm\(/.test(shell) && /const confirm = [\s\S]{0,400}openApp\(|openWeb\(/.test(shell) && (shell.match(/window\.open\(/g) ?? []).length === 1 && (shell.match(/window\.location\.href = /g) ?? []).length === 2);
 check("an app is called opened only when the page saw it leave; otherwise it is said as unsure, with the web link", /setStatus\(id, left \|\| !document\.hasFocus\(\) \? "openedApp" : "appUnsure"\)/.test(shell));

@@ -5346,7 +5346,9 @@
         "route": "Εύρεση «{query}» στον χάρτη",
         "newEvent": "Νέο γεγονός στο {app}",
         "openApp": "Άνοιγμα της εφαρμογής {app}",
-        "openChat": "Άνοιγμα «{query}» στο {app}"
+        "openChat": "Άνοιγμα «{query}» στο {app}",
+        "firstMessage": "Μετάβαση στο πρώτο μήνυμα",
+        "openMessage": "Μετάβαση στο μήνυμα του link"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5375,7 +5377,8 @@
       "openingApp": "Ανοίγει το {app}… αν ο browser ρωτήσει, πάτα «Άνοιγμα».",
       "openedApp": "Άνοιξε στην εφαρμογή {app}.",
       "appUnsure": "Η εφαρμογή {app} μάλλον δεν άνοιξε — ίσως δεν είναι εγκατεστημένη.",
-      "openWeb": "Άνοιξέ το στο web"
+      "openWeb": "Άνοιξέ το στο web",
+      "telegramNeedsLink": "Το Telegram ανοίγει group με το username ή το link του, όχι με το όνομα που δείχνει («{name}»). Μέσα στο group πάτα το όνομά του: στις Πληροφορίες υπάρχει link σαν t.me/… — αντέγραψέ το και βάλ' το εδώ. Link έχουν μόνο τα δημόσια groups."
     }
   },
   "module": {

@@ -5346,7 +5346,9 @@
         "route": "Trouver « {query} » sur la carte",
         "newEvent": "Créer l'événement dans {app}",
         "openApp": "Ouvrir l'app {app}",
-        "openChat": "Ouvrir « {query} » dans {app}"
+        "openChat": "Ouvrir « {query} » dans {app}",
+        "firstMessage": "Aller au premier message",
+        "openMessage": "Aller au message du lien"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5375,7 +5377,8 @@
       "openingApp": "Ouverture de {app}… si le navigateur demande, autorise.",
       "openedApp": "Ouvert dans l'app {app}.",
       "appUnsure": "L'app {app} ne s'est peut-être pas ouverte — elle n'est peut-être pas installée.",
-      "openWeb": "L'ouvrir sur le web"
+      "openWeb": "L'ouvrir sur le web",
+      "telegramNeedsLink": "Telegram ouvre un groupe par son nom d'utilisateur ou son lien, pas par le nom affiché (« {name} »). Dans le groupe, touche son nom : sous Infos il y a un lien comme t.me/… — copie-le et colle-le ici. Seuls les groupes publics en ont un."
     }
   },
   "module": {

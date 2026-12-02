@@ -5346,7 +5346,9 @@
         "route": "地図で「{query}」を探す",
         "newEvent": "{app}で予定を作成",
         "openApp": "{app}アプリを開く",
-        "openChat": "{app}で「{query}」を開く"
+        "openChat": "{app}で「{query}」を開く",
+        "firstMessage": "最初のメッセージへ移動",
+        "openMessage": "リンク先のメッセージへ移動"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5375,7 +5377,8 @@
       "openingApp": "{app}を開いています…ブラウザに聞かれたら許可してください。",
       "openedApp": "{app}アプリで開きました。",
       "appUnsure": "{app}アプリが開かなかった可能性があります — インストールされていないかもしれません。",
-      "openWeb": "ウェブで開く"
+      "openWeb": "ウェブで開く",
+      "telegramNeedsLink": "Telegramはグループを表示名（「{name}」）ではなく、ユーザー名かリンクで開きます。グループで名前をタップすると、情報に t.me/… のようなリンクがあります — コピーしてここに貼り付けてください。リンクがあるのは公開グループだけです。"
     }
   },
   "module": {

@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { useTranslations } from "next-intl";
 import { Monitor, Send, CheckCircle2, ExternalLink, ArrowRight, Globe, FileText, Music, Video, Mail, MessageSquare, ShoppingCart, Calendar, Map, Languages, Search, XCircle, AlertTriangle } from "lucide-react";
-import { planCommand, type PilotPlan, type PilotStepKey } from "@/lib/pilot/intent";
+import { planCommand, type PilotPlan, type PilotPrevious, type PilotStepKey } from "@/lib/pilot/intent";
 import { ChatComposer, type ChatComposerHandle } from "@/components/chat/chat-composer";
 
 /**
@@ -41,11 +41,11 @@ const C = {
 } as const;
 
 type OpenPlan = Extract<PilotPlan, { kind: "open" }>;
-type PilotStatus = "awaiting" | "opened" | "openingApp" | "openedApp" | "appUnsure" | "blocked" | "cancelled" | "unsupported";
+type PilotStatus = "awaiting" | "opened" | "openingApp" | "openedApp" | "appUnsure" | "blocked" | "cancelled" | "unsupported" | "needsLink";
 
 type PilotMessage =
   | { id: string; role: "user"; text: string; at: Date }
-  | { id: string; role: "pilot"; plan: OpenPlan | null; status: PilotStatus; at: Date };
+  | { id: string; role: "pilot"; plan: OpenPlan | null; status: PilotStatus; at: Date; needName?: string };
 
 const APPS = [
   { icon: Video, key: "youtube", color: "#FF0000" },
@@ -102,14 +102,21 @@ export function PilotShell() {
   const submit = (said: string) => {
     const text = said.trim();
     if (!text || awaiting) return;
-    const plan = planCommand(text);
+    // The last thing Pilot planned, so "na pas sto prwto mhnyma" right
+    // after a Telegram chat stays in that chat.
+    let lastPlan: OpenPlan | undefined;
+    for (const m of messages) if (m.role === "pilot" && m.plan) lastPlan = m.plan;
+    const previous: PilotPrevious = lastPlan ? { app: lastPlan.app, chat: lastPlan.app === "telegram" && lastPlan.query ? lastPlan.query : undefined } : null;
+    const plan = planCommand(text, previous);
     const id = `m${Date.now()}`;
     setMessages((prev) => [
       ...prev,
       { id: `${id}-u`, role: "user", text, at: new Date() },
       plan.kind === "open"
         ? { id, role: "pilot", plan, status: "awaiting", at: new Date() }
-        : { id, role: "pilot", plan: null, status: "unsupported", at: new Date() },
+        : plan.kind === "needsLink"
+          ? { id, role: "pilot", plan: null, status: "needsLink", needName: plan.name, at: new Date() }
+          : { id, role: "pilot", plan: null, status: "unsupported", at: new Date() },
     ]);
   };
 
@@ -258,10 +265,10 @@ export function PilotShell() {
           ) : (
             <div key={msg.id} className="flex justify-start">
               <div className="max-w-[85%] min-w-0 rounded-card px-4 py-3 space-y-2" style={{ background: C.panel, border: `1px solid ${C.border}` }}>
-                {msg.status === "unsupported" || !msg.plan ? (
+                {msg.status === "unsupported" || msg.status === "needsLink" || !msg.plan ? (
                   <p className="flex items-start gap-2 text-sm" style={{ color: C.text }}>
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" style={{ color: C.orange }} />
-                    {t("unsupported")}
+                    {msg.status === "needsLink" ? t("telegramNeedsLink", { name: msg.needName ?? "" }) : t("unsupported")}
                   </p>
                 ) : (
                   <>

@@ -28,7 +28,9 @@ export type PilotStepKey =
   | "route"
   | "newEvent"
   | "openApp"
-  | "openChat";
+  | "openChat"
+  | "firstMessage"
+  | "openMessage";
 
 export type PilotApp =
   | "youtube"
@@ -66,6 +68,9 @@ export type PilotPlan =
       /** A date named in the command that no link can reach (Telegram), as typed. */
       date?: string;
     }
+  /** A Telegram chat named by the name it SHOWS, which no link can reach:
+   *  only a username or a t.me link opens a chat. */
+  | { kind: "needsLink"; app: "telegram"; name: string }
   | { kind: "unsupported" };
 
 const enc = encodeURIComponent;
@@ -154,20 +159,61 @@ export function readDate(text: string): string | null {
   return m ? m[0] : null;
 }
 
-/** The name after "group", "κανάλι", "@" … in a Telegram command, spelled as typed. */
-function readChatName(text: string): string | null {
+const CHAT_WORD = /^(?:group|groups|grupo|chat|channel|γκρουπ|ομάδα|ομαδα|ομάδες|ομαδικη|ομαδική|ομαδικης|κανάλι|καναλι|συνομιλία|συνομιλια)$/iu;
+
+/**
+ * The chat a Telegram command names. A username — "@grwm", "t.me/grwm", or
+ * one word after "group"/"chat" — opens it. Several words after "chat"
+ * are the name the group SHOWS ("community trading titans gold"), which
+ * no Telegram link can reach; that is handed back as `display`.
+ */
+function readChat(text: string): { name?: string; post?: string; display?: string } {
+  const link = text.match(/t\.me\/(?:s\/)?([A-Za-z0-9_]{4,32})(?:\/(\d+))?/i);
+  if (link) return { name: link[1], post: link[2] };
   const at = text.match(/(?<![\w])@([A-Za-z][\w]{3,31})/);
-  if (at) return at[1];
+  if (at) return { name: at[1] };
   const tokens = text.split(/\s+/);
+  const isWord = (w: string, re: RegExp) => re.test(w) || (/^[A-Za-z]+$/.test(w) && re.test(unaccent(decodeGreekKeyboard(w))));
   for (let i = 0; i < tokens.length - 1; i++) {
-    const word = tokens[i];
-    const read = /^[A-Za-z]+$/.test(word) ? decodeGreekKeyboard(word) : word;
-    if (/^(?:group|groups|grupo|chat|channel|γκρουπ|ομάδα|ομαδα|ομάδες|κανάλι|καναλι|συνομιλία|συνομιλια)$/iu.test(word) || /^(?:γκρουπ|ομαδα|καναλι|συνομιλια)$/iu.test(read)) {
-      const name = tokens[i + 1].replace(/[^\w]/g, "");
-      if (/^[A-Za-z][\w]{3,31}$/.test(name)) return name;
+    if (!isWord(tokens[i], CHAT_WORD)) continue;
+    const taken: string[] = [];
+    for (let j = i + 1; j < tokens.length; j++) {
+      const w = tokens[j].replace(/[^\p{L}\p{N}_]/gu, "");
+      if (!w || isWord(w, FILLER_WORD) || /^(?:telegram|τελεγραμ)$/iu.test(w)) break;
+      taken.push(w);
     }
+    if (taken.length === 1 && /^[A-Za-z][\w]{3,31}$/.test(taken[0])) return { name: taken[0] };
+    if (taken.length > 1) return { display: taken.join(" ") };
   }
-  return null;
+  return {};
+}
+
+// Typos kept on purpose ("prot mhnhma" reads «προτ μηνημα»): an omicron for
+// the omega and an eta for the upsilon are how this is typed in a hurry.
+const FIRST_MESSAGE = /first message|beginning of|start of the chat|πρ[ωο]τ\p{L}*\s+μ[ηιυ]?ν|αρχη της/iu;
+
+/** What the last command opened, for a follow-up that names no app. */
+export type PilotPrevious = { app: PilotApp; chat?: string } | null;
+
+/** A Telegram command, or a follow-up to one ("na pas sto chat …"). */
+function telegramPlan(typed: string, text: string, previousChat?: string): PilotPlan {
+  const found = readChat(typed);
+  const chat = found.name || found.display ? found : previousChat ? { name: previousChat } : found;
+  if (!chat.name && chat.display) return { kind: "needsLink", app: "telegram", name: chat.display };
+  const post = chat.post ?? (chat.name && has(text, FIRST_MESSAGE) ? "1" : undefined);
+  const date = readDate(text.split("\n").pop() ?? typed) ?? undefined;
+  const steps: PilotStepKey[] = chat.name ? ["openApp", "openChat"] : ["openApp"];
+  if (post) steps.push(post === "1" ? "firstMessage" : "openMessage");
+  return {
+    kind: "open",
+    app: "telegram",
+    url: chat.name ? `https://t.me/${chat.name}${post ? `/${post}` : ""}` : "https://web.telegram.org/",
+    appUrl: chat.name ? `tg://resolve?domain=${chat.name}${post ? `&post=${post}` : ""}` : "tg://",
+    query: chat.name ?? "",
+    steps,
+    seconds: null,
+    ...(date && !post ? { date } : {}),
+  };
 }
 
 /** Apps opened in the app itself when installed: its own address, and the web one. */
@@ -180,9 +226,14 @@ const APP_LINKS: ReadonlyArray<{ app: PilotApp; re: RegExp; appUrl: string; url:
   { app: "vscode", re: /vs ?code|visual studio code/iu, appUrl: "vscode://", url: "https://vscode.dev/" },
 ];
 
-export function planCommand(command: string): PilotPlan {
+/**
+ * `previous` is the app the last command opened: a follow-up that names a
+ * chat but no app ("na pas sto chat …" right after Telegram) stays there.
+ */
+export function planCommand(command: string, previous: PilotPrevious = null): PilotPlan {
   const typed = command.trim();
   if (!typed) return { kind: "unsupported" };
+  if (/t\.me\//i.test(typed)) return telegramPlan(typed, `${typed}\n${decodeGreekKeyboard(typed)}`);
   // GREEK ON AN ENGLISH LAYOUT ("uelv na anoijeis to telegram"): the apps
   // and verbs are looked for in the Greek reading too, while names, links
   // and searches keep the spelling the person typed. When the text does
@@ -190,7 +241,13 @@ export function planCommand(command: string): PilotPlan {
   // nothing opens without Confirm, so a second look costs nothing.
   const greek = looksLikeGreekKeyboard(typed);
   const first = planWith(typed, greek);
-  return first.kind === "unsupported" && !greek ? planWith(typed, true) : first;
+  const plan = first.kind === "unsupported" && !greek ? planWith(typed, true) : first;
+  if (plan.kind === "unsupported" && previous?.app === "telegram") {
+    const text = `${typed}\n${decodeGreekKeyboard(typed)}`;
+    const ofChat = (w: string) => CHAT_WORD.test(w) || /^[A-Za-z]+$/.test(w) && CHAT_WORD.test(unaccent(decodeGreekKeyboard(w)));
+    if (typed.split(/\s+/).some(ofChat) || has(text, FIRST_MESSAGE)) return telegramPlan(typed, text, previous.chat);
+  }
+  return plan;
 }
 
 function planWith(typed: string, typedGreek: boolean): PilotPlan {
@@ -213,20 +270,7 @@ function planWith(typed: string, typedGreek: boolean): PilotPlan {
     // the search is opened and `seconds` is handed back for the screen to say so.
     return open("youtube", `https://www.youtube.com/results?search_query=${enc(query)}`, ["openTab", "typeSearch"], seconds);
   }
-  if (has(text, /telegram|τελεγκραμ|τελεγραμ|τηλεγκραμ/iu)) {
-    const name = readChatName(typed);
-    const date = readDate(text.split("\n").pop() ?? typed) ?? undefined;
-    return {
-      kind: "open",
-      app: "telegram",
-      url: name ? `https://t.me/${name}` : "https://web.telegram.org/",
-      appUrl: name ? `tg://resolve?domain=${name}` : "tg://",
-      query: name ?? "",
-      steps: name ? ["openApp", "openChat"] : ["openApp"],
-      seconds: null,
-      ...(date ? { date } : {}),
-    };
-  }
+  if (has(text, /telegram|τελεγκραμ|τελεγραμ|τηλεγκραμ/iu)) return telegramPlan(typed, text);
   for (const a of APP_LINKS) if (has(text, a.re)) return { kind: "open", app: a.app, url: a.url, appUrl: a.appUrl, query: "", steps: ["openApp"], seconds: null };
   if (has(text, /spotify|μουσικ|(?<![\p{L}\p{N}])music(?![\p{L}\p{N}])|τραγούδ|τραγουδ|(?<![\p{L}\p{N}])song(?![\p{L}\p{N}])/iu)) {
     const song = readQuery(typed, MUSIC_WORDS, typedGreek, MUSIC_WORD);

@@ -5346,7 +5346,9 @@
         "route": "在地图上查找“{query}”",
         "newEvent": "在 {app} 中创建活动",
         "openApp": "打开 {app} 应用",
-        "openChat": "在 {app} 中打开“{query}”"
+        "openChat": "在 {app} 中打开“{query}”",
+        "firstMessage": "跳到第一条消息",
+        "openMessage": "跳到链接中的消息"
       },
       "apps": {
         "youtube": "YouTube",
@@ -5375,7 +5377,8 @@
       "openingApp": "正在打开 {app}…如果浏览器询问，请允许。",
       "openedApp": "已在 {app} 应用中打开。",
       "appUnsure": "{app} 应用可能没有打开——可能尚未安装。",
-      "openWeb": "在网页中打开"
+      "openWeb": "在网页中打开",
+      "telegramNeedsLink": "Telegram 通过用户名或链接打开群组，而不是显示的名称（“{name}”）。在群组中点击名称：信息里有类似 t.me/… 的链接——复制后粘贴到这里。只有公开群组才有链接。"
     }
   },
   "module": {

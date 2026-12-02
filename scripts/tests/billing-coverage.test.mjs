@@ -188,6 +188,9 @@ const ROUTED = {
   "src/app/api/transitions/detect/route.ts": {
     note: "settles even when the answer is 'none'; the free reader runs first, inside the route, before any reservation. Moved onto runCompletion 2026-10-15. A provider failure throws into the route's own catch, which is what releases the hold — the free reader's answer then stands on its own, which is the correct outcome and not a silent one.",
   },
+  "src/app/api/pilot/plan/route.ts": {
+    note: "Pilot's fallback (2026-12-02): a command its rules do not know becomes one address. A forced tool (open_plan) on Haiku; reserved on the textAction estimate, settled as pilot_plan, released when no tool call comes back. Commands the rules know never reach it.",
+  },
   "src/app/api/text-actions/route.ts": {
     note: "was a flat 1 credit whether rewriting a sentence or a document. Moved onto runCompletion 2026-10-15. No tool: the action returns rewritten prose, so only the prompt travels.",
   },
@@ -762,6 +765,7 @@ console.log("\n== 11. the four converted endpoints reserve, record and settle ==
 for (const [label, file, feature] of [
   ["records/ask", "src/app/api/records/ask/route.ts", "ask_ai_record"],
   ["text-actions", "src/app/api/text-actions/route.ts", "text_action"],
+  ["pilot/plan", "src/app/api/pilot/plan/route.ts", "pilot_plan"],
   ["reflection/generate", "src/app/api/reflection/generate/route.ts", "weekly_reflection"],
 ]) {
   const body = readFileSync(file, "utf8");
@@ -1300,6 +1304,7 @@ console.log("\n== 23. planSlug is never null in a settled row ==");
 const ROUTES_THAT_SETTLE = [
   "src/app/api/records/ask/route.ts",
   "src/app/api/text-actions/route.ts",
+  "src/app/api/pilot/plan/route.ts",
   "src/app/api/documents/[id]/pdf/route.ts",
   "src/app/api/reflection/generate/route.ts",
   "src/app/api/websites/generate/route.ts",

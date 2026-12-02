@@ -5310,7 +5310,7 @@
     "pilot": {
       "title": "IONEXA Pilot",
       "subtitle": "Di' cosa vuoi, controlla cosa farà Pilot, premi Conferma — e si apre già pronto: il video al suo minuto, la ricerca scritta, il percorso sulla mappa.",
-      "canDo": "Cosa apre Pilot oggi:",
+      "canDo": "Pilot li conosce a memoria (gratis):",
       "permissionsNeeded": "Come funziona",
       "permScreen": "Pilot apre pagine in una nuova scheda, o l'app stessa (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom) se è installata.",
       "permClick": "Compila per te la ricerca, il minuto o l'indirizzo.",
@@ -5332,7 +5332,7 @@
       "blocked": "Il browser ha bloccato la nuova scheda.",
       "openHere": "Aprilo qui",
       "cancelled": "Annullato — non si è aperto nulla.",
-      "unsupported": "Pilot non può ancora farlo. Apre YouTube, Google, Mappe, posta, Docs, Calendario, Telegram, TradingView, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Traduttore, negozi e link.",
+      "unsupported": "Pilot non ha trovato un link di pagina o app che lo faccia.",
       "noSeek": "Senza il link del video il minuto non è raggiungibile, quindi si apre la ricerca. Incolla il link per andare a {time}.",
       "confirmFirst": "Prima conferma o annulla il piano qui sopra.",
       "steps": {
@@ -5380,7 +5380,12 @@
       "openedApp": "Aperto nell'app {app}.",
       "appUnsure": "L'app {app} potrebbe non essersi aperta — forse non è installata.",
       "openWeb": "Aprilo sul web",
-      "telegramNeedsLink": "Telegram apre un gruppo con il suo username o link, non con il nome mostrato («{name}»). Nel gruppo tocca il nome: in Info c'è un link come t.me/… — copialo e incollalo qui. Solo i gruppi pubblici ne hanno uno."
+      "telegramNeedsLink": "Telegram apre un gruppo con il suo username o link, non con il nome mostrato («{name}»). Nel gruppo tocca il nome: in Info c'è un link come t.me/… — copialo e incollalo qui. Solo i gruppi pubblici ne hanno uno.",
+      "thinking": "Pilot sta trovando la strada…",
+      "noCredits": "Crediti insufficienti perché Pilot lo cerchi. Ciò che sa a memoria resta gratis.",
+      "aiFailed": "Pilot non ha trovato una risposta ora. Non è stato addebitato nulla — riprova.",
+      "foundByAi": "Trovato dall'IA per {app}",
+      "anythingElse": "Tutto il resto — qualsiasi sito o app — l'IA trova la strada, per circa 1 credito."
     }
   },
   "module": {

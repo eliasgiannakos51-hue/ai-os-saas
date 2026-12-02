@@ -1,0 +1,55 @@
+// Run: node scripts/tests/pilot-ai-plan.test.mjs
+// Pilot's fallback (src/lib/pilot/ai-plan.ts, src/app/api/pilot/plan/route.ts):
+// what a model may hand back is narrowed to an https page or an app link on
+// the allowlist, the route charges like every other model call, and the
+// screen asks it only when the rules (src/lib/pilot/intent.ts) did not know.
+import { readFileSync } from "node:fs";
+import { loadTs } from "./load-ts.mjs";
+
+let pass = 0, fail = 0;
+function check(name, ok, detail = "") { if (ok) { pass++; console.log(`  PASS  ${name}`); } else { fail++; console.log(`  FAIL  ${name}${detail ? `\n        ${detail}` : ""}`); } }
+
+const a = await loadTs("src/lib/pilot/ai-plan.ts");
+
+console.log("\n== 1. the web address ==");
+check("https is kept", a.safeWebUrl("https://www.binance.com/en/trade/BTC_USDT") === "https://www.binance.com/en/trade/BTC_USDT");
+check("http is upgraded to https", a.safeWebUrl("http://example.com/a") === "https://example.com/a");
+for (const bad of ["javascript:alert(1)", "data:text/html,<b>x</b>", "file:///etc/passwd", "blob:https://x.com/1", "https://user:pw@example.com/", "https://localhost/", "ftp://example.com/", "", 42, null]) {
+  check(`refused: ${JSON.stringify(bad)}`, a.safeWebUrl(bad) === null);
+}
+
+console.log("\n== 2. the app address ==");
+check("Spotify search", a.safeAppUrl("spotify:search:drake") === "spotify:search:drake");
+check("a Telegram chat", a.safeAppUrl("tg://resolve?domain=grwm") === "tg://resolve?domain=grwm");
+for (const bad of ["ms-msdt:/id PCWDiagnostic", "search-ms:query=x&crumb=location:\\\\evil\\share", "ms-word:ofe|u|https://evil/x.docx", "javascript:alert(1)", "file:///C:/x.exe", "vbscript:x", "shell:startup", "tg://resolve?domain=a b"]) {
+  check(`refused: ${bad}`, a.safeAppUrl(bad) === null);
+}
+
+console.log("\n== 3. the whole answer ==");
+const ok = a.readAiPlan({ possible: true, app_name: "Binance", web_url: "https://www.binance.com/en/trade/BTC_USDT", app_url: "ms-msdt:x", steps: ["Άνοιγμα Binance", "", "Ζεύγος BTC/USDT"], note: "Η αγορά γίνεται από σένα." });
+check("an open plan keeps the safe parts", ok.kind === "open" && ok.url === "https://www.binance.com/en/trade/BTC_USDT" && ok.appLabel === "Binance");
+check("…drops an unsafe app link rather than the whole plan", ok.kind === "open" && ok.appUrl === undefined);
+check("…drops empty steps", ok.kind === "open" && ok.stepText.length === 2);
+check("…keeps the note", ok.kind === "open" && ok.note === "Η αγορά γίνεται από σένα.");
+check("possible:false is unsupported, with its note", a.readAiPlan({ possible: false, note: "x" }).kind === "unsupported" && a.readAiPlan({ possible: false, note: "x" }).note === "x");
+check("an unsafe web address makes the plan unsupported", a.readAiPlan({ possible: true, app_name: "x", web_url: "javascript:1", steps: ["a"] }).kind === "unsupported");
+check("no steps is unsupported", a.readAiPlan({ possible: true, app_name: "x", web_url: "https://x.com", steps: [] }).kind === "unsupported");
+check("garbage is unsupported", a.readAiPlan("nonsense").kind === "unsupported" && a.readAiPlan(null).kind === "unsupported");
+check("the prompt forbids paying, sending money, deleting and signing in", /pays, sends money, places an order, deletes anything or signs in/.test(a.pilotSystemPrompt("el")));
+check("the prompt forbids inventing ids", /Never invent identifiers/.test(a.pilotSystemPrompt("el")));
+
+console.log("\n== 4. the route ==");
+const route = readFileSync("src/app/api/pilot/plan/route.ts", "utf8").replace(/\/\/.*$/gm, "");
+check("behind the same switch as the page", /isFeatureOn\("pilot-device-agent", user\)/.test(route));
+check("reserves before the call, settles after, releases on nothing", /reserveCredits\(/.test(route) && /settleReservation\(/.test(route) && (route.match(/releaseReservation\(/g) ?? []).length >= 2);
+check("the circuit breaker runs first", route.indexOf("checkAiCallAllowed(") < route.indexOf("runCompletion("));
+check("the answer is the forced tool, read through readAiPlan", /toolChoice: \{ type: "tool", name: PILOT_AI_TOOL\.name \}/.test(route) && /readAiPlan\(call\.input\)/.test(route));
+
+console.log("\n== 5. the screen asks only when the rules did not know ==");
+const shell = readFileSync("src/components/pilot/pilot-shell.tsx", "utf8").replace(/\/\/.*$/gm, "");
+check("askModel is called only for an unsupported plan", /if \(plan\.kind === "unsupported"\) void askModel\(/.test(shell));
+check("a model's plan waits for Confirm like any other", /settle\(\{\s*status: "awaiting",/.test(shell));
+check("402 is said as not enough credits, anything else as a failure", /res\.status === 402\) return settle\(\{ status: "noCredits" \}\)/.test(shell) && /settle\(\{ status: "aiFailed" \}\)/.test(shell));
+
+console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);
+process.exit(fail === 0 ? 0 : 1);

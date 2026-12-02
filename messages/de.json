@@ -5310,7 +5310,7 @@
     "pilot": {
       "title": "IONEXA Pilot",
       "subtitle": "Sag, was du willst, prüf, was Pilot tun wird, drück Bestätigen — und es öffnet sich fertig: das Video an seiner Minute, die Suche eingetippt, die Route auf der Karte.",
-      "canDo": "Was Pilot heute öffnet:",
+      "canDo": "Das kann Pilot auswendig (kostenlos):",
       "permissionsNeeded": "So funktioniert es",
       "permScreen": "Pilot öffnet Seiten in einem neuen Tab oder die App selbst (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom), wenn sie installiert ist.",
       "permClick": "Er füllt Suche, Minute oder Adresse für dich aus.",
@@ -5332,7 +5332,7 @@
       "blocked": "Der Browser hat den neuen Tab blockiert.",
       "openHere": "Hier öffnen",
       "cancelled": "Abgebrochen — nichts geöffnet.",
-      "unsupported": "Das kann Pilot noch nicht. Er öffnet YouTube, Google, Karten, E-Mail, Docs, Kalender, Telegram, TradingView, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Übersetzer, Shops und Links.",
+      "unsupported": "Pilot hat keinen Seiten- oder App-Link gefunden, der das tut.",
       "noSeek": "Ohne den Link des Videos ist die Minute nicht erreichbar, daher öffnet sich die Suche. Füge den Link ein, um zu {time} zu springen.",
       "confirmFirst": "Bestätige oder brich zuerst den Plan oben ab.",
       "steps": {
@@ -5380,7 +5380,12 @@
       "openedApp": "In der App {app} geöffnet.",
       "appUnsure": "Die App {app} hat sich vielleicht nicht geöffnet — sie ist eventuell nicht installiert.",
       "openWeb": "Im Web öffnen",
-      "telegramNeedsLink": "Telegram öffnet eine Gruppe über ihren Benutzernamen oder Link, nicht über den angezeigten Namen („{name}“). Tipp in der Gruppe auf ihren Namen: unter Info steht ein Link wie t.me/… — kopier ihn und füg ihn hier ein. Nur öffentliche Gruppen haben einen."
+      "telegramNeedsLink": "Telegram öffnet eine Gruppe über ihren Benutzernamen oder Link, nicht über den angezeigten Namen („{name}“). Tipp in der Gruppe auf ihren Namen: unter Info steht ein Link wie t.me/… — kopier ihn und füg ihn hier ein. Nur öffentliche Gruppen haben einen.",
+      "thinking": "Pilot sucht den Weg…",
+      "noCredits": "Nicht genug Credits, damit Pilot das nachschlägt. Was er auswendig kann, bleibt kostenlos.",
+      "aiFailed": "Pilot hat gerade keine Antwort gefunden. Nichts wurde berechnet — versuch es erneut.",
+      "foundByAi": "Von der KI gefunden für {app}",
+      "anythingElse": "Alles andere — jede Seite, jede App — findet die KI, für etwa 1 Credit."
     }
   },
   "module": {

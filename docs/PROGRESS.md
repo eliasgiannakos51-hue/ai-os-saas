@@ -1,3 +1,11 @@
+## 2026-12-02 (Pilot: any app or site, without a rule per app)
+
+Μετράται με: `node scripts/tests/pilot-ai-plan.test.mjs` (39), `npm run gates` — 423 gates, 0 failed (2026-12-02).
+
+- Ο owner: «να μην χρειάζεται να προσθέτουμε κάτι καινούργιο κάθε μέρα». Όταν οι κανόνες (`lib/pilot/intent.ts`) δεν ξέρουν μια εντολή, η οθόνη ρωτά το νέο `POST /api/pilot/plan`: Haiku με υποχρεωτικό εργαλείο `open_plan` → μία διεύθυνση, 2–4 βήματα και σημείωση στη γλώσσα του χρήστη.
+- **Ό,τι επιστρέφει το μοντέλο φιλτράρεται** (`lib/pilot/ai-plan.ts`): web μόνο https σε πραγματικό host· app link μόνο από λίστα σχημάτων (tg, spotify, whatsapp, discord, slack, zoom, …)· όχι javascript/data/file/blob, όχι ms-msdt/search-ms/ms-word. Η οδηγία απαγορεύει πληρωμή, αποστολή χρημάτων, παραγγελία, διαγραφή, σύνδεση, και επινοημένα ids. Ανοίγει μόνο με Confirm.
+- **Χρέωση**: όπως το text-actions (κράτηση → μέτρηση → εκκαθάριση ως `pilot_plan`, επιστροφή αν δεν απαντήσει). Ό,τι ξέρουν οι κανόνες μένει δωρεάν. Το υπόλοιπο ενημερώνεται αμέσως (`reportUsage`). Στο `docs/OWNER.md` ο Pilot είναι στη λίστα όσων περνούν σε άλλον πάροχο.
+
 ## 2026-12-02 (Greek typed on an English layout, everywhere; Pilot opens apps)
 
 Μετράται με: `node scripts/tests/greek-keyboard.test.mjs` (25), `node scripts/tests/pilot-intent.test.mjs` (37), `npm run gates` — 422 gates, 0 failed (2026-12-02).

@@ -118,6 +118,8 @@ export const FEATURE_CATEGORIES: Record<string, Category> = {
   import_paste: "extraction",
   lead_classification: "extraction",
   create_studio_detect: "extraction",
+  // Pilot's fallback: a command becomes one address (api/pilot/plan).
+  pilot_plan: "extraction",
   create_precheck: "extraction",
   transition_detect: "extraction",
   clarification_check: "extraction",

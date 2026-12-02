@@ -5310,7 +5310,7 @@
     "pilot": {
       "title": "IONEXA Pilot",
       "subtitle": "Di lo que quieres, revisa lo que hará Pilot, pulsa Confirmar — y se abre ya hecho: el vídeo en su minuto, la búsqueda escrita, la ruta en el mapa.",
-      "canDo": "Lo que Pilot abre hoy:",
+      "canDo": "Pilot se sabe esto de memoria (gratis):",
       "permissionsNeeded": "Cómo funciona",
       "permScreen": "Pilot abre páginas en una pestaña nueva, o la propia app (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom) si está instalada.",
       "permClick": "Rellena la búsqueda, el minuto o la dirección por ti.",
@@ -5332,7 +5332,7 @@
       "blocked": "El navegador bloqueó la pestaña nueva.",
       "openHere": "Ábrelo aquí",
       "cancelled": "Cancelado — no se abrió nada.",
-      "unsupported": "Pilot aún no puede hacer esto. Abre YouTube, Google, Mapas, correo, Docs, Calendario, Telegram, TradingView, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Traductor, tiendas y enlaces.",
+      "unsupported": "Pilot no encontró ningún enlace de página o app que haga esto.",
       "noSeek": "Sin el enlace del vídeo no se puede llegar al minuto, así que se abre la búsqueda. Pega el enlace para saltar a {time}.",
       "confirmFirst": "Primero confirma o cancela el plan de arriba.",
       "steps": {
@@ -5380,7 +5380,12 @@
       "openedApp": "Abierto en la app {app}.",
       "appUnsure": "Puede que la app {app} no se haya abierto — quizá no esté instalada.",
       "openWeb": "Ábrelo en la web",
-      "telegramNeedsLink": "Telegram abre un grupo por su nombre de usuario o enlace, no por el nombre que muestra («{name}»). En el grupo, toca su nombre: en Info hay un enlace como t.me/… — cópialo y pégalo aquí. Solo los grupos públicos tienen uno."
+      "telegramNeedsLink": "Telegram abre un grupo por su nombre de usuario o enlace, no por el nombre que muestra («{name}»). En el grupo, toca su nombre: en Info hay un enlace como t.me/… — cópialo y pégalo aquí. Solo los grupos públicos tienen uno.",
+      "thinking": "Pilot está buscando la forma…",
+      "noCredits": "No hay créditos suficientes para que Pilot lo busque. Lo que sabe de memoria sigue siendo gratis.",
+      "aiFailed": "Pilot no encontró una respuesta ahora. No se cobró nada — inténtalo de nuevo.",
+      "foundByAi": "Encontrado por la IA para {app}",
+      "anythingElse": "Cualquier otra cosa — cualquier web o app — la IA encuentra la forma, por 1 crédito aprox."
     }
   },
   "module": {

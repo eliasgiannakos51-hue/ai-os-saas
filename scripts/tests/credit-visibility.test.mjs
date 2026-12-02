@@ -221,6 +221,7 @@ const PAIRS = [
   ["create-studio/detect", "src/app/api/create-studio/detect/route.ts", "src/components/create/studio-chat.tsx"],
   ["records/ask", "src/app/api/records/ask/route.ts", "src/components/records/ask-ai-modal.tsx"],
   ["text-actions", "src/app/api/text-actions/route.ts", "src/components/text-actions/text-actions-textarea.tsx"],
+  ["pilot/plan", "src/app/api/pilot/plan/route.ts", "src/components/pilot/pilot-shell.tsx"],
   ["reflection/generate", "src/app/api/reflection/generate/route.ts", "src/components/reflection/reflection-generator.tsx"],
   ["websites/status", "src/app/api/websites/status/route.ts", "src/components/website-builder/website-builder-workspace.tsx"],
   ["agents/templates/adopt", "src/app/api/agents/templates/adopt/route.ts", "src/components/marketplace/template-browser.tsx"],

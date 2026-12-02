@@ -5310,7 +5310,7 @@
     "pilot": {
       "title": "IONEXA Pilot",
       "subtitle": "やりたいことを伝え、Pilotの動作を確認して「確認」を押すと、完了した状態で開きます：動画はその分から、検索は入力済み、ルートは地図上に。",
-      "canDo": "Pilotが現在開けるもの：",
+      "canDo": "Pilotが覚えているもの（無料）：",
       "permissionsNeeded": "仕組み",
       "permScreen": "Pilotは新しいタブでページを開くか、インストール済みならアプリ自体（Telegram、Spotify、WhatsApp、Discord、Slack、Zoom）を開きます。",
       "permClick": "検索語・時間・住所を代わりに入力します。",
@@ -5332,7 +5332,7 @@
       "blocked": "ブラウザが新しいタブをブロックしました。",
       "openHere": "ここで開く",
       "cancelled": "キャンセルしました — 何も開いていません。",
-      "unsupported": "Pilotはまだこれを行えません。YouTube、Google、マップ、メール、Docs、カレンダー、Telegram、TradingView、Spotify、WhatsApp、Discord、Slack、Zoom、Teams、Notion、翻訳、ショップ、リンクを開けます。",
+      "unsupported": "Pilotはこれを行うページやアプリのリンクを見つけられませんでした。",
       "noSeek": "動画のリンクがないとその時間に移動できないため、検索を開きます。{time}に移動するにはリンクを貼り付けてください。",
       "confirmFirst": "先に上の計画を確認またはキャンセルしてください。",
       "steps": {
@@ -5380,7 +5380,12 @@
       "openedApp": "{app}アプリで開きました。",
       "appUnsure": "{app}アプリが開かなかった可能性があります — インストールされていないかもしれません。",
       "openWeb": "ウェブで開く",
-      "telegramNeedsLink": "Telegramはグループを表示名（「{name}」）ではなく、ユーザー名かリンクで開きます。グループで名前をタップすると、情報に t.me/… のようなリンクがあります — コピーしてここに貼り付けてください。リンクがあるのは公開グループだけです。"
+      "telegramNeedsLink": "Telegramはグループを表示名（「{name}」）ではなく、ユーザー名かリンクで開きます。グループで名前をタップすると、情報に t.me/… のようなリンクがあります — コピーしてここに貼り付けてください。リンクがあるのは公開グループだけです。",
+      "thinking": "Pilotが方法を探しています…",
+      "noCredits": "Pilotが調べるためのクレジットが足りません。覚えているコマンドは無料のままです。",
+      "aiFailed": "Pilotは今は答えを見つけられませんでした。料金は発生していません — もう一度お試しください。",
+      "foundByAi": "AIが{app}で見つけました",
+      "anythingElse": "それ以外 — どのサイトやアプリでも — AIが方法を見つけます（約1クレジット）。"
     }
   },
   "module": {

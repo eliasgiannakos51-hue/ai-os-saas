@@ -5310,7 +5310,7 @@
     "pilot": {
       "title": "IONEXA Pilot",
       "subtitle": "说出你想要的，确认 Pilot 将做什么，点击确认——打开时就已完成：视频到了那一分钟，搜索已输入，路线已在地图上。",
-      "canDo": "Pilot 目前能打开：",
+      "canDo": "Pilot 熟记以下内容（免费）：",
       "permissionsNeeded": "工作方式",
       "permScreen": "Pilot 会在新标签页中打开页面，若已安装则直接打开应用本身（Telegram、Spotify、WhatsApp、Discord、Slack、Zoom）。",
       "permClick": "它会替你填好搜索、时间点或地址。",
@@ -5332,7 +5332,7 @@
       "blocked": "浏览器阻止了新标签页。",
       "openHere": "在这里打开",
       "cancelled": "已取消——未打开任何内容。",
-      "unsupported": "Pilot 目前还无法完成此操作。它可以打开 YouTube、Google、地图、邮件、Docs、日历、Telegram、TradingView、Spotify、WhatsApp、Discord、Slack、Zoom、Teams、Notion、翻译、商店和链接。",
+      "unsupported": "Pilot 没有找到能完成此操作的页面或应用链接。",
       "noSeek": "没有视频链接就无法跳到该时间点，所以打开了搜索。粘贴链接即可跳到 {time}。",
       "confirmFirst": "请先确认或取消上面的计划。",
       "steps": {
@@ -5380,7 +5380,12 @@
       "openedApp": "已在 {app} 应用中打开。",
       "appUnsure": "{app} 应用可能没有打开——可能尚未安装。",
       "openWeb": "在网页中打开",
-      "telegramNeedsLink": "Telegram 通过用户名或链接打开群组，而不是显示的名称（“{name}”）。在群组中点击名称：信息里有类似 t.me/… 的链接——复制后粘贴到这里。只有公开群组才有链接。"
+      "telegramNeedsLink": "Telegram 通过用户名或链接打开群组，而不是显示的名称（“{name}”）。在群组中点击名称：信息里有类似 t.me/… 的链接——复制后粘贴到这里。只有公开群组才有链接。",
+      "thinking": "Pilot 正在寻找方法…",
+      "noCredits": "积分不足，Pilot 无法查找此内容。它熟记的命令仍然免费。",
+      "aiFailed": "Pilot 暂时没有找到答案。未扣除任何积分——请重试。",
+      "foundByAi": "由 AI 为 {app} 找到",
+      "anythingElse": "其他任何内容——任何网站或应用——由 AI 找到方法，约 1 积分。"
     }
   },
   "module": {

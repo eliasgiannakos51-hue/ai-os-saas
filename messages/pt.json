@@ -5310,7 +5310,7 @@
     "pilot": {
       "title": "IONEXA Pilot",
       "subtitle": "Diz o que queres, vê o que o Pilot vai fazer, carrega em Confirmar — e abre já pronto: o vídeo no minuto certo, a pesquisa escrita, o caminho no mapa.",
-      "canDo": "O que o Pilot abre hoje:",
+      "canDo": "O Pilot sabe isto de cor (grátis):",
       "permissionsNeeded": "Como funciona",
       "permScreen": "O Pilot abre páginas num novo separador, ou a própria app (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom) quando está instalada.",
       "permClick": "Preenche a pesquisa, o minuto ou a morada por ti.",
@@ -5332,7 +5332,7 @@
       "blocked": "O navegador bloqueou o novo separador.",
       "openHere": "Abrir aqui",
       "cancelled": "Cancelado — nada foi aberto.",
-      "unsupported": "O Pilot ainda não consegue fazer isto. Abre YouTube, Google, Mapas, e-mail, Docs, Calendário, Telegram, TradingView, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Tradutor, lojas e links.",
+      "unsupported": "O Pilot não encontrou nenhum link de página ou app que faça isto.",
       "noSeek": "Sem o link do vídeo não dá para chegar ao minuto, por isso abre a pesquisa. Cola o link para saltar para {time}.",
       "confirmFirst": "Primeiro confirma ou cancela o plano acima.",
       "steps": {
@@ -5380,7 +5380,12 @@
       "openedApp": "Aberto na app {app}.",
       "appUnsure": "A app {app} pode não ter aberto — talvez não esteja instalada.",
       "openWeb": "Abrir na web",
-      "telegramNeedsLink": "O Telegram abre um grupo pelo nome de utilizador ou link, não pelo nome que mostra («{name}»). No grupo, toca no nome: em Info há um link como t.me/… — copia-o e cola-o aqui. Só os grupos públicos têm um."
+      "telegramNeedsLink": "O Telegram abre um grupo pelo nome de utilizador ou link, não pelo nome que mostra («{name}»). No grupo, toca no nome: em Info há um link como t.me/… — copia-o e cola-o aqui. Só os grupos públicos têm um.",
+      "thinking": "O Pilot está a encontrar o caminho…",
+      "noCredits": "Não há créditos suficientes para o Pilot procurar isto. O que sabe de cor continua grátis.",
+      "aiFailed": "O Pilot não encontrou resposta agora. Nada foi cobrado — tenta outra vez.",
+      "foundByAi": "Encontrado pela IA para {app}",
+      "anythingElse": "Tudo o resto — qualquer site ou app — a IA encontra o caminho, por cerca de 1 crédito."
     }
   },
   "module": {

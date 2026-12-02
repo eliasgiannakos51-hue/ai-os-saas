@@ -645,10 +645,12 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     minPlan: "free",
     sidebar: ["/dashboard/pilot"],
     pages: ["pilot"],
-    charges: false,
-    routes: [],
-    enforcedIn: "src/app/dashboard/pilot/page.tsx",
-    enforcedSymbol: "isFeatureOn",
+    // What the rules know is free; the fallback that asks a model for an
+    // address (api/pilot/plan) reserves and settles like text-actions.
+    charges: true,
+    routes: ["pilot/plan"],
+    enforcedIn: "src/app/api/pilot/plan/route.ts",
+    enforcedSymbol: "reserveCredits",
     cell: () => ({ type: "check" }),
   },
   {

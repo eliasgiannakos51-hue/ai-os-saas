@@ -5,6 +5,9 @@ import { useTranslations } from "next-intl";
 import { Monitor, Send, CheckCircle2, ExternalLink, ArrowRight, Globe, FileText, Music, Video, Mail, MessageSquare, ShoppingCart, Calendar, Map, Languages, Search, XCircle, AlertTriangle } from "lucide-react";
 import { planCommand, type PilotPlan, type PilotPrevious, type PilotStepKey } from "@/lib/pilot/intent";
 import { ChatComposer, type ChatComposerHandle } from "@/components/chat/chat-composer";
+import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
+import { useCredits } from "@/components/credits/credits-context";
+import type { PilotAiPlan } from "@/lib/pilot/ai-plan";
 
 /**
  * IONEXA Pilot — say it, confirm it, watch it open.
@@ -40,12 +43,16 @@ const C = {
   red: "#EF4444",
 } as const;
 
-type OpenPlan = Extract<PilotPlan, { kind: "open" }>;
-type PilotStatus = "awaiting" | "opened" | "openingApp" | "openedApp" | "appUnsure" | "blocked" | "cancelled" | "unsupported" | "needsLink";
+/** A plan from the rules, or from the model (lib/pilot/ai-plan.ts), which
+ *  names its app and writes its own steps and note. */
+type OpenPlan = Extract<PilotPlan, { kind: "open" }> & { appLabel?: string; stepText?: string[]; note?: string };
+type PilotStatus =
+  | "thinking" | "awaiting" | "opened" | "openingApp" | "openedApp" | "appUnsure" | "blocked" | "cancelled"
+  | "unsupported" | "needsLink" | "noCredits" | "aiFailed";
 
 type PilotMessage =
   | { id: string; role: "user"; text: string; at: Date }
-  | { id: string; role: "pilot"; plan: OpenPlan | null; status: PilotStatus; at: Date; needName?: string };
+  | { id: string; role: "pilot"; plan: OpenPlan | null; status: PilotStatus; at: Date; needName?: string; note?: string };
 
 const APPS = [
   { icon: Video, key: "youtube", color: "#FF0000" },
@@ -78,6 +85,8 @@ export function PilotShell() {
   const [messages, setMessages] = useState<PilotMessage[]>([]);
   const composerRef = useRef<ChatComposerHandle>(null);
   const chatEnd = useRef<HTMLDivElement>(null);
+  // The balance in the top bar follows a charge at once (lib credits context).
+  const { reportUsage } = useCredits();
 
   // Remembered per browser; a blocked or private storage just asks again.
   useEffect(() => {
@@ -94,7 +103,7 @@ export function PilotShell() {
 
   useEffect(() => { chatEnd.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
-  const awaiting = messages.some((m) => m.role === "pilot" && m.status === "awaiting");
+  const awaiting = messages.some((m) => m.role === "pilot" && (m.status === "awaiting" || m.status === "thinking"));
 
   const setStatus = (id: string, status: PilotStatus) =>
     setMessages((prev) => prev.map((m) => (m.id === id && m.role === "pilot" ? { ...m, status } : m)));
@@ -116,8 +125,35 @@ export function PilotShell() {
         ? { id, role: "pilot", plan, status: "awaiting", at: new Date() }
         : plan.kind === "needsLink"
           ? { id, role: "pilot", plan: null, status: "needsLink", needName: plan.name, at: new Date() }
-          : { id, role: "pilot", plan: null, status: "unsupported", at: new Date() },
+          : { id, role: "pilot", plan: null, status: "thinking", at: new Date() },
     ]);
+    // THE RULES DID NOT KNOW IT: the model finds the address
+    // (api/pilot/plan, lib/pilot/ai-plan.ts). Only here is anything charged.
+    if (plan.kind === "unsupported") void askModel(id, text, lastPlan ? { appLabel: appName(lastPlan), url: lastPlan.url } : null);
+  };
+
+  const askModel = async (id: string, command: string, prev: { appLabel: string; url: string } | null) => {
+    const settle = (patch: Partial<Extract<PilotMessage, { role: "pilot" }>>) =>
+      setMessages((all) => all.map((m) => (m.id === id && m.role === "pilot" ? { ...m, ...patch } : m)));
+    try {
+      const res = await fetch("/api/pilot/plan", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ command, previous: prev }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; code?: string; plan?: PilotAiPlan } | null;
+      if (data) void reportUsage(data);
+      if (res.status === 402) return settle({ status: "noCredits" });
+      if (!res.ok || !data?.ok || !data.plan) return settle({ status: "aiFailed" });
+      const ai = data.plan;
+      if (ai.kind !== "open") return settle({ status: "unsupported", note: ai.note });
+      settle({
+        status: "awaiting",
+        plan: { kind: "open", app: "link", url: ai.url, appUrl: ai.appUrl, query: "", steps: [], seconds: null, appLabel: ai.appLabel, stepText: ai.stepText, note: ai.note },
+      });
+    } catch {
+      settle({ status: "aiFailed" });
+    }
   };
 
   // AN INSTALLED APP, by its own address (tg://, spotify:, discord://).
@@ -168,7 +204,7 @@ export function PilotShell() {
 
   const stepLabel = (step: PilotStepKey, plan: OpenPlan) =>
     t(`steps.${step}`, { query: plan.query, app: t(`apps.${plan.app}`), time: plan.seconds !== null ? clock(plan.seconds) : "" });
-  const appName = (plan: OpenPlan) => t(`apps.${plan.app}`);
+  const appName = (plan: OpenPlan) => plan.appLabel ?? t(`apps.${plan.app}`);
 
   // ── PERMISSION ──
   if (!permitted) {
@@ -193,6 +229,7 @@ export function PilotShell() {
                 </div>
               ))}
             </div>
+            <p className="text-[11px]" style={{ color: C.textSub }}>{t("anythingElse")}</p>
           </div>
 
           <div className="space-y-2 rounded-item p-3" style={{ background: C.node, border: `1px solid ${C.border}` }}>
@@ -265,22 +302,34 @@ export function PilotShell() {
           ) : (
             <div key={msg.id} className="flex justify-start">
               <div className="max-w-[85%] min-w-0 rounded-card px-4 py-3 space-y-2" style={{ background: C.panel, border: `1px solid ${C.border}` }}>
-                {msg.status === "unsupported" || msg.status === "needsLink" || !msg.plan ? (
+                {msg.status === "thinking" ? (
+                  <p className="flex items-center gap-2 text-sm" style={{ color: C.textSub }}>
+                    <ThinkingIndicator size="sm" /> {t("thinking")}
+                  </p>
+                ) : msg.status === "unsupported" || msg.status === "needsLink" || msg.status === "noCredits" || msg.status === "aiFailed" || !msg.plan ? (
                   <p className="flex items-start gap-2 text-sm" style={{ color: C.text }}>
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" style={{ color: C.orange }} />
-                    {msg.status === "needsLink" ? t("telegramNeedsLink", { name: msg.needName ?? "" }) : t("unsupported")}
+                    <span className="min-w-0 break-words">
+                      {msg.status === "needsLink"
+                        ? t("telegramNeedsLink", { name: msg.needName ?? "" })
+                        : msg.status === "noCredits"
+                          ? t("noCredits")
+                          : msg.status === "aiFailed"
+                            ? t("aiFailed")
+                            : msg.note ?? t("unsupported")}
+                    </span>
                   </p>
                 ) : (
                   <>
                     <p className="text-[11px] font-medium" style={{ color: C.textSub }}>{t("plan")}</p>
                     <ol className="space-y-1.5">
-                      {msg.plan.steps.map((step) => (
-                        <li key={step} className="flex items-center gap-2 text-[12px]"
-                          style={{ color: msg.status === "opened" ? C.green : C.text }}>
-                          {msg.status === "opened"
+                      {(msg.plan.stepText ?? msg.plan.steps.map((step) => stepLabel(step, msg.plan!))).map((label, i) => (
+                        <li key={i} className="flex items-center gap-2 text-[12px]"
+                          style={{ color: msg.status === "opened" || msg.status === "openedApp" ? C.green : C.text }}>
+                          {msg.status === "opened" || msg.status === "openedApp"
                             ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                             : <span className="h-3 w-3 shrink-0 rounded-full" style={{ border: `1px solid ${C.textSub}` }} />}
-                          <span className="min-w-0 break-words">{stepLabel(step, msg.plan!)}</span>
+                          <span className="min-w-0 break-words">{label}</span>
                         </li>
                       ))}
                     </ol>
@@ -288,6 +337,8 @@ export function PilotShell() {
                       <p className="text-[11px]" style={{ color: C.orange }}>{t("noSeek", { time: clock(msg.plan.seconds) })}</p>
                     )}
                     {msg.plan.date && <p className="text-[11px]" style={{ color: C.orange }}>{t("noDate", { date: msg.plan.date })}</p>}
+                    {msg.plan.note && <p className="text-[11px] break-words" style={{ color: C.orange }}>{msg.plan.note}</p>}
+                    {msg.plan.stepText && <p className="text-[10px]" style={{ color: C.textSub }}>{t("foundByAi", { app: appName(msg.plan) })}</p>}
                     <p className="truncate text-[10px]" style={{ color: C.textSub }} title={msg.plan.appUrl ?? msg.plan.url}>{msg.plan.appUrl ?? msg.plan.url}</p>
 
                     {msg.status === "awaiting" && (

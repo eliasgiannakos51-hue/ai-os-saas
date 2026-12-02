@@ -5310,7 +5310,7 @@
     "pilot": {
       "title": "IONEXA Pilot",
       "subtitle": "Say what you want, check what Pilot will do, press Confirm — and it opens, already done: the video at its minute, the search typed, the route on the map.",
-      "canDo": "What Pilot opens today:",
+      "canDo": "Pilot knows these by heart (free):",
       "permissionsNeeded": "How it works",
       "permScreen": "Pilot opens pages in a new tab, or the app itself (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom) when it is installed.",
       "permClick": "It fills in the search, the minute or the address for you.",
@@ -5332,7 +5332,7 @@
       "blocked": "The browser blocked the new tab.",
       "openHere": "Open it here",
       "cancelled": "Cancelled — nothing opened.",
-      "unsupported": "Pilot cannot do this yet. It opens YouTube, Google, Maps, email, Docs, Calendar, Telegram, TradingView, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Translate, shops and links.",
+      "unsupported": "Pilot found no page or app link that does this.",
       "noSeek": "Without the video's link the minute cannot be reached, so the search opens. Paste the link to jump to {time}.",
       "confirmFirst": "Confirm or cancel the plan above first.",
       "steps": {
@@ -5380,7 +5380,12 @@
       "openedApp": "Opened in the {app} app.",
       "appUnsure": "The {app} app may not have opened — it may not be installed.",
       "openWeb": "Open it on the web",
-      "telegramNeedsLink": "Telegram opens a group by its username or link, not by the name it shows (“{name}”). In the group, tap its name: under Info there is a link like t.me/… — copy it and paste it here. Only public groups have one."
+      "telegramNeedsLink": "Telegram opens a group by its username or link, not by the name it shows (“{name}”). In the group, tap its name: under Info there is a link like t.me/… — copy it and paste it here. Only public groups have one.",
+      "thinking": "Pilot is finding the way…",
+      "noCredits": "Not enough credits for Pilot to look this up. The commands it knows by heart stay free.",
+      "aiFailed": "Pilot could not find an answer right now. Nothing was charged — try again.",
+      "foundByAi": "Found by the AI for {app}",
+      "anythingElse": "Anything else — any site or app — the AI finds the way, for about 1 credit."
     }
   },
   "module": {

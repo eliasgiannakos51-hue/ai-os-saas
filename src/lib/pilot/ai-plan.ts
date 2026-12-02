@@ -1,0 +1,121 @@
+/**
+ * WHEN THE RULES DO NOT KNOW A COMMAND, THE MODEL FINDS THE ADDRESS.
+ *
+ * Run: node scripts/tests/pilot-ai-plan.test.mjs
+ * Called from: src/app/api/pilot/plan/route.ts
+ * Used by: src/components/pilot/pilot-shell.tsx (only after
+ *          lib/pilot/intent.ts's rules answered "unsupported")
+ *
+ * The owner, 2026-12-02: "να μην χρειάζεται να προσθέτουμε κάτι καινούργιο
+ * κάθε μέρα". The rules stay first — free, instant, tested — and this is
+ * the fallback that reaches any site or app without a rule written for it.
+ *
+ * WHAT THE MODEL MAY HAND BACK IS NARROW, AND THIS FILE IS WHERE IT IS
+ * NARROWED. Its answer is an address the person's browser will open, so
+ * it is treated as untrusted input:
+ *   - the web address must be https (http is upgraded), on a real host;
+ *   - an app address must use one of APP_SCHEMES — apps whose links only
+ *     open the app or a chat/search inside it. javascript:, data:, file:,
+ *     blob: and the Office/Windows handlers that have carried remote code
+ *     (ms-msdt:, search-ms:, ms-word:ofe|u|…) are not on it and cannot be;
+ *   - steps and a note are short text, drawn as text, never as markup.
+ * And nothing opens without the person reading it and pressing Confirm.
+ */
+
+export const PILOT_AI_TOOL = {
+  name: "open_plan",
+  description: "The single address that carries out the person's command, and what it does.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      possible: { type: "boolean", description: "False only when no link can help at all (e.g. shutting the computer down)." },
+      app_name: { type: "string", description: "The app or site, as its name is written (e.g. 'Binance', 'Netflix')." },
+      web_url: { type: "string", description: "https address that lands as close to the result as a link can: a search already typed, the exact page." },
+      app_url: { type: "string", description: "Optional. The installed app's own link (e.g. 'spotify:search:drake', 'tg://resolve?domain=name'), only when sure of its format." },
+      steps: { type: "array", items: { type: "string" }, description: "2–4 short steps that this address really does, in the person's language." },
+      note: { type: "string", description: "Optional. What a link cannot do and the person must do themselves, in their language." },
+    },
+    required: ["possible", "app_name", "web_url", "steps"],
+  },
+} as const;
+
+/** App links that open an app, a chat or a search in it — nothing that runs or fetches a file. */
+export const APP_SCHEMES: ReadonlySet<string> = new Set([
+  "tg", "spotify", "whatsapp", "discord", "slack", "zoommtg", "zoomus", "msteams", "notion", "vscode",
+  "steam", "obsidian", "figma", "skype", "viber", "sgnl", "line", "weixin", "fb", "fb-messenger",
+  "instagram", "twitter", "youtube", "linkedin", "reddit", "snapchat", "pinterest", "twitch",
+  "mailto", "tel", "sms", "facetime", "facetime-audio", "maps", "music", "podcasts", "shortcuts",
+  "calshow", "x-apple-reminderkit", "mobilenotes", "itms-apps", "market", "todoist", "things",
+  "bear", "linear", "cursor", "postman", "trello", "miro", "evernote",
+]);
+
+const MAX = { url: 2000, step: 140, steps: 5, note: 400, app: 60 } as const;
+
+export type PilotAiPlan =
+  | { kind: "open"; appLabel: string; url: string; appUrl?: string; stepText: string[]; note?: string }
+  | { kind: "unsupported"; note?: string };
+
+const str = (v: unknown, max: number): string | null =>
+  typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
+
+/** An https address on a real host, or null. http is upgraded; anything else is refused. */
+export function safeWebUrl(raw: unknown): string | null {
+  const s = str(raw, MAX.url);
+  if (!s) return null;
+  let u: URL;
+  try { u = new URL(s); } catch { return null; }
+  if (u.protocol === "http:") u.protocol = "https:";
+  if (u.protocol !== "https:") return null;
+  if (!/^[a-z0-9-]+(\.[a-z0-9-]+)+$/i.test(u.hostname)) return null;
+  if (u.username || u.password) return null;
+  return u.toString();
+}
+
+/** An app address whose scheme is on APP_SCHEMES, or null. */
+export function safeAppUrl(raw: unknown): string | null {
+  const s = str(raw, MAX.url);
+  if (!s) return null;
+  const scheme = s.match(/^([a-z][a-z0-9+.-]*):/i)?.[1];
+  if (!scheme) return null;
+  const lower = scheme.replace(/[A-Z]/g, (c) => c.toLowerCase());
+  if (!APP_SCHEMES.has(lower)) return null;
+  if (/[\s<>"'`\\]/.test(s)) return null;
+  return s;
+}
+
+/** The model's tool input, narrowed to what the screen may show and open. */
+export function readAiPlan(input: unknown): PilotAiPlan {
+  const o = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
+  const note = str(o.note, MAX.note) ?? undefined;
+  if (o.possible !== true) return { kind: "unsupported", note };
+  const url = safeWebUrl(o.web_url);
+  if (!url) return { kind: "unsupported", note };
+  const stepText = (Array.isArray(o.steps) ? o.steps : [])
+    .map((s) => str(s, MAX.step))
+    .filter((s): s is string => s !== null)
+    .slice(0, MAX.steps);
+  if (stepText.length === 0) return { kind: "unsupported", note };
+  const appUrl = safeAppUrl(o.app_url) ?? undefined;
+  return { kind: "open", appLabel: str(o.app_name, MAX.app) ?? new URL(url).hostname, url, appUrl, stepText, note };
+}
+
+/** The system prompt. `language` is the code the steps are written in. */
+export function pilotSystemPrompt(language: string): string {
+  return [
+    "You are Pilot inside IONEXA. A person typed a command; turn it into ONE address their browser opens after they press Confirm.",
+    "Pick the address that lands as close to the result as a link can: the search already typed, the exact page, the chart at its interval, the map route, the compose screen with the text filled in.",
+    "Use app_url only when you are sure of that app's own link format and the command is about that app; always give web_url too, which is used when the app is not installed.",
+    "Never invent identifiers you cannot know (a video id, a chat username, an order number): use a search address instead, and say in the note what the person should pick.",
+    "A link opens; it cannot click, type or send inside an app afterwards. When the command asks for more than a link can do, still give the closest address, and say in the note exactly what is left for the person.",
+    "Set possible to false only when no address helps at all (turning the computer off, deleting files, anything outside a browser or app link).",
+    "Never produce an address that pays, sends money, places an order, deletes anything or signs in on the person's behalf: open the page and let them act.",
+    `Write the steps and the note in the language whose code is "${language}", short and plain. Steps describe what the address itself does, nothing more.`,
+  ].join("\n");
+}
+
+/** The user turn: the command, and what the last command opened, for a follow-up. */
+export function pilotUserMessage(command: string, previous: { appLabel: string; url: string } | null): string {
+  return previous
+    ? `The last command opened ${previous.appLabel} (${previous.url}). A follow-up may refer to it.\n\nCommand: ${command}`
+    : `Command: ${command}`;
+}

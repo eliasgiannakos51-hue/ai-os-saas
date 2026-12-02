@@ -5310,7 +5310,7 @@
     "pilot": {
       "title": "IONEXA Pilot",
       "subtitle": "Dis ce que tu veux, vérifie ce que Pilot va faire, appuie sur Confirmer — et ça s'ouvre déjà prêt : la vidéo à sa minute, la recherche tapée, l'itinéraire sur la carte.",
-      "canDo": "Ce que Pilot ouvre aujourd'hui :",
+      "canDo": "Pilot connaît ceux-ci par cœur (gratuit) :",
       "permissionsNeeded": "Comment ça marche",
       "permScreen": "Pilot ouvre des pages dans un nouvel onglet, ou l'app elle-même (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom) si elle est installée.",
       "permClick": "Il remplit la recherche, la minute ou l'adresse à ta place.",
@@ -5332,7 +5332,7 @@
       "blocked": "Le navigateur a bloqué le nouvel onglet.",
       "openHere": "L'ouvrir ici",
       "cancelled": "Annulé — rien ne s'est ouvert.",
-      "unsupported": "Pilot ne peut pas encore faire ça. Il ouvre YouTube, Google, Plans, e-mail, Docs, Agenda, Telegram, TradingView, Spotify, WhatsApp, Discord, Slack, Zoom, Teams, Notion, Traduction, boutiques et liens.",
+      "unsupported": "Pilot n'a trouvé aucun lien de page ou d'appli qui fasse ça.",
       "noSeek": "Sans le lien de la vidéo, la minute est inaccessible : la recherche s'ouvre. Colle le lien pour aller à {time}.",
       "confirmFirst": "Confirme ou annule d'abord le plan ci-dessus.",
       "steps": {
@@ -5380,7 +5380,12 @@
       "openedApp": "Ouvert dans l'app {app}.",
       "appUnsure": "L'app {app} ne s'est peut-être pas ouverte — elle n'est peut-être pas installée.",
       "openWeb": "L'ouvrir sur le web",
-      "telegramNeedsLink": "Telegram ouvre un groupe par son nom d'utilisateur ou son lien, pas par le nom affiché (« {name} »). Dans le groupe, touche son nom : sous Infos il y a un lien comme t.me/… — copie-le et colle-le ici. Seuls les groupes publics en ont un."
+      "telegramNeedsLink": "Telegram ouvre un groupe par son nom d'utilisateur ou son lien, pas par le nom affiché (« {name} »). Dans le groupe, touche son nom : sous Infos il y a un lien comme t.me/… — copie-le et colle-le ici. Seuls les groupes publics en ont un.",
+      "thinking": "Pilot cherche le chemin…",
+      "noCredits": "Pas assez de crédits pour que Pilot le cherche. Ce qu'il connaît par cœur reste gratuit.",
+      "aiFailed": "Pilot n'a pas trouvé de réponse pour l'instant. Rien n'a été facturé — réessaie.",
+      "foundByAi": "Trouvé par l'IA pour {app}",
+      "anythingElse": "Tout le reste — n'importe quel site ou appli — l'IA trouve le chemin, pour environ 1 crédit."
     }
   },
   "module": {

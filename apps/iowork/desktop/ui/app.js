@@ -1,0 +1,103 @@
+// IOWork's window. It can only call the Rust commands in ../src-tauri/src/main.rs;
+// every rule lives there and in apps/iowork/core. Text from IONEXA (a
+// command's summary) is shown with textContent, never as markup.
+const { invoke } = window.__TAURI__.core;
+const { listen } = window.__TAURI__.event;
+
+const L = (navigator.language || "en").toLowerCase().startsWith("el") ? "el" : "en";
+const T = {
+  el: {
+    connectTitle: "Σύνδεση με το IONEXA",
+    connectHow: "Πάτα «Σύνδεση», και γράψε τον κωδικό στο ionexa.ai → IOWork → Υπολογιστές.",
+    connect: "Σύνδεση", connectedTo: "Συνδεδεμένο με:",
+    wrongAccount: "Αν δεν είναι ο δικός σου λογαριασμός, πάτα «Αποσύνδεση» αμέσως.",
+    disconnect: "Αποσύνδεση",
+    waitingTitle: "Περιμένουν την έγκρισή σου",
+    noWaiting: "Τίποτα. Ό,τι αλλάζει κάτι στον υπολογιστή θα εμφανιστεί εδώ πρώτα.",
+    approve: "Έγκριση", refuse: "Άρνηση",
+    foldersTitle: "Φάκελοι που επιτρέπεις",
+    foldersHow: "Ο Pilot βλέπει μόνο αυτούς. Κλειδιά, κωδικοί και .env δεν φαίνονται ποτέ, ούτε μέσα τους.",
+    addFolder: "Πρόσθεσε φάκελο", remove: "Αφαίρεση",
+    activityTitle: "Τι έκανε ο Pilot",
+    stop: "Σταμάτα τα πάντα", resume: "Συνέχεια",
+    live: "● Συνδεδεμένο — περιμένει εντολές", stopped: "■ Σταματημένο — αρνείται κάθε εντολή", offline: "○ Δεν είναι συνδεδεμένο",
+  },
+  en: {
+    connectTitle: "Connect to IONEXA",
+    connectHow: "Press Connect, then type the code at ionexa.ai → IOWork → Computers.",
+    connect: "Connect", connectedTo: "Connected to:",
+    wrongAccount: "If that is not your account, press Disconnect now.",
+    disconnect: "Disconnect",
+    waitingTitle: "Waiting for your approval",
+    noWaiting: "Nothing. Anything that changes something on this computer appears here first.",
+    approve: "Approve", refuse: "Refuse",
+    foldersTitle: "Folders you allow",
+    foldersHow: "Pilot sees only these. Keys, passwords and .env files are never shown, even inside them.",
+    addFolder: "Add a folder", remove: "Remove",
+    activityTitle: "What Pilot did",
+    stop: "Stop everything", resume: "Resume",
+    live: "● Connected — waiting for commands", stopped: "■ Stopped — refusing every command", offline: "○ Not connected",
+  },
+}[L];
+
+document.querySelectorAll("[data-t]").forEach((el) => { el.textContent = T[el.dataset.t] ?? ""; });
+const $ = (id) => document.getElementById(id);
+
+function li(text, buttons) {
+  const item = document.createElement("li");
+  const span = document.createElement("span");
+  span.textContent = text;
+  span.title = text;
+  item.append(span, ...buttons);
+  return item;
+}
+function button(label, cls, onClick) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = cls; b.textContent = label;
+  b.addEventListener("click", async () => { b.disabled = true; try { await onClick(); } catch (e) { showError(e); } finally { b.disabled = false; render(); } });
+  return b;
+}
+function showError(e) { const el = $("error"); el.textContent = String(e ?? ""); el.hidden = !e; }
+
+async function render() {
+  const s = await invoke("status");
+  $("state").textContent = s.stopped ? T.stopped : s.paired ? T.live : T.offline;
+  $("state").className = "sub " + (s.stopped ? "stopped" : s.paired ? "live" : "");
+  $("stop").textContent = s.stopped ? T.resume : T.stop;
+  $("stop").className = s.stopped ? "ok" : "danger";
+
+  $("pairing").hidden = s.paired;
+  $("account").hidden = !s.paired;
+  $("accountName").textContent = s.account ?? "";
+  $("code").hidden = !s.code;
+  $("code").textContent = s.code ?? "";
+
+  const waiting = $("waiting");
+  waiting.replaceChildren(...s.waiting.map((w) => {
+    const item = document.createElement("li");
+    const what = document.createElement("p");
+    what.className = "what"; what.textContent = w.summary;
+    const row = document.createElement("div");
+    row.className = "row";
+    row.append(button(T.approve, "primary", () => invoke("approve", { id: w.id })), button(T.refuse, "ghost", () => invoke("refuse", { id: w.id })));
+    item.append(what, row);
+    return item;
+  }));
+  $("noWaiting").hidden = s.waiting.length > 0;
+
+  $("folders").replaceChildren(...s.folders.map((f) => li(f, [button(T.remove, "ghost", () => invoke("remove_folder", { label: f }))])));
+  $("activity").textContent = (await invoke("activity")).join("\n");
+  showError(s.error);
+}
+
+$("pair").addEventListener("click", async () => { try { await invoke("pair_start"); } catch (e) { showError(e); } render(); });
+$("disconnect").addEventListener("click", async () => { await invoke("disconnect"); render(); });
+$("addFolder").addEventListener("click", async () => { try { await invoke("add_folder"); } catch (e) { showError(e); } render(); });
+$("stop").addEventListener("click", async () => {
+  const s = await invoke("status");
+  await invoke(s.stopped ? "resume" : "stop_all");
+  render();
+});
+
+listen("iowork-changed", render);
+render();

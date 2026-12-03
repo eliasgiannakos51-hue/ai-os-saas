@@ -1,0 +1,57 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IOWork</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="mark">IO</div>
+    <div class="grow">
+      <h1>IOWork</h1>
+      <p id="state" class="sub"></p>
+    </div>
+    <button id="stop" class="danger" type="button"></button>
+  </header>
+
+  <main>
+    <section id="pairing" hidden>
+      <h2 data-t="connectTitle"></h2>
+      <p class="sub" data-t="connectHow"></p>
+      <div id="code" class="code" hidden></div>
+      <button id="pair" class="primary" type="button" data-t="connect"></button>
+    </section>
+
+    <section id="account" hidden>
+      <p><span data-t="connectedTo"></span> <strong id="accountName"></strong></p>
+      <p class="sub" data-t="wrongAccount"></p>
+      <button id="disconnect" class="ghost" type="button" data-t="disconnect"></button>
+    </section>
+
+    <section id="approvals">
+      <h2 data-t="waitingTitle"></h2>
+      <p id="noWaiting" class="sub" data-t="noWaiting"></p>
+      <ul id="waiting" class="cards"></ul>
+    </section>
+
+    <section>
+      <h2 data-t="foldersTitle"></h2>
+      <p class="sub" data-t="foldersHow"></p>
+      <ul id="folders" class="list"></ul>
+      <button id="addFolder" class="ghost" type="button" data-t="addFolder"></button>
+    </section>
+
+    <section>
+      <details>
+        <summary data-t="activityTitle"></summary>
+        <pre id="activity"></pre>
+      </details>
+    </section>
+
+    <p id="error" class="error" hidden></p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -5399,7 +5399,8 @@
       "noting": "Saving…",
       "noted": "Saved to your Notes.",
       "openNotes": "Open Notes",
-      "noteFailed": "The note was not saved — check the connection and try again."
+      "noteFailed": "The note was not saved — check the connection and try again.",
+      "contentNotReadable": "Pilot cannot watch videos or read pages for you yet, so it wrote nothing. Ask it to open the channel instead, e.g. “open Panos Mourou on YouTube”."
     },
     "notes": {
       "title": "Notes",

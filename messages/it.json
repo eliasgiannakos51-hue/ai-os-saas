@@ -5399,7 +5399,8 @@
       "noting": "Salvataggio…",
       "noted": "Salvato nei tuoi Appunti.",
       "openNotes": "Apri gli Appunti",
-      "noteFailed": "L'appunto non è stato salvato — controlla la connessione e riprova."
+      "noteFailed": "L'appunto non è stato salvato — controlla la connessione e riprova.",
+      "contentNotReadable": "Pilot non può ancora guardare video o leggere pagine per te, quindi non ha scritto nulla. Chiedigli di aprire il canale, ad es. «apri Panos Mourou su YouTube»."
     },
     "notes": {
       "title": "Appunti",

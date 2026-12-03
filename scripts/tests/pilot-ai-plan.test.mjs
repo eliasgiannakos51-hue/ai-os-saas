@@ -38,6 +38,16 @@ check("garbage is unsupported", a.readAiPlan("nonsense").kind === "unsupported" 
 check("the prompt forbids paying, sending money, deleting and signing in", /pays, sends money, places an order, deletes anything or signs in/.test(a.pilotSystemPrompt("el")));
 check("the prompt forbids inventing ids", /Never invent identifiers/.test(a.pilotSystemPrompt("el")));
 
+console.log("\n== 3b. no note about something nobody read ==");
+const g = await loadTs("src/lib/text/greek-keyboard.ts");
+const his = "uelv na naoijeis to kanali sto youtube panos moyroy na deis ola t abinteo ai na pareis oloi thn gnosh kai na htn graxcesi sths simeiosies";
+check("his command (2026-12-03) is about content nobody here can read", a.asksAboutUnreadable(his, g.decodeGreekKeyboard(his)));
+check("…and so is one in Greek and one in English", a.asksAboutUnreadable("κάνε περίληψη του άρθρου", "") && a.asksAboutUnreadable("summarise this video", ""));
+check("a recipe is not: the model may write that note", !a.asksAboutUnreadable("κράτα μου σημειώσεις για το πώς φτιάχνεται καρμπονάρα", ""));
+check("the prompt says MUST be open, never note", /action MUST be open[\s\S]{0,120}NEVER note/.test(a.pilotSystemPrompt("el")));
+const routeSrc = readFileSync("src/app/api/pilot/plan/route.ts", "utf8").replace(/\/\/.*$/gm, "");
+check("the route drops such a note whatever the model said", /read\.kind === "note" && asksAboutUnreadable\(command, decodeGreekKeyboard\(command\)\)[\s\S]{0,120}reason: "content_not_readable"/.test(routeSrc));
+
 console.log("\n== 4. the route ==");
 const route = readFileSync("src/app/api/pilot/plan/route.ts", "utf8").replace(/\/\/.*$/gm, "");
 check("behind the same switch as the page", /isFeatureOn\("pilot-device-agent", user\)/.test(route));

@@ -51,7 +51,7 @@ const a = await loadTs("src/lib/pilot/ai-plan.ts");
 const written = a.readAiPlan({ action: "note", note_title: "Καρμπονάρα", note_body: "Υλικά:\n- σπαγγέτι", steps: ["Γράφω τη συνταγή"] });
 check("the model's note comes back as a note", written.kind === "note" && written.title === "Καρμπονάρα" && written.body.startsWith("Υλικά"));
 check("a note with no body is not a note", a.readAiPlan({ action: "note", note_title: "x", steps: ["a"] }).kind === "unsupported");
-check("the prompt forbids notes claiming to come from a video it cannot read", /Never write notes that claim to come from something you cannot read here/.test(a.pilotSystemPrompt("el")));
+check("the prompt forbids notes about a video it cannot read", /action MUST be open[\s\S]{0,120}NEVER note/.test(a.pilotSystemPrompt("el")));
 const shell = strip(readFileSync("src/components/pilot/pilot-shell.tsx", "utf8"));
 check("a note is saved only from its Save press", /onClick=\{\(\) => void saveNote\(msg\.id, msg\.notePlan!\)\}/.test(shell) && (shell.match(/fetch\("\/api\/notes"/g) ?? []).length === 1);
 check("…as written by Pilot", /source: "pilot"/.test(shell));

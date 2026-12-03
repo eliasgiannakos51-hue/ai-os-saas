@@ -5399,7 +5399,8 @@
       "noting": "保存中…",
       "noted": "已保存到你的笔记。",
       "openNotes": "打开笔记",
-      "noteFailed": "笔记未保存——请检查网络后重试。"
+      "noteFailed": "笔记未保存——请检查网络后重试。",
+      "contentNotReadable": "Pilot 目前还不能替你看视频或读网页，所以没有写任何内容。可以让它打开频道，例如“在 YouTube 上打开 Panos Mourou”。"
     },
     "notes": {
       "title": "笔记",

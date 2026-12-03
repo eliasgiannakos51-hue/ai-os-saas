@@ -5399,7 +5399,8 @@
       "noting": "Wird gespeichert…",
       "noted": "In deinen Notizen gespeichert.",
       "openNotes": "Notizen öffnen",
-      "noteFailed": "Die Notiz wurde nicht gespeichert — prüf die Verbindung und versuch es erneut."
+      "noteFailed": "Die Notiz wurde nicht gespeichert — prüf die Verbindung und versuch es erneut.",
+      "contentNotReadable": "Pilot kann noch keine Videos ansehen oder Seiten für dich lesen, daher hat er nichts geschrieben. Bitte ihn stattdessen, den Kanal zu öffnen, z. B. „öffne Panos Mourou auf YouTube“."
     },
     "notes": {
       "title": "Notizen",

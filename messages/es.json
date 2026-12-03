@@ -5399,7 +5399,8 @@
       "noting": "Guardando…",
       "noted": "Guardado en tus Notas.",
       "openNotes": "Abrir Notas",
-      "noteFailed": "La nota no se guardó — revisa la conexión e inténtalo de nuevo."
+      "noteFailed": "La nota no se guardó — revisa la conexión e inténtalo de nuevo.",
+      "contentNotReadable": "Pilot aún no puede ver vídeos ni leer páginas por ti, así que no escribió nada. Pídele que abra el canal, p. ej. «abre Panos Mourou en YouTube»."
     },
     "notes": {
       "title": "Notas",

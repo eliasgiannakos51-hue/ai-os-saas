@@ -152,7 +152,7 @@ export function PilotShell() {
       if (!res.ok || !data?.ok || !data.plan) return settle({ status: "aiFailed" });
       const ai = data.plan;
       if (ai.kind === "note") return settle({ status: "awaiting", notePlan: { title: ai.title, body: ai.body, stepText: ai.stepText } });
-      if (ai.kind !== "open") return settle({ status: "unsupported", note: ai.note });
+      if (ai.kind !== "open") return settle({ status: "unsupported", note: ai.reason === "content_not_readable" ? t("contentNotReadable") : ai.note });
       settle({
         status: "awaiting",
         plan: { kind: "open", app: "link", url: ai.url, appUrl: ai.appUrl, query: "", steps: [], seconds: null, appLabel: ai.appLabel, stepText: ai.stepText, note: ai.note },

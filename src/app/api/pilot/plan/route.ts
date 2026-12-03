@@ -16,7 +16,8 @@ import { effectiveCreditPriceEurForAccount } from "@/lib/billing/credit-formula"
 import { reserveCredits, settleReservation, releaseReservation } from "@/lib/billing/reservations";
 import { buildUsageReceipt } from "@/lib/billing/usage-receipt";
 import { resolveLanguage } from "@/lib/text/resolve-language";
-import { PILOT_AI_TOOL, pilotSystemPrompt, pilotUserMessage, readAiPlan, safeWebUrl } from "@/lib/pilot/ai-plan";
+import { PILOT_AI_TOOL, asksAboutUnreadable, pilotSystemPrompt, pilotUserMessage, readAiPlan, safeWebUrl } from "@/lib/pilot/ai-plan";
+import { decodeGreekKeyboard } from "@/lib/text/greek-keyboard";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -115,7 +116,13 @@ export async function POST(request: Request) {
         await releaseReservation(user.id, reservationId);
         return NextResponse.json({ ok: false, code: "no_answer" }, { status: 502 });
       }
-      const aiPlan = readAiPlan(call.input);
+      // THE BACKSTOP to the prompt's rule: a note about a video, a page, an
+      // email or a file is a note about something nobody here read. It is
+      // dropped, and the screen says what is not available yet.
+      const read = readAiPlan(call.input);
+      const aiPlan = read.kind === "note" && asksAboutUnreadable(command, decodeGreekKeyboard(command))
+        ? { kind: "unsupported" as const, reason: "content_not_readable" as const }
+        : read;
       const settlement = await settleReservation({
         userId: user.id,
         reservationId,

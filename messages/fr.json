@@ -5399,7 +5399,8 @@
       "noting": "Enregistrement…",
       "noted": "Enregistré dans tes Notes perso.",
       "openNotes": "Ouvrir les Notes perso",
-      "noteFailed": "La note n'a pas été enregistrée — vérifie la connexion et réessaie."
+      "noteFailed": "La note n'a pas été enregistrée — vérifie la connexion et réessaie.",
+      "contentNotReadable": "Pilot ne peut pas encore regarder des vidéos ni lire des pages pour toi, il n'a donc rien écrit. Demande-lui plutôt d'ouvrir la chaîne, p. ex. « ouvre Panos Mourou sur YouTube »."
     },
     "notes": {
       "title": "Notes perso",

@@ -57,7 +57,7 @@ const MAX = { url: 2000, step: 140, steps: 5, note: 400, app: 60, noteTitle: 300
 export type PilotAiPlan =
   | { kind: "open"; appLabel: string; url: string; appUrl?: string; stepText: string[]; note?: string }
   | { kind: "note"; title: string; body: string; stepText: string[] }
-  | { kind: "unsupported"; note?: string };
+  | { kind: "unsupported"; note?: string; reason?: "content_not_readable" };
 
 const str = (v: unknown, max: number): string | null =>
   typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
@@ -109,6 +109,20 @@ export function readAiPlan(input: unknown): PilotAiPlan {
   return { kind: "open", appLabel: str(o.app_name, MAX.app) ?? new URL(url).hostname, url, appUrl, stepText, note };
 }
 
+/**
+ * DOES THE COMMAND ASK ABOUT WHAT IS INSIDE SOMETHING THE MODEL CANNOT READ?
+ * A video, a channel, a page, an article, an email, a file. Then no note may
+ * come back — on 2026-12-03 the model answered "watch all of a channel's
+ * videos and write down what he teaches" with a note titled «Σύνοψη
+ * καναλιού …» that held a to-do list: a summary in name only. Checked on the
+ * command as typed AND read on the Greek layout ("binteo", "kanali").
+ */
+const UNREADABLE = /(?<![\p{L}])(?:youtube|γιουτιουμπ|βίντεο|βιντεο|video|videos|κανάλι|καναλι|channel|podcast|ποντκαστ|άρθρο|αρθρο|article|σελίδα|σελιδα|webpage|email|mail|μέιλ|μειλ|αρχείο|αρχειο|pdf)/iu;
+export function asksAboutUnreadable(command: string, greekReading: string): boolean {
+  const plain = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "");
+  return UNREADABLE.test(command) || UNREADABLE.test(greekReading) || UNREADABLE.test(plain(greekReading));
+}
+
 /** The system prompt. `language` is the code the steps are written in. */
 export function pilotSystemPrompt(language: string): string {
   return [
@@ -118,7 +132,7 @@ export function pilotSystemPrompt(language: string): string {
     "Never invent identifiers you cannot know (a video id, a chat username, an order number): use a search address instead, and say in the note what the person should pick.",
     "A link opens; it cannot click, type or send inside an app afterwards. When the command asks for more than a link can do, still give the closest address, and say in the note exactly what is left for the person.",
     "When the command asks to WRITE or KEEP something you can write from your own knowledge (a recipe, an explanation, a plan, a list, a summary of a well-known topic), use action note: write the note itself in note_body and it is saved to the person's Notes.",
-    "Never write notes that claim to come from something you cannot read here — a specific video, a page, an email, a private document. For those use action open with the closest address, and say in the note what the person needs to do; reading videos for them is not available yet.",
+    "If the command is about what is INSIDE a video, a channel, a page, an article, an email or a file (watch it, learn from it, summarise it, take notes on it), action MUST be open — the closest address, e.g. the channel's search — and NEVER note: not a summary, not a note explaining how to do it yourself. You cannot read those here; say so in the note field.",
     "Set possible to false only when no address helps at all (turning the computer off, deleting files, anything outside a browser or app link).",
     "Never produce an address that pays, sends money, places an order, deletes anything or signs in on the person's behalf: open the page and let them act.",
     `Write the steps and the note in the language whose code is "${language}", short and plain. Steps describe what the address itself does, nothing more.`,

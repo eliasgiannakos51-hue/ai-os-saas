@@ -21,6 +21,8 @@ pub struct WireCommand {
 pub enum Parsed {
     /// "list" with no path: the names of the allowed folders.
     Folders,
+    /// A task on the screen, in words (approved once, then run by `screen_task`).
+    Screen(String),
     Op(Op),
 }
 
@@ -48,6 +50,13 @@ pub fn parse(cmd: &WireCommand, roots: &Roots) -> Result<Parsed, Refusal> {
         "rename" => Op::Rename { path: path("path")?, new_name: s(a, "new_name")?.to_string() },
         "trash" => Op::Trash { path: path("path")? },
         "undo" => Op::Undo { plan_id: s(a, "plan_id")?.to_string() },
+        "screen_task" => {
+            let task = s(a, "task")?.trim();
+            if task.is_empty() || task.chars().count() > 1000 {
+                return Err(Refusal::BadName);
+            }
+            return Ok(Parsed::Screen(task.to_string()));
+        }
         "open_app" => Op::OpenApp { name: s(a, "name")?.to_string() },
         "quit_app" => Op::QuitApp { name: s(a, "name")?.to_string() },
         // Anything else — "shell", "run", a kind from a newer server — is refused.

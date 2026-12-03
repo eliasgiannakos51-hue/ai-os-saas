@@ -5410,7 +5410,8 @@
       "computerRefused": "电脑没有执行:{reason}",
       "computerFailed": "未能完成。{reason}",
       "computerExpired": "电脑没有回应。IOWork 应用打开了吗?",
-      "noComputer": "这需要在你的电脑上完成:请先从上方的「电脑」连接它。"
+      "noComputer": "这需要在你的电脑上完成:请先从上方的「电脑」连接它。",
+      "computerRunning": "Pilot 正在操作你的电脑… 移动鼠标或在那里点击「停止」即可让它停下。"
     },
     "notes": {
       "title": "笔记",

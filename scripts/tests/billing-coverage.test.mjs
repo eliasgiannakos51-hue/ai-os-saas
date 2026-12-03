@@ -191,6 +191,9 @@ const ROUTED = {
   "src/app/api/pilot/plan/route.ts": {
     note: "Pilot's fallback (2026-12-02): a command its rules do not know becomes one address. A forced tool (open_plan) on Haiku; reserved on the textAction estimate, settled as pilot_plan, released when no tool call comes back. Commands the rules know never reach it.",
   },
+  "src/app/api/iowork/device/step/route.ts": {
+    note: "IOWork's screen task (2026-12-03): one screenshot in, one action out, per step, for a task the person approved on the computer. A forced tool (screen_action) on Sonnet with vision; reserved on the textAction estimate with one image, settled as iowork_step on the DEVICE'S account, released when no tool call comes back.",
+  },
   "src/app/api/text-actions/route.ts": {
     note: "was a flat 1 credit whether rewriting a sentence or a document. Moved onto runCompletion 2026-10-15. No tool: the action returns rewritten prose, so only the prompt travels.",
   },
@@ -766,6 +769,7 @@ for (const [label, file, feature] of [
   ["records/ask", "src/app/api/records/ask/route.ts", "ask_ai_record"],
   ["text-actions", "src/app/api/text-actions/route.ts", "text_action"],
   ["pilot/plan", "src/app/api/pilot/plan/route.ts", "pilot_plan"],
+  ["iowork/device/step", "src/app/api/iowork/device/step/route.ts", "iowork_step"],
   ["reflection/generate", "src/app/api/reflection/generate/route.ts", "weekly_reflection"],
 ]) {
   const body = readFileSync(file, "utf8");
@@ -1305,6 +1309,7 @@ const ROUTES_THAT_SETTLE = [
   "src/app/api/records/ask/route.ts",
   "src/app/api/text-actions/route.ts",
   "src/app/api/pilot/plan/route.ts",
+  "src/app/api/iowork/device/step/route.ts",
   "src/app/api/documents/[id]/pdf/route.ts",
   "src/app/api/reflection/generate/route.ts",
   "src/app/api/websites/generate/route.ts",

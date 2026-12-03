@@ -56,7 +56,7 @@ type OpenPlan = Extract<PilotPlan, { kind: "open" }> & { appLabel?: string; step
 type PilotStatus =
   | "thinking" | "awaiting" | "opened" | "openingApp" | "openedApp" | "appUnsure" | "blocked" | "cancelled"
   | "unsupported" | "needsLink" | "noCredits" | "aiFailed" | "noting" | "noted" | "noteFailed"
-  | "computerSending" | "computerWaiting" | "computerApprove" | "computerDone" | "computerRefused" | "computerFailed" | "computerExpired";
+  | "computerSending" | "computerWaiting" | "computerApprove" | "computerRunning" | "computerDone" | "computerRefused" | "computerFailed" | "computerExpired";
 
 /** One operation for the connected computer, and what it answered. */
 type ComputerPlan = {
@@ -76,10 +76,17 @@ type PilotMessage =
   | { id: string; role: "pilot"; plan: OpenPlan | null; status: PilotStatus; at: Date; needName?: string; note?: string; notePlan?: NotePlan; computer?: ComputerPlan };
 
 /** How long the screen follows a command: the person may take a while to press Approve. */
-const COMPUTER_FOLLOW_MS = 5 * 60 * 1000;
+const COMPUTER_FOLLOW_MS = 20 * 60 * 1000;
 const COMPUTER_POLL_MS = 1500;
 /** The one wait in this screen: between two questions to api/iowork/commands about a real request. */
 const pauseBeforeAsking = () => new Promise<void>((resolve) => window.setTimeout(resolve, COMPUTER_POLL_MS));
+
+/** Why the computer did not do it: its rules' reason, or a screen task's last sentence. */
+function computerReason(result: Record<string, unknown> | null | undefined): string {
+  if (typeof result?.reason === "string") return result.reason;
+  if (typeof result?.say === "string") return result.say;
+  return "";
+}
 
 /** What the computer answered, as lines to show (lib/iowork/commands.ts kinds). */
 function resultLines(result: Record<string, unknown> | null | undefined): string[] {
@@ -89,6 +96,7 @@ function resultLines(result: Record<string, unknown> | null | undefined): string
     if (Array.isArray(v)) return v.filter((x): x is string => typeof x === "string").slice(0, 200);
   }
   if (typeof result.text === "string") return [result.text.slice(0, 4000)];
+  if (typeof result.say === "string") return [result.say.slice(0, 400)];
   return [];
 }
 
@@ -235,6 +243,7 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
         const c = body?.command;
         if (!c) continue;
         if (c.status === "awaiting_approval") patchComputer(id, "computerApprove");
+        else if (c.status === "running") patchComputer(id, "computerRunning");
         else if (c.status === "done") return patchComputer(id, "computerDone", { result: c.result });
         else if (c.status === "refused") return patchComputer(id, "computerRefused", { result: c.result });
         else if (c.status === "failed") return patchComputer(id, "computerFailed", { result: c.result });
@@ -462,6 +471,9 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
                     {(msg.status === "computerSending" || msg.status === "computerWaiting") && (
                       <p className="flex items-center gap-2 text-[12px]" style={{ color: C.textSub }}><ThinkingIndicator size="sm" /> {t("computerSent")}</p>
                     )}
+                    {msg.status === "computerRunning" && (
+                      <p className="flex items-center gap-2 text-[12px]" style={{ color: C.blue }}><ThinkingIndicator size="sm" /> {t("computerRunning")}</p>
+                    )}
                     {msg.status === "computerApprove" && (
                       <p className="flex items-center gap-2 text-[12px]" style={{ color: C.orange }}><ThinkingIndicator size="sm" /> {t("computerApprove")}</p>
                     )}
@@ -477,12 +489,12 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
                     )}
                     {msg.status === "computerRefused" && (
                       <p className="text-[12px] break-words" style={{ color: C.orange }}>
-                        {t("computerRefused", { reason: typeof msg.computer.result?.reason === "string" ? msg.computer.result.reason : "" })}
+                        {t("computerRefused", { reason: computerReason(msg.computer.result) })}
                       </p>
                     )}
                     {msg.status === "computerFailed" && (
                       <p className="text-[12px] break-words" style={{ color: C.orange }}>
-                        {t("computerFailed", { reason: typeof msg.computer.result?.reason === "string" ? msg.computer.result.reason : "" })}
+                        {t("computerFailed", { reason: computerReason(msg.computer.result) })}
                       </p>
                     )}
                     {msg.status === "computerExpired" && <p className="text-[12px]" style={{ color: C.orange }}>{t("computerExpired")}</p>}

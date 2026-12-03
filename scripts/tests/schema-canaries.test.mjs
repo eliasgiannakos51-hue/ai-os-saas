@@ -181,6 +181,8 @@ console.log("\n== 3. every migration in the window has a canary, or says why it 
 // object exist"; a file that only revokes, grants, or replaces the body of
 // a function that already existed cannot be seen that way, by anybody.
 const NOT_PROBEABLE = {
+  "20261204000001_iowork_commands_running.sql":
+    "only widens the CHECK constraint on iowork_commands.status to allow 'running'. Canaries probe tables, columns and functions; a constraint is invisible to the database API the probe reads through. Its absence shows as a screen task whose Pilot status stays «περιμένει έγκριση» (the result route's update is refused), never as lost data. Held by npm run db:pending.",
   "20261130000000_automation_runs_waiting_idx.sql":
     "only creates a partial INDEX on automation_runs (user_id, approval_expires_at) WHERE status = 'waiting_approval'. Canaries probe tables, columns and functions; an index is invisible to the database API the probe reads through, and its absence only makes four queries slower, never wrong. Held by npm run db:pending, which derives indexes too.",
   // 20261115000001 and 20261115000002 were here until they fell out of

@@ -10,8 +10,8 @@
  *          a compromised server must not move the app past its limits).
  *
  * The list is §9 of docs/IOWORK-SECURITY-PLAN.md as built so far: files in
- * the allowed folders, and apps by name. Mouse, keyboard, screenshots,
- * settings, install and restart are in §9's table and NOT here yet; a kind
+ * the allowed folders, apps by name, and a screen task (look, click, type).
+ * Settings, install and restart are in §9's table and NOT here yet; a kind
  * that is not in IOWORK_COMMAND_KINDS cannot be stored.
  *
  * Paths are folder LABELS ("Documents/report.pdf"): the computer turns a
@@ -22,13 +22,18 @@ export const IOWORK_COMMAND_KINDS = [
   "list", "read", "search",
   "create_dir", "write_file", "copy", "move", "rename", "trash", "undo",
   "open_app", "quit_app",
+  // §9's screen, mouse and keyboard: one task in words, approved once on
+  // the computer, then carried out look-by-look through
+  // api/iowork/device/step (lib/iowork/screen-step.ts) and checked
+  // action-by-action by apps/iowork/core (screen.rs).
+  "screen_task",
 ] as const;
 export type IoworkCommandKind = (typeof IOWORK_COMMAND_KINDS)[number];
 
 /** Kinds that run without a press on the computer (plan §2: reading only). */
 export const READ_ONLY_KINDS: ReadonlySet<IoworkCommandKind> = new Set(["list", "read", "search"]);
 
-export const IOWORK_LIMITS = { path: 1000, query: 200, name: 255, appName: 80, text: 1_000_000 } as const;
+export const IOWORK_LIMITS = { path: 1000, query: 200, name: 255, appName: 80, text: 1_000_000, task: 1000 } as const;
 
 export type IoworkCommand = { kind: IoworkCommandKind; args: Record<string, string>; summary: string };
 
@@ -102,6 +107,10 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
       const id = typeof a.plan_id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(a.plan_id) ? a.plan_id : null;
       return id ? ok({ plan_id: id }, `undo ${id}`) : null;
     }
+    case "screen_task": {
+      const task = typeof a.task === "string" ? a.task.trim() : "";
+      return task && [...task].length <= IOWORK_LIMITS.task && !task.includes("\0") ? ok({ task }, `on the screen: ${task}`) : null;
+    }
     case "open_app":
     case "quit_app": {
       const name = appName(a.name);
@@ -111,7 +120,7 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
 }
 
 /** Statuses only the computer may write (the server never says "done"). */
-export const DEVICE_STATUSES = ["delivered", "awaiting_approval", "done", "refused", "failed"] as const;
+export const DEVICE_STATUSES = ["delivered", "awaiting_approval", "running", "done", "refused", "failed"] as const;
 export type DeviceStatus = (typeof DEVICE_STATUSES)[number];
 export const FINAL_STATUSES: ReadonlySet<string> = new Set(["done", "refused", "failed", "cancelled", "expired"]);
 

@@ -1,0 +1,191 @@
+//! THE EYES AND HANDS on this computer: the main screen captured, the
+//! mouse and keyboard driven, and what the system says about the keyboard.
+//!
+//! Nothing here decides anything. iowork_agent::screen_task::run calls it
+//! only for actions iowork_core::screen::ScreenSession::check let through.
+//!
+//! Coordinates: the model sees the screenshot shrunk to at most SHOT_WIDTH
+//! pixels wide, and answers in those pixels. They are mapped to the
+//! monitor's own coordinates (macOS points, Windows pixels — what the
+//! mouse uses on each) by the ratio of the two sizes.
+//!
+//! macOS asks the person once for Screen Recording and Accessibility; until
+//! they allow both in System Settings, capturing or moving fails and the
+//! task says so.
+
+use base64::Engine;
+use enigo::{Axis, Button, Coordinate, Direction, Enigo, Key, Keyboard, Mouse, Settings};
+use image::{imageops::FilterType, DynamicImage};
+use iowork_agent::screen_task::{Hands, Shot};
+use iowork_core::screen::{check_keys, Action, MouseButton, ScreenContext};
+use std::time::Duration;
+
+const SHOT_WIDTH: u32 = 1280;
+const JPEG_QUALITY: u8 = 70;
+
+pub struct RealHands {
+    enigo: Enigo,
+    /// The monitor's origin and size, in mouse coordinates.
+    origin: (i32, i32),
+    size: (u32, u32),
+}
+
+impl RealHands {
+    pub fn new() -> Result<Self, String> {
+        let enigo = Enigo::new(&Settings::default()).map_err(|e| format!("keyboard and mouse are not available: {e}"))?;
+        Ok(Self { enigo, origin: (0, 0), size: (1, 1) })
+    }
+
+    fn to_real(&self, x: i32, y: i32, shot: &Shot) -> (i32, i32) {
+        let rx = self.origin.0 + (x as f64 * self.size.0 as f64 / shot.width.max(1) as f64).round() as i32;
+        let ry = self.origin.1 + (y as f64 * self.size.1 as f64 / shot.height.max(1) as f64).round() as i32;
+        (rx, ry)
+    }
+
+    fn to_shot(&self, rx: i32, ry: i32, shot: &Shot) -> (i32, i32) {
+        let x = ((rx - self.origin.0) as f64 * shot.width as f64 / self.size.0.max(1) as f64).round() as i32;
+        let y = ((ry - self.origin.1) as f64 * shot.height as f64 / self.size.1.max(1) as f64).round() as i32;
+        (x, y)
+    }
+}
+
+fn key_of(name: &str) -> Option<Key> {
+    Some(match name {
+        "ctrl" => Key::Control,
+        "shift" => Key::Shift,
+        "alt" => Key::Alt,
+        "meta" => Key::Meta,
+        "enter" => Key::Return,
+        "tab" => Key::Tab,
+        "escape" => Key::Escape,
+        "backspace" => Key::Backspace,
+        "delete" => Key::Delete,
+        "space" => Key::Space,
+        "up" => Key::UpArrow,
+        "down" => Key::DownArrow,
+        "left" => Key::LeftArrow,
+        "right" => Key::RightArrow,
+        "home" => Key::Home,
+        "end" => Key::End,
+        "pageup" => Key::PageUp,
+        "pagedown" => Key::PageDown,
+        "f1" => Key::F1, "f2" => Key::F2, "f3" => Key::F3, "f4" => Key::F4, "f5" => Key::F5, "f6" => Key::F6,
+        "f7" => Key::F7, "f8" => Key::F8, "f9" => Key::F9, "f10" => Key::F10, "f11" => Key::F11, "f12" => Key::F12,
+        other if other.chars().count() == 1 => Key::Unicode(other.chars().next()?),
+        _ => return None,
+    })
+}
+
+#[cfg(target_os = "macos")]
+#[link(name = "Carbon", kind = "framework")]
+extern "C" {
+    fn IsSecureEventInputEnabled() -> bool;
+}
+
+/// Does a password field have the keyboard right now?
+fn password_field() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        // Secure Input: on while any password field (or a terminal set to
+        // secure keyboard entry) has the keyboard.
+        return unsafe { IsSecureEventInputEnabled() };
+    }
+    #[cfg(windows)]
+    {
+        // The focused control's own "is password" flag (UI Automation).
+        // If it cannot be read, assume a password field: refusing to type
+        // is the safe side.
+        return uiautomation::UIAutomation::new()
+            .and_then(|a| a.get_focused_element())
+            .and_then(|e| e.is_password())
+            .unwrap_or(true);
+    }
+    #[allow(unreachable_code)]
+    false
+}
+
+impl Hands for RealHands {
+    fn capture(&mut self) -> Result<Shot, String> {
+        let monitors = xcap::Monitor::all().map_err(|e| e.to_string())?;
+        let m = monitors
+            .iter()
+            .find(|m| m.is_primary().unwrap_or(false))
+            .or_else(|| monitors.first())
+            .ok_or("no screen found")?;
+        self.origin = (m.x().unwrap_or(0), m.y().unwrap_or(0));
+        self.size = (m.width().map_err(|e| e.to_string())?, m.height().map_err(|e| e.to_string())?);
+        let img = m.capture_image().map_err(|e| format!("{e} (on a Mac: allow IOWork in System Settings → Privacy → Screen Recording)"))?;
+        let img = DynamicImage::ImageRgba8(img);
+        let w = SHOT_WIDTH.min(img.width());
+        let h = ((img.height() as f64) * (w as f64) / (img.width() as f64)).round() as u32;
+        let small = img.resize_exact(w, h, FilterType::Triangle).to_rgb8();
+        let mut bytes = Vec::new();
+        image::codecs::jpeg::JpegEncoder::new_with_quality(&mut bytes, JPEG_QUALITY)
+            .encode_image(&small)
+            .map_err(|e| e.to_string())?;
+        Ok(Shot { jpeg_base64: base64::engine::general_purpose::STANDARD.encode(bytes), width: w as i32, height: h as i32 })
+    }
+
+    fn context(&mut self, shot: &Shot) -> ScreenContext {
+        let front_app = active_win_pos_rs::get_active_window().ok().map(|w| w.app_name);
+        ScreenContext { password_field: password_field(), front_app, pointer: self.pointer(shot), screen: (shot.width, shot.height) }
+    }
+
+    fn pointer(&mut self, shot: &Shot) -> Option<(i32, i32)> {
+        self.enigo.location().ok().map(|(x, y)| self.to_shot(x, y, shot))
+    }
+
+    fn perform(&mut self, action: &Action, shot: &Shot) -> Result<(), String> {
+        let e = |r: Result<(), enigo::InputError>| r.map_err(|e| format!("{e} (on a Mac: allow IOWork in System Settings → Privacy → Accessibility)"));
+        match action {
+            Action::Screenshot => {}
+            Action::Wait { ms } => std::thread::sleep(Duration::from_millis(*ms as u64)),
+            Action::Move { x, y } => {
+                let (rx, ry) = self.to_real(*x, *y, shot);
+                e(self.enigo.move_mouse(rx, ry, Coordinate::Abs))?;
+            }
+            Action::Click { x, y, button, double } => {
+                let (rx, ry) = self.to_real(*x, *y, shot);
+                e(self.enigo.move_mouse(rx, ry, Coordinate::Abs))?;
+                std::thread::sleep(Duration::from_millis(60));
+                let b = match button { MouseButton::Left => Button::Left, MouseButton::Right => Button::Right, MouseButton::Middle => Button::Middle };
+                e(self.enigo.button(b, Direction::Click))?;
+                if *double {
+                    std::thread::sleep(Duration::from_millis(80));
+                    e(self.enigo.button(b, Direction::Click))?;
+                }
+            }
+            Action::Scroll { x, y, dx, dy } => {
+                let (rx, ry) = self.to_real(*x, *y, shot);
+                e(self.enigo.move_mouse(rx, ry, Coordinate::Abs))?;
+                if *dy != 0 {
+                    e(self.enigo.scroll(*dy, Axis::Vertical))?;
+                }
+                if *dx != 0 {
+                    e(self.enigo.scroll(*dx, Axis::Horizontal))?;
+                }
+            }
+            Action::Type { text } => e(self.enigo.text(text))?,
+            Action::Keys { keys } => {
+                // Checked again here: only named keys, never a denied combination.
+                let names = check_keys(keys).map_err(|r| format!("{r:?}"))?;
+                let parsed: Vec<Key> = names.iter().filter_map(|k| key_of(k)).collect();
+                if parsed.len() != names.len() {
+                    return Err("a key this computer cannot press".into());
+                }
+                let (last, mods) = parsed.split_last().ok_or("no keys")?;
+                for m in mods {
+                    e(self.enigo.key(*m, Direction::Press))?;
+                }
+                let r = self.enigo.key(*last, Direction::Click);
+                for m in mods.iter().rev() {
+                    let _ = self.enigo.key(*m, Direction::Release);
+                }
+                e(r)?;
+            }
+        }
+        // Let the screen catch up before the next look.
+        std::thread::sleep(Duration::from_millis(350));
+        Ok(())
+    }
+}

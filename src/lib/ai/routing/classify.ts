@@ -112,6 +112,7 @@ export const FEATURE_TIERS: Record<string, Tier> = {
   // Simple: short, well-specified, one right answer.
   create_studio_detect: "simple",
   pilot_plan: "simple",
+  iowork_step: "complex",
   create_precheck: "simple",
   import_map: "simple",
   text_action: "simple",

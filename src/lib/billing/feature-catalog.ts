@@ -1532,9 +1532,10 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     group: "run",
     minPlan: "growth",
     pages: ["iowork"],
-    routes: ["iowork/devices", "iowork/devices/[id]", "iowork/pair", "iowork/pair/token", "iowork/commands", "iowork/device/poll", "iowork/device/result"],
-    charges: false,
-    notSold: "Coming Soon (src/lib/nav/all-tools.ts, ready: false). The security plan is approved (docs/IOWORK-SECURITY-PLAN.md, 2026-10-25) and the account's half of pairing is built behind the switch \"iowork-tool\", but there is no desktop app yet and no signing accounts (docs/IOWORK-TECH.md). The four routes above charge nothing: connecting a computer is not a model call. Published when ready flips to true, which the owner has said waits for an independent security review.",
+    routes: ["iowork/devices", "iowork/devices/[id]", "iowork/pair", "iowork/pair/token", "iowork/commands", "iowork/device/poll", "iowork/device/result", "iowork/device/step"],
+    // A screen task's steps (api/iowork/device/step) call a model and are charged; connecting a computer and the file/app commands are not.
+    charges: true,
+    notSold: "Coming Soon (src/lib/nav/all-tools.ts, ready: false). The security plan is approved (docs/IOWORK-SECURITY-PLAN.md, 2026-10-25) and the account's half of pairing is built behind the switch \"iowork-tool\", but there is no desktop app yet and no signing accounts (docs/IOWORK-TECH.md). Connecting a computer and the file/app commands charge nothing; only api/iowork/device/step, one model call per look during a screen task, is charged. Published when ready flips to true, which the owner has said waits for an independent security review.",
     enforcedIn: "src/lib/nav/all-tools.ts",
     enforcedSymbol: 'href: "/dashboard/iowork", ready: false',
     cell: () => ({ type: "cross" }),

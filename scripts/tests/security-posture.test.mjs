@@ -594,6 +594,13 @@ const NO_SESSION_BY_DESIGN = {
     "deleted after 30 days idle) — not a cookie, because the app is not a browser. " +
     "Every query is bound to that device's id; it hands out only rows it moved " +
     "from pending to delivered. Rate-limited to 2400/hour per device.",
+  "src/app/api/iowork/device/step/route.ts":
+    "the paired iowork desktop app, during a screen task the person approved ON " +
+    "the computer, sending one screenshot and getting one action back. Authenticated " +
+    "by the device token (lib/iowork/device-auth.ts); the command must be this " +
+    "device's own running screen_task; the account charged is the device's own, " +
+    "behind its iowork-tool switch, reserved and settled like every model call. " +
+    "Rate-limited to 90 steps/hour per task.",
   "src/app/api/iowork/device/result/route.ts":
     "the paired iowork desktop app reporting how a command ended, authenticated by " +
     "the same device token. The update matches only that device's rows and never a " +

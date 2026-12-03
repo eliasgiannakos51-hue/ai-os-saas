@@ -120,6 +120,7 @@ export const FEATURE_CATEGORIES: Record<string, Category> = {
   create_studio_detect: "extraction",
   // Pilot's fallback: a command becomes one address (api/pilot/plan).
   pilot_plan: "extraction",
+  iowork_step: "extraction",
   create_precheck: "extraction",
   transition_detect: "extraction",
   clarification_check: "extraction",

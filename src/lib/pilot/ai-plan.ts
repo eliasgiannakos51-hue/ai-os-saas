@@ -37,12 +37,12 @@ export const PILOT_AI_TOOL = {
     type: "object",
     properties: {
       action: { type: "string", enum: ["open", "note", "computer", "none"], description: "open: an address to open. note: write a note from what you know and save it to the person's Notes. computer: one operation on the person's connected computer (only when the message says one is connected). none: nothing helps." },
-      computer_kind: { type: "string", enum: ["list", "read", "search", "create_dir", "write_file", "copy", "move", "rename", "trash", "undo", "open_app", "quit_app"], description: "For action computer: the operation." },
+      computer_kind: { type: "string", enum: ["list", "read", "search", "create_dir", "write_file", "copy", "move", "rename", "trash", "undo", "open_app", "quit_app", "screen_task"], description: "For action computer: the operation." },
       computer_args: {
         type: "object",
-        description: "For action computer. Paths are '<allowed folder>/<path inside it>' (e.g. 'Documents/Invoices'); list with path '' shows the allowed folders. list/read/trash/create_dir: {path}. search: {query}. write_file: {path, text}. copy/move: {from, to}. rename: {path, new_name}. open_app/quit_app: {name} — the app's name as the computer shows it (e.g. 'Microsoft Excel', 'Steam').",
+        description: "For action computer. Paths are '<allowed folder>/<path inside it>' (e.g. 'Documents/Invoices'); list with path '' shows the allowed folders. list/read/trash/create_dir: {path}. search: {query}. write_file: {path, text}. copy/move: {from, to}. rename: {path, new_name}. open_app/quit_app: {name} — the app's name as the computer shows it (e.g. 'Microsoft Excel', 'Steam'). screen_task: {task} — the whole task in the person's words, for anything that needs looking at the screen and clicking or typing.",
         properties: {
-          path: { type: "string" }, query: { type: "string" }, text: { type: "string" }, from: { type: "string" },
+          task: { type: "string" }, path: { type: "string" }, query: { type: "string" }, text: { type: "string" }, from: { type: "string" },
           to: { type: "string" }, new_name: { type: "string" }, name: { type: "string" }, plan_id: { type: "string" },
         },
       },
@@ -154,6 +154,7 @@ export function pilotSystemPrompt(language: string, computer: string | null = nu
     ...(computer
       ? [
           `The person's computer "${computer}" is connected through the IOWork app. For anything ON that computer — opening or closing an installed app or game, finding, reading, creating, copying, moving, renaming or trashing files and folders — use action computer with ONE operation. Paths start with the name of a folder the person allowed; if you do not know the folder names, first use list with path "".`,
+          "For anything that needs the screen itself — using an app's menus or buttons, switching a game, changing something inside a program — use computer_kind screen_task with the whole task in the person's words: Pilot then looks at the screen and uses the mouse and keyboard, after the person approves on the computer. Prefer the narrower operations (open_app, files) when they are enough.",
           "Trash only moves to the app's undo store, and every change waits for the person to press Approve on the computer itself. Never put commands, scripts or shell text into any field.",
           "Websites still use action open.",
         ]

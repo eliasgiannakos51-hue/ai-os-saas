@@ -5410,7 +5410,8 @@
       "computerRefused": "L’ordinateur ne l’a pas fait : {reason}",
       "computerFailed": "Cela n’a pas abouti. {reason}",
       "computerExpired": "L’ordinateur n’a pas répondu. L’app IOWork est-elle ouverte ?",
-      "noComputer": "Cela se fait sur ton ordinateur : connecte-le d’abord depuis « Ordinateurs », en haut."
+      "noComputer": "Cela se fait sur ton ordinateur : connecte-le d’abord depuis « Ordinateurs », en haut.",
+      "computerRunning": "Pilot utilise ton ordinateur… Bouge la souris ou appuie sur « Arrêter » là-bas pour l’arrêter."
     },
     "notes": {
       "title": "Notes perso",

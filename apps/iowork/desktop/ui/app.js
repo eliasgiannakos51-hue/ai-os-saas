@@ -15,6 +15,7 @@ const T = {
     waitingTitle: "Περιμένουν την έγκρισή σου",
     noWaiting: "Τίποτα. Ό,τι αλλάζει κάτι στον υπολογιστή θα εμφανιστεί εδώ πρώτα.",
     approve: "Έγκριση", refuse: "Άρνηση",
+    screenNote: "Ο Pilot θα χρησιμοποιήσει την οθόνη, το ποντίκι και το πληκτρολόγιο μέχρι να τελειώσει. Κουνώντας το ποντίκι ή πατώντας «Σταμάτα» τον σταματάς. Σε πεδία κωδικών δεν γράφει ποτέ.",
     foldersTitle: "Φάκελοι που επιτρέπεις",
     foldersHow: "Ο Pilot βλέπει μόνο αυτούς. Κλειδιά, κωδικοί και .env δεν φαίνονται ποτέ, ούτε μέσα τους.",
     addFolder: "Πρόσθεσε φάκελο", remove: "Αφαίρεση",
@@ -31,6 +32,7 @@ const T = {
     waitingTitle: "Waiting for your approval",
     noWaiting: "Nothing. Anything that changes something on this computer appears here first.",
     approve: "Approve", refuse: "Refuse",
+    screenNote: "Pilot will use the screen, mouse and keyboard until it is done. Move the mouse or press Stop to stop it. It never types into password fields.",
     foldersTitle: "Folders you allow",
     foldersHow: "Pilot sees only these. Keys, passwords and .env files are never shown, even inside them.",
     addFolder: "Add a folder", remove: "Remove",
@@ -80,7 +82,13 @@ async function render() {
     const row = document.createElement("div");
     row.className = "row";
     row.append(button(T.approve, "primary", () => invoke("approve", { id: w.id })), button(T.refuse, "ghost", () => invoke("refuse", { id: w.id })));
-    item.append(what, row);
+    if (w.screen) {
+      const note = document.createElement("p");
+      note.className = "sub"; note.textContent = T.screenNote;
+      item.append(what, note, row);
+    } else {
+      item.append(what, row);
+    }
     return item;
   }));
   $("noWaiting").hidden = s.waiting.length > 0;

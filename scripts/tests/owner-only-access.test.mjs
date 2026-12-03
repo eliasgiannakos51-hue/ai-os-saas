@@ -258,7 +258,11 @@ const justifiedRoutes = routes.filter((f) => SERVICE_ROLE_DECLARED.test(readFile
 // expiry), every query bound to that one device's id. token-auth, exactly
 // like pair/token. api/iowork/commands is NOT in this count: it reads the
 // session and binds every row to its user.
-check(`exemptions are few and declared (${justifiedRoutes.length})`, justifiedRoutes.length <= 12);
+// 12 -> 13 on 2026-12-03, for api/iowork/device/step: the same desktop app,
+// the same device token, during a screen task the person approved on the
+// computer; the command is matched by id AND device, and the account
+// charged is the device's own. token-auth, like poll and result.
+check(`exemptions are few and declared (${justifiedRoutes.length})`, justifiedRoutes.length <= 13);
 for (const file of justifiedRoutes) {
   const src = readFileSync(file, "utf8");
   const reason = src.match(SERVICE_ROLE_DECLARED)?.[1];

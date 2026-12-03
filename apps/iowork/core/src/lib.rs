@@ -18,9 +18,12 @@
 //! - `log`: what was asked, what was approved, what happened (plan §4).
 //! - `apps`: opening and closing installed apps by name (§9), behind the
 //!   same approval as every change.
+//! - `screen`: one approved task on the screen — mouse, keyboard, looking —
+//!   checked action by action (§9: never into a password field or a shell).
 
 pub mod apps;
 pub mod denylist;
 pub mod guard;
 pub mod log;
 pub mod ops;
+pub mod screen;

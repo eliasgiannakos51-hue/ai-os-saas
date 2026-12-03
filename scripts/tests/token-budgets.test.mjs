@@ -150,6 +150,11 @@ const CLASSIFIED = {
     // carries no complete tool_use block: the route answers `no_answer`,
     // releases the hold, and the screen says nothing was charged.
     "src/app/api/pilot/plan/route.ts",
+    // IOWork's screen step (2026-12-03): 1000 tokens for one forced tool
+    // call returning one action and a sentence. A cut reply carries no
+    // complete tool_use block: the route answers `no_answer`, releases the
+    // hold, and the computer ends the task as failed.
+    "src/app/api/iowork/device/step/route.ts",
     "src/lib/agents/template-fill.ts",
     "src/lib/agents/agent-builder.ts",
     // Package 30: one forced tool call returning a row of at most eight

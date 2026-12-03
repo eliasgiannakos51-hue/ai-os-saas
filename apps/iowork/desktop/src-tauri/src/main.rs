@@ -12,14 +12,22 @@
 //! - approvals: a change from IONEXA waits here until the person presses
 //!   Approve in THIS window (rule 2). The window comes to the front.
 //! - Stop everything: refuses the whole queue, and every new command, until
-//!   the person presses Resume.
+//!   the person presses Resume. It also ends a screen task at its next step.
+//! - a screen task (look, click, type — §9): approved once here, then run by
+//!   iowork_agent::screen_task::run with the real screen, mouse and keyboard
+//!   (hands.rs), every action checked by iowork_core::screen. While it runs,
+//!   a small window stays on top: «Ο Pilot χειρίζεται τον υπολογιστή» with
+//!   a Stop button; moving the mouse yourself also stops it.
 //!
 //! The page (../ui) gets no file, shell or HTTP permission of its own
 //! (capabilities/default.json): it can only call the commands below.
 
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod hands;
+
 use iowork_agent::agent::{Agent, Report};
+use iowork_agent::screen_task::{self, Brain, Shot, Step};
 use iowork_agent::client::{Client, ClientError, PairState, DEFAULT_BASE};
 use iowork_core::apps::SystemLauncher;
 use iowork_core::guard::Roots;
@@ -28,7 +36,8 @@ use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
-use tauri::{AppHandle, Emitter, Manager, State};
+use std::sync::atomic::{AtomicBool, Ordering};
+use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
 use tauri_plugin_dialog::DialogExt;
 
 const KEYRING_SERVICE: &str = "ai.ionexa.iowork";
@@ -62,6 +71,8 @@ type Shared = Arc<Mutex<Inner>>;
 struct WaitingView {
     id: String,
     summary: String,
+    /// A screen task: the app says Pilot will use the mouse and keyboard.
+    screen: bool,
 }
 
 #[derive(Serialize)]
@@ -121,7 +132,7 @@ fn view(inner: &Inner) -> StatusView {
         account: inner.config.account.clone(),
         code: inner.pairing.as_ref().map(|(c, _)| c.clone()),
         folders: inner.agent.roots.labels(),
-        waiting: inner.agent.waiting().iter().map(|w| WaitingView { id: w.id.clone(), summary: w.summary.clone() }).collect(),
+        waiting: inner.agent.waiting().iter().map(|w| WaitingView { id: w.id.clone(), summary: w.summary.clone(), screen: w.is_screen() }).collect(),
         stopped: inner.agent.is_stopped(),
         error: inner.error.clone(),
     }
@@ -199,10 +210,87 @@ fn remove_folder(app: AppHandle, state: State<'_, Shared>, label: String) -> Res
 /// THE PRESS. The only way a change from IONEXA runs.
 #[tauri::command]
 async fn approve(app: AppHandle, state: State<'_, Shared>, id: String) -> Result<(), String> {
-    let report = state.lock().unwrap().agent.approve(&id, &SystemLauncher);
+    let (report, screen) = {
+        let mut inner = state.lock().unwrap();
+        let r = inner.agent.approve(&id, &SystemLauncher);
+        (r, inner.agent.take_screen())
+    };
     send(&state, report.into_iter().collect());
+    if let Some((command_id, session)) = screen {
+        start_screen_task(app.clone(), state.inner().clone(), command_id, session);
+    }
     changed(&app);
     Ok(())
+}
+
+/// The model, asked through IONEXA (POST /api/iowork/device/step).
+struct ClientBrain {
+    client: Client,
+    token: String,
+    command_id: String,
+}
+
+impl Brain for ClientBrain {
+    fn next(&mut self, shot: &Shot, history: &[String]) -> Result<Step, String> {
+        self.client.step(&self.token, &self.command_id, shot, history).map_err(|e| match e {
+            ClientError::Server(s) if s.starts_with("402") => "not enough credits".to_string(),
+            other => format!("{other:?}"),
+        })
+    }
+}
+
+static OVERLAY_STOP: AtomicBool = AtomicBool::new(false);
+
+/// The overlay's Stop button.
+#[tauri::command]
+fn stop_screen() {
+    OVERLAY_STOP.store(true, Ordering::SeqCst);
+}
+
+/// Runs an approved screen task on its own thread, with the overlay on top.
+fn start_screen_task(app: AppHandle, shared: Shared, command_id: String, mut session: iowork_core::screen::ScreenSession) {
+    std::thread::spawn(move || {
+        OVERLAY_STOP.store(false, Ordering::SeqCst);
+        let task = session.task.clone();
+        if let Some(w) = app.get_webview_window("main") {
+            let _ = w.minimize();
+        }
+        let overlay = WebviewWindowBuilder::new(&app, "overlay", WebviewUrl::App("overlay.html".into()))
+            .title("IOWork")
+            .inner_size(420.0, 64.0)
+            .position(24.0, 24.0)
+            .always_on_top(true)
+            .decorations(false)
+            .resizable(false)
+            .skip_taskbar(true)
+            .focused(false)
+            .build()
+            .ok();
+
+        let (c, token) = {
+            let inner = shared.lock().unwrap();
+            (client(&inner), inner.token.clone())
+        };
+        let ending = match (c, token, hands::RealHands::new()) {
+            (Ok(client), Some(token), Ok(mut hands)) => {
+                let mut brain = ClientBrain { client, token, command_id: command_id.clone() };
+                let mut stopped = || OVERLAY_STOP.load(Ordering::SeqCst) || shared.lock().unwrap().agent.is_stopped();
+                screen_task::run(&mut session, &mut hands, &mut brain, &mut stopped)
+            }
+            (_, None, _) => screen_task::Ending { status: "failed", say: "not connected to IONEXA".into(), steps: 0 },
+            (Err(e), _, _) | (_, _, Err(e)) => screen_task::Ending { status: "failed", say: e, steps: 0 },
+        };
+
+        if let Some(o) = overlay {
+            let _ = o.close();
+        }
+        let report = shared.lock().unwrap().agent.screen_ended(&command_id, &task, ending.status, &ending.say, ending.steps);
+        send(&shared, vec![report]);
+        if let Some(w) = app.get_webview_window("main") {
+            let _ = w.unminimize();
+        }
+        changed(&app);
+    });
 }
 
 #[tauri::command]
@@ -358,7 +446,7 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            status, pair_start, add_folder, remove_folder, approve, refuse, stop_all, resume, disconnect, activity
+            status, pair_start, add_folder, remove_folder, approve, refuse, stop_all, resume, disconnect, activity, stop_screen
         ])
         .run(tauri::generate_context!())
         .expect("IOWork could not start");

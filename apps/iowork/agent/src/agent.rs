@@ -5,6 +5,7 @@ use iowork_core::apps::Launcher;
 use iowork_core::guard::{Refusal, Roots};
 use iowork_core::log::ActionLog;
 use iowork_core::ops::{execute_read, execute_with, ApprovedPlan, Op, Output, Plan};
+use iowork_core::screen::ScreenSession;
 use serde_json::{json, Value};
 
 /// What is sent back to POST /api/iowork/device/result.
@@ -15,18 +16,34 @@ pub struct Report {
     pub result: Value,
 }
 
+/// What is waiting: one change, or a task on the screen.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Pending {
+    Op(Op),
+    Screen(String),
+}
+
 /// A change waiting for the person's press. Shown in the app as `summary`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Waiting {
     pub id: String,
     pub summary: String,
-    op: Op,
+    pending: Pending,
+}
+
+impl Waiting {
+    /// True for a screen task: the app says "Pilot will use your mouse and keyboard".
+    pub fn is_screen(&self) -> bool {
+        matches!(self.pending, Pending::Screen(_))
+    }
 }
 
 pub struct Agent {
     pub roots: Roots,
     waiting: Vec<Waiting>,
     stopped: bool,
+    /// A screen task the person approved, not yet taken by the app's runner.
+    screen: Option<(String, ScreenSession)>,
     log: Option<ActionLog>,
 }
 
@@ -47,7 +64,7 @@ pub fn refusal_text(r: &Refusal) -> String {
 
 impl Agent {
     pub fn new(roots: Roots, log: Option<ActionLog>) -> Self {
-        Self { roots, waiting: Vec::new(), stopped: false, log }
+        Self { roots, waiting: Vec::new(), stopped: false, screen: None, log }
     }
 
     pub fn waiting(&self) -> &[Waiting] {
@@ -90,6 +107,11 @@ impl Agent {
             Err(r) => return self.refused(&cmd.id, &summary, &r),
         };
         match parsed {
+            Parsed::Screen(task) => {
+                self.note(&cmd.id, &format!("screen task: {task}"), "waiting for approval");
+                self.waiting.push(Waiting { id: cmd.id.clone(), summary: summary.clone(), pending: Pending::Screen(task) });
+                Report { id: cmd.id, status: "awaiting_approval", result: json!({}) }
+            }
             Parsed::Folders => {
                 self.note(&cmd.id, &summary, "done");
                 Report { id: cmd.id, status: "done", result: json!({ "folders": self.roots.labels() }) }
@@ -104,7 +126,7 @@ impl Agent {
             },
             Parsed::Op(op) => {
                 self.note(&cmd.id, &op.summary(), "waiting for approval");
-                self.waiting.push(Waiting { id: cmd.id.clone(), summary: summary.clone(), op });
+                self.waiting.push(Waiting { id: cmd.id.clone(), summary: summary.clone(), pending: Pending::Op(op) });
                 Report { id: cmd.id, status: "awaiting_approval", result: json!({}) }
             }
         }
@@ -115,8 +137,23 @@ impl Agent {
     pub fn approve(&mut self, id: &str, launcher: &dyn Launcher) -> Option<Report> {
         let i = self.waiting.iter().position(|w| w.id == id)?;
         let w = self.waiting.remove(i);
-        let summary = w.op.summary();
-        let plan = Plan { id: w.id.clone(), ops: vec![w.op] };
+        let op = match w.pending {
+            Pending::Op(op) => op,
+            Pending::Screen(task) => {
+                // THE ONE PRESS FOR A WHOLE SCREEN TASK: the session is made
+                // here and handed to the app's runner through take_screen().
+                return Some(match ScreenSession::by_local_press(&task) {
+                    Ok(session) => {
+                        self.note(&w.id, &format!("screen task: {task}"), "approved — running");
+                        self.screen = Some((w.id.clone(), session));
+                        Report { id: w.id, status: "running", result: json!({}) }
+                    }
+                    Err(r) => self.refused(&w.id, &task, &r),
+                });
+            }
+        };
+        let summary = op.summary();
+        let plan = Plan { id: w.id.clone(), ops: vec![op] };
         let approved = match ApprovedPlan::by_local_press(plan) {
             Ok(a) => a,
             Err(r) => return Some(self.refused(&w.id, &summary, &r)),
@@ -140,7 +177,7 @@ impl Agent {
     pub fn refuse(&mut self, id: &str) -> Option<Report> {
         let i = self.waiting.iter().position(|w| w.id == id)?;
         let w = self.waiting.remove(i);
-        self.note(&w.id, &w.op.summary(), "refused by the person");
+        self.note(&w.id, &w.summary, "refused by the person");
         Some(Report { id: w.id, status: "refused", result: json!({ "reason": "refused by the person" }) })
     }
 
@@ -150,6 +187,17 @@ impl Agent {
         self.stopped = true;
         let ids: Vec<String> = self.waiting.iter().map(|w| w.id.clone()).collect();
         ids.iter().filter_map(|id| self.refuse(id)).collect()
+    }
+
+    /// The screen task just approved, for the app's runner to carry out.
+    pub fn take_screen(&mut self) -> Option<(String, ScreenSession)> {
+        self.screen.take()
+    }
+
+    /// How a screen task ended, written down like every other command.
+    pub fn screen_ended(&self, id: &str, task: &str, status: &'static str, say: &str, steps: u32) -> Report {
+        self.note(id, &format!("screen task: {task}"), &format!("{status} after {steps} steps: {say}"));
+        Report { id: id.into(), status, result: json!({ "say": say, "steps": steps }) }
     }
 
     pub fn resume(&mut self) {

@@ -9,9 +9,12 @@
 //!   in a queue until the person presses Approve in the desktop app. "Stop
 //!   everything" refuses the whole queue and refuses new commands until the
 //!   person resumes.
+//! - `screen_task`: one approved screen task, run look by look, every
+//!   action checked by iowork_core::screen first.
 //! - `client`: the HTTPS calls — pairing, polling, reporting. Outbound
 //!   only; no port is opened on this computer (plan §3).
 
 pub mod agent;
 pub mod client;
+pub mod screen_task;
 pub mod wire;

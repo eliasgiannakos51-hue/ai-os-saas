@@ -1,0 +1,8 @@
+[package]
+name = "iowork-core"
+version = "0.1.0"
+edition = "2021"
+description = "IOWork's safety core: which paths exist for the app, which never do, and no change without the person's press."
+publish = false
+
+[dependencies]

@@ -346,7 +346,10 @@ console.log("\n== 10. the screen: behind the switch, and honest about what is mi
   check("anyone it is not open to still sees Coming Soon", /<ComingSoonShell[\s\S]{0,120}toolKey="iowork"/.test(page));
   check("the tile stays «Σύντομα»: this page does not read `ready`", !/\bready\b/.test(page));
   check("the tile is in fact still not ready", /name: "iowork"[\s\S]{0,200}ready: false/.test(read("src/lib/nav/all-tools.ts")));
-  check("the page carries its help tip", /<PageHeader[\s\S]{0,80}helpKey="help\.iowork"/.test(page));
+  // Since 2026-12-03 the page is Pilot's screen with the computers behind a
+  // button, so the tip is mounted by the computers panel itself.
+  check("the computers panel carries its help tip", /<HelpTip helpKey="help\.iowork" \/>/.test(shell));
+  check("…and the page draws that panel", /computers=\{<IoworkDevices/.test(page));
   check("the tip is registered", /keyPrefix: "help\.iowork"/.test(read("src/lib/help-tips.ts")));
 
   // THE HONESTY LINE. A screen with a code field and a device list reads

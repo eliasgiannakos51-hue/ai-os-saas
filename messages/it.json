@@ -5323,7 +5323,7 @@
       "permScreen": "Pilot apre pagine in una nuova scheda, o l'app stessa (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom) se è installata.",
       "permClick": "Compila per te la ricerca, il minuto o l'indirizzo.",
       "permType": "Non si apre nulla finché non premi Conferma.",
-      "permNote": "Controllare altre app del computer (cliccarci, scriverci) richiede la connessione del computer e non fa ancora parte di Pilot.",
+      "permNote": "Per lavorare nel tuo computer (app, file), collegalo da «Computer». Ogni modifica lì richiede «Approva» sul computer stesso.",
       "grant": "Avvia Pilot",
       "connected": "Pronto — apre pagine e app",
       "empty": "Di' a Pilot cosa aprire",
@@ -5400,7 +5400,17 @@
       "noted": "Salvato nei tuoi Appunti.",
       "openNotes": "Apri gli Appunti",
       "noteFailed": "L'appunto non è stato salvato — controlla la connessione e riprova.",
-      "contentNotReadable": "Pilot non può ancora guardare video o leggere pagine per te, quindi non ha scritto nulla. Chiedigli di aprire il canale, ad es. «apri Panos Mourou su YouTube»."
+      "contentNotReadable": "Pilot non può ancora guardare video o leggere pagine per te, quindi non ha scritto nulla. Chiedigli di aprire il canale, ad es. «apri Panos Mourou su YouTube».",
+      "computers": "Computer",
+      "computerPlan": "Sul computer «{device}»:",
+      "sendToComputer": "Invia al computer",
+      "computerSent": "Inviato — in attesa del computer…",
+      "computerApprove": "Premi «Approva» in IOWork sul tuo computer.",
+      "computerDone": "Fatto sul computer.",
+      "computerRefused": "Il computer non l’ha fatto: {reason}",
+      "computerFailed": "Non è riuscito. {reason}",
+      "computerExpired": "Il computer non ha risposto. L’app IOWork è aperta?",
+      "noComputer": "Questo avviene sul tuo computer: collegalo prima da «Computer», in alto."
     },
     "notes": {
       "title": "Appunti",

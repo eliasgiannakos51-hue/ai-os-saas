@@ -5323,7 +5323,7 @@
       "permScreen": "Pilot abre páginas en una pestaña nueva, o la propia app (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom) si está instalada.",
       "permClick": "Rellena la búsqueda, el minuto o la dirección por ti.",
       "permType": "Nada se abre hasta que pulses Confirmar.",
-      "permNote": "Controlar otras apps del ordenador (hacer clic o escribir en ellas) requiere la conexión del ordenador y aún no forma parte de Pilot.",
+      "permNote": "Para trabajar dentro de tu ordenador (apps, archivos), conéctalo desde «Ordenadores». Cada cambio allí necesita «Aprobar» en el propio ordenador.",
       "grant": "Iniciar Pilot",
       "connected": "Listo — abre páginas y apps",
       "empty": "Dile a Pilot qué abrir",
@@ -5400,7 +5400,17 @@
       "noted": "Guardado en tus Notas.",
       "openNotes": "Abrir Notas",
       "noteFailed": "La nota no se guardó — revisa la conexión e inténtalo de nuevo.",
-      "contentNotReadable": "Pilot aún no puede ver vídeos ni leer páginas por ti, así que no escribió nada. Pídele que abra el canal, p. ej. «abre Panos Mourou en YouTube»."
+      "contentNotReadable": "Pilot aún no puede ver vídeos ni leer páginas por ti, así que no escribió nada. Pídele que abra el canal, p. ej. «abre Panos Mourou en YouTube».",
+      "computers": "Ordenadores",
+      "computerPlan": "En el ordenador «{device}»:",
+      "sendToComputer": "Enviar al ordenador",
+      "computerSent": "Enviado — esperando al ordenador…",
+      "computerApprove": "Pulsa «Aprobar» en IOWork en tu ordenador.",
+      "computerDone": "Hecho en el ordenador.",
+      "computerRefused": "El ordenador no lo hizo: {reason}",
+      "computerFailed": "No se hizo. {reason}",
+      "computerExpired": "El ordenador no respondió. ¿Está abierta la app IOWork?",
+      "noComputer": "Esto se hace en tu ordenador: conéctalo primero desde «Ordenadores», arriba."
     },
     "notes": {
       "title": "Notas",

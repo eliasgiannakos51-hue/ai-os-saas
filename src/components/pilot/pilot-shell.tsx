@@ -1,19 +1,22 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
-import { Monitor, Send, CheckCircle2, ExternalLink, ArrowRight, Globe, FileText, Music, Video, Mail, MessageSquare, ShoppingCart, Calendar, Map, Languages, Search, XCircle, AlertTriangle } from "lucide-react";
+import { Laptop, Monitor, Send, CheckCircle2, ExternalLink, ArrowRight, Globe, FileText, Music, Video, Mail, MessageSquare, ShoppingCart, Calendar, Map, Languages, Search, XCircle, AlertTriangle } from "lucide-react";
 import { planCommand, type PilotPlan, type PilotPrevious, type PilotStepKey } from "@/lib/pilot/intent";
 import { ChatComposer, type ChatComposerHandle } from "@/components/chat/chat-composer";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { useCredits } from "@/components/credits/credits-context";
 import type { PilotAiPlan } from "@/lib/pilot/ai-plan";
+import type { IoworkCommand } from "@/lib/iowork/commands";
 
 /**
  * IONEXA Pilot — say it, confirm it, watch it open.
  *
  * Run: node scripts/tests/pilot-intent.test.mjs
- * Drawn by: src/app/dashboard/pilot/page.tsx (switch "pilot-device-agent")
+ * Drawn by: src/app/dashboard/iowork/page.tsx (switch "iowork-tool") — the
+ *          owner merged Pilot into IOWork on 2026-12-03: one tile, this
+ *          screen, with the connected computers one press away.
  * Plans with: src/lib/pilot/intent.ts
  *
  * WHAT IS REAL. A command becomes an address (a YouTube video at its
@@ -22,11 +25,15 @@ import type { PilotAiPlan } from "@/lib/pilot/ai-plan";
  * until the person presses Confirm. Then it opens, in a new tab, from
  * that press — a browser only lets a page open a tab from a click.
  *
- * WHAT IS NOT. A web page cannot see the screen or click inside other
- * apps. That needs the computer connection (the IOWork pairing,
- * src/app/dashboard/iowork), and the permission screen says so instead
- * of promising it. A command no address can carry out is answered with
- * that sentence, never with steps that do not happen.
+ * ON THE COMPUTER. With a computer connected through the IOWork app, the
+ * model may answer with one named operation for it (lib/iowork/commands.ts).
+ * Confirm sends it (api/iowork/commands); the computer checks it against
+ * its own rules and, for any change, waits for a press ON THE COMPUTER —
+ * this screen follows the request and says which of those it is waiting
+ * for, never "done" before the computer said so.
+ *
+ * A command nothing can carry out is answered with that sentence, never
+ * with steps that do not happen.
  */
 
 const C = {
@@ -48,14 +55,42 @@ const C = {
 type OpenPlan = Extract<PilotPlan, { kind: "open" }> & { appLabel?: string; stepText?: string[]; note?: string };
 type PilotStatus =
   | "thinking" | "awaiting" | "opened" | "openingApp" | "openedApp" | "appUnsure" | "blocked" | "cancelled"
-  | "unsupported" | "needsLink" | "noCredits" | "aiFailed" | "noting" | "noted" | "noteFailed";
+  | "unsupported" | "needsLink" | "noCredits" | "aiFailed" | "noting" | "noted" | "noteFailed"
+  | "computerSending" | "computerWaiting" | "computerApprove" | "computerDone" | "computerRefused" | "computerFailed" | "computerExpired";
+
+/** One operation for the connected computer, and what it answered. */
+type ComputerPlan = {
+  command: IoworkCommand;
+  device: { id: string; label: string };
+  stepText: string[];
+  note?: string;
+  commandId?: string;
+  result?: Record<string, unknown> | null;
+};
 
 /** Something Pilot will save to Notes on Confirm (lib/pilot/intent.ts readNoteCommand, or the model). */
 type NotePlan = { title: string; body: string; stepText?: string[] };
 
 type PilotMessage =
   | { id: string; role: "user"; text: string; at: Date }
-  | { id: string; role: "pilot"; plan: OpenPlan | null; status: PilotStatus; at: Date; needName?: string; note?: string; notePlan?: NotePlan };
+  | { id: string; role: "pilot"; plan: OpenPlan | null; status: PilotStatus; at: Date; needName?: string; note?: string; notePlan?: NotePlan; computer?: ComputerPlan };
+
+/** How long the screen follows a command: the person may take a while to press Approve. */
+const COMPUTER_FOLLOW_MS = 5 * 60 * 1000;
+const COMPUTER_POLL_MS = 1500;
+/** The one wait in this screen: between two questions to api/iowork/commands about a real request. */
+const pauseBeforeAsking = () => new Promise<void>((resolve) => window.setTimeout(resolve, COMPUTER_POLL_MS));
+
+/** What the computer answered, as lines to show (lib/iowork/commands.ts kinds). */
+function resultLines(result: Record<string, unknown> | null | undefined): string[] {
+  if (!result) return [];
+  for (const k of ["folders", "entries", "found"] as const) {
+    const v = result[k];
+    if (Array.isArray(v)) return v.filter((x): x is string => typeof x === "string").slice(0, 200);
+  }
+  if (typeof result.text === "string") return [result.text.slice(0, 4000)];
+  return [];
+}
 
 const APPS = [
   { icon: Video, key: "youtube", color: "#FF0000" },
@@ -82,8 +117,10 @@ const clock = (s: number) => {
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
 };
 
-export function PilotShell() {
+export function PilotShell({ title, computers }: { title?: string; computers?: ReactNode } = {}) {
   const t = useTranslations("dashboard.pilot");
+  const heading = title ?? t("title");
+  const [showComputers, setShowComputers] = useState(false);
   const [permitted, setPermitted] = useState(false);
   const [messages, setMessages] = useState<PilotMessage[]>([]);
   const composerRef = useRef<ChatComposerHandle>(null);
@@ -106,7 +143,7 @@ export function PilotShell() {
 
   useEffect(() => { chatEnd.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
-  const awaiting = messages.some((m) => m.role === "pilot" && (m.status === "awaiting" || m.status === "thinking"));
+  const awaiting = messages.some((m) => m.role === "pilot" && (m.status === "awaiting" || m.status === "thinking" || m.status === "computerSending"));
 
   const setStatus = (id: string, status: PilotStatus) =>
     setMessages((prev) => prev.map((m) => (m.id === id && m.role === "pilot" ? { ...m, status } : m)));
@@ -146,13 +183,22 @@ export function PilotShell() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ command, previous: prev }),
       });
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; code?: string; plan?: PilotAiPlan } | null;
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; code?: string; plan?: PilotAiPlan; device?: { id: string; label: string } | null } | null;
       if (data) void reportUsage(data);
       if (res.status === 402) return settle({ status: "noCredits" });
       if (!res.ok || !data?.ok || !data.plan) return settle({ status: "aiFailed" });
       const ai = data.plan;
       if (ai.kind === "note") return settle({ status: "awaiting", notePlan: { title: ai.title, body: ai.body, stepText: ai.stepText } });
-      if (ai.kind !== "open") return settle({ status: "unsupported", note: ai.reason === "content_not_readable" ? t("contentNotReadable") : ai.note });
+      if (ai.kind === "computer") {
+        if (!data.device) return settle({ status: "unsupported", note: t("noComputer") });
+        return settle({ status: "awaiting", computer: { command: ai.command, device: data.device, stepText: ai.stepText, note: ai.note } });
+      }
+      if (ai.kind !== "open") {
+        return settle({
+          status: "unsupported",
+          note: ai.reason === "content_not_readable" ? t("contentNotReadable") : ai.reason === "no_computer" ? t("noComputer") : ai.note,
+        });
+      }
       settle({
         status: "awaiting",
         plan: { kind: "open", app: "link", url: ai.url, appUrl: ai.appUrl, query: "", steps: [], seconds: null, appLabel: ai.appLabel, stepText: ai.stepText, note: ai.note },
@@ -162,8 +208,47 @@ export function PilotShell() {
     }
   };
 
+  // ON THE COMPUTER: Confirm stores the request (api/iowork/commands), then
+  // this follows it until the computer says how it ended. Reading answers
+  // at once; a change waits for the press on the computer, and the screen
+  // says so. Nothing here ever says "done" on its own.
+  const patchComputer = (id: string, status: PilotStatus, extra: Partial<ComputerPlan> = {}) =>
+    setMessages((all) => all.map((m) => (m.id === id && m.role === "pilot" && m.computer ? { ...m, status, computer: { ...m.computer, ...extra } } : m)));
+
+  const sendToComputer = async (id: string, comp: ComputerPlan) => {
+    patchComputer(id, "computerSending");
+    try {
+      const res = await fetch("/api/iowork/commands", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deviceId: comp.device.id, kind: comp.command.kind, args: comp.command.args }),
+      });
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; id?: string } | null;
+      if (!res.ok || !data?.ok || !data.id) return patchComputer(id, "computerFailed", { result: null });
+      const commandId = data.id;
+      patchComputer(id, "computerWaiting", { commandId });
+      const started = Date.now();
+      while (Date.now() - started < COMPUTER_FOLLOW_MS) {
+        await pauseBeforeAsking();
+        const poll = await fetch(`/api/iowork/commands?id=${encodeURIComponent(commandId)}`).catch(() => null);
+        const body = poll ? ((await poll.json().catch(() => null)) as { command?: { status: string; result: Record<string, unknown> | null } } | null) : null;
+        const c = body?.command;
+        if (!c) continue;
+        if (c.status === "awaiting_approval") patchComputer(id, "computerApprove");
+        else if (c.status === "done") return patchComputer(id, "computerDone", { result: c.result });
+        else if (c.status === "refused") return patchComputer(id, "computerRefused", { result: c.result });
+        else if (c.status === "failed") return patchComputer(id, "computerFailed", { result: c.result });
+        else if (c.status === "expired" || c.status === "cancelled") return patchComputer(id, "computerExpired");
+      }
+      patchComputer(id, "computerExpired");
+    } catch {
+      patchComputer(id, "computerFailed", { result: null });
+    }
+  };
+
   // A NOTE, saved on Confirm to the person's Notes (api/notes, source
   // "pilot"). Said as saved only when the route answered with the note.
+  // (The page that draws this is behind "iowork-tool" since 2026-12-03.)
   const saveNote = async (id: string, note: NotePlan) => {
     setStatus(id, "noting");
     try {
@@ -238,7 +323,7 @@ export function PilotShell() {
             <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full" style={{ background: `${C.blue}20`, border: `2px solid ${C.blue}40` }}>
               <Monitor className="h-8 w-8" style={{ color: C.blue }} />
             </div>
-            <h1 className="text-xl font-bold" style={{ color: C.text }}>{t("title")}</h1>
+            <h1 className="text-xl font-bold" style={{ color: C.text }}>{heading}</h1>
             <p className="text-sm" style={{ color: C.textSub }}>{t("subtitle")}</p>
           </div>
 
@@ -287,13 +372,27 @@ export function PilotShell() {
           <Monitor className="h-4 w-4" style={{ color: C.green }} />
         </div>
         <div className="min-w-0">
-          <h1 className="text-sm font-semibold" style={{ color: C.text }}>{t("title")}</h1>
+          <h1 className="text-sm font-semibold" style={{ color: C.text }}>{heading}</h1>
           <span className="text-[10px]" style={{ color: C.green }}>● {t("connected")}</span>
         </div>
-        <button type="button" onClick={revoke} className="ms-auto min-h-[44px] rounded-item px-3 text-[11px] hover:opacity-80" style={{ color: C.textSub }}>
+        {computers && (
+          <button type="button" onClick={() => setShowComputers((v) => !v)} aria-expanded={showComputers}
+            className="ms-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-item px-3 text-[11px] hover:opacity-80"
+            style={{ color: showComputers ? C.text : C.textSub, background: showComputers ? C.node : "transparent" }}>
+            <Laptop className="h-3.5 w-3.5" /> {t("computers")}
+          </button>
+        )}
+        <button type="button" onClick={revoke} className={`${computers ? "" : "ms-auto "}min-h-[44px] rounded-item px-3 text-[11px] hover:opacity-80`} style={{ color: C.textSub }}>
           {t("revoke")}
         </button>
       </div>
+      {/* THE CONNECTED COMPUTERS, one press away: connect one with its code,
+          see what is connected, disconnect (components/iowork/iowork-devices.tsx). */}
+      {computers && showComputers && (
+        <div className="bg-background px-4 py-4" style={{ borderBottom: `1px solid ${C.border}` }}>
+          <div className="mx-auto max-w-3xl">{computers}</div>
+        </div>
+      )}
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
         {messages.length === 0 && (
@@ -329,6 +428,66 @@ export function PilotShell() {
                   <p className="flex items-center gap-2 text-sm" style={{ color: C.textSub }}>
                     <ThinkingIndicator size="sm" /> {t("thinking")}
                   </p>
+                ) : msg.computer ? (
+                  <>
+                    <p className="flex items-center gap-1.5 text-[11px] font-medium" style={{ color: C.textSub }}>
+                      <Laptop className="h-3.5 w-3.5" /> {t("computerPlan", { device: msg.computer.device.label })}
+                    </p>
+                    <ol className="space-y-1.5">
+                      {msg.computer.stepText.map((label, i) => (
+                        <li key={i} className="flex items-center gap-2 text-[12px]" style={{ color: msg.status === "computerDone" ? C.green : C.text }}>
+                          {msg.status === "computerDone"
+                            ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                            : <span className="h-3 w-3 shrink-0 rounded-full" style={{ border: `1px solid ${C.textSub}` }} />}
+                          <span className="min-w-0 break-words">{label}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    <p className="truncate text-[10px]" style={{ color: C.textSub }}>{msg.computer.command.summary}</p>
+                    {msg.computer.note && <p className="text-[11px] break-words" style={{ color: C.orange }}>{msg.computer.note}</p>}
+                    {msg.status === "awaiting" && (
+                      <div className="flex gap-2 pt-1">
+                        <button type="button" onClick={() => void sendToComputer(msg.id, msg.computer!)}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-item px-4 text-xs font-semibold hover:opacity-90"
+                          style={{ background: C.blue, color: C.text }}>
+                          <Laptop className="h-3.5 w-3.5" /> {t("sendToComputer")}
+                        </button>
+                        <button type="button" onClick={() => setStatus(msg.id, "cancelled")}
+                          className="inline-flex min-h-[44px] items-center rounded-item px-4 text-xs hover:opacity-80"
+                          style={{ background: C.node, color: C.textSub, border: `1px solid ${C.border}` }}>
+                          {t("cancel")}
+                        </button>
+                      </div>
+                    )}
+                    {(msg.status === "computerSending" || msg.status === "computerWaiting") && (
+                      <p className="flex items-center gap-2 text-[12px]" style={{ color: C.textSub }}><ThinkingIndicator size="sm" /> {t("computerSent")}</p>
+                    )}
+                    {msg.status === "computerApprove" && (
+                      <p className="flex items-center gap-2 text-[12px]" style={{ color: C.orange }}><ThinkingIndicator size="sm" /> {t("computerApprove")}</p>
+                    )}
+                    {msg.status === "computerDone" && (
+                      <>
+                        <p className="flex items-center gap-1.5 text-[12px]" style={{ color: C.green }}><CheckCircle2 className="h-3.5 w-3.5" /> {t("computerDone")}</p>
+                        {resultLines(msg.computer.result).length > 0 && (
+                          <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-item p-2 text-[12px] font-sans" style={{ background: C.node, color: C.text }}>
+                            {resultLines(msg.computer.result).join("\n")}
+                          </pre>
+                        )}
+                      </>
+                    )}
+                    {msg.status === "computerRefused" && (
+                      <p className="text-[12px] break-words" style={{ color: C.orange }}>
+                        {t("computerRefused", { reason: typeof msg.computer.result?.reason === "string" ? msg.computer.result.reason : "" })}
+                      </p>
+                    )}
+                    {msg.status === "computerFailed" && (
+                      <p className="text-[12px] break-words" style={{ color: C.orange }}>
+                        {t("computerFailed", { reason: typeof msg.computer.result?.reason === "string" ? msg.computer.result.reason : "" })}
+                      </p>
+                    )}
+                    {msg.status === "computerExpired" && <p className="text-[12px]" style={{ color: C.orange }}>{t("computerExpired")}</p>}
+                    {msg.status === "cancelled" && <p className="text-[12px]" style={{ color: C.textSub }}>{t("cancelled")}</p>}
+                  </>
                 ) : msg.notePlan ? (
                   <>
                     <p className="text-[11px] font-medium" style={{ color: C.textSub }}>{t("notePlan")}</p>

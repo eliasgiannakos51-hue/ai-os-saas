@@ -5323,7 +5323,7 @@
       "permScreen": "Pilot ouvre des pages dans un nouvel onglet, ou l'app elle-même (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom) si elle est installée.",
       "permClick": "Il remplit la recherche, la minute ou l'adresse à ta place.",
       "permType": "Rien ne s'ouvre avant que tu appuies sur Confirmer.",
-      "permNote": "Piloter d'autres applis de ton ordinateur (y cliquer, y taper) demande la connexion de l'ordinateur et ne fait pas encore partie de Pilot.",
+      "permNote": "Pour travailler dans ton ordinateur (apps, fichiers), connecte-le depuis « Ordinateurs ». Chaque changement y demande « Approuver » sur l’ordinateur lui-même.",
       "grant": "Lancer Pilot",
       "connected": "Prêt — ouvre des pages et des apps",
       "empty": "Dis à Pilot quoi ouvrir",
@@ -5400,7 +5400,17 @@
       "noted": "Enregistré dans tes Notes perso.",
       "openNotes": "Ouvrir les Notes perso",
       "noteFailed": "La note n'a pas été enregistrée — vérifie la connexion et réessaie.",
-      "contentNotReadable": "Pilot ne peut pas encore regarder des vidéos ni lire des pages pour toi, il n'a donc rien écrit. Demande-lui plutôt d'ouvrir la chaîne, p. ex. « ouvre Panos Mourou sur YouTube »."
+      "contentNotReadable": "Pilot ne peut pas encore regarder des vidéos ni lire des pages pour toi, il n'a donc rien écrit. Demande-lui plutôt d'ouvrir la chaîne, p. ex. « ouvre Panos Mourou sur YouTube ».",
+      "computers": "Ordinateurs",
+      "computerPlan": "Sur l’ordinateur « {device} » :",
+      "sendToComputer": "Envoyer à l’ordinateur",
+      "computerSent": "Envoyé — en attente de l’ordinateur…",
+      "computerApprove": "Appuie sur « Approuver » dans IOWork sur ton ordinateur.",
+      "computerDone": "Fait sur l’ordinateur.",
+      "computerRefused": "L’ordinateur ne l’a pas fait : {reason}",
+      "computerFailed": "Cela n’a pas abouti. {reason}",
+      "computerExpired": "L’ordinateur n’a pas répondu. L’app IOWork est-elle ouverte ?",
+      "noComputer": "Cela se fait sur ton ordinateur : connecte-le d’abord depuis « Ordinateurs », en haut."
     },
     "notes": {
       "title": "Notes perso",

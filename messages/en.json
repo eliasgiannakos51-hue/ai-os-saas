@@ -5323,7 +5323,7 @@
       "permScreen": "Pilot opens pages in a new tab, or the app itself (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom) when it is installed.",
       "permClick": "It fills in the search, the minute or the address for you.",
       "permType": "Nothing opens until you press Confirm.",
-      "permNote": "Controlling other apps on your computer (clicking, typing inside them) needs the computer connection and is not part of Pilot yet.",
+      "permNote": "To work inside your computer (apps, files), connect it from “Computers”. Every change there needs “Approve” on the computer itself.",
       "grant": "Start Pilot",
       "connected": "Ready — opens pages and apps",
       "empty": "Tell Pilot what to open",
@@ -5400,7 +5400,17 @@
       "noted": "Saved to your Notes.",
       "openNotes": "Open Notes",
       "noteFailed": "The note was not saved — check the connection and try again.",
-      "contentNotReadable": "Pilot cannot watch videos or read pages for you yet, so it wrote nothing. Ask it to open the channel instead, e.g. “open Panos Mourou on YouTube”."
+      "contentNotReadable": "Pilot cannot watch videos or read pages for you yet, so it wrote nothing. Ask it to open the channel instead, e.g. “open Panos Mourou on YouTube”.",
+      "computers": "Computers",
+      "computerPlan": "On the computer “{device}”:",
+      "sendToComputer": "Send to the computer",
+      "computerSent": "Sent — waiting for the computer…",
+      "computerApprove": "Press “Approve” in IOWork on your computer.",
+      "computerDone": "Done on the computer.",
+      "computerRefused": "The computer did not do it: {reason}",
+      "computerFailed": "It did not happen. {reason}",
+      "computerExpired": "The computer did not answer. Is the IOWork app open?",
+      "noComputer": "This happens on your computer: connect it first from “Computers” at the top."
     },
     "notes": {
       "title": "Notes",

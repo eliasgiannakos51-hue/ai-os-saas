@@ -18,6 +18,7 @@ import { buildUsageReceipt } from "@/lib/billing/usage-receipt";
 import { resolveLanguage } from "@/lib/text/resolve-language";
 import { PILOT_AI_TOOL, asksAboutUnreadable, pilotSystemPrompt, pilotUserMessage, readAiPlan, safeWebUrl } from "@/lib/pilot/ai-plan";
 import { decodeGreekKeyboard } from "@/lib/text/greek-keyboard";
+import { isDeviceIdle } from "@/lib/iowork/pairing";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 30;
@@ -28,9 +29,14 @@ export const maxDuration = 30;
  * it may return). Called by components/pilot/pilot-shell.tsx only after
  * the rules said "unsupported", so every command the rules know stays free.
  *
+ * Pilot lives inside IOWork since 2026-12-03 (the owner: one tile, IOWork,
+ * «σαν το Pilot»), so it reads IOWork's switch. When the account has a
+ * connected computer, the model may also answer with one named operation
+ * for it, which the screen sends through api/iowork/commands on Confirm.
+ *
  * Charged like api/text-actions: reserved on an estimate, settled on the
  * measured usage, released when nothing usable came back. Behind the
- * switch "pilot-device-agent", like the page.
+ * switch "iowork-tool", like the page.
  *
  * Answers carry a `code` and no prose: the screen says it in the reader's
  * language (dashboard.pilot.*).
@@ -57,7 +63,7 @@ export async function POST(request: Request) {
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ ok: false, code: "not_authenticated" }, { status: 401 });
-    if (!(await isFeatureOn("pilot-device-agent", user))) return NextResponse.json({ ok: false, code: "not_enabled" }, { status: 403 });
+    if (!(await isFeatureOn("iowork-tool", user))) return NextResponse.json({ ok: false, code: "not_enabled" }, { status: 403 });
 
     const breaker = await checkAiCallAllowed(user.id, "pilot_plan", fingerprintRequest("pilot", command));
     if (!breaker.allowed) return NextResponse.json({ ok: false, code: breaker.code, retryAt: breaker.retryAt }, { status: 429 });
@@ -69,8 +75,18 @@ export async function POST(request: Request) {
       if (!ceiling.allowed) return NextResponse.json({ ok: false, code: "bypass_ceiling" }, { status: 429 });
     }
 
+    // The computer Pilot may act on: the most recently seen one that is not
+    // past its 30 idle days. The person's own RLS-scoped read.
+    const { data: devices } = await supabase
+      .from("iowork_devices")
+      .select("id, label, last_seen_at")
+      .eq("user_id", user.id)
+      .order("last_seen_at", { ascending: false })
+      .limit(5);
+    const device = ((devices ?? []) as { id: string; label: string; last_seen_at: string }[]).find((d) => !isDeviceIdle(d.last_seen_at)) ?? null;
+
     const language = resolveLanguage(command, "el");
-    const system = pilotSystemPrompt(language);
+    const system = pilotSystemPrompt(language, device?.label ?? null);
     const userTurn = pilotUserMessage(command, previous);
     const plan = await resolveEffectivePlan(user);
     const pricingConfig = resolvePricingConfig();
@@ -120,9 +136,12 @@ export async function POST(request: Request) {
       // email or a file is a note about something nobody here read. It is
       // dropped, and the screen says what is not available yet.
       const read = readAiPlan(call.input);
+      // And a computer operation with no computer connected has nowhere to go.
       const aiPlan = read.kind === "note" && asksAboutUnreadable(command, decodeGreekKeyboard(command))
         ? { kind: "unsupported" as const, reason: "content_not_readable" as const }
-        : read;
+        : read.kind === "computer" && !device
+          ? { kind: "unsupported" as const, reason: "no_computer" as const }
+          : read;
       const settlement = await settleReservation({
         userId: user.id,
         reservationId,
@@ -135,6 +154,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         ok: true,
         plan: aiPlan,
+        device: aiPlan.kind === "computer" && device ? { id: device.id, label: device.label } : null,
         usage: buildUsageReceipt({ creditsCharged: settlement.creditsCharged, bypass: bypassCredits, wouldHaveCharged: null }),
       });
     } catch (err) {

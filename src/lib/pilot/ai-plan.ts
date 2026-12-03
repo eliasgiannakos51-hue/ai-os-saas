@@ -20,7 +20,15 @@
  *     (ms-msdt:, search-ms:, ms-word:ofe|u|…) are not on it and cannot be;
  *   - steps and a note are short text, drawn as text, never as markup.
  * And nothing opens without the person reading it and pressing Confirm.
+ *
+ * ON A CONNECTED COMPUTER (IOWork, 2026-12-03: the owner merged Pilot into
+ * IOWork, «να ελέγχει όλο τον υπολογιστή»), the model may also answer with
+ * ONE named operation for that computer (action "computer"). It is read
+ * through readCommand of src/lib/iowork/commands.ts — the same narrow list
+ * the route that stores it uses — and the computer checks it a third time
+ * and asks the person before any change (apps/iowork/core).
  */
+import { readCommand, type IoworkCommand } from "@/lib/iowork/commands";
 
 export const PILOT_AI_TOOL = {
   name: "open_plan",
@@ -28,7 +36,16 @@ export const PILOT_AI_TOOL = {
   inputSchema: {
     type: "object",
     properties: {
-      action: { type: "string", enum: ["open", "note", "none"], description: "open: an address to open. note: write a note from what you know and save it to the person's Notes. none: nothing helps." },
+      action: { type: "string", enum: ["open", "note", "computer", "none"], description: "open: an address to open. note: write a note from what you know and save it to the person's Notes. computer: one operation on the person's connected computer (only when the message says one is connected). none: nothing helps." },
+      computer_kind: { type: "string", enum: ["list", "read", "search", "create_dir", "write_file", "copy", "move", "rename", "trash", "undo", "open_app", "quit_app"], description: "For action computer: the operation." },
+      computer_args: {
+        type: "object",
+        description: "For action computer. Paths are '<allowed folder>/<path inside it>' (e.g. 'Documents/Invoices'); list with path '' shows the allowed folders. list/read/trash/create_dir: {path}. search: {query}. write_file: {path, text}. copy/move: {from, to}. rename: {path, new_name}. open_app/quit_app: {name} — the app's name as the computer shows it (e.g. 'Microsoft Excel', 'Steam').",
+        properties: {
+          path: { type: "string" }, query: { type: "string" }, text: { type: "string" }, from: { type: "string" },
+          to: { type: "string" }, new_name: { type: "string" }, name: { type: "string" }, plan_id: { type: "string" },
+        },
+      },
       note_title: { type: "string", description: "For action note: a short title, in the person's language." },
       note_body: { type: "string", description: "For action note: the note itself, plain text with short lines, in the person's language." },
       possible: { type: "boolean", description: "False only when no link can help at all (e.g. shutting the computer down)." },
@@ -57,7 +74,8 @@ const MAX = { url: 2000, step: 140, steps: 5, note: 400, app: 60, noteTitle: 300
 export type PilotAiPlan =
   | { kind: "open"; appLabel: string; url: string; appUrl?: string; stepText: string[]; note?: string }
   | { kind: "note"; title: string; body: string; stepText: string[] }
-  | { kind: "unsupported"; note?: string; reason?: "content_not_readable" };
+  | { kind: "computer"; command: IoworkCommand; stepText: string[]; note?: string }
+  | { kind: "unsupported"; note?: string; reason?: "content_not_readable" | "no_computer" };
 
 const str = (v: unknown, max: number): string | null =>
   typeof v === "string" && v.trim() ? v.trim().slice(0, max) : null;
@@ -97,6 +115,12 @@ export function readAiPlan(input: unknown): PilotAiPlan {
     const steps = (Array.isArray(o.steps) ? o.steps : []).map((s) => str(s, MAX.step)).filter((s): s is string => s !== null).slice(0, MAX.steps);
     return { kind: "note", title: str(o.note_title, MAX.noteTitle) ?? body.split("\n")[0].slice(0, 80), body, stepText: steps };
   }
+  if (o.action === "computer") {
+    const command = readCommand(o.computer_kind, o.computer_args);
+    if (!command) return { kind: "unsupported", note };
+    const steps = (Array.isArray(o.steps) ? o.steps : []).map((s) => str(s, MAX.step)).filter((s): s is string => s !== null).slice(0, MAX.steps);
+    return { kind: "computer", command, stepText: steps.length ? steps : [command.summary], note };
+  }
   if (o.possible !== true || o.action === "none") return { kind: "unsupported", note };
   const url = safeWebUrl(o.web_url);
   if (!url) return { kind: "unsupported", note };
@@ -123,9 +147,17 @@ export function asksAboutUnreadable(command: string, greekReading: string): bool
   return UNREADABLE.test(command) || UNREADABLE.test(greekReading) || UNREADABLE.test(plain(greekReading));
 }
 
-/** The system prompt. `language` is the code the steps are written in. */
-export function pilotSystemPrompt(language: string): string {
+/** The system prompt. `language` is the code the steps are written in;
+ *  `computer` is the connected computer's name, or null when there is none. */
+export function pilotSystemPrompt(language: string, computer: string | null = null): string {
   return [
+    ...(computer
+      ? [
+          `The person's computer "${computer}" is connected through the IOWork app. For anything ON that computer — opening or closing an installed app or game, finding, reading, creating, copying, moving, renaming or trashing files and folders — use action computer with ONE operation. Paths start with the name of a folder the person allowed; if you do not know the folder names, first use list with path "".`,
+          "Trash only moves to the app's undo store, and every change waits for the person to press Approve on the computer itself. Never put commands, scripts or shell text into any field.",
+          "Websites still use action open.",
+        ]
+      : []),
     "You are Pilot inside IONEXA. A person typed a command; turn it into ONE address their browser opens after they press Confirm.",
     "Pick the address that lands as close to the result as a link can: the search already typed, the exact page, the chart at its interval, the map route, the compose screen with the text filled in.",
     "Use app_url only when you are sure of that app's own link format and the command is about that app; always give web_url too, which is used when the app is not installed.",
@@ -133,7 +165,9 @@ export function pilotSystemPrompt(language: string): string {
     "A link opens; it cannot click, type or send inside an app afterwards. When the command asks for more than a link can do, still give the closest address, and say in the note exactly what is left for the person.",
     "When the command asks to WRITE or KEEP something you can write from your own knowledge (a recipe, an explanation, a plan, a list, a summary of a well-known topic), use action note: write the note itself in note_body and it is saved to the person's Notes.",
     "If the command is about what is INSIDE a video, a channel, a page, an article, an email or a file (watch it, learn from it, summarise it, take notes on it), action MUST be open — the closest address, e.g. the channel's search — and NEVER note: not a summary, not a note explaining how to do it yourself. You cannot read those here; say so in the note field.",
-    "Set possible to false only when no address helps at all (turning the computer off, deleting files, anything outside a browser or app link).",
+    computer
+      ? "Set possible to false only when neither an address nor one computer operation helps (turning the computer off, changing security settings)."
+      : "Set possible to false only when no address helps at all (turning the computer off, deleting files, anything outside a browser or app link).",
     "Never produce an address that pays, sends money, places an order, deletes anything or signs in on the person's behalf: open the page and let them act.",
     `Write the steps and the note in the language whose code is "${language}", short and plain. Steps describe what the address itself does, nothing more.`,
   ].join("\n");

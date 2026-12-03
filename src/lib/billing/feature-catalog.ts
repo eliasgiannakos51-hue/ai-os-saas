@@ -655,7 +655,8 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     id: "pilot",
     group: "run",
     minPlan: "free",
-    sidebar: ["/dashboard/pilot"],
+    // The sidebar's Pilot row opens IOWork, where Pilot lives since 2026-12-03.
+    sidebar: ["/dashboard/iowork"],
     pages: ["pilot"],
     // What the rules know is free; the fallback that asks a model for an
     // address (api/pilot/plan) reserves and settles like text-actions.

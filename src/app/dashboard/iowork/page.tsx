@@ -2,12 +2,11 @@ import { pageTitle } from "@/lib/page-title";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
-import { Laptop } from "lucide-react";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { logApiError } from "@/lib/log-error";
-import { PageHeader } from "@/components/dashboard/page-header";
+import { PilotShell } from "@/components/pilot/pilot-shell";
 import { ComingSoonShell } from "@/components/tools/coming-soon-shell";
 import { isDeviceIdle, MAX_DEVICES_PER_USER, PAIRING_TTL_MINUTES } from "@/lib/iowork/pairing";
 import { IoworkDevices, type IoworkDevice } from "@/components/iowork/iowork-devices";
@@ -24,12 +23,12 @@ type Row = Omit<IoworkDevice, "idle">;
  * IOWORK (the owner's "IOWORK: ΛΕΙΤΟΥΡΓΙΚΟ, ΚΟΜΜΑΤΙ ΚΟΜΜΑΤΙ", 2026-10-25),
  * Φάση 1 κομμάτι 2, behind the switch "iowork-tool".
  *
- * ONLY THE WEB HALF EXISTS. The desktop app is not written and not
- * packaged (docs/IOWORK-TECH.md: the technology is chosen, the signing
- * accounts are not open). What works here is the account's side of §3 of
- * the approved docs/IOWORK-SECURITY-PLAN.md — type the code a computer is
- * showing, see what is connected, disconnect one — and the screen says in
- * its first line that there is nothing to install yet.
+ * SINCE 2026-12-03 THIS IS ALSO PILOT. The owner merged the two tiles:
+ * the screen is components/pilot/pilot-shell.tsx, titled IOWork, and the
+ * account's side of §3 of the approved docs/IOWORK-SECURITY-PLAN.md — type
+ * the code a computer is showing, see what is connected, disconnect one —
+ * sits behind its «Υπολογιστές» button. /dashboard/pilot redirects here.
+ * The desktop app's checks live in apps/iowork (core, agent).
  *
  * THE SWITCH STAYS NARROWER HERE THAN ANYWHERE ELSE, by the owner's own
  * instruction: «Ανοίγει πρώτα ΜΟΝΟ για μένα», and the tile's «Σύντομα»
@@ -69,12 +68,14 @@ export default async function IoworkPage() {
     idle: isDeviceIdle(d.last_seen_at),
   }));
 
+  // ONE TILE, THE PILOT'S SCREEN (the owner, 2026-12-03: «βγάλε το
+  // τετραγωνάκι του pilot, κράτα του iowork, σε design σαν το pilot»):
+  // permission, then a chat that opens pages and apps and, on a connected
+  // computer, works on it. The computers are one press away in its header.
   return (
-    <div className="min-h-full">
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
-        <PageHeader helpKey="help.iowork" icon={Laptop} title={t("dashboard.tools.names.iowork")} />
-        <IoworkDevices initialDevices={devices} max={MAX_DEVICES_PER_USER} maxWaitMinutes={PAIRING_TTL_MINUTES} />
-      </div>
-    </div>
+    <PilotShell
+      title={t("dashboard.tools.names.iowork")}
+      computers={<IoworkDevices initialDevices={devices} max={MAX_DEVICES_PER_USER} maxWaitMinutes={PAIRING_TTL_MINUTES} />}
+    />
   );
 }

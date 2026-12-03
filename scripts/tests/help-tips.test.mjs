@@ -167,6 +167,10 @@ const NO_HEADER_EXEMPT = new Map([
     "not a page: a permanentRedirect to /dashboard/search, kept so a bookmark to the record search's old address does not 404. A header on it would render for nobody",
   ],
   [
+    "src/app/dashboard/pilot/page.tsx",
+    "not a page: a permanentRedirect to /dashboard/iowork, where Pilot lives since 2026-12-03, kept so an old link does not 404. A header on it would render for nobody",
+  ],
+  [
     "src/app/dashboard/projects/[id]/page.tsx",
     "not a page: a redirect into /dashboard/projects?id=, which both the list and the per-project detail merged into on 2026-10-28 (Projects ΝΕΑ ΟΘΟΝΗ Κομμάτι 1); the tip that page carried now belongs to the merged \"projects\" entry, so a header here would render for nobody",
   ],
@@ -207,8 +211,8 @@ const NO_HEADER_EXEMPT = new Map([
     "Behind the switch 'user-notes' (2026-12-03), Coming Soon for everyone else. A list and an editor: the empty list says what to do («Πάτα Νέα, ή ζήτα από τον Pilot…»), in ten languages; a tip would repeat it.",
   ],
   [
-    "src/app/dashboard/pilot/page.tsx",
-    "Behind the switch 'pilot-device-agent' and notFound() for everyone else (2026-12-01). The component (pilot-shell.tsx) carries its own title, a subtitle saying what it does and a «How it works» box saying what it does not, in ten languages; a tip would repeat them.",
+    "src/app/dashboard/iowork/page.tsx",
+    "Pilot's screen since 2026-12-03 (components/pilot/pilot-shell.tsx), which carries its own title, a subtitle saying what it does and a «How it works» box saying what it does not, in ten languages. The IOWork tip moved into the computers panel it explains (components/iowork/iowork-devices.tsx, registered in lib/help-tips.ts).",
   ],
   ...["audio", "avatars", "3d", "editing", "films", "translate", "video-studio"].map((slug) => [
     `src/app/dashboard/${slug}/page.tsx`,

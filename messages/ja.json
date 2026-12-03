@@ -5323,7 +5323,7 @@
       "permScreen": "Pilotは新しいタブでページを開くか、インストール済みならアプリ自体（Telegram、Spotify、WhatsApp、Discord、Slack、Zoom）を開きます。",
       "permClick": "検索語・時間・住所を代わりに入力します。",
       "permType": "「確認」を押すまで何も開きません。",
-      "permNote": "パソコン上の他のアプリの操作（クリックや入力）にはパソコン接続が必要で、まだPilotには含まれていません。",
+      "permNote": "コンピューターの中(アプリ、ファイル)で作業するには、「コンピューター」から接続してください。そこでの変更はすべて、コンピューター本体での「承認」が必要です。",
       "grant": "Pilotを開始",
       "connected": "準備完了 — ページとアプリを開きます",
       "empty": "Pilotに開くものを伝えましょう",
@@ -5400,7 +5400,17 @@
       "noted": "メモに保存しました。",
       "openNotes": "メモを開く",
       "noteFailed": "メモは保存されませんでした — 接続を確認してもう一度お試しください。",
-      "contentNotReadable": "Pilotはまだ動画を見たりページを読んだりできないため、何も書きませんでした。代わりにチャンネルを開くよう頼んでください（例：「YouTubeでPanos Mourouを開いて」）。"
+      "contentNotReadable": "Pilotはまだ動画を見たりページを読んだりできないため、何も書きませんでした。代わりにチャンネルを開くよう頼んでください（例：「YouTubeでPanos Mourouを開いて」）。",
+      "computers": "コンピューター",
+      "computerPlan": "コンピューター「{device}」で:",
+      "sendToComputer": "コンピューターに送る",
+      "computerSent": "送信しました — コンピューターを待っています…",
+      "computerApprove": "コンピューターの IOWork で「承認」を押してください。",
+      "computerDone": "コンピューターで完了しました。",
+      "computerRefused": "コンピューターは実行しませんでした: {reason}",
+      "computerFailed": "実行できませんでした。{reason}",
+      "computerExpired": "コンピューターが応答しませんでした。IOWork アプリは開いていますか?",
+      "noComputer": "これはあなたのコンピューターで行います。まず上の「コンピューター」から接続してください。"
     },
     "notes": {
       "title": "メモ",

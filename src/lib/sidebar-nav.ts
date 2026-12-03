@@ -287,7 +287,8 @@ export const MAIN_SIDEBAR_GROUPS: SidebarGroupConfig[] = [
           "route stay, and the URL keeps working for anyone who has it.",
       },
       { href: "/dashboard/automation", label: "Automation", icon: MODULE_ICONS.automation, hintKey: "automation" },
-      { href: "/dashboard/pilot", label: "Pilot", icon: PILOT_ICON, hintKey: "pilot" },
+      // IOWork, with Pilot inside it (2026-12-03). Was "/dashboard/pilot", which now redirects here.
+      { href: "/dashboard/iowork", label: "Pilot", icon: PILOT_ICON, hintKey: "pilot" },
       // RETIRED, NOT DELETED, and not `hidden` either — the difference is
       // written out in lib/sidebar-visibility.ts. The page still serves
       // anyone with the URL and the agent_templates table is untouched,

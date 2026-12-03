@@ -5323,7 +5323,7 @@
       "permScreen": "Pilot öffnet Seiten in einem neuen Tab oder die App selbst (Telegram, Spotify, WhatsApp, Discord, Slack, Zoom), wenn sie installiert ist.",
       "permClick": "Er füllt Suche, Minute oder Adresse für dich aus.",
       "permType": "Nichts öffnet sich, bevor du Bestätigen drückst.",
-      "permNote": "Andere Apps auf deinem Computer steuern (darin klicken, tippen) braucht die Computerverbindung und gehört noch nicht zu Pilot.",
+      "permNote": "Um in deinem Computer zu arbeiten (Apps, Dateien), verbinde ihn über „Computer“. Jede Änderung dort braucht „Genehmigen“ am Computer selbst.",
       "grant": "Pilot starten",
       "connected": "Bereit — öffnet Seiten und Apps",
       "empty": "Sag Pilot, was er öffnen soll",
@@ -5400,7 +5400,17 @@
       "noted": "In deinen Notizen gespeichert.",
       "openNotes": "Notizen öffnen",
       "noteFailed": "Die Notiz wurde nicht gespeichert — prüf die Verbindung und versuch es erneut.",
-      "contentNotReadable": "Pilot kann noch keine Videos ansehen oder Seiten für dich lesen, daher hat er nichts geschrieben. Bitte ihn stattdessen, den Kanal zu öffnen, z. B. „öffne Panos Mourou auf YouTube“."
+      "contentNotReadable": "Pilot kann noch keine Videos ansehen oder Seiten für dich lesen, daher hat er nichts geschrieben. Bitte ihn stattdessen, den Kanal zu öffnen, z. B. „öffne Panos Mourou auf YouTube“.",
+      "computers": "Computer",
+      "computerPlan": "Auf dem Computer „{device}“:",
+      "sendToComputer": "An den Computer senden",
+      "computerSent": "Gesendet — wartet auf den Computer…",
+      "computerApprove": "Drücke „Genehmigen“ in IOWork auf deinem Computer.",
+      "computerDone": "Auf dem Computer erledigt.",
+      "computerRefused": "Der Computer hat es nicht ausgeführt: {reason}",
+      "computerFailed": "Es hat nicht geklappt. {reason}",
+      "computerExpired": "Der Computer hat nicht geantwortet. Ist die IOWork-App geöffnet?",
+      "noComputer": "Das passiert auf deinem Computer: verbinde ihn zuerst oben über „Computer“."
     },
     "notes": {
       "title": "Notizen",

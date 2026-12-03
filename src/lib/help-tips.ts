@@ -183,7 +183,9 @@ export const HELP_TIPS: HelpTip[] = [
     // other page — this is the one tool that reaches into the person's own
     // computer — so the tip leads with the boundary, not the benefit.
     id: "iowork",
-    file: "src/app/dashboard/iowork/page.tsx",
+    // In the computers panel since 2026-12-03: the page is Pilot's screen
+    // (components/pilot/pilot-shell.tsx), which draws no shared header.
+    file: "src/components/iowork/iowork-devices.tsx",
     keyPrefix: "help.iowork",
     corrects: "that connecting a computer gives Ionexa the run of it, or that it could reach passwords, keys or folders nobody picked",
   },

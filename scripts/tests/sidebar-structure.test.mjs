@@ -103,7 +103,7 @@ const FUTURE = [
     "/dashboard/voice", "/dashboard/learning", "/dashboard/decisions",
   ] },
   { heading: "Run", hrefs: [
-    "/dashboard/agents", "/dashboard/automation", "/dashboard/pilot", "/dashboard/marketplace",
+    "/dashboard/agents", "/dashboard/automation", "/dashboard/iowork", "/dashboard/marketplace",
     "/dashboard/workflows", "/dashboard/scheduled-jobs", "/dashboard/operations",
     "/dashboard/browser", "/dashboard/computer",
   ] },

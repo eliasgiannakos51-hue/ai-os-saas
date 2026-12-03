@@ -50,7 +50,7 @@ check("the route drops such a note whatever the model said", /read\.kind === "no
 
 console.log("\n== 4. the route ==");
 const route = readFileSync("src/app/api/pilot/plan/route.ts", "utf8").replace(/\/\/.*$/gm, "");
-check("behind the same switch as the page", /isFeatureOn\("pilot-device-agent", user\)/.test(route));
+check("behind the same switch as the page", /isFeatureOn\("iowork-tool", user\)/.test(route));
 check("reserves before the call, settles after, releases on nothing", /reserveCredits\(/.test(route) && /settleReservation\(/.test(route) && (route.match(/releaseReservation\(/g) ?? []).length >= 2);
 check("the circuit breaker runs first", route.indexOf("checkAiCallAllowed(") < route.indexOf("runCompletion("));
 check("the answer is the forced tool, read through readAiPlan", /toolChoice: \{ type: "tool", name: PILOT_AI_TOOL\.name \}/.test(route) && /readAiPlan\(call\.input\)/.test(route));
@@ -60,6 +60,22 @@ const shell = readFileSync("src/components/pilot/pilot-shell.tsx", "utf8").repla
 check("askModel is called only for an unsupported plan", /if \(plan\.kind === "unsupported"\) void askModel\(/.test(shell));
 check("a model's plan waits for Confirm like any other", /settle\(\{\s*status: "awaiting",/.test(shell));
 check("402 is said as not enough credits, anything else as a failure", /res\.status === 402\) return settle\(\{ status: "noCredits" \}\)/.test(shell) && /settle\(\{ status: "aiFailed" \}\)/.test(shell));
+
+console.log("\n== 5. on a connected computer (IOWork, 2026-12-03) ==");
+{
+  const open = a.readAiPlan({ action: "computer", computer_kind: "open_app", computer_args: { name: "Steam" }, steps: ["Άνοιγμα Steam"] });
+  check("one named operation is kept", open.kind === "computer" && open.command.kind === "open_app" && open.command.args.name === "Steam");
+  check("a kind outside the list is unsupported", a.readAiPlan({ action: "computer", computer_kind: "shell", computer_args: { cmd: "rm -rf /" }, steps: ["x"] }).kind === "unsupported");
+  check("an app name carrying a command is unsupported", a.readAiPlan({ action: "computer", computer_kind: "open_app", computer_args: { name: "calc & del /q *" }, steps: ["x"] }).kind === "unsupported");
+  check("a full path is unsupported (labels only)", a.readAiPlan({ action: "computer", computer_kind: "trash", computer_args: { path: "C:/Users/x" }, steps: ["x"] }).kind === "unsupported");
+  check("no steps falls back to the command's own summary", a.readAiPlan({ action: "computer", computer_kind: "list", computer_args: { path: "" } }).stepText?.[0] === "list the allowed folders");
+  check("the prompt names the computer only when one is connected", /connected through the IOWork app/.test(a.pilotSystemPrompt("el", "Ηλίας-PC")) && !/IOWork/.test(a.pilotSystemPrompt("el", null)));
+  check("the prompt forbids shell text in any field", /Never put commands, scripts or shell text/.test(a.pilotSystemPrompt("el", "PC")));
+  check("the route drops a computer plan when no computer is connected", /read\.kind === "computer" && !device[\s\S]{0,80}no_computer/.test(route));
+  check("the route offers only a non-idle device of the user's own", /from\("iowork_devices"\)[\s\S]{0,120}\.eq\("user_id", user\.id\)/.test(route) && /isDeviceIdle\(d\.last_seen_at\)/.test(route));
+  check("the screen sends it through api/iowork/commands, never runs it itself", /fetch\("\/api\/iowork\/commands"/.test(shell));
+  check("…and says done only when the computer said done", /c\.status === "done"\) return patchComputer\(id, "computerDone"/.test(shell) && !/patchComputer\(id, "computerDone"\)(?!.)/.test(shell));
+}
 
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

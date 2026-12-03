@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Laptop, Trash2 } from "lucide-react";
 import { useToast } from "@/components/toast/toast-context";
+import { HelpTip } from "@/components/ui/help-tip";
 import { getErrorMessage } from "@/lib/get-error-message";
 import { formatDateTime } from "@/lib/format-number";
 
@@ -233,6 +234,11 @@ export function IoworkDevices({
 
   return (
     <div className="space-y-6">
+      {/* The page has no shared header since Pilot moved in (2026-12-03), so
+          the tip that leads with the boundary lives with the computers. */}
+      <div className="flex justify-end">
+        <HelpTip helpKey="help.iowork" />
+      </div>
       <p className="notice-warning px-4 py-3 text-sm">{t("noAppYet")}</p>
 
       {preview ? (

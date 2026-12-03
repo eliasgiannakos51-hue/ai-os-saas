@@ -70,11 +70,13 @@ const OWNER_LIST = [
   ["make", "threeD"],
   ["make", "video"], ["make", "films"], ["make", "editing"], ["make", "avatars"],
   ["make", "audio"], ["make", "coding"],
-  ["runAlone", "agents"], ["runAlone", "automations"], ["runAlone", "pilot"], ["runAlone", "iowork"],
+  ["runAlone", "agents"], ["runAlone", "automations"], ["runAlone", "iowork"],
   ["organise", "projects"],
 ];
-check("the registry is exactly the owner's 27 (24 plus 3D, 2026-10-31, Pilot, 2026-12-02, and Notes, 2026-12-03), in his order, each in his group",
-  ALL_TOOLS.length === 27 && OWNER_LIST.every(([g, k], i) => ALL_TOOLS[i].name === k && ALL_TOOLS[i].group === g),
+// 27 -> 26 on 2026-12-03: the owner merged Pilot into IOWork («βγάλε το
+// τετραγωνάκι του pilot, κράτα του iowork»).
+check("the registry is exactly the owner's 26 (24 plus 3D, 2026-10-31, and Notes, 2026-12-03; Pilot, added 2026-12-02, merged into IOWork 2026-12-03), in his order, each in his group",
+  ALL_TOOLS.length === 26 && OWNER_LIST.every(([g, k], i) => ALL_TOOLS[i].name === k && ALL_TOOLS[i].group === g),
   ALL_TOOLS.map((t) => `${t.group}/${t.name}`).join(", "));
 check("...six groups, in the owner's order, Learn last and carrying no big tile",
   ALL_TOOLS_GROUP_ORDER.join(",") === "record,ask,make,runAlone,organise,learn" &&

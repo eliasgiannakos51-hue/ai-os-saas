@@ -26,6 +26,8 @@ import { getPlan } from "@/lib/billing/plans";
 export const PERMANENT_MOVES: Readonly<Record<string, string>> = {
   // app/dashboard/memory/page.tsx explains the move.
   "/dashboard/memory": "/dashboard/search",
+  // app/dashboard/pilot/page.tsx explains the move (Pilot into IOWork, 2026-12-03).
+  "/dashboard/pilot": "/dashboard/iowork",
 };
 
 export type OnboardingRead = {

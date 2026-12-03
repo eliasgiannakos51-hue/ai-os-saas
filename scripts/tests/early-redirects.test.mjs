@@ -93,6 +93,7 @@ const HANDLED = {
   "src/app/dashboard/overview/page.tsx": "middleware: onboardingRedirectTarget",
   "src/app/dashboard/team/page.tsx": "middleware: teamRedirectTarget",
   "src/app/dashboard/memory/page.tsx": "middleware: PERMANENT_MOVES",
+  "src/app/dashboard/pilot/page.tsx": "middleware: PERMANENT_MOVES (Pilot moved into IOWork, 2026-12-03)",
   // Analyze and Files merged 2026-10-22 (the owner's message after
   // #332): this address redirects to /dashboard/data-analysis (carrying
   // ?record= forward) for everybody — the switch "tool-shell" that used to

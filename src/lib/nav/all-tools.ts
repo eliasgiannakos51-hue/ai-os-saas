@@ -30,7 +30,7 @@ export type AllToolsNameKey =
   | "myStuff" | "connect" | "meetings" | "analyze" | "research" | "translate"
   | "rebuild" | "site" | "apps" | "games" | "document" | "slides" | "posts"
   | "image" | "threeD" | "video" | "films" | "editing" | "avatars" | "audio" | "coding"
-  | "agents" | "automations" | "pilot" | "notes" | "iowork" | "projects"
+  | "agents" | "automations" | "notes" | "iowork" | "projects"
   // Kept so other screens can still read a name/line that is no longer a
   // tile of its own (components/analyze/analyze-shell.tsx reads
   // names.files for its work pane's title).
@@ -164,22 +164,16 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   // 4. ΤΡΕΞΕ ΜΟΝΟ ΤΟΥ
   { name: "agents", group: "runAlone", href: "/dashboard/agents", ready: true },
   { name: "automations", group: "runAlone", href: "/dashboard/automation", ready: true },
-  // PILOT (2026-12-01/02, the owner's "τετράγωνο στο ionexa"): a command in
-  // words opens, after Confirm, as a real page — lib/pilot/intent.ts. The
-  // 26th tile. Same shape as 3D: the page reads the switch
-  // "pilot-device-agent" (owner + test account first) and everyone else
-  // gets the Coming Soon screen; `ready` flips to true the day the owner
-  // opens the switch to everyone on /dashboard/system-health.
-  {
-    name: "pilot", group: "runAlone", href: "/dashboard/pilot", ready: false,
-    waitingFor: "works for the owner and the test account behind 'pilot-device-agent'; flips to ready when the owner opens that switch to everyone",
-  },
+  // IOWORK, WITH PILOT INSIDE IT (the owner, 2026-12-03: «βγάλε το
+  // τετραγωνάκι του pilot, κράτα του iowork, σε design σαν το pilot»). The
+  // Pilot tile of 2026-12-01 is gone; its screen is this tile's page, and
+  // /dashboard/pilot redirects here (lib/nav/early-redirects.ts).
   {
     name: "iowork", group: "runAlone", href: "/dashboard/iowork", ready: false,
-    // The security plan is approved (2026-10-25). What is still missing is
-    // the two unanswered questions of its §8 and the signing accounts they
-    // decide — docs/IOWORK-TECH.md carries both, with costs.
-    waitingFor: "security plan approved; needs the owner's answers on Mac-first vs both and the signing accounts (docs/IOWORK-TECH.md), then signed desktop apps",
+    // Works for the owner and the test account behind "iowork-tool". What
+    // keeps it Σύντομα for everyone: the desktop app is not released, and
+    // no build goes to customers unsigned (docs/IOWORK-SECURITY-PLAN.md §9).
+    waitingFor: "works for the owner and the test account behind 'iowork-tool'; the desktop app still has to be built, signed (docs/IOWORK-TECH.md) and independently reviewed",
   },
   // 5. ΟΡΓΑΝΩΣΕ
   { name: "projects", group: "organise", href: "/dashboard/projects", ready: true },

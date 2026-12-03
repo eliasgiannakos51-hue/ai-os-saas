@@ -50,14 +50,14 @@ const MUTANTS = [
     file: GROUPS,
     from: '  { name: "automations", group: "runAlone", href: "/dashboard/automation", ready: true },\n',
     to: "",
-    expect: "the registry is exactly the owner's 25",
+    expect: "the registry is exactly the owner's 26",
   },
   {
     name: "a tile moves to another group than the owner put it in",
     file: GROUPS,
     from: '{ name: "agents", group: "runAlone"',
     to: '{ name: "agents", group: "organise"',
-    expect: "the registry is exactly the owner's 25",
+    expect: "the registry is exactly the owner's 26",
   },
   {
     name: "Learn gets a big tile of its own",

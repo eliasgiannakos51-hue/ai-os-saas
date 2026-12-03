@@ -115,7 +115,7 @@ export const NAV_STATIC_SEGMENTS: readonly string[] = [
   // Notes (2026-12-03): the person's own notes, behind "user-notes".
   "notes",
   "payments",
-  // IONEXA Pilot (2026-12-01): device control agent, behind "pilot-device-agent".
+  // IONEXA Pilot (2026-12-01): since 2026-12-03 a redirect to /dashboard/iowork, where Pilot now lives.
   "pilot",
   "predictions",
   "presentations",

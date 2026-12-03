@@ -5411,7 +5411,8 @@
       "computerFailed": "Non è riuscito. {reason}",
       "computerExpired": "Il computer non ha risposto. L’app IOWork è aperta?",
       "noComputer": "Questo avviene sul tuo computer: collegalo prima da «Computer», in alto.",
-      "computerRunning": "Pilot sta usando il tuo computer… Muovi il mouse o premi «Ferma» lì per fermarlo."
+      "computerRunning": "Pilot sta usando il tuo computer… Muovi il mouse o premi «Ferma» lì per fermarlo.",
+      "computerRestarting": "Riavvio tra 60 secondi sul tuo computer — puoi annullarlo lì."
     },
     "notes": {
       "title": "Appunti",

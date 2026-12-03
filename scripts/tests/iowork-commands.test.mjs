@@ -64,5 +64,18 @@ const mig = readFileSync("supabase/migrations/20261204000000_iowork_commands.sql
 check("migration: RLS on, select own only, no client writes", /enable row level security/.test(mig) && /for select using \(auth\.uid\(\) = user_id\)/.test(mig) && /revoke insert, update, delete on public\.iowork_commands from anon, authenticated/.test(mig));
 check("migration: the kinds column is bounded and statuses are a closed list", /char_length\(kind\) <= 40/.test(mig) && /status in \('pending'/.test(mig));
 
+console.log("\n== 5. settings, install, uninstall, restart (§9, 2026-12-03) ==");
+check("volume 0–100 only", c.readCommand("setting", { name: "volume", value: 40 })?.args.value === "40" && c.readCommand("setting", { name: "volume", value: 101 }) === null && c.readCommand("setting", { name: "volume", value: -1 }) === null);
+check("dark mode on/off", c.readCommand("setting", { name: "dark_mode", value: "on" })?.args.value === "on" && c.readCommand("setting", { name: "dark_mode", value: true })?.args.value === "on" && c.readCommand("setting", { name: "dark_mode", value: "maybe" }) === null);
+check("no other setting can be named", ["firewall", "filevault", "uac", "password", "updates"].every((n) => c.readCommand("setting", { name: n, value: "off" }) === null));
+check("settings pages: ordinary ones only", c.readCommand("open_settings", { page: "Sound" })?.args.page === "sound" && ["privacy", "security", "users", "update", "ms-settings:privacy"].every((p) => c.readCommand("open_settings", { page: p }) === null));
+check("the page list matches the computer's (system.rs SETTINGS_PAGES)", (() => { const rs = readFileSync("apps/iowork/core/src/system.rs", "utf8"); const m = rs.match(/pub const SETTINGS_PAGES: &\[&str\] = &\[([\s\S]*?)\];/); return !!m && JSON.stringify([...m[1].matchAll(/"([a-z]+)"/g)].map((x) => x[1])) === JSON.stringify([...c.SETTINGS_PAGES]); })());
+for (const bad of ["--source=evil", "-h", "https://evil.example/x.exe", "C:\\x.exe", "a;b", "a && calc", "../x", ""]) {
+  check(`package refused: ${JSON.stringify(bad)}`, c.readCommand("install", { package: bad }) === null && c.readCommand("uninstall", { package: bad }) === null);
+}
+check("a catalogue id is kept", c.readCommand("install", { package: "Valve.Steam" })?.args.package === "Valve.Steam");
+check("restart carries nothing and says it counts down", c.readCommand("restart", { now: true })?.summary.includes("60-second countdown") && JSON.stringify(c.readCommand("restart", {}).args) === "{}");
+check("none of them is a reading kind", ["setting", "open_settings", "install", "uninstall", "restart"].every((k) => !c.READ_ONLY_KINDS.has(k)));
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

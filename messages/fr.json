@@ -5411,7 +5411,8 @@
       "computerFailed": "Cela n’a pas abouti. {reason}",
       "computerExpired": "L’ordinateur n’a pas répondu. L’app IOWork est-elle ouverte ?",
       "noComputer": "Cela se fait sur ton ordinateur : connecte-le d’abord depuis « Ordinateurs », en haut.",
-      "computerRunning": "Pilot utilise ton ordinateur… Bouge la souris ou appuie sur « Arrêter » là-bas pour l’arrêter."
+      "computerRunning": "Pilot utilise ton ordinateur… Bouge la souris ou appuie sur « Arrêter » là-bas pour l’arrêter.",
+      "computerRestarting": "Redémarrage dans 60 secondes sur ton ordinateur — tu peux l’annuler là-bas."
     },
     "notes": {
       "title": "Notes perso",

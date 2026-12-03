@@ -5411,7 +5411,8 @@
       "computerFailed": "No se hizo. {reason}",
       "computerExpired": "El ordenador no respondió. ¿Está abierta la app IOWork?",
       "noComputer": "Esto se hace en tu ordenador: conéctalo primero desde «Ordenadores», arriba.",
-      "computerRunning": "Pilot está usando tu ordenador… Mueve el ratón o pulsa «Detener» allí para pararlo."
+      "computerRunning": "Pilot está usando tu ordenador… Mueve el ratón o pulsa «Detener» allí para pararlo.",
+      "computerRestarting": "Reinicio en 60 segundos en tu ordenador — puedes cancelarlo allí."
     },
     "notes": {
       "title": "Notas",

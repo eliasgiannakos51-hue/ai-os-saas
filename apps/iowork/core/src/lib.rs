@@ -18,6 +18,9 @@
 //! - `log`: what was asked, what was approved, what happened (plan §4).
 //! - `apps`: opening and closing installed apps by name (§9), behind the
 //!   same approval as every change.
+//! - `system`: settings (volume, dark mode, a settings page), install from
+//!   the official catalogue, uninstall (never the system), restart after a
+//!   countdown — §9, each a change behind the press.
 //! - `screen`: one approved task on the screen — mouse, keyboard, looking —
 //!   checked action by action (§9: never into a password field or a shell).
 
@@ -27,3 +30,4 @@ pub mod guard;
 pub mod log;
 pub mod ops;
 pub mod screen;
+pub mod system;

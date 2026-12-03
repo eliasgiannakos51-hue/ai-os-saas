@@ -23,7 +23,7 @@ impl Hands for FakeHands {
     fn capture(&mut self) -> Result<Shot, String> { Ok(Shot { jpeg_base64: "AAAA".into(), width: 1280, height: 800 }) }
     fn context(&mut self, _s: &Shot) -> ScreenContext {
         if let Some(n) = self.grab_after { if self.done.len() >= n { self.pointer = Some((5, 5)); } }
-        ScreenContext { password_field: self.password, front_app: Some(self.front.clone()), pointer: self.pointer, screen: (1280, 800) }
+        ScreenContext { password_field: self.password, front_app: Some(self.front.clone()), front_title: None, pointer: self.pointer, screen: (1280, 800) }
     }
     fn perform(&mut self, a: &Action, _s: &Shot) -> Result<(), String> {
         if let Action::Click { x, y, .. } | Action::Move { x, y } = a { self.pointer = Some((*x, *y)); }

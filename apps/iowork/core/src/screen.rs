@@ -15,6 +15,9 @@
 //! - no shortcut that opens a run box, a task killer or a lock screen;
 //! - the person takes over by moving the mouse: if the pointer is not where
 //!   the last action left it, the session stops;
+//! - NOTHING AT ALL — not a click — while a security window is in front:
+//!   privacy and security settings, users and passwords, Windows Security,
+//!   a password manager (§9: «ποτέ ρυθμίσεις ασφαλείας»);
 //! - a ceiling on steps and on minutes; "Stop everything" ends it at once.
 //!
 //! The session is not Clone and not Default: the only way to have one is
@@ -135,6 +138,8 @@ pub struct ScreenContext {
     pub password_field: bool,
     /// The app in front, as the system names it.
     pub front_app: Option<String>,
+    /// The title of the window in front.
+    pub front_title: Option<String>,
     /// Where the pointer is now.
     pub pointer: Option<(i32, i32)>,
     /// The size of the screen the coordinates are on.
@@ -148,6 +153,29 @@ pub struct ScreenSession {
     steps: u32,
     last_pointer: Option<(i32, i32)>,
     stopped: Option<String>,
+}
+
+/// Apps whose every window is about security; and words that make a
+/// settings window one. Lower case.
+const SECURITY_APPS: &[&str] = &["windows security", "sechealthui", "securityhealthsystray", "keychain access", "passwords", "credential manager", "1password", "bitwarden", "keepassxc", "lastpass", "dashlane", "consent"];
+const SETTINGS_APPS: &[&str] = &["system settings", "system preferences", "settings", "systemsettings", "control panel", "ρυθμίσεις", "ρυθμίσεις συστήματος"];
+const SECURITY_WORDS: &[&str] = &[
+    "privacy", "security", "password", "passkey", "firewall", "users", "accounts", "sign-in", "login", "touch id", "face id", "filevault", "bitlocker", "defender", "recovery", "update", "developer",
+    "απόρρητο", "ασφάλεια", "κωδικ", "χρήστες", "λογαριασμ", "σύνδεση", "ενημέρωσ", "ανάκτηση",
+];
+
+/// Is the window in front about security? Then Pilot touches nothing.
+pub fn security_window(app: Option<&str>, title: Option<&str>) -> bool {
+    let a = app.map(|s| s.to_lowercase()).unwrap_or_default();
+    let a = a.strip_suffix(".exe").unwrap_or(&a).to_string();
+    if SECURITY_APPS.iter().any(|s| a == *s) {
+        return true;
+    }
+    if SETTINGS_APPS.iter().any(|s| a == *s) {
+        let t = title.map(|s| s.to_lowercase()).unwrap_or_default();
+        return SECURITY_WORDS.iter().any(|w| t.contains(w));
+    }
+    false
 }
 
 fn is_shell_like(app: &str) -> bool {
@@ -194,6 +222,9 @@ impl ScreenSession {
                 self.stop("you moved the mouse, so Pilot stopped");
                 return Err(Refusal::NotApproved);
             }
+        }
+        if !matches!(action, Action::Screenshot | Action::Wait { .. }) && security_window(ctx.front_app.as_deref(), ctx.front_title.as_deref()) {
+            return Err(Refusal::Denied("a security, privacy or password window is in front"));
         }
         if action.uses_keyboard() {
             if ctx.password_field {

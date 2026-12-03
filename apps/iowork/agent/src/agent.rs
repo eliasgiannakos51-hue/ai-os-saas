@@ -36,6 +36,10 @@ impl Waiting {
     pub fn is_screen(&self) -> bool {
         matches!(self.pending, Pending::Screen(_))
     }
+    /// True when Undo cannot take it back: the app asks twice.
+    pub fn is_irreversible(&self) -> bool {
+        matches!(&self.pending, Pending::Op(op) if op.irreversible())
+    }
 }
 
 pub struct Agent {
@@ -44,6 +48,8 @@ pub struct Agent {
     stopped: bool,
     /// A screen task the person approved, not yet taken by the app's runner.
     screen: Option<(String, ScreenSession)>,
+    /// A restart the person approved: the app counts down, then restarts.
+    restart: Option<String>,
     log: Option<ActionLog>,
 }
 
@@ -64,7 +70,7 @@ pub fn refusal_text(r: &Refusal) -> String {
 
 impl Agent {
     pub fn new(roots: Roots, log: Option<ActionLog>) -> Self {
-        Self { roots, waiting: Vec::new(), stopped: false, screen: None, log }
+        Self { roots, waiting: Vec::new(), stopped: false, screen: None, restart: None, log }
     }
 
     pub fn waiting(&self) -> &[Waiting] {
@@ -153,6 +159,12 @@ impl Agent {
             }
         };
         let summary = op.summary();
+        if op == Op::Restart {
+            // Never at once: handed to the app's 60-second countdown (take_restart).
+            self.note(&w.id, &summary, "approved — counting down");
+            self.restart = Some(w.id.clone());
+            return Some(Report { id: w.id, status: "running", result: json!({ "countdown": 60 }) });
+        }
         let plan = Plan { id: w.id.clone(), ops: vec![op] };
         let approved = match ApprovedPlan::by_local_press(plan) {
             Ok(a) => a,
@@ -187,6 +199,18 @@ impl Agent {
         self.stopped = true;
         let ids: Vec<String> = self.waiting.iter().map(|w| w.id.clone()).collect();
         ids.iter().filter_map(|id| self.refuse(id)).collect()
+    }
+
+    /// The restart just approved, for the app's countdown.
+    pub fn take_restart(&mut self) -> Option<String> {
+        self.restart.take()
+    }
+
+    /// How a restart countdown ended.
+    pub fn restart_ended(&self, id: &str, restarted: bool) -> Report {
+        let (status, say) = if restarted { ("done", "restarting now") } else { ("refused", "restart cancelled") };
+        self.note(id, "restart the computer", say);
+        Report { id: id.into(), status, result: json!({ "say": say }) }
     }
 
     /// The screen task just approved, for the app's runner to carry out.

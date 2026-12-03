@@ -1,3 +1,10 @@
+## 2026-12-03 (IOWork: ρυθμίσεις, εγκατάσταση, απεγκατάσταση, επανεκκίνηση — και περισσότερη ασφάλεια)
+
+Μετράται με: `node scripts/tests/iowork-core.test.mjs` (core 32, agent 14), `node scripts/tests/iowork-commands.test.mjs` (67), `npm run gates`. Ο πίνακας με κάθε δυνατότητα και την ασφάλειά της: `docs/IOWORK-SECURITY-PLAN.md` §10.
+
+- Νέες ονομασμένες πράξεις: `setting` (ένταση 0–100, σκούρο θέμα), `open_settings` (10 συνηθισμένες σελίδες, καμία ασφαλείας), `install` (winget / Homebrew / App Store), `uninstall` (ποτέ το σύστημα), `restart` (60″ αντίστροφη μέτρηση με Ακύρωση).
+- Ασφάλεια: ό,τι δεν αναιρείται (απεγκατάσταση, επανεκκίνηση) θέλει δύο πατήματα στην εφαρμογή· σε εργασία οθόνης ο Pilot δεν αγγίζει τίποτα όταν μπροστά είναι παράθυρο ασφαλείας, απορρήτου, χρηστών, ενημερώσεων ή διαχειριστή κωδικών.
+
 ## 2026-12-03 (IOWork: οθόνη, ποντίκι, πληκτρολόγιο — και η εφαρμογή για Mac/Windows)
 
 Μετράται με: `node scripts/tests/iowork-core.test.mjs` (core 25, agent 13), `node scripts/tests/iowork-screen.test.mjs` (28), `npm run gates` — 427 gates, 0 failed (2026-12-03). Η εφαρμογή χτίζεται από `.github/workflows/iowork-desktop.yml` (τρέχει και τα tests σε macOS και Windows)· η πρώτη ανυπόγραφη έκδοση βγήκε 2026-12-03 ως pre-release `iowork-test`.

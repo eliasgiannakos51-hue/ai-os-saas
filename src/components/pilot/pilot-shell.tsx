@@ -472,7 +472,9 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
                       <p className="flex items-center gap-2 text-[12px]" style={{ color: C.textSub }}><ThinkingIndicator size="sm" /> {t("computerSent")}</p>
                     )}
                     {msg.status === "computerRunning" && (
-                      <p className="flex items-center gap-2 text-[12px]" style={{ color: C.blue }}><ThinkingIndicator size="sm" /> {t("computerRunning")}</p>
+                      <p className="flex items-center gap-2 text-[12px]" style={{ color: C.blue }}>
+                        <ThinkingIndicator size="sm" /> {msg.computer.command.kind === "restart" ? t("computerRestarting") : t("computerRunning")}
+                      </p>
                     )}
                     {msg.status === "computerApprove" && (
                       <p className="flex items-center gap-2 text-[12px]" style={{ color: C.orange }}><ThinkingIndicator size="sm" /> {t("computerApprove")}</p>

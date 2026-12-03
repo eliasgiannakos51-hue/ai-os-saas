@@ -73,6 +73,8 @@ struct WaitingView {
     summary: String,
     /// A screen task: the app says Pilot will use the mouse and keyboard.
     screen: bool,
+    /// Undo cannot take it back (uninstall, restart): the window asks twice.
+    irreversible: bool,
 }
 
 #[derive(Serialize)]
@@ -132,7 +134,7 @@ fn view(inner: &Inner) -> StatusView {
         account: inner.config.account.clone(),
         code: inner.pairing.as_ref().map(|(c, _)| c.clone()),
         folders: inner.agent.roots.labels(),
-        waiting: inner.agent.waiting().iter().map(|w| WaitingView { id: w.id.clone(), summary: w.summary.clone(), screen: w.is_screen() }).collect(),
+        waiting: inner.agent.waiting().iter().map(|w| WaitingView { id: w.id.clone(), summary: w.summary.clone(), screen: w.is_screen(), irreversible: w.is_irreversible() }).collect(),
         stopped: inner.agent.is_stopped(),
         error: inner.error.clone(),
     }
@@ -210,14 +212,17 @@ fn remove_folder(app: AppHandle, state: State<'_, Shared>, label: String) -> Res
 /// THE PRESS. The only way a change from IONEXA runs.
 #[tauri::command]
 async fn approve(app: AppHandle, state: State<'_, Shared>, id: String) -> Result<(), String> {
-    let (report, screen) = {
+    let (report, screen, restart) = {
         let mut inner = state.lock().unwrap();
         let r = inner.agent.approve(&id, &SystemLauncher);
-        (r, inner.agent.take_screen())
+        (r, inner.agent.take_screen(), inner.agent.take_restart())
     };
     send(&state, report.into_iter().collect());
     if let Some((command_id, session)) = screen {
         start_screen_task(app.clone(), state.inner().clone(), command_id, session);
+    }
+    if let Some(command_id) = restart {
+        start_restart_countdown(app.clone(), state.inner().clone(), command_id);
     }
     changed(&app);
     Ok(())
@@ -245,6 +250,42 @@ static OVERLAY_STOP: AtomicBool = AtomicBool::new(false);
 #[tauri::command]
 fn stop_screen() {
     OVERLAY_STOP.store(true, Ordering::SeqCst);
+}
+
+pub const RESTART_COUNTDOWN_SECS: u64 = 60;
+
+/// An approved restart: 60 seconds on top of everything with Cancel, then
+/// the system's own restart (programs may still ask to save).
+fn start_restart_countdown(app: AppHandle, shared: Shared, command_id: String) {
+    std::thread::spawn(move || {
+        OVERLAY_STOP.store(false, Ordering::SeqCst);
+        let overlay = WebviewWindowBuilder::new(&app, "overlay", WebviewUrl::App(format!("overlay.html?restart={RESTART_COUNTDOWN_SECS}").into()))
+            .title("IOWork")
+            .inner_size(420.0, 64.0)
+            .position(24.0, 24.0)
+            .always_on_top(true)
+            .decorations(false)
+            .resizable(false)
+            .skip_taskbar(true)
+            .focused(true)
+            .build()
+            .ok();
+        let mut cancelled = false;
+        for _ in 0..(RESTART_COUNTDOWN_SECS * 4) {
+            std::thread::sleep(Duration::from_millis(250));
+            if OVERLAY_STOP.load(Ordering::SeqCst) || shared.lock().unwrap().agent.is_stopped() {
+                cancelled = true;
+                break;
+            }
+        }
+        if let Some(o) = overlay {
+            let _ = o.close();
+        }
+        let restarted = !cancelled && iowork_core::system::real::restart().is_ok();
+        let report = shared.lock().unwrap().agent.restart_ended(&command_id, restarted);
+        send(&shared, vec![report]);
+        changed(&app);
+    });
 }
 
 /// Runs an approved screen task on its own thread, with the overlay on top.

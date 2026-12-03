@@ -127,8 +127,10 @@ impl Hands for RealHands {
     }
 
     fn context(&mut self, shot: &Shot) -> ScreenContext {
-        let front_app = active_win_pos_rs::get_active_window().ok().map(|w| w.app_name);
-        ScreenContext { password_field: password_field(), front_app, pointer: self.pointer(shot), screen: (shot.width, shot.height) }
+        let front = active_win_pos_rs::get_active_window().ok();
+        let front_app = front.as_ref().map(|w| w.app_name.clone());
+        let front_title = front.map(|w| w.title);
+        ScreenContext { password_field: password_field(), front_app, front_title, pointer: self.pointer(shot), screen: (shot.width, shot.height) }
     }
 
     fn pointer(&mut self, shot: &Shot) -> Option<(i32, i32)> {

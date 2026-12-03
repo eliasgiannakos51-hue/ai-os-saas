@@ -4,7 +4,7 @@ use iowork_core::guard::Refusal;
 use iowork_core::screen::{check_keys, Action, MouseButton, ScreenContext, ScreenSession, MAX_STEPS};
 
 fn ctx() -> ScreenContext {
-    ScreenContext { password_field: false, front_app: Some("Steam".into()), pointer: None, screen: (1920, 1080) }
+    ScreenContext { password_field: false, front_app: Some("Steam".into()), front_title: None, pointer: None, screen: (1920, 1080) }
 }
 fn click(x: i32, y: i32) -> Action {
     Action::Click { x, y, button: MouseButton::Left, double: false }
@@ -87,4 +87,19 @@ fn a_session_has_a_ceiling_and_a_stop() {
     let mut s2 = ScreenSession::by_local_press("y").unwrap();
     s2.stop("Stop everything");
     assert_eq!(s2.check(&Action::Screenshot, &ctx()), Err(Refusal::NotApproved));
+}
+
+#[test]
+fn security_windows_are_never_touched() {
+    use iowork_core::screen::security_window;
+    let mut s = ScreenSession::by_local_press("x").unwrap();
+    for (app, title) in [("System Settings", "Privacy & Security"), ("Settings", "Windows Update"), ("Windows Security", ""), ("Keychain Access", ""), ("SystemSettings.exe", "Accounts"), ("Ρυθμίσεις συστήματος", "Απόρρητο και ασφάλεια")] {
+        let c = ScreenContext { front_app: Some(app.into()), front_title: Some(title.into()), ..ctx() };
+        assert!(security_window(Some(app), Some(title)), "{app} / {title}");
+        assert!(matches!(s.check(&click(10, 10), &c), Err(Refusal::Denied(_))), "{app}");
+    }
+    // ordinary settings pages and apps are fine
+    for (app, title) in [("System Settings", "Sound"), ("Settings", "Display"), ("Steam", "Library")] {
+        assert!(!security_window(Some(app), Some(title)), "{app} / {title}");
+    }
 }

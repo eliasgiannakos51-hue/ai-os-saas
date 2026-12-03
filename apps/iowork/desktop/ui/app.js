@@ -15,6 +15,8 @@ const T = {
     waitingTitle: "Περιμένουν την έγκρισή σου",
     noWaiting: "Τίποτα. Ό,τι αλλάζει κάτι στον υπολογιστή θα εμφανιστεί εδώ πρώτα.",
     approve: "Έγκριση", refuse: "Άρνηση",
+    irreversibleNote: "Αυτό ΔΕΝ αναιρείται. Πάτα «Έγκριση» δύο φορές αν είσαι σίγουρος.",
+    confirmAgain: "Πάτα ξανά για επιβεβαίωση",
     screenNote: "Ο Pilot θα χρησιμοποιήσει την οθόνη, το ποντίκι και το πληκτρολόγιο μέχρι να τελειώσει. Κουνώντας το ποντίκι ή πατώντας «Σταμάτα» τον σταματάς. Σε πεδία κωδικών δεν γράφει ποτέ.",
     foldersTitle: "Φάκελοι που επιτρέπεις",
     foldersHow: "Ο Pilot βλέπει μόνο αυτούς. Κλειδιά, κωδικοί και .env δεν φαίνονται ποτέ, ούτε μέσα τους.",
@@ -32,6 +34,8 @@ const T = {
     waitingTitle: "Waiting for your approval",
     noWaiting: "Nothing. Anything that changes something on this computer appears here first.",
     approve: "Approve", refuse: "Refuse",
+    irreversibleNote: "This CANNOT be undone. Press Approve twice if you are sure.",
+    confirmAgain: "Press again to confirm",
     screenNote: "Pilot will use the screen, mouse and keyboard until it is done. Move the mouse or press Stop to stop it. It never types into password fields.",
     foldersTitle: "Folders you allow",
     foldersHow: "Pilot sees only these. Keys, passwords and .env files are never shown, even inside them.",
@@ -59,6 +63,17 @@ function button(label, cls, onClick) {
   b.addEventListener("click", async () => { b.disabled = true; try { await onClick(); } catch (e) { showError(e); } finally { b.disabled = false; render(); } });
   return b;
 }
+function twice(label, onConfirm) {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "danger"; b.textContent = label;
+  let armed = false;
+  b.addEventListener("click", async () => {
+    if (!armed) { armed = true; b.textContent = T.confirmAgain; setTimeout(() => { armed = false; b.textContent = label; }, 5000); return; }
+    b.disabled = true;
+    try { await onConfirm(); } catch (e) { showError(e); } finally { render(); }
+  });
+  return b;
+}
 function showError(e) { const el = $("error"); el.textContent = String(e ?? ""); el.hidden = !e; }
 
 async function render() {
@@ -81,14 +96,21 @@ async function render() {
     what.className = "what"; what.textContent = w.summary;
     const row = document.createElement("div");
     row.className = "row";
-    row.append(button(T.approve, "primary", () => invoke("approve", { id: w.id })), button(T.refuse, "ghost", () => invoke("refuse", { id: w.id })));
+    // Something Undo cannot take back (uninstall, restart) needs a second press.
+    const approve = w.irreversible ? twice(T.approve, () => invoke("approve", { id: w.id })) : button(T.approve, "primary", () => invoke("approve", { id: w.id }));
+    row.append(approve, button(T.refuse, "ghost", () => invoke("refuse", { id: w.id })));
+    item.append(what);
+    if (w.irreversible) {
+      const warn = document.createElement("p");
+      warn.className = "sub stopped"; warn.textContent = T.irreversibleNote;
+      item.append(warn);
+    }
     if (w.screen) {
       const note = document.createElement("p");
       note.className = "sub"; note.textContent = T.screenNote;
-      item.append(what, note, row);
-    } else {
-      item.append(what, row);
+      item.append(note);
     }
+    item.append(row);
     return item;
   }));
   $("noWaiting").hidden = s.waiting.length > 0;

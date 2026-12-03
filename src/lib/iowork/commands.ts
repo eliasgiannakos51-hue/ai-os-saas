@@ -10,8 +10,9 @@
  *          a compromised server must not move the app past its limits).
  *
  * The list is §9 of docs/IOWORK-SECURITY-PLAN.md as built so far: files in
- * the allowed folders, apps by name, and a screen task (look, click, type).
- * Settings, install and restart are in §9's table and NOT here yet; a kind
+ * the allowed folders, apps by name, a screen task (look, click, type),
+ * named settings (volume, dark mode, a settings page), install from the
+ * official catalogue, uninstall, and a restart after a countdown. A kind
  * that is not in IOWORK_COMMAND_KINDS cannot be stored.
  *
  * Paths are folder LABELS ("Documents/report.pdf"): the computer turns a
@@ -27,8 +28,22 @@ export const IOWORK_COMMAND_KINDS = [
   // api/iowork/device/step (lib/iowork/screen-step.ts) and checked
   // action-by-action by apps/iowork/core (screen.rs).
   "screen_task",
+  // §9's settings, install, uninstall, restart (apps/iowork/core, system.rs):
+  // named values only; security pages and system packages refused there.
+  "setting", "open_settings", "install", "uninstall", "restart",
 ] as const;
 export type IoworkCommandKind = (typeof IOWORK_COMMAND_KINDS)[number];
+
+/** Settings pages that may be opened — the same list as SETTINGS_PAGES in apps/iowork/core (system.rs). */
+export const SETTINGS_PAGES = ["display", "sound", "network", "bluetooth", "notifications", "wallpaper", "battery", "keyboard", "mouse", "apps"] as const;
+
+/** A catalogue id or app name: never an option, never a URL or a path (package_id in system.rs). */
+export function packageId(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const id = raw.trim();
+  if (!id || [...id].length > 100 || id.startsWith("-") || id.startsWith(".") || id.includes("..")) return null;
+  return /^[\p{L}\p{N} ._+-]+$/u.test(id) ? id : null;
+}
 
 /** Kinds that run without a press on the computer (plan §2: reading only). */
 export const READ_ONLY_KINDS: ReadonlySet<IoworkCommandKind> = new Set(["list", "read", "search"]);
@@ -111,6 +126,31 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
       const task = typeof a.task === "string" ? a.task.trim() : "";
       return task && [...task].length <= IOWORK_LIMITS.task && !task.includes("\0") ? ok({ task }, `on the screen: ${task}`) : null;
     }
+    case "setting": {
+      if (a.name === "volume") {
+        const v = typeof a.value === "number" ? a.value : typeof a.value === "string" ? Number(a.value) : NaN;
+        return Number.isInteger(v) && v >= 0 && v <= 100 ? ok({ name: "volume", value: String(v) }, `set the volume to ${v}%`) : null;
+      }
+      if (a.name === "dark_mode") {
+        const on = a.value === true || a.value === "on" || a.value === "true" ? "on" : a.value === false || a.value === "off" || a.value === "false" ? "off" : null;
+        return on ? ok({ name: "dark_mode", value: on }, `turn dark mode ${on}`) : null;
+      }
+      return null;
+    }
+    case "open_settings": {
+      // An exact match on a fixed ASCII list, not a search: the name is
+      // looked up, never compared loosely.
+      const asked = typeof a.page === "string" ? a.page.trim().replace(/[A-Z]/g, (ch: string) => ch.toLowerCase()) : "";
+      const found = SETTINGS_PAGES.find((p) => p === asked);
+      return found ? ok({ page: found }, `open the ${found} settings`) : null;
+    }
+    case "install":
+    case "uninstall": {
+      const pkg = packageId(a.package);
+      return pkg ? ok({ package: pkg }, `${kind} ${pkg}`) : null;
+    }
+    case "restart":
+      return ok({}, "restart the computer (after a 60-second countdown)");
     case "open_app":
     case "quit_app": {
       const name = appName(a.name);

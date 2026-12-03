@@ -167,3 +167,29 @@ fn only_https_or_a_local_dev_server() {
     assert!(Client::new("https://ionexa.ai").is_ok());
     assert!(Client::new("http://localhost:3000").is_ok());
 }
+
+#[test]
+fn settings_install_uninstall_restart_wait_for_the_press() {
+    let (_d, mut a) = setup();
+    let rec = Recorder::default();
+    for (id, kind, args) in [
+        ("v", "setting", json!({ "name": "volume", "value": 40 })),
+        ("d", "setting", json!({ "name": "dark_mode", "value": "on" })),
+        ("p", "open_settings", json!({ "page": "sound" })),
+        ("i", "install", json!({ "package": "Valve.Steam" })),
+        ("u", "uninstall", json!({ "package": "Spotify.Spotify" })),
+        ("r", "restart", json!({})),
+    ] {
+        assert_eq!(a.receive(cmd(id, kind, args)).status, "awaiting_approval", "{kind}");
+    }
+    let irreversible: Vec<&str> = a.waiting().iter().filter(|w| w.is_irreversible()).map(|w| w.id.as_str()).collect();
+    assert_eq!(irreversible, vec!["u", "r"]);
+    // the restart is never run by approve: it goes to the app's countdown
+    assert_eq!(a.approve("r", &rec).unwrap().status, "running");
+    assert_eq!(a.take_restart().as_deref(), Some("r"));
+    assert_eq!(a.restart_ended("r", false).status, "refused");
+    // bad values never reach the queue
+    for (kind, args) in [("setting", json!({ "name": "volume", "value": 900 })), ("setting", json!({ "name": "firewall", "value": "off" })), ("x", json!({}))] {
+        assert_eq!(a.receive(cmd("z", kind, args)).status, "refused", "{kind}");
+    }
+}

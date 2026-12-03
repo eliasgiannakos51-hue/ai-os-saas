@@ -77,6 +77,20 @@ pub fn may_quit(name: &str) -> Result<String, Refusal> {
 pub trait Launcher {
     fn open(&self, name: &str) -> Result<(), Refusal>;
     fn quit(&self, name: &str) -> Result<(), Refusal>;
+    // §9's settings, install and uninstall (system.rs). A launcher that
+    // cannot do them says so; it never pretends.
+    fn set(&self, _setting: &crate::system::Setting) -> Result<(), Refusal> {
+        Err(Refusal::Io("not available here".into()))
+    }
+    fn open_settings(&self, _page: &str) -> Result<(), Refusal> {
+        Err(Refusal::Io("not available here".into()))
+    }
+    fn install(&self, _id: &str) -> Result<(), Refusal> {
+        Err(Refusal::Io("not available here".into()))
+    }
+    fn uninstall(&self, _id: &str) -> Result<(), Refusal> {
+        Err(Refusal::Io("not available here".into()))
+    }
 }
 
 pub struct SystemLauncher;
@@ -110,5 +124,17 @@ impl Launcher for SystemLauncher {
         return status(std::process::Command::new("taskkill").arg("/IM").arg(format!("{}.exe", key(&name))));
         #[cfg(not(any(target_os = "macos", windows)))]
         return status(std::process::Command::new("pkill").arg("-TERM").arg("-x").arg(&name));
+    }
+    fn set(&self, setting: &crate::system::Setting) -> Result<(), Refusal> {
+        crate::system::real::set(setting)
+    }
+    fn open_settings(&self, page: &str) -> Result<(), Refusal> {
+        crate::system::real::open_settings(page)
+    }
+    fn install(&self, id: &str) -> Result<(), Refusal> {
+        crate::system::real::install(id)
+    }
+    fn uninstall(&self, id: &str) -> Result<(), Refusal> {
+        crate::system::real::uninstall(id)
     }
 }

@@ -40,12 +40,30 @@ pub enum Op {
     OpenApp { name: String },
     /// §9: a polite close, never a kill, never a system process.
     QuitApp { name: String },
+    /// §9: volume or dark mode (system.rs).
+    Setting { setting: crate::system::Setting },
+    /// §9: one of system::SETTINGS_PAGES, opened for the person.
+    OpenSettings { page: String },
+    /// §9: from the official catalogue only.
+    Install { package: String },
+    /// §9: never a part of the system.
+    Uninstall { package: String },
+    /// §9: after the app's 60-second countdown, never at once. execute()
+    /// refuses it; the desktop app runs the countdown and then restarts.
+    Restart,
 }
 
 impl Op {
     /// True for every op that changes the disk. Those need approval.
     pub fn changes_something(&self) -> bool {
         !matches!(self, Op::List { .. } | Op::Read { .. } | Op::Search { .. })
+    }
+
+    /// True when Undo cannot take it back: the app asks twice for these.
+    /// An uninstall (a Mac one goes to the Trash, a Windows one does not —
+    /// asked twice everywhere, the stricter side) and a restart.
+    pub fn irreversible(&self) -> bool {
+        matches!(self, Op::Uninstall { .. } | Op::Restart)
     }
 
     /// One line for the approval screen and the action log.
@@ -63,6 +81,12 @@ impl Op {
             Op::Undo { plan_id } => format!("undo {plan_id}"),
             Op::OpenApp { name } => format!("open app {name}"),
             Op::QuitApp { name } => format!("close app {name}"),
+            Op::Setting { setting: crate::system::Setting::Volume(v) } => format!("set the volume to {v}%"),
+            Op::Setting { setting: crate::system::Setting::DarkMode(on) } => format!("turn dark mode {}", if *on { "on" } else { "off" }),
+            Op::OpenSettings { page } => format!("open the {page} settings"),
+            Op::Install { package } => format!("install {package} from the official catalogue"),
+            Op::Uninstall { package } => format!("uninstall {package}"),
+            Op::Restart => "restart the computer (after a 60-second countdown)".into(),
         }
     }
 }
@@ -301,6 +325,19 @@ fn run_one(roots: &Roots, plan_id: &str, op: &Op, launcher: &dyn Launcher) -> Re
         Op::Undo { plan_id: target } => undo(roots, target).map(|_| Output::Done),
         Op::OpenApp { name } => launcher.open(&may_open(name)?).map(|_| Output::Done),
         Op::QuitApp { name } => launcher.quit(&may_quit(name)?).map(|_| Output::Done),
+        Op::Setting { setting } => {
+            if let crate::system::Setting::Volume(v) = setting {
+                if *v > 100 {
+                    return Err(Refusal::TooLarge);
+                }
+            }
+            launcher.set(setting).map(|_| Output::Done)
+        }
+        Op::OpenSettings { page } => launcher.open_settings(crate::system::setting_page(page)?).map(|_| Output::Done),
+        Op::Install { package } => launcher.install(&crate::system::package_id(package)?).map(|_| Output::Done),
+        Op::Uninstall { package } => launcher.uninstall(&crate::system::may_uninstall(package)?).map(|_| Output::Done),
+        // Only through the desktop app's countdown.
+        Op::Restart => Err(Refusal::NotApproved),
         Op::List { .. } | Op::Read { .. } | Op::Search { .. } => execute_read(roots, op),
         Op::CreateDir { path } => {
             let real = roots.new_path(path)?;

@@ -57,6 +57,29 @@ pub fn parse(cmd: &WireCommand, roots: &Roots) -> Result<Parsed, Refusal> {
             }
             return Ok(Parsed::Screen(task.to_string()));
         }
+        "setting" => {
+            let setting = match (s(a, "name")?, a.get("value")) {
+                ("volume", Some(v)) => {
+                    let n = v.as_u64().or_else(|| v.as_str().and_then(|t| t.trim().parse().ok())).ok_or(Refusal::BadName)?;
+                    if n > 100 {
+                        return Err(Refusal::TooLarge);
+                    }
+                    iowork_core::system::Setting::Volume(n as u8)
+                }
+                ("dark_mode", Some(v)) => iowork_core::system::Setting::DarkMode(match v {
+                    Value::Bool(b) => *b,
+                    Value::String(t) if t == "on" || t == "true" => true,
+                    Value::String(t) if t == "off" || t == "false" => false,
+                    _ => return Err(Refusal::BadName),
+                }),
+                _ => return Err(Refusal::BadName),
+            };
+            Op::Setting { setting }
+        }
+        "open_settings" => Op::OpenSettings { page: s(a, "page")?.to_string() },
+        "install" => Op::Install { package: s(a, "package")?.to_string() },
+        "uninstall" => Op::Uninstall { package: s(a, "package")?.to_string() },
+        "restart" => Op::Restart,
         "open_app" => Op::OpenApp { name: s(a, "name")?.to_string() },
         "quit_app" => Op::QuitApp { name: s(a, "name")?.to_string() },
         // Anything else — "shell", "run", a kind from a newer server — is refused.

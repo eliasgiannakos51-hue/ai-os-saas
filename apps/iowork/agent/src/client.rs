@@ -1,0 +1,119 @@
+//! The HTTPS calls to IONEXA. Outbound only (plan §3).
+
+use crate::agent::Report;
+use crate::wire::WireCommand;
+use serde::Deserialize;
+use serde_json::json;
+use std::time::Duration;
+
+pub const DEFAULT_BASE: &str = "https://ionexa.ai";
+
+#[derive(Debug)]
+pub enum ClientError {
+    /// The token is no longer valid (disconnected, or 30 days idle): pair again.
+    NotPaired,
+    /// The switch is off for everyone.
+    NotEnabled,
+    Server(String),
+    Network(String),
+}
+
+#[derive(Debug, Clone, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct PairStart {
+    pub code: String,
+    pub display: String,
+    pub claim_secret: String,
+    #[serde(default)]
+    pub expires_in_minutes: u64,
+    #[serde(default)]
+    pub poll_seconds: u64,
+}
+
+#[derive(Debug, Clone, PartialEq)]
+pub enum PairState {
+    Waiting,
+    Paired { token: String, device_id: String, account: Option<String> },
+    Expired,
+}
+
+pub struct Client {
+    base: String,
+    agent: ureq::Agent,
+}
+
+fn err(e: ureq::Error) -> ClientError {
+    match e {
+        ureq::Error::Status(401, _) => ClientError::NotPaired,
+        ureq::Error::Status(403, _) => ClientError::NotEnabled,
+        ureq::Error::Status(410, _) => ClientError::Server("expired".into()),
+        ureq::Error::Status(code, r) => ClientError::Server(format!("{code} {}", r.into_string().unwrap_or_default())),
+        other => ClientError::Network(other.to_string()),
+    }
+}
+
+impl Client {
+    /// Only https, except a local development server.
+    pub fn new(base: &str) -> Result<Self, ClientError> {
+        let b = base.trim_end_matches('/');
+        let local = b.starts_with("http://localhost:") || b.starts_with("http://127.0.0.1:");
+        if !b.starts_with("https://") && !local {
+            return Err(ClientError::Server("IONEXA's address must be https".into()));
+        }
+        let agent = ureq::AgentBuilder::new().timeout(Duration::from_secs(30)).build();
+        Ok(Self { base: b.to_string(), agent })
+    }
+
+    pub fn pair_start(&self, label: &str, platform: &str) -> Result<PairStart, ClientError> {
+        self.agent
+            .post(&format!("{}/api/iowork/pair", self.base))
+            .send_json(json!({ "label": label, "platform": platform }))
+            .map_err(err)?
+            .into_json()
+            .map_err(|e| ClientError::Network(e.to_string()))
+    }
+
+    pub fn pair_poll(&self, claim_secret: &str) -> Result<PairState, ClientError> {
+        let r = self.agent.post(&format!("{}/api/iowork/pair/token", self.base)).send_json(json!({ "claimSecret": claim_secret }));
+        let v: serde_json::Value = match r {
+            Ok(r) => r.into_json().map_err(|e| ClientError::Network(e.to_string()))?,
+            Err(ureq::Error::Status(410, _)) | Err(ureq::Error::Status(404, _)) => return Ok(PairState::Expired),
+            Err(e) => return Err(err(e)),
+        };
+        if v["status"] == "paired" {
+            Ok(PairState::Paired {
+                token: v["token"].as_str().unwrap_or_default().to_string(),
+                device_id: v["deviceId"].as_str().unwrap_or_default().to_string(),
+                account: v["account"].as_str().map(str::to_string),
+            })
+        } else {
+            Ok(PairState::Waiting)
+        }
+    }
+
+    pub fn poll(&self, token: &str) -> Result<Vec<WireCommand>, ClientError> {
+        #[derive(Deserialize)]
+        struct Answer {
+            #[serde(default)]
+            commands: Vec<WireCommand>,
+        }
+        let a: Answer = self
+            .agent
+            .post(&format!("{}/api/iowork/device/poll", self.base))
+            .set("Authorization", &format!("Bearer {token}"))
+            .send_json(json!({}))
+            .map_err(err)?
+            .into_json()
+            .map_err(|e| ClientError::Network(e.to_string()))?;
+        Ok(a.commands)
+    }
+
+    pub fn report(&self, token: &str, report: &Report) -> Result<(), ClientError> {
+        self.agent
+            .post(&format!("{}/api/iowork/device/result", self.base))
+            .set("Authorization", &format!("Bearer {token}"))
+            .send_json(json!({ "id": report.id, "status": report.status, "result": report.result }))
+            .map_err(err)?;
+        Ok(())
+    }
+}

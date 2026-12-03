@@ -1,0 +1,68 @@
+// Run: node scripts/tests/iowork-commands.test.mjs
+// The commands Pilot may ask a computer for (src/lib/iowork/commands.ts),
+// and the three routes that carry them: src/app/api/iowork/commands/route.ts,
+// src/app/api/iowork/device/poll/route.ts, src/app/api/iowork/device/result/route.ts.
+// The computer checks every command again (apps/iowork/core); this is the early "no".
+import { readFileSync } from "node:fs";
+import { loadTs } from "./load-ts.mjs";
+import { stripComments } from "../check-mutation-markers.mjs";
+
+let pass = 0, fail = 0;
+function check(name, ok, detail = "") { if (ok) { pass++; console.log(`  PASS  ${name}`); } else { fail++; console.log(`  FAIL  ${name}${detail ? `\n        ${detail}` : ""}`); } }
+
+const c = await loadTs("src/lib/iowork/commands.ts");
+
+console.log("\n== 1. only named operations, only label paths ==");
+check("an unknown kind is refused (no 'shell', no 'run')", ["shell", "run", "exec", "delete", "", null].every((k) => c.readCommand(k, {}) === null));
+check("list with no path lists the allowed folders", c.readCommand("list", { path: "" })?.args.path === "");
+check("a label path is kept", c.readCommand("read", { path: "Documents/report.pdf" })?.args.path === "Documents/report.pdf");
+check("backslashes become slashes", c.readCommand("read", { path: "Documents\\a\\b.txt" })?.args.path === "Documents/a/b.txt");
+for (const bad of ["/etc/passwd", "C:/Windows/system32", "c:\\x", "~/.ssh/id_rsa", "Documents/../../x", "./x", "a\0b", "\\\\server\\share"]) {
+  check(`refused: ${JSON.stringify(bad)}`, c.readCommand("read", { path: bad }) === null);
+}
+check("trash needs a path, never the empty 'everything'", c.readCommand("trash", { path: "" }) === null);
+check("copy needs both ends", c.readCommand("copy", { from: "A/x" }) === null && c.readCommand("copy", { from: "A/x", to: "A/y" })?.summary === "copy A/x → A/y");
+check("rename takes one plain name", c.readCommand("rename", { path: "A/x", new_name: "../y" }) === null && c.readCommand("rename", { path: "A/x", new_name: "y.txt" }) !== null);
+check("write_file is bounded", c.readCommand("write_file", { path: "A/n.txt", text: "x".repeat(1_000_001) }) === null && c.readCommand("write_file", { path: "A/n.txt", text: "hi" }) !== null);
+check("undo takes a plan id, not a path", c.readCommand("undo", { plan_id: "../x" }) === null && c.readCommand("undo", { plan_id: "6f1c2e7a-1b2c-4d5e-8f90-123456789abc" }) !== null);
+
+console.log("\n== 2. apps by name, the same alphabet as apps/iowork/core/src/apps.rs ==");
+for (const ok of ["Microsoft Excel", "Spotify", "Notepad++", "Τηλεγράφημα"]) check(`app name kept: ${ok}`, c.readCommand("open_app", { name: ok })?.args.name === ok);
+for (const bad of ["a & calc", "x\"; rm", "/Applications/X.app", "C:\\cmd.exe", "a|b", "%COMSPEC%", "-a Terminal", "x".repeat(81)]) {
+  check(`app name refused: ${JSON.stringify(bad).slice(0, 30)}`, c.readCommand("open_app", { name: bad }) === null);
+}
+check("reading kinds are exactly list/read/search", [...c.READ_ONLY_KINDS].sort().join() === "list,read,search");
+
+console.log("\n== 3. the token and the clock ==");
+check("a bearer token is read", c.bearerToken("Bearer " + "a".repeat(43)) === "a".repeat(43));
+check("anything else is not", [null, "", "Basic abc", "Bearer short", "Bearer a b"].every((h) => c.bearerToken(h) === null));
+check("a command older than the TTL is stale", c.isCommandStale(new Date(Date.now() - (c.COMMAND_TTL_MINUTES + 1) * 60000).toISOString()));
+check("a fresh one is not", !c.isCommandStale(new Date().toISOString()));
+check("an unreadable date is stale (refuse, never run)", c.isCommandStale("nope"));
+
+console.log("\n== 4. the routes bind every row to its owner ==");
+const create = stripComments(readFileSync("src/app/api/iowork/commands/route.ts", "utf8"));
+const poll = stripComments(readFileSync("src/app/api/iowork/device/poll/route.ts", "utf8"));
+const result = stripComments(readFileSync("src/app/api/iowork/device/result/route.ts", "utf8"));
+const auth = stripComments(readFileSync("src/lib/iowork/device-auth.ts", "utf8"));
+check("create: behind the iowork-tool switch", /isFeatureOn\("iowork-tool", user\)/.test(create));
+check("create: the command goes through readCommand", /readCommand\(body\.kind, body\.args\)/.test(create));
+check("create: the device must be the user's own", /from\("iowork_devices"\)[\s\S]{0,120}\.eq\("user_id", user\.id\)/.test(create));
+check("create: the row carries user.id", /insert\(\{ user_id: user\.id, device_id: device\.id/.test(create));
+check("read back: only the user's own row", /from\("iowork_commands"\)[\s\S]{0,200}\.eq\("user_id", user\.id\)/.test(create));
+check("poll: authenticated by device token", /authenticateDevice\(admin, request\)/.test(poll));
+check("poll: only this device's pending rows", /\.eq\("device_id", device\.id\)\s*\.eq\("status", "pending"\)\s*\.order/.test(poll));
+check("poll: hands out only rows it moved from pending (no double delivery)", /update\(\{ status: "delivered"[\s\S]{0,160}\.eq\("status", "pending"\)/.test(poll));
+check("poll: stale commands expire instead of running late", /status: "expired"[\s\S]{0,200}lt\("created_at", staleBefore\)/.test(poll));
+check("result: only this device's rows", /\.eq\("device_id", device\.id\)/.test(result));
+check("result: a final status is never overwritten", /\.not\("status", "in"/.test(result));
+check("result: the server cannot be told 'cancelled'/'expired' by the computer", !c.DEVICE_STATUSES.includes("cancelled") && !c.DEVICE_STATUSES.includes("expired"));
+check("device auth: looks up the hash, never the token", /eq\("token_hash", hashSecret\(token\)\)/.test(auth));
+check("device auth: a token idle 30 days is deleted", /isDeviceIdle\(row\.last_seen_at\)[\s\S]{0,120}delete\(\)/.test(auth));
+
+const mig = readFileSync("supabase/migrations/20261204000000_iowork_commands.sql", "utf8");
+check("migration: RLS on, select own only, no client writes", /enable row level security/.test(mig) && /for select using \(auth\.uid\(\) = user_id\)/.test(mig) && /revoke insert, update, delete on public\.iowork_commands from anon, authenticated/.test(mig));
+check("migration: the kinds column is bounded and statuses are a closed list", /char_length\(kind\) <= 40/.test(mig) && /status in \('pending'/.test(mig));
+
+console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} passed, ${fail} failed`);
+process.exit(fail === 0 ? 0 : 1);

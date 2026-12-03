@@ -12,6 +12,7 @@
 //! `<allowed folder>/.iowork-undo/<plan id>/`, and `undo` puts it back byte
 //! for byte. Nothing is overwritten: a destination that exists is refused.
 
+use crate::apps::{may_open, may_quit, Launcher, SystemLauncher};
 use crate::guard::{plain_name, Refusal, Roots, UNDO_DIR};
 use std::fs;
 use std::io::Write;
@@ -33,6 +34,12 @@ pub enum Op {
     Move { from: PathBuf, to: PathBuf },
     Rename { path: PathBuf, new_name: String },
     Trash { path: PathBuf },
+    /// Put back everything an earlier plan changed.
+    Undo { plan_id: String },
+    /// §9: an installed app, by name.
+    OpenApp { name: String },
+    /// §9: a polite close, never a kill, never a system process.
+    QuitApp { name: String },
 }
 
 impl Op {
@@ -53,6 +60,9 @@ impl Op {
             Op::Move { from, to } => format!("move {} -> {}", from.display(), to.display()),
             Op::Rename { path, new_name } => format!("rename {} -> {new_name}", path.display()),
             Op::Trash { path } => format!("move to trash {}", path.display()),
+            Op::Undo { plan_id } => format!("undo {plan_id}"),
+            Op::OpenApp { name } => format!("open app {name}"),
+            Op::QuitApp { name } => format!("close app {name}"),
         }
     }
 }
@@ -286,8 +296,11 @@ fn root_for(roots: &Roots, real: &Path) -> Result<PathBuf, Refusal> {
     roots.root_of(real).cloned().ok_or(Refusal::OutsideAllowed)
 }
 
-fn run_one(roots: &Roots, plan_id: &str, op: &Op) -> Result<Output, Refusal> {
+fn run_one(roots: &Roots, plan_id: &str, op: &Op, launcher: &dyn Launcher) -> Result<Output, Refusal> {
     match op {
+        Op::Undo { plan_id: target } => undo(roots, target).map(|_| Output::Done),
+        Op::OpenApp { name } => launcher.open(&may_open(name)?).map(|_| Output::Done),
+        Op::QuitApp { name } => launcher.quit(&may_quit(name)?).map(|_| Output::Done),
         Op::List { .. } | Op::Read { .. } | Op::Search { .. } => execute_read(roots, op),
         Op::CreateDir { path } => {
             let real = roots.new_path(path)?;
@@ -352,8 +365,13 @@ fn run_one(roots: &Roots, plan_id: &str, op: &Op) -> Result<Output, Refusal> {
 /// Run an approved plan, op by op. A refused op is reported and the rest
 /// still run — each is checked on its own; none can widen another.
 pub fn execute(roots: &Roots, approved: ApprovedPlan) -> Vec<Result<Output, Refusal>> {
+    execute_with(roots, approved, &SystemLauncher)
+}
+
+/// The same, with the thing that opens apps passed in (tests record it).
+pub fn execute_with(roots: &Roots, approved: ApprovedPlan, launcher: &dyn Launcher) -> Vec<Result<Output, Refusal>> {
     let plan = approved.plan;
-    plan.ops.iter().map(|op| run_one(roots, &plan.id, op)).collect()
+    plan.ops.iter().map(|op| run_one(roots, &plan.id, op, launcher)).collect()
 }
 
 /// Take back everything plan `plan_id` changed, newest first, in every

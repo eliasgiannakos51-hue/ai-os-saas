@@ -313,6 +313,8 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   // the computer — so this is the whole of what an export can carry, and
   // it is genuinely theirs: the names they gave their own machines.
   { table: "iowork_devices", label: "iowork_devices", scope: "user_content" },
+  // What Pilot asked a computer to do and how it ended (folder labels, app names, results).
+  { table: "iowork_commands", label: "iowork_commands", scope: "user_content" },
   // Telegram (the owner's directive 24, κομμάτι 1, 2026-10-31): which
   // Telegram chat this account connected, and the name it goes by. The chat
   // id itself is in two unreadable shapes — a keyed HMAC and ciphertext

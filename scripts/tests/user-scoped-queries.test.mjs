@@ -258,6 +258,10 @@ console.log("\n== the OTHER shape: functions scoped by the CALLER'S client ==");
   // same argument the allowlist above uses and is just as invisible
   // without being stated.
   const ADMIN_CALLERS_ARGUED = {
+    "authenticateDevice@src/app/api/iowork/device/poll/route.ts":
+      "The caller has no session — it is the desktop app — so there is no user client to pass. authenticateDevice looks the device up by the SHA-256 of the bearer token it was sent, an equality on a unique column, and returns that one device or null; iowork_devices has no RLS insert/update for clients, so only the service role can stamp last_seen_at.",
+    "authenticateDevice@src/app/api/iowork/device/result/route.ts":
+      "The same lookup as the poll route: the desktop app has no session, the device is found by the SHA-256 of its own token, and the update that follows matches only that device's rows.",
     "updateMissionPlanSteps@src/app/api/cron/scheduled-runs/route.ts":
       "run.mission_id comes from a scheduled_agent_runs row, and api/mission/schedule-step creates those only after loading the mission through the USER'S client (RLS finds no stranger's id) and stamps user_id: user.id itself. The cron therefore addresses a mission its own owner scheduled.",
     "trySubmitAsBatch@src/app/api/cron/agent-runs/route.ts":

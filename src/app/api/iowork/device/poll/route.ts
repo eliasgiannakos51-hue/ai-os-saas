@@ -1,0 +1,64 @@
+import { NextResponse } from "next/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { logApiError } from "@/lib/log-error";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { readFlagAudiences } from "@/lib/flags/flags";
+import { authenticateDevice } from "@/lib/iowork/device-auth";
+import { COMMAND_RETENTION_DAYS, COMMAND_TTL_MINUTES, POLL_BATCH } from "@/lib/iowork/commands";
+
+export const dynamic = "force-dynamic";
+export const fetchCache = "force-no-store";
+
+// @service-role-justified token-auth — the computer has no session; its
+// device token (src/lib/iowork/device-auth.ts) is the authorisation, and
+// every query below is bound to that one device's id.
+//
+// THE COMPUTER ASKS "ANYTHING FOR ME?" — outbound HTTPS only, no port open
+// on the computer (plan §3). Answers the pending commands for THIS device,
+// oldest first, and marks them delivered so a second poll does not hand
+// them out twice. A command older than COMMAND_TTL_MINUTES is expired, not
+// delivered: something asked ten minutes ago is not run now.
+export async function POST(request: Request) {
+  try {
+    const audiences = await readFlagAudiences();
+    if (audiences["iowork-tool"] === "off") return NextResponse.json({ ok: false, code: "not_enabled" }, { status: 403 });
+
+    const admin = createAdminClient();
+    const device = await authenticateDevice(admin, request);
+    if (!device) return NextResponse.json({ ok: false, code: "not_paired" }, { status: 401 });
+
+    const { allowed } = await checkRateLimit({ scope: "iowork_device_poll", identifier: device.id, maxAttempts: 2400, windowMinutes: 60 });
+    if (!allowed) return NextResponse.json({ ok: false, code: "rateLimited" }, { status: 429 });
+
+    const now = Date.now();
+    const staleBefore = new Date(now - COMMAND_TTL_MINUTES * 60 * 1000).toISOString();
+    await admin.from("iowork_commands").update({ status: "expired", finished_at: new Date(now).toISOString() })
+      .eq("device_id", device.id).eq("status", "pending").lt("created_at", staleBefore);
+    await admin.from("iowork_commands").delete()
+      .eq("device_id", device.id).lt("created_at", new Date(now - COMMAND_RETENTION_DAYS * 86_400_000).toISOString());
+
+    const { data: pending } = await admin
+      .from("iowork_commands")
+      .select("id, kind, args, summary, created_at")
+      .eq("device_id", device.id)
+      .eq("status", "pending")
+      .order("created_at", { ascending: true })
+      .limit(POLL_BATCH);
+    const ids = (pending ?? []).map((c) => c.id as string);
+    let handed: typeof pending = [];
+    if (ids.length > 0) {
+      // Only rows still pending are handed out: two polls racing cannot both get one.
+      const { data: claimed } = await admin
+        .from("iowork_commands")
+        .update({ status: "delivered", delivered_at: new Date(now).toISOString() })
+        .in("id", ids).eq("device_id", device.id).eq("status", "pending")
+        .select("id");
+      const got = new Set((claimed ?? []).map((c) => c.id as string));
+      handed = (pending ?? []).filter((c) => got.has(c.id as string));
+    }
+    return NextResponse.json({ ok: true, device: { id: device.id, label: device.label }, commands: handed });
+  } catch (err) {
+    logApiError("/api/iowork/device/poll", err);
+    return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });
+  }
+}

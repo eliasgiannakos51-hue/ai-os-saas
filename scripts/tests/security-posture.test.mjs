@@ -588,6 +588,17 @@ const NO_SESSION_BY_DESIGN = {
     "read over their shoulder sees a name that is not theirs. Rate-limited " +
     "to 180/hour per IP, which is well above the ~60 polls an honest ten-minute " +
     "pairing makes.",
+  "src/app/api/iowork/device/poll/route.ts":
+    "the paired iowork desktop app asking for its commands, authenticated by its " +
+    "device token (lib/iowork/device-auth.ts: Bearer, looked up as a SHA-256 digest, " +
+    "deleted after 30 days idle) — not a cookie, because the app is not a browser. " +
+    "Every query is bound to that device's id; it hands out only rows it moved " +
+    "from pending to delivered. Rate-limited to 2400/hour per device.",
+  "src/app/api/iowork/device/result/route.ts":
+    "the paired iowork desktop app reporting how a command ended, authenticated by " +
+    "the same device token. The update matches only that device's rows and never a " +
+    "row already final, so a replayed answer cannot turn 'refused' into 'done'. " +
+    "Rate-limited to 2400/hour per device.",
   "src/app/api/webhooks/stripe/route.ts": "authenticated by Stripe signature, not a cookie",
   "src/app/api/discord/interactions/route.ts":
     "Discord's Interactions Endpoint (the owner's Discord directive, 2026-11-05): " +

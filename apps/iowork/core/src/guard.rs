@@ -84,6 +84,66 @@ impl Roots {
         &self.roots
     }
 
+    /// The name each allowed folder is known by outside this computer: its
+    /// own folder name, with " (2)", " (3)" for repeats. IONEXA never sees a
+    /// full path (plan §4); it names `Documents/report.pdf`, and this file
+    /// turns that back into a real path.
+    pub fn labels(&self) -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        for r in &self.roots {
+            let base = r.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| r.to_string_lossy().into_owned());
+            let mut label = base.clone();
+            let mut n = 2;
+            while out.contains(&label) {
+                label = format!("{base} ({n})");
+                n += 1;
+            }
+            out.push(label);
+        }
+        out
+    }
+
+    /// A real path → `"<label>/<relative>"`, the only form that leaves this
+    /// computer (plan §4). None for anything outside the allowed folders.
+    pub fn to_label(&self, real: &Path) -> Option<String> {
+        let labels = self.labels();
+        for (i, r) in self.roots.iter().enumerate() {
+            if let Ok(rest) = real.strip_prefix(r) {
+                let mut out = labels[i].clone();
+                for c in rest.components() {
+                    out.push('/');
+                    out.push_str(&c.as_os_str().to_string_lossy());
+                }
+                return Some(out);
+            }
+        }
+        None
+    }
+
+    /// `"<label>/<relative path>"` → the path on this computer. The guard
+    /// still checks the result: this only finds the folder.
+    pub fn from_label(&self, named: &str) -> Result<PathBuf, Refusal> {
+        let named = named.replace('\\', "/");
+        let named = named.trim_matches('/');
+        let labels = self.labels();
+        // The longest label that the path starts with, so "A (2)/x" is not read as "A".
+        let mut best: Option<(usize, usize)> = None;
+        for (i, l) in labels.iter().enumerate() {
+            if named == l || named.starts_with(&format!("{l}/")) {
+                if best.map(|(_, len)| l.len() > len).unwrap_or(true) {
+                    best = Some((i, l.len()));
+                }
+            }
+        }
+        let (i, len) = best.ok_or(Refusal::OutsideAllowed)?;
+        let rest = named[len..].trim_start_matches('/');
+        let mut p = self.roots[i].clone();
+        for part in rest.split('/').filter(|s| !s.is_empty()) {
+            p.push(part);
+        }
+        Ok(p)
+    }
+
     /// The allowed folder a resolved path lies in.
     pub fn root_of(&self, real: &Path) -> Option<&PathBuf> {
         self.roots.iter().find(|r| within(real, r))

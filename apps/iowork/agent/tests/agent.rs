@@ -1,0 +1,169 @@
+//! Run: cargo test (in apps/iowork/agent)
+
+use iowork_agent::agent::Agent;
+use iowork_agent::client::Client;
+use iowork_agent::wire::WireCommand;
+use iowork_core::apps::Launcher;
+use iowork_core::guard::{Refusal, Roots};
+use iowork_core::log::ActionLog;
+use serde_json::{json, Value};
+use std::cell::RefCell;
+use std::fs;
+use std::io::{BufRead, BufReader, Read, Write};
+use std::net::TcpListener;
+use std::sync::atomic::{AtomicU32, Ordering};
+
+static N: AtomicU32 = AtomicU32::new(0);
+
+#[derive(Default)]
+struct Recorder(RefCell<Vec<String>>);
+impl Launcher for Recorder {
+    fn open(&self, n: &str) -> Result<(), Refusal> { self.0.borrow_mut().push(format!("open {n}")); Ok(()) }
+    fn quit(&self, n: &str) -> Result<(), Refusal> { self.0.borrow_mut().push(format!("quit {n}")); Ok(()) }
+}
+
+fn setup() -> (std::path::PathBuf, Agent) {
+    let base = std::env::temp_dir().join(format!("iowork-agent-{}-{}", std::process::id(), N.fetch_add(1, Ordering::SeqCst)));
+    let _ = fs::remove_dir_all(&base);
+    let docs = base.join("Documents");
+    fs::create_dir_all(docs.join("reports")).unwrap();
+    fs::write(docs.join("reports").join("q3.txt"), "Q3 numbers").unwrap();
+    fs::write(docs.join(".env"), "SECRET=1").unwrap();
+    let mut roots = Roots::new();
+    let real = roots.allow(&docs).unwrap();
+    let log = ActionLog::at(&base.join("actions.log"));
+    (real, Agent::new(roots, Some(log)))
+}
+
+fn cmd(id: &str, kind: &str, args: Value) -> WireCommand {
+    serde_json::from_value(json!({ "id": id, "kind": kind, "args": args, "summary": "" })).unwrap()
+}
+
+#[test]
+fn reading_runs_at_once_and_speaks_in_labels() {
+    let (_d, mut a) = setup();
+    assert_eq!(a.receive(cmd("1", "list", json!({ "path": "" }))).result, json!({ "folders": ["Documents"] }));
+    let r = a.receive(cmd("2", "read", json!({ "path": "Documents/reports/q3.txt" })));
+    assert_eq!((r.status, r.result), ("done", json!({ "text": "Q3 numbers" })));
+    let r = a.receive(cmd("3", "search", json!({ "query": "q3" })));
+    assert_eq!(r.result, json!({ "found": ["Documents/reports/q3.txt"] }));
+    let r = a.receive(cmd("4", "read", json!({ "path": "Documents/.env" })));
+    assert_eq!(r.status, "refused");
+    assert!(a.waiting().is_empty());
+}
+
+#[test]
+fn a_change_waits_for_the_press_and_only_then_runs() {
+    let (d, mut a) = setup();
+    let rec = Recorder::default();
+    let r = a.receive(cmd("c1", "trash", json!({ "path": "Documents/reports/q3.txt" })));
+    assert_eq!(r.status, "awaiting_approval");
+    let r = a.receive(cmd("c2", "open_app", json!({ "name": "Spotify" })));
+    assert_eq!(r.status, "awaiting_approval");
+    assert!(d.join("reports").join("q3.txt").exists(), "nothing happened before the press");
+    assert!(rec.0.borrow().is_empty());
+    assert_eq!(a.waiting().len(), 2);
+
+    assert_eq!(a.approve("c1", &rec).unwrap().status, "done");
+    assert!(!d.join("reports").join("q3.txt").exists());
+    assert_eq!(a.refuse("c2").unwrap().status, "refused");
+    assert!(rec.0.borrow().is_empty(), "refused app never opened");
+    // undo is itself a change, and it puts the file back
+    a.receive(cmd("u1", "undo", json!({ "plan_id": "c1" })));
+    assert_eq!(a.approve("u1", &rec).unwrap().status, "done");
+    assert_eq!(fs::read_to_string(d.join("reports").join("q3.txt")).unwrap(), "Q3 numbers");
+    // an id that is not waiting cannot be approved
+    assert!(a.approve("c1", &rec).is_none());
+}
+
+#[test]
+fn stop_everything_refuses_the_queue_and_what_comes_next() {
+    let (d, mut a) = setup();
+    a.receive(cmd("s1", "trash", json!({ "path": "Documents/reports" })));
+    a.receive(cmd("s2", "create_dir", json!({ "path": "Documents/new" })));
+    let reps = a.stop_all();
+    assert_eq!(reps.iter().map(|r| r.status).collect::<Vec<_>>(), vec!["refused", "refused"]);
+    assert!(a.waiting().is_empty() && a.is_stopped());
+    assert_eq!(a.receive(cmd("s3", "read", json!({ "path": "Documents/reports/q3.txt" }))).status, "refused");
+    a.resume();
+    assert_eq!(a.receive(cmd("s4", "read", json!({ "path": "Documents/reports/q3.txt" }))).status, "done");
+    assert!(d.join("reports").exists() && !d.join("new").exists());
+}
+
+#[test]
+fn unknown_kinds_and_bad_paths_are_refused() {
+    let (_d, mut a) = setup();
+    for (k, args) in [
+        ("shell", json!({ "cmd": "rm -rf /" })),
+        ("run", json!({})),
+        ("read", json!({ "path": "/etc/passwd" })),
+        ("read", json!({ "path": "Music/x" })),
+        ("read", json!({})),
+        ("open_app", json!({ "name": "Terminal" })),
+    ] {
+        let r = a.receive(cmd("x", k, args.clone()));
+        // open_app Terminal waits (a change) but is refused when approved
+        if k == "open_app" {
+            assert_eq!(r.status, "awaiting_approval");
+            let rec = Recorder::default();
+            assert_eq!(a.approve("x", &rec).unwrap().status, "refused");
+            assert!(rec.0.borrow().is_empty());
+        } else {
+            assert_eq!(r.status, "refused", "{k} {args}");
+        }
+    }
+}
+
+/// One canned HTTP answer per connection; returns the request bodies seen.
+fn serve(answers: Vec<&'static str>) -> (String, std::thread::JoinHandle<Vec<String>>) {
+    let l = TcpListener::bind("127.0.0.1:0").unwrap();
+    let addr = format!("http://127.0.0.1:{}", l.local_addr().unwrap().port());
+    let h = std::thread::spawn(move || {
+        let mut seen = Vec::new();
+        for ans in answers {
+            let (mut s, _) = l.accept().unwrap();
+            let mut r = BufReader::new(s.try_clone().unwrap());
+            let mut len = 0;
+            let mut head = String::new();
+            loop {
+                let mut line = String::new();
+                r.read_line(&mut line).unwrap();
+                if line == "\r\n" { break; }
+                if let Some(v) = line.to_lowercase().strip_prefix("content-length:") { len = v.trim().parse().unwrap(); }
+                head.push_str(&line);
+            }
+            let mut body = vec![0; len];
+            r.read_exact(&mut body).unwrap();
+            seen.push(format!("{head}\n{}", String::from_utf8_lossy(&body)));
+            write!(s, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{ans}", ans.len()).unwrap();
+        }
+        seen
+    });
+    (addr, h)
+}
+
+#[test]
+fn the_client_polls_and_reports_with_its_token() {
+    let (addr, h) = serve(vec![
+        r#"{"ok":true,"commands":[{"id":"k1","kind":"read","args":{"path":"Documents/reports/q3.txt"},"summary":"read","created_at":"x"}]}"#,
+        r#"{"ok":true}"#,
+    ]);
+    let c = Client::new(&addr).unwrap();
+    let cmds = c.poll("tok_abcdefghijklmnopqrstuvwxyz").unwrap();
+    assert_eq!(cmds.len(), 1);
+    let (_d, mut a) = setup();
+    let rep = a.receive(cmds[0].clone());
+    c.report("tok_abcdefghijklmnopqrstuvwxyz", &rep).unwrap();
+    let seen = h.join().unwrap();
+    assert!(seen[0].starts_with("POST /api/iowork/device/poll"));
+    assert!(seen.iter().all(|s| s.to_lowercase().contains("authorization: bearer tok_abcdefghijklmnopqrstuvwxyz")));
+    assert!(seen[1].contains("\"status\":\"done\"") && seen[1].contains("Q3 numbers"));
+}
+
+#[test]
+fn only_https_or_a_local_dev_server() {
+    assert!(Client::new("http://ionexa.ai").is_err());
+    assert!(Client::new("ftp://x").is_err());
+    assert!(Client::new("https://ionexa.ai").is_ok());
+    assert!(Client::new("http://localhost:3000").is_ok());
+}

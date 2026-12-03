@@ -252,7 +252,13 @@ const justifiedRoutes = routes.filter((f) => SERVICE_ROLE_DECLARED.test(readFile
 // reads a product from a deny-all table to build a Stripe redirect. It
 // writes nothing and the amount is fixed by the Stripe Price. public,
 // exactly like the published-site routes above.
-check(`exemptions are few and declared (${justifiedRoutes.length})`, justifiedRoutes.length <= 10);
+// 10 -> 12 on 2026-12-03, for api/iowork/device/poll and api/iowork/device/result
+// and no others: the same desktop app, after pairing, authenticated by its
+// device token (lib/iowork/device-auth.ts — SHA-256 lookup, 30-day idle
+// expiry), every query bound to that one device's id. token-auth, exactly
+// like pair/token. api/iowork/commands is NOT in this count: it reads the
+// session and binds every row to its user.
+check(`exemptions are few and declared (${justifiedRoutes.length})`, justifiedRoutes.length <= 12);
 for (const file of justifiedRoutes) {
   const src = readFileSync(file, "utf8");
   const reason = src.match(SERVICE_ROLE_DECLARED)?.[1];

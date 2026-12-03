@@ -1,0 +1,134 @@
+/**
+ * THE NAMED OPERATIONS PILOT MAY ASK A COMPUTER FOR — and nothing else.
+ *
+ * Run: node scripts/tests/iowork-commands.test.mjs
+ * Used by: src/app/api/iowork/commands/route.ts (creates them),
+ *          src/app/api/iowork/device/poll/route.ts (hands them out)
+ * The other half: wire.rs in apps/iowork/agent reads the same shapes on the
+ *          computer and checks them AGAIN against apps/iowork/core — this
+ *          file is the early "no", that one is the one that counts (plan §3:
+ *          a compromised server must not move the app past its limits).
+ *
+ * The list is §9 of docs/IOWORK-SECURITY-PLAN.md as built so far: files in
+ * the allowed folders, and apps by name. Mouse, keyboard, screenshots,
+ * settings, install and restart are in §9's table and NOT here yet; a kind
+ * that is not in IOWORK_COMMAND_KINDS cannot be stored.
+ *
+ * Paths are folder LABELS ("Documents/report.pdf"): the computer turns a
+ * label into the folder the person picked. A full path never leaves it.
+ */
+
+export const IOWORK_COMMAND_KINDS = [
+  "list", "read", "search",
+  "create_dir", "write_file", "copy", "move", "rename", "trash", "undo",
+  "open_app", "quit_app",
+] as const;
+export type IoworkCommandKind = (typeof IOWORK_COMMAND_KINDS)[number];
+
+/** Kinds that run without a press on the computer (plan §2: reading only). */
+export const READ_ONLY_KINDS: ReadonlySet<IoworkCommandKind> = new Set(["list", "read", "search"]);
+
+export const IOWORK_LIMITS = { path: 1000, query: 200, name: 255, appName: 80, text: 1_000_000 } as const;
+
+export type IoworkCommand = { kind: IoworkCommandKind; args: Record<string, string>; summary: string };
+
+const isKind = (k: unknown): k is IoworkCommandKind =>
+  typeof k === "string" && (IOWORK_COMMAND_KINDS as readonly string[]).includes(k);
+
+/** A label path: relative, no `..`, no NUL, no drive letter. "" names the allowed folders themselves. */
+export function labelPath(raw: unknown, allowEmpty = false): string | null {
+  if (typeof raw !== "string") return null;
+  const p = raw.replace(/\\/g, "/").replace(/^\/+|\/+$/g, "");
+  if (!p) return allowEmpty ? "" : null;
+  if (p.length > IOWORK_LIMITS.path || p.includes("\0")) return null;
+  if (/^[a-z]:/i.test(p) || raw.trim().startsWith("/") || raw.trim().startsWith("\\") || raw.trim().startsWith("~")) return null;
+  if (p.split("/").some((s) => s === ".." || s === ".")) return null;
+  return p;
+}
+
+/** One plain name: no separator, not `.` or `..`. */
+export function plainName(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const n = raw.trim();
+  if (!n || n.length > IOWORK_LIMITS.name || /[\\/\0]/.test(n) || n === "." || n === "..") return null;
+  return n;
+}
+
+/** The app alphabet of app_name in apps/iowork/core (apps.rs), checked early. */
+export function appName(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const n = raw.trim();
+  if (!n || [...n].length > IOWORK_LIMITS.appName) return null;
+  if (!/^[\p{L}\p{N} ._+()-]+$/u.test(n) || n.startsWith(".") || n.startsWith("-") || n.includes("..")) return null;
+  return n;
+}
+
+/** The command as it may be stored, or null with nothing stored. */
+export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | null {
+  if (!isKind(kind)) return null;
+  const a = (rawArgs && typeof rawArgs === "object" ? rawArgs : {}) as Record<string, unknown>;
+  const ok = (args: Record<string, string>, summary: string): IoworkCommand => ({ kind, args, summary: summary.slice(0, 500) });
+  switch (kind) {
+    case "list": {
+      const path = labelPath(a.path, true);
+      return path === null ? null : ok({ path }, path ? `list ${path}` : "list the allowed folders");
+    }
+    case "read":
+    case "trash":
+    case "create_dir": {
+      const path = labelPath(a.path);
+      return path ? ok({ path }, `${kind.replace("_", " ")} ${path}`) : null;
+    }
+    case "search": {
+      const q = typeof a.query === "string" ? a.query.trim() : "";
+      return q && q.length <= IOWORK_LIMITS.query && !q.includes("\0") ? ok({ query: q }, `search "${q}"`) : null;
+    }
+    case "write_file": {
+      const path = labelPath(a.path);
+      const text = typeof a.text === "string" ? a.text : null;
+      if (!path || text === null || new TextEncoder().encode(text).length > IOWORK_LIMITS.text) return null;
+      return ok({ path, text }, `create file ${path}`);
+    }
+    case "copy":
+    case "move": {
+      const from = labelPath(a.from), to = labelPath(a.to);
+      return from && to ? ok({ from, to }, `${kind} ${from} → ${to}`) : null;
+    }
+    case "rename": {
+      const path = labelPath(a.path), name = plainName(a.new_name);
+      return path && name ? ok({ path, new_name: name }, `rename ${path} → ${name}`) : null;
+    }
+    case "undo": {
+      const id = typeof a.plan_id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(a.plan_id) ? a.plan_id : null;
+      return id ? ok({ plan_id: id }, `undo ${id}`) : null;
+    }
+    case "open_app":
+    case "quit_app": {
+      const name = appName(a.name);
+      return name ? ok({ name }, `${kind === "open_app" ? "open" : "close"} ${name}`) : null;
+    }
+  }
+}
+
+/** Statuses only the computer may write (the server never says "done"). */
+export const DEVICE_STATUSES = ["delivered", "awaiting_approval", "done", "refused", "failed"] as const;
+export type DeviceStatus = (typeof DEVICE_STATUSES)[number];
+export const FINAL_STATUSES: ReadonlySet<string> = new Set(["done", "refused", "failed", "cancelled", "expired"]);
+
+/** Commands not collected within this long are expired, not run late. */
+export const COMMAND_TTL_MINUTES = 10;
+/** History kept, then removed by the poll route. */
+export const COMMAND_RETENTION_DAYS = 7;
+/** At most this many handed out per poll. */
+export const POLL_BATCH = 10;
+
+export function isCommandStale(createdAt: string, now: number = Date.now()): boolean {
+  const t = Date.parse(createdAt);
+  return !Number.isFinite(t) || now - t > COMMAND_TTL_MINUTES * 60 * 1000;
+}
+
+/** "Bearer <token>" → token, or null. */
+export function bearerToken(header: string | null): string | null {
+  const m = header?.match(/^Bearer ([A-Za-z0-9_-]{20,200})$/);
+  return m ? m[1] : null;
+}

@@ -1,3 +1,12 @@
+## 2026-12-03 (IOWork: η σύνδεση Pilot → υπολογιστής, και εφαρμογές με όνομα)
+
+Μετράται με: `node scripts/tests/iowork-core.test.mjs` (τρέχει `cargo test` σε `apps/iowork/core` — 18 — και `apps/iowork/agent` — 6), `node scripts/tests/iowork-commands.test.mjs` (51), `npm run gates` — 426 gates, 0 failed (2026-12-03).
+
+- **Κανάλι εντολών**: ο Pilot ζητά από έναν συνδεδεμένο υπολογιστή μία ονομασμένη πράξη (`src/lib/iowork/commands.ts`: list, read, search, create_dir, write_file, copy, move, rename, trash, undo, open_app, quit_app — τίποτα άλλο δεν αποθηκεύεται). `POST/GET /api/iowork/commands` (συνεδρία, διακόπτης `iowork-tool`)· ο υπολογιστής ρωτά με το διακριτικό του (`/api/iowork/device/poll`, `/api/iowork/device/result`). Νέος πίνακας `iowork_commands` (migration `20261204000000`).
+- **Ο υπολογιστής αποφασίζει, όχι ο server**: `apps/iowork/agent` διαβάζει την εντολή, τη μετατρέπει σε πράξη του πυρήνα· η ανάγνωση τρέχει αμέσως, κάθε αλλαγή περιμένει «Έγκριση» στην εφαρμογή· «Σταμάτα τα πάντα» απορρίπτει την ουρά. Διαδρομές μόνο ως ετικέτες φακέλων («Documents/x.pdf»), ποτέ πλήρεις.
+- **Εφαρμογές με όνομα** (`apps/iowork/core`, apps.rs): άνοιγμα/κανονικό κλείσιμο, με έγκριση· ποτέ Terminal/PowerShell/regedit/Keychain, ποτέ κλείσιμο διεργασιών του συστήματος· το όνομα δεν μπορεί να κουβαλήσει εντολή.
+- **Δεν έγινε ακόμα**: το ίδιο το πρόγραμμα για Mac/Windows (σε εξέλιξη, όχι στο repo), ποντίκι/πληκτρολόγιο/οθόνη, ρυθμίσεις, εγκατάσταση, επανεκκίνηση, και η εντολή από το chat του Pilot. Ο owner ρώτησε 2026-12-03 αν είναι «πλήρης έλεγχος»: όχι ακόμα — αυτό είναι τα αρχεία και οι εφαρμογές.
+
 ## 2026-12-03 (IOWork: ο πυρήνας ασφαλείας, πριν από οποιαδήποτε δύναμη)
 
 Μετράται με: `node scripts/tests/iowork-core.test.mjs` (τρέχει `cargo test` στο `apps/iowork/core`, 13 tests), `npm run gates` — 425 gates, 0 failed (2026-12-03).

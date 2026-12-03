@@ -16,7 +16,10 @@
 //!   an `ApprovedPlan`, which only a press in the app can make (rule 2), with
 //!   deletion to an undo store and an undo that restores byte for byte (rule 3).
 //! - `log`: what was asked, what was approved, what happened (plan §4).
+//! - `apps`: opening and closing installed apps by name (§9), behind the
+//!   same approval as every change.
 
+pub mod apps;
 pub mod denylist;
 pub mod guard;
 pub mod log;

@@ -1531,7 +1531,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     group: "run",
     minPlan: "growth",
     pages: ["iowork"],
-    routes: ["iowork/devices", "iowork/devices/[id]", "iowork/pair", "iowork/pair/token"],
+    routes: ["iowork/devices", "iowork/devices/[id]", "iowork/pair", "iowork/pair/token", "iowork/commands", "iowork/device/poll", "iowork/device/result"],
     charges: false,
     notSold: "Coming Soon (src/lib/nav/all-tools.ts, ready: false). The security plan is approved (docs/IOWORK-SECURITY-PLAN.md, 2026-10-25) and the account's half of pairing is built behind the switch \"iowork-tool\", but there is no desktop app yet and no signing accounts (docs/IOWORK-TECH.md). The four routes above charge nothing: connecting a computer is not a model call. Published when ready flips to true, which the owner has said waits for an independent security review.",
     enforcedIn: "src/lib/nav/all-tools.ts",

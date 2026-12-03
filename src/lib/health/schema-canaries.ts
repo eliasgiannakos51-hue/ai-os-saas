@@ -471,6 +471,12 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
   },
   {
     kind: "table",
+    table: "iowork_commands",
+    migration: "20261204000000_iowork_commands.sql",
+    breaks: "Pilot can send nothing to a connected computer: every request to open an app or move a file fails before the computer is asked, and the desktop app's poll answers an error instead of «nothing for you»",
+  },
+  {
+    kind: "table",
     table: "telegram_links",
     migration: "20261031000001_telegram_link.sql",
     breaks: "The whole Connect page goes down to a «not ready yet» Telegram section: the account can connect no chat, and a chat that was connected before loses the right to command Ionexa with nothing on screen saying why",

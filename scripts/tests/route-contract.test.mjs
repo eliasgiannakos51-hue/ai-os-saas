@@ -212,6 +212,16 @@ const askedNothing = routes.filter((f) => {
 // is built before this object exists and never reads it.
 // ---------------------------------------------------------------------
 const OUTSIDE_EVERY_POPULATION = {
+  "src/app/api/iowork/device/poll/route.ts": {
+    has: ["bound:rate_limit"],
+    why:
+      "called by the iowork desktop app (apps/iowork/agent/src/client.rs), not by any screen, so nothing in src asks it anything. It answers 'who is asking' with the device token through authenticateDevice() in lib/iowork/device-auth.ts, which the identity detector cannot see from this file; every query is then bound to that device's id, and checkRateLimit with scope \"iowork_device_poll\" bounds it per device.",
+  },
+  "src/app/api/iowork/device/result/route.ts": {
+    has: ["bound:rate_limit"],
+    why:
+      "called by the iowork desktop app (apps/iowork/agent/src/client.rs) after a command ran, was refused or is waiting for the person's press. Identity is the device token through authenticateDevice() in lib/iowork/device-auth.ts; the update matches only that device's rows and never a final one; checkRateLimit with scope \"iowork_device_result\" bounds it per device.",
+  },
   "src/app/auth/confirm/route.ts": {
     has: ["ownership:scoped_helper"],
     why:

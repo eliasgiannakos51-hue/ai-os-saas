@@ -346,7 +346,7 @@ export default async function PricingPage(
           <h2 className="mb-5 text-center text-xl font-bold text-foreground">
             {t("comparePlans")}
           </h2>
-          {/* ROWS: 49, in seven sections, all open.
+          {/* ROWS: 50, in seven sections, all open.
               THE NUMBER IS HELD, NOT REMEMBERED. It said FORTY-THREE here
               for two days after the table reached 45, because a count
               written into a comment goes stale the moment somebody adds a

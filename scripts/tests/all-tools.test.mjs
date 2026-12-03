@@ -58,12 +58,12 @@ const allDrawn = drawnFor(false).flatMap((g) => g.items);
 console.log("== 0. the population ==");
 check(`the sidebar's tools were read (${allDrawn.length} in ${drawn.length} groups and Settings)`, allDrawn.length >= 20 && drawn.length >= 4);
 
-console.log("\n== 0b. the registry: 26 tiles, 6 groups, in the owner's order ==");
+console.log("\n== 0b. the registry: 27 tiles, 6 groups, in the owner's order ==");
 const { ALL_TOOLS, ALL_TOOLS_GROUP_ORDER, ALL_TOOLS_GROUPS, ALL_TOOLS_NAMES, HIDDEN_FROM_ALL_TOOLS, availableTools } = await loadTs("src/lib/nav/all-tools.ts");
 const registryHrefs = ALL_TOOLS.map((t) => t.href);
 const hidden = Object.keys(HIDDEN_FROM_ALL_TOOLS);
 const OWNER_LIST = [
-  ["record", "myStuff"], ["record", "connect"], ["record", "meetings"],
+  ["record", "myStuff"], ["record", "notes"], ["record", "connect"], ["record", "meetings"],
   ["ask", "analyze"], ["ask", "research"], ["ask", "translate"],
   ["make", "rebuild"], ["make", "site"], ["make", "apps"], ["make", "games"],
   ["make", "document"], ["make", "slides"], ["make", "posts"], ["make", "image"],
@@ -73,8 +73,8 @@ const OWNER_LIST = [
   ["runAlone", "agents"], ["runAlone", "automations"], ["runAlone", "pilot"], ["runAlone", "iowork"],
   ["organise", "projects"],
 ];
-check("the registry is exactly the owner's 26 (24 plus 3D, 2026-10-31, plus Pilot, 2026-12-02), in his order, each in his group",
-  ALL_TOOLS.length === 26 && OWNER_LIST.every(([g, k], i) => ALL_TOOLS[i].name === k && ALL_TOOLS[i].group === g),
+check("the registry is exactly the owner's 27 (24 plus 3D, 2026-10-31, Pilot, 2026-12-02, and Notes, 2026-12-03), in his order, each in his group",
+  ALL_TOOLS.length === 27 && OWNER_LIST.every(([g, k], i) => ALL_TOOLS[i].name === k && ALL_TOOLS[i].group === g),
   ALL_TOOLS.map((t) => `${t.group}/${t.name}`).join(", "));
 check("...six groups, in the owner's order, Learn last and carrying no big tile",
   ALL_TOOLS_GROUP_ORDER.join(",") === "record,ask,make,runAlone,organise,learn" &&

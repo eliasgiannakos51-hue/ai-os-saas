@@ -414,7 +414,8 @@
       "meetings": "Riunioni → azioni",
       "games": "Giochi",
       "ionexaPayments": "Ionexa Payments",
-      "pilot": "Pilot"
+      "pilot": "Pilot",
+      "notes": "Appunti"
     },
     "businessTitle": "Business",
     "businessSubtitle": "Per team che costruiscono insieme",
@@ -3349,6 +3350,7 @@
         "goals": "Obiettivi",
         "meetings": "Riunioni",
         "myStuff": "Le tue cose",
+        "notes": "Appunti",
         "library": "Libreria",
         "memory": "Memoria",
         "finances": "Finanze",
@@ -3387,6 +3389,7 @@
         "goals": "Un obiettivo, diviso in passi.",
         "meetings": "Riepilogo e azioni da una registrazione.",
         "myStuff": "Tutto ciò che hai creato, in un posto solo",
+        "notes": "I tuoi appunti, e ciò che Pilot conserva per te",
         "library": "Tutto ciò che hai creato, in un unico posto.",
         "memory": "Ciò che Ionexa ricorda di te.",
         "finances": "Registra entrate e uscite.",
@@ -4812,6 +4815,11 @@
           "a": "Apri YouTube e cerca lofi music",
           "b": "Indicazioni per piazza Syntagma",
           "c": "Crea un nuovo Google Doc"
+        },
+        "notes": {
+          "a": "Idee per il nuovo menù",
+          "b": "Cosa ho imparato da un video",
+          "c": "Lista della spesa di sabato"
         }
       }
     },
@@ -5385,7 +5393,35 @@
       "noCredits": "Crediti insufficienti perché Pilot lo cerchi. Ciò che sa a memoria resta gratis.",
       "aiFailed": "Pilot non ha trovato una risposta ora. Non è stato addebitato nulla — riprova.",
       "foundByAi": "Trovato dall'IA per {app}",
-      "anythingElse": "Tutto il resto — qualsiasi sito o app — l'IA trova la strada, per circa 1 credito."
+      "anythingElse": "Tutto il resto — qualsiasi sito o app — l'IA trova la strada, per circa 1 credito.",
+      "notePlan": "Pilot lo salverà nei tuoi Appunti:",
+      "saveNote": "Salva negli Appunti",
+      "noting": "Salvataggio…",
+      "noted": "Salvato nei tuoi Appunti.",
+      "openNotes": "Apri gli Appunti",
+      "noteFailed": "L'appunto non è stato salvato — controlla la connessione e riprova."
+    },
+    "notes": {
+      "title": "Appunti",
+      "new": "Nuovo",
+      "search": "Cerca negli appunti",
+      "loading": "Caricamento…",
+      "empty": "Ancora nessun appunto. Premi Nuovo, o chiedi a Pilot di annotare qualcosa.",
+      "noMatch": "Nessun appunto corrisponde.",
+      "pick": "Scegli un appunto o creane uno.",
+      "untitled": "Senza titolo",
+      "titleLabel": "Titolo",
+      "bodyLabel": "Appunto",
+      "bodyPlaceholder": "Scrivi qui…",
+      "saving": "Salvataggio…",
+      "saved": "Salvato",
+      "saveFailed": "Non salvato — controlla la connessione",
+      "delete": "Elimina appunto",
+      "deleteYes": "Elimina",
+      "deleteNo": "Tieni",
+      "byPilot": "Scritto da Pilot",
+      "sourceLink": "cosa ha letto",
+      "loadFailed": "Gli appunti non si sono caricati. Ricarica la pagina."
     }
   },
   "module": {

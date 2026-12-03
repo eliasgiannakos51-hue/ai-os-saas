@@ -414,7 +414,8 @@
       "meetings": "会议 → 行动",
       "games": "游戏",
       "ionexaPayments": "Ionexa Payments",
-      "pilot": "Pilot"
+      "pilot": "Pilot",
+      "notes": "笔记"
     },
     "businessTitle": "商业版",
     "businessSubtitle": "为共同打造的团队而生",
@@ -3349,6 +3350,7 @@
         "goals": "目标",
         "meetings": "会议",
         "myStuff": "我的资料",
+        "notes": "笔记",
         "library": "资料库",
         "memory": "记忆",
         "finances": "财务",
@@ -3387,6 +3389,7 @@
         "goals": "把目标拆成步骤。",
         "meetings": "从录音得到摘要和行动项。",
         "myStuff": "你做过的一切，集中一处",
+        "notes": "你自己的笔记，以及 Pilot 为你记下的内容",
         "library": "你做过的一切，集中一处。",
         "memory": "Ionexa 记得的关于你的事。",
         "finances": "记录收入和支出。",
@@ -4812,6 +4815,11 @@
           "a": "打开 YouTube 搜索 lofi music",
           "b": "去宪法广场的路线",
           "c": "新建一个 Google 文档"
+        },
+        "notes": {
+          "a": "新菜单的想法",
+          "b": "我从一个视频中学到的",
+          "c": "周六的购物清单"
         }
       }
     },
@@ -5385,7 +5393,35 @@
       "noCredits": "积分不足，Pilot 无法查找此内容。它熟记的命令仍然免费。",
       "aiFailed": "Pilot 暂时没有找到答案。未扣除任何积分——请重试。",
       "foundByAi": "由 AI 为 {app} 找到",
-      "anythingElse": "其他任何内容——任何网站或应用——由 AI 找到方法，约 1 积分。"
+      "anythingElse": "其他任何内容——任何网站或应用——由 AI 找到方法，约 1 积分。",
+      "notePlan": "Pilot 会把这条保存到你的笔记：",
+      "saveNote": "保存到笔记",
+      "noting": "保存中…",
+      "noted": "已保存到你的笔记。",
+      "openNotes": "打开笔记",
+      "noteFailed": "笔记未保存——请检查网络后重试。"
+    },
+    "notes": {
+      "title": "笔记",
+      "new": "新建",
+      "search": "搜索笔记",
+      "loading": "加载中…",
+      "empty": "还没有笔记。点击新建，或让 Pilot 记下点什么。",
+      "noMatch": "没有匹配的笔记。",
+      "pick": "选择一条笔记或新建一条。",
+      "untitled": "无标题",
+      "titleLabel": "标题",
+      "bodyLabel": "笔记",
+      "bodyPlaceholder": "在这里写…",
+      "saving": "保存中…",
+      "saved": "已保存",
+      "saveFailed": "未能保存——请检查网络",
+      "delete": "删除笔记",
+      "deleteYes": "删除",
+      "deleteNo": "保留",
+      "byPilot": "由 Pilot 撰写",
+      "sourceLink": "它读取的内容",
+      "loadFailed": "无法加载笔记。请刷新页面重试。"
     }
   },
   "module": {

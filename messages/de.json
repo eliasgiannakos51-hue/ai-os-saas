@@ -414,7 +414,8 @@
       "meetings": "Besprechungen → Aufgaben",
       "games": "Spiele",
       "ionexaPayments": "Ionexa Payments",
-      "pilot": "Pilot"
+      "pilot": "Pilot",
+      "notes": "Notizen"
     },
     "businessTitle": "Business",
     "businessSubtitle": "Für Teams, die gemeinsam aufbauen",
@@ -3349,6 +3350,7 @@
         "goals": "Ziele",
         "meetings": "Besprechungen",
         "myStuff": "Deine Sachen",
+        "notes": "Notizen",
         "library": "Bibliothek",
         "memory": "Gedächtnis",
         "finances": "Finanzen",
@@ -3387,6 +3389,7 @@
         "goals": "Ein Ziel, in Schritte zerlegt.",
         "meetings": "Zusammenfassung und Aufgaben aus einer Aufnahme.",
         "myStuff": "Alles, was du gemacht hast, an einem Ort",
+        "notes": "Deine eigenen Notizen und was Pilot für dich festhält",
         "library": "Alles, was du gemacht hast, an einem Ort.",
         "memory": "Was Ionexa sich über dich merkt.",
         "finances": "Einnahmen und Ausgaben erfassen.",
@@ -4812,6 +4815,11 @@
           "a": "Öffne YouTube und suche lofi music",
           "b": "Route zum Syntagma-Platz",
           "c": "Neues Google Doc erstellen"
+        },
+        "notes": {
+          "a": "Ideen für die neue Speisekarte",
+          "b": "Was ich aus einem Video gelernt habe",
+          "c": "Einkaufsliste für Samstag"
         }
       }
     },
@@ -5385,7 +5393,35 @@
       "noCredits": "Nicht genug Credits, damit Pilot das nachschlägt. Was er auswendig kann, bleibt kostenlos.",
       "aiFailed": "Pilot hat gerade keine Antwort gefunden. Nichts wurde berechnet — versuch es erneut.",
       "foundByAi": "Von der KI gefunden für {app}",
-      "anythingElse": "Alles andere — jede Seite, jede App — findet die KI, für etwa 1 Credit."
+      "anythingElse": "Alles andere — jede Seite, jede App — findet die KI, für etwa 1 Credit.",
+      "notePlan": "Pilot speichert das in deinen Notizen:",
+      "saveNote": "In Notizen speichern",
+      "noting": "Wird gespeichert…",
+      "noted": "In deinen Notizen gespeichert.",
+      "openNotes": "Notizen öffnen",
+      "noteFailed": "Die Notiz wurde nicht gespeichert — prüf die Verbindung und versuch es erneut."
+    },
+    "notes": {
+      "title": "Notizen",
+      "new": "Neu",
+      "search": "Notizen durchsuchen",
+      "loading": "Wird geladen…",
+      "empty": "Noch keine Notizen. Drück Neu oder bitte Pilot, etwas zu notieren.",
+      "noMatch": "Keine Notiz passt.",
+      "pick": "Wähl eine Notiz oder erstell eine neue.",
+      "untitled": "Ohne Titel",
+      "titleLabel": "Titel",
+      "bodyLabel": "Notiz",
+      "bodyPlaceholder": "Hier schreiben…",
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert",
+      "saveFailed": "Nicht gespeichert — prüf die Verbindung",
+      "delete": "Notiz löschen",
+      "deleteYes": "Löschen",
+      "deleteNo": "Behalten",
+      "byPilot": "Von Pilot geschrieben",
+      "sourceLink": "was er gelesen hat",
+      "loadFailed": "Die Notizen konnten nicht geladen werden. Lade die Seite neu."
     }
   },
   "module": {

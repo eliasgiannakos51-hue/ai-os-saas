@@ -414,7 +414,8 @@
       "meetings": "Réunions → actions",
       "games": "Jeux",
       "ionexaPayments": "Ionexa Payments",
-      "pilot": "Pilot"
+      "pilot": "Pilot",
+      "notes": "Notes perso"
     },
     "businessTitle": "Business",
     "businessSubtitle": "Pour les équipes qui construisent ensemble",
@@ -3349,6 +3350,7 @@
         "goals": "Objectifs",
         "meetings": "Réunions",
         "myStuff": "Mes données",
+        "notes": "Notes perso",
         "library": "Bibliothèque",
         "memory": "Mémoire",
         "finances": "Finances",
@@ -3387,6 +3389,7 @@
         "goals": "Un objectif, découpé en étapes.",
         "meetings": "Résumé et actions à partir d'un enregistrement.",
         "myStuff": "Tout ce que vous avez créé, au même endroit",
+        "notes": "Tes propres notes, et ce que Pilot garde pour toi",
         "library": "Tout ce que vous avez créé, au même endroit.",
         "memory": "Ce qu'Ionexa retient de vous.",
         "finances": "Notez vos revenus et dépenses.",
@@ -4812,6 +4815,11 @@
           "a": "Ouvre YouTube et cherche lofi music",
           "b": "Itinéraire vers la place Syntagma",
           "c": "Crée un nouveau Google Doc"
+        },
+        "notes": {
+          "a": "Idées pour le nouveau menu",
+          "b": "Ce que j'ai appris d'une vidéo",
+          "c": "Liste de courses du samedi"
         }
       }
     },
@@ -5385,7 +5393,35 @@
       "noCredits": "Pas assez de crédits pour que Pilot le cherche. Ce qu'il connaît par cœur reste gratuit.",
       "aiFailed": "Pilot n'a pas trouvé de réponse pour l'instant. Rien n'a été facturé — réessaie.",
       "foundByAi": "Trouvé par l'IA pour {app}",
-      "anythingElse": "Tout le reste — n'importe quel site ou appli — l'IA trouve le chemin, pour environ 1 crédit."
+      "anythingElse": "Tout le reste — n'importe quel site ou appli — l'IA trouve le chemin, pour environ 1 crédit.",
+      "notePlan": "Pilot va enregistrer ceci dans tes Notes perso :",
+      "saveNote": "Enregistrer dans les Notes perso",
+      "noting": "Enregistrement…",
+      "noted": "Enregistré dans tes Notes perso.",
+      "openNotes": "Ouvrir les Notes perso",
+      "noteFailed": "La note n'a pas été enregistrée — vérifie la connexion et réessaie."
+    },
+    "notes": {
+      "title": "Notes perso",
+      "new": "Nouvelle",
+      "search": "Chercher dans les notes",
+      "loading": "Chargement…",
+      "empty": "Pas encore de notes. Appuie sur Nouvelle, ou demande à Pilot de noter quelque chose.",
+      "noMatch": "Aucune note ne correspond.",
+      "pick": "Choisis une note ou crée-en une.",
+      "untitled": "Sans titre",
+      "titleLabel": "Titre",
+      "bodyLabel": "Contenu de la note",
+      "bodyPlaceholder": "Écris ici…",
+      "saving": "Enregistrement…",
+      "saved": "Enregistrée",
+      "saveFailed": "Non enregistrée — vérifie la connexion",
+      "delete": "Supprimer la note",
+      "deleteYes": "Supprimer",
+      "deleteNo": "Garder",
+      "byPilot": "Écrite par Pilot",
+      "sourceLink": "ce qu'il a lu",
+      "loadFailed": "Les notes n'ont pas pu être chargées. Recharge la page."
     }
   },
   "module": {

@@ -414,7 +414,8 @@
       "meetings": "Reuniões → ações",
       "games": "Jogos",
       "ionexaPayments": "Ionexa Payments",
-      "pilot": "Pilot"
+      "pilot": "Pilot",
+      "notes": "Notas"
     },
     "businessTitle": "Business",
     "businessSubtitle": "Para equipes que constroem juntas",
@@ -3349,6 +3350,7 @@
         "goals": "Metas",
         "meetings": "Reuniões",
         "myStuff": "As tuas coisas",
+        "notes": "Notas",
         "library": "Biblioteca",
         "memory": "Memória",
         "finances": "Finanças",
@@ -3387,6 +3389,7 @@
         "goals": "Uma meta, dividida em passos.",
         "meetings": "Resumo e ações a partir de uma gravação.",
         "myStuff": "Tudo o que fizeste, num só lugar",
+        "notes": "As tuas notas, e o que o Pilot guarda para ti",
         "library": "Tudo o que criaste, num só lugar.",
         "memory": "O que o Ionexa lembra sobre ti.",
         "finances": "Regista receitas e despesas.",
@@ -4812,6 +4815,11 @@
           "a": "Abre o YouTube e procura lofi music",
           "b": "Caminho para a praça Syntagma",
           "c": "Cria um novo Google Doc"
+        },
+        "notes": {
+          "a": "Ideias para o novo menu",
+          "b": "O que aprendi com um vídeo",
+          "c": "Lista de compras de sábado"
         }
       }
     },
@@ -5385,7 +5393,35 @@
       "noCredits": "Não há créditos suficientes para o Pilot procurar isto. O que sabe de cor continua grátis.",
       "aiFailed": "O Pilot não encontrou resposta agora. Nada foi cobrado — tenta outra vez.",
       "foundByAi": "Encontrado pela IA para {app}",
-      "anythingElse": "Tudo o resto — qualquer site ou app — a IA encontra o caminho, por cerca de 1 crédito."
+      "anythingElse": "Tudo o resto — qualquer site ou app — a IA encontra o caminho, por cerca de 1 crédito.",
+      "notePlan": "O Pilot vai guardar isto nas tuas Notas:",
+      "saveNote": "Guardar nas Notas",
+      "noting": "A guardar…",
+      "noted": "Guardado nas tuas Notas.",
+      "openNotes": "Abrir Notas",
+      "noteFailed": "A nota não foi guardada — verifica a ligação e tenta outra vez."
+    },
+    "notes": {
+      "title": "Notas",
+      "new": "Nova",
+      "search": "Procurar nas notas",
+      "loading": "A carregar…",
+      "empty": "Ainda não há notas. Carrega em Nova, ou pede ao Pilot para anotar algo.",
+      "noMatch": "Nenhuma nota corresponde.",
+      "pick": "Escolhe uma nota ou cria uma nova.",
+      "untitled": "Sem título",
+      "titleLabel": "Título",
+      "bodyLabel": "Nota",
+      "bodyPlaceholder": "Escreve aqui…",
+      "saving": "A guardar…",
+      "saved": "Guardada",
+      "saveFailed": "Não guardada — verifica a ligação",
+      "delete": "Apagar nota",
+      "deleteYes": "Apagar",
+      "deleteNo": "Manter",
+      "byPilot": "Escrita pelo Pilot",
+      "sourceLink": "o que leu",
+      "loadFailed": "Não foi possível carregar as notas. Recarrega a página."
     }
   },
   "module": {

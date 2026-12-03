@@ -100,7 +100,7 @@ export async function POST(request: Request) {
         {
           purpose: "classification",
           model: MODEL,
-          maxTokens: 600,
+          maxTokens: 3000,
           system: [{ type: "text", text: system }],
           messages: [{ role: "user", content: userTurn }],
           tools: [PILOT_AI_TOOL],

@@ -28,6 +28,9 @@ export const PILOT_AI_TOOL = {
   inputSchema: {
     type: "object",
     properties: {
+      action: { type: "string", enum: ["open", "note", "none"], description: "open: an address to open. note: write a note from what you know and save it to the person's Notes. none: nothing helps." },
+      note_title: { type: "string", description: "For action note: a short title, in the person's language." },
+      note_body: { type: "string", description: "For action note: the note itself, plain text with short lines, in the person's language." },
       possible: { type: "boolean", description: "False only when no link can help at all (e.g. shutting the computer down)." },
       app_name: { type: "string", description: "The app or site, as its name is written (e.g. 'Binance', 'Netflix')." },
       web_url: { type: "string", description: "https address that lands as close to the result as a link can: a search already typed, the exact page." },
@@ -35,7 +38,7 @@ export const PILOT_AI_TOOL = {
       steps: { type: "array", items: { type: "string" }, description: "2–4 short steps that this address really does, in the person's language." },
       note: { type: "string", description: "Optional. What a link cannot do and the person must do themselves, in their language." },
     },
-    required: ["possible", "app_name", "web_url", "steps"],
+    required: ["action", "possible", "steps"],
   },
 } as const;
 
@@ -49,10 +52,11 @@ export const APP_SCHEMES: ReadonlySet<string> = new Set([
   "bear", "linear", "cursor", "postman", "trello", "miro", "evernote",
 ]);
 
-const MAX = { url: 2000, step: 140, steps: 5, note: 400, app: 60 } as const;
+const MAX = { url: 2000, step: 140, steps: 5, note: 400, app: 60, noteTitle: 300, noteBody: 20_000 } as const;
 
 export type PilotAiPlan =
   | { kind: "open"; appLabel: string; url: string; appUrl?: string; stepText: string[]; note?: string }
+  | { kind: "note"; title: string; body: string; stepText: string[] }
   | { kind: "unsupported"; note?: string };
 
 const str = (v: unknown, max: number): string | null =>
@@ -87,7 +91,13 @@ export function safeAppUrl(raw: unknown): string | null {
 export function readAiPlan(input: unknown): PilotAiPlan {
   const o = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const note = str(o.note, MAX.note) ?? undefined;
-  if (o.possible !== true) return { kind: "unsupported", note };
+  if (o.action === "note") {
+    const body = str(o.note_body, MAX.noteBody);
+    if (!body) return { kind: "unsupported", note };
+    const steps = (Array.isArray(o.steps) ? o.steps : []).map((s) => str(s, MAX.step)).filter((s): s is string => s !== null).slice(0, MAX.steps);
+    return { kind: "note", title: str(o.note_title, MAX.noteTitle) ?? body.split("\n")[0].slice(0, 80), body, stepText: steps };
+  }
+  if (o.possible !== true || o.action === "none") return { kind: "unsupported", note };
   const url = safeWebUrl(o.web_url);
   if (!url) return { kind: "unsupported", note };
   const stepText = (Array.isArray(o.steps) ? o.steps : [])
@@ -107,6 +117,8 @@ export function pilotSystemPrompt(language: string): string {
     "Use app_url only when you are sure of that app's own link format and the command is about that app; always give web_url too, which is used when the app is not installed.",
     "Never invent identifiers you cannot know (a video id, a chat username, an order number): use a search address instead, and say in the note what the person should pick.",
     "A link opens; it cannot click, type or send inside an app afterwards. When the command asks for more than a link can do, still give the closest address, and say in the note exactly what is left for the person.",
+    "When the command asks to WRITE or KEEP something you can write from your own knowledge (a recipe, an explanation, a plan, a list, a summary of a well-known topic), use action note: write the note itself in note_body and it is saved to the person's Notes.",
+    "Never write notes that claim to come from something you cannot read here — a specific video, a page, an email, a private document. For those use action open with the closest address, and say in the note what the person needs to do; reading videos for them is not available yet.",
     "Set possible to false only when no address helps at all (turning the computer off, deleting files, anything outside a browser or app link).",
     "Never produce an address that pays, sends money, places an order, deletes anything or signs in on the person's behalf: open the page and let them act.",
     `Write the steps and the note in the language whose code is "${language}", short and plain. Steps describe what the address itself does, nothing more.`,

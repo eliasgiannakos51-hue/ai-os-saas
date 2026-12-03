@@ -296,7 +296,8 @@ console.log("\n== 2. the lines ==");
 // 745 -> 746: image empty state preview area + aspect pills.
 // 746 -> 747: automation flow canvas IONEXA-styled node borders.
 // 747 -> 749: Pilot device-agent UI borders (permission screen, chat cards).
-ok(`border utilities (${r.counts.borders}), ceiling 749`, r.counts.borders <= 749);
+// 749 -> 751: Notes (2026-12-03) — the list's divider and the search field.
+ok(`border utilities (${r.counts.borders}), ceiling 751`, r.counts.borders <= 751);
 // 6 -> 7 WITH THE BORDER COUNT UNMOVED, which is the only shape of this
 // trade worth allowing. /dashboard/ai-memory is a list of remembered
 // facts, forty of them on a talkative account. Written the ordinary way —

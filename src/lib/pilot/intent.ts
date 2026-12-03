@@ -76,6 +76,8 @@ export type PilotPlan =
   /** A Telegram chat named by the name it SHOWS, which no link can reach:
    *  only a username or a t.me link opens a chat. */
   | { kind: "needsLink"; app: "telegram"; name: string }
+  /** Something to keep: saved to Notes (api/notes) on Confirm, with no page opened. */
+  | { kind: "note"; title: string; body: string }
   | { kind: "unsupported" };
 
 const enc = encodeURIComponent;
@@ -398,8 +400,34 @@ export function planCommand(command: string, previous: PilotPrevious = null): Pi
  */
 const TASK_WORDS = /(?<![\p{L}])(?:δεις|δες ολα|δες όλα|παρεις|πάρεις|παρε τη γνωση|γραψε|γράψε|γραψεις|γράψεις|σημειωσ|σημείωσ|περιληψ|περίληψ|συνοψ|σύνοψ|κρατα|κράτα|αποθηκευσ|αποθήκευσ|μαθε|μάθε|αναλυσ|ανάλυσ|μεταγραψ|summari[sz]e|take notes|write (?:it|them|the|down)|save (?:it|them|to)|learn (?:from|everything)|analy[sz]e|transcribe|watch (?:all|every))/iu;
 
+/**
+ * "σημείωσε: πάρε γάλα", "note: call Nikos" — what follows the colon is the
+ * note, kept as typed (or read on the Greek layout when it was typed that
+ * way). Without a colon there is no telling where the note starts, and the
+ * model writes it instead (api/pilot/plan).
+ */
+const NOTE_LEAD = /^\s*(?:σημείωσε|σημειωσε|σημείωση|σημειωση|κράτα σημείωση|κρατα σημειωση|γράψε στις σημειώσεις|γραψε στις σημειωσεις|note|take a note|write down)\s*[:：]\s*([\s\S]+)$/iu;
+
+export function readNoteCommand(typed: string): { title: string; body: string } | null {
+  const direct = typed.match(NOTE_LEAD);
+  const viaLayout = direct ? null : (() => {
+    const at = typed.search(/[:：]/);
+    if (at < 0) return null;
+    const head = decodeGreekKeyboard(typed.slice(0, at));
+    return NOTE_LEAD.test(`${head}:x`) ? [typed, typed.slice(at + 1)] : null;
+  })();
+  const raw = (direct ?? viaLayout)?.[1]?.trim();
+  if (!raw) return null;
+  // "shmeivse:" was itself typed on the English layout, so the rest was too.
+  const body = viaLayout || looksLikeGreekKeyboard(raw) ? decodeGreekKeyboard(raw) : raw;
+  const title = body.split("\n")[0].slice(0, 80);
+  return { title, body };
+}
+
 function planWith(typed: string, typedGreek: boolean): PilotPlan {
   const text = typedGreek ? `${typed}\n${decodeGreekKeyboard(typed)}` : typed;
+  const note = readNoteCommand(typed);
+  if (note) return { kind: "note", ...note };
   if (has(text, TASK_WORDS)) return { kind: "unsupported" };
   const seconds = readSeconds(typed);
   const query = readQuery(typed, undefined, typedGreek);

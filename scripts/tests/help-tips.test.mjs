@@ -203,6 +203,10 @@ const NO_HEADER_EXEMPT = new Map([
     "Behind the switch 'discord-bot' and notFound() for everyone else (agent/discord, 2026-11-05/07); the same shape as Sheets just above. The connect screen already carries the one sentence that says what the tool is for (dashboard.discord.connect.why, ten languages), and the empty-server screen carries the same for a connected server (dashboard.discord.empty.why). A tip lands if a real gap in that prose turns up once staff are using it.",
   ],
   [
+    "src/app/dashboard/notes/page.tsx",
+    "Behind the switch 'user-notes' (2026-12-03), Coming Soon for everyone else. A list and an editor: the empty list says what to do («Πάτα Νέα, ή ζήτα από τον Pilot…»), in ten languages; a tip would repeat it.",
+  ],
+  [
     "src/app/dashboard/pilot/page.tsx",
     "Behind the switch 'pilot-device-agent' and notFound() for everyone else (2026-12-01). The component (pilot-shell.tsx) carries its own title, a subtitle saying what it does and a «How it works» box saying what it does not, in ten languages; a tip would repeat them.",
   ],

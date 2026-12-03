@@ -513,7 +513,8 @@ for (const group of FEATURE_GROUPS) {
 // 47 -> 48 on 2026-11-11: Ionexa Payments — the user's own payment
 // platform, a new "organise" capability (Starter+).
 // 48 -> 49 on 2026-12-01: Pilot — device control agent (free).
-check(`the table is ${sold.length} rows, and 49 is the ceiling`, sold.length <= 49);
+// 49 -> 50 on 2026-12-03: Notes — the person's own notes (free).
+check(`the table is ${sold.length} rows, and 50 is the ceiling`, sold.length <= 50);
 check("the table is not empty", sold.length >= 20);
 
 // AND THE ANSWER TO "WHY WOULD AN ULTIMATE PAY 10x". Stated as a floor

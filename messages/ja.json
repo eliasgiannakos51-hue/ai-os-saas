@@ -414,7 +414,8 @@
       "meetings": "会議 → アクション",
       "games": "ゲーム",
       "ionexaPayments": "Ionexa Payments",
-      "pilot": "Pilot"
+      "pilot": "Pilot",
+      "notes": "メモ"
     },
     "businessTitle": "ビジネス",
     "businessSubtitle": "チームで共に構築する",
@@ -3349,6 +3350,7 @@
         "goals": "目標",
         "meetings": "会議",
         "myStuff": "マイデータ",
+        "notes": "メモ",
         "library": "ライブラリ",
         "memory": "メモリ",
         "finances": "財務",
@@ -3387,6 +3389,7 @@
         "goals": "目標をステップに分解。",
         "meetings": "録音から要約とアクション。",
         "myStuff": "作ったものすべてを一か所に",
+        "notes": "自分のメモと、Pilotが残してくれた内容",
         "library": "作ったものすべてを一か所に。",
         "memory": "Ionexa があなたについて覚えていること。",
         "finances": "収入と支出を記録。",
@@ -4812,6 +4815,11 @@
           "a": "YouTubeを開いてlofi musicを検索",
           "b": "シンタグマ広場への道順",
           "c": "新しいGoogleドキュメントを作成"
+        },
+        "notes": {
+          "a": "新メニューのアイデア",
+          "b": "動画から学んだこと",
+          "c": "土曜日の買い物リスト"
         }
       }
     },
@@ -5385,7 +5393,35 @@
       "noCredits": "Pilotが調べるためのクレジットが足りません。覚えているコマンドは無料のままです。",
       "aiFailed": "Pilotは今は答えを見つけられませんでした。料金は発生していません — もう一度お試しください。",
       "foundByAi": "AIが{app}で見つけました",
-      "anythingElse": "それ以外 — どのサイトやアプリでも — AIが方法を見つけます（約1クレジット）。"
+      "anythingElse": "それ以外 — どのサイトやアプリでも — AIが方法を見つけます（約1クレジット）。",
+      "notePlan": "Pilotがこれをメモに保存します：",
+      "saveNote": "メモに保存",
+      "noting": "保存中…",
+      "noted": "メモに保存しました。",
+      "openNotes": "メモを開く",
+      "noteFailed": "メモは保存されませんでした — 接続を確認してもう一度お試しください。"
+    },
+    "notes": {
+      "title": "メモ",
+      "new": "新規",
+      "search": "メモを検索",
+      "loading": "読み込み中…",
+      "empty": "まだメモがありません。新規を押すか、Pilotにメモを頼んでください。",
+      "noMatch": "一致するメモはありません。",
+      "pick": "メモを選ぶか、新しく作成してください。",
+      "untitled": "無題",
+      "titleLabel": "タイトル",
+      "bodyLabel": "メモ",
+      "bodyPlaceholder": "ここに書く…",
+      "saving": "保存中…",
+      "saved": "保存しました",
+      "saveFailed": "保存できませんでした — 接続を確認してください",
+      "delete": "メモを削除",
+      "deleteYes": "削除",
+      "deleteNo": "残す",
+      "byPilot": "Pilotが作成",
+      "sourceLink": "読み取った内容",
+      "loadFailed": "メモを読み込めませんでした。ページを再読み込みしてください。"
     }
   },
   "module": {

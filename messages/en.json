@@ -414,7 +414,8 @@
       "meetings": "Meetings → actions",
       "games": "Games",
       "ionexaPayments": "Ionexa Payments",
-      "pilot": "Pilot"
+      "pilot": "Pilot",
+      "notes": "Notes"
     },
     "businessTitle": "Business",
     "businessSubtitle": "For teams building together",
@@ -3349,6 +3350,7 @@
         "goals": "Goals",
         "meetings": "Meetings",
         "myStuff": "My Stuff",
+        "notes": "Notes",
         "library": "Library",
         "memory": "Memory",
         "finances": "Finances",
@@ -3387,6 +3389,7 @@
         "goals": "A goal, broken into steps.",
         "meetings": "Summary and actions from a recording.",
         "myStuff": "Everything you've made, in one place",
+        "notes": "Your own notes, and what Pilot keeps for you",
         "library": "Everything you made and did, in one place.",
         "memory": "What Ionexa remembers about you.",
         "finances": "Log income and expenses.",
@@ -4812,6 +4815,11 @@
           "a": "Open YouTube and search for lofi music",
           "b": "Directions to Syntagma Square",
           "c": "Create a new Google Doc"
+        },
+        "notes": {
+          "a": "Ideas for the new menu",
+          "b": "What I learned from a video",
+          "c": "Shopping list for Saturday"
         }
       }
     },
@@ -5385,7 +5393,35 @@
       "noCredits": "Not enough credits for Pilot to look this up. The commands it knows by heart stay free.",
       "aiFailed": "Pilot could not find an answer right now. Nothing was charged — try again.",
       "foundByAi": "Found by the AI for {app}",
-      "anythingElse": "Anything else — any site or app — the AI finds the way, for about 1 credit."
+      "anythingElse": "Anything else — any site or app — the AI finds the way, for about 1 credit.",
+      "notePlan": "Pilot will save this to your Notes:",
+      "saveNote": "Save to Notes",
+      "noting": "Saving…",
+      "noted": "Saved to your Notes.",
+      "openNotes": "Open Notes",
+      "noteFailed": "The note was not saved — check the connection and try again."
+    },
+    "notes": {
+      "title": "Notes",
+      "new": "New",
+      "search": "Search notes",
+      "loading": "Loading…",
+      "empty": "No notes yet. Press New, or ask Pilot to note something.",
+      "noMatch": "No note matches.",
+      "pick": "Pick a note or make a new one.",
+      "untitled": "Untitled",
+      "titleLabel": "Title",
+      "bodyLabel": "Note",
+      "bodyPlaceholder": "Write here…",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "saveFailed": "Could not save — check the connection",
+      "delete": "Delete note",
+      "deleteYes": "Delete",
+      "deleteNo": "Keep",
+      "byPilot": "Written by Pilot",
+      "sourceLink": "what it read",
+      "loadFailed": "Notes could not be loaded. Refresh the page to try again."
     }
   },
   "module": {

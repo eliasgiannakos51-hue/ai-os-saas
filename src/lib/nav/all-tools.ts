@@ -30,7 +30,7 @@ export type AllToolsNameKey =
   | "myStuff" | "connect" | "meetings" | "analyze" | "research" | "translate"
   | "rebuild" | "site" | "apps" | "games" | "document" | "slides" | "posts"
   | "image" | "threeD" | "video" | "films" | "editing" | "avatars" | "audio" | "coding"
-  | "agents" | "automations" | "pilot" | "iowork" | "projects"
+  | "agents" | "automations" | "pilot" | "notes" | "iowork" | "projects"
   // Kept so other screens can still read a name/line that is no longer a
   // tile of its own (components/analyze/analyze-shell.tsx reads
   // names.files for its work pane's title).
@@ -64,6 +64,14 @@ export type AllToolsEntry = {
 export const ALL_TOOLS: readonly AllToolsEntry[] = [
   // 1. ΚΑΤΑΓΡΑΨΕ
   { name: "myStuff", group: "record", href: "/dashboard/my-stuff", ready: true },
+  // NOTES (2026-12-03, owner: «κάνε νέα καρτέλα, ονόμασέ τη σημειώσεις»):
+  // the person's own notes, and where Pilot writes what it was asked to
+  // keep. The 27th tile; shaped like Pilot and 3D — its page reads the
+  // switch "user-notes", and `ready` flips when the owner opens it to all.
+  {
+    name: "notes", group: "record", href: "/dashboard/notes", ready: false,
+    waitingFor: "works for the owner and the test account behind 'user-notes' once 20261203000000_user_notes.sql is run; flips to ready when the owner opens that switch to everyone",
+  },
   // CONNECT, built whole 2026-10-26: an app is connected by its address (MCP
   // over HTTPS) with an optional token, needing nothing from the owner; the
   // Google and Slack cards on the same page appear only where their OAuth

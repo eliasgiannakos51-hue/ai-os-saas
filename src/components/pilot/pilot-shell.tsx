@@ -48,11 +48,14 @@ const C = {
 type OpenPlan = Extract<PilotPlan, { kind: "open" }> & { appLabel?: string; stepText?: string[]; note?: string };
 type PilotStatus =
   | "thinking" | "awaiting" | "opened" | "openingApp" | "openedApp" | "appUnsure" | "blocked" | "cancelled"
-  | "unsupported" | "needsLink" | "noCredits" | "aiFailed";
+  | "unsupported" | "needsLink" | "noCredits" | "aiFailed" | "noting" | "noted" | "noteFailed";
+
+/** Something Pilot will save to Notes on Confirm (lib/pilot/intent.ts readNoteCommand, or the model). */
+type NotePlan = { title: string; body: string; stepText?: string[] };
 
 type PilotMessage =
   | { id: string; role: "user"; text: string; at: Date }
-  | { id: string; role: "pilot"; plan: OpenPlan | null; status: PilotStatus; at: Date; needName?: string; note?: string };
+  | { id: string; role: "pilot"; plan: OpenPlan | null; status: PilotStatus; at: Date; needName?: string; note?: string; notePlan?: NotePlan };
 
 const APPS = [
   { icon: Video, key: "youtube", color: "#FF0000" },
@@ -123,7 +126,9 @@ export function PilotShell() {
       { id: `${id}-u`, role: "user", text, at: new Date() },
       plan.kind === "open"
         ? { id, role: "pilot", plan, status: "awaiting", at: new Date() }
-        : plan.kind === "needsLink"
+        : plan.kind === "note"
+          ? { id, role: "pilot", plan: null, notePlan: { title: plan.title, body: plan.body }, status: "awaiting", at: new Date() }
+          : plan.kind === "needsLink"
           ? { id, role: "pilot", plan: null, status: "needsLink", needName: plan.name, at: new Date() }
           : { id, role: "pilot", plan: null, status: "thinking", at: new Date() },
     ]);
@@ -146,6 +151,7 @@ export function PilotShell() {
       if (res.status === 402) return settle({ status: "noCredits" });
       if (!res.ok || !data?.ok || !data.plan) return settle({ status: "aiFailed" });
       const ai = data.plan;
+      if (ai.kind === "note") return settle({ status: "awaiting", notePlan: { title: ai.title, body: ai.body, stepText: ai.stepText } });
       if (ai.kind !== "open") return settle({ status: "unsupported", note: ai.note });
       settle({
         status: "awaiting",
@@ -153,6 +159,23 @@ export function PilotShell() {
       });
     } catch {
       settle({ status: "aiFailed" });
+    }
+  };
+
+  // A NOTE, saved on Confirm to the person's Notes (api/notes, source
+  // "pilot"). Said as saved only when the route answered with the note.
+  const saveNote = async (id: string, note: NotePlan) => {
+    setStatus(id, "noting");
+    try {
+      const res = await fetch("/api/notes", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: note.title, body: note.body, source: "pilot" }),
+      });
+      const data = await res.json().catch(() => null);
+      setStatus(id, res.ok && data?.ok ? "noted" : "noteFailed");
+    } catch {
+      setStatus(id, "noteFailed");
     }
   };
 
@@ -306,6 +329,35 @@ export function PilotShell() {
                   <p className="flex items-center gap-2 text-sm" style={{ color: C.textSub }}>
                     <ThinkingIndicator size="sm" /> {t("thinking")}
                   </p>
+                ) : msg.notePlan ? (
+                  <>
+                    <p className="text-[11px] font-medium" style={{ color: C.textSub }}>{t("notePlan")}</p>
+                    <p className="text-sm font-semibold break-words" style={{ color: C.text }}>{msg.notePlan.title}</p>
+                    <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-item p-2 text-[12px] font-sans" style={{ background: C.node, color: C.text }}>{msg.notePlan.body}</pre>
+                    {msg.status === "awaiting" && (
+                      <div className="flex gap-2 pt-1">
+                        <button type="button" onClick={() => void saveNote(msg.id, msg.notePlan!)}
+                          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-item px-4 text-xs font-semibold hover:opacity-90"
+                          style={{ background: C.blue, color: C.text }}>
+                          <CheckCircle2 className="h-3.5 w-3.5" /> {t("saveNote")}
+                        </button>
+                        <button type="button" onClick={() => setStatus(msg.id, "cancelled")}
+                          className="inline-flex min-h-[44px] items-center rounded-item px-4 text-xs hover:opacity-80"
+                          style={{ background: C.node, color: C.textSub, border: `1px solid ${C.border}` }}>
+                          {t("cancel")}
+                        </button>
+                      </div>
+                    )}
+                    {msg.status === "noting" && <p className="text-[12px]" style={{ color: C.textSub }}>{t("noting")}</p>}
+                    {msg.status === "noted" && (
+                      <p className="flex items-center gap-1.5 text-[12px]" style={{ color: C.green }}>
+                        <CheckCircle2 className="h-3.5 w-3.5" /> {t("noted")}{" "}
+                        <a href="/dashboard/notes" className="underline" style={{ color: C.blue }}>{t("openNotes")}</a>
+                      </p>
+                    )}
+                    {msg.status === "noteFailed" && <p className="text-[12px]" style={{ color: C.orange }}>{t("noteFailed")}</p>}
+                    {msg.status === "cancelled" && <p className="text-[12px]" style={{ color: C.textSub }}>{t("cancelled")}</p>}
+                  </>
                 ) : msg.status === "unsupported" || msg.status === "needsLink" || msg.status === "noCredits" || msg.status === "aiFailed" || !msg.plan ? (
                   <p className="flex items-start gap-2 text-sm" style={{ color: C.text }}>
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" style={{ color: C.orange }} />

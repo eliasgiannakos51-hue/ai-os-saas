@@ -414,7 +414,8 @@
       "meetings": "Reuniones → acciones",
       "games": "Juegos",
       "ionexaPayments": "Ionexa Payments",
-      "pilot": "Pilot"
+      "pilot": "Pilot",
+      "notes": "Notas"
     },
     "businessTitle": "Business",
     "businessSubtitle": "Para equipos que construyen juntos",
@@ -3349,6 +3350,7 @@
         "goals": "Objetivos",
         "meetings": "Reuniones",
         "myStuff": "Lo tuyo",
+        "notes": "Notas",
         "library": "Biblioteca",
         "memory": "Memoria",
         "finances": "Finanzas",
@@ -3387,6 +3389,7 @@
         "goals": "Un objetivo, dividido en pasos.",
         "meetings": "Resumen y acciones a partir de una grabación.",
         "myStuff": "Todo lo que has creado, en un solo lugar",
+        "notes": "Tus propias notas y lo que Pilot guarda para ti",
         "library": "Todo lo que has creado, en un solo lugar.",
         "memory": "Lo que Ionexa recuerda de ti.",
         "finances": "Registra ingresos y gastos.",
@@ -4812,6 +4815,11 @@
           "a": "Abre YouTube y busca lofi music",
           "b": "Cómo llegar a la plaza Syntagma",
           "c": "Crea un Google Doc nuevo"
+        },
+        "notes": {
+          "a": "Ideas para el nuevo menú",
+          "b": "Lo que aprendí de un vídeo",
+          "c": "Lista de la compra del sábado"
         }
       }
     },
@@ -5385,7 +5393,35 @@
       "noCredits": "No hay créditos suficientes para que Pilot lo busque. Lo que sabe de memoria sigue siendo gratis.",
       "aiFailed": "Pilot no encontró una respuesta ahora. No se cobró nada — inténtalo de nuevo.",
       "foundByAi": "Encontrado por la IA para {app}",
-      "anythingElse": "Cualquier otra cosa — cualquier web o app — la IA encuentra la forma, por 1 crédito aprox."
+      "anythingElse": "Cualquier otra cosa — cualquier web o app — la IA encuentra la forma, por 1 crédito aprox.",
+      "notePlan": "Pilot guardará esto en tus Notas:",
+      "saveNote": "Guardar en Notas",
+      "noting": "Guardando…",
+      "noted": "Guardado en tus Notas.",
+      "openNotes": "Abrir Notas",
+      "noteFailed": "La nota no se guardó — revisa la conexión e inténtalo de nuevo."
+    },
+    "notes": {
+      "title": "Notas",
+      "new": "Nueva",
+      "search": "Buscar en las notas",
+      "loading": "Cargando…",
+      "empty": "Aún no hay notas. Pulsa Nueva o pide a Pilot que anote algo.",
+      "noMatch": "Ninguna nota coincide.",
+      "pick": "Elige una nota o crea una nueva.",
+      "untitled": "Sin título",
+      "titleLabel": "Título",
+      "bodyLabel": "Nota",
+      "bodyPlaceholder": "Escribe aquí…",
+      "saving": "Guardando…",
+      "saved": "Guardada",
+      "saveFailed": "No se guardó — revisa la conexión",
+      "delete": "Borrar nota",
+      "deleteYes": "Borrar",
+      "deleteNo": "Conservar",
+      "byPilot": "Escrita por Pilot",
+      "sourceLink": "lo que leyó",
+      "loadFailed": "No se pudieron cargar las notas. Recarga la página."
     }
   },
   "module": {

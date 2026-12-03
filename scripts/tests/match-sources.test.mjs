@@ -203,6 +203,10 @@ console.log("\n== 5. no matcher was added without an entry above ==");
     // search: a missed word drops a step from a plan the person sees and
     // approves before anything runs.
     "src/lib/flows/plan.ts",
+    // Notes (2026-12-03): the search box over the person's own notes. A
+    // list filter through the shared fold (foldForMatch on both sides), the
+    // same call search-match.ts wraps — nothing of its own to measure.
+    "src/components/notes/notes-shell.tsx",
     // The free ambiguity detector. It matches a user's words against cue
     // lists that ARE written for matching — phrasings a person types, in
     // all ten languages — and the whole cross-product is measured by

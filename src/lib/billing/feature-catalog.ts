@@ -640,6 +640,18 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     cell: () => ({ type: "check" }),
   },
   {
+    id: "notes",
+    group: "organise",
+    minPlan: "free",
+    sidebar: [],
+    pages: ["notes"],
+    charges: false,
+    routes: ["notes", "notes/[id]"],
+    enforcedIn: "src/app/dashboard/notes/page.tsx",
+    enforcedSymbol: "isFeatureOn",
+    cell: () => ({ type: "check" }),
+  },
+  {
     id: "pilot",
     group: "run",
     minPlan: "free",

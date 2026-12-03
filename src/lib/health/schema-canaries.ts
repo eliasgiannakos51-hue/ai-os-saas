@@ -771,4 +771,10 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     migration: "20261130200000_automation_multi_trigger.sql",
     breaks: "adding a second trigger to an automation silently fails to save, and the multi-trigger panel shows no extra triggers",
   },
+  {
+    kind: "table",
+    table: "user_notes",
+    migration: "20261203000000_user_notes.sql",
+    breaks: "the Notes page cannot load or save a note, and Pilot's «Save to Notes» says the note was not saved",
+  },
 ];

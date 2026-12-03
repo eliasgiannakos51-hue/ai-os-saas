@@ -147,6 +147,9 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   // MOAT»): the customers, suppliers and partners named in a
   // conversation — behind the switch "business-contact-memory".
   { table: "business_contacts", label: "business_contacts", scope: "user_content" },
+  // Notes (2026-12-03): the person's own notes, and what Pilot wrote there
+  // for them (supabase/migrations/20261203000000_user_notes.sql).
+  { table: "user_notes", label: "user_notes", scope: "user_content" },
   // voice_live_sessions (FS1, 2026-11-11): one row per live voice call —
   // ids, times and minutes billed, never audio or words; the words are
   // chat_messages. Behind the switch "voice-live".

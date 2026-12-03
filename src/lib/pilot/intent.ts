@@ -390,8 +390,17 @@ export function planCommand(command: string, previous: PilotPrevious = null): Pi
   return plan;
 }
 
+/**
+ * A COMMAND THAT ASKS FOR WORK, not a place: "watch all his videos and write
+ * the notes", "summarise", "learn", "save". The rules only know addresses,
+ * and on 2026-12-02 they turned exactly such a command into a YouTube search
+ * for the whole sentence. These go past the rules, to the model.
+ */
+const TASK_WORDS = /(?<![\p{L}])(?:δεις|δες ολα|δες όλα|παρεις|πάρεις|παρε τη γνωση|γραψε|γράψε|γραψεις|γράψεις|σημειωσ|σημείωσ|περιληψ|περίληψ|συνοψ|σύνοψ|κρατα|κράτα|αποθηκευσ|αποθήκευσ|μαθε|μάθε|αναλυσ|ανάλυσ|μεταγραψ|summari[sz]e|take notes|write (?:it|them|the|down)|save (?:it|them|to)|learn (?:from|everything)|analy[sz]e|transcribe|watch (?:all|every))/iu;
+
 function planWith(typed: string, typedGreek: boolean): PilotPlan {
   const text = typedGreek ? `${typed}\n${decodeGreekKeyboard(typed)}` : typed;
+  if (has(text, TASK_WORDS)) return { kind: "unsupported" };
   const seconds = readSeconds(typed);
   const query = readQuery(typed, undefined, typedGreek);
   const open = (app: PilotApp, url: string, steps: PilotStepKey[], secs: number | null = null): PilotPlan => ({

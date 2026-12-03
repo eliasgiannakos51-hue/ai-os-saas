@@ -82,6 +82,12 @@ check("the site's own name is what the screen says", site("anoije to binance").a
 check("gmail is not taken for email", site("anoije to gmail").appLabel === "Gmail");
 check("still unknown goes to the model, not to a guess", site("anoije to blahblahapp").kind === "unsupported");
 
+console.log("\n== 3f. a command that asks for work is not an address ==");
+check("his «see all the videos and write them in notes» goes to the model, not to a YouTube search of the sentence",
+  p.planCommand("uelv na anojesis to yutube na deis ola ta binteo toy panagivth moyroydel panos moyroy kaina pareis hn gosh ka na thn graceis sths simeioseis h se kapoia farmogh simiosev ston ypologisth").kind === "unsupported");
+check("…and in English", p.planCommand("open youtube, watch all videos of MrBeast and take notes").kind === "unsupported");
+check("a plain search still opens at once", url("Open YouTube and search for lofi music") === "https://www.youtube.com/results?search_query=lofi%20music");
+
 console.log("\n== 4. the screen ==");
 check("it plans with planCommand, not a simulation", /planCommand\(/.test(shell) && !/simulateSteps|Math\.random/.test(shell));
 check("it opens only from the confirm press (or its «Στο web» twin)", /onClick=\{\(\) => confirm\(/.test(shell) && /const confirm = [\s\S]{0,400}openApp\(|openWeb\(/.test(shell) && (shell.match(/window\.open\(/g) ?? []).length === 1 && (shell.match(/window\.location\.href = /g) ?? []).length === 2);

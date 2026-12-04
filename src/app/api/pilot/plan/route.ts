@@ -21,7 +21,10 @@ import { decodeGreekKeyboard } from "@/lib/text/greek-keyboard";
 import { isDeviceIdle } from "@/lib/iowork/pairing";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 30;
+// 60, not 30 (2026-12-04): a paragraph of sixteen computer steps, in Greek,
+// is one long tool call; at 30 s the platform cut it off and the owner saw
+// «Pilot could not find an answer» on his first real test.
+export const maxDuration = 60;
 
 /**
  * PILOT'S FALLBACK: a command the rules (lib/pilot/intent.ts) do not know
@@ -117,7 +120,10 @@ export async function POST(request: Request) {
         {
           purpose: "classification",
           model: MODEL,
-          maxTokens: 3000,
+          // A batch of up to MAX_BATCH steps (lib/iowork/commands.ts) with a
+          // line of Greek for each: 3000 ran out on a 16-step paragraph
+          // (2026-12-04), and a cut tool call is no call at all.
+          maxTokens: 12000,
           system: [{ type: "text", text: system }],
           messages: [{ role: "user", content: userTurn }],
           tools: [PILOT_AI_TOOL],

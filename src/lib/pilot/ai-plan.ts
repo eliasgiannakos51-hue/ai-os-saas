@@ -42,8 +42,19 @@ export const PILOT_AI_TOOL = {
         description: "For action computer when the command asks for SEVERAL things: every one of them, in order, each {kind, args} like computer_kind/computer_args. There is no limit: put all of them. One Confirm runs the whole list.",
         items: {
           type: "object",
-          properties: { kind: { type: "string" }, args: { type: "object" } },
-          required: ["kind"],
+          properties: {
+            kind: { type: "string" },
+            args: {
+              type: "object",
+              description: "The same fields as computer_args for that kind.",
+              properties: {
+                task: { type: "string" }, folder: { type: "string" }, page: { type: "string" }, package: { type: "string" }, value: { type: "string" },
+                path: { type: "string" }, query: { type: "string" }, text: { type: "string" }, from: { type: "string" },
+                to: { type: "string" }, new_name: { type: "string" }, name: { type: "string" }, plan_id: { type: "string" },
+              },
+            },
+          },
+          required: ["kind", "args"],
         },
       },
       computer_kind: { type: "string", enum: ["list", "read", "search", "create_dir", "write_file", "copy", "move", "rename", "trash", "undo", "open_app", "quit_app", "open_folder", "screenshot", "screen_task", "setting", "open_settings", "install", "uninstall", "restart"], description: "For action computer: the operation." },
@@ -51,7 +62,10 @@ export const PILOT_AI_TOOL = {
         type: "object",
         description: "For action computer. Paths are '<allowed folder>/<path inside it>' (e.g. 'Documents/Invoices'); list with path '' shows the allowed folders. list/read/trash/create_dir: {path}. search: {query}. write_file: {path, text}. copy/move: {from, to}. rename: {path, new_name}. open_app/quit_app: {name} — the app's name as the computer shows it (e.g. 'Microsoft Excel', 'Steam'). screen_task: {task} — the whole task in the person's words, for anything that needs looking at the screen and clicking or typing. setting: {name: 'volume', value: 0-100} or {name: 'dark_mode', value: 'on'|'off'}. open_settings: {page: display|sound|network|bluetooth|notifications|wallpaper|battery|keyboard|mouse|apps}. install/uninstall: {package} — on Windows the winget id (e.g. 'Valve.Steam', 'Spotify.Spotify'), on a Mac the app's name or its Homebrew cask. restart: {}. open_folder: {path} — shows an allowed folder in Finder/Explorer. screenshot: {folder} — saves the screen as a picture in an allowed folder.",
         properties: {
-          task: { type: "string" }, folder: { type: "string" }, page: { type: "string" }, package: { type: "string" }, value: { type: ["string", "number", "boolean"] },
+          task: { type: "string" }, folder: { type: "string" }, page: { type: "string" }, package: { type: "string" },
+          // A string, not a union of types: some providers reject ["string","number"]
+          // (readCommand accepts "40", "on", "off").
+          value: { type: "string", description: "volume: '0'–'100'; dark_mode: 'on' or 'off'." },
           path: { type: "string" }, query: { type: "string" }, text: { type: "string" }, from: { type: "string" },
           to: { type: "string" }, new_name: { type: "string" }, name: { type: "string" }, plan_id: { type: "string" },
         },
@@ -176,7 +190,7 @@ export function pilotSystemPrompt(language: string, computer: string | null = nu
           "For anything that needs the screen itself — using an app's menus or buttons, switching a game, changing something inside a program — use computer_kind screen_task with the whole task in the person's words: Pilot then looks at the screen and uses the mouse and keyboard, after the person approves on the computer. Prefer the narrower operations (open_app, files) when they are enough.",
           "Settings: only volume, dark mode, or opening one ordinary settings page — never security, privacy, passwords, users, firewall or updates. Install only from the official catalogue (winget on Windows, App Store/Homebrew on a Mac), never from a link or a file. A restart counts down 60 seconds on the computer and can be cancelled there.",
           "Trash only moves to the app's undo store, and every change waits for the person to press Approve on the computer itself. Never put commands, scripts or shell text into any field.",
-          "When the command asks for several things (a paragraph of tasks), use action computer with ALL of them in computer_steps, in the order asked — no limit on how many. The person confirms once and they run one after another.",
+          "When the command asks for several things (a paragraph of tasks), use action computer with ALL of them in computer_steps, in the order asked — no limit on how many. The person confirms once and they run one after another. Keep each line in steps short (a few words), and leave note empty unless something cannot be done.",
           "Websites still use action open.",
         ]
       : []),

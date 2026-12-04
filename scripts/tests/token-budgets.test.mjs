@@ -145,8 +145,8 @@ const CLASSIFIED = {
     // carries no COMPLETE tool_use block, so readPlan gets undefined and the
     // route answers `unusable_plan`: nobody is shown a severed sentence.
     "src/app/api/mcp/[id]/run/route.ts",
-    // Pilot's fallback (2026-12-02): 600 tokens for one forced tool call
-    // returning an address, up to five short steps and a note. A cut reply
+    // Pilot's fallback (2026-12-02; 12000 since 2026-12-04, for a paragraph
+    // of up to 200 computer steps): one forced tool call. A cut reply
     // carries no complete tool_use block: the route answers `no_answer`,
     // releases the hold, and the screen says nothing was charged.
     "src/app/api/pilot/plan/route.ts",

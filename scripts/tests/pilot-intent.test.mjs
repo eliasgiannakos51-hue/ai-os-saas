@@ -90,12 +90,16 @@ check("a plain search still opens at once", url("Open YouTube and search for lof
 
 console.log("\n== 4. the screen ==");
 check("it plans with planCommand, not a simulation", /planCommand\(/.test(shell) && !/simulateSteps|Math\.random/.test(shell));
-check("it opens only from the confirm press (or its «Στο web» twin)", /onClick=\{\(\) => confirm\(/.test(shell) && /const confirm = [\s\S]{0,400}openApp\(|openWeb\(/.test(shell) && (shell.match(/window\.open\(/g) ?? []).length === 1 && (shell.match(/window\.location\.href = /g) ?? []).length === 2);
+check("it opens only from the confirm press (or its «Στο web» twin)", /onClick=\{\(\) => confirm\(/.test(shell) && /const confirm = [\s\S]{0,400}openApp\(|openWeb\(/.test(shell) && (shell.match(/window\.open\(/g) ?? []).length === 1 && (shell.match(/window\.location\.href = /g) ?? []).length === 3); // app scheme, mailto, and the phone's https link (2026-12-04)
 check("an app is called opened only when the page saw it leave; otherwise it is said as unsure, with the web link", /setStatus\(id, left \|\| !document\.hasFocus\(\) \? "openedApp" : "appUnsure"\)/.test(shell));
 check("a blocked tab is said, with a link to open it by hand", /if \(!win\)/.test(shell) && /t\("blocked"\)/.test(shell));
 // The one timer is the poll of a real request on a connected computer
 // (2026-12-03): it waits between two questions to api/iowork/commands, and
 // what the screen says comes from the answer, never from the clock.
+// The phone (2026-12-04, «όπως το Claude»): open the app through its https
+// link in this tab; never control the phone.
+check("on a phone, the https link opens in this tab from the tap", /if \(onPhone && plan\.url\.startsWith\("https:[\s\S]{0,40}window\.location\.href = plan\.url;/.test(shell));
+check("…and the phone is read from the browser after mount, never assumed", /setOnPhone\(\/Android\|iPhone\|iPad\|iPod\/i\.test\(ua\)/.test(shell));
 check("it never waits on a timer to pretend", (shell.match(/setTimeout\(resolve,/g) ?? []).length === 1 && /await pauseBeforeAsking\(\);\s*const poll = await fetch\(`\/api\/iowork\/commands\?id=/.test(shell) && !/setTimeout\(r,/.test(shell));
 check("the permission is remembered, and a storage failure does not break the page", /localStorage/.test(shell) && /try \{[\s\S]{0,120}localStorage/.test(shell));
 

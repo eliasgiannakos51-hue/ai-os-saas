@@ -5412,7 +5412,8 @@
       "computerExpired": "O computador não respondeu. O app IOWork está aberto?",
       "noComputer": "Isto acontece no seu computador: conecte-o primeiro em «Computadores», no topo.",
       "computerRunning": "O Pilot está usando seu computador… Mova o mouse ou toque em «Parar» lá para pará-lo.",
-      "computerRestarting": "Reiniciando em 60 segundos no seu computador — você pode cancelar lá."
+      "computerRestarting": "Reiniciando em 60 segundos no seu computador — você pode cancelar lá.",
+      "permScreenPhone": "No celular, o Pilot abre o próprio app (YouTube, Spotify, WhatsApp, Instagram…) se estiver instalado; senão, o site. Ele nunca controla seu celular."
     },
     "notes": {
       "title": "Notas",

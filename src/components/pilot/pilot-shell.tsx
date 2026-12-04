@@ -130,6 +130,17 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
   const heading = title ?? t("title");
   const [showComputers, setShowComputers] = useState(false);
   const [permitted, setPermitted] = useState(false);
+  // ON A PHONE (the owner, 2026-12-04: «για το κινητό μην το βάλεις να τα
+  // κάνει όλα και να το ελέγχει, αλλά να μπορεί να ανοίγει το YouTube κλπ,
+  // όπως το Claude»): Pilot never controls the phone. It opens the app the
+  // command is about through the app's own https link, which the phone
+  // hands to the installed app (iOS universal links, Android app links) and
+  // otherwise shows as the website. Read after mount: the server has no phone.
+  const [onPhone, setOnPhone] = useState(false);
+  useEffect(() => {
+    const ua = navigator.userAgent;
+    setOnPhone(/Android|iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1));
+  }, []);
   const [messages, setMessages] = useState<PilotMessage[]>([]);
   const composerRef = useRef<ChatComposerHandle>(null);
   const chatEnd = useRef<HTMLDivElement>(null);
@@ -306,6 +317,16 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
 
   // THE ONE PLACE ANYTHING OPENS — from the Confirm click itself.
   const confirm = (id: string, plan: OpenPlan) => {
+    // A phone: the https link, in this tab, from this tap — the one way
+    // both iOS and Android hand a link to the installed app (youtube.com →
+    // YouTube, open.spotify.com → Spotify); a new tab stays in the browser
+    // on iOS. Not the custom scheme (spotify:, tg://): on a phone without
+    // the app, iOS answers that with an error box instead of the website.
+    if (onPhone && plan.url.startsWith("https://")) {
+      window.location.href = plan.url;
+      setStatus(id, "opened");
+      return;
+    }
     if (plan.appUrl) {
       openApp(id, plan.appUrl);
       return;
@@ -352,7 +373,7 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
           <div className="space-y-2 rounded-item p-3" style={{ background: C.node, border: `1px solid ${C.border}` }}>
             <span className="text-xs font-medium" style={{ color: C.text }}>{t("permissionsNeeded")}</span>
             <ul className="space-y-1.5">
-              {(["permScreen", "permClick", "permType"] as const).map((k) => (
+              {([onPhone ? "permScreenPhone" : "permScreen", "permClick", "permType"] as const).map((k) => (
                 <li key={k} className="flex items-start gap-2 text-[11px]" style={{ color: C.textSub }}>
                   <CheckCircle2 className="mt-0.5 h-3 w-3 shrink-0" style={{ color: C.green }} />
                   {t(k)}

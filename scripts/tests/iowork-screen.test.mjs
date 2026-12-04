@@ -42,14 +42,15 @@ check("the computer may report it as running", c.DEVICE_STATUSES.includes("runni
 console.log("\n== 4. the route ==");
 const route = stripComments(readFileSync("src/app/api/iowork/device/step/route.ts", "utf8"));
 check("authenticated by the device token", /authenticateDevice\(admin, request\)/.test(route));
-check("only a RUNNING screen task of THIS device", /\.eq\("id", body\.commandId\)\s*\.eq\("device_id", device\.id\)\s*\.eq\("kind", "screen_task"\)/.test(route) && /command\.status !== "running"/.test(route));
+check("only a RUNNING screen task (or batch step) of THIS device", /\.eq\("id", body\.commandId\)\s*\.eq\("device_id", device\.id\)\s*\.in\("kind", \["screen_task", "batch"\]\)/.test(route) && /command\.status !== "running"/.test(route));
+check("the task's words come from what was stored, never from the computer", /stored\?\.kind === "screen_task" && typeof stored\.args\?\.task === "string"/.test(route) && !/body\.task/.test(route));
 check("the account charged is the device's own, behind its switch", /getUserById\(device\.user_id\)/.test(route) && /isFeatureOn\("iowork-tool", user\)/.test(route));
 check("reserved, settled, released like every model call", /reserveCredits\(user\.id/.test(route) && /settleReservation\(/.test(route) && /releaseReservation\(user\.id, reservationId\)/.test(route));
 // Found 2026-12-04: checkAiCallAllowed's 20 calls an hour per person would
 // end every screen task at step 20. The step route uses the daily cap and
 // the identical-request breaker instead, keyed on the step number.
 check("NOT the 20-an-hour per-person cap (a task is up to 80 looks)", !/checkAiCallAllowed\(/.test(route) && /checkDailyPlatformCap\(\)/.test(route) && /checkIdenticalRequestBreaker\(user\.id, "iowork_step"/.test(route));
-check("bounded per task", /scope: "iowork_device_step", identifier: command\.id/.test(route));
+check("bounded per task", /scope: "iowork_device_step", identifier: `\$\{command\.id\}:\$\{stepIndex \?\? 0\}`/.test(route));
 check("the screenshot is bounded and base64 only", /shot\.length > STEP_LIMITS\.screenshotBytes/.test(route) && /\^\[A-Za-z0-9\+\/=\]\+\$/.test(route));
 check("asks for vision and the one tool", /requires: \["vision", "tool_calling"\]/.test(route) && /toolChoice: \{ type: "tool", name: SCREEN_TOOL\.name \}/.test(route));
 check("the answer goes through readScreenStep", /readScreenStep\(call\.input, width, height\)/.test(route));

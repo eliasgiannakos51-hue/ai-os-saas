@@ -21,6 +21,15 @@ pub struct Report {
 enum Pending {
     Op(Op),
     Screen(String),
+    Batch(Vec<Parsed>),
+}
+
+fn parsed_irreversible(p: &Parsed) -> bool {
+    match p {
+        Parsed::Op(op) => op.irreversible(),
+        Parsed::Batch(steps) => steps.iter().any(parsed_irreversible),
+        _ => false,
+    }
 }
 
 /// A change waiting for the person's press. Shown in the app as `summary`.
@@ -38,7 +47,18 @@ impl Waiting {
     }
     /// True when Undo cannot take it back: the app asks twice.
     pub fn is_irreversible(&self) -> bool {
-        matches!(&self.pending, Pending::Op(op) if op.irreversible())
+        match &self.pending {
+            Pending::Op(op) => op.irreversible(),
+            Pending::Batch(steps) => steps.iter().any(parsed_irreversible),
+            Pending::Screen(_) => false,
+        }
+    }
+    /// How many steps it carries (1 unless a batch).
+    pub fn step_count(&self) -> usize {
+        match &self.pending {
+            Pending::Batch(steps) => steps.len(),
+            _ => 1,
+        }
     }
 }
 
@@ -50,6 +70,12 @@ pub struct Agent {
     screen: Option<(String, ScreenSession)>,
     /// A restart the person approved: the app counts down, then restarts.
     restart: Option<String>,
+    /// A batch the person approved, for the app's runner (take_batch).
+    batch: Option<(String, Vec<Parsed>)>,
+    /// «Εμπιστεύομαι τις εντολές μου από το IONEXA» — set ONLY by the
+    /// desktop app's own switch (no command can reach it). When on, a
+    /// command needs no press here, except what Undo cannot take back.
+    trust: bool,
     log: Option<ActionLog>,
 }
 
@@ -70,7 +96,7 @@ pub fn refusal_text(r: &Refusal) -> String {
 
 impl Agent {
     pub fn new(roots: Roots, log: Option<ActionLog>) -> Self {
-        Self { roots, waiting: Vec::new(), stopped: false, screen: None, restart: None, log }
+        Self { roots, waiting: Vec::new(), stopped: false, screen: None, restart: None, batch: None, trust: false, log }
     }
 
     pub fn waiting(&self) -> &[Waiting] {
@@ -113,6 +139,11 @@ impl Agent {
             Err(r) => return self.refused(&cmd.id, &summary, &r),
         };
         match parsed {
+            Parsed::Batch(steps) => {
+                self.note(&cmd.id, &format!("{} steps", steps.len()), "waiting for approval");
+                self.waiting.push(Waiting { id: cmd.id.clone(), summary: summary.clone(), pending: Pending::Batch(steps) });
+                Report { id: cmd.id, status: "awaiting_approval", result: json!({}) }
+            }
             Parsed::Screen(task) => {
                 self.note(&cmd.id, &format!("screen task: {task}"), "waiting for approval");
                 self.waiting.push(Waiting { id: cmd.id.clone(), summary: summary.clone(), pending: Pending::Screen(task) });
@@ -145,6 +176,14 @@ impl Agent {
         let w = self.waiting.remove(i);
         let op = match w.pending {
             Pending::Op(op) => op,
+            Pending::Batch(steps) => {
+                // ONE PRESS FOR THE WHOLE LIST: handed to the app's runner
+                // (take_batch), which runs the steps in order.
+                self.note(&w.id, &format!("{} steps", steps.len()), "approved — running");
+                let n = steps.len();
+                self.batch = Some((w.id.clone(), steps));
+                return Some(Report { id: w.id, status: "running", result: json!({ "done": 0, "of": n }) });
+            }
             Pending::Screen(task) => {
                 // THE ONE PRESS FOR A WHOLE SCREEN TASK: the session is made
                 // here and handed to the app's runner through take_screen().
@@ -199,6 +238,62 @@ impl Agent {
         self.stopped = true;
         let ids: Vec<String> = self.waiting.iter().map(|w| w.id.clone()).collect();
         ids.iter().filter_map(|id| self.refuse(id)).collect()
+    }
+
+    /// The batch just approved, for the app's runner.
+    pub fn take_batch(&mut self) -> Option<(String, Vec<Parsed>)> {
+        self.batch.take()
+    }
+
+    /// One step of an approved batch that is an operation (files, apps,
+    /// settings, install, uninstall). The batch's one approval covers it;
+    /// its changes share the batch's id, so "undo <batch id>" takes the
+    /// whole list back. Screen tasks and a restart are run by the app.
+    pub fn run_batch_op(&self, batch_id: &str, op: Op, launcher: &dyn Launcher) -> Result<Value, String> {
+        let summary = op.summary();
+        let out = if op.changes_something() {
+            let plan = Plan { id: batch_id.to_string(), ops: vec![op] };
+            let approved = ApprovedPlan::by_local_press(plan).map_err(|r| refusal_text(&r))?;
+            execute_with(&self.roots, approved, launcher).remove(0)
+        } else {
+            execute_read(&self.roots, &op)
+        };
+        match out {
+            Ok(o) => {
+                self.note(batch_id, &summary, "done");
+                Ok(self.output_json(o))
+            }
+            Err(r) => {
+                let why = refusal_text(&r);
+                self.note(batch_id, &summary, &format!("refused: {why}"));
+                Err(why)
+            }
+        }
+    }
+
+    pub fn folders_json(&self) -> Value {
+        json!({ "folders": self.roots.labels() })
+    }
+
+    /// A progress or final report for a batch.
+    pub fn batch_report(&self, id: &str, status: &'static str, steps: &[Value], of: usize) -> Report {
+        if status != "running" {
+            self.note(id, &format!("{of} steps"), &format!("{status} after {} steps", steps.len()));
+        }
+        Report { id: id.into(), status, result: json!({ "done": steps.len(), "of": of, "steps": steps }) }
+    }
+
+    /// The desktop app's own switch — the only way trust is set.
+    pub fn set_trust(&mut self, on: bool) {
+        self.trust = on;
+    }
+    pub fn trust(&self) -> bool {
+        self.trust
+    }
+    /// Run without a press here? Only with trust on, and never for what
+    /// Undo cannot take back (uninstall, restart).
+    pub fn auto_approves(&self, id: &str) -> bool {
+        self.trust && !self.stopped && self.waiting.iter().any(|w| w.id == id && !w.is_irreversible())
     }
 
     /// The restart just approved, for the app's countdown.

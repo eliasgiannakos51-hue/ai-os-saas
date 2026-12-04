@@ -78,5 +78,21 @@ check("restart carries nothing and says it counts down", c.readCommand("restart"
 check("open_folder and screenshot take label paths only", c.readCommand("open_folder", { path: "Documents/Invoices" })?.args.path === "Documents/Invoices" && c.readCommand("screenshot", { folder: "Pictures" })?.args.folder === "Pictures" && c.readCommand("open_folder", { path: "/etc" }) === null && c.readCommand("screenshot", { folder: "C:/Windows" }) === null);
 check("none of them is a reading kind", ["setting", "open_settings", "install", "uninstall", "restart", "open_folder", "screenshot"].every((k) => !c.READ_ONLY_KINDS.has(k)));
 
+console.log("\n== 6. a paragraph: one batch, one approval (2026-12-04) ==");
+{
+  const b = c.readCommand("batch", { steps: [
+    { kind: "create_dir", args: { path: "Documents/Δοκιμή" } },
+    { kind: "screenshot", args: { folder: "Documents/Δοκιμή" } },
+    { kind: "open_folder", args: { path: "Documents/Δοκιμή" } },
+  ] });
+  check("several steps become one batch", b?.kind === "batch" && b.args.steps.length === 3 && b.summary.startsWith("3 steps"));
+  check("one bad step refuses the whole list", c.readCommand("batch", { steps: [{ kind: "create_dir", args: { path: "Documents/x" } }, { kind: "read", args: { path: "/etc/passwd" } }] }) === null);
+  check("no batch inside a batch", c.readCommand("batch", { steps: [{ kind: "batch", args: { steps: [] } }] }) === null);
+  check("an unknown step kind refuses the list", c.readCommand("batch", { steps: [{ kind: "shell", args: { cmd: "rm -rf /" } }] }) === null);
+  check("a list of one is just that command", c.readCommand("batch", { steps: [{ kind: "open_app", args: { name: "Spotify" } }] })?.kind === "open_app");
+  check("bounded at MAX_BATCH, the same number as wire.rs", c.MAX_BATCH === 200 && /pub const MAX_BATCH: usize = 200;/.test(readFileSync("apps/iowork/agent/src/wire.rs", "utf8")) && c.readCommand("batch", { steps: Array(201).fill({ kind: "list", args: { path: "" } }) }) === null && c.readCommand("batch", { steps: Array(200).fill({ kind: "list", args: { path: "" } }) })?.kind === "batch");
+  check("empty is refused", c.readCommand("batch", { steps: [] }) === null);
+}
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

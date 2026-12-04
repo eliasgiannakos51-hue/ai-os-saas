@@ -28,6 +28,7 @@ mod hands;
 
 use iowork_agent::agent::{Agent, Report};
 use iowork_agent::screen_task::{self, Brain, Shot, Step};
+use iowork_agent::wire::Parsed;
 use iowork_agent::client::{Client, ClientError, PairState, DEFAULT_BASE};
 use iowork_core::guard::Roots;
 use iowork_core::log::ActionLog;
@@ -51,6 +52,9 @@ struct Config {
     folders: Vec<PathBuf>,
     /// The account this computer joined, shown so a wrong one is noticed.
     account: Option<String>,
+    /// The person's trust switch (Agent::set_trust). Off unless they turned it on here.
+    #[serde(default)]
+    trust: bool,
 }
 
 struct Inner {
@@ -78,6 +82,8 @@ struct WaitingView {
     screen: bool,
     /// Undo cannot take it back (uninstall, restart): the window asks twice.
     irreversible: bool,
+    /// Steps in it (a batch carries many, under one approval).
+    steps: usize,
 }
 
 #[derive(Serialize)]
@@ -88,6 +94,7 @@ struct StatusView {
     folders: Vec<String>,
     waiting: Vec<WaitingView>,
     stopped: bool,
+    trust: bool,
     error: Option<String>,
 }
 
@@ -137,8 +144,9 @@ fn view(inner: &Inner) -> StatusView {
         account: inner.config.account.clone(),
         code: inner.pairing.as_ref().map(|(c, _)| c.clone()),
         folders: inner.agent.roots.labels(),
-        waiting: inner.agent.waiting().iter().map(|w| WaitingView { id: w.id.clone(), summary: w.summary.clone(), screen: w.is_screen(), irreversible: w.is_irreversible() }).collect(),
+        waiting: inner.agent.waiting().iter().map(|w| WaitingView { id: w.id.clone(), summary: w.summary.clone(), screen: w.is_screen(), irreversible: w.is_irreversible(), steps: w.step_count() }).collect(),
         stopped: inner.agent.is_stopped(),
+        trust: inner.agent.trust(),
         error: inner.error.clone(),
     }
 }
@@ -217,23 +225,107 @@ fn remove_folder(app: AppHandle, state: State<'_, Shared>, label: String) -> Res
     Ok(())
 }
 
-/// THE PRESS. The only way a change from IONEXA runs.
+/// THE PRESS. The only way a change from IONEXA runs — or, with the
+/// person's own trust switch on, the same path taken without the press
+/// (never for what Undo cannot take back: Agent::auto_approves).
 #[tauri::command]
 async fn approve(app: AppHandle, state: State<'_, Shared>, id: String) -> Result<(), String> {
-    let (report, screen, restart) = {
-        let mut inner = state.lock().unwrap();
-        let r = inner.agent.approve(&id, &hands::DesktopLauncher);
-        (r, inner.agent.take_screen(), inner.agent.take_restart())
+    approve_now(&app, state.inner(), &id);
+    Ok(())
+}
+
+fn approve_now(app: &AppHandle, shared: &Shared, id: &str) {
+    let (report, screen, restart, batch) = {
+        let mut inner = shared.lock().unwrap();
+        let r = inner.agent.approve(id, &hands::DesktopLauncher);
+        (r, inner.agent.take_screen(), inner.agent.take_restart(), inner.agent.take_batch())
     };
-    send(&state, report.into_iter().collect());
+    send(shared, report.into_iter().collect());
     if let Some((command_id, session)) = screen {
-        start_screen_task(app.clone(), state.inner().clone(), command_id, session);
+        let (app, shared) = (app.clone(), shared.clone());
+        std::thread::spawn(move || {
+            let task = session.task.clone();
+            let ending = run_screen_blocking(&app, &shared, &command_id, None, session);
+            let report = shared.lock().unwrap().agent.screen_ended(&command_id, &task, ending.status, &ending.say, ending.steps);
+            send(&shared, vec![report]);
+            changed(&app);
+        });
     }
     if let Some(command_id) = restart {
-        start_restart_countdown(app.clone(), state.inner().clone(), command_id);
+        let (app, shared) = (app.clone(), shared.clone());
+        std::thread::spawn(move || {
+            let restarted = run_restart_blocking(&app, &shared);
+            let report = shared.lock().unwrap().agent.restart_ended(&command_id, restarted);
+            send(&shared, vec![report]);
+            changed(&app);
+        });
     }
+    if let Some((command_id, steps)) = batch {
+        let (app, shared) = (app.clone(), shared.clone());
+        std::thread::spawn(move || run_batch(&app, &shared, &command_id, steps));
+    }
+    changed(app);
+}
+
+/// The trust switch («Εμπιστεύομαι τις εντολές μου από το IONEXA»). Set
+/// only here, from the app's own window, and kept in its config file.
+#[tauri::command]
+fn set_trust(app: AppHandle, state: State<'_, Shared>, on: bool) {
+    let mut inner = state.lock().unwrap();
+    inner.agent.set_trust(on);
+    inner.config.trust = on;
+    save(&inner);
+    drop(inner);
     changed(&app);
-    Ok(())
+}
+
+/// A batch: every step in order, under the one approval. A step that fails
+/// is reported and the next one still runs; "Stop everything" ends the rest.
+fn run_batch(app: &AppHandle, shared: &Shared, id: &str, steps: Vec<Parsed>) {
+    let of = steps.len();
+    let mut done: Vec<serde_json::Value> = Vec::new();
+    let mut failed = false;
+    for (i, step) in steps.into_iter().enumerate() {
+        if shared.lock().unwrap().agent.is_stopped() {
+            done.push(serde_json::json!({ "status": "refused", "say": "Stop everything" }));
+            failed = true;
+            break;
+        }
+        let entry = match step {
+            Parsed::Folders => serde_json::json!({ "status": "done", "result": shared.lock().unwrap().agent.folders_json() }),
+            Parsed::Op(iowork_core::ops::Op::Restart) => {
+                let restarted = run_restart_blocking(app, shared);
+                serde_json::json!({ "summary": "restart", "status": if restarted { "done" } else { "refused" } })
+            }
+            Parsed::Op(op) => {
+                let summary = op.summary();
+                let out = shared.lock().unwrap().agent.run_batch_op(id, op, &hands::DesktopLauncher);
+                match out {
+                    Ok(result) => serde_json::json!({ "summary": summary, "status": "done", "result": result }),
+                    Err(why) => serde_json::json!({ "summary": summary, "status": "refused", "say": why }),
+                }
+            }
+            Parsed::Screen(task) => match iowork_core::screen::ScreenSession::by_local_press(&task) {
+                Ok(session) => {
+                    let e = run_screen_blocking(app, shared, id, Some(i), session);
+                    serde_json::json!({ "summary": task, "status": e.status, "say": e.say })
+                }
+                Err(_) => serde_json::json!({ "summary": task, "status": "refused" }),
+            },
+            Parsed::Batch(_) => serde_json::json!({ "status": "refused", "say": "no batch inside a batch" }),
+        };
+        if entry["status"] != "done" {
+            failed = true;
+        }
+        done.push(entry);
+        let progress = shared.lock().unwrap().agent.batch_report(id, "running", &done, of);
+        send(shared, vec![progress]);
+        changed(app);
+    }
+    let status = if failed { "failed" } else { "done" };
+    let report = shared.lock().unwrap().agent.batch_report(id, status, &done, of);
+    send(shared, vec![report]);
+    changed(app);
 }
 
 /// The model, asked through IONEXA (POST /api/iowork/device/step).
@@ -241,11 +333,12 @@ struct ClientBrain {
     client: Client,
     token: String,
     command_id: String,
+    step_index: Option<usize>,
 }
 
 impl Brain for ClientBrain {
     fn next(&mut self, shot: &Shot, history: &[String]) -> Result<Step, String> {
-        self.client.step(&self.token, &self.command_id, shot, history).map_err(|e| match e {
+        self.client.step(&self.token, &self.command_id, self.step_index, shot, history).map_err(|e| match e {
             ClientError::Server(s) if s.starts_with("402") => "not enough credits".to_string(),
             other => format!("{other:?}"),
         })
@@ -278,103 +371,80 @@ fn overlay_position(app: &AppHandle) -> (f64, f64) {
     }
 }
 
-/// An approved restart: 60 seconds on top of everything with Cancel, then
-/// the system's own restart (programs may still ask to save).
-fn start_restart_countdown(app: AppHandle, shared: Shared, command_id: String) {
-    std::thread::spawn(move || {
-        if SCREEN_BUSY.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
-            let report = shared.lock().unwrap().agent.restart_ended(&command_id, false);
-            send(&shared, vec![report]);
-            changed(&app);
-            return;
-        }
-        OVERLAY_STOP.store(false, Ordering::SeqCst);
-        let (x, y) = overlay_position(&app);
-        let overlay = WebviewWindowBuilder::new(&app, "overlay", WebviewUrl::App("overlay.html".into()))
-            // Read by ui/overlay.js. Not a query string: WebviewUrl::App is a
-            // file path, where "?restart=60" would be part of the file name.
-            .initialization_script(&format!("window.__IOWORK_RESTART = {RESTART_COUNTDOWN_SECS};"))
-            .title("IOWork")
-            .inner_size(420.0, 64.0)
-            .position(x, y)
-            .always_on_top(true)
-            .decorations(false)
-            .resizable(false)
-            .skip_taskbar(true)
-            .focused(true)
-            .build()
-            .ok();
-        let mut cancelled = false;
-        for _ in 0..(RESTART_COUNTDOWN_SECS * 4) {
-            std::thread::sleep(Duration::from_millis(250));
-            if OVERLAY_STOP.load(Ordering::SeqCst) || shared.lock().unwrap().agent.is_stopped() {
-                cancelled = true;
-                break;
-            }
-        }
-        if let Some(o) = overlay {
-            let _ = o.close();
-        }
-        SCREEN_BUSY.store(false, Ordering::SeqCst);
-        let restarted = !cancelled && iowork_core::system::real::restart().is_ok();
-        let report = shared.lock().unwrap().agent.restart_ended(&command_id, restarted);
-        send(&shared, vec![report]);
-        changed(&app);
-    });
+fn overlay(app: &AppHandle, restart_secs: Option<u64>) -> Option<tauri::WebviewWindow> {
+    let (x, y) = overlay_position(app);
+    let mut b = WebviewWindowBuilder::new(app, "overlay", WebviewUrl::App("overlay.html".into()));
+    if let Some(secs) = restart_secs {
+        // Read by ui/overlay.js. Not a query string: WebviewUrl::App is a
+        // file path, where "?restart=60" would be part of the file name.
+        b = b.initialization_script(&format!("window.__IOWORK_RESTART = {secs};"));
+    }
+    b.title("IOWork")
+        .inner_size(420.0, 64.0)
+        .position(x, y)
+        .always_on_top(true)
+        .decorations(false)
+        .resizable(false)
+        .skip_taskbar(true)
+        .focused(restart_secs.is_some())
+        .build()
+        .ok()
 }
 
-/// Runs an approved screen task on its own thread, with the overlay on top.
-fn start_screen_task(app: AppHandle, shared: Shared, command_id: String, mut session: iowork_core::screen::ScreenSession) {
-    std::thread::spawn(move || {
-        let task = session.task.clone();
-        if SCREEN_BUSY.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
-            let report = shared.lock().unwrap().agent.screen_ended(&command_id, &task, "refused", "another task is already using the screen", 0);
-            send(&shared, vec![report]);
-            changed(&app);
-            return;
+/// 60 seconds on top of everything with Cancel, then the system's own
+/// restart (programs may still ask to save). True when it restarted.
+fn run_restart_blocking(app: &AppHandle, shared: &Shared) -> bool {
+    if SCREEN_BUSY.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
+        return false;
+    }
+    OVERLAY_STOP.store(false, Ordering::SeqCst);
+    let window = overlay(app, Some(RESTART_COUNTDOWN_SECS));
+    let mut cancelled = false;
+    for _ in 0..(RESTART_COUNTDOWN_SECS * 4) {
+        std::thread::sleep(Duration::from_millis(250));
+        if OVERLAY_STOP.load(Ordering::SeqCst) || shared.lock().unwrap().agent.is_stopped() {
+            cancelled = true;
+            break;
         }
-        OVERLAY_STOP.store(false, Ordering::SeqCst);
-        if let Some(w) = app.get_webview_window("main") {
-            let _ = w.minimize();
-        }
-        let (x, y) = overlay_position(&app);
-        let overlay = WebviewWindowBuilder::new(&app, "overlay", WebviewUrl::App("overlay.html".into()))
-            .title("IOWork")
-            .inner_size(420.0, 64.0)
-            .position(x, y)
-            .always_on_top(true)
-            .decorations(false)
-            .resizable(false)
-            .skip_taskbar(true)
-            .focused(false)
-            .build()
-            .ok();
+    }
+    if let Some(o) = window {
+        let _ = o.close();
+    }
+    SCREEN_BUSY.store(false, Ordering::SeqCst);
+    !cancelled && iowork_core::system::real::restart().is_ok()
+}
 
-        let (c, token) = {
-            let inner = shared.lock().unwrap();
-            (client(&inner), inner.token.clone())
-        };
-        let ending = match (c, token, hands::RealHands::new()) {
-            (Ok(client), Some(token), Ok(mut hands)) => {
-                let mut brain = ClientBrain { client, token, command_id: command_id.clone() };
-                let mut stopped = || OVERLAY_STOP.load(Ordering::SeqCst) || shared.lock().unwrap().agent.is_stopped();
-                screen_task::run(&mut session, &mut hands, &mut brain, &mut stopped)
-            }
-            (_, None, _) => screen_task::Ending { status: "failed", say: "not connected to IONEXA".into(), steps: 0 },
-            (Err(e), _, _) | (_, _, Err(e)) => screen_task::Ending { status: "failed", say: e, steps: 0 },
-        };
-
-        if let Some(o) = overlay {
-            let _ = o.close();
+/// One approved screen task, with the overlay on top, on the calling thread.
+fn run_screen_blocking(app: &AppHandle, shared: &Shared, command_id: &str, step_index: Option<usize>, mut session: iowork_core::screen::ScreenSession) -> screen_task::Ending {
+    if SCREEN_BUSY.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
+        return screen_task::Ending { status: "refused", say: "another task is already using the screen".into(), steps: 0 };
+    }
+    OVERLAY_STOP.store(false, Ordering::SeqCst);
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.minimize();
+    }
+    let window = overlay(app, None);
+    let (c, token) = {
+        let inner = shared.lock().unwrap();
+        (client(&inner), inner.token.clone())
+    };
+    let ending = match (c, token, hands::RealHands::new()) {
+        (Ok(client), Some(token), Ok(mut hands)) => {
+            let mut brain = ClientBrain { client, token, command_id: command_id.to_string(), step_index };
+            let mut stopped = || OVERLAY_STOP.load(Ordering::SeqCst) || shared.lock().unwrap().agent.is_stopped();
+            screen_task::run(&mut session, &mut hands, &mut brain, &mut stopped)
         }
-        SCREEN_BUSY.store(false, Ordering::SeqCst);
-        let report = shared.lock().unwrap().agent.screen_ended(&command_id, &task, ending.status, &ending.say, ending.steps);
-        send(&shared, vec![report]);
-        if let Some(w) = app.get_webview_window("main") {
-            let _ = w.unminimize();
-        }
-        changed(&app);
-    });
+        (_, None, _) => screen_task::Ending { status: "failed", say: "not connected to IONEXA".into(), steps: 0 },
+        (Err(e), _, _) | (_, _, Err(e)) => screen_task::Ending { status: "failed", say: e, steps: 0 },
+    };
+    if let Some(o) = window {
+        let _ = o.close();
+    }
+    SCREEN_BUSY.store(false, Ordering::SeqCst);
+    if let Some(w) = app.get_webview_window("main") {
+        let _ = w.unminimize();
+    }
+    ending
 }
 
 #[tauri::command]
@@ -475,8 +545,19 @@ fn run_loop(app: AppHandle, shared: Shared) {
                     let mut inner = shared.lock().unwrap();
                     commands.into_iter().map(|cmd| inner.agent.receive(cmd)).collect()
                 };
-                let needs_press = reports.iter().any(|r| r.status == "awaiting_approval");
+                // With the person's trust switch on, what may run without the
+                // press runs now; only the rest waits and brings the window up.
+                let waiting_ids: Vec<String> = reports.iter().filter(|r| r.status == "awaiting_approval").map(|r| r.id.clone()).collect();
                 send(&shared, reports);
+                let mut needs_press = false;
+                for id in waiting_ids {
+                    let auto = shared.lock().unwrap().agent.auto_approves(&id);
+                    if auto {
+                        approve_now(&app, &shared, &id);
+                    } else {
+                        needs_press = true;
+                    }
+                }
                 if needs_press {
                     // A change is waiting: bring the window forward so the person sees it.
                     if let Some(w) = app.get_webview_window("main") {
@@ -522,8 +603,10 @@ fn main() {
                 let _ = roots.allow(f);
             }
             let token = keyring_entry().and_then(|e| e.get_password().ok());
+            let mut agent = Agent::new(roots, Some(ActionLog::at(&log_path)));
+            agent.set_trust(config.trust);
             let shared: Shared = Arc::new(Mutex::new(Inner {
-                agent: Agent::new(roots, Some(ActionLog::at(&log_path))),
+                agent,
                 config,
                 config_path,
                 log_path,
@@ -537,7 +620,7 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            status, pair_start, add_folder, remove_folder, approve, refuse, stop_all, resume, disconnect, activity, stop_screen
+            status, pair_start, add_folder, remove_folder, approve, refuse, stop_all, resume, disconnect, activity, stop_screen, set_trust
         ])
         .run(tauri::generate_context!())
         .expect("IOWork could not start");

@@ -36,7 +36,9 @@ export const maxDuration = 60;
 // the measured usage, released when no action came back.
 const MODEL = "claude-sonnet-4-6";
 /** Steps one task may ask for, per hour — above the app's own ceiling of 80. */
-const STEPS_PER_TASK = 90;
+// The owner, 2026-12-04: «να μην έχει όριο». A ceiling past the app's own
+// (400 steps / 90 minutes, core screen.rs), there only against a runaway.
+const STEPS_PER_TASK = 450;
 
 export async function POST(request: Request) {
   try {
@@ -48,7 +50,7 @@ export async function POST(request: Request) {
     const device = await authenticateDevice(admin, request);
     if (!device) return NextResponse.json({ ok: false, code: "not_paired" }, { status: 401 });
 
-    const body = (await request.json().catch(() => ({}))) as { commandId?: unknown; screenshot?: unknown; width?: unknown; height?: unknown; history?: unknown };
+    const body = (await request.json().catch(() => ({}))) as { commandId?: unknown; stepIndex?: unknown; screenshot?: unknown; width?: unknown; height?: unknown; history?: unknown };
     const width = typeof body.width === "number" ? Math.round(body.width) : 0;
     const height = typeof body.height === "number" ? Math.round(body.height) : 0;
     const shot = typeof body.screenshot === "string" ? body.screenshot : "";
@@ -56,19 +58,26 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, code: "bad_request" }, { status: 400 });
     }
 
-    // Only a screen task of THIS device that the person approved and that is still running.
+    // Only a screen task of THIS device that the person approved and that is
+    // still running — on its own, or as one step of a batch. The task's
+    // words come from what was stored when the person confirmed, never from
+    // the computer: stepIndex only says which stored step.
     const { data: command } = await admin
       .from("iowork_commands")
-      .select("id, user_id, args, status")
+      .select("id, user_id, kind, args, status")
       .eq("id", body.commandId)
       .eq("device_id", device.id)
-      .eq("kind", "screen_task")
+      .in("kind", ["screen_task", "batch"])
       .maybeSingle();
     if (!command || command.status !== "running") return NextResponse.json({ ok: false, code: "not_running" }, { status: 409 });
-    const task = typeof (command.args as { task?: unknown })?.task === "string" ? (command.args as { task: string }).task : "";
+    const stepIndex = typeof body.stepIndex === "number" && Number.isInteger(body.stepIndex) ? body.stepIndex : null;
+    const stored = command.kind === "batch"
+      ? (stepIndex !== null ? (command.args as { steps?: { kind?: unknown; args?: { task?: unknown } }[] })?.steps?.[stepIndex] : undefined)
+      : { kind: "screen_task", args: command.args as { task?: unknown } };
+    const task = stored?.kind === "screen_task" && typeof stored.args?.task === "string" ? stored.args.task : "";
     if (!task) return NextResponse.json({ ok: false, code: "not_running" }, { status: 409 });
 
-    const { allowed } = await checkRateLimit({ scope: "iowork_device_step", identifier: command.id, maxAttempts: STEPS_PER_TASK, windowMinutes: 60 });
+    const { allowed } = await checkRateLimit({ scope: "iowork_device_step", identifier: `${command.id}:${stepIndex ?? 0}`, maxAttempts: STEPS_PER_TASK, windowMinutes: 60 });
     if (!allowed) return NextResponse.json({ ok: false, code: "rateLimited" }, { status: 429 });
 
     const { data: account } = await admin.auth.admin.getUserById(device.user_id);

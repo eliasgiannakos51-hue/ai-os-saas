@@ -23,6 +23,9 @@ pub enum Parsed {
     Folders,
     /// A task on the screen, in words (approved once, then run by `screen_task`).
     Screen(String),
+    /// Several of the above in order, under ONE approval (the owner,
+    /// 2026-12-04: «μία έγκριση στην αρχή, πολλά πράγματα μαζί»).
+    Batch(Vec<Parsed>),
     Op(Op),
 }
 
@@ -30,8 +33,28 @@ fn s<'a>(args: &'a Map<String, Value>, k: &str) -> Result<&'a str, Refusal> {
     args.get(k).and_then(Value::as_str).ok_or(Refusal::BadName)
 }
 
+/// Steps one batch may carry: past any real paragraph, only a bound on size.
+pub const MAX_BATCH: usize = 200;
+
 pub fn parse(cmd: &WireCommand, roots: &Roots) -> Result<Parsed, Refusal> {
     let a = &cmd.args;
+    if cmd.kind == "batch" {
+        let steps = a.get("steps").and_then(Value::as_array).ok_or(Refusal::BadName)?;
+        if steps.is_empty() || steps.len() > MAX_BATCH {
+            return Err(Refusal::TooLarge);
+        }
+        let mut out = Vec::with_capacity(steps.len());
+        for (i, s) in steps.iter().enumerate() {
+            let kind = s.get("kind").and_then(Value::as_str).ok_or(Refusal::BadName)?;
+            if kind == "batch" {
+                return Err(Refusal::BadName); // no batch inside a batch
+            }
+            let args = s.get("args").and_then(Value::as_object).cloned().unwrap_or_default();
+            let step = WireCommand { id: format!("{}-{i}", cmd.id), kind: kind.to_string(), args, summary: String::new() };
+            out.push(parse(&step, roots)?);
+        }
+        return Ok(Parsed::Batch(out));
+    }
     let path = |k: &str| -> Result<std::path::PathBuf, Refusal> { roots.from_label(s(a, k)?) };
     let op = match cmd.kind.as_str() {
         "list" => {

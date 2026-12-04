@@ -18,7 +18,7 @@
 //! - NOTHING AT ALL — not a click — while a security window is in front:
 //!   privacy and security settings, users and passwords, Windows Security,
 //!   a password manager (§9: «ποτέ ρυθμίσεις ασφαλείας»);
-//! - a ceiling on steps and on minutes; "Stop everything" ends it at once.
+//! - a ceiling on steps and on minutes, far past any real task, against a runaway; "Stop everything" ends it at once.
 //!
 //! The session is not Clone and not Default: the only way to have one is
 //! the press.
@@ -27,8 +27,12 @@ use crate::apps::{app_name, NEVER_OPEN};
 use crate::guard::Refusal;
 use std::time::{Duration, Instant};
 
-pub const MAX_STEPS: u32 = 80;
-pub const MAX_DURATION: Duration = Duration::from_secs(15 * 60);
+// The owner, 2026-12-04: «να μην έχει όριο όσα ζητήσεις». Not none: a
+// model that loops would click and spend credits until someone noticed. So
+// a ceiling well past any real task (it was 80 steps / 15 minutes), there
+// only to end a runaway.
+pub const MAX_STEPS: u32 = 400;
+pub const MAX_DURATION: Duration = Duration::from_secs(90 * 60);
 pub const MAX_TYPED_CHARS: usize = 2000;
 /// How far the pointer may be from where the last action left it before
 /// the person is taken to have grabbed the mouse.

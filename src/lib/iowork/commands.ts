@@ -34,6 +34,10 @@ export const IOWORK_COMMAND_KINDS = [
   // §9's settings, install, uninstall, restart (apps/iowork/core, system.rs):
   // named values only; security pages and system packages refused there.
   "setting", "open_settings", "install", "uninstall", "restart",
+  // Several of the above in order, under ONE approval (the owner,
+  // 2026-12-04: «μία έγκριση στην αρχή, πολλά πράγματα μαζί, χωρίς όριο»).
+  // Read by wire.rs in apps/iowork/agent the same way: no batch in a batch.
+  "batch",
 ] as const;
 export type IoworkCommandKind = (typeof IOWORK_COMMAND_KINDS)[number];
 
@@ -53,7 +57,12 @@ export const READ_ONLY_KINDS: ReadonlySet<IoworkCommandKind> = new Set(["list", 
 
 export const IOWORK_LIMITS = { path: 1000, query: 200, name: 255, appName: 80, text: 1_000_000, task: 1000 } as const;
 
-export type IoworkCommand = { kind: IoworkCommandKind; args: Record<string, string>; summary: string };
+/** One step of a batch, as stored inside its args. */
+export type IoworkStep = { kind: Exclude<IoworkCommandKind, "batch">; args: Record<string, string> };
+export type IoworkCommand = { kind: IoworkCommandKind; args: Record<string, string> | { steps: IoworkStep[] }; summary: string };
+
+/** Steps one batch may carry: past any real paragraph, only a bound on size (MAX_BATCH in wire.rs). */
+export const MAX_BATCH = 200;
 
 const isKind = (k: unknown): k is IoworkCommandKind =>
   typeof k === "string" && (IOWORK_COMMAND_KINDS as readonly string[]).includes(k);
@@ -92,6 +101,22 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
   const a = (rawArgs && typeof rawArgs === "object" ? rawArgs : {}) as Record<string, unknown>;
   const ok = (args: Record<string, string>, summary: string): IoworkCommand => ({ kind, args, summary: summary.slice(0, 500) });
   switch (kind) {
+    case "batch": {
+      const raw = Array.isArray(a.steps) ? a.steps : [];
+      if (raw.length === 0 || raw.length > MAX_BATCH) return null;
+      const steps: IoworkStep[] = [];
+      const summaries: string[] = [];
+      for (const s of raw) {
+        const o = (s && typeof s === "object" ? s : {}) as { kind?: unknown; args?: unknown };
+        if (o.kind === "batch") return null; // no batch inside a batch
+        const one = readCommand(o.kind, o.args);
+        if (!one || one.kind === "batch") return null; // one bad step refuses the whole list
+        steps.push({ kind: one.kind, args: one.args as Record<string, string> });
+        summaries.push(one.summary);
+      }
+      if (steps.length === 1) return { kind: steps[0].kind, args: steps[0].args, summary: summaries[0] };
+      return { kind, args: { steps }, summary: `${steps.length} steps: ${summaries.join("; ")}`.slice(0, 500) };
+    }
     case "list": {
       const path = labelPath(a.path, true);
       return path === null ? null : ok({ path }, path ? `list ${path}` : "list the allowed folders");

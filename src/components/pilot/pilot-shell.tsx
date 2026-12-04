@@ -91,6 +91,14 @@ function computerReason(result: Record<string, unknown> | null | undefined): str
 /** What the computer answered, as lines to show (lib/iowork/commands.ts kinds). */
 function resultLines(result: Record<string, unknown> | null | undefined): string[] {
   if (!result) return [];
+  // A batch: one line per step, as the computer reported it.
+  if (Array.isArray(result.steps)) {
+    return (result.steps as { summary?: unknown; status?: unknown; say?: unknown }[]).slice(0, 200).map((s) => {
+      const what = typeof s.summary === "string" ? s.summary : "";
+      const why = typeof s.say === "string" && s.say ? ` — ${s.say}` : "";
+      return `${s.status === "done" ? "✓" : "✗"} ${what}${why}`;
+    });
+  }
   for (const k of ["folders", "entries", "found"] as const) {
     const v = result[k];
     if (Array.isArray(v)) return v.filter((x): x is string => typeof x === "string").slice(0, 200);
@@ -254,7 +262,7 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
         const c = body?.command;
         if (!c) continue;
         if (c.status === "awaiting_approval") patchComputer(id, "computerApprove");
-        else if (c.status === "running") patchComputer(id, "computerRunning");
+        else if (c.status === "running") patchComputer(id, "computerRunning", { result: c.result });
         else if (c.status === "done") return patchComputer(id, "computerDone", { result: c.result });
         else if (c.status === "refused") return patchComputer(id, "computerRefused", { result: c.result });
         else if (c.status === "failed") return patchComputer(id, "computerFailed", { result: c.result });
@@ -495,6 +503,7 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
                     {msg.status === "computerRunning" && (
                       <p className="flex items-center gap-2 text-[12px]" style={{ color: C.blue }}>
                         <ThinkingIndicator size="sm" /> {msg.computer.command.kind === "restart" ? t("computerRestarting") : t("computerRunning")}
+                        {typeof msg.computer.result?.of === "number" && ` (${Number(msg.computer.result.done ?? 0)}/${msg.computer.result.of})`}
                       </p>
                     )}
                     {msg.status === "computerApprove" && (
@@ -519,6 +528,11 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
                       <p className="text-[12px] break-words" style={{ color: C.orange }}>
                         {t("computerFailed", { reason: computerReason(msg.computer.result) })}
                       </p>
+                    )}
+                    {msg.status === "computerFailed" && Array.isArray(msg.computer.result?.steps) && (
+                      <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-item p-2 text-[12px] font-sans" style={{ background: C.node, color: C.text }}>
+                        {resultLines(msg.computer.result).join("\n")}
+                      </pre>
                     )}
                     {msg.status === "computerExpired" && <p className="text-[12px]" style={{ color: C.orange }}>{t("computerExpired")}</p>}
                     {msg.status === "cancelled" && <p className="text-[12px]" style={{ color: C.textSub }}>{t("cancelled")}</p>}

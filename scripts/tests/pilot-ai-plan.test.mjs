@@ -77,5 +77,20 @@ console.log("\n== 5. on a connected computer (IOWork, 2026-12-03) ==");
   check("…and says done only when the computer said done", /c\.status === "done"\) return patchComputer\(id, "computerDone"/.test(shell) && !/patchComputer\(id, "computerDone"\)(?!.)/.test(shell));
 }
 
+console.log("\n== 6. a paragraph of commands (2026-12-04) ==");
+{
+  const many = a.readAiPlan({ action: "computer", computer_steps: [
+    { kind: "create_dir", args: { path: "Documents/Δοκιμή" } },
+    { kind: "screenshot", args: { folder: "Documents/Δοκιμή" } },
+    { kind: "open_app", args: { name: "Spotify" } },
+  ], steps: ["Φτιάχνω φάκελο", "Παίρνω στιγμιότυπο", "Ανοίγω Spotify"] });
+  check("computer_steps become one batch", many.kind === "computer" && many.command.kind === "batch");
+  check("one line per step, in the person's words", JSON.stringify(many.stepText) === JSON.stringify(["Φτιάχνω φάκελο", "Παίρνω στιγμιότυπο", "Ανοίγω Spotify"]));
+  const wrongCount = a.readAiPlan({ action: "computer", computer_steps: [{ kind: "open_app", args: { name: "A" } }, { kind: "open_app", args: { name: "B" } }], steps: ["only one"] });
+  check("…else the steps' own summaries, never a mismatched list", JSON.stringify(wrongCount.stepText) === JSON.stringify(["open A", "open B"]));
+  check("a bad step makes the whole plan unsupported", a.readAiPlan({ action: "computer", computer_steps: [{ kind: "open_app", args: { name: "A" } }, { kind: "shell", args: {} }], steps: [] }).kind === "unsupported");
+  check("the prompt asks for ALL of them, no limit", /ALL of them in computer_steps/.test(a.pilotSystemPrompt("el", "PC")) && /no limit/.test(a.pilotSystemPrompt("el", "PC")));
+}
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

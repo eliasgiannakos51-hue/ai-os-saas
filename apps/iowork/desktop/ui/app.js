@@ -23,6 +23,9 @@ const T = {
     addFolder: "Πρόσθεσε φάκελο", remove: "Αφαίρεση",
     activityTitle: "Τι έκανε ο Pilot",
     stop: "Σταμάτα τα πάντα", resume: "Συνέχεια",
+    trustTitle: "Εμπιστεύομαι τις εντολές μου από το IONEXA",
+    trustHow: "Ανοιχτό: ό,τι επιβεβαιώνεις στο chat γίνεται αμέσως εδώ, χωρίς δεύτερη έγκριση. Η απεγκατάσταση και η επανεκκίνηση ρωτούν πάντα εδώ. Ο διακόπτης αλλάζει μόνο από αυτό το παράθυρο.",
+    steps: "βήματα",
     live: "● Συνδεδεμένο — περιμένει εντολές", stopped: "■ Σταματημένο — αρνείται κάθε εντολή", offline: "○ Δεν είναι συνδεδεμένο",
   },
   en: {
@@ -42,6 +45,9 @@ const T = {
     addFolder: "Add a folder", remove: "Remove",
     activityTitle: "What Pilot did",
     stop: "Stop everything", resume: "Resume",
+    trustTitle: "I trust my commands from IONEXA",
+    trustHow: "On: whatever you confirm in the chat runs here at once, without a second approval. Uninstall and restart always ask here. This switch changes only from this window.",
+    steps: "steps",
     live: "● Connected — waiting for commands", stopped: "■ Stopped — refusing every command", offline: "○ Not connected",
   },
 }[L];
@@ -80,6 +86,7 @@ async function render() {
   const s = await invoke("status");
   $("state").textContent = s.stopped ? T.stopped : s.paired ? T.live : T.offline;
   $("state").className = "sub " + (s.stopped ? "stopped" : s.paired ? "live" : "");
+  $("trust").checked = !!s.trust;
   $("stop").textContent = s.stopped ? T.resume : T.stop;
   $("stop").className = s.stopped ? "ok" : "danger";
 
@@ -93,7 +100,7 @@ async function render() {
   waiting.replaceChildren(...s.waiting.map((w) => {
     const item = document.createElement("li");
     const what = document.createElement("p");
-    what.className = "what"; what.textContent = w.summary;
+    what.className = "what"; what.textContent = w.steps > 1 ? `${w.summary} (${w.steps} ${T.steps})` : w.summary;
     const row = document.createElement("div");
     row.className = "row";
     // Something Undo cannot take back (uninstall, restart) needs a second press.
@@ -120,6 +127,7 @@ async function render() {
   showError(s.error);
 }
 
+$("trust").addEventListener("change", async (e) => { await invoke("set_trust", { on: e.target.checked }); render(); });
 $("pair").addEventListener("click", async () => { try { await invoke("pair_start"); } catch (e) { showError(e); } render(); });
 $("disconnect").addEventListener("click", async () => { await invoke("disconnect"); render(); });
 $("addFolder").addEventListener("click", async () => { try { await invoke("add_folder"); } catch (e) { showError(e); } render(); });

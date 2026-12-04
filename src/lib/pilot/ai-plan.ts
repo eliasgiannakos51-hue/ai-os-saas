@@ -28,7 +28,7 @@
  * the route that stores it uses — and the computer checks it a third time
  * and asks the person before any change (apps/iowork/core).
  */
-import { readCommand, type IoworkCommand } from "@/lib/iowork/commands";
+import { readCommand, type IoworkCommand, type IoworkStep } from "@/lib/iowork/commands";
 
 export const PILOT_AI_TOOL = {
   name: "open_plan",
@@ -37,6 +37,15 @@ export const PILOT_AI_TOOL = {
     type: "object",
     properties: {
       action: { type: "string", enum: ["open", "note", "computer", "none"], description: "open: an address to open. note: write a note from what you know and save it to the person's Notes. computer: one operation on the person's connected computer (only when the message says one is connected). none: nothing helps." },
+      computer_steps: {
+        type: "array",
+        description: "For action computer when the command asks for SEVERAL things: every one of them, in order, each {kind, args} like computer_kind/computer_args. There is no limit: put all of them. One Confirm runs the whole list.",
+        items: {
+          type: "object",
+          properties: { kind: { type: "string" }, args: { type: "object" } },
+          required: ["kind"],
+        },
+      },
       computer_kind: { type: "string", enum: ["list", "read", "search", "create_dir", "write_file", "copy", "move", "rename", "trash", "undo", "open_app", "quit_app", "open_folder", "screenshot", "screen_task", "setting", "open_settings", "install", "uninstall", "restart"], description: "For action computer: the operation." },
       computer_args: {
         type: "object",
@@ -53,7 +62,7 @@ export const PILOT_AI_TOOL = {
       app_name: { type: "string", description: "The app or site, as its name is written (e.g. 'Binance', 'Netflix')." },
       web_url: { type: "string", description: "https address that lands as close to the result as a link can: a search already typed, the exact page." },
       app_url: { type: "string", description: "Optional. The installed app's own link (e.g. 'spotify:search:drake', 'tg://resolve?domain=name'), only when sure of its format." },
-      steps: { type: "array", items: { type: "string" }, description: "2–4 short steps that this address really does, in the person's language." },
+      steps: { type: "array", items: { type: "string" }, description: "Short steps in the person's language: 2–4 that this address really does; for computer_steps, exactly one per step, in the same order." },
       note: { type: "string", description: "Optional. What a link cannot do and the person must do themselves, in their language." },
     },
     required: ["action", "possible", "steps"],
@@ -117,10 +126,19 @@ export function readAiPlan(input: unknown): PilotAiPlan {
     return { kind: "note", title: str(o.note_title, MAX.noteTitle) ?? body.split("\n")[0].slice(0, 80), body, stepText: steps };
   }
   if (o.action === "computer") {
-    const command = readCommand(o.computer_kind, o.computer_args);
+    const command = Array.isArray(o.computer_steps) && o.computer_steps.length > 0
+      ? readCommand("batch", { steps: o.computer_steps })
+      : readCommand(o.computer_kind, o.computer_args);
     if (!command) return { kind: "unsupported", note };
-    const steps = (Array.isArray(o.steps) ? o.steps : []).map((s) => str(s, MAX.step)).filter((s): s is string => s !== null).slice(0, MAX.steps);
-    return { kind: "computer", command, stepText: steps.length ? steps : [command.summary], note };
+    // A list shows one line per step (up to MAX_BATCH), in the person's
+    // words when the model wrote one per step, else the steps' own summaries.
+    const stored = command.kind === "batch" ? (command.args as { steps: IoworkStep[] }).steps : null;
+    const want = stored ? stored.length : MAX.steps;
+    const steps = (Array.isArray(o.steps) ? o.steps : []).map((s) => str(s, MAX.step)).filter((s): s is string => s !== null).slice(0, want);
+    const lines = stored && steps.length !== stored.length
+      ? stored.map((s) => readCommand(s.kind, s.args)?.summary ?? s.kind)
+      : steps.length ? steps : [command.summary];
+    return { kind: "computer", command, stepText: lines, note };
   }
   if (o.possible !== true || o.action === "none") return { kind: "unsupported", note };
   const url = safeWebUrl(o.web_url);
@@ -158,6 +176,7 @@ export function pilotSystemPrompt(language: string, computer: string | null = nu
           "For anything that needs the screen itself — using an app's menus or buttons, switching a game, changing something inside a program — use computer_kind screen_task with the whole task in the person's words: Pilot then looks at the screen and uses the mouse and keyboard, after the person approves on the computer. Prefer the narrower operations (open_app, files) when they are enough.",
           "Settings: only volume, dark mode, or opening one ordinary settings page — never security, privacy, passwords, users, firewall or updates. Install only from the official catalogue (winget on Windows, App Store/Homebrew on a Mac), never from a link or a file. A restart counts down 60 seconds on the computer and can be cancelled there.",
           "Trash only moves to the app's undo store, and every change waits for the person to press Approve on the computer itself. Never put commands, scripts or shell text into any field.",
+          "When the command asks for several things (a paragraph of tasks), use action computer with ALL of them in computer_steps, in the order asked — no limit on how many. The person confirms once and they run one after another.",
           "Websites still use action open.",
         ]
       : []),

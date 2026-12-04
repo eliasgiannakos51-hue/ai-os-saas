@@ -1,6 +1,6 @@
 // The window that stays on top while Pilot uses the mouse and keyboard, or
 // while an approved restart counts down (../src-tauri/src/main.rs
-// start_screen_task, start_restart_countdown). Its one button stops it.
+// run_screen_blocking, run_restart_blocking). Its one button stops it.
 const el = (navigator.language || "en").toLowerCase().startsWith("el");
 const text = document.getElementById("text");
 const stop = document.getElementById("stop");

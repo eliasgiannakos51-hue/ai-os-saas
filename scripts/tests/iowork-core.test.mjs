@@ -16,7 +16,7 @@ function check(name, ok, detail = "") { if (ok) { pass++; console.log(`  PASS  $
 const CARGO_ENV = Object.fromEntries(["PATH", "HOME", "CARGO_HOME", "RUSTUP_HOME", "HTTPS_PROXY", "https_proxy", "SSL_CERT_FILE", "CARGO_HTTP_CAINFO"].filter((k) => process.env[k]).map((k) => [k, process.env[k]]));
 
 // [crate folder, minimum tests that must have run]
-const CRATES = [["apps/iowork/core", 35], ["apps/iowork/agent", 16]];
+const CRATES = [["apps/iowork/core", 35], ["apps/iowork/agent", 19]];
 for (const [DIR, min] of CRATES) {
   check(`${DIR}: the crate exists`, existsSync(`${DIR}/Cargo.toml`));
   const r = spawnSync("cargo", ["test", "--quiet", "--locked"], { cwd: DIR, encoding: "utf8", env: CARGO_ENV });

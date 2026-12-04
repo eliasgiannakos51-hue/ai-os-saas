@@ -109,13 +109,16 @@ impl Client {
     }
 
     /// One look, one action (POST /api/iowork/device/step).
-    pub fn step(&self, token: &str, command_id: &str, shot: &crate::screen_task::Shot, history: &[String]) -> Result<crate::screen_task::Step, ClientError> {
+    /// `step_index`: which step of a batch this screen task is (None for a
+    /// screen task on its own). The server reads the task's words from what
+    /// it stored for that step, never from this computer.
+    pub fn step(&self, token: &str, command_id: &str, step_index: Option<usize>, shot: &crate::screen_task::Shot, history: &[String]) -> Result<crate::screen_task::Step, ClientError> {
         let v: serde_json::Value = self
             .agent
             .post(&format!("{}/api/iowork/device/step", self.base))
             .timeout(Duration::from_secs(90))
             .set("Authorization", &format!("Bearer {token}"))
-            .send_json(json!({ "commandId": command_id, "screenshot": shot.jpeg_base64, "width": shot.width, "height": shot.height, "history": history }))
+            .send_json(json!({ "commandId": command_id, "stepIndex": step_index, "screenshot": shot.jpeg_base64, "width": shot.width, "height": shot.height, "history": history }))
             .map_err(err)?
             .into_json()
             .map_err(|e| ClientError::Network(e.to_string()))?;

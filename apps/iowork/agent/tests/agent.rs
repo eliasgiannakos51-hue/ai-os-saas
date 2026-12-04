@@ -204,9 +204,9 @@ fn a_screen_step_goes_to_the_server_and_its_answer_comes_back_as_one_action() {
     ]);
     let c = Client::new(&addr).unwrap();
     let shot = Shot { jpeg_base64: "QUJD".into(), width: 1280, height: 800 };
-    let first = c.step("tok_abcdefghijklmnopqrstuvwxyz", "cmd-1", &shot, &[]).unwrap();
+    let first = c.step("tok_abcdefghijklmnopqrstuvwxyz", "cmd-1", None, &shot, &[]).unwrap();
     assert_eq!(first, Step::Act(Action::Click { x: 640, y: 400, button: MouseButton::Left, double: false }, "Πατάω το Library".into()));
-    let second = c.step("tok_abcdefghijklmnopqrstuvwxyz", "cmd-1", &shot, &["Πατάω το Library".to_string()]).unwrap();
+    let second = c.step("tok_abcdefghijklmnopqrstuvwxyz", "cmd-1", None, &shot, &["Πατάω το Library".to_string()]).unwrap();
     assert_eq!(second, Step::Done("Άλλαξα παιχνίδι.".into()));
     let seen = h.join().unwrap();
     assert!(seen[0].starts_with("POST /api/iowork/device/step"));
@@ -220,4 +220,67 @@ fn open_folder_and_screenshot_wait_for_the_press_and_take_labels() {
     assert_eq!(a.receive(cmd("of", "open_folder", json!({ "path": "Documents/reports" }))).status, "awaiting_approval");
     assert_eq!(a.receive(cmd("ss", "screenshot", json!({ "folder": "Documents" }))).status, "awaiting_approval");
     assert_eq!(a.receive(cmd("bad", "screenshot", json!({ "folder": "/tmp" }))).status, "refused");
+}
+
+#[test]
+fn a_paragraph_becomes_one_batch_one_approval_and_undo_takes_it_all_back() {
+    use iowork_agent::wire::Parsed;
+    let (d, mut a) = setup();
+    let rec = Recorder::default();
+    let batch = cmd("b1", "batch", json!({ "steps": [
+        { "kind": "create_dir", "args": { "path": "Documents/Δοκιμή" } },
+        { "kind": "write_file", "args": { "path": "Documents/Δοκιμή/a.txt", "text": "γεια" } },
+        { "kind": "list", "args": { "path": "" } },
+        { "kind": "open_app", "args": { "name": "Spotify" } },
+        { "kind": "screen_task", "args": { "task": "άνοιξε την αριθμομηχανή" } }
+    ] }));
+    assert_eq!(a.receive(batch).status, "awaiting_approval");
+    assert_eq!(a.waiting()[0].step_count(), 5);
+    assert!(!a.waiting()[0].is_irreversible());
+    assert!(!d.join("Δοκιμή").exists(), "nothing before the press");
+    assert_eq!(a.approve("b1", &rec).unwrap().status, "running");
+    let (id, steps) = a.take_batch().unwrap();
+    for s in steps {
+        match s {
+            Parsed::Op(op) => { a.run_batch_op(&id, op, &rec).unwrap(); }
+            Parsed::Folders => { assert_eq!(a.folders_json(), json!({ "folders": ["Documents"] })); }
+            Parsed::Screen(t) => assert_eq!(t, "άνοιξε την αριθμομηχανή"),
+            Parsed::Batch(_) => panic!("no batch in a batch"),
+        }
+    }
+    assert_eq!(std::fs::read_to_string(d.join("Δοκιμή").join("a.txt")).unwrap(), "γεια");
+    assert_eq!(*rec.0.borrow(), vec!["open Spotify".to_string()]);
+    // one undo takes the whole list back
+    a.receive(cmd("u", "undo", json!({ "plan_id": "b1" })));
+    assert_eq!(a.approve("u", &rec).unwrap().status, "done");
+    assert!(!d.join("Δοκιμή").exists());
+}
+
+#[test]
+fn a_batch_refuses_whole_if_any_step_is_bad_and_cannot_nest() {
+    let (_d, mut a) = setup();
+    let bad = cmd("b2", "batch", json!({ "steps": [
+        { "kind": "create_dir", "args": { "path": "Documents/x" } },
+        { "kind": "read", "args": { "path": "/etc/passwd" } }
+    ] }));
+    assert_eq!(a.receive(bad).status, "refused");
+    let nested = cmd("b3", "batch", json!({ "steps": [{ "kind": "batch", "args": { "steps": [] } }] }));
+    assert_eq!(a.receive(nested).status, "refused");
+    let huge: Vec<_> = (0..201).map(|_| json!({ "kind": "list", "args": { "path": "" } })).collect();
+    assert_eq!(a.receive(cmd("b4", "batch", json!({ "steps": huge }))).status, "refused");
+}
+
+#[test]
+fn trust_is_set_only_here_and_never_covers_what_cannot_be_undone() {
+    let (_d, mut a) = setup();
+    a.receive(cmd("t1", "create_dir", json!({ "path": "Documents/n" })));
+    a.receive(cmd("t2", "restart", json!({})));
+    a.receive(cmd("t3", "batch", json!({ "steps": [{ "kind": "open_app", "args": { "name": "Spotify" } }, { "kind": "uninstall", "args": { "package": "Spotify.Spotify" } }] })));
+    assert!(!a.auto_approves("t1"), "off by default");
+    a.set_trust(true);
+    assert!(a.auto_approves("t1"));
+    assert!(!a.auto_approves("t2"), "a restart always asks");
+    assert!(!a.auto_approves("t3"), "a batch with an uninstall always asks");
+    a.stop_all();
+    assert!(!a.auto_approves("t1"), "stopped means stopped");
 }

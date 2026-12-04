@@ -90,3 +90,37 @@ fn only_uninstall_and_restart_are_irreversible() {
     assert!(!Op::Install { package: "x".into() }.irreversible());
     assert!(!Op::Trash { path: "x".into() }.irreversible(), "trash has undo");
 }
+
+#[test]
+fn a_screenshot_is_saved_as_a_new_file_inside_an_allowed_folder_and_undo_puts_it_away() {
+    use iowork_core::ops::{undo, Output};
+    struct Eyes;
+    impl Launcher for Eyes {
+        fn open(&self, _n: &str) -> Result<(), Refusal> { Ok(()) }
+        fn quit(&self, _n: &str) -> Result<(), Refusal> { Ok(()) }
+        fn screenshot_png(&self) -> Result<Vec<u8>, Refusal> { Ok(b"\x89PNG fake".to_vec()) }
+        fn open_folder(&self, _p: &std::path::Path) -> Result<(), Refusal> { Ok(()) }
+    }
+    let base = std::env::temp_dir().join(format!("iowork-shot-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&base);
+    std::fs::create_dir_all(base.join("Pictures")).unwrap();
+    std::fs::create_dir_all(base.join("outside")).unwrap();
+    let mut roots = Roots::new();
+    let pics = roots.allow(&base.join("Pictures")).unwrap();
+    let plan = Plan { id: "shot1".into(), ops: vec![
+        Op::Screenshot { folder: pics.clone() },
+        Op::Screenshot { folder: base.join("outside") },
+        Op::OpenFolder { path: pics.clone() },
+        Op::OpenFolder { path: base.join("outside") },
+    ] };
+    assert!(Op::Screenshot { folder: pics.clone() }.changes_something());
+    let out = execute_with(&roots, ApprovedPlan::by_local_press(plan).unwrap(), &Eyes);
+    let Ok(Output::Found(saved)) = &out[0] else { panic!("{out:?}") };
+    assert!(saved[0].starts_with(&pics) && saved[0].extension().unwrap() == "png");
+    assert_eq!(std::fs::read(&saved[0]).unwrap(), b"\x89PNG fake");
+    assert_eq!(out[1], Err(Refusal::OutsideAllowed));
+    assert!(out[2].is_ok());
+    assert_eq!(out[3], Err(Refusal::OutsideAllowed));
+    assert_eq!(undo(&roots, "shot1").unwrap(), 1);
+    assert!(!saved[0].exists());
+}

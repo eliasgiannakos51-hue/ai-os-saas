@@ -80,6 +80,8 @@ pub fn parse(cmd: &WireCommand, roots: &Roots) -> Result<Parsed, Refusal> {
         "install" => Op::Install { package: s(a, "package")?.to_string() },
         "uninstall" => Op::Uninstall { package: s(a, "package")?.to_string() },
         "restart" => Op::Restart,
+        "open_folder" => Op::OpenFolder { path: path("path")? },
+        "screenshot" => Op::Screenshot { folder: path("folder")? },
         "open_app" => Op::OpenApp { name: s(a, "name")?.to_string() },
         "quit_app" => Op::QuitApp { name: s(a, "name")?.to_string() },
         // Anything else — "shell", "run", a kind from a newer server — is refused.

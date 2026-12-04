@@ -213,3 +213,11 @@ fn a_screen_step_goes_to_the_server_and_its_answer_comes_back_as_one_action() {
     assert!(seen[0].contains("\"commandId\":\"cmd-1\"") && seen[0].contains("\"screenshot\":\"QUJD\"") && seen[0].contains("\"width\":1280"));
     assert!(seen[1].contains("\"history\":[\"Πατάω το Library\"]"));
 }
+
+#[test]
+fn open_folder_and_screenshot_wait_for_the_press_and_take_labels() {
+    let (_d, mut a) = setup();
+    assert_eq!(a.receive(cmd("of", "open_folder", json!({ "path": "Documents/reports" }))).status, "awaiting_approval");
+    assert_eq!(a.receive(cmd("ss", "screenshot", json!({ "folder": "Documents" }))).status, "awaiting_approval");
+    assert_eq!(a.receive(cmd("bad", "screenshot", json!({ "folder": "/tmp" }))).status, "refused");
+}

@@ -75,7 +75,8 @@ for (const bad of ["--source=evil", "-h", "https://evil.example/x.exe", "C:\\x.e
 }
 check("a catalogue id is kept", c.readCommand("install", { package: "Valve.Steam" })?.args.package === "Valve.Steam");
 check("restart carries nothing and says it counts down", c.readCommand("restart", { now: true })?.summary.includes("60-second countdown") && JSON.stringify(c.readCommand("restart", {}).args) === "{}");
-check("none of them is a reading kind", ["setting", "open_settings", "install", "uninstall", "restart"].every((k) => !c.READ_ONLY_KINDS.has(k)));
+check("open_folder and screenshot take label paths only", c.readCommand("open_folder", { path: "Documents/Invoices" })?.args.path === "Documents/Invoices" && c.readCommand("screenshot", { folder: "Pictures" })?.args.folder === "Pictures" && c.readCommand("open_folder", { path: "/etc" }) === null && c.readCommand("screenshot", { folder: "C:/Windows" }) === null);
+check("none of them is a reading kind", ["setting", "open_settings", "install", "uninstall", "restart", "open_folder", "screenshot"].every((k) => !c.READ_ONLY_KINDS.has(k)));
 
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

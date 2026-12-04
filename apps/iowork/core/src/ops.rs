@@ -48,6 +48,11 @@ pub enum Op {
     Install { package: String },
     /// §9: never a part of the system.
     Uninstall { package: String },
+    /// §9 «άνοιγμα φακέλων»: show an allowed folder in Finder / Explorer.
+    OpenFolder { path: PathBuf },
+    /// §9 «στιγμιότυπα»: the main screen, saved as a new PNG inside an
+    /// allowed folder (never overwriting, undo puts it away).
+    Screenshot { folder: PathBuf },
     /// §9: after the app's 60-second countdown, never at once. execute()
     /// refuses it; the desktop app runs the countdown and then restarts.
     Restart,
@@ -86,6 +91,8 @@ impl Op {
             Op::OpenSettings { page } => format!("open the {page} settings"),
             Op::Install { package } => format!("install {package} from the official catalogue"),
             Op::Uninstall { package } => format!("uninstall {package}"),
+            Op::OpenFolder { path } => format!("open the folder {}", path.display()),
+            Op::Screenshot { folder } => format!("save a screenshot in {}", folder.display()),
             Op::Restart => "restart the computer (after a 60-second countdown)".into(),
         }
     }
@@ -336,6 +343,29 @@ fn run_one(roots: &Roots, plan_id: &str, op: &Op, launcher: &dyn Launcher) -> Re
         Op::OpenSettings { page } => launcher.open_settings(crate::system::setting_page(page)?).map(|_| Output::Done),
         Op::Install { package } => launcher.install(&crate::system::package_id(package)?).map(|_| Output::Done),
         Op::Uninstall { package } => launcher.uninstall(&crate::system::may_uninstall(package)?).map(|_| Output::Done),
+        Op::OpenFolder { path } => {
+            let real = roots.existing(path)?;
+            if !real.is_dir() {
+                return Err(Refusal::Missing);
+            }
+            launcher.open_folder(&real).map(|_| Output::Done)
+        }
+        Op::Screenshot { folder } => {
+            let dir = roots.existing(folder)?;
+            if !dir.is_dir() {
+                return Err(Refusal::Missing);
+            }
+            let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+            let real = roots.new_path(&dir.join(format!("Screenshot {secs}.png")))?;
+            let png = launcher.screenshot_png()?;
+            if png.len() > 50_000_000 {
+                return Err(Refusal::TooLarge);
+            }
+            let mut f = fs::OpenOptions::new().write(true).create_new(true).open(&real).map_err(|_| Refusal::Exists)?;
+            f.write_all(&png).map_err(io)?;
+            record(&root_for(roots, &real)?, plan_id, &UndoStep::PutAway { created: real.clone() })?;
+            Ok(Output::Found(vec![real]))
+        }
         // Only through the desktop app's countdown.
         Op::Restart => Err(Refusal::NotApproved),
         Op::List { .. } | Op::Read { .. } | Op::Search { .. } => execute_read(roots, op),

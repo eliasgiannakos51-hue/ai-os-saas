@@ -1,3 +1,7 @@
+## 2026-12-04 (IOWork: έλεγχος γραμμή-γραμμή με τον πίνακα του owner — δύο κενά συμπληρώθηκαν)
+
+Ο owner: «θέλω να δεις αν τα έχει κάνει όλα». Από τον πίνακα του §9 έλειπαν δύο: **άνοιγμα φακέλου** (στο Finder/Explorer) και **στιγμιότυπο οθόνης** που αποθηκεύεται. Προστέθηκαν ως `open_folder` / `screenshot`, με έγκριση, μόνο σε επιτρεπόμενους φακέλους. Μετράται με: `node scripts/tests/iowork-core.test.mjs` (core 35, agent 16), `node scripts/tests/iowork-commands.test.mjs` (68).
+
 ## 2026-12-04 (IOWork: έλεγχος πριν από την πρώτη δοκιμή — 4 σφάλματα βρέθηκαν και διορθώθηκαν)
 
 Ο owner: «ξανά δες το και δες αν όντως κάνει όλα αυτά». Διαβάστηκε όλη η διαδρομή εντολής (Pilot → api/iowork → εφαρμογή → πυρήνας) πριν τρέξει σε πραγματικό υπολογιστή. Μετράται με: `node scripts/tests/iowork-core.test.mjs` (core 34, agent 15), `node scripts/tests/iowork-screen.test.mjs` (29), `npm run gates`.

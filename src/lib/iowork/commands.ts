@@ -23,6 +23,9 @@ export const IOWORK_COMMAND_KINDS = [
   "list", "read", "search",
   "create_dir", "write_file", "copy", "move", "rename", "trash", "undo",
   "open_app", "quit_app",
+  // §9 «άνοιγμα φακέλων», «στιγμιότυπα» (2026-12-04): show an allowed folder
+  // in Finder / Explorer; save the screen as a new PNG in an allowed folder.
+  "open_folder", "screenshot",
   // §9's screen, mouse and keyboard: one task in words, approved once on
   // the computer, then carried out look-by-look through
   // api/iowork/device/step (lib/iowork/screen-step.ts) and checked
@@ -121,6 +124,14 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
     case "undo": {
       const id = typeof a.plan_id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(a.plan_id) ? a.plan_id : null;
       return id ? ok({ plan_id: id }, `undo ${id}`) : null;
+    }
+    case "open_folder": {
+      const path = labelPath(a.path);
+      return path ? ok({ path }, `open the folder ${path}`) : null;
+    }
+    case "screenshot": {
+      const folder = labelPath(a.folder);
+      return folder ? ok({ folder }, `save a screenshot in ${folder}`) : null;
     }
     case "screen_task": {
       const task = typeof a.task === "string" ? a.task.trim() : "";

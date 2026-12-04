@@ -91,6 +91,14 @@ pub trait Launcher {
     fn uninstall(&self, _id: &str) -> Result<(), Refusal> {
         Err(Refusal::Io("not available here".into()))
     }
+    /// A folder the guard already resolved inside an allowed one.
+    fn open_folder(&self, _real: &std::path::Path) -> Result<(), Refusal> {
+        Err(Refusal::Io("not available here".into()))
+    }
+    /// The main screen as PNG bytes (the desktop app supplies the eyes).
+    fn screenshot_png(&self) -> Result<Vec<u8>, Refusal> {
+        Err(Refusal::Io("not available here".into()))
+    }
 }
 
 pub struct SystemLauncher;
@@ -208,5 +216,18 @@ impl Launcher for SystemLauncher {
     }
     fn uninstall(&self, id: &str) -> Result<(), Refusal> {
         crate::system::real::uninstall(id)
+    }
+    #[allow(unused_variables)]
+    fn open_folder(&self, real: &std::path::Path) -> Result<(), Refusal> {
+        #[cfg(target_os = "macos")]
+        return status(std::process::Command::new("/usr/bin/open").arg(real));
+        #[cfg(windows)]
+        {
+            // explorer.exe's exit code means nothing; it opened or showed why not.
+            std::process::Command::new("explorer.exe").arg(real).spawn().map_err(|e| Refusal::Io(e.to_string()))?;
+            return Ok(());
+        }
+        #[cfg(not(any(target_os = "macos", windows)))]
+        return status(std::process::Command::new("xdg-open").arg(real));
     }
 }

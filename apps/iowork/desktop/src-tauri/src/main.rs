@@ -29,7 +29,6 @@ mod hands;
 use iowork_agent::agent::{Agent, Report};
 use iowork_agent::screen_task::{self, Brain, Shot, Step};
 use iowork_agent::client::{Client, ClientError, PairState, DEFAULT_BASE};
-use iowork_core::apps::SystemLauncher;
 use iowork_core::guard::Roots;
 use iowork_core::log::ActionLog;
 use serde::{Deserialize, Serialize};
@@ -223,7 +222,7 @@ fn remove_folder(app: AppHandle, state: State<'_, Shared>, label: String) -> Res
 async fn approve(app: AppHandle, state: State<'_, Shared>, id: String) -> Result<(), String> {
     let (report, screen, restart) = {
         let mut inner = state.lock().unwrap();
-        let r = inner.agent.approve(&id, &SystemLauncher);
+        let r = inner.agent.approve(&id, &hands::DesktopLauncher);
         (r, inner.agent.take_screen(), inner.agent.take_restart())
     };
     send(&state, report.into_iter().collect());

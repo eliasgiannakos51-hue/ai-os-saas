@@ -15,7 +15,7 @@
 
 use base64::Engine;
 use enigo::{Axis, Button, Coordinate, Direction, Enigo, Key, Keyboard, Mouse, Settings};
-use image::{imageops::FilterType, DynamicImage};
+use image::{imageops::FilterType, DynamicImage, ImageEncoder};
 use iowork_agent::screen_task::{Hands, Shot};
 use iowork_core::screen::{check_keys, Action, MouseButton, ScreenContext};
 use std::time::Duration;
@@ -102,6 +102,31 @@ fn password_field() -> bool {
     }
     #[allow(unreachable_code)]
     false
+}
+
+/// Everything SystemLauncher does, plus the screen: the eyes for a saved
+/// screenshot (core ops.rs Op::Screenshot) live here, with xcap.
+pub struct DesktopLauncher;
+
+impl iowork_core::apps::Launcher for DesktopLauncher {
+    fn open(&self, n: &str) -> Result<(), iowork_core::guard::Refusal> { iowork_core::apps::SystemLauncher.open(n) }
+    fn quit(&self, n: &str) -> Result<(), iowork_core::guard::Refusal> { iowork_core::apps::SystemLauncher.quit(n) }
+    fn set(&self, s: &iowork_core::system::Setting) -> Result<(), iowork_core::guard::Refusal> { iowork_core::apps::SystemLauncher.set(s) }
+    fn open_settings(&self, p: &str) -> Result<(), iowork_core::guard::Refusal> { iowork_core::apps::SystemLauncher.open_settings(p) }
+    fn install(&self, i: &str) -> Result<(), iowork_core::guard::Refusal> { iowork_core::apps::SystemLauncher.install(i) }
+    fn uninstall(&self, i: &str) -> Result<(), iowork_core::guard::Refusal> { iowork_core::apps::SystemLauncher.uninstall(i) }
+    fn open_folder(&self, p: &std::path::Path) -> Result<(), iowork_core::guard::Refusal> { iowork_core::apps::SystemLauncher.open_folder(p) }
+    fn screenshot_png(&self) -> Result<Vec<u8>, iowork_core::guard::Refusal> {
+        let io = |e: String| iowork_core::guard::Refusal::Io(e);
+        let monitors = xcap::Monitor::all().map_err(|e| io(e.to_string()))?;
+        let m = monitors.iter().find(|m| m.is_primary().unwrap_or(false)).or_else(|| monitors.first()).ok_or_else(|| io("no screen found".into()))?;
+        let img = m.capture_image().map_err(|e| io(format!("{e} (on a Mac: allow IOWork in System Settings → Privacy → Screen Recording)")))?;
+        let mut bytes = Vec::new();
+        image::codecs::png::PngEncoder::new(&mut bytes)
+            .write_image(img.as_raw(), img.width(), img.height(), image::ExtendedColorType::Rgba8)
+            .map_err(|e| io(e.to_string()))?;
+        Ok(bytes)
+    }
 }
 
 impl Hands for RealHands {

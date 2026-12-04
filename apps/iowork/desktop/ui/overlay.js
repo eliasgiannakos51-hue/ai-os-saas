@@ -4,7 +4,7 @@
 const el = (navigator.language || "en").toLowerCase().startsWith("el");
 const text = document.getElementById("text");
 const stop = document.getElementById("stop");
-const restart = Number(new URLSearchParams(location.search).get("restart") || 0);
+const restart = Number(window.__IOWORK_RESTART || 0);
 if (restart > 0) {
   let left = restart;
   const show = () => { text.textContent = el ? `Επανεκκίνηση σε ${left}″ — αποθήκευσε τη δουλειά σου` : `Restarting in ${left}s — save your work`; };

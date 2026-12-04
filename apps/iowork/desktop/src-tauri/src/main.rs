@@ -62,6 +62,10 @@ struct Inner {
     token: Option<String>,
     /// (code as shown, claim secret) while a pairing is waiting.
     pairing: Option<(String, String)>,
+    /// Loop ticks between two pairing polls: the server's pollSeconds, not
+    /// the 2-second command poll (api/iowork/pair/token allows 180 calls an
+    /// hour per address; every 2 s would be refused after six minutes).
+    pair_every_ticks: u64,
     error: Option<String>,
 }
 
@@ -173,7 +177,12 @@ async fn pair_start(app: AppHandle, state: State<'_, Shared>) -> Result<String, 
         ClientError::NotEnabled => "IOWork is not open for this account yet.".to_string(),
         other => format!("{other:?}"),
     })?;
-    state.lock().unwrap().pairing = Some((started.display.clone(), started.claim_secret));
+    {
+        let mut inner = state.lock().unwrap();
+        inner.pairing = Some((started.display.clone(), started.claim_secret));
+        inner.pair_every_ticks = (started.poll_seconds.max(5) + POLL_EVERY.as_secs() - 1) / POLL_EVERY.as_secs();
+        inner.error = None;
+    }
     changed(&app);
     Ok(started.display)
 }
@@ -245,6 +254,8 @@ impl Brain for ClientBrain {
 }
 
 static OVERLAY_STOP: AtomicBool = AtomicBool::new(false);
+/// One task on the screen at a time: two would fight over one mouse.
+static SCREEN_BUSY: AtomicBool = AtomicBool::new(false);
 
 /// The overlay's Stop button.
 #[tauri::command]
@@ -254,15 +265,39 @@ fn stop_screen() {
 
 pub const RESTART_COUNTDOWN_SECS: u64 = 60;
 
+/// Bottom centre of the main screen, above the Dock / taskbar: out of the
+/// way of the menu bar and the Apple / Start menus a task may need.
+fn overlay_position(app: &AppHandle) -> (f64, f64) {
+    match app.primary_monitor() {
+        Ok(Some(m)) => {
+            let s = m.scale_factor().max(1.0);
+            let w = m.size().width as f64 / s;
+            let h = m.size().height as f64 / s;
+            (((w - 420.0) / 2.0).max(0.0), (h - 150.0).max(0.0))
+        }
+        _ => (24.0, 24.0),
+    }
+}
+
 /// An approved restart: 60 seconds on top of everything with Cancel, then
 /// the system's own restart (programs may still ask to save).
 fn start_restart_countdown(app: AppHandle, shared: Shared, command_id: String) {
     std::thread::spawn(move || {
+        if SCREEN_BUSY.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
+            let report = shared.lock().unwrap().agent.restart_ended(&command_id, false);
+            send(&shared, vec![report]);
+            changed(&app);
+            return;
+        }
         OVERLAY_STOP.store(false, Ordering::SeqCst);
-        let overlay = WebviewWindowBuilder::new(&app, "overlay", WebviewUrl::App(format!("overlay.html?restart={RESTART_COUNTDOWN_SECS}").into()))
+        let (x, y) = overlay_position(&app);
+        let overlay = WebviewWindowBuilder::new(&app, "overlay", WebviewUrl::App("overlay.html".into()))
+            // Read by ui/overlay.js. Not a query string: WebviewUrl::App is a
+            // file path, where "?restart=60" would be part of the file name.
+            .initialization_script(&format!("window.__IOWORK_RESTART = {RESTART_COUNTDOWN_SECS};"))
             .title("IOWork")
             .inner_size(420.0, 64.0)
-            .position(24.0, 24.0)
+            .position(x, y)
             .always_on_top(true)
             .decorations(false)
             .resizable(false)
@@ -281,6 +316,7 @@ fn start_restart_countdown(app: AppHandle, shared: Shared, command_id: String) {
         if let Some(o) = overlay {
             let _ = o.close();
         }
+        SCREEN_BUSY.store(false, Ordering::SeqCst);
         let restarted = !cancelled && iowork_core::system::real::restart().is_ok();
         let report = shared.lock().unwrap().agent.restart_ended(&command_id, restarted);
         send(&shared, vec![report]);
@@ -291,15 +327,22 @@ fn start_restart_countdown(app: AppHandle, shared: Shared, command_id: String) {
 /// Runs an approved screen task on its own thread, with the overlay on top.
 fn start_screen_task(app: AppHandle, shared: Shared, command_id: String, mut session: iowork_core::screen::ScreenSession) {
     std::thread::spawn(move || {
-        OVERLAY_STOP.store(false, Ordering::SeqCst);
         let task = session.task.clone();
+        if SCREEN_BUSY.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
+            let report = shared.lock().unwrap().agent.screen_ended(&command_id, &task, "refused", "another task is already using the screen", 0);
+            send(&shared, vec![report]);
+            changed(&app);
+            return;
+        }
+        OVERLAY_STOP.store(false, Ordering::SeqCst);
         if let Some(w) = app.get_webview_window("main") {
             let _ = w.minimize();
         }
+        let (x, y) = overlay_position(&app);
         let overlay = WebviewWindowBuilder::new(&app, "overlay", WebviewUrl::App("overlay.html".into()))
             .title("IOWork")
             .inner_size(420.0, 64.0)
-            .position(24.0, 24.0)
+            .position(x, y)
             .always_on_top(true)
             .decorations(false)
             .resizable(false)
@@ -325,6 +368,7 @@ fn start_screen_task(app: AppHandle, shared: Shared, command_id: String, mut ses
         if let Some(o) = overlay {
             let _ = o.close();
         }
+        SCREEN_BUSY.store(false, Ordering::SeqCst);
         let report = shared.lock().unwrap().agent.screen_ended(&command_id, &task, ending.status, &ending.say, ending.steps);
         send(&shared, vec![report]);
         if let Some(w) = app.get_webview_window("main") {
@@ -382,8 +426,10 @@ fn activity(state: State<'_, Shared>) -> Vec<String> {
 /// The loop: finish a waiting pairing, then ask IONEXA for commands.
 /// Outbound HTTPS only; no port is opened on this computer (plan §3).
 fn run_loop(app: AppHandle, shared: Shared) {
+    let mut tick: u64 = 0;
     std::thread::spawn(move || loop {
         std::thread::sleep(POLL_EVERY);
+        tick += 1;
 
         let (c, token, pairing) = {
             let inner = shared.lock().unwrap();
@@ -392,6 +438,10 @@ fn run_loop(app: AppHandle, shared: Shared) {
         let Ok(c) = c else { continue };
 
         if token.is_none() {
+            let every = shared.lock().unwrap().pair_every_ticks.max(1);
+            if tick % every != 0 {
+                continue;
+            }
             if let Some((_, secret)) = pairing {
                 match c.pair_poll(&secret) {
                     Ok(PairState::Paired { token, account, .. }) => {
@@ -480,6 +530,7 @@ fn main() {
                 log_path,
                 token,
                 pairing: None,
+                pair_every_ticks: 5,
                 error: None,
             }));
             app.manage(shared.clone());

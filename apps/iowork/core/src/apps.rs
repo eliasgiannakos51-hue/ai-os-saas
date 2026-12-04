@@ -95,11 +95,65 @@ pub trait Launcher {
 
 pub struct SystemLauncher;
 
+/// FINDING AN APP BY ITS NAME ON WINDOWS, without a shell. `start <name>`
+/// knows only a few registered names and, for any other, opens an error box
+/// that waits for a click (found 2026-12-04, before anyone ran it). So the
+/// app is looked up among the Start menu's own shortcuts — what the person
+/// would click — exact name first, then the shortest name that contains it.
+pub fn best_shortcut(name: &str, shortcuts: &[std::path::PathBuf]) -> Option<std::path::PathBuf> {
+    let want = name.trim().to_lowercase();
+    let stem = |p: &std::path::PathBuf| p.file_stem().map(|s| s.to_string_lossy().to_lowercase()).unwrap_or_default();
+    // Uninstallers and help files are never what "open X" means.
+    let usable = |p: &&std::path::PathBuf| {
+        let s = stem(p);
+        !s.contains("uninstall") && !s.contains("readme") && !s.contains("help") && !s.contains("website")
+    };
+    if let Some(p) = shortcuts.iter().filter(usable).find(|p| stem(p) == want) {
+        return Some(p.clone());
+    }
+    shortcuts
+        .iter()
+        .filter(usable)
+        .filter(|p| stem(p).contains(&want))
+        .min_by_key(|p| stem(p).len())
+        .cloned()
+}
+
+/// The running program a name means, among the image names Windows lists
+/// (e.g. "Microsoft Excel" → "EXCEL.EXE", "Spotify" → "Spotify.exe").
+pub fn pick_process(name: &str, images: &[String]) -> Option<String> {
+    let n = key(name);
+    let squashed: String = n.chars().filter(|c| !c.is_whitespace()).collect();
+    let last = n.split_whitespace().last().unwrap_or(&n).to_string();
+    for want in [n.clone(), squashed, last] {
+        if let Some(img) = images.iter().find(|i| key(i) == want) {
+            return Some(img.clone());
+        }
+    }
+    None
+}
+
 fn status(cmd: &mut std::process::Command) -> Result<(), Refusal> {
     match cmd.status() {
         Ok(s) if s.success() => Ok(()),
         Ok(_) => Err(Refusal::Missing),
         Err(e) => Err(Refusal::Io(e.to_string())),
+    }
+}
+
+#[cfg(windows)]
+fn collect_shortcuts(dir: &std::path::Path, depth: usize, out: &mut Vec<std::path::PathBuf>) {
+    if depth > 4 || out.len() > 5000 {
+        return;
+    }
+    let Ok(rd) = std::fs::read_dir(dir) else { return };
+    for e in rd.flatten() {
+        let p = e.path();
+        match e.file_type() {
+            Ok(t) if t.is_dir() => collect_shortcuts(&p, depth + 1, out),
+            Ok(t) if t.is_file() && p.extension().map(|x| x.eq_ignore_ascii_case("lnk")).unwrap_or(false) => out.push(p),
+            _ => {}
+        }
     }
 }
 
@@ -110,7 +164,16 @@ impl Launcher for SystemLauncher {
         #[cfg(target_os = "macos")]
         return status(std::process::Command::new("/usr/bin/open").arg("-a").arg(&name));
         #[cfg(windows)]
-        return status(std::process::Command::new("cmd").args(["/C", "start", ""]).arg(&name));
+        {
+            let mut found = Vec::new();
+            for base in [std::env::var("ProgramData").ok().map(|p| format!(r"{p}\Microsoft\Windows\Start Menu\Programs")), std::env::var("APPDATA").ok().map(|p| format!(r"{p}\Microsoft\Windows\Start Menu\Programs"))].into_iter().flatten() {
+                collect_shortcuts(std::path::Path::new(&base), 0, &mut found);
+            }
+            let lnk = best_shortcut(&name, &found).ok_or(Refusal::Missing)?;
+            // explorer.exe opens the shortcut as a click would; its exit code means nothing.
+            std::process::Command::new("explorer.exe").arg(&lnk).spawn().map_err(|e| Refusal::Io(e.to_string()))?;
+            return Ok(());
+        }
         #[cfg(not(any(target_os = "macos", windows)))]
         return status(std::process::Command::new("gtk-launch").arg(&name));
     }
@@ -121,7 +184,16 @@ impl Launcher for SystemLauncher {
         #[cfg(target_os = "macos")]
         return status(std::process::Command::new("/usr/bin/osascript").arg("-e").arg(format!("tell application \"{name}\" to quit")));
         #[cfg(windows)]
-        return status(std::process::Command::new("taskkill").arg("/IM").arg(format!("{}.exe", key(&name))));
+        {
+            let out = std::process::Command::new("tasklist").args(["/FO", "CSV", "/NH"]).output().map_err(|e| Refusal::Io(e.to_string()))?;
+            let images: Vec<String> = String::from_utf8_lossy(&out.stdout)
+                .lines()
+                .filter_map(|l| l.split("\",\"").next().map(|s| s.trim_matches('"').to_string()))
+                .collect();
+            let image = pick_process(&name, &images).ok_or(Refusal::Missing)?;
+            may_quit(&image)?;
+            return status(std::process::Command::new("taskkill").arg("/IM").arg(&image));
+        }
         #[cfg(not(any(target_os = "macos", windows)))]
         return status(std::process::Command::new("pkill").arg("-TERM").arg("-x").arg(&name));
     }

@@ -90,3 +90,29 @@ fn folders_are_named_by_label_never_by_full_path() {
     let out = roots.from_label("Photos/../../").unwrap();
     assert_eq!(roots.existing(&out), Err(Refusal::OutsideAllowed));
 }
+
+#[test]
+fn windows_finds_apps_by_their_start_menu_shortcut() {
+    use iowork_core::apps::best_shortcut;
+    use std::path::PathBuf;
+    let s: Vec<PathBuf> = ["Steam/Steam.lnk", "Steam/Uninstall Steam.lnk", "Spotify.lnk", "Microsoft Office/Excel.lnk", "Discord Inc/Discord.lnk", "Discord Inc/Discord Website.lnk", "Visual Studio Code/Visual Studio Code.lnk"]
+        .iter().map(PathBuf::from).collect();
+    assert_eq!(best_shortcut("steam", &s), Some(PathBuf::from("Steam/Steam.lnk")));
+    assert_eq!(best_shortcut("Excel", &s), Some(PathBuf::from("Microsoft Office/Excel.lnk")));
+    assert_eq!(best_shortcut("discord", &s), Some(PathBuf::from("Discord Inc/Discord.lnk")));
+    assert_eq!(best_shortcut("Visual Studio", &s), Some(PathBuf::from("Visual Studio Code/Visual Studio Code.lnk")));
+    assert_eq!(best_shortcut("Photoshop", &s), None);
+    // never the uninstaller
+    let only_uninstall: Vec<PathBuf> = vec![PathBuf::from("Uninstall Steam.lnk")];
+    assert_eq!(best_shortcut("steam", &only_uninstall), None);
+}
+
+#[test]
+fn windows_closes_the_process_a_name_means() {
+    use iowork_core::apps::pick_process;
+    let imgs: Vec<String> = ["explorer.exe", "EXCEL.EXE", "Spotify.exe", "steamwebhelper.exe", "steam.exe", "Code.exe"].iter().map(|s| s.to_string()).collect();
+    assert_eq!(pick_process("Microsoft Excel", &imgs).as_deref(), Some("EXCEL.EXE"));
+    assert_eq!(pick_process("Spotify", &imgs).as_deref(), Some("Spotify.exe"));
+    assert_eq!(pick_process("Steam", &imgs).as_deref(), Some("steam.exe"));
+    assert_eq!(pick_process("Photoshop", &imgs), None);
+}

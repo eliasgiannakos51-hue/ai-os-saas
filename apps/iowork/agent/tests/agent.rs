@@ -193,3 +193,23 @@ fn settings_install_uninstall_restart_wait_for_the_press() {
         assert_eq!(a.receive(cmd("z", kind, args)).status, "refused", "{kind}");
     }
 }
+
+#[test]
+fn a_screen_step_goes_to_the_server_and_its_answer_comes_back_as_one_action() {
+    use iowork_agent::screen_task::{Shot, Step};
+    use iowork_core::screen::{Action, MouseButton};
+    let (addr, h) = serve(vec![
+        r#"{"ok":true,"step":{"action":"click","x":640,"y":400,"say":"Πατάω το Library"}}"#,
+        r#"{"ok":true,"step":{"action":"done","say":"Άλλαξα παιχνίδι."}}"#,
+    ]);
+    let c = Client::new(&addr).unwrap();
+    let shot = Shot { jpeg_base64: "QUJD".into(), width: 1280, height: 800 };
+    let first = c.step("tok_abcdefghijklmnopqrstuvwxyz", "cmd-1", &shot, &[]).unwrap();
+    assert_eq!(first, Step::Act(Action::Click { x: 640, y: 400, button: MouseButton::Left, double: false }, "Πατάω το Library".into()));
+    let second = c.step("tok_abcdefghijklmnopqrstuvwxyz", "cmd-1", &shot, &["Πατάω το Library".to_string()]).unwrap();
+    assert_eq!(second, Step::Done("Άλλαξα παιχνίδι.".into()));
+    let seen = h.join().unwrap();
+    assert!(seen[0].starts_with("POST /api/iowork/device/step"));
+    assert!(seen[0].contains("\"commandId\":\"cmd-1\"") && seen[0].contains("\"screenshot\":\"QUJD\"") && seen[0].contains("\"width\":1280"));
+    assert!(seen[1].contains("\"history\":[\"Πατάω το Library\"]"));
+}

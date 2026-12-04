@@ -8,7 +8,7 @@ import { isAdminEmail } from "@/lib/auth/admin-emails";
 import { hasActiveBetaBypass } from "@/lib/beta";
 import { isFeatureOn, readFlagAudiences } from "@/lib/flags/flags";
 import { checkBypassCeiling } from "@/lib/billing/bypass-ceiling";
-import { checkAiCallAllowed, fingerprintRequest, recordAiCallForDailySpend } from "@/lib/ai-circuit-breaker";
+import { checkDailyPlatformCap, checkIdenticalRequestBreaker, fingerprintRequest, recordAiCallForDailySpend } from "@/lib/ai-circuit-breaker";
 import { getPurchasedPackCreditPriceEur, hasEnoughCredits, resolveEffectivePlan } from "@/lib/billing/credits";
 import { CostAccumulator } from "@/lib/billing/cost-accumulator";
 import { estimateForAction } from "@/lib/billing/estimate";
@@ -75,7 +75,17 @@ export async function POST(request: Request) {
     const user = account?.user;
     if (!user || !(await isFeatureOn("iowork-tool", user))) return NextResponse.json({ ok: false, code: "not_enabled" }, { status: 403 });
 
-    const breaker = await checkAiCallAllowed(user.id, "iowork_step", fingerprintRequest("iowork_step", `${command.id}:${shot.length}`));
+    // NOT checkAiCallAllowed's 20-calls-an-hour per person: one screen task
+    // is up to 80 looks, so that cap would end every real task at step 20
+    // (found 2026-12-04, before anyone ran one). What bounds a task instead:
+    // the platform's daily cap, STEPS_PER_TASK above, the computer's own
+    // ceiling of 80 steps / 15 minutes (core screen.rs), and the credits
+    // reserved for every step below. The identical-request breaker stays,
+    // keyed on the step number, so a task stuck repeating one step trips it.
+    const daily = await checkDailyPlatformCap();
+    if (!daily.allowed) return NextResponse.json({ ok: false, code: daily.code, retryAt: daily.retryAt }, { status: 429 });
+    const history0 = readHistory(body.history);
+    const breaker = await checkIdenticalRequestBreaker(user.id, "iowork_step", fingerprintRequest("iowork_step", command.id, history0.length, history0[history0.length - 1] ?? ""));
     if (!breaker.allowed) return NextResponse.json({ ok: false, code: breaker.code, retryAt: breaker.retryAt }, { status: 429 });
 
     const isAdmin = isAdminEmail(user.email);
@@ -85,7 +95,7 @@ export async function POST(request: Request) {
       if (!ceiling.allowed) return NextResponse.json({ ok: false, code: "bypass_ceiling" }, { status: 429 });
     }
 
-    const history = readHistory(body.history);
+    const history = history0;
     const language = resolveLanguage(task, "el");
     const system = screenSystemPrompt(language, device.platform === "mac" ? "mac" : "windows");
     const userText = screenUserText(task, history);

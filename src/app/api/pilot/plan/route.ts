@@ -147,12 +147,12 @@ export async function POST(request: Request) {
       // email or a file is a note about something nobody here read. It is
       // dropped, and the screen says what is not available yet.
       const read = readAiPlan(call.input);
-      // And a computer operation with no computer connected has nowhere to go.
+      // A computer plan with no computer connected is KEPT (2026-12-05: the
+      // owner saw «connect it first» instead of his plan): it goes back with
+      // device null, and the screen holds it until one is connected.
       const aiPlan = read.kind === "note" && asksAboutUnreadable(command, decodeGreekKeyboard(command))
         ? { kind: "unsupported" as const, reason: "content_not_readable" as const }
-        : read.kind === "computer" && !device
-          ? { kind: "unsupported" as const, reason: "no_computer" as const }
-          : read;
+        : read;
       const settlement = await settleReservation({
         userId: user.id,
         reservationId,

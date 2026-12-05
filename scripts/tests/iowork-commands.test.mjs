@@ -94,5 +94,15 @@ console.log("\n== 6. a paragraph: one batch, one approval (2026-12-04) ==");
   check("empty is refused", c.readCommand("batch", { steps: [] }) === null);
 }
 
+console.log("\n== 7. the desktop app talks to the IONEXA that answers (2026-12-05) ==");
+{
+  // ionexa.ai does not answer for the app; a computer pointed there could
+  // never pair. The app's default is the same production address the
+  // prodtests use.
+  const client = readFileSync("apps/iowork/agent/src/client.rs", "utf8");
+  const prod = readFileSync("scripts/tests/public-route-speed.prodtest.mjs", "utf8").match(/const BASE = process\.env\.BASE_URL \?\? "([^"]+)"/)?.[1];
+  check("the app's default address is production's", !!prod && client.includes(`None => "${prod}"`));
+}
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

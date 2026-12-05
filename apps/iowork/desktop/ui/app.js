@@ -8,7 +8,7 @@ const L = (navigator.language || "en").toLowerCase().startsWith("el") ? "el" : "
 const T = {
   el: {
     connectTitle: "Σύνδεση με το IONEXA",
-    connectHow: "Πάτα «Σύνδεση», και γράψε τον κωδικό στο ionexa.ai → IOWork → Υπολογιστές.",
+    connectHow: "Πάτα «Σύνδεση», και γράψε τον κωδικό στο IONEXA → IOWork → Υπολογιστές.",
     connect: "Σύνδεση", connectedTo: "Συνδεδεμένο με:",
     wrongAccount: "Αν δεν είναι ο δικός σου λογαριασμός, πάτα «Αποσύνδεση» αμέσως.",
     disconnect: "Αποσύνδεση",
@@ -30,7 +30,7 @@ const T = {
   },
   en: {
     connectTitle: "Connect to IONEXA",
-    connectHow: "Press Connect, then type the code at ionexa.ai → IOWork → Computers.",
+    connectHow: "Press Connect, then type the code in IONEXA → IOWork → Computers.",
     connect: "Connect", connectedTo: "Connected to:",
     wrongAccount: "If that is not your account, press Disconnect now.",
     disconnect: "Disconnect",

@@ -6,7 +6,7 @@
 //! HTTPS calls). This file connects them to buttons:
 //!
 //! - pairing: shows the eight-character code; the person types it at
-//!   ionexa.ai (Υπολογιστές). The device token goes to the system keychain
+//!   IONEXA (IOWork → Υπολογιστές). The device token goes to the system keychain
 //!   (Keychain on macOS, Credential Manager on Windows), never to a file.
 //! - folders: added only through the system folder picker (plan §2, rule 1).
 //! - approvals: a change from IONEXA waits here until the person presses
@@ -110,7 +110,7 @@ fn platform() -> &'static str {
     }
 }
 
-/// The name this computer shows in the person's list at ionexa.ai.
+/// The name this computer shows in the person's list in IONEXA.
 fn computer_name() -> String {
     if let Ok(n) = std::env::var("COMPUTERNAME") {
         return n;
@@ -570,7 +570,7 @@ fn run_loop(app: AppHandle, shared: Shared) {
                 changed(&app);
             }
             Err(ClientError::NotPaired) => {
-                // Disconnected at ionexa.ai, or 30 days idle: pair again.
+                // Disconnected in IONEXA, or 30 days idle: pair again.
                 if let Some(e) = keyring_entry() {
                     let _ = e.delete_credential();
                 }

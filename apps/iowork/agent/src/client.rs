@@ -6,7 +6,15 @@ use serde::Deserialize;
 use serde_json::json;
 use std::time::Duration;
 
-pub const DEFAULT_BASE: &str = "https://ionexa.ai";
+/// Where IONEXA answers. The production address today is the Vercel one
+/// (docs/OWNER.md, the repository's homepage): ionexa.ai does not answer
+/// for the app yet, and a computer pointed there could never connect
+/// (found 2026-12-05, before the owner's first pairing). A build can set
+/// IOWORK_BASE_URL (.github/workflows/iowork-desktop.yml) when the domain moves.
+pub const DEFAULT_BASE: &str = match option_env!("IOWORK_BASE_URL") {
+    Some(u) => u,
+    None => "https://ai-os-saas-five.vercel.app",
+};
 
 #[derive(Debug)]
 pub enum ClientError {

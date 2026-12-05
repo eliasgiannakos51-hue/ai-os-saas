@@ -45,7 +45,11 @@ export const maxDuration = 60;
  * language (dashboard.pilot.*).
  */
 const MODEL = "claude-haiku-4-5";
-const MAX_COMMAND = 1000;
+// 8000, not 1000 (2026-12-05): the owner's first real paragraph of tasks
+// was 1116 characters and came back as «could not find an answer» twice —
+// refused here, before any model saw it. A paragraph of many computer steps
+// is the point of a batch (lib/iowork/commands.ts MAX_BATCH).
+export const MAX_COMMAND = 8000;
 
 export async function POST(request: Request) {
   try {
@@ -61,7 +65,8 @@ export async function POST(request: Request) {
     } catch {
       return NextResponse.json({ ok: false, code: "bad_request" }, { status: 400 });
     }
-    if (!command || command.length > MAX_COMMAND) return NextResponse.json({ ok: false, code: "bad_request" }, { status: 400 });
+    if (!command) return NextResponse.json({ ok: false, code: "bad_request" }, { status: 400 });
+    if (command.length > MAX_COMMAND) return NextResponse.json({ ok: false, code: "too_long", max: MAX_COMMAND }, { status: 413 });
 
     const supabase = await createClient();
     const { data: { user } } = await supabase.auth.getUser();

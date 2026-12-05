@@ -5413,7 +5413,8 @@
       "noComputer": "Das passiert auf deinem Computer: verbinde ihn zuerst oben über „Computer“.",
       "computerRunning": "Pilot bedient deinen Computer… Bewege die Maus oder drücke dort „Stopp“, um ihn anzuhalten.",
       "computerRestarting": "Neustart in 60 Sekunden auf deinem Computer — du kannst ihn dort abbrechen.",
-      "permScreenPhone": "Auf dem Handy öffnet Pilot die App selbst (YouTube, Spotify, WhatsApp, Instagram…), wenn sie installiert ist, sonst ihre Website. Dein Handy steuert er nie."
+      "permScreenPhone": "Auf dem Handy öffnet Pilot die App selbst (YouTube, Spotify, WhatsApp, Instagram…), wenn sie installiert ist, sonst ihre Website. Dein Handy steuert er nie.",
+      "tooLong": "Der Befehl ist zu lang: höchstens 8.000 Zeichen. Teile ihn auf zwei Nachrichten auf."
     },
     "notes": {
       "title": "Notizen",

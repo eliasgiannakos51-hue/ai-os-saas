@@ -5413,7 +5413,8 @@
       "noComputer": "Esto se hace en tu ordenador: conéctalo primero desde «Ordenadores», arriba.",
       "computerRunning": "Pilot está usando tu ordenador… Mueve el ratón o pulsa «Detener» allí para pararlo.",
       "computerRestarting": "Reinicio en 60 segundos en tu ordenador — puedes cancelarlo allí.",
-      "permScreenPhone": "En el móvil, Pilot abre la propia app (YouTube, Spotify, WhatsApp, Instagram…) si está instalada; si no, su web. Nunca controla tu móvil."
+      "permScreenPhone": "En el móvil, Pilot abre la propia app (YouTube, Spotify, WhatsApp, Instagram…) si está instalada; si no, su web. Nunca controla tu móvil.",
+      "tooLong": "La orden es demasiado larga: hasta 8.000 caracteres. Divídela en dos mensajes."
     },
     "notes": {
       "title": "Notas",

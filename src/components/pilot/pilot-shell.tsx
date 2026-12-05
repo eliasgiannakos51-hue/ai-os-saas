@@ -213,6 +213,8 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
       const data = (await res.json().catch(() => null)) as { ok?: boolean; code?: string; plan?: PilotAiPlan; device?: { id: string; label: string } | null } | null;
       if (data) void reportUsage(data);
       if (res.status === 402) return settle({ status: "noCredits" });
+      // Said as what it is, not as «could not find an answer» (2026-12-05).
+      if (data?.code === "too_long") return settle({ status: "unsupported", note: t("tooLong") });
       if (!res.ok || !data?.ok || !data.plan) return settle({ status: "aiFailed" });
       const ai = data.plan;
       if (ai.kind === "note") return settle({ status: "awaiting", notePlan: { title: ai.title, body: ai.body, stepText: ai.stepText } });

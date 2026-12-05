@@ -5413,7 +5413,8 @@
       "noComputer": "Questo avviene sul tuo computer: collegalo prima da «Computer», in alto.",
       "computerRunning": "Pilot sta usando il tuo computer… Muovi il mouse o premi «Ferma» lì per fermarlo.",
       "computerRestarting": "Riavvio tra 60 secondi sul tuo computer — puoi annullarlo lì.",
-      "permScreenPhone": "Sul telefono, Pilot apre l’app stessa (YouTube, Spotify, WhatsApp, Instagram…) se è installata, altrimenti il suo sito. Non controlla mai il tuo telefono."
+      "permScreenPhone": "Sul telefono, Pilot apre l’app stessa (YouTube, Spotify, WhatsApp, Instagram…) se è installata, altrimenti il suo sito. Non controlla mai il tuo telefono.",
+      "tooLong": "Il comando è troppo lungo: al massimo 8.000 caratteri. Dividilo in due messaggi."
     },
     "notes": {
       "title": "Appunti",

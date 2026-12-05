@@ -92,5 +92,15 @@ console.log("\n== 6. a paragraph of commands (2026-12-04) ==");
   check("the prompt asks for ALL of them, no limit", /ALL of them in computer_steps/.test(a.pilotSystemPrompt("el", "PC")) && /no limit/.test(a.pilotSystemPrompt("el", "PC")));
 }
 
+console.log("\n== 7. a long paragraph reaches the model (2026-12-05) ==");
+{
+  // The owner's test paragraph was 1116 characters; at MAX_COMMAND 1000 it
+  // was refused before any model saw it, and the screen said «could not find
+  // an answer». A paragraph of many steps must fit.
+  const max = Number(route.match(/export const MAX_COMMAND = (\d+);/)?.[1] ?? 0);
+  check("MAX_COMMAND fits a long paragraph of steps (≥ 8000)", max >= 8000);
+  check("too long is said as too long, not as «no answer»", /code: "too_long"/.test(route) && /data\?\.code === "too_long"\) return settle\(\{ status: "unsupported", note: t\("tooLong"\) \}\)/.test(shell));
+}
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

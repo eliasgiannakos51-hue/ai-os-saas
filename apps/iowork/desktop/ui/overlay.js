@@ -12,7 +12,7 @@ if (restart > 0) {
   setInterval(() => { if (left > 0) { left -= 1; show(); } }, 1000);
   stop.textContent = el ? "Ακύρωση" : "Cancel";
 } else {
-  text.textContent = el ? "Ο Pilot χειρίζεται τον υπολογιστή" : "Pilot is using this computer";
+  text.textContent = el ? "Το IOWork χειρίζεται τον υπολογιστή" : "IOWork is using this computer";
   stop.textContent = el ? "■ Σταμάτα" : "■ Stop";
 }
 stop.addEventListener("click", () => window.__TAURI__.core.invoke("stop_screen"));

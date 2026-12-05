@@ -1,0 +1,110 @@
+{
+  "id": "paragraph-1",
+  "kind": "batch",
+  "args": {
+    "steps": [
+      {
+        "kind": "list",
+        "args": {
+          "path": ""
+        }
+      },
+      {
+        "kind": "create_dir",
+        "args": {
+          "path": "Έγγραφα/Δοκιμή IOWork"
+        }
+      },
+      {
+        "kind": "create_dir",
+        "args": {
+          "path": "Έγγραφα/Δοκιμή IOWork/Αναφορές"
+        }
+      },
+      {
+        "kind": "create_dir",
+        "args": {
+          "path": "Έγγραφα/Δοκιμή IOWork/Εικόνες"
+        }
+      },
+      {
+        "kind": "write_file",
+        "args": {
+          "path": "Έγγραφα/Δοκιμή IOWork/Αναφορές/σημειώσεις.txt",
+          "text": "Αυτή είναι μια δοκιμή του IOWork. Ημερομηνία: σήμερα."
+        }
+      },
+      {
+        "kind": "copy",
+        "args": {
+          "from": "Έγγραφα/Δοκιμή IOWork/Αναφορές/σημειώσεις.txt",
+          "to": "Έγγραφα/Δοκιμή IOWork/Αναφορές/σημειώσεις-αντίγραφο.txt"
+        }
+      },
+      {
+        "kind": "rename",
+        "args": {
+          "path": "Έγγραφα/Δοκιμή IOWork/Αναφορές/σημειώσεις-αντίγραφο.txt",
+          "new_name": "τελικό.txt"
+        }
+      },
+      {
+        "kind": "move",
+        "args": {
+          "from": "Έγγραφα/Δοκιμή IOWork/Αναφορές/τελικό.txt",
+          "to": "Έγγραφα/Δοκιμή IOWork/τελικό.txt"
+        }
+      },
+      {
+        "kind": "read",
+        "args": {
+          "path": "Έγγραφα/Δοκιμή IOWork/τελικό.txt"
+        }
+      },
+      {
+        "kind": "search",
+        "args": {
+          "query": "σημειώσεις"
+        }
+      },
+      {
+        "kind": "screenshot",
+        "args": {
+          "folder": "Έγγραφα/Δοκιμή IOWork/Εικόνες"
+        }
+      },
+      {
+        "kind": "setting",
+        "args": {
+          "name": "volume",
+          "value": "25"
+        }
+      },
+      {
+        "kind": "open_settings",
+        "args": {
+          "page": "sound"
+        }
+      },
+      {
+        "kind": "open_folder",
+        "args": {
+          "path": "Έγγραφα/Δοκιμή IOWork"
+        }
+      },
+      {
+        "kind": "screen_task",
+        "args": {
+          "task": "Άνοιξε την Αριθμομηχανή, υπολόγισε 1234 επί 56, και κλείσε την."
+        }
+      },
+      {
+        "kind": "screen_task",
+        "args": {
+          "task": "Άνοιξε τις Σημειώσεις (ή το Σημειωματάριο στα Windows) και γράψε σε νέα σημείωση «Το IOWork τελείωσε τη δοκιμή»."
+        }
+      }
+    ]
+  },
+  "summary": "16 steps: list the allowed folders; create dir Έγγραφα/Δοκιμή IOWork; create dir Έγγραφα/Δοκιμή IOWork/Αναφορές; create dir Έγγραφα/Δοκιμή IOWork/Εικόνες; create file Έγγραφα/Δοκιμή IOWork/Αναφορές/σημειώσεις.txt; copy Έγγραφα/Δοκιμή IOWork/Αναφορές/σημειώσεις.txt → Έγγραφα/Δοκιμή IOWork/Αναφορές/σημειώσεις-αντίγραφο.txt; rename Έγγραφα/Δοκιμή IOWork/Αναφορές/σημειώσεις-αντίγραφο.txt → τελικό.txt; move Έγγραφα/Δοκιμή IOWork/Αναφορές/τελικό.txt → Έγγραφα/Δοκιμή IOWork/τελικό.txt; read Έγγραφα/Δοκ"
+}

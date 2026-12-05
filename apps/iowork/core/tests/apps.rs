@@ -116,3 +116,20 @@ fn windows_closes_the_process_a_name_means() {
     assert_eq!(pick_process("Steam", &imgs).as_deref(), Some("steam.exe"));
     assert_eq!(pick_process("Photoshop", &imgs), None);
 }
+
+#[test]
+fn a_folder_is_found_by_the_name_the_person_says() {
+    let base = std::env::temp_dir().join(format!("iowork-alias-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&base);
+    for d in ["Documents", "Pictures"] {
+        fs::create_dir_all(base.join(d)).unwrap();
+    }
+    let mut roots = Roots::new();
+    let docs = roots.allow(&base.join("Documents")).unwrap();
+    let pics = roots.allow(&base.join("Pictures")).unwrap();
+    assert_eq!(roots.from_label("Έγγραφα/Δοκιμή IOWork/a.txt").unwrap(), docs.join("Δοκιμή IOWork").join("a.txt"));
+    assert_eq!(roots.from_label("documents/x").unwrap(), docs.join("x"));
+    assert_eq!(roots.from_label("Εικόνες").unwrap(), pics);
+    assert_eq!(roots.from_label("Λήψεις/x"), Err(Refusal::OutsideAllowed), "Downloads was not allowed");
+    assert_eq!(roots.from_label("Μουσική"), Err(Refusal::OutsideAllowed));
+}

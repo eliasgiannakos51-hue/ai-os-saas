@@ -31,6 +31,17 @@ pub enum Refusal {
     Io(String),
 }
 
+/// The usual folders under their names in the languages IONEXA speaks: the
+/// name on disk (English on macOS and Windows) and the names people use.
+const FOLDER_NAMES: &[&[&str]] = &[
+    &["Documents", "Έγγραφα", "Εγγραφα", "Documentos", "Dokumente", "Documenti", "ドキュメント", "文档", "المستندات"],
+    &["Pictures", "Εικόνες", "Εικονες", "Imágenes", "Imagens", "Images", "Bilder", "Immagini", "ピクチャ", "图片", "الصور"],
+    &["Downloads", "Λήψεις", "Ληψεις", "Descargas", "Téléchargements", "Download", "ダウンロード", "下载", "التنزيلات"],
+    &["Desktop", "Επιφάνεια εργασίας", "Επιφάνεια Εργασίας", "Escritorio", "Área de Trabalho", "Bureau", "Schreibtisch", "デスクトップ", "桌面", "سطح المكتب"],
+    &["Music", "Μουσική", "Μουσικη", "Música", "Musique", "Musik", "Musica", "ミュージック", "音乐", "الموسيقى"],
+    &["Videos", "Movies", "Βίντεο", "Ταινίες", "Vídeos", "Vidéos", "Video", "Filme", "ビデオ", "视频", "مقاطع الفيديو"],
+];
+
 /// The folder every allowed folder keeps its undo copies in (rule 3).
 pub const UNDO_DIR: &str = ".iowork-undo";
 
@@ -120,6 +131,24 @@ impl Roots {
         None
     }
 
+    /// The label a path's first part names: exactly, then without letter
+    /// case, then by the folder's other name («Έγγραφα» is ~/Documents on a
+    /// Greek Mac or PC: the screen shows one name, the disk holds the other,
+    /// and the model writes whichever the person said — found 2026-12-05,
+    /// before the first real paragraph ran).
+    fn label_for(&self, first: &str) -> Option<usize> {
+        let labels = self.labels();
+        if let Some(i) = labels.iter().position(|l| l == first) {
+            return Some(i);
+        }
+        let f = first.to_lowercase();
+        if let Some(i) = labels.iter().position(|l| l.to_lowercase() == f) {
+            return Some(i);
+        }
+        let group = FOLDER_NAMES.iter().find(|g| g.iter().any(|n| n.to_lowercase() == f))?;
+        labels.iter().position(|l| group.iter().any(|n| n.to_lowercase() == l.to_lowercase()))
+    }
+
     /// `"<label>/<relative path>"` → the path on this computer. The guard
     /// still checks the result: this only finds the folder.
     pub fn from_label(&self, named: &str) -> Result<PathBuf, Refusal> {
@@ -135,8 +164,13 @@ impl Roots {
                 }
             }
         }
-        let (i, len) = best.ok_or(Refusal::OutsideAllowed)?;
-        let rest = named[len..].trim_start_matches('/');
+        let (i, rest) = match best {
+            Some((i, len)) => (i, named[len..].trim_start_matches('/')),
+            None => {
+                let (first, rest) = named.split_once('/').unwrap_or((named, ""));
+                (self.label_for(first).ok_or(Refusal::OutsideAllowed)?, rest)
+            }
+        };
         let mut p = self.roots[i].clone();
         for part in rest.split('/').filter(|s| !s.is_empty()) {
             p.push(part);

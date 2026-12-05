@@ -102,5 +102,10 @@ console.log("\n== 7. a long paragraph reaches the model (2026-12-05) ==");
   check("too long is said as too long, not as «no answer»", /code: "too_long"/.test(route) && /data\?\.code === "too_long"\) return settle\(\{ status: "unsupported", note: t\("tooLong"\) \}\)/.test(shell));
 }
 
+console.log("\n== 8. no computer yet: the plan is kept, never a dead end (2026-12-05) ==");
+check("a computer plan without a computer keeps the plan with what to do", /if \(!data\.device\) return settle\(\{ status: "needsComputer", waitingComputer: \{ command: ai\.command/.test(shell));
+check("«Στείλ' το τώρα» looks for the computer again and sends the kept plan", /const sendWhenConnected = async[\s\S]{0,200}fetch\("\/api\/iowork\/devices"\)[\s\S]{0,800}void sendToComputer\(id, comp\)/.test(shell));
+check("the download links come from one place (lib/iowork/downloads.ts)", /IOWORK_DOWNLOADS\.mac/.test(shell) && /IOWORK_DOWNLOADS\.windows/.test(shell));
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

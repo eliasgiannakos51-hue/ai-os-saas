@@ -5414,7 +5414,14 @@
       "computerRunning": "IOWork sta usando il tuo computer… Muovi il mouse o premi «Ferma» lì per fermarlo.",
       "computerRestarting": "Riavvio tra 60 secondi sul tuo computer — puoi annullarlo lì.",
       "permScreenPhone": "Sul telefono, IOWork apre l’app stessa (YouTube, Spotify, WhatsApp, Instagram…) se è installata, altrimenti il suo sito. Non controlla mai il tuo telefono.",
-      "tooLong": "Il comando è troppo lungo: al massimo 8.000 caratteri. Dividilo in due messaggi."
+      "tooLong": "Il comando è troppo lungo: al massimo 8.000 caratteri. Dividilo in due messaggi.",
+      "needsComputer": "Pronto per il tuo computer:",
+      "needsComputerHow": "Per farlo, collegalo una volta (1 minuto):\n1. Scarica e apri l’app IOWork.\n2. Premi «Connetti» e scrivi il codice in «Collega computer».\n3. Premi «Invia ora».",
+      "downloadMac": "Scarica per Mac",
+      "downloadWindows": "Scarica per Windows",
+      "connectComputer": "Collega computer",
+      "sendNow": "Invia ora",
+      "stillNoComputer": "Nessun computer collegato ancora. Scrivi il codice dell’app in «Computer» e premi di nuovo «Invia ora»."
     },
     "notes": {
       "title": "Appunti",

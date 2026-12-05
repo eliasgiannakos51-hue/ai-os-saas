@@ -5414,7 +5414,14 @@
       "computerRunning": "IOWork 正在操作你的电脑… 移动鼠标或在那里点击「停止」即可让它停下。",
       "computerRestarting": "你的电脑将在 60 秒后重启 — 可以在电脑上取消。",
       "permScreenPhone": "在手机上,IOWork 会直接打开已安装的应用(YouTube、Spotify、WhatsApp、Instagram…),否则打开其网站。它从不控制你的手机。",
-      "tooLong": "指令太长:最多 8,000 个字符。请分成两条消息。"
+      "tooLong": "指令太长:最多 8,000 个字符。请分成两条消息。",
+      "needsComputer": "已为你的电脑准备好:",
+      "needsComputerHow": "要执行,请先连接一次(1 分钟):\n1. 下载并打开 IOWork 应用。\n2. 在应用中点击「连接」,并在「连接电脑」中输入代码。\n3. 点击「立即发送」。",
+      "downloadMac": "下载 Mac 版",
+      "downloadWindows": "下载 Windows 版",
+      "connectComputer": "连接电脑",
+      "sendNow": "立即发送",
+      "stillNoComputer": "还没有已连接的电脑。请在「电脑」中输入应用里的代码,然后再次点击「立即发送」。"
     },
     "notes": {
       "title": "笔记",

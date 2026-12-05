@@ -9,6 +9,7 @@ import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { useCredits } from "@/components/credits/credits-context";
 import type { PilotAiPlan } from "@/lib/pilot/ai-plan";
 import type { IoworkCommand } from "@/lib/iowork/commands";
+import { IOWORK_DOWNLOADS } from "@/lib/iowork/downloads";
 
 /**
  * IONEXA Pilot — say it, confirm it, watch it open.
@@ -56,6 +57,7 @@ type OpenPlan = Extract<PilotPlan, { kind: "open" }> & { appLabel?: string; step
 type PilotStatus =
   | "thinking" | "awaiting" | "opened" | "openingApp" | "openedApp" | "appUnsure" | "blocked" | "cancelled"
   | "unsupported" | "needsLink" | "noCredits" | "aiFailed" | "noting" | "noted" | "noteFailed"
+  | "needsComputer"
   | "computerSending" | "computerWaiting" | "computerApprove" | "computerRunning" | "computerDone" | "computerRefused" | "computerFailed" | "computerExpired";
 
 /** One operation for the connected computer, and what it answered. */
@@ -73,7 +75,7 @@ type NotePlan = { title: string; body: string; stepText?: string[] };
 
 type PilotMessage =
   | { id: string; role: "user"; text: string; at: Date }
-  | { id: string; role: "pilot"; plan: OpenPlan | null; status: PilotStatus; at: Date; needName?: string; note?: string; notePlan?: NotePlan; computer?: ComputerPlan };
+  | { id: string; role: "pilot"; plan: OpenPlan | null; status: PilotStatus; at: Date; needName?: string; note?: string; notePlan?: NotePlan; computer?: ComputerPlan; waitingComputer?: Omit<ComputerPlan, "device"> };
 
 /** How long the screen follows a command: the person may take a while to press Approve. */
 const COMPUTER_FOLLOW_MS = 20 * 60 * 1000;
@@ -219,7 +221,10 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
       const ai = data.plan;
       if (ai.kind === "note") return settle({ status: "awaiting", notePlan: { title: ai.title, body: ai.body, stepText: ai.stepText } });
       if (ai.kind === "computer") {
-        if (!data.device) return settle({ status: "unsupported", note: t("noComputer") });
+        // NO COMPUTER YET (2026-12-05, the owner: «κάν' το να κάνει τις
+        // δουλειές, όχι άλλα error»): the plan is kept, with what to do to
+        // connect one, and «Στείλ' το τώρα» sends it the moment one is there.
+        if (!data.device) return settle({ status: "needsComputer", waitingComputer: { command: ai.command, stepText: ai.stepText, note: ai.note } });
         return settle({ status: "awaiting", computer: { command: ai.command, device: data.device, stepText: ai.stepText, note: ai.note } });
       }
       if (ai.kind !== "open") {
@@ -274,6 +279,21 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
     } catch {
       patchComputer(id, "computerFailed", { result: null });
     }
+  };
+
+  // The computer is connected now? Then the kept plan goes to it.
+  const sendWhenConnected = async (id: string, waiting: Omit<ComputerPlan, "device">) => {
+    const res = await fetch("/api/iowork/devices").catch(() => null);
+    const body = res ? ((await res.json().catch(() => null)) as { devices?: { id: string; label: string }[] } | null) : null;
+    const device = body?.devices?.[0];
+    if (!device) {
+      setMessages((all) => all.map((m) => (m.id === id && m.role === "pilot" ? { ...m, note: t("stillNoComputer") } : m)));
+      setShowComputers(true);
+      return;
+    }
+    const comp: ComputerPlan = { ...waiting, device: { id: device.id, label: device.label } };
+    setMessages((all) => all.map((m) => (m.id === id && m.role === "pilot" ? { ...m, status: "awaiting", computer: comp, waitingComputer: undefined, note: undefined } : m)));
+    void sendToComputer(id, comp);
   };
 
   // A NOTE, saved on Confirm to the person's Notes (api/notes, source
@@ -468,6 +488,42 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
                   <p className="flex items-center gap-2 text-sm" style={{ color: C.textSub }}>
                     <ThinkingIndicator size="sm" /> {t("thinking")}
                   </p>
+                ) : msg.status === "needsComputer" && msg.waitingComputer ? (
+                  <>
+                    <p className="flex items-center gap-1.5 text-[11px] font-medium" style={{ color: C.textSub }}>
+                      <Laptop className="h-3.5 w-3.5" /> {t("needsComputer")}
+                    </p>
+                    <ol className="space-y-1.5">
+                      {msg.waitingComputer.stepText.map((label, i) => (
+                        <li key={i} className="flex items-center gap-2 text-[12px]" style={{ color: C.text }}>
+                          <span className="h-3 w-3 shrink-0 rounded-full" style={{ border: `1px solid ${C.textSub}` }} />
+                          <span className="min-w-0 break-words">{label}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    <p className="whitespace-pre-line text-[12px] break-words" style={{ color: C.textSub }}>{t("needsComputerHow")}</p>
+                    <div className="flex flex-wrap gap-2 pt-1">
+                      <a href={IOWORK_DOWNLOADS.mac} className="inline-flex min-h-[44px] items-center rounded-item px-4 text-xs hover:opacity-80" style={{ background: C.node, color: C.text, border: `1px solid ${C.border}` }}>
+                        {t("downloadMac")}
+                      </a>
+                      <a href={IOWORK_DOWNLOADS.windows} className="inline-flex min-h-[44px] items-center rounded-item px-4 text-xs hover:opacity-80" style={{ background: C.node, color: C.text, border: `1px solid ${C.border}` }}>
+                        {t("downloadWindows")}
+                      </a>
+                      {computers && (
+                        <button type="button" onClick={() => setShowComputers(true)}
+                          className="inline-flex min-h-[44px] items-center rounded-item px-4 text-xs hover:opacity-80"
+                          style={{ background: C.node, color: C.text, border: `1px solid ${C.border}` }}>
+                          {t("connectComputer")}
+                        </button>
+                      )}
+                      <button type="button" onClick={() => void sendWhenConnected(msg.id, msg.waitingComputer!)}
+                        className="inline-flex min-h-[44px] items-center gap-1.5 rounded-item px-4 text-xs font-semibold hover:opacity-90"
+                        style={{ background: C.blue, color: C.text }}>
+                        <Laptop className="h-3.5 w-3.5" /> {t("sendNow")}
+                      </button>
+                    </div>
+                    {msg.note && <p className="text-[12px] break-words" style={{ color: C.orange }}>{msg.note}</p>}
+                  </>
                 ) : msg.computer ? (
                   <>
                     <p className="flex items-center gap-1.5 text-[11px] font-medium" style={{ color: C.textSub }}>

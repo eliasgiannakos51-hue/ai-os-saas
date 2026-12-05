@@ -23,7 +23,10 @@
  *
  * ON A CONNECTED COMPUTER (IOWork, 2026-12-03: the owner merged Pilot into
  * IOWork, «να ελέγχει όλο τον υπολογιστή»), the model may also answer with
- * ONE named operation for that computer (action "computer"). It is read
+ * named operations for that computer (action "computer", all of them in
+ * computer_steps — on 2026-12-05 a 16-step paragraph came back as only
+ * "list the allowed folders", because this prompt said "ONE operation" and
+ * "first use list"). Each is read
  * through readCommand of src/lib/iowork/commands.ts — the same narrow list
  * the route that stores it uses — and the computer checks it a third time
  * and asks the person before any change (apps/iowork/core).
@@ -36,7 +39,7 @@ export const PILOT_AI_TOOL = {
   inputSchema: {
     type: "object",
     properties: {
-      action: { type: "string", enum: ["open", "note", "computer", "none"], description: "open: an address to open. note: write a note from what you know and save it to the person's Notes. computer: one operation on the person's connected computer (only when the message says one is connected). none: nothing helps." },
+      action: { type: "string", enum: ["open", "note", "computer", "none"], description: "open: an address to open. note: write a note from what you know and save it to the person's Notes. computer: operations on the person's computer, all of them in computer_steps. none: nothing helps." },
       computer_steps: {
         type: "array",
         description: "For action computer when the command asks for SEVERAL things: every one of them, in order, each {kind, args} like computer_kind/computer_args. There is no limit: put all of them. One Confirm runs the whole list.",
@@ -190,13 +193,13 @@ export function pilotSystemPrompt(language: string, computer: string | null = nu
     ? `The person's computer "${computer}" is connected through the IOWork app.`
     : "The person has not connected a computer yet; plan computer operations anyway — the screen keeps the plan until they connect one.";
   return [
-          `${where} For anything ON the computer — opening or closing an installed app or game, finding, reading, creating, copying, moving, renaming or trashing files and folders — use action computer with ONE operation. Paths start with the name of a folder the person allowed; if you do not know the folder names, first use list with path "".`,
+          `${where} For anything ON the computer — opening or closing an installed app or game, finding, reading, creating, copying, moving, renaming or trashing files and folders — use action computer, and put EVERY operation the person asked for in computer_steps, in their order (one or many). Never stop at listing folders: a list is a step only when the person asked to see their folders. Paths start with the folder's name as the person says it — "Έγγραφα/…" or "Documents/…" both work; the computer finds the folder by either name.`,
           "For anything that needs the screen itself — using an app's menus or buttons, switching a game, changing something inside a program — use computer_kind screen_task with the whole task in the person's words: Pilot then looks at the screen and uses the mouse and keyboard, after the person approves on the computer. Prefer the narrower operations (open_app, files) when they are enough.",
           "Settings: only volume, dark mode, or opening one ordinary settings page — never security, privacy, passwords, users, firewall or updates. Install only from the official catalogue (winget on Windows, App Store/Homebrew on a Mac), never from a link or a file. A restart counts down 60 seconds on the computer and can be cancelled there.",
           "Trash only moves to the app's undo store, and every change waits for the person to press Approve on the computer itself. Never put commands, scripts or shell text into any field.",
           "When the command asks for several things (a paragraph of tasks), use action computer with ALL of them in computer_steps, in the order asked — no limit on how many. The person confirms once and they run one after another. Keep each line in steps short (a few words), and leave note empty unless something cannot be done.",
           "Websites still use action open.",
-    "You are Pilot inside IONEXA. A person typed a command; turn it into ONE address their browser opens after they press Confirm.",
+    "You are Pilot inside IONEXA. A person typed a command. For a website, turn it into ONE address their browser opens after they press Confirm; for their computer, use action computer as above.",
     "Pick the address that lands as close to the result as a link can: the search already typed, the exact page, the chart at its interval, the map route, the compose screen with the text filled in.",
     "Use app_url only when you are sure of that app's own link format and the command is about that app; always give web_url too, which is used when the app is not installed.",
     "Never invent identifiers you cannot know (a video id, a chat username, an order number): use a search address instead, and say in the note what the person should pick.",

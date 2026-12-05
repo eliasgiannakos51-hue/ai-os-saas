@@ -1,3 +1,7 @@
+## 2026-12-05 (IOWork: η παράγραφος έβγαινε ως ΕΝΑ βήμα)
+
+Screenshot του owner: η παράγραφος των 16 βημάτων έγινε κάρτα με ένα βήμα, «list the allowed folders». Αιτία: το prompt του `src/lib/pilot/ai-plan.ts` έλεγε «use action computer with ONE operation» και «if you do not know the folder names, first use list» — το μοντέλο το ακολούθησε κατά γράμμα. Τώρα ζητά ΚΑΘΕ βήμα στο `computer_steps`, ποτέ να μη σταματά στη λίστα φακέλων, και λέει ότι «Έγγραφα/…» και «Documents/…» λειτουργούν και τα δύο (guard.rs FOLDER_NAMES). Και ο τίτλος της σελίδας «iowork» → «IOWork» (10 γλώσσες). Μετράται με: `node scripts/tests/pilot-ai-plan.test.mjs` (68).
+
 ## 2026-12-05 (IOWork: η παράγραφος του owner τρέχει από άκρη σε άκρη — και βρέθηκε ακόμα ένα σφάλμα)
 
 Ο owner: «θέλω να το ξαναδείς και να δεις ότι δεν θα βγάλει error και όντως θα το κάνει, και πιο περίπλοκες». Νέα πύλη `node scripts/tests/iowork-paragraph.test.mjs`: η απάντηση του μοντέλου για την παράγραφο των 16 βημάτων περνά από τον πραγματικό κώδικα web (readAiPlan → readCommand), γράφεται στο `scripts/tests/fixtures/iowork-paragraph.json`, και το ίδιο JSON τρέχει ο πραγματικός agent σε πραγματικούς φακέλους (`apps/iowork/agent/tests/paragraph.rs`): φάκελοι, αρχείο, αντίγραφο, μετονομασία, μετακίνηση, ανάγνωση, αναζήτηση, στιγμιότυπο, ένταση, ρυθμίσεις, άνοιγμα φακέλου, και αναίρεση όλων. Επίσης λίστα 120 βημάτων με διακόπτη εμπιστοσύνης, και 200 βήματα από την πλευρά web.

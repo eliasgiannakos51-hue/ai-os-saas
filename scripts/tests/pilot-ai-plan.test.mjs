@@ -107,5 +107,15 @@ check("a computer plan without a computer keeps the plan with what to do", /if \
 check("«Στείλ' το τώρα» looks for the computer again and sends the kept plan", /const sendWhenConnected = async[\s\S]{0,200}fetch\("\/api\/iowork\/devices"\)[\s\S]{0,800}void sendToComputer\(id, comp\)/.test(shell));
 check("the download links come from one place (lib/iowork/downloads.ts)", /IOWORK_DOWNLOADS\.mac/.test(shell) && /IOWORK_DOWNLOADS\.windows/.test(shell));
 
+console.log("\n== 9. a paragraph is never cut to its first step (2026-12-05) ==");
+{
+  // The owner's 16-step paragraph came back as ONE step, «list the allowed
+  // folders»: the prompt said "ONE operation" and "first use list".
+  const p = a.pilotSystemPrompt("el", null);
+  check("the prompt never asks for ONE operation on the computer", !/with ONE operation/.test(p) && !/first use list/.test(p));
+  check("…it asks for EVERY operation, and never to stop at listing folders", /put EVERY operation the person asked for in computer_steps/.test(p) && /Never stop at listing folders/.test(p));
+  check("…and says either folder name works", /"Έγγραφα\/…" or "Documents\/…" both work/.test(p));
+}
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

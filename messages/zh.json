@@ -5421,7 +5421,13 @@
       "downloadWindows": "下载 Windows 版",
       "connectComputer": "连接电脑",
       "sendNow": "立即发送",
-      "stillNoComputer": "还没有已连接的电脑。请在「电脑」中输入应用里的代码,然后再次点击「立即发送」。"
+      "stillNoComputer": "还没有已连接的电脑。请在「电脑」中输入应用里的代码,然后再次点击「立即发送」。",
+      "failMigration": "缺少指令表:请在 Supabase 运行迁移 20261204000000_iowork_commands.sql 和 20261204000001_iowork_commands_running.sql。",
+      "failNoDevice": "在你的账户中找不到这台电脑 — 请从「电脑」重新连接。",
+      "failNotEnabled": "此账户未开放 IOWork。",
+      "failBadCommand": "有一个步骤无效,因此没有发送任何内容。请重新输入指令。",
+      "failRateLimited": "短时间内指令过多 — 请一分钟后再试。",
+      "failServer": "服务器返回 {status}。请重试;如果再次出现,请发送截图。"
     },
     "notes": {
       "title": "笔记",

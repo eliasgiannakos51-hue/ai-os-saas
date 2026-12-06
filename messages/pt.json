@@ -5421,7 +5421,13 @@
       "downloadWindows": "Baixar para Windows",
       "connectComputer": "Conectar computador",
       "sendNow": "Enviar agora",
-      "stillNoComputer": "Ainda não há computador conectado. Digite o código do app em «Computadores» e toque de novo em «Enviar agora»."
+      "stillNoComputer": "Ainda não há computador conectado. Digite o código do app em «Computadores» e toque de novo em «Enviar agora».",
+      "failMigration": "Falta a tabela de comandos: execute no Supabase as migrations 20261204000000_iowork_commands.sql e 20261204000001_iowork_commands_running.sql.",
+      "failNoDevice": "O computador não foi encontrado na sua conta — conecte-o de novo em «Computadores».",
+      "failNotEnabled": "O IOWork não está aberto para esta conta.",
+      "failBadCommand": "Um passo não era válido, então nada foi enviado. Escreva o comando de novo.",
+      "failRateLimited": "Muitos comandos em pouco tempo — tente de novo em um minuto.",
+      "failServer": "O servidor respondeu {status}. Tente de novo; se repetir, envie uma captura."
     },
     "notes": {
       "title": "Notas",

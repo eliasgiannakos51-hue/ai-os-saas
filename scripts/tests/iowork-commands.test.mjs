@@ -104,5 +104,13 @@ console.log("\n== 7. the desktop app talks to the IONEXA that answers (2026-12-0
   check("the app's default address is production's", !!prod && client.includes(`None => "${prod}"`));
 }
 
+console.log("\n== 8. a failure says why (2026-12-06) ==");
+{
+  // The owner's first «Send it now» said only «It did not happen».
+  const shell = readFileSync("src/components/pilot/pilot-shell.tsx", "utf8");
+  check("a missing table is named as a migration to run", /code: missing \? "migration_missing" : "failed"/.test(create) && /code === "migration_missing" \? t\("failMigration"\)/.test(shell));
+  check("every failure of the send carries a reason", /return patchComputer\(id, "computerFailed", \{ result: \{ reason \} \}\);/.test(shell) && !/patchComputer\(id, "computerFailed", \{ result: null \}\);\s*const commandId/.test(shell));
+}
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

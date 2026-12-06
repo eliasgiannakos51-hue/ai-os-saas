@@ -47,7 +47,11 @@ export async function POST(request: Request) {
       .single();
     if (error || !data) {
       logApiError("/api/iowork/commands", error, { stage: "insert" });
-      return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });
+      // The table not existing yet is the one failure the owner can fix in a
+      // minute, so it is named (2026-12-06: his first «Send it now» said only
+      // «It did not happen»). PGRST205 / 42P01 = no such table.
+      const missing = error && (error.code === "PGRST205" || error.code === "42P01" || /does not exist|schema cache/i.test(error.message ?? ""));
+      return NextResponse.json({ ok: false, code: missing ? "migration_missing" : "failed" }, { status: 500 });
     }
     return NextResponse.json({ ok: true, id: data.id, summary: command.summary });
   } catch (err) {

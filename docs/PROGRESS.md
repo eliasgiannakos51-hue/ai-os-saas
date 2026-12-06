@@ -1,3 +1,7 @@
+## 2026-12-06 (IOWork: η πρώτη αποστολή στον υπολογιστή — και τώρα λέει γιατί αποτυγχάνει)
+
+Ο owner σύνδεσε το MacBook Air (η σύζευξη δούλεψε: η κάρτα έγραψε «On the computer "MacBook Air - Hlias"»). Το «Send it now» όμως έγραψε μόνο «It did not happen». Η αποστολή (`api/iowork/commands`) απέτυχε χωρίς αιτία στην οθόνη· το πιθανότερο, ο πίνακας `iowork_commands` δεν υπάρχει (migration που δεν έτρεξε). Τώρα κάθε αποτυχία της αποστολής λέει γιατί, και ο πίνακας που λείπει λέει ποιο migration να τρέξει. Μετράται με: `node scripts/tests/iowork-commands.test.mjs` (78).
+
 ## 2026-12-05 (IOWork: η παράγραφος έβγαινε ως ΕΝΑ βήμα)
 
 Screenshot του owner: η παράγραφος των 16 βημάτων έγινε κάρτα με ένα βήμα, «list the allowed folders». Αιτία: το prompt του `src/lib/pilot/ai-plan.ts` έλεγε «use action computer with ONE operation» και «if you do not know the folder names, first use list» — το μοντέλο το ακολούθησε κατά γράμμα. Τώρα ζητά ΚΑΘΕ βήμα στο `computer_steps`, ποτέ να μη σταματά στη λίστα φακέλων, και λέει ότι «Έγγραφα/…» και «Documents/…» λειτουργούν και τα δύο (guard.rs FOLDER_NAMES). Και ο τίτλος της σελίδας «iowork» → «IOWork» (10 γλώσσες). Μετράται με: `node scripts/tests/pilot-ai-plan.test.mjs` (68).

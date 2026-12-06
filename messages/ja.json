@@ -5421,7 +5421,13 @@
       "downloadWindows": "Windows 版をダウンロード",
       "connectComputer": "コンピューターを接続",
       "sendNow": "今すぐ送信",
-      "stillNoComputer": "まだ接続されたコンピューターがありません。アプリのコードを「コンピューター」に入力し、もう一度「今すぐ送信」を押してください。"
+      "stillNoComputer": "まだ接続されたコンピューターがありません。アプリのコードを「コンピューター」に入力し、もう一度「今すぐ送信」を押してください。",
+      "failMigration": "コマンドのテーブルがありません。Supabase でマイグレーション 20261204000000_iowork_commands.sql と 20261204000001_iowork_commands_running.sql を実行してください。",
+      "failNoDevice": "アカウントにこのコンピューターが見つかりません。「コンピューター」から再接続してください。",
+      "failNotEnabled": "このアカウントでは IOWork が開放されていません。",
+      "failBadCommand": "無効なステップがあったため、何も送信されませんでした。コマンドを書き直してください。",
+      "failRateLimited": "短時間にコマンドが多すぎます。1 分後にもう一度お試しください。",
+      "failServer": "サーバーの応答は {status} でした。もう一度お試しください。繰り返す場合はスクリーンショットを送ってください。"
     },
     "notes": {
       "title": "メモ",

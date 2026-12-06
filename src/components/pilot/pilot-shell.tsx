@@ -258,7 +258,17 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
         body: JSON.stringify({ deviceId: comp.device.id, kind: comp.command.kind, args: comp.command.args }),
       });
       const data = (await res.json().catch(() => null)) as { ok?: boolean; id?: string } | null;
-      if (!res.ok || !data?.ok || !data.id) return patchComputer(id, "computerFailed", { result: null });
+      // Said with its reason, never a bare «It did not happen» (2026-12-06).
+      if (!res.ok || !data?.ok || !data.id) {
+        const code = (data as { code?: string } | null)?.code ?? "";
+        const reason = code === "migration_missing" ? t("failMigration")
+          : code === "no_device" ? t("failNoDevice")
+          : code === "not_enabled" ? t("failNotEnabled")
+          : code === "bad_command" ? t("failBadCommand")
+          : code === "rateLimited" ? t("failRateLimited")
+          : t("failServer", { status: res.status });
+        return patchComputer(id, "computerFailed", { result: { reason } });
+      }
       const commandId = data.id;
       patchComputer(id, "computerWaiting", { commandId });
       const started = Date.now();

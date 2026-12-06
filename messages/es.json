@@ -5421,7 +5421,13 @@
       "downloadWindows": "Descargar para Windows",
       "connectComputer": "Conectar ordenador",
       "sendNow": "Enviar ahora",
-      "stillNoComputer": "Aún no hay un ordenador conectado. Escribe el código de la app en «Ordenadores» y pulsa de nuevo «Enviar ahora»."
+      "stillNoComputer": "Aún no hay un ordenador conectado. Escribe el código de la app en «Ordenadores» y pulsa de nuevo «Enviar ahora».",
+      "failMigration": "Falta la tabla de órdenes: ejecuta en Supabase las migraciones 20261204000000_iowork_commands.sql y 20261204000001_iowork_commands_running.sql.",
+      "failNoDevice": "No se encontró el ordenador en tu cuenta — conéctalo de nuevo desde «Ordenadores».",
+      "failNotEnabled": "IOWork no está abierto para esta cuenta.",
+      "failBadCommand": "Un paso no era válido, así que no se envió nada. Escribe la orden de nuevo.",
+      "failRateLimited": "Muchas órdenes en poco tiempo — inténtalo en un minuto.",
+      "failServer": "El servidor respondió {status}. Inténtalo de nuevo; si se repite, envía una captura."
     },
     "notes": {
       "title": "Notas",

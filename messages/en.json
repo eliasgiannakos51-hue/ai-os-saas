@@ -5421,7 +5421,13 @@
       "downloadWindows": "Download for Windows",
       "connectComputer": "Connect computer",
       "sendNow": "Send it now",
-      "stillNoComputer": "No connected computer yet. Type the code from the app under «Computers» and press «Send it now» again."
+      "stillNoComputer": "No connected computer yet. Type the code from the app under «Computers» and press «Send it now» again.",
+      "failMigration": "The commands table is missing: run migrations 20261204000000_iowork_commands.sql and 20261204000001_iowork_commands_running.sql in Supabase.",
+      "failNoDevice": "The computer was not found on your account — connect it again from «Computers».",
+      "failNotEnabled": "IOWork is not open for this account.",
+      "failBadCommand": "One step was not valid, so nothing was sent. Write the command again.",
+      "failRateLimited": "Many commands in a short time — try again in a minute.",
+      "failServer": "The server answered {status}. Try again; if it repeats, send a screenshot."
     },
     "notes": {
       "title": "Notes",

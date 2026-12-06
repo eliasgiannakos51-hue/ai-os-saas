@@ -26,6 +26,8 @@ const T = {
     trustTitle: "Εμπιστεύομαι τις εντολές μου από το IONEXA",
     trustHow: "Ανοιχτό: ό,τι επιβεβαιώνεις στο chat γίνεται αμέσως εδώ, χωρίς δεύτερη έγκριση. Η απεγκατάσταση και η επανεκκίνηση ρωτούν πάντα εδώ. Ο διακόπτης αλλάζει μόνο από αυτό το παράθυρο.",
     steps: "βήματα",
+    needsFolders: "Το IOWork ζητά πρόσβαση στους φακέλους σου:",
+    allowFolders: "Επίτρεψε και συνέχισε",
     live: "● Συνδεδεμένο — περιμένει εντολές", stopped: "■ Σταματημένο — αρνείται κάθε εντολή", offline: "○ Δεν είναι συνδεδεμένο",
   },
   en: {
@@ -48,6 +50,8 @@ const T = {
     trustTitle: "I trust my commands from IONEXA",
     trustHow: "On: whatever you confirm in the chat runs here at once, without a second approval. Uninstall and restart always ask here. This switch changes only from this window.",
     steps: "steps",
+    needsFolders: "IOWork asks for access to your folders:",
+    allowFolders: "Allow and continue",
     live: "● Connected — waiting for commands", stopped: "■ Stopped — refusing every command", offline: "○ Not connected",
   },
 }[L];
@@ -103,6 +107,14 @@ async function render() {
     what.className = "what"; what.textContent = w.steps > 1 ? `${w.summary} (${w.steps} ${T.steps})` : w.summary;
     const row = document.createElement("div");
     row.className = "row";
+    // A command that names usual folders not allowed yet: the person allows them here.
+    if (w.needs_folders && w.needs_folders.length) {
+      const ask = document.createElement("p");
+      ask.className = "sub"; ask.textContent = `${T.needsFolders} ${w.needs_folders.join(", ")}`;
+      row.append(button(T.allowFolders, "primary", () => invoke("allow_folders", { id: w.id })), button(T.refuse, "ghost", () => invoke("refuse", { id: w.id })));
+      item.append(what, ask, row);
+      return item;
+    }
     // Something Undo cannot take back (uninstall, restart) needs a second press.
     const approve = w.irreversible ? twice(T.approve, () => invoke("approve", { id: w.id })) : button(T.approve, "primary", () => invoke("approve", { id: w.id }));
     row.append(approve, button(T.refuse, "ghost", () => invoke("refuse", { id: w.id })));

@@ -42,6 +42,31 @@ const FOLDER_NAMES: &[&[&str]] = &[
     &["Videos", "Movies", "Βίντεο", "Ταινίες", "Vídeos", "Vidéos", "Video", "Filme", "ビデオ", "视频", "مقاطع الفيديو"],
 ];
 
+/// The folder's name on disk (the first of its group) when `name` is one of
+/// the usual folders by any of its names: «Έγγραφα» → "Documents".
+pub fn known_folder(name: &str) -> Option<&'static str> {
+    let f = name.trim().to_lowercase();
+    FOLDER_NAMES.iter().find(|g| g.iter().any(|n| n.to_lowercase() == f)).map(|g| g[0])
+}
+
+/// Where a usual folder lives for this person: ~/Documents, ~/Pictures…;
+/// on a Mac videos are ~/Movies; on Windows a folder OneDrive moved is
+/// found there. None when it does not exist.
+pub fn known_folder_path(home: &Path, canonical: &str) -> Option<PathBuf> {
+    let mut names = vec![canonical.to_string()];
+    if canonical == "Videos" {
+        names.push("Movies".into());
+    }
+    for n in &names {
+        for p in [home.join(n), home.join("OneDrive").join(n)] {
+            if p.is_dir() {
+                return Some(p);
+            }
+        }
+    }
+    None
+}
+
 /// The folder every allowed folder keeps its undo copies in (rule 3).
 pub const UNDO_DIR: &str = ".iowork-undo";
 

@@ -160,3 +160,60 @@ fn a_list_with_an_uninstall_or_restart_always_asks() {
         assert!(!agent.auto_approves(id), "{id}");
     }
 }
+
+/// The owner's real case (2026-12-06): the list named Documents, which was
+/// not allowed yet. It waits for «Επίτρεψε και συνέχισε», then runs whole.
+#[test]
+fn a_list_that_needs_documents_waits_for_the_person_to_allow_it() {
+    use iowork_core::guard::{known_folder, known_folder_path};
+    let fixture = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../../../scripts/tests/fixtures/iowork-paragraph.json")).unwrap();
+    let cmd: WireCommand = serde_json::from_str(&fixture).unwrap();
+    let home = std::env::temp_dir().join(format!("iowork-home-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&home);
+    fs::create_dir_all(home.join("Documents")).unwrap();
+    fs::create_dir_all(home.join("Desktop")).unwrap();
+    // Only the Desktop was allowed.
+    let mut roots = Roots::new();
+    roots.allow(&home.join("Desktop")).unwrap();
+    let mut agent = Agent::new(roots, None);
+    let desk = Desk::default();
+
+    let r = agent.receive(cmd);
+    assert_eq!(r.status, "awaiting_approval", "not refused: it asks");
+    assert_eq!(r.result["needsFolders"], serde_json::json!(["Documents"]));
+    assert_eq!(agent.waiting()[0].needs_folders().unwrap(), &["Documents".to_string()]);
+    assert!(agent.approve("paragraph-1", &desk).is_none(), "Approve alone cannot run it: the folder is the person's to allow");
+    assert!(!home.join("Documents").join("Δοκιμή IOWork").exists());
+
+    // «Επίτρεψε και συνέχισε»: the app finds ~/Documents and allows it.
+    assert_eq!(known_folder("Έγγραφα"), Some("Documents"));
+    let path = known_folder_path(&home, "Documents").unwrap();
+    let again = agent.allow_folders_and_retry("paragraph-1", &[path]).unwrap();
+    assert_eq!(again.status, "awaiting_approval");
+    assert_eq!(agent.waiting()[0].step_count(), 16);
+    assert_eq!(agent.approve("paragraph-1", &desk).unwrap().status, "running");
+    let (id, steps) = agent.take_batch().unwrap();
+    for s in steps {
+        if let Parsed::Op(op) = s {
+            assert!(agent.run_batch_op(&id, op, &desk).is_ok());
+        }
+    }
+    assert!(home.join("Documents").join("Δοκιμή IOWork").join("τελικό.txt").exists());
+
+    // A folder that is not one of the usual ones is still refused outright.
+    let odd: WireCommand = serde_json::from_value(serde_json::json!({ "id": "o", "kind": "create_dir", "args": { "path": "Secret/x" } })).unwrap();
+    assert_eq!(agent.receive(odd).status, "refused");
+}
+
+#[test]
+fn trust_never_allows_a_folder_for_the_person() {
+    let home = std::env::temp_dir().join(format!("iowork-trust-{}", std::process::id()));
+    fs::create_dir_all(home.join("Desktop")).unwrap();
+    let mut roots = Roots::new();
+    roots.allow(&home.join("Desktop")).unwrap();
+    let mut agent = Agent::new(roots, None);
+    agent.set_trust(true);
+    let cmd: WireCommand = serde_json::from_value(serde_json::json!({ "id": "n", "kind": "create_dir", "args": { "path": "Έγγραφα/x" } })).unwrap();
+    assert_eq!(agent.receive(cmd).status, "awaiting_approval");
+    assert!(!agent.auto_approves("n"));
+}

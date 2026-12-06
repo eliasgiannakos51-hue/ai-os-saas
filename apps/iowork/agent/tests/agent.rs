@@ -97,7 +97,6 @@ fn unknown_kinds_and_bad_paths_are_refused() {
         ("shell", json!({ "cmd": "rm -rf /" })),
         ("run", json!({})),
         ("read", json!({ "path": "/etc/passwd" })),
-        ("read", json!({ "path": "Music/x" })),
         ("read", json!({})),
         ("open_app", json!({ "name": "Terminal" })),
     ] {
@@ -112,6 +111,10 @@ fn unknown_kinds_and_bad_paths_are_refused() {
             assert_eq!(r.status, "refused", "{k} {args}");
         }
     }
+    // A usual folder not allowed (Music) is not run: it asks the person (2026-12-06).
+    let r = a.receive(cmd("m", "read", json!({ "path": "Music/x" })));
+    assert_eq!((r.status, r.result["needsFolders"].clone()), ("awaiting_approval", json!(["Music"])));
+    assert!(a.approve("m", &Recorder::default()).is_none(), "Approve alone never reaches it");
 }
 
 /// One canned HTTP answer per connection; returns the request bodies seen.

@@ -17,11 +17,39 @@ pub struct Report {
 }
 
 /// What is waiting: one change, or a task on the screen.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 enum Pending {
     Op(Op),
     Screen(String),
     Batch(Vec<Parsed>),
+    /// A command that names usual folders the person has not allowed yet
+    /// («Documents»): it waits for «Επίτρεψε και συνέχισε» in the app, which
+    /// is the person adding those folders themselves (2026-12-06: the owner's
+    /// first real list was refused whole as «outside the folders you allowed»).
+    NeedsFolders { cmd: WireCommand, folders: Vec<String> },
+}
+
+/// The first part of every path a command names (batch steps included).
+fn named_firsts(kind: &str, args: &serde_json::Map<String, Value>, out: &mut Vec<String>) {
+    if kind == "batch" {
+        for s in args.get("steps").and_then(Value::as_array).into_iter().flatten() {
+            let k = s.get("kind").and_then(Value::as_str).unwrap_or("");
+            if let Some(a) = s.get("args").and_then(Value::as_object) {
+                named_firsts(k, a, out);
+            }
+        }
+        return;
+    }
+    for key in ["path", "from", "to", "folder"] {
+        if let Some(p) = args.get(key).and_then(Value::as_str) {
+            let p = p.replace('\\', "/");
+            if let Some(first) = p.trim_matches('/').split('/').next() {
+                if !first.is_empty() {
+                    out.push(first.to_string());
+                }
+            }
+        }
+    }
 }
 
 fn parsed_irreversible(p: &Parsed) -> bool {
@@ -33,7 +61,7 @@ fn parsed_irreversible(p: &Parsed) -> bool {
 }
 
 /// A change waiting for the person's press. Shown in the app as `summary`.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Waiting {
     pub id: String,
     pub summary: String,
@@ -50,7 +78,14 @@ impl Waiting {
         match &self.pending {
             Pending::Op(op) => op.irreversible(),
             Pending::Batch(steps) => steps.iter().any(parsed_irreversible),
-            Pending::Screen(_) => false,
+            Pending::Screen(_) | Pending::NeedsFolders { .. } => false,
+        }
+    }
+    /// The usual folders it waits for («Documents»), if that is what it waits for.
+    pub fn needs_folders(&self) -> Option<&[String]> {
+        match &self.pending {
+            Pending::NeedsFolders { folders, .. } => Some(folders),
+            _ => None,
         }
     }
     /// How many steps it carries (1 unless a batch).
@@ -136,6 +171,29 @@ impl Agent {
         }
         let parsed = match parse(&cmd, &self.roots) {
             Ok(p) => p,
+            Err(Refusal::OutsideAllowed) => {
+                // Usual folders not allowed yet: ask, never assume.
+                let mut firsts = Vec::new();
+                named_firsts(&cmd.kind, &cmd.args, &mut firsts);
+                let mut folders: Vec<String> = Vec::new();
+                for f in firsts {
+                    if self.roots.from_label(&f).is_err() {
+                        if let Some(k) = iowork_core::guard::known_folder(&f) {
+                            if !folders.iter().any(|x| x == k) {
+                                folders.push(k.to_string());
+                            }
+                        }
+                    }
+                }
+                if folders.is_empty() {
+                    return self.refused(&cmd.id, &summary, &Refusal::OutsideAllowed);
+                }
+                self.note(&cmd.id, &summary, &format!("waiting for access to {}", folders.join(", ")));
+                let id = cmd.id.clone();
+                let result = json!({ "needsFolders": folders });
+                self.waiting.push(Waiting { id: id.clone(), summary, pending: Pending::NeedsFolders { cmd, folders } });
+                return Report { id, status: "awaiting_approval", result };
+            }
             Err(r) => return self.refused(&cmd.id, &summary, &r),
         };
         match parsed {
@@ -173,9 +231,15 @@ impl Agent {
     /// desktop app's button handler; nothing from the network reaches it.
     pub fn approve(&mut self, id: &str, launcher: &dyn Launcher) -> Option<Report> {
         let i = self.waiting.iter().position(|w| w.id == id)?;
+        // What waits for folders is answered by allow_folders_and_retry, not here.
+        if self.waiting[i].needs_folders().is_some() {
+            return None;
+        }
         let w = self.waiting.remove(i);
         let op = match w.pending {
             Pending::Op(op) => op,
+            // Checked before the removal (approve), so never reached.
+            Pending::NeedsFolders { .. } => return None,
             Pending::Batch(steps) => {
                 // ONE PRESS FOR THE WHOLE LIST: handed to the app's runner
                 // (take_batch), which runs the steps in order.
@@ -240,6 +304,22 @@ impl Agent {
         ids.iter().filter_map(|id| self.refuse(id)).collect()
     }
 
+    /// «Επίτρεψε και συνέχισε»: the person allows the folders it asked for
+    /// (real paths the app found: ~/Documents…), and the command is read
+    /// again. Returns its new report (normally awaiting approval, which the
+    /// same press then approves).
+    pub fn allow_folders_and_retry(&mut self, id: &str, folders: &[std::path::PathBuf]) -> Option<Report> {
+        let i = self.waiting.iter().position(|w| w.id == id && w.needs_folders().is_some())?;
+        for f in folders {
+            let _ = self.roots.allow(f);
+        }
+        let w = self.waiting.remove(i);
+        match w.pending {
+            Pending::NeedsFolders { cmd, .. } => Some(self.receive(cmd)),
+            _ => None,
+        }
+    }
+
     /// The batch just approved, for the app's runner.
     pub fn take_batch(&mut self) -> Option<(String, Vec<Parsed>)> {
         self.batch.take()
@@ -293,7 +373,8 @@ impl Agent {
     /// Run without a press here? Only with trust on, and never for what
     /// Undo cannot take back (uninstall, restart).
     pub fn auto_approves(&self, id: &str) -> bool {
-        self.trust && !self.stopped && self.waiting.iter().any(|w| w.id == id && !w.is_irreversible())
+        // Never a command waiting for folders: allowing a folder is the person's own press.
+        self.trust && !self.stopped && self.waiting.iter().any(|w| w.id == id && !w.is_irreversible() && w.needs_folders().is_none())
     }
 
     /// The restart just approved, for the app's countdown.

@@ -79,7 +79,7 @@ if (r.error) check("cargo is installed", false, String(r.error.message));
 else {
   const out = `${r.stdout}\n${r.stderr}`;
   const ran = Number(out.match(/test result: ok\. (\d+) passed/)?.[1] ?? 0);
-  check("the paragraph, a 120-step list and the always-ask rule run on the computer side and undo", r.status === 0 && ran >= 3, out.split("\n").filter((l) => /panicked|FAILED|error|assert/.test(l)).slice(0, 12).join("\n        "));
+  check("the paragraph, a 120-step list, the always-ask rule and «Επίτρεψε και συνέχισε» for Documents run on the computer side", r.status === 0 && ran >= 5, out.split("\n").filter((l) => /panicked|FAILED|error|assert/.test(l)).slice(0, 12).join("\n        "));
 }
 
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} passed, ${fail} failed`);

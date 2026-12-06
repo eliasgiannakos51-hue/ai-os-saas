@@ -84,6 +84,9 @@ struct WaitingView {
     irreversible: bool,
     /// Steps in it (a batch carries many, under one approval).
     steps: usize,
+    /// Usual folders it needs that are not allowed yet («Documents»): the
+    /// card offers «Επίτρεψε και συνέχισε» instead of Approve.
+    needs_folders: Vec<String>,
 }
 
 #[derive(Serialize)]
@@ -144,7 +147,7 @@ fn view(inner: &Inner) -> StatusView {
         account: inner.config.account.clone(),
         code: inner.pairing.as_ref().map(|(c, _)| c.clone()),
         folders: inner.agent.roots.labels(),
-        waiting: inner.agent.waiting().iter().map(|w| WaitingView { id: w.id.clone(), summary: w.summary.clone(), screen: w.is_screen(), irreversible: w.is_irreversible(), steps: w.step_count() }).collect(),
+        waiting: inner.agent.waiting().iter().map(|w| WaitingView { id: w.id.clone(), summary: w.summary.clone(), screen: w.is_screen(), irreversible: w.is_irreversible(), steps: w.step_count(), needs_folders: w.needs_folders().map(|f| f.to_vec()).unwrap_or_default() }).collect(),
         stopped: inner.agent.is_stopped(),
         trust: inner.agent.trust(),
         error: inner.error.clone(),
@@ -265,6 +268,39 @@ fn approve_now(app: &AppHandle, shared: &Shared, id: &str) {
         std::thread::spawn(move || run_batch(&app, &shared, &command_id, steps));
     }
     changed(app);
+}
+
+/// «Επίτρεψε και συνέχισε»: the person, on this computer, allows the usual
+/// folders a command named (found where they live: ~/Documents…), and the
+/// same press approves the command.
+#[tauri::command]
+async fn allow_folders(app: AppHandle, state: State<'_, Shared>, id: String) -> Result<(), String> {
+    let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).map_err(|_| "no home folder".to_string())?;
+    let home = PathBuf::from(home);
+    let report = {
+        let mut inner = state.lock().unwrap();
+        let wanted: Vec<String> = inner.agent.waiting().iter().find(|w| w.id == id).and_then(|w| w.needs_folders().map(|f| f.to_vec())).unwrap_or_default();
+        let mut paths = Vec::new();
+        for name in &wanted {
+            let p = iowork_core::guard::known_folder_path(&home, name).ok_or_else(|| format!("{name} was not found on this computer"))?;
+            paths.push(p);
+        }
+        let report = inner.agent.allow_folders_and_retry(&id, &paths);
+        for root in inner.agent.roots.list().to_vec() {
+            if !inner.config.folders.contains(&root) {
+                inner.config.folders.push(root);
+            }
+        }
+        save(&inner);
+        report
+    };
+    let ready = report.as_ref().map(|r| r.status == "awaiting_approval").unwrap_or(false);
+    send(state.inner(), report.into_iter().collect());
+    if ready {
+        approve_now(&app, state.inner(), &id);
+    }
+    changed(&app);
+    Ok(())
 }
 
 /// The trust switch («Εμπιστεύομαι τις εντολές μου από το IONEXA»). Set
@@ -621,7 +657,7 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            status, pair_start, add_folder, remove_folder, approve, refuse, stop_all, resume, disconnect, activity, stop_screen, set_trust
+            status, pair_start, add_folder, remove_folder, approve, refuse, stop_all, resume, disconnect, activity, stop_screen, set_trust, allow_folders
         ])
         .run(tauri::generate_context!())
         .expect("IOWork could not start");

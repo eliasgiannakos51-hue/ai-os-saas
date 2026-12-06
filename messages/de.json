@@ -5406,6 +5406,7 @@
       "sendToComputer": "An den Computer senden",
       "computerSent": "Gesendet — wartet auf den Computer…",
       "computerApprove": "Drücke „Genehmigen“ in IOWork auf deinem Computer.",
+      "computerAllowFolders": "Auf deinem Computer bittet IOWork um Zugriff auf {folders}: drücke „Allow and continue“.",
       "computerDone": "Auf dem Computer erledigt.",
       "computerRefused": "Der Computer hat es nicht ausgeführt: {reason}",
       "computerFailed": "Es hat nicht geklappt. {reason}",

@@ -85,6 +85,12 @@ const COMPUTER_POLL_MS = 1500;
 /** The one wait in this screen: between two questions to api/iowork/commands about a real request. */
 const pauseBeforeAsking = () => new Promise<void>((resolve) => window.setTimeout(resolve, COMPUTER_POLL_MS));
 
+/** The usual folders the computer asks for («Documents»), said as one list, or "". */
+function needsFolders(result: Record<string, unknown> | null | undefined): string {
+  const f = result?.needsFolders;
+  return Array.isArray(f) ? f.filter((x): x is string => typeof x === "string").join(", ") : "";
+}
+
 /** Why the computer did not do it: its rules' reason, or a screen task's last sentence. */
 function computerReason(result: Record<string, unknown> | null | undefined): string {
   if (typeof result?.reason === "string") return result.reason;
@@ -284,7 +290,7 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
         const body = poll ? ((await poll.json().catch(() => null)) as { command?: { status: string; result: Record<string, unknown> | null } } | null) : null;
         const c = body?.command;
         if (!c) continue;
-        if (c.status === "awaiting_approval") patchComputer(id, "computerApprove");
+        if (c.status === "awaiting_approval") patchComputer(id, "computerApprove", { result: c.result });
         else if (c.status === "running") patchComputer(id, "computerRunning", { result: c.result });
         else if (c.status === "done") return patchComputer(id, "computerDone", { result: c.result });
         else if (c.status === "refused") return patchComputer(id, "computerRefused", { result: c.result });
@@ -581,7 +587,7 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
                       </p>
                     )}
                     {msg.status === "computerApprove" && (
-                      <p className="flex items-center gap-2 text-[12px]" style={{ color: C.orange }}><ThinkingIndicator size="sm" /> {t("computerApprove")}</p>
+                      <p className="flex items-center gap-2 text-[12px]" style={{ color: C.orange }}><ThinkingIndicator size="sm" /> {needsFolders(msg.computer.result) ? t("computerAllowFolders", { folders: needsFolders(msg.computer.result) }) : t("computerApprove")}</p>
                     )}
                     {msg.status === "computerDone" && (
                       <>

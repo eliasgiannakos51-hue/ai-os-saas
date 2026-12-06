@@ -5406,6 +5406,7 @@
       "sendToComputer": "Enviar al ordenador",
       "computerSent": "Enviado — esperando al ordenador…",
       "computerApprove": "Pulsa «Aprobar» en IOWork en tu ordenador.",
+      "computerAllowFolders": "En tu ordenador, IOWork pide acceso a {folders}: pulsa «Allow and continue».",
       "computerDone": "Hecho en el ordenador.",
       "computerRefused": "El ordenador no lo hizo: {reason}",
       "computerFailed": "No se hizo. {reason}",

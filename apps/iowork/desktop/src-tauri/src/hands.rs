@@ -238,11 +238,22 @@ impl Hands for RealHands {
                     return Err("a key this computer cannot press".into());
                 }
                 let (last, mods) = parsed.split_last().ok_or("no keys")?;
+                // Whatever happens, every modifier pressed is let go again:
+                // a ⌘ or Ctrl left held down would turn the person's next
+                // keystrokes into shortcuts (2026-12-06 review).
+                let mut held = 0;
+                let mut r = Ok(());
                 for m in mods {
-                    e(self.enigo.key(*m, Direction::Press))?;
+                    r = self.enigo.key(*m, Direction::Press);
+                    if r.is_err() {
+                        break;
+                    }
+                    held += 1;
                 }
-                let r = self.enigo.key(*last, Direction::Click);
-                for m in mods.iter().rev() {
+                if r.is_ok() {
+                    r = self.enigo.key(*last, Direction::Click);
+                }
+                for m in mods[..held].iter().rev() {
                     let _ = self.enigo.key(*m, Direction::Release);
                 }
                 e(r)?;

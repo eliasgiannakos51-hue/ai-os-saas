@@ -5406,6 +5406,7 @@
       "sendToComputer": "أرسل إلى الحاسوب",
       "computerSent": "أُرسل — بانتظار الحاسوب…",
       "computerApprove": "اضغط «موافقة» في IOWork على حاسوبك.",
+      "computerAllowFolders": "على حاسوبك، يطلب IOWork الوصول إلى {folders}: اضغط «Allow and continue».",
       "computerDone": "تم على الحاسوب.",
       "computerRefused": "لم ينفّذه الحاسوب: {reason}",
       "computerFailed": "لم يتم. {reason}",

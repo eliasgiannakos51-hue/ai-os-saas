@@ -138,7 +138,12 @@ fn serve(answers: Vec<&'static str>) -> (String, std::thread::JoinHandle<Vec<Str
             let mut body = vec![0; len];
             r.read_exact(&mut body).unwrap();
             seen.push(format!("{head}\n{}", String::from_utf8_lossy(&body)));
-            write!(s, "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{ans}", ans.len()).unwrap();
+            // "409 {...}" answers with that status; anything else is a 200.
+            let (code, ans) = match ans.split_once(' ') {
+                Some((c, rest)) if c.len() == 3 && c.chars().all(|x| x.is_ascii_digit()) => (c, rest),
+                _ => ("200", ans),
+            };
+            write!(s, "HTTP/1.1 {code} X\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{ans}", ans.len()).unwrap();
         }
         seen
     });
@@ -152,7 +157,7 @@ fn the_client_polls_and_reports_with_its_token() {
         r#"{"ok":true}"#,
     ]);
     let c = Client::new(&addr).unwrap();
-    let cmds = c.poll("tok_abcdefghijklmnopqrstuvwxyz").unwrap();
+    let cmds = c.poll("tok_abcdefghijklmnopqrstuvwxyz", true).unwrap();
     assert_eq!(cmds.len(), 1);
     let (_d, mut a) = setup();
     let rep = a.receive(cmds[0].clone());
@@ -286,4 +291,70 @@ fn trust_is_set_only_here_and_never_covers_what_cannot_be_undone() {
     assert!(!a.auto_approves("t3"), "a batch with an uninstall always asks");
     a.stop_all();
     assert!(!a.auto_approves("t1"), "stopped means stopped");
+}
+
+// 2026-12-06 review: the desktop app takes the press under its lock
+// (begin) and carries the change out after letting go (Worker::finish),
+// so a minutes-long install never freezes the window or the polling.
+#[test]
+fn the_press_and_the_work_are_two_halves() {
+    use iowork_agent::agent::Begun;
+    let (d, mut a) = setup();
+    let rec = Recorder::default();
+    assert_eq!(a.receive(cmd("h1", "trash", json!({ "path": "Documents/reports/q3.txt" }))).status, "awaiting_approval");
+    let job = match a.begin("h1") {
+        Some(Begun::Op(job)) => job,
+        _ => panic!("a change must come back as work to do"),
+    };
+    assert!(a.waiting().is_empty(), "the press takes it off the list at once");
+    assert!(d.join("reports").join("q3.txt").exists(), "nothing happened before finish");
+    let r = a.worker().finish(job, &rec);
+    assert_eq!(r.status, "done");
+    assert!(!d.join("reports").join("q3.txt").exists());
+    assert!(a.begin("h1").is_none(), "a second press does nothing");
+}
+
+// api/iowork/device/result refuses a result over 200 000 characters; a
+// refused final report left IONEXA waiting for 100 minutes.
+#[test]
+fn a_huge_batch_report_still_fits_what_the_server_takes() {
+    let (_d, a) = setup();
+    let big = "x".repeat(900_000);
+    let steps: Vec<Value> = (0..200).map(|i| json!({ "summary": format!("read {i}"), "status": "done", "result": { "text": big.clone() } })).collect();
+    let r = a.batch_report("b1", "done", &steps, 200);
+    let len = r.result.to_string().len();
+    assert!(len < 200_000, "{len} characters");
+    assert_eq!(r.result["steps"].as_array().unwrap().len(), 200, "every step is still reported");
+    assert_eq!(r.result["done"], 200);
+    // A small report is left as it was.
+    let small = vec![json!({ "summary": "read", "status": "done", "result": { "text": "Q3 numbers" } })];
+    assert_eq!(a.batch_report("b2", "done", &small, 1).result["steps"][0]["result"]["text"], "Q3 numbers");
+}
+
+// 2026-12-06 review: a 409 from pair/token (code used already, or too
+// many computers) was an error repeated every few seconds for ever, with
+// the code still on screen. It is an answer: drop the code, say why.
+#[test]
+fn a_pairing_ionexa_refuses_ends_with_its_reason() {
+    use iowork_agent::client::PairState;
+    let (addr, h) = serve(vec![
+        r#"409 {"ok":false,"code":"too_many_devices"}"#,
+        r#"{"ok":true,"status":"waiting"}"#,
+    ]);
+    let c = Client::new(&addr).unwrap();
+    assert_eq!(c.pair_poll("secret").unwrap(), PairState::Refused("too_many_devices".into()));
+    assert_eq!(c.pair_poll("secret").unwrap(), PairState::Waiting);
+    let seen = h.join().unwrap();
+    assert!(seen[0].contains("\"claimSecret\":\"secret\""));
+}
+
+#[test]
+fn the_first_poll_says_the_app_just_started() {
+    let (addr, h) = serve(vec![r#"{"ok":true,"commands":[]}"#, r#"{"ok":true,"commands":[]}"#]);
+    let c = Client::new(&addr).unwrap();
+    c.poll("tok_abcdefghijklmnopqrstuvwxyz", true).unwrap();
+    c.poll("tok_abcdefghijklmnopqrstuvwxyz", false).unwrap();
+    let seen = h.join().unwrap();
+    assert!(seen[0].contains("\"started\":true"));
+    assert!(seen[1].contains("\"started\":false"));
 }

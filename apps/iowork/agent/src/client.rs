@@ -16,7 +16,7 @@ pub const DEFAULT_BASE: &str = match option_env!("IOWORK_BASE_URL") {
     None => "https://ai-os-saas-five.vercel.app",
 };
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 pub enum ClientError {
     /// The token is no longer valid (disconnected, or 30 days idle): pair again.
     NotPaired,
@@ -43,11 +43,38 @@ pub enum PairState {
     Waiting,
     Paired { token: String, device_id: String, account: Option<String> },
     Expired,
+    /// IONEXA will not finish this pairing (409: the code was used already,
+    /// or the account has as many computers as it may). The code is dropped
+    /// and the reason shown; polling it again could never succeed.
+    Refused(String),
 }
 
 pub struct Client {
     base: String,
     agent: ureq::Agent,
+}
+
+impl ClientError {
+    /// Worth asking again: the network, or the server for a moment.
+    pub fn passing(&self) -> bool {
+        match self {
+            ClientError::Network(_) => true,
+            ClientError::Server(s) => s.starts_with('5') || s.starts_with("429"),
+            _ => false,
+        }
+    }
+}
+
+impl std::fmt::Display for ClientError {
+    /// What the window shows: words, not the type's insides.
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            ClientError::NotPaired => write!(f, "this computer is not connected to IONEXA any more — press Connect"),
+            ClientError::NotEnabled => write!(f, "IOWork is not open for this account yet"),
+            ClientError::Network(e) => write!(f, "no answer from IONEXA (internet?) — trying again: {e}"),
+            ClientError::Server(s) => write!(f, "IONEXA answered {s}"),
+        }
+    }
 }
 
 fn err(e: ureq::Error) -> ClientError {
@@ -86,6 +113,10 @@ impl Client {
         let v: serde_json::Value = match r {
             Ok(r) => r.into_json().map_err(|e| ClientError::Network(e.to_string()))?,
             Err(ureq::Error::Status(410, _)) | Err(ureq::Error::Status(404, _)) => return Ok(PairState::Expired),
+            Err(ureq::Error::Status(409, r)) => {
+                let body: serde_json::Value = r.into_json().unwrap_or_default();
+                return Ok(PairState::Refused(body["code"].as_str().unwrap_or("already_used").to_string()));
+            }
             Err(e) => return Err(err(e)),
         };
         if v["status"] == "paired" {
@@ -99,7 +130,11 @@ impl Client {
         }
     }
 
-    pub fn poll(&self, token: &str) -> Result<Vec<WireCommand>, ClientError> {
+    /// `started`: the first poll since the app opened. IONEXA then closes
+    /// what this computer had taken and can no longer finish (a waiting
+    /// approval lives only in the app's memory), instead of leaving the
+    /// chat waiting for it.
+    pub fn poll(&self, token: &str, started: bool) -> Result<Vec<WireCommand>, ClientError> {
         #[derive(Deserialize)]
         struct Answer {
             #[serde(default)]
@@ -109,7 +144,7 @@ impl Client {
             .agent
             .post(&format!("{}/api/iowork/device/poll", self.base))
             .set("Authorization", &format!("Bearer {token}"))
-            .send_json(json!({}))
+            .send_json(json!({ "started": started }))
             .map_err(err)?
             .into_json()
             .map_err(|e| ClientError::Network(e.to_string()))?;

@@ -5406,6 +5406,7 @@
       "sendToComputer": "发送到电脑",
       "computerSent": "已发送 — 等待电脑…",
       "computerApprove": "请在你电脑上的 IOWork 中点击「批准」。",
+      "computerAllowFolders": "你电脑上的 IOWork 请求访问 {folders}：请点击「Allow and continue」。",
       "computerDone": "已在电脑上完成。",
       "computerRefused": "电脑没有执行:{reason}",
       "computerFailed": "未能完成。{reason}",

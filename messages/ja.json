@@ -5406,6 +5406,7 @@
       "sendToComputer": "コンピューターに送る",
       "computerSent": "送信しました — コンピューターを待っています…",
       "computerApprove": "コンピューターの IOWork で「承認」を押してください。",
+      "computerAllowFolders": "コンピューターの IOWork が {folders} へのアクセスを求めています。「Allow and continue」を押してください。",
       "computerDone": "コンピューターで完了しました。",
       "computerRefused": "コンピューターは実行しませんでした: {reason}",
       "computerFailed": "実行できませんでした。{reason}",

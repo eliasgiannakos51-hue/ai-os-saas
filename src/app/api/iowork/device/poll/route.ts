@@ -31,6 +31,17 @@ export async function POST(request: Request) {
     if (!allowed) return NextResponse.json({ ok: false, code: "rateLimited" }, { status: 429 });
 
     const now = Date.now();
+    // The app's first poll since it opened. What it had taken and not
+    // finished (a waiting approval lives only in its memory, a running list
+    // died with it) can never be answered now: close it with the reason,
+    // instead of the chat waiting for it (2026-12-06 review — the owner
+    // quit and reinstalled the app several times that day).
+    const body = (await request.json().catch(() => ({}))) as { started?: unknown };
+    if (body.started === true) {
+      await admin.from("iowork_commands")
+        .update({ status: "failed", finished_at: new Date(now).toISOString(), result: { reason: "IOWork was closed before it finished — send it again" } })
+        .eq("device_id", device.id).in("status", ["delivered", "awaiting_approval", "running"]);
+    }
     const staleBefore = new Date(now - COMMAND_TTL_MINUTES * 60 * 1000).toISOString();
     await admin.from("iowork_commands").update({ status: "expired", finished_at: new Date(now).toISOString() })
       .eq("device_id", device.id).eq("status", "pending").lt("created_at", staleBefore);

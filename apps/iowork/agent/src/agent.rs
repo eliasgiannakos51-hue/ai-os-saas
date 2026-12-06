@@ -69,7 +69,7 @@ pub struct Waiting {
 }
 
 impl Waiting {
-    /// True for a screen task: the app says "Pilot will use your mouse and keyboard".
+    /// True for a screen task: the app says IOWork will use the mouse and keyboard.
     pub fn is_screen(&self) -> bool {
         matches!(self.pending, Pending::Screen(_))
     }
@@ -129,7 +129,145 @@ pub fn refusal_text(r: &Refusal) -> String {
     }
 }
 
+/// What the press started: a report at once, or one change to carry out.
+pub enum Begun {
+    Report(Report),
+    Op(OpJob),
+}
+
+/// One approved change, carried out by `Worker::finish` — outside the
+/// desktop app's lock, so a long install (winget, Homebrew: minutes) never
+/// freezes the window or the polling (found in the 2026-12-06 review).
+pub struct OpJob {
+    pub id: String,
+    summary: String,
+    approved: ApprovedPlan,
+}
+
+/// The part of the agent that carries out approved work: the allowed
+/// folders as they were at the press, and the action log.
+#[derive(Clone)]
+pub struct Worker {
+    roots: Roots,
+    log: Option<ActionLog>,
+}
+
+/// A result over this many characters is cut down before it is sent:
+/// api/iowork/device/result refuses more than 200 000 (MAX_RESULT_CHARS),
+/// and a refused final report would leave IONEXA waiting for ever.
+pub const REPORT_BUDGET: usize = 150_000;
+
+/// Long texts and lists shortened until `v` fits `budget` characters.
+pub fn fit(v: &mut Value, budget: usize) {
+    for (text, items) in [(4000usize, 100usize), (1000, 40), (200, 10), (60, 3)] {
+        if v.to_string().len() <= budget {
+            return;
+        }
+        shorten(v, text, items);
+    }
+}
+
+fn shorten(v: &mut Value, text: usize, items: usize) {
+    match v {
+        Value::String(s) if s.chars().count() > text => {
+            let cut: String = s.chars().take(text).collect();
+            *s = format!("{cut}… (shortened)");
+        }
+        Value::Array(a) => {
+            // A batch's own list of steps is never cut: only what is inside each.
+            let is_steps = !a.is_empty() && a.iter().all(|x| x.get("status").is_some());
+            if !is_steps && a.len() > items {
+                a.truncate(items);
+            }
+            for x in a.iter_mut() {
+                shorten(x, text, items);
+            }
+        }
+        Value::Object(o) => {
+            for (_, x) in o.iter_mut() {
+                shorten(x, text, items);
+            }
+        }
+        _ => {}
+    }
+}
+
+impl Worker {
+    fn note(&self, id: &str, summary: &str, outcome: &str) {
+        if let Some(l) = &self.log {
+            let _ = l.write(id, summary, outcome);
+        }
+    }
+
+    fn output_json(&self, out: Output) -> Value {
+        let mut v = match out {
+            Output::Entries(e) => json!({ "entries": e }),
+            Output::Text(t) => json!({ "text": t }),
+            // Full paths never leave the computer: labels only.
+            Output::Found(f) => json!({ "found": f.iter().filter_map(|p| self.roots.to_label(p)).collect::<Vec<_>>() }),
+            Output::Done => json!({}),
+        };
+        fit(&mut v, REPORT_BUDGET);
+        v
+    }
+
+    fn refused(&self, id: &str, summary: &str, r: &Refusal) -> Report {
+        let why = refusal_text(r);
+        self.note(id, summary, &format!("refused: {why}"));
+        Report { id: id.into(), status: "refused", result: json!({ "reason": why }) }
+    }
+
+    /// Carry out one approved change.
+    pub fn finish(&self, job: OpJob, launcher: &dyn Launcher) -> Report {
+        let OpJob { id, summary, approved } = job;
+        let out = execute_with(&self.roots, approved, launcher).into_iter().next().unwrap_or(Err(Refusal::NotApproved));
+        match out {
+            Ok(o) => {
+                self.note(&id, &summary, "done");
+                let result = self.output_json(o);
+                Report { id, status: "done", result }
+            }
+            Err(Refusal::Io(e)) => {
+                self.note(&id, &summary, &format!("failed: {e}"));
+                Report { id, status: "failed", result: json!({ "reason": e }) }
+            }
+            Err(r) => self.refused(&id, &summary, &r),
+        }
+    }
+
+    /// One step of an approved batch that is an operation (files, apps,
+    /// settings, install, uninstall). The batch's one approval covers it;
+    /// its changes share the batch's id, so "undo <batch id>" takes the
+    /// whole list back. Screen tasks and a restart are run by the app.
+    pub fn run_batch_op(&self, batch_id: &str, op: Op, launcher: &dyn Launcher) -> Result<Value, String> {
+        let summary = op.summary();
+        let out = if op.changes_something() {
+            let plan = Plan { id: batch_id.to_string(), ops: vec![op] };
+            let approved = ApprovedPlan::by_local_press(plan).map_err(|r| refusal_text(&r))?;
+            execute_with(&self.roots, approved, launcher).into_iter().next().unwrap_or(Err(Refusal::NotApproved))
+        } else {
+            execute_read(&self.roots, &op)
+        };
+        match out {
+            Ok(o) => {
+                self.note(batch_id, &summary, "done");
+                Ok(self.output_json(o))
+            }
+            Err(r) => {
+                let why = refusal_text(&r);
+                self.note(batch_id, &summary, &format!("refused: {why}"));
+                Err(why)
+            }
+        }
+    }
+}
+
 impl Agent {
+    /// A snapshot for carrying out approved work without holding the agent.
+    pub fn worker(&self) -> Worker {
+        Worker { roots: self.roots.clone(), log: self.log.clone() }
+    }
+
     pub fn new(roots: Roots, log: Option<ActionLog>) -> Self {
         Self { roots, waiting: Vec::new(), stopped: false, screen: None, restart: None, batch: None, trust: false, log }
     }
@@ -148,13 +286,7 @@ impl Agent {
     }
 
     fn output_json(&self, out: Output) -> Value {
-        match out {
-            Output::Entries(e) => json!({ "entries": e }),
-            Output::Text(t) => json!({ "text": t }),
-            // Full paths never leave the computer: labels only.
-            Output::Found(f) => json!({ "found": f.iter().filter_map(|p| self.roots.to_label(p)).collect::<Vec<_>>() }),
-            Output::Done => json!({}),
-        }
+        self.worker().output_json(out)
     }
 
     fn refused(&self, id: &str, summary: &str, r: &Refusal) -> Report {
@@ -230,6 +362,15 @@ impl Agent {
     /// The person pressed Approve IN THE APP. The only caller is the
     /// desktop app's button handler; nothing from the network reaches it.
     pub fn approve(&mut self, id: &str, launcher: &dyn Launcher) -> Option<Report> {
+        match self.begin(id)? {
+            Begun::Report(r) => Some(r),
+            Begun::Op(job) => Some(self.worker().finish(job, launcher)),
+        }
+    }
+
+    /// The press, without carrying out the change: the desktop app calls
+    /// this under its lock and `Worker::finish` after letting go of it.
+    pub fn begin(&mut self, id: &str) -> Option<Begun> {
         let i = self.waiting.iter().position(|w| w.id == id)?;
         // What waits for folders is answered by allow_folders_and_retry, not here.
         if self.waiting[i].needs_folders().is_some() {
@@ -238,7 +379,7 @@ impl Agent {
         let w = self.waiting.remove(i);
         let op = match w.pending {
             Pending::Op(op) => op,
-            // Checked before the removal (approve), so never reached.
+            // Checked before the removal, so never reached.
             Pending::NeedsFolders { .. } => return None,
             Pending::Batch(steps) => {
                 // ONE PRESS FOR THE WHOLE LIST: handed to the app's runner
@@ -246,19 +387,19 @@ impl Agent {
                 self.note(&w.id, &format!("{} steps", steps.len()), "approved — running");
                 let n = steps.len();
                 self.batch = Some((w.id.clone(), steps));
-                return Some(Report { id: w.id, status: "running", result: json!({ "done": 0, "of": n }) });
+                return Some(Begun::Report(Report { id: w.id, status: "running", result: json!({ "done": 0, "of": n }) }));
             }
             Pending::Screen(task) => {
                 // THE ONE PRESS FOR A WHOLE SCREEN TASK: the session is made
                 // here and handed to the app's runner through take_screen().
-                return Some(match ScreenSession::by_local_press(&task) {
+                return Some(Begun::Report(match ScreenSession::by_local_press(&task) {
                     Ok(session) => {
                         self.note(&w.id, &format!("screen task: {task}"), "approved — running");
                         self.screen = Some((w.id.clone(), session));
                         Report { id: w.id, status: "running", result: json!({}) }
                     }
                     Err(r) => self.refused(&w.id, &task, &r),
-                });
+                }));
             }
         };
         let summary = op.summary();
@@ -266,25 +407,12 @@ impl Agent {
             // Never at once: handed to the app's 60-second countdown (take_restart).
             self.note(&w.id, &summary, "approved — counting down");
             self.restart = Some(w.id.clone());
-            return Some(Report { id: w.id, status: "running", result: json!({ "countdown": 60 }) });
+            return Some(Begun::Report(Report { id: w.id, status: "running", result: json!({ "countdown": 60 }) }));
         }
         let plan = Plan { id: w.id.clone(), ops: vec![op] };
-        let approved = match ApprovedPlan::by_local_press(plan) {
-            Ok(a) => a,
-            Err(r) => return Some(self.refused(&w.id, &summary, &r)),
-        };
-        let out = execute_with(&self.roots, approved, launcher).remove(0);
-        Some(match out {
-            Ok(o) => {
-                self.note(&w.id, &summary, "done");
-                let result = self.output_json(o);
-                Report { id: w.id, status: "done", result }
-            }
-            Err(Refusal::Io(e)) => {
-                self.note(&w.id, &summary, &format!("failed: {e}"));
-                Report { id: w.id, status: "failed", result: json!({ "reason": e }) }
-            }
-            Err(r) => self.refused(&w.id, &summary, &r),
+        Some(match ApprovedPlan::by_local_press(plan) {
+            Ok(approved) => Begun::Op(OpJob { id: w.id, summary, approved }),
+            Err(r) => Begun::Report(self.refused(&w.id, &summary, &r)),
         })
     }
 
@@ -325,30 +453,9 @@ impl Agent {
         self.batch.take()
     }
 
-    /// One step of an approved batch that is an operation (files, apps,
-    /// settings, install, uninstall). The batch's one approval covers it;
-    /// its changes share the batch's id, so "undo <batch id>" takes the
-    /// whole list back. Screen tasks and a restart are run by the app.
+    /// One step of an approved batch (Worker::run_batch_op, on this agent).
     pub fn run_batch_op(&self, batch_id: &str, op: Op, launcher: &dyn Launcher) -> Result<Value, String> {
-        let summary = op.summary();
-        let out = if op.changes_something() {
-            let plan = Plan { id: batch_id.to_string(), ops: vec![op] };
-            let approved = ApprovedPlan::by_local_press(plan).map_err(|r| refusal_text(&r))?;
-            execute_with(&self.roots, approved, launcher).remove(0)
-        } else {
-            execute_read(&self.roots, &op)
-        };
-        match out {
-            Ok(o) => {
-                self.note(batch_id, &summary, "done");
-                Ok(self.output_json(o))
-            }
-            Err(r) => {
-                let why = refusal_text(&r);
-                self.note(batch_id, &summary, &format!("refused: {why}"));
-                Err(why)
-            }
-        }
+        self.worker().run_batch_op(batch_id, op, launcher)
     }
 
     pub fn folders_json(&self) -> Value {
@@ -360,7 +467,9 @@ impl Agent {
         if status != "running" {
             self.note(id, &format!("{of} steps"), &format!("{status} after {} steps", steps.len()));
         }
-        Report { id: id.into(), status, result: json!({ "done": steps.len(), "of": of, "steps": steps }) }
+        let mut result = json!({ "done": steps.len(), "of": of, "steps": steps });
+        fit(&mut result, REPORT_BUDGET);
+        Report { id: id.into(), status, result }
     }
 
     /// The desktop app's own switch — the only way trust is set.

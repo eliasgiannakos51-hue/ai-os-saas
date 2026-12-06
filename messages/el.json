@@ -5406,6 +5406,7 @@
       "sendToComputer": "Στείλ' το στον υπολογιστή",
       "computerSent": "Στάλθηκε — περιμένει τον υπολογιστή…",
       "computerApprove": "Πάτα «Έγκριση» στο IOWork, στον υπολογιστή σου.",
+      "computerAllowFolders": "Στον υπολογιστή σου, το IOWork ζητά πρόσβαση στους φακέλους {folders}: πάτα «Επίτρεψε και συνέχισε».",
       "computerDone": "Έγινε στον υπολογιστή.",
       "computerRefused": "Ο υπολογιστής δεν το έκανε: {reason}",
       "computerFailed": "Δεν έγινε. {reason}",

@@ -16,8 +16,8 @@
 //! - a screen task (look, click, type — §9): approved once here, then run by
 //!   iowork_agent::screen_task::run with the real screen, mouse and keyboard
 //!   (hands.rs), every action checked by iowork_core::screen. While it runs,
-//!   a small window stays on top: «Ο Pilot χειρίζεται τον υπολογιστή» with
-//!   a Stop button; moving the mouse yourself also stops it.
+//!   a small window stays on top: «Το IOWork χειρίζεται τον υπολογιστή»
+//!   with a Stop button; moving the mouse yourself also stops it.
 //!
 //! The page (../ui) gets no file, shell or HTTP permission of its own
 //! (capabilities/default.json): it can only call the commands below.
@@ -26,7 +26,7 @@
 
 mod hands;
 
-use iowork_agent::agent::{Agent, Report};
+use iowork_agent::agent::{Agent, Begun, Report};
 use iowork_agent::screen_task::{self, Brain, Shot, Step};
 use iowork_agent::wire::Parsed;
 use iowork_agent::client::{Client, ClientError, PairState, DEFAULT_BASE};
@@ -34,7 +34,7 @@ use iowork_core::guard::Roots;
 use iowork_core::log::ActionLog;
 use serde::{Deserialize, Serialize};
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, MutexGuard};
 use std::time::Duration;
 use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
@@ -73,6 +73,17 @@ struct Inner {
 }
 
 type Shared = Arc<Mutex<Inner>>;
+
+/// The shared state, even after a thread panicked holding it: a poisoned
+/// lock would otherwise make every later button and the polling panic too,
+/// and the app would stop answering until it is reopened.
+fn lock(shared: &Shared) -> MutexGuard<'_, Inner> {
+    shared.lock().unwrap_or_else(|e| e.into_inner())
+}
+
+/// Approved changes run one at a time (as they did under the one lock),
+/// but outside the lock, so the window and the polling keep going.
+static RUN: Mutex<()> = Mutex::new(());
 
 #[derive(Serialize)]
 struct WaitingView {
@@ -129,7 +140,7 @@ fn computer_name() -> String {
 }
 
 fn client(inner: &Inner) -> Result<Client, String> {
-    Client::new(inner.config.base.as_deref().unwrap_or(DEFAULT_BASE)).map_err(|e| format!("{e:?}"))
+    Client::new(inner.config.base.as_deref().unwrap_or(DEFAULT_BASE)).map_err(|e| e.to_string())
 }
 
 fn save(inner: &Inner) {
@@ -160,13 +171,26 @@ fn send(shared: &Shared, reports: Vec<Report>) {
         return;
     }
     let (c, token) = {
-        let inner = shared.lock().unwrap();
+        let inner = lock(&shared);
         (client(&inner), inner.token.clone())
     };
     let (Ok(c), Some(token)) = (c, token) else { return };
     for r in reports {
-        if let Err(e) = c.report(&token, &r) {
-            shared.lock().unwrap().error = Some(format!("{e:?}"));
+        // Three tries: a lost report leaves the chat waiting for an answer
+        // that already happened.
+        let mut tries = 0;
+        loop {
+            match c.report(&token, &r) {
+                Ok(()) => break,
+                Err(e) if e.passing() && tries < 2 => {
+                    tries += 1;
+                    std::thread::sleep(Duration::from_secs(2 * tries));
+                }
+                Err(e) => {
+                    lock(&shared).error = Some(e.to_string());
+                    break;
+                }
+            }
         }
     }
 }
@@ -177,18 +201,17 @@ fn changed(app: &AppHandle) {
 
 #[tauri::command]
 fn status(state: State<'_, Shared>) -> StatusView {
-    view(&state.lock().unwrap())
+    view(&lock(&state))
 }
 
 #[tauri::command]
 async fn pair_start(app: AppHandle, state: State<'_, Shared>) -> Result<String, String> {
-    let c = client(&state.lock().unwrap())?;
+    let c = client(&lock(&state))?;
     let started = c.pair_start(&computer_name(), platform()).map_err(|e| match e {
-        ClientError::NotEnabled => "IOWork is not open for this account yet.".to_string(),
-        other => format!("{other:?}"),
+        other => other.to_string(),
     })?;
     {
-        let mut inner = state.lock().unwrap();
+        let mut inner = lock(&state);
         inner.pairing = Some((started.display.clone(), started.claim_secret));
         inner.pair_every_ticks = (started.poll_seconds.max(5) + POLL_EVERY.as_secs() - 1) / POLL_EVERY.as_secs();
         inner.error = None;
@@ -201,10 +224,10 @@ async fn pair_start(app: AppHandle, state: State<'_, Shared>) -> Result<String, 
 async fn add_folder(app: AppHandle, state: State<'_, Shared>) -> Result<Vec<String>, String> {
     // The system's own folder picker: never a typed path (plan §2, rule 1).
     let Some(picked) = app.dialog().file().blocking_pick_folder() else {
-        return Ok(state.lock().unwrap().agent.roots.labels());
+        return Ok(lock(&state).agent.roots.labels());
     };
     let path = picked.into_path().map_err(|e| e.to_string())?;
-    let mut inner = state.lock().unwrap();
+    let mut inner = lock(&state);
     let real = inner.agent.roots.allow(&path).map_err(|r| iowork_agent::agent::refusal_text(&r))?;
     if !inner.config.folders.contains(&real) {
         inner.config.folders.push(real);
@@ -218,7 +241,7 @@ async fn add_folder(app: AppHandle, state: State<'_, Shared>) -> Result<Vec<Stri
 
 #[tauri::command]
 fn remove_folder(app: AppHandle, state: State<'_, Shared>, label: String) -> Result<(), String> {
-    let mut inner = state.lock().unwrap();
+    let mut inner = lock(&state);
     let root = inner.agent.roots.from_label(&label).map_err(|r| iowork_agent::agent::refusal_text(&r))?;
     inner.agent.roots.remove(&root);
     inner.config.folders.retain(|f| f != &root);
@@ -238,18 +261,32 @@ async fn approve(app: AppHandle, state: State<'_, Shared>, id: String) -> Result
 }
 
 fn approve_now(app: &AppHandle, shared: &Shared, id: &str) {
-    let (report, screen, restart, batch) = {
-        let mut inner = shared.lock().unwrap();
-        let r = inner.agent.approve(id, &hands::DesktopLauncher);
-        (r, inner.agent.take_screen(), inner.agent.take_restart(), inner.agent.take_batch())
+    let (begun, worker, screen, restart, batch) = {
+        let mut inner = lock(&shared);
+        let b = inner.agent.begin(id);
+        (b, inner.agent.worker(), inner.agent.take_screen(), inner.agent.take_restart(), inner.agent.take_batch())
     };
-    send(shared, report.into_iter().collect());
+    match begun {
+        Some(Begun::Report(r)) => send(shared, vec![r]),
+        Some(Begun::Op(job)) => {
+            let (app, shared) = (app.clone(), shared.clone());
+            std::thread::spawn(move || {
+                let report = {
+                    let _one = RUN.lock().unwrap_or_else(|e| e.into_inner());
+                    worker.finish(job, &hands::DesktopLauncher)
+                };
+                send(&shared, vec![report]);
+                changed(&app);
+            });
+        }
+        None => {}
+    }
     if let Some((command_id, session)) = screen {
         let (app, shared) = (app.clone(), shared.clone());
         std::thread::spawn(move || {
             let task = session.task.clone();
             let ending = run_screen_blocking(&app, &shared, &command_id, None, session);
-            let report = shared.lock().unwrap().agent.screen_ended(&command_id, &task, ending.status, &ending.say, ending.steps);
+            let report = lock(&shared).agent.screen_ended(&command_id, &task, ending.status, &ending.say, ending.steps);
             send(&shared, vec![report]);
             changed(&app);
         });
@@ -258,7 +295,7 @@ fn approve_now(app: &AppHandle, shared: &Shared, id: &str) {
         let (app, shared) = (app.clone(), shared.clone());
         std::thread::spawn(move || {
             let restarted = run_restart_blocking(&app, &shared);
-            let report = shared.lock().unwrap().agent.restart_ended(&command_id, restarted);
+            let report = lock(&shared).agent.restart_ended(&command_id, restarted);
             send(&shared, vec![report]);
             changed(&app);
         });
@@ -278,7 +315,7 @@ async fn allow_folders(app: AppHandle, state: State<'_, Shared>, id: String) -> 
     let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).map_err(|_| "no home folder".to_string())?;
     let home = PathBuf::from(home);
     let report = {
-        let mut inner = state.lock().unwrap();
+        let mut inner = lock(&state);
         let wanted: Vec<String> = inner.agent.waiting().iter().find(|w| w.id == id).and_then(|w| w.needs_folders().map(|f| f.to_vec())).unwrap_or_default();
         let mut paths = Vec::new();
         for name in &wanted {
@@ -319,13 +356,19 @@ struct VersionView {
 #[tauri::command]
 async fn version_info() -> VersionView {
     let build = BUILD_SHA.map(|s| s.chars().take(7).collect()).unwrap_or_else(|| "dev".to_string());
-    let latest: Option<String> = ureq::get(RELEASE_API)
-        .set("User-Agent", "IOWork")
-        .timeout(Duration::from_secs(10))
-        .call()
-        .ok()
-        .and_then(|r| r.into_json::<serde_json::Value>().ok())
-        .and_then(|v| v["target_commitish"].as_str().map(str::to_string));
+    // Blocking HTTP, so off the async threads the window's commands share.
+    let latest: Option<String> = tauri::async_runtime::spawn_blocking(|| {
+        ureq::get(RELEASE_API)
+            .set("User-Agent", "IOWork")
+            .timeout(Duration::from_secs(10))
+            .call()
+            .ok()
+            .and_then(|r| r.into_json::<serde_json::Value>().ok())
+            .and_then(|v| v["target_commitish"].as_str().map(str::to_string))
+    })
+    .await
+    .ok()
+    .flatten();
     let newer = matches!((BUILD_SHA, latest.as_deref()), (Some(mine), Some(theirs)) if mine != theirs);
     VersionView { build, newer }
 }
@@ -343,7 +386,7 @@ fn open_download() {
 /// only here, from the app's own window, and kept in its config file.
 #[tauri::command]
 fn set_trust(app: AppHandle, state: State<'_, Shared>, on: bool) {
-    let mut inner = state.lock().unwrap();
+    let mut inner = lock(&state);
     inner.agent.set_trust(on);
     inner.config.trust = on;
     save(&inner);
@@ -358,20 +401,24 @@ fn run_batch(app: &AppHandle, shared: &Shared, id: &str, steps: Vec<Parsed>) {
     let mut done: Vec<serde_json::Value> = Vec::new();
     let mut failed = false;
     for (i, step) in steps.into_iter().enumerate() {
-        if shared.lock().unwrap().agent.is_stopped() {
+        if lock(&shared).agent.is_stopped() {
             done.push(serde_json::json!({ "status": "refused", "say": "Stop everything" }));
             failed = true;
             break;
         }
         let entry = match step {
-            Parsed::Folders => serde_json::json!({ "summary": "list the allowed folders", "status": "done", "result": shared.lock().unwrap().agent.folders_json() }),
+            Parsed::Folders => serde_json::json!({ "summary": "list the allowed folders", "status": "done", "result": lock(&shared).agent.folders_json() }),
             Parsed::Op(iowork_core::ops::Op::Restart) => {
                 let restarted = run_restart_blocking(app, shared);
                 serde_json::json!({ "summary": "restart", "status": if restarted { "done" } else { "refused" } })
             }
             Parsed::Op(op) => {
                 let summary = op.summary();
-                let out = shared.lock().unwrap().agent.run_batch_op(id, op, &hands::DesktopLauncher);
+                let worker = lock(&shared).agent.worker();
+                let out = {
+                    let _one = RUN.lock().unwrap_or_else(|e| e.into_inner());
+                    worker.run_batch_op(id, op, &hands::DesktopLauncher)
+                };
                 match out {
                     Ok(result) => serde_json::json!({ "summary": summary, "status": "done", "result": result }),
                     Err(why) => serde_json::json!({ "summary": summary, "status": "refused", "say": why }),
@@ -390,12 +437,12 @@ fn run_batch(app: &AppHandle, shared: &Shared, id: &str, steps: Vec<Parsed>) {
             failed = true;
         }
         done.push(entry);
-        let progress = shared.lock().unwrap().agent.batch_report(id, "running", &done, of);
+        let progress = lock(&shared).agent.batch_report(id, "running", &done, of);
         send(shared, vec![progress]);
         changed(app);
     }
     let status = if failed { "failed" } else { "done" };
-    let report = shared.lock().unwrap().agent.batch_report(id, status, &done, of);
+    let report = lock(&shared).agent.batch_report(id, status, &done, of);
     send(shared, vec![report]);
     changed(app);
 }
@@ -410,10 +457,20 @@ struct ClientBrain {
 
 impl Brain for ClientBrain {
     fn next(&mut self, shot: &Shot, history: &[String]) -> Result<Step, String> {
-        self.client.step(&self.token, &self.command_id, self.step_index, shot, history).map_err(|e| match e {
-            ClientError::Server(s) if s.starts_with("402") => "not enough credits".to_string(),
-            other => format!("{other:?}"),
-        })
+        // A dropped connection or a busy moment at the model is asked again
+        // (twice), instead of ending a long task half way.
+        let mut tries = 0;
+        loop {
+            match self.client.step(&self.token, &self.command_id, self.step_index, shot, history) {
+                Ok(step) => return Ok(step),
+                Err(e) if e.passing() && tries < 2 => {
+                    tries += 1;
+                    std::thread::sleep(Duration::from_secs(3 * tries));
+                }
+                Err(ClientError::Server(s)) if s.starts_with("402") => return Err("not enough credits".to_string()),
+                Err(e) => return Err(e.to_string()),
+            }
+        }
     }
 }
 
@@ -445,7 +502,12 @@ fn overlay_position(app: &AppHandle) -> (f64, f64) {
 
 fn overlay(app: &AppHandle, restart_secs: Option<u64>) -> Option<tauri::WebviewWindow> {
     let (x, y) = overlay_position(app);
-    let mut b = WebviewWindowBuilder::new(app, "overlay", WebviewUrl::App("overlay.html".into()));
+    // A new label each time: closing a window is not instant, and a second
+    // "overlay" built while the first is still closing fails — the next
+    // step of a batch would then run with no Stop button on screen.
+    static N: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let label = format!("overlay-{}", N.fetch_add(1, Ordering::SeqCst));
+    let mut b = WebviewWindowBuilder::new(app, &label, WebviewUrl::App("overlay.html".into()));
     if let Some(secs) = restart_secs {
         // Read by ui/overlay.js. Not a query string: WebviewUrl::App is a
         // file path, where "?restart=60" would be part of the file name.
@@ -466,15 +528,18 @@ fn overlay(app: &AppHandle, restart_secs: Option<u64>) -> Option<tauri::WebviewW
 /// 60 seconds on top of everything with Cancel, then the system's own
 /// restart (programs may still ask to save). True when it restarted.
 fn run_restart_blocking(app: &AppHandle, shared: &Shared) -> bool {
-    if SCREEN_BUSY.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
-        return false;
+    while SCREEN_BUSY.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
+        if lock(&shared).agent.is_stopped() {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(500));
     }
     OVERLAY_STOP.store(false, Ordering::SeqCst);
     let window = overlay(app, Some(RESTART_COUNTDOWN_SECS));
     let mut cancelled = false;
     for _ in 0..(RESTART_COUNTDOWN_SECS * 4) {
         std::thread::sleep(Duration::from_millis(250));
-        if OVERLAY_STOP.load(Ordering::SeqCst) || shared.lock().unwrap().agent.is_stopped() {
+        if OVERLAY_STOP.load(Ordering::SeqCst) || lock(&shared).agent.is_stopped() {
             cancelled = true;
             break;
         }
@@ -488,8 +553,13 @@ fn run_restart_blocking(app: &AppHandle, shared: &Shared) -> bool {
 
 /// One approved screen task, with the overlay on top, on the calling thread.
 fn run_screen_blocking(app: &AppHandle, shared: &Shared, command_id: &str, step_index: Option<usize>, mut session: iowork_core::screen::ScreenSession) -> screen_task::Ending {
-    if SCREEN_BUSY.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
-        return screen_task::Ending { status: "refused", say: "another task is already using the screen".into(), steps: 0 };
+    // Another task has the screen (two lists sent one after the other):
+    // wait for it, instead of failing this one. "Stop everything" ends the wait.
+    while SCREEN_BUSY.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
+        if lock(&shared).agent.is_stopped() {
+            return screen_task::Ending { status: "refused", say: "Stop everything".into(), steps: 0 };
+        }
+        std::thread::sleep(Duration::from_millis(500));
     }
     OVERLAY_STOP.store(false, Ordering::SeqCst);
     if let Some(w) = app.get_webview_window("main") {
@@ -497,14 +567,14 @@ fn run_screen_blocking(app: &AppHandle, shared: &Shared, command_id: &str, step_
     }
     let window = overlay(app, None);
     let (c, token) = {
-        let inner = shared.lock().unwrap();
+        let inner = lock(&shared);
         (client(&inner), inner.token.clone())
     };
     let ready = hands::permissions_ready();
     let ending = match (c, token, ready.and_then(|_| hands::RealHands::new())) {
         (Ok(client), Some(token), Ok(mut hands)) => {
             let mut brain = ClientBrain { client, token, command_id: command_id.to_string(), step_index };
-            let mut stopped = || OVERLAY_STOP.load(Ordering::SeqCst) || shared.lock().unwrap().agent.is_stopped();
+            let mut stopped = || OVERLAY_STOP.load(Ordering::SeqCst) || lock(&shared).agent.is_stopped();
             screen_task::run(&mut session, &mut hands, &mut brain, &mut stopped)
         }
         (_, None, _) => screen_task::Ending { status: "failed", say: "not connected to IONEXA".into(), steps: 0 },
@@ -522,7 +592,7 @@ fn run_screen_blocking(app: &AppHandle, shared: &Shared, command_id: &str, step_
 
 #[tauri::command]
 async fn refuse(app: AppHandle, state: State<'_, Shared>, id: String) -> Result<(), String> {
-    let report = state.lock().unwrap().agent.refuse(&id);
+    let report = lock(&state).agent.refuse(&id);
     send(&state, report.into_iter().collect());
     changed(&app);
     Ok(())
@@ -530,7 +600,7 @@ async fn refuse(app: AppHandle, state: State<'_, Shared>, id: String) -> Result<
 
 #[tauri::command]
 async fn stop_all(app: AppHandle, state: State<'_, Shared>) -> Result<(), String> {
-    let reports = state.lock().unwrap().agent.stop_all();
+    let reports = lock(&state).agent.stop_all();
     send(&state, reports);
     changed(&app);
     Ok(())
@@ -538,7 +608,7 @@ async fn stop_all(app: AppHandle, state: State<'_, Shared>) -> Result<(), String
 
 #[tauri::command]
 fn resume(app: AppHandle, state: State<'_, Shared>) {
-    state.lock().unwrap().agent.resume();
+    lock(&state).agent.resume();
     changed(&app);
 }
 
@@ -547,7 +617,7 @@ fn disconnect(app: AppHandle, state: State<'_, Shared>) {
     if let Some(e) = keyring_entry() {
         let _ = e.delete_credential();
     }
-    let mut inner = state.lock().unwrap();
+    let mut inner = lock(&state);
     inner.token = None;
     inner.pairing = None;
     inner.config.account = None;
@@ -559,7 +629,7 @@ fn disconnect(app: AppHandle, state: State<'_, Shared>) {
 /// The last lines of the action log, newest last.
 #[tauri::command]
 fn activity(state: State<'_, Shared>) -> Vec<String> {
-    let path = state.lock().unwrap().log_path.clone();
+    let path = lock(&state).log_path.clone();
     let text = std::fs::read_to_string(path).unwrap_or_default();
     let lines: Vec<String> = text.lines().map(str::to_string).collect();
     lines[lines.len().saturating_sub(200)..].to_vec()
@@ -569,18 +639,20 @@ fn activity(state: State<'_, Shared>) -> Vec<String> {
 /// Outbound HTTPS only; no port is opened on this computer (plan §3).
 fn run_loop(app: AppHandle, shared: Shared) {
     let mut tick: u64 = 0;
+    // The first poll since the app opened tells IONEXA (Client::poll).
+    let mut started = true;
     std::thread::spawn(move || loop {
         std::thread::sleep(POLL_EVERY);
         tick += 1;
 
         let (c, token, pairing) = {
-            let inner = shared.lock().unwrap();
+            let inner = lock(&shared);
             (client(&inner), inner.token.clone(), inner.pairing.clone())
         };
         let Ok(c) = c else { continue };
 
         if token.is_none() {
-            let every = shared.lock().unwrap().pair_every_ticks.max(1);
+            let every = lock(&shared).pair_every_ticks.max(1);
             if tick % every != 0 {
                 continue;
             }
@@ -590,7 +662,7 @@ fn run_loop(app: AppHandle, shared: Shared) {
                         if let Some(e) = keyring_entry() {
                             let _ = e.set_password(&token);
                         }
-                        let mut inner = shared.lock().unwrap();
+                        let mut inner = lock(&shared);
                         inner.token = Some(token);
                         inner.pairing = None;
                         inner.config.account = account;
@@ -600,22 +672,44 @@ fn run_loop(app: AppHandle, shared: Shared) {
                         changed(&app);
                     }
                     Ok(PairState::Expired) => {
-                        shared.lock().unwrap().pairing = None;
+                        lock(&shared).pairing = None;
+                        changed(&app);
+                    }
+                    Ok(PairState::Refused(code)) => {
+                        let mut inner = lock(&shared);
+                        inner.pairing = None;
+                        inner.error = Some(if code == "too_many_devices" {
+                            "this account has as many computers as it may: disconnect one in IONEXA → IOWork → Computers, then press Connect again".into()
+                        } else {
+                            "that code was used already: press Connect for a new one".into()
+                        });
+                        drop(inner);
                         changed(&app);
                     }
                     Ok(PairState::Waiting) => {}
-                    Err(e) => shared.lock().unwrap().error = Some(format!("{e:?}")),
+                    Err(e) => lock(&shared).error = Some(e.to_string()),
                 }
             }
             continue;
         }
 
         let token = token.unwrap();
-        match c.poll(&token) {
+        let polled = c.poll(&token, started);
+        if polled.is_ok() {
+            started = false;
+            // An old "no answer from IONEXA" goes once IONEXA answers again.
+            let mut inner = lock(&shared);
+            if inner.error.is_some() {
+                inner.error = None;
+                drop(inner);
+                changed(&app);
+            }
+        }
+        match polled {
             Ok(commands) if commands.is_empty() => {}
             Ok(commands) => {
                 let reports: Vec<Report> = {
-                    let mut inner = shared.lock().unwrap();
+                    let mut inner = lock(&shared);
                     commands.into_iter().map(|cmd| inner.agent.receive(cmd)).collect()
                 };
                 // With the person's trust switch on, what may run without the
@@ -624,7 +718,7 @@ fn run_loop(app: AppHandle, shared: Shared) {
                 send(&shared, reports);
                 let mut needs_press = false;
                 for id in waiting_ids {
-                    let auto = shared.lock().unwrap().agent.auto_approves(&id);
+                    let auto = lock(&shared).agent.auto_approves(&id);
                     if auto {
                         approve_now(&app, &shared, &id);
                     } else {
@@ -647,20 +741,29 @@ fn run_loop(app: AppHandle, shared: Shared) {
                 if let Some(e) = keyring_entry() {
                     let _ = e.delete_credential();
                 }
-                let mut inner = shared.lock().unwrap();
+                let mut inner = lock(&shared);
                 inner.token = None;
                 inner.config.account = None;
                 save(&inner);
                 drop(inner);
                 changed(&app);
             }
-            Err(e) => shared.lock().unwrap().error = Some(format!("{e:?}")),
+            Err(e) => lock(&shared).error = Some(e.to_string()),
         }
     });
 }
 
 fn main() {
     tauri::Builder::default()
+        // First, so a second copy hands over to this one and quits before
+        // it starts polling with the same token: the open window comes forward.
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(w) = app.get_webview_window("main") {
+                let _ = w.show();
+                let _ = w.unminimize();
+                let _ = w.set_focus();
+            }
+        }))
         .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let dir = app.path().app_config_dir().expect("a config folder");

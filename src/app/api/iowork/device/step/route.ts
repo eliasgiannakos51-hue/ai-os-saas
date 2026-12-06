@@ -85,16 +85,24 @@ export async function POST(request: Request) {
     if (!user || !(await isFeatureOn("iowork-tool", user))) return NextResponse.json({ ok: false, code: "not_enabled" }, { status: 403 });
 
     // NOT checkAiCallAllowed's 20-calls-an-hour per person: one screen task
-    // is up to 80 looks, so that cap would end every real task at step 20
+    // is hundreds of looks, so that cap would end every real task at step 20
     // (found 2026-12-04, before anyone ran one). What bounds a task instead:
     // the platform's daily cap, STEPS_PER_TASK above, the computer's own
-    // ceiling of 80 steps / 15 minutes (core screen.rs), and the credits
-    // reserved for every step below. The identical-request breaker stays,
-    // keyed on the step number, so a task stuck repeating one step trips it.
+    // ceiling (MAX_STEPS, MAX_DURATION in core screen.rs), and the credits
+    // reserved for every step below. The identical-request
+    // breaker stays, keyed on WHICH step of WHICH task this is, so a task
+    // stuck repeating one step trips it and nothing else does.
     const daily = await checkDailyPlatformCap();
     if (!daily.allowed) return NextResponse.json({ ok: false, code: daily.code, retryAt: daily.retryAt }, { status: 429 });
     const history0 = readHistory(body.history);
-    const breaker = await checkIdenticalRequestBreaker(user.id, "iowork_step", fingerprintRequest("iowork_step", command.id, history0.length, history0[history0.length - 1] ?? ""));
+    // The step number is the computer's WHOLE history length, not the
+    // trimmed one: readHistory keeps the last STEP_LIMITS.history, so from
+    // step 20 on every look had the same number and ten "scroll down" in a
+    // row tripped the breaker. And the batch step is part of it: every
+    // screen step of a batch starts at history 0, so the eleventh screen
+    // step of one list was refused (both found in the 2026-12-06 review).
+    const stepNumber = Array.isArray(body.history) ? body.history.length : 0;
+    const breaker = await checkIdenticalRequestBreaker(user.id, "iowork_step", fingerprintRequest("iowork_step", command.id, stepIndex ?? -1, stepNumber, history0[history0.length - 1] ?? ""));
     if (!breaker.allowed) return NextResponse.json({ ok: false, code: breaker.code, retryAt: breaker.retryAt }, { status: 429 });
 
     const isAdmin = isAdminEmail(user.email);

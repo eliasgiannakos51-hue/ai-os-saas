@@ -90,7 +90,13 @@ function twice(label, onConfirm) {
   });
   return b;
 }
-function showError(e) { const el = $("error"); el.textContent = String(e ?? ""); el.hidden = !e; }
+// What a button's own call refused («Documents was not found…») stays on
+// screen until the next press; render() used to wipe it at once with the
+// app's own (usually empty) error, so a failed press looked like nothing.
+let pressError = null;
+function showError(e) { if (e) pressError = String(e); paintError(null); }
+function paintError(appError) { const el = $("error"); const t = pressError || appError || ""; el.textContent = t; el.hidden = !t; }
+document.addEventListener("click", (ev) => { if (ev.target.closest("button")) pressError = null; }, true);
 
 async function render() {
   const s = await invoke("status");
@@ -142,7 +148,7 @@ async function render() {
 
   $("folders").replaceChildren(...s.folders.map((f) => li(f, [button(T.remove, "ghost", () => invoke("remove_folder", { label: f }))])));
   $("activity").textContent = (await invoke("activity")).join("\n");
-  showError(s.error);
+  paintError(s.error);
 }
 
 $("trust").addEventListener("change", async (e) => { await invoke("set_trust", { on: e.target.checked }); render(); });

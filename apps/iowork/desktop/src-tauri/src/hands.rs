@@ -82,6 +82,38 @@ extern "C" {
     fn IsSecureEventInputEnabled() -> bool;
 }
 
+// The two Mac permissions a screen task needs, asked for BEFORE the first
+// look (2026-12-06): without Screen Recording, macOS hands back only the
+// wallpaper — no error — and the model would click at nothing.
+#[cfg(target_os = "macos")]
+#[link(name = "CoreGraphics", kind = "framework")]
+extern "C" {
+    fn CGPreflightScreenCaptureAccess() -> bool;
+    fn CGRequestScreenCaptureAccess() -> bool;
+}
+#[cfg(target_os = "macos")]
+#[link(name = "ApplicationServices", kind = "framework")]
+extern "C" {
+    fn AXIsProcessTrusted() -> bool;
+}
+
+/// Ok when this Mac lets IOWork see the screen and use the mouse and
+/// keyboard; otherwise asks once and says where to allow it.
+pub fn permissions_ready() -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        if !unsafe { CGPreflightScreenCaptureAccess() } {
+            unsafe { CGRequestScreenCaptureAccess() };
+            return Err("allow IOWork in System Settings → Privacy & Security → Screen Recording, then quit and reopen IOWork (Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια → Εγγραφή οθόνης)".into());
+        }
+        if !unsafe { AXIsProcessTrusted() } {
+            let _ = std::process::Command::new("/usr/bin/open").arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility").status();
+            return Err("allow IOWork in System Settings → Privacy & Security → Accessibility, then try again (Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια → Προσβασιμότητα)".into());
+        }
+    }
+    Ok(())
+}
+
 /// Does a password field have the keyboard right now?
 fn password_field() -> bool {
     #[cfg(target_os = "macos")]
@@ -118,6 +150,11 @@ impl iowork_core::apps::Launcher for DesktopLauncher {
     fn open_folder(&self, p: &std::path::Path) -> Result<(), iowork_core::guard::Refusal> { iowork_core::apps::SystemLauncher.open_folder(p) }
     fn screenshot_png(&self) -> Result<Vec<u8>, iowork_core::guard::Refusal> {
         let io = |e: String| iowork_core::guard::Refusal::Io(e);
+        #[cfg(target_os = "macos")]
+        if !unsafe { CGPreflightScreenCaptureAccess() } {
+            unsafe { CGRequestScreenCaptureAccess() };
+            return Err(io("allow IOWork in System Settings → Privacy & Security → Screen Recording, then quit and reopen IOWork (Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια → Εγγραφή οθόνης)".into()));
+        }
         let monitors = xcap::Monitor::all().map_err(|e| io(e.to_string()))?;
         let m = monitors.iter().find(|m| m.is_primary().unwrap_or(false)).or_else(|| monitors.first()).ok_or_else(|| io("no screen found".into()))?;
         let img = m.capture_image().map_err(|e| io(format!("{e} (on a Mac: allow IOWork in System Settings → Privacy → Screen Recording)")))?;

@@ -292,7 +292,7 @@ fn run_batch(app: &AppHandle, shared: &Shared, id: &str, steps: Vec<Parsed>) {
             break;
         }
         let entry = match step {
-            Parsed::Folders => serde_json::json!({ "status": "done", "result": shared.lock().unwrap().agent.folders_json() }),
+            Parsed::Folders => serde_json::json!({ "summary": "list the allowed folders", "status": "done", "result": shared.lock().unwrap().agent.folders_json() }),
             Parsed::Op(iowork_core::ops::Op::Restart) => {
                 let restarted = run_restart_blocking(app, shared);
                 serde_json::json!({ "summary": "restart", "status": if restarted { "done" } else { "refused" } })
@@ -428,7 +428,8 @@ fn run_screen_blocking(app: &AppHandle, shared: &Shared, command_id: &str, step_
         let inner = shared.lock().unwrap();
         (client(&inner), inner.token.clone())
     };
-    let ending = match (c, token, hands::RealHands::new()) {
+    let ready = hands::permissions_ready();
+    let ending = match (c, token, ready.and_then(|_| hands::RealHands::new())) {
         (Ok(client), Some(token), Ok(mut hands)) => {
             let mut brain = ClientBrain { client, token, command_id: command_id.to_string(), step_index };
             let mut stopped = || OVERLAY_STOP.load(Ordering::SeqCst) || shared.lock().unwrap().agent.is_stopped();

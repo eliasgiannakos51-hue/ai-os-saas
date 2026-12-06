@@ -78,7 +78,9 @@ type PilotMessage =
   | { id: string; role: "pilot"; plan: OpenPlan | null; status: PilotStatus; at: Date; needName?: string; note?: string; notePlan?: NotePlan; computer?: ComputerPlan; waitingComputer?: Omit<ComputerPlan, "device"> };
 
 /** How long the screen follows a command: the person may take a while to press Approve. */
-const COMPUTER_FOLLOW_MS = 20 * 60 * 1000;
+// Past the computer's own ceiling for a screen task (90 minutes, core
+// screen.rs): a long list is followed to its end, not dropped at 20 minutes.
+const COMPUTER_FOLLOW_MS = 100 * 60 * 1000;
 const COMPUTER_POLL_MS = 1500;
 /** The one wait in this screen: between two questions to api/iowork/commands about a real request. */
 const pauseBeforeAsking = () => new Promise<void>((resolve) => window.setTimeout(resolve, COMPUTER_POLL_MS));
@@ -95,10 +97,14 @@ function resultLines(result: Record<string, unknown> | null | undefined): string
   if (!result) return [];
   // A batch: one line per step, as the computer reported it.
   if (Array.isArray(result.steps)) {
-    return (result.steps as { summary?: unknown; status?: unknown; say?: unknown }[]).slice(0, 200).map((s) => {
+    // …and what a step brought back (a file read, a search, the folders),
+    // indented under it: «διάβασέ μου τι γράφει» is answered on the screen.
+    return (result.steps as { summary?: unknown; status?: unknown; say?: unknown; result?: Record<string, unknown> }[]).slice(0, 200).flatMap((s) => {
       const what = typeof s.summary === "string" ? s.summary : "";
       const why = typeof s.say === "string" && s.say ? ` — ${s.say}` : "";
-      return `${s.status === "done" ? "✓" : "✗"} ${what}${why}`;
+      const head = `${s.status === "done" ? "✓" : "✗"} ${what}${why}`;
+      const inner = s.result && !Array.isArray(s.result.steps) ? resultLines(s.result).slice(0, 20).map((l) => `    ${l.slice(0, 600)}`) : [];
+      return [head, ...inner];
     });
   }
   for (const k of ["folders", "entries", "found"] as const) {

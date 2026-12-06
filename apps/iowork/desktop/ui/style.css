@@ -31,6 +31,8 @@ summary { cursor: pointer; font-weight: 600; font-size: 13px; }
 .toggle { display: flex; gap: 12px; align-items: flex-start; cursor: pointer; }
 .toggle input { width: 22px; height: 22px; margin: 2px 0 0; accent-color: var(--green); flex: none; }
 .toggle strong { display: block; font-size: 13px; }
+.update { border-color: var(--orange); }
+.update p { margin: 0 0 10px; }
 .error { color: var(--orange); font-size: 12px; margin: 0; }
 .stopped { color: var(--red); }
 .live { color: var(--green); }

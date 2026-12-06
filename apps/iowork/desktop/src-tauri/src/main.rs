@@ -303,6 +303,42 @@ async fn allow_folders(app: AppHandle, state: State<'_, Shared>, id: String) -> 
     Ok(())
 }
 
+/// Which build this is, set by .github/workflows/iowork-desktop.yml.
+const BUILD_SHA: Option<&str> = option_env!("IOWORK_BUILD_SHA");
+const RELEASE_API: &str = "https://api.github.com/repos/eliasgiannakos51-hue/ai-os-saas/releases/tags/iowork-test";
+const RELEASE_PAGE: &str = "https://github.com/eliasgiannakos51-hue/ai-os-saas/releases/tag/iowork-test";
+
+#[derive(Serialize)]
+struct VersionView {
+    build: String,
+    /// True when the published build is not this one (2026-12-06: the owner
+    /// tested a fix with the old app still open, and nothing could tell).
+    newer: bool,
+}
+
+#[tauri::command]
+async fn version_info() -> VersionView {
+    let build = BUILD_SHA.map(|s| s.chars().take(7).collect()).unwrap_or_else(|| "dev".to_string());
+    let latest: Option<String> = ureq::get(RELEASE_API)
+        .set("User-Agent", "IOWork")
+        .timeout(Duration::from_secs(10))
+        .call()
+        .ok()
+        .and_then(|r| r.into_json::<serde_json::Value>().ok())
+        .and_then(|v| v["target_commitish"].as_str().map(str::to_string));
+    let newer = matches!((BUILD_SHA, latest.as_deref()), (Some(mine), Some(theirs)) if mine != theirs);
+    VersionView { build, newer }
+}
+
+/// Opens the download page in the browser. A fixed address, never one sent from anywhere.
+#[tauri::command]
+fn open_download() {
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("/usr/bin/open").arg(RELEASE_PAGE).spawn();
+    #[cfg(windows)]
+    let _ = std::process::Command::new("explorer.exe").arg(RELEASE_PAGE).spawn();
+}
+
 /// The trust switch («Εμπιστεύομαι τις εντολές μου από το IONEXA»). Set
 /// only here, from the app's own window, and kept in its config file.
 #[tauri::command]
@@ -657,7 +693,7 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            status, pair_start, add_folder, remove_folder, approve, refuse, stop_all, resume, disconnect, activity, stop_screen, set_trust, allow_folders
+            status, pair_start, add_folder, remove_folder, approve, refuse, stop_all, resume, disconnect, activity, stop_screen, set_trust, allow_folders, version_info, open_download
         ])
         .run(tauri::generate_context!())
         .expect("IOWork could not start");

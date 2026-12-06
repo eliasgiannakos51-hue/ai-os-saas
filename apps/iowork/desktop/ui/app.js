@@ -26,6 +26,9 @@ const T = {
     trustTitle: "Εμπιστεύομαι τις εντολές μου από το IONEXA",
     trustHow: "Ανοιχτό: ό,τι επιβεβαιώνεις στο chat γίνεται αμέσως εδώ, χωρίς δεύτερη έγκριση. Η απεγκατάσταση και η επανεκκίνηση ρωτούν πάντα εδώ. Ο διακόπτης αλλάζει μόνο από αυτό το παράθυρο.",
     steps: "βήματα",
+    updateText: "Υπάρχει νεότερη έκδοση του IOWork. Κλείσε αυτό, κατέβασε το νέο και βάλ' το στις Εφαρμογές με «Αντικατάσταση».",
+    updateButton: "Κατέβασε τη νέα έκδοση",
+    version: "Έκδοση",
     needsFolders: "Το IOWork ζητά πρόσβαση στους φακέλους σου:",
     allowFolders: "Επίτρεψε και συνέχισε",
     live: "● Συνδεδεμένο — περιμένει εντολές", stopped: "■ Σταματημένο — αρνείται κάθε εντολή", offline: "○ Δεν είναι συνδεδεμένο",
@@ -50,6 +53,9 @@ const T = {
     trustTitle: "I trust my commands from IONEXA",
     trustHow: "On: whatever you confirm in the chat runs here at once, without a second approval. Uninstall and restart always ask here. This switch changes only from this window.",
     steps: "steps",
+    updateText: "A newer IOWork is out. Quit this one, download the new one and replace it in Applications.",
+    updateButton: "Download the new version",
+    version: "Version",
     needsFolders: "IOWork asks for access to your folders:",
     allowFolders: "Allow and continue",
     live: "● Connected — waiting for commands", stopped: "■ Stopped — refusing every command", offline: "○ Not connected",
@@ -148,6 +154,13 @@ $("stop").addEventListener("click", async () => {
   await invoke(s.stopped ? "resume" : "stop_all");
   render();
 });
+
+$("getUpdate").addEventListener("click", () => invoke("open_download"));
+invoke("version_info").then((v) => {
+  $("version").textContent = `${T.version} ${v.build}`;
+  $("update").hidden = !v.newer;
+}).catch(() => {});
+document.querySelectorAll("[data-t]").forEach((el) => { if (!el.textContent) el.textContent = T[el.dataset.t] ?? ""; });
 
 listen("iowork-changed", render);
 render();

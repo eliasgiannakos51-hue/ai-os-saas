@@ -65,6 +65,9 @@ jobs:
       - name: Build the app (unsigned)
         timeout-minutes: 40
         working-directory: apps/iowork/desktop
+        # The app shows which build it is and offers a newer one (main.rs version_info).
+        env:
+          IOWORK_BUILD_SHA: ${{ github.sha }}
         run: npx --yes @tauri-apps/cli@2.9.2 build --target ${{ matrix.target }}
 
       - name: Collect the installer

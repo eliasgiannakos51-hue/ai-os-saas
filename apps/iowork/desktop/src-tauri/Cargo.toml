@@ -16,6 +16,8 @@ serde_json = "1"
 keyring = { version = "3", features = ["apple-native", "windows-native"] }
 iowork-core = { path = "../../core" }
 iowork-agent = { path = "../../agent" }
+# Asks GitHub which build is the newest (main.rs version_info).
+ureq = { version = "2", features = ["json"] }
 # Eyes and hands for a screen task (src/hands.rs).
 xcap = "0.9"
 enigo = "0.6"

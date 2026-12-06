@@ -2061,6 +2061,7 @@ dependencies = [
  "tauri-build",
  "tauri-plugin-dialog",
  "uiautomation",
+ "ureq",
  "xcap",
 ]
 

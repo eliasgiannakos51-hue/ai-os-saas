@@ -116,6 +116,60 @@ fn keyring_entry() -> Option<keyring::Entry> {
     keyring::Entry::new(KEYRING_SERVICE, KEYRING_USER).ok()
 }
 
+/// Where the Mac keeps this computer's token: a file only this user can
+/// read, in the app's own folder. NOT the Keychain on a Mac (2026-12-07):
+/// a Keychain item belongs to the exact build that made it, so every new
+/// unsigned build asked «IOWork wants to use the keychain» — a dialog that
+/// can sit behind the windows while the app waits, or a «Deny» that
+/// silently left the app unpaired, and the chat then waited ten minutes
+/// for a computer that was not listening. Windows keeps Credential Manager,
+/// which asks nothing.
+static TOKEN_FILE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+fn token_load() -> Option<String> {
+    if cfg!(target_os = "macos") {
+        if let Some(t) = TOKEN_FILE.get().and_then(|p| std::fs::read_to_string(p).ok()).map(|t| t.trim().to_string()).filter(|t| !t.is_empty()) {
+            return Some(t);
+        }
+        // Once: a token an earlier build left in the Keychain moves to the file.
+        let t = keyring_entry().and_then(|e| e.get_password().ok())?;
+        token_save(&t);
+        return Some(t);
+    }
+    keyring_entry().and_then(|e| e.get_password().ok())
+}
+
+fn token_save(token: &str) {
+    if cfg!(target_os = "macos") {
+        if let Some(p) = TOKEN_FILE.get() {
+            if let Some(dir) = p.parent() {
+                let _ = std::fs::create_dir_all(dir);
+            }
+            let _ = std::fs::write(p, token);
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                let _ = std::fs::set_permissions(p, std::fs::Permissions::from_mode(0o600));
+            }
+        }
+        return;
+    }
+    if let Some(e) = keyring_entry() {
+        let _ = e.set_password(token);
+    }
+}
+
+fn token_clear() {
+    if let Some(p) = TOKEN_FILE.get() {
+        let _ = std::fs::remove_file(p);
+    }
+    if !cfg!(target_os = "macos") {
+        if let Some(e) = keyring_entry() {
+            let _ = e.delete_credential();
+        }
+    }
+}
+
 fn platform() -> &'static str {
     if cfg!(target_os = "macos") {
         "mac"
@@ -709,9 +763,7 @@ fn resume(app: AppHandle, state: State<'_, Shared>) {
 
 #[tauri::command]
 fn disconnect(app: AppHandle, state: State<'_, Shared>) {
-    if let Some(e) = keyring_entry() {
-        let _ = e.delete_credential();
-    }
+    token_clear();
     let mut inner = lock(&state);
     inner.token = None;
     inner.pairing = None;
@@ -736,7 +788,12 @@ fn run_loop(app: AppHandle, shared: Shared) {
     let mut tick: u64 = 0;
     // The first poll since the app opened tells IONEXA (Client::poll).
     let mut started = true;
-    std::thread::spawn(move || loop {
+    std::thread::spawn(move || {
+    if let Some(t) = token_load() {
+        lock(&shared).token = Some(t);
+        changed(&app);
+    }
+    loop {
         std::thread::sleep(POLL_EVERY);
         tick += 1;
 
@@ -754,9 +811,7 @@ fn run_loop(app: AppHandle, shared: Shared) {
             if let Some((_, secret)) = pairing {
                 match c.pair_poll(&secret) {
                     Ok(PairState::Paired { token, account, .. }) => {
-                        if let Some(e) = keyring_entry() {
-                            let _ = e.set_password(&token);
-                        }
+                        token_save(&token);
                         let mut inner = lock(&shared);
                         inner.token = Some(token);
                         inner.pairing = None;
@@ -833,9 +888,7 @@ fn run_loop(app: AppHandle, shared: Shared) {
             }
             Err(ClientError::NotPaired) => {
                 // Disconnected in IONEXA, or 30 days idle: pair again.
-                if let Some(e) = keyring_entry() {
-                    let _ = e.delete_credential();
-                }
+                token_clear();
                 let mut inner = lock(&shared);
                 inner.token = None;
                 inner.config.account = None;
@@ -845,6 +898,7 @@ fn run_loop(app: AppHandle, shared: Shared) {
             }
             Err(e) => lock(&shared).error = Some(e.to_string()),
         }
+    }
     });
 }
 
@@ -873,7 +927,10 @@ fn main() {
                 // A folder that is gone, or is denied now, is dropped, not trusted.
                 let _ = roots.allow(f);
             }
-            let token = keyring_entry().and_then(|e| e.get_password().ok());
+            let _ = TOKEN_FILE.set(dir.join("device-token"));
+            // Read in the polling thread (run_loop), not here: whatever the
+            // system asks on the way can never hold the window up.
+            let token = None;
             let mut agent = Agent::new(roots, Some(ActionLog::at(&log_path)));
             agent.set_trust(config.trust);
             let shared: Shared = Arc::new(Mutex::new(Inner {

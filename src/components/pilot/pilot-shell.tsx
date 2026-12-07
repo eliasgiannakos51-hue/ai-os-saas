@@ -80,6 +80,8 @@ type PilotMessage =
 /** How long the screen follows a command: the person may take a while to press Approve. */
 // Past the computer's own ceiling for a screen task (90 minutes, core
 // screen.rs): a long list is followed to its end, not dropped at 20 minutes.
+/** How long a command may sit untaken before the chat says IOWork is not listening. */
+const NOT_PICKED_MS = 20_000;
 const COMPUTER_FOLLOW_MS = 100 * 60 * 1000;
 const COMPUTER_POLL_MS = 1500;
 /** The one wait in this screen: between two questions to api/iowork/commands about a real request. */
@@ -290,6 +292,10 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
         const body = poll ? ((await poll.json().catch(() => null)) as { command?: { status: string; result: Record<string, unknown> | null } } | null) : null;
         const c = body?.command;
         if (!c) continue;
+        // Not taken in 20 seconds: the app polls every few, so IOWork is not
+        // open, or open but not connected. Said now, not after the ten
+        // minutes it takes to expire (2026-12-07).
+        if (c.status === "pending" && Date.now() - started > NOT_PICKED_MS) patchComputer(id, "computerWaiting", { result: { notPicked: true } });
         if (c.status === "awaiting_approval") patchComputer(id, "computerApprove", { result: c.result });
         else if (c.status === "running") patchComputer(id, "computerRunning", { result: c.result });
         else if (c.status === "done") return patchComputer(id, "computerDone", { result: c.result });
@@ -579,6 +585,9 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
                     )}
                     {(msg.status === "computerSending" || msg.status === "computerWaiting") && (
                       <p className="flex items-center gap-2 text-[12px]" style={{ color: C.textSub }}><ThinkingIndicator size="sm" /> {t("computerSent")}</p>
+                    )}
+                    {msg.status === "computerWaiting" && msg.computer.result?.notPicked === true && (
+                      <p className="text-[12px] break-words" style={{ color: C.orange }}>{t("computerNotPicked")}</p>
                     )}
                     {msg.status === "computerRunning" && (
                       <p className="flex items-center gap-2 text-[12px]" style={{ color: C.blue }}>

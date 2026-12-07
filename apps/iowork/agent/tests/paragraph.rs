@@ -217,3 +217,55 @@ fn trust_never_allows_a_folder_for_the_person() {
     assert_eq!(agent.receive(cmd).status, "awaiting_approval");
     assert!(!agent.auto_approves("n"));
 }
+
+/// The owner's list of 2026-12-07 (19 steps, as the chat showed it), on a
+/// computer that has allowed nothing yet: it asks for Documents, never
+/// refuses. And a folder that cannot be allowed ends it with that reason
+/// instead of asking for it again for ever.
+#[test]
+fn the_list_of_2026_12_07_asks_and_a_missing_documents_says_so() {
+    use iowork_core::guard::known_folder_path;
+    let d = "Documents/Δοκιμή IOWork";
+    let step = |k: &str, a: Value| serde_json::json!({ "kind": k, "args": a });
+    let steps = vec![
+        step("list", serde_json::json!({})),
+        step("create_dir", serde_json::json!({ "path": d })),
+        step("create_dir", serde_json::json!({ "path": format!("{d}/Αναφορές") })),
+        step("create_dir", serde_json::json!({ "path": format!("{d}/Εικόνες") })),
+        step("write_file", serde_json::json!({ "path": format!("{d}/Αναφορές/σημειώσεις.txt"), "text": "Αυτή είναι μια δοκιμή του IOWork." })),
+        step("copy", serde_json::json!({ "from": format!("{d}/Αναφορές/σημειώσεις.txt"), "to": format!("{d}/Αναφορές/σημειώσεις-αντίγραφο.txt") })),
+        step("rename", serde_json::json!({ "path": format!("{d}/Αναφορές/σημειώσεις-αντίγραφο.txt"), "new_name": "τελικό.txt" })),
+        step("move", serde_json::json!({ "from": format!("{d}/Αναφορές/τελικό.txt"), "to": format!("{d}/τελικό.txt") })),
+        step("read", serde_json::json!({ "path": format!("{d}/τελικό.txt") })),
+        step("search", serde_json::json!({ "query": "σημειώσεις" })),
+        step("screenshot", serde_json::json!({ "folder": format!("{d}/Εικόνες") })),
+        step("setting", serde_json::json!({ "name": "volume", "value": 25 })),
+        step("open_settings", serde_json::json!({ "page": "sound" })),
+        step("open_folder", serde_json::json!({ "path": d })),
+        step("open_app", serde_json::json!({ "name": "Calculator" })),
+        step("screen_task", serde_json::json!({ "task": "Υπολόγισε 1234 επί 56 και βάλε το αποτέλεσμα στην αριθμομηχανή" })),
+        step("quit_app", serde_json::json!({ "name": "Calculator" })),
+        step("open_app", serde_json::json!({ "name": "Notes" })),
+        step("screen_task", serde_json::json!({ "task": "Δημιούργησε μια νέα σημείωση και γράψε 'Το IOWork τελείωσε τη δοκιμή'" })),
+    ];
+    let cmd = WireCommand { id: "dec7".into(), kind: "batch".into(), args: serde_json::json!({ "steps": steps }).as_object().unwrap().clone(), summary: "19 steps".into() };
+
+    let home = std::env::temp_dir().join(format!("iowork-dec7-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&home);
+    fs::create_dir_all(home.join("Documents")).unwrap();
+    let mut agent = Agent::new(Roots::new(), None);
+    let r = agent.receive(cmd.clone());
+    assert_eq!(r.status, "awaiting_approval", "{:?}", r.result);
+    assert_eq!(r.result["needsFolders"], serde_json::json!(["Documents"]));
+    let again = agent.allow_folders_and_retry("dec7", &[known_folder_path(&home, "Documents").unwrap()]).unwrap();
+    assert_eq!(again.status, "awaiting_approval");
+    assert_eq!(agent.waiting()[0].step_count(), 19);
+
+    // The same list where Documents cannot be allowed (it is not there).
+    let mut agent = Agent::new(Roots::new(), None);
+    assert_eq!(agent.receive(cmd).status, "awaiting_approval");
+    let end = agent.allow_folders_and_retry("dec7", &[home.join("Gone")]).unwrap();
+    assert_eq!(end.status, "refused");
+    assert!(agent.waiting().is_empty(), "not asked again");
+    let _ = fs::remove_dir_all(&home);
+}

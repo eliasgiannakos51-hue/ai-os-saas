@@ -438,10 +438,19 @@ impl Agent {
     /// same press then approves).
     pub fn allow_folders_and_retry(&mut self, id: &str, folders: &[std::path::PathBuf]) -> Option<Report> {
         let i = self.waiting.iter().position(|w| w.id == id && w.needs_folders().is_some())?;
+        // A folder that cannot be allowed (missing, or itself denied) ends
+        // the command with that reason: retrying without it would only ask
+        // for the same folder again, for ever (2026-12-07 review).
+        let mut refusal = None;
         for f in folders {
-            let _ = self.roots.allow(f);
+            if let Err(r) = self.roots.allow(f) {
+                refusal.get_or_insert(r);
+            }
         }
         let w = self.waiting.remove(i);
+        if let Some(r) = refusal {
+            return Some(self.refused(&w.id, &w.summary, &r));
+        }
         match w.pending {
             Pending::NeedsFolders { cmd, .. } => Some(self.receive(cmd)),
             _ => None,

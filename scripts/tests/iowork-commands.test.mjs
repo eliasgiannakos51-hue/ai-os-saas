@@ -54,6 +54,17 @@ check("poll: authenticated by device token", /authenticateDevice\(admin, request
 check("poll: only this device's pending rows", /\.eq\("device_id", device\.id\)\s*\.eq\("status", "pending"\)\s*\.order/.test(poll));
 check("poll: hands out only rows it moved from pending (no double delivery)", /update\(\{ status: "delivered"[\s\S]{0,160}\.eq\("status", "pending"\)/.test(poll));
 check("poll: stale commands expire instead of running late", /status: "expired"[\s\S]{0,200}lt\("created_at", staleBefore\)/.test(poll));
+{
+  // 2026-12-07: an old copy of the app (no "started" in its poll) kept
+  // taking the owner's list ahead of the new one. It gets no commands, and
+  // the refusal happens BEFORE the select that hands any out.
+  const gate = poll.search(/typeof body\.started !== "boolean"/);
+  const hand = poll.search(/update\(\{ status: "delivered"/);
+  check("poll: an old copy of the app gets no commands (426 before any is handed out)", gate > 0 && hand > gate && /status: 426/.test(poll.slice(gate, hand)) && /return NextResponse\.json\([\s\S]{0,300}update_required/.test(poll.slice(gate, hand)));
+  check("poll: an old copy closes only commands no new copy took in time", /\.eq\("status", "pending"\)\.lt\("created_at", new Date\(now - OLD_COPY_GRACE_MS\)/.test(poll));
+  const client = readFileSync("apps/iowork/agent/src/client.rs", "utf8");
+  check("the app sends started in every poll", /json!\(\{ "started": started/.test(client));
+}
 check("result: only this device's rows", /\.eq\("device_id", device\.id\)/.test(result));
 check("result: a final status is never overwritten", /\.not\("status", "in"/.test(result));
 check("result: the server cannot be told 'cancelled'/'expired' by the computer", !c.DEVICE_STATUSES.includes("cancelled") && !c.DEVICE_STATUSES.includes("expired"));

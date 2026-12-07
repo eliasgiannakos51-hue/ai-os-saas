@@ -237,3 +237,27 @@ fn every_op_is_logged_with_one_clean_line() {
     assert_eq!(text.lines().count(), 2);
     assert!(text.lines().all(|l| l.split('\t').count() == 4));
 }
+
+// 2026-12-07 review: a folder the system will not let IOWork into (a
+// Mac's "Don't Allow" for Documents) read as "not found". It now says
+// what it is and where to switch it on. Unix only, and skipped when the
+// tests run as root (root goes through any permission).
+#[cfg(unix)]
+#[test]
+fn a_folder_the_system_closed_says_so_not_missing() {
+    use std::os::unix::fs::PermissionsExt;
+    let (a, _o, roots) = setup();
+    let shut = a.join("shut");
+    fs::create_dir_all(shut.join("inner")).unwrap();
+    fs::set_permissions(&shut, fs::Permissions::from_mode(0o000)).unwrap();
+    let seen = shut.join("inner").canonicalize();
+    let r = execute_read(&roots, &Op::List { path: shut.join("inner") });
+    fs::set_permissions(&shut, fs::Permissions::from_mode(0o755)).unwrap();
+    if seen.is_ok() {
+        return; // root: the system lets it in, nothing to see
+    }
+    match r {
+        Err(Refusal::Io(why)) => assert!(why.contains("did not let IOWork"), "{why}"),
+        other => panic!("{other:?}"),
+    }
+}

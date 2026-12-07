@@ -99,7 +99,7 @@ impl Roots {
     /// Add a folder the person picked. Refused when it is itself denied
     /// (allowing `~/.ssh` is not possible) or does not exist.
     pub fn allow(&mut self, folder: &Path) -> Result<PathBuf, Refusal> {
-        let real = folder.canonicalize().map_err(|_| Refusal::Missing)?;
+        let real = folder.canonicalize().map_err(not_found_or_not_let_in)?;
         if !real.is_dir() {
             return Err(Refusal::Missing);
         }
@@ -223,7 +223,7 @@ impl Roots {
 
     /// A path that must exist: resolved to where it really is, then checked.
     pub fn existing(&self, path: &Path) -> Result<PathBuf, Refusal> {
-        let real = path.canonicalize().map_err(|_| Refusal::Missing)?;
+        let real = path.canonicalize().map_err(not_found_or_not_let_in)?;
         self.check(real)
     }
 
@@ -233,12 +233,28 @@ impl Roots {
         let name = path.file_name().ok_or(Refusal::BadName)?;
         plain_name(&name.to_string_lossy())?;
         let parent = path.parent().ok_or(Refusal::BadName)?;
-        let real_parent = parent.canonicalize().map_err(|_| Refusal::Missing)?;
+        let real_parent = parent.canonicalize().map_err(not_found_or_not_let_in)?;
         let real = real_parent.join(name);
         if real.symlink_metadata().is_ok() {
             return Err(Refusal::Exists);
         }
         self.check(real)
+    }
+}
+
+/// A path that could not be resolved: missing, or — on a Mac — a folder
+/// the system has not let IOWork into yet (Documents, Desktop, Downloads
+/// ask once; a "Don't Allow" stays until it is switched on in Settings).
+/// The second used to read as "not found" (2026-12-07 review).
+fn not_found_or_not_let_in(e: std::io::Error) -> Refusal {
+    if e.kind() == std::io::ErrorKind::PermissionDenied {
+        Refusal::Io(if cfg!(target_os = "macos") {
+            "the Mac did not let IOWork into this folder: System Settings → Privacy & Security → Files and Folders → IOWork, switch it on".into()
+        } else {
+            "the system did not let IOWork into this folder".into()
+        })
+    } else {
+        Refusal::Missing
     }
 }
 

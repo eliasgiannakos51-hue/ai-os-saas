@@ -7,6 +7,9 @@ import { authenticateDevice } from "@/lib/iowork/device-auth";
 import { COMMAND_RETENTION_DAYS, COMMAND_TTL_MINUTES, POLL_BATCH } from "@/lib/iowork/commands";
 
 export const dynamic = "force-dynamic";
+
+/** How long a new copy of the app has to take a command before an old copy closes it. */
+const OLD_COPY_GRACE_MS = 30_000;
 export const fetchCache = "force-no-store";
 
 // @service-role-justified token-auth — the computer has no session; its
@@ -37,6 +40,23 @@ export async function POST(request: Request) {
     // instead of the chat waiting for it (2026-12-06 review — the owner
     // quit and reinstalled the app several times that day).
     const body = (await request.json().catch(() => ({}))) as { started?: unknown };
+    // AN OLD COPY OF THE APP gets no commands (2026-12-07). Every build
+    // from 980c3f1 on sends "started" (Client::poll, in the agent crate's
+    // client.rs); one that does not is from before
+    // the fixes, and it kept taking the owner's list ahead of the new copy
+    // and refusing it whole. It is told to update — the message shows in
+    // its own window — and after OLD_COPY_GRACE_MS a command that no new
+    // copy took is closed with the reason, so the chat says what to do
+    // instead of waiting ten minutes.
+    if (typeof body.started !== "boolean") {
+      await admin.from("iowork_commands")
+        .update({ status: "refused", finished_at: new Date(now).toISOString(), result: { reason: "this IOWork is an old copy — install the new one from IONEXA → IOWork → Computers" } })
+        .eq("device_id", device.id).eq("status", "pending").lt("created_at", new Date(now - OLD_COPY_GRACE_MS).toISOString());
+      return NextResponse.json(
+        { ok: false, code: "update_required", message: "Αυτό το IOWork είναι παλιό. Κατέβασε το νέο: IONEXA → IOWork → Computers. / This IOWork is old: install the new one from IONEXA → IOWork → Computers." },
+        { status: 426 },
+      );
+    }
     if (body.started === true) {
       await admin.from("iowork_commands")
         .update({ status: "failed", finished_at: new Date(now).toISOString(), result: { reason: "IOWork was closed before it finished — send it again" } })

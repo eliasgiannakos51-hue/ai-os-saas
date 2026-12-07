@@ -388,6 +388,95 @@ fn open_download() {
     let _ = std::process::Command::new("explorer.exe").arg(RELEASE_PAGE).spawn();
 }
 
+const DOWNLOAD_BASE: &str = "https://github.com/eliasgiannakos51-hue/ai-os-saas/releases/download/iowork-test";
+
+/// «Ενημέρωση τώρα»: the newest build, installed by the app itself, from
+/// the one fixed address above (2026-12-07 — replacing the app by hand left
+/// an old copy running three times in one morning, and the old copy kept
+/// answering). The download finishes BEFORE this app quits, so a failed
+/// download changes nothing. Then, on a Mac, a small script waits for this
+/// app to close, ends every other IOWork still running (an old copy from a
+/// .dmg or another folder), puts the new one in place of this one (or in
+/// /Applications when this one runs from a .dmg), and opens it. On Windows
+/// the downloaded setup opens and replaces the installed app.
+#[tauri::command]
+async fn update_now(app: AppHandle) -> Result<(), String> {
+    let ready = tauri::async_runtime::spawn_blocking(prepare_update).await.map_err(|e| e.to_string())??;
+    let _ = std::process::Command::new(&ready.0).args(&ready.1).spawn().map_err(|e| e.to_string())?;
+    app.exit(0);
+    Ok(())
+}
+
+/// Download and unpack the new build; the program and arguments that finish the job.
+fn prepare_update() -> Result<(String, Vec<String>), String> {
+    let dir = std::env::temp_dir().join(format!("iowork-update-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    #[cfg(target_os = "macos")]
+    let file = dir.join("IOWork.dmg");
+    #[cfg(not(target_os = "macos"))]
+    let file = dir.join("IOWork-setup.exe");
+    #[cfg(target_os = "macos")]
+    let url = format!("{DOWNLOAD_BASE}/IOWork-mac.dmg");
+    #[cfg(not(target_os = "macos"))]
+    let url = format!("{DOWNLOAD_BASE}/IOWork-windows-setup.exe");
+    let resp = ureq::get(&url).set("User-Agent", "IOWork").timeout(Duration::from_secs(600)).call().map_err(|e| format!("download: {e}"))?;
+    let mut out = std::fs::File::create(&file).map_err(|e| e.to_string())?;
+    let n = std::io::copy(&mut resp.into_reader(), &mut out).map_err(|e| format!("download: {e}"))?;
+    drop(out);
+    if n < 1_000_000 {
+        return Err("download: the file is too small, try again".into());
+    }
+
+    #[cfg(target_os = "macos")]
+    let done = finish_mac(&dir, &file);
+    #[cfg(not(target_os = "macos"))]
+    let done = Ok((file.to_string_lossy().into_owned(), vec![]));
+    done
+}
+
+/// Mac: the new app unpacked next to the download, and the script that
+/// swaps it in once this app has closed.
+#[cfg(target_os = "macos")]
+fn finish_mac(dir: &std::path::Path, file: &std::path::Path) -> Result<(String, Vec<String>), String> {
+    // .../IOWork.app/Contents/MacOS/IOWork → .../IOWork.app
+    let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+    let bundle = exe.ancestors().nth(3).map(|p| p.to_path_buf()).filter(|p| p.extension().map(|e| e == "app").unwrap_or(false));
+    let target = match bundle {
+        Some(b) if !b.starts_with("/Volumes") && !b.to_string_lossy().contains("/AppTranslocation/") => b,
+        _ => PathBuf::from("/Applications/IOWork.app"),
+    };
+    let mnt = dir.join("mnt");
+    let ok = std::process::Command::new("/usr/bin/hdiutil")
+        .args(["attach", "-nobrowse", "-readonly", "-mountpoint"])
+        .arg(&mnt)
+        .arg(&file)
+        .status()
+        .map_err(|e| e.to_string())?;
+    if !ok.success() {
+        return Err("the download could not be opened".into());
+    }
+    let staged = dir.join("IOWork.app");
+    let copied = std::process::Command::new("/bin/cp").arg("-R").arg(mnt.join("IOWork.app")).arg(&staged).status().map_err(|e| e.to_string())?;
+    let _ = std::process::Command::new("/usr/bin/hdiutil").arg("detach").arg(&mnt).arg("-force").status();
+    if !copied.success() {
+        return Err("the new app could not be copied".into());
+    }
+    let _ = std::process::Command::new("/usr/bin/xattr").arg("-cr").arg(&staged).status();
+    let q = |p: &std::path::Path| format!("'{}'", p.to_string_lossy().replace('\'', "'\\''"));
+    let script = format!(
+        "while kill -0 {pid} 2>/dev/null; do sleep 0.3; done; \
+         /usr/bin/pkill -x IOWork; sleep 1; /usr/bin/pkill -9 -x IOWork; \
+         for v in /Volumes/IOWork*; do [ -d \"$v\" ] && /usr/bin/hdiutil detach \"$v\" -force; done; \
+         /bin/rm -rf {target} && /bin/mv {staged} {target} && /usr/bin/xattr -cr {target}; \
+         /usr/bin/open {target}",
+        pid = std::process::id(),
+        target = q(&target),
+        staged = q(&staged),
+    );
+    Ok(("/bin/sh".into(), vec!["-c".into(), script]))
+}
+
 /// The trust switch («Εμπιστεύομαι τις εντολές μου από το IONEXA»). Set
 /// only here, from the app's own window, and kept in its config file.
 #[tauri::command]
@@ -802,7 +891,7 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            status, pair_start, add_folder, remove_folder, approve, refuse, stop_all, resume, disconnect, activity, stop_screen, set_trust, allow_folders, version_info, open_download
+            status, pair_start, add_folder, remove_folder, approve, refuse, stop_all, resume, disconnect, activity, stop_screen, set_trust, allow_folders, version_info, open_download, update_now
         ])
         .run(tauri::generate_context!())
         .expect("IOWork could not start");

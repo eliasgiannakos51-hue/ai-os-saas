@@ -26,8 +26,9 @@ const T = {
     trustTitle: "Εμπιστεύομαι τις εντολές μου από το IONEXA",
     trustHow: "Ανοιχτό: ό,τι επιβεβαιώνεις στο chat γίνεται αμέσως εδώ, χωρίς δεύτερη έγκριση. Η απεγκατάσταση και η επανεκκίνηση ρωτούν πάντα εδώ. Ο διακόπτης αλλάζει μόνο από αυτό το παράθυρο.",
     steps: "βήματα",
-    updateText: "Υπάρχει νεότερη έκδοση του IOWork. Κλείσε αυτό, κατέβασε το νέο και βάλ' το στις Εφαρμογές με «Αντικατάσταση».",
-    updateButton: "Κατέβασε τη νέα έκδοση",
+    updateText: "Υπάρχει νεότερη έκδοση του IOWork.",
+    updateButton: "Ενημέρωση τώρα",
+    updating: "Κατεβαίνει η νέα έκδοση… το IOWork θα κλείσει και θα ξανανοίξει μόνο του.",
     version: "Έκδοση",
     needsFolders: "Το IOWork ζητά πρόσβαση στους φακέλους σου:",
     allowFolders: "Επίτρεψε και συνέχισε",
@@ -53,8 +54,9 @@ const T = {
     trustTitle: "I trust my commands from IONEXA",
     trustHow: "On: whatever you confirm in the chat runs here at once, without a second approval. Uninstall and restart always ask here. This switch changes only from this window.",
     steps: "steps",
-    updateText: "A newer IOWork is out. Quit this one, download the new one and replace it in Applications.",
-    updateButton: "Download the new version",
+    updateText: "A newer IOWork is out.",
+    updateButton: "Update now",
+    updating: "Downloading the new version… IOWork will close and open again by itself.",
     version: "Version",
     needsFolders: "IOWork asks for access to your folders:",
     allowFolders: "Allow and continue",
@@ -161,7 +163,21 @@ $("stop").addEventListener("click", async () => {
   render();
 });
 
-$("getUpdate").addEventListener("click", () => invoke("open_download"));
+// One press: the app downloads the newest build, replaces itself (and
+// ends any old copy still running), and opens again (update_now in main.rs).
+$("getUpdate").addEventListener("click", async () => {
+  const b = $("getUpdate");
+  b.disabled = true;
+  b.textContent = T.updating;
+  try {
+    await invoke("update_now");
+  } catch (e) {
+    b.disabled = false;
+    b.textContent = T.updateButton;
+    showError(e);
+    invoke("open_download");
+  }
+});
 invoke("version_info").then((v) => {
   $("version").textContent = `${T.version} ${v.build}`;
   $("update").hidden = !v.newer;

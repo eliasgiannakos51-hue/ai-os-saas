@@ -175,7 +175,13 @@ fn send(shared: &Shared, reports: Vec<Report>) {
         (client(&inner), inner.token.clone())
     };
     let (Ok(c), Some(token)) = (c, token) else { return };
-    for r in reports {
+    for mut r in reports {
+        // Which build answered: IONEXA tells the person their IOWork is an
+        // old copy when a refusal comes without it (2026-12-07 — the owner's
+        // Mac kept answering from the copy installed before the fixes).
+        if let Some(o) = r.result.as_object_mut() {
+            o.insert("build".into(), serde_json::json!(BUILD_SHA.map(|b| b.chars().take(7).collect::<String>()).unwrap_or_else(|| "dev".into())));
+        }
         // Three tries: a lost report leaves the chat waiting for an answer
         // that already happened.
         let mut tries = 0;

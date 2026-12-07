@@ -604,6 +604,12 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
                         {t("computerRefused", { reason: computerReason(msg.computer.result) })}
                       </p>
                     )}
+                    {/* Every report from IOWork 980c3f1 on carries "build"; a
+                        refusal without it came from a copy older than the
+                        fixes, and only replacing it helps (2026-12-07). */}
+                    {msg.status === "computerRefused" && !msg.computer.result?.build && (
+                      <p className="text-[12px] break-words" style={{ color: C.orange }}>{t("computerOldApp")}</p>
+                    )}
                     {msg.status === "computerFailed" && (
                       <p className="text-[12px] break-words" style={{ color: C.orange }}>
                         {t("computerFailed", { reason: computerReason(msg.computer.result) })}

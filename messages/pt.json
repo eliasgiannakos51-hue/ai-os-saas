@@ -5409,6 +5409,7 @@
       "computerAllowFolders": "No seu computador, o IOWork pede acesso a {folders}: toque em «Allow and continue».",
       "computerDone": "Feito no computador.",
       "computerRefused": "O computador não o fez: {reason}",
+      "computerOldApp": "Esta resposta veio de um IOWork antigo no seu computador. Feche-o completamente (⌘Q), apague todos os IOWork das Aplicações e instale o novo pelos botões de download.",
       "computerFailed": "Não aconteceu. {reason}",
       "computerExpired": "O computador não respondeu. O app IOWork está aberto?",
       "noComputer": "Isto acontece no seu computador: conecte-o primeiro em «Computadores», no topo.",

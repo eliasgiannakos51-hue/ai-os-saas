@@ -5409,6 +5409,7 @@
       "computerAllowFolders": "コンピューターの IOWork が {folders} へのアクセスを求めています。「Allow and continue」を押してください。",
       "computerDone": "コンピューターで完了しました。",
       "computerRefused": "コンピューターは実行しませんでした: {reason}",
+      "computerOldApp": "この応答はコンピューター上の古い IOWork から来ました。完全に終了し（⌘Q）、アプリケーションからすべての IOWork を削除して、ダウンロードボタンから新しいものを入れてください。",
       "computerFailed": "実行できませんでした。{reason}",
       "computerExpired": "コンピューターが応答しませんでした。IOWork アプリは開いていますか?",
       "noComputer": "これはあなたのコンピューターで行います。まず上の「コンピューター」から接続してください。",

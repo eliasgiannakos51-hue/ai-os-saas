@@ -178,10 +178,15 @@ $("getUpdate").addEventListener("click", async () => {
     invoke("open_download");
   }
 });
-invoke("version_info").then((v) => {
+// Asked at start AND every 20 minutes: an app left open all day never
+// showed a version that came out after it opened (the owner, 2026-12-08:
+// «δεν είδα κάτι στο IOWork… ενημέρωση»).
+const checkVersion = () => invoke("version_info").then((v) => {
   $("version").textContent = `${T.version} ${v.build}`;
   $("update").hidden = !v.newer;
 }).catch(() => {});
+checkVersion();
+setInterval(checkVersion, 20 * 60 * 1000);
 document.querySelectorAll("[data-t]").forEach((el) => { if (!el.textContent) el.textContent = T[el.dataset.t] ?? ""; });
 
 listen("iowork-changed", render);

@@ -5415,6 +5415,7 @@
       "computerStop": "停止",
       "computerStopped": "已停止。",
       "computerNotPicked": "电脑上的 IOWork 还没有接收。请打开 IOWork；如果显示「Connect」，点击它并在这里的 Computers 中输入代码。",
+      "computerLastSeen": "IOWork 最后一次联系 IONEXA：{when}。",
       "noComputer": "这需要在你的电脑上完成:请先从上方的「电脑」连接它。",
       "computerRunning": "IOWork 正在操作你的电脑… 移动鼠标或在那里点击「停止」即可让它停下。",
       "computerRestarting": "你的电脑将在 60 秒后重启 — 可以在电脑上取消。",

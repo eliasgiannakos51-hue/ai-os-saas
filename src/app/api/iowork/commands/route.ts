@@ -108,10 +108,20 @@ export async function GET(request: Request) {
   if (!id) return NextResponse.json({ ok: false, code: "bad_request" }, { status: 400 });
   const { data } = await supabase
     .from("iowork_commands")
-    .select("id, kind, summary, status, result, created_at, finished_at")
+    .select("id, kind, summary, status, result, created_at, finished_at, device_id")
     .eq("id", id)
     .eq("user_id", user.id)
     .maybeSingle();
   if (!data) return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
-  return NextResponse.json({ ok: true, command: data });
+  // While nobody has taken it: when the computer's IOWork last spoke to
+  // IONEXA. "A minute ago" and "since yesterday" are different fixes — open
+  // and not connected, or not running at all (2026-12-08: three tests in a
+  // row sat untaken and nothing on either screen said which).
+  let deviceSeenAt: string | null = null;
+  if (data.status === "pending") {
+    const { data: dev } = await supabase.from("iowork_devices").select("last_seen_at").eq("id", data.device_id).eq("user_id", user.id).maybeSingle();
+    deviceSeenAt = (dev?.last_seen_at as string | undefined) ?? null;
+  }
+  const { device_id: _device, ...command } = data;
+  return NextResponse.json({ ok: true, command, deviceSeenAt });
 }

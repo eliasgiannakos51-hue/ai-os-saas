@@ -5415,6 +5415,7 @@
       "computerStop": "إيقاف",
       "computerStopped": "تم الإيقاف.",
       "computerNotPicked": "لم يستلمه IOWork على الحاسوب بعد. افتح IOWork؛ إذا ظهر «Connect» فاضغطه وأدخل الرمز هنا في Computers.",
+      "computerLastSeen": "آخر اتصال لـ IOWork بـ IONEXA: {when}.",
       "noComputer": "هذا يتم على حاسوبك: صِله أولًا من «الحواسيب» في الأعلى.",
       "computerRunning": "يستخدم IOWork حاسوبك… حرّك الفأرة أو اضغط «إيقاف» هناك لإيقافه.",
       "computerRestarting": "إعادة التشغيل خلال 60 ثانية على حاسوبك — يمكنك إلغاؤها هناك.",

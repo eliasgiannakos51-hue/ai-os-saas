@@ -5415,6 +5415,7 @@
       "computerStop": "Arrêter",
       "computerStopped": "Arrêté.",
       "computerNotPicked": "IOWork sur l’ordinateur ne l’a pas encore pris. Ouvre IOWork ; s’il affiche « Connect », appuie dessus et saisis le code ici, dans Computers.",
+      "computerLastSeen": "Dernier contact d’IOWork avec IONEXA : {when}.",
       "noComputer": "Cela se fait sur ton ordinateur : connecte-le d’abord depuis « Ordinateurs », en haut.",
       "computerRunning": "IOWork utilise ton ordinateur… Bouge la souris ou appuie sur « Arrêter » là-bas pour l’arrêter.",
       "computerRestarting": "Redémarrage dans 60 secondes sur ton ordinateur — tu peux l’annuler là-bas.",

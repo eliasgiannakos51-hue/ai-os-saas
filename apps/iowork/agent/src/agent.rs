@@ -416,6 +416,19 @@ impl Agent {
         })
     }
 
+    /// Stopped from IONEXA: a command still waiting here is dropped with
+    /// no report (the server already closed it). True when one was.
+    pub fn cancel(&mut self, id: &str) -> bool {
+        let before = self.waiting.len();
+        self.waiting.retain(|w| w.id != id);
+        if self.waiting.len() < before {
+            self.note(id, "stopped from IONEXA", "dropped");
+            true
+        } else {
+            false
+        }
+    }
+
     /// The person pressed Refuse.
     pub fn refuse(&mut self, id: &str) -> Option<Report> {
         let i = self.waiting.iter().position(|w| w.id == id)?;

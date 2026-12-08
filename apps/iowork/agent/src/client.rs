@@ -16,6 +16,16 @@ pub const DEFAULT_BASE: &str = match option_env!("IOWORK_BASE_URL") {
     None => "https://ai-os-saas-five.vercel.app",
 };
 
+/// What one poll answers.
+#[derive(Debug, Default, Deserialize)]
+pub struct Polled {
+    #[serde(default)]
+    pub commands: Vec<WireCommand>,
+    /// Stopped from IONEXA: drop it if waiting, end it if running.
+    #[serde(default)]
+    pub cancelled: Vec<String>,
+}
+
 #[derive(Debug, Clone)]
 pub enum ClientError {
     /// The token is no longer valid (disconnected, or 30 days idle): pair again.
@@ -135,12 +145,13 @@ impl Client {
     /// approval lives only in the app's memory), instead of leaving the
     /// chat waiting for it.
     pub fn poll(&self, token: &str, started: bool) -> Result<Vec<WireCommand>, ClientError> {
-        #[derive(Deserialize)]
-        struct Answer {
-            #[serde(default)]
-            commands: Vec<WireCommand>,
-        }
-        let a: Answer = self
+        Ok(self.poll_all(token, started)?.commands)
+    }
+
+    /// The poll with everything it answers: new commands, and the ids the
+    /// person stopped from IONEXA (the Stop button, 2026-12-08).
+    pub fn poll_all(&self, token: &str, started: bool) -> Result<Polled, ClientError> {
+        let a: Polled = self
             .agent
             .post(&format!("{}/api/iowork/device/poll", self.base))
             .set("Authorization", &format!("Bearer {token}"))
@@ -148,7 +159,7 @@ impl Client {
             .map_err(err)?
             .into_json()
             .map_err(|e| ClientError::Network(e.to_string()))?;
-        Ok(a.commands)
+        Ok(a)
     }
 
     /// One look, one action (POST /api/iowork/device/step).

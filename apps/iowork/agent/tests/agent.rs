@@ -358,3 +358,20 @@ fn the_first_poll_says_the_app_just_started() {
     assert!(seen[0].contains("\"started\":true"));
     assert!(seen[1].contains("\"started\":false"));
 }
+
+// 2026-12-08, the Stop button: the poll carries what the person stopped,
+// and a command still waiting for the press is dropped.
+#[test]
+fn a_command_stopped_from_ionexa_is_dropped_here() {
+    let (addr, h) = serve(vec![r#"{"ok":true,"commands":[],"cancelled":["c9"]}"#]);
+    let c = Client::new(&addr).unwrap();
+    let p = c.poll_all("tok_abcdefghijklmnopqrstuvwxyz", false).unwrap();
+    assert_eq!(p.cancelled, vec!["c9".to_string()]);
+    h.join().unwrap();
+
+    let (_d, mut a) = setup();
+    assert_eq!(a.receive(cmd("c9", "trash", json!({ "path": "Documents/reports/q3.txt" }))).status, "awaiting_approval");
+    assert!(a.cancel("c9"));
+    assert!(a.waiting().is_empty());
+    assert!(!a.cancel("c9"), "only once");
+}

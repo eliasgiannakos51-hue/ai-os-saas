@@ -5412,6 +5412,8 @@
       "computerOldApp": "Questa risposta viene da un vecchio IOWork sul tuo computer. Chiudilo del tutto (⌘Q), elimina ogni IOWork da Applicazioni e installa il nuovo dai pulsanti di download.",
       "computerFailed": "Non è riuscito. {reason}",
       "computerExpired": "Il computer non ha risposto. Apri IOWork; se mostra «Connect», ricollegalo da Computers e invia di nuovo.",
+      "computerStop": "Ferma",
+      "computerStopped": "Fermato.",
       "computerNotPicked": "IOWork sul computer non l’ha ancora preso. Apri IOWork; se mostra «Connect», premilo e inserisci il codice qui, in Computers.",
       "noComputer": "Questo avviene sul tuo computer: collegalo prima da «Computer», in alto.",
       "computerRunning": "IOWork sta usando il tuo computer… Muovi il mouse o premi «Ferma» lì per fermarlo.",

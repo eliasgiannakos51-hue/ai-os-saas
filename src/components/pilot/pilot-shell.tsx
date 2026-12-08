@@ -58,7 +58,7 @@ type PilotStatus =
   | "thinking" | "awaiting" | "opened" | "openingApp" | "openedApp" | "appUnsure" | "blocked" | "cancelled"
   | "unsupported" | "needsLink" | "noCredits" | "aiFailed" | "noting" | "noted" | "noteFailed"
   | "needsComputer"
-  | "computerSending" | "computerWaiting" | "computerApprove" | "computerRunning" | "computerDone" | "computerRefused" | "computerFailed" | "computerExpired";
+  | "computerSending" | "computerWaiting" | "computerApprove" | "computerRunning" | "computerDone" | "computerRefused" | "computerFailed" | "computerExpired" | "computerStopped";
 
 /** One operation for the connected computer, and what it answered. */
 type ComputerPlan = {
@@ -80,6 +80,9 @@ type PilotMessage =
 /** How long the screen follows a command: the person may take a while to press Approve. */
 // Past the computer's own ceiling for a screen task (90 minutes, core
 // screen.rs): a long list is followed to its end, not dropped at 20 minutes.
+/** Where this browser keeps the IOWork conversation, and how much of it. */
+const STORE_KEY = "iowork-chat-v1";
+const KEPT_MESSAGES = 60;
 /** How long a command may sit untaken before the chat says IOWork is not listening. */
 const NOT_PICKED_MS = 20_000;
 const COMPUTER_FOLLOW_MS = 100 * 60 * 1000;
@@ -285,7 +288,19 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
       }
       const commandId = data.id;
       patchComputer(id, "computerWaiting", { commandId });
-      const started = Date.now();
+      await follow(id, commandId);
+    } catch {
+      patchComputer(id, "computerFailed", { result: null });
+    }
+  };
+
+  // Follows one command to its end. Also picked up again after a refresh or
+  // a closed tab (the owner, 2026-12-08: «να μη σταματάει η δουλειά αν
+  // κάνεις refresh ή κλείσεις»): the work itself lives on the server and the
+  // computer, so only this watching has to start again (STORE_KEY below).
+  const follow = async (id: string, commandId: string, since: number = Date.now()) => {
+    try {
+      const started = since;
       while (Date.now() - started < COMPUTER_FOLLOW_MS) {
         await pauseBeforeAsking();
         const poll = await fetch(`/api/iowork/commands?id=${encodeURIComponent(commandId)}`).catch(() => null);
@@ -301,13 +316,52 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
         else if (c.status === "done") return patchComputer(id, "computerDone", { result: c.result });
         else if (c.status === "refused") return patchComputer(id, "computerRefused", { result: c.result });
         else if (c.status === "failed") return patchComputer(id, "computerFailed", { result: c.result });
-        else if (c.status === "expired" || c.status === "cancelled") return patchComputer(id, "computerExpired");
+        else if (c.status === "cancelled") return patchComputer(id, "computerStopped");
+        else if (c.status === "expired") return patchComputer(id, "computerExpired");
       }
       patchComputer(id, "computerExpired");
     } catch {
       patchComputer(id, "computerFailed", { result: null });
     }
   };
+
+  // STOP (2026-12-08): ends it in IONEXA at once, and on the computer at
+  // its next step (api/iowork/commands DELETE → the poll's "cancelled").
+  const stopComputer = async (id: string, commandId: string) => {
+    const res = await fetch(`/api/iowork/commands?id=${encodeURIComponent(commandId)}`, { method: "DELETE" }).catch(() => null);
+    if (res?.ok) patchComputer(id, "computerStopped");
+  };
+
+  // KEPT ACROSS A REFRESH OR A CLOSED TAB: the conversation, in this
+  // browser. What was still on its way to the computer is followed again.
+  const [restored, setRestored] = useState(false);
+  useEffect(() => {
+    let kept: PilotMessage[] = [];
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (raw) kept = (JSON.parse(raw) as PilotMessage[]).map((m) => ({ ...m, at: new Date(m.at) }));
+    } catch { /* nothing kept */ }
+    const live: { id: string; commandId: string; at: number }[] = [];
+    kept = kept.map((m) => {
+      if (m.role !== "pilot") return m;
+      // A question to the model that a refresh cut off has no answer to wait for.
+      if (m.status === "thinking") return { ...m, status: "aiFailed" as const };
+      if (m.status === "computerSending") return { ...m, status: "computerFailed" as const };
+      if ((m.status === "computerWaiting" || m.status === "computerApprove" || m.status === "computerRunning") && m.computer?.commandId) {
+        live.push({ id: m.id, commandId: m.computer.commandId, at: m.at.getTime() });
+      }
+      return m;
+    });
+    if (kept.length > 0) setMessages(kept);
+    setRestored(true);
+    for (const l of live) void follow(l.id, l.commandId, l.at);
+    // Once, on arriving.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (!restored) return;
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(messages.slice(-KEPT_MESSAGES))); } catch { /* this visit only */ }
+  }, [messages, restored]);
 
   // The computer is connected now? Then the kept plan goes to it.
   const sendWhenConnected = async (id: string, waiting: Omit<ComputerPlan, "device">) => {
@@ -630,6 +684,16 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
                       </pre>
                     )}
                     {msg.status === "computerExpired" && <p className="text-[12px]" style={{ color: C.orange }}>{t("computerExpired")}</p>}
+                    {msg.status === "computerStopped" && <p className="text-[12px]" style={{ color: C.textSub }}>{t("computerStopped")}</p>}
+                    {(msg.status === "computerWaiting" || msg.status === "computerApprove" || msg.status === "computerRunning") && msg.computer.commandId && (
+                      <div>
+                        <button type="button" onClick={() => void stopComputer(msg.id, msg.computer!.commandId!)}
+                          className="inline-flex min-h-[44px] items-center gap-2 rounded-item px-4 text-xs font-semibold hover:opacity-80"
+                          style={{ background: C.node, color: C.red, border: `1px solid ${C.border}` }}>
+                          {t("computerStop")}
+                        </button>
+                      </div>
+                    )}
                     {msg.status === "cancelled" && <p className="text-[12px]" style={{ color: C.textSub }}>{t("cancelled")}</p>}
                   </>
                 ) : msg.notePlan ? (

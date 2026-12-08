@@ -10,6 +10,9 @@ export const dynamic = "force-dynamic";
 
 /** How long a new copy of the app has to take a command before an old copy closes it. */
 const OLD_COPY_GRACE_MS = 30_000;
+
+/** How long a stop is repeated to the computer: past the longest a list can run (90 minutes). */
+const STOPPED_TELL_MS = 2 * 60 * 60 * 1000;
 export const fetchCache = "force-no-store";
 
 // @service-role-justified token-auth — the computer has no session; its
@@ -87,7 +90,18 @@ export async function POST(request: Request) {
       const got = new Set((claimed ?? []).map((c) => c.id as string));
       handed = (pending ?? []).filter((c) => got.has(c.id as string));
     }
-    return NextResponse.json({ ok: true, device: { id: device.id, label: device.label }, commands: handed });
+    // STOPPED FROM IONEXA (the owner, 2026-12-08: a Stop button like the
+    // other tools'): what this computer was given and the person stopped
+    // since. The app drops it if it is still waiting for a press, and a
+    // running list or screen task ends at its next step.
+    const { data: stopped } = await admin
+      .from("iowork_commands")
+      .select("id")
+      .eq("device_id", device.id)
+      .eq("status", "cancelled")
+      .gt("finished_at", new Date(now - STOPPED_TELL_MS).toISOString())
+      .limit(50);
+    return NextResponse.json({ ok: true, device: { id: device.id, label: device.label }, commands: handed, cancelled: (stopped ?? []).map((r) => r.id as string) });
   } catch (err) {
     logApiError("/api/iowork/device/poll", err);
     return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });

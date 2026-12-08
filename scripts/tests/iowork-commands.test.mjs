@@ -65,6 +65,15 @@ check("poll: stale commands expire instead of running late", /status: "expired"[
   const client = readFileSync("apps/iowork/agent/src/client.rs", "utf8");
   check("the app sends started in every poll", /json!\(\{ "started": started/.test(client));
 }
+{
+  // 2026-12-08, the Stop button: the person's own row (RLS read first),
+  // only what is not finished, and the computer is told on its poll.
+  const cmds = readFileSync("src/app/api/iowork/commands/route.ts", "utf8");
+  const del = cmds.slice(cmds.indexOf("export async function DELETE"));
+  check("stop: only the person's own command, read under RLS first", /supabase\.from\("iowork_commands"\)\.select\("id"\)\.eq\("id", id\)\.eq\("user_id", user\.id\)/.test(del) && /if \(!own\) return/.test(del));
+  check("stop: only what is not finished becomes cancelled", /status: "cancelled"[\s\S]{0,200}\.in\("status", \["pending", "delivered", "awaiting_approval", "running"\]\)/.test(del));
+  check("stop: the computer hears it on its poll", /\.eq\("status", "cancelled"\)[\s\S]{0,200}cancelled: \(stopped \?\? \[\]\)/.test(poll));
+}
 check("result: only this device's rows", /\.eq\("device_id", device\.id\)/.test(result));
 check("result: a final status is never overwritten", /\.not\("status", "in"/.test(result));
 check("result: the server cannot be told 'cancelled'/'expired' by the computer", !c.DEVICE_STATUSES.includes("cancelled") && !c.DEVICE_STATUSES.includes("expired"));

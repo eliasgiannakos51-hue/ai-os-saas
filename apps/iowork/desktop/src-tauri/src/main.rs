@@ -85,6 +85,15 @@ fn lock(shared: &Shared) -> MutexGuard<'_, Inner> {
 /// but outside the lock, so the window and the polling keep going.
 static RUN: Mutex<()> = Mutex::new(());
 
+/// Commands the person stopped from IONEXA (the Stop button, 2026-12-08),
+/// as the poll reports them: a running list or screen task ends at its next
+/// step, a restart's countdown ends, a waiting one is dropped.
+static CANCELLED: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+fn stopped_from_ionexa(id: &str) -> bool {
+    CANCELLED.lock().unwrap_or_else(|e| e.into_inner()).iter().any(|c| c == id)
+}
+
 #[derive(Serialize)]
 struct WaitingView {
     id: String,
@@ -354,7 +363,7 @@ fn approve_now(app: &AppHandle, shared: &Shared, id: &str) {
     if let Some(command_id) = restart {
         let (app, shared) = (app.clone(), shared.clone());
         std::thread::spawn(move || {
-            let restarted = run_restart_blocking(&app, &shared);
+            let restarted = run_restart_blocking(&app, &shared, &command_id);
             let report = lock(&shared).agent.restart_ended(&command_id, restarted);
             send(&shared, vec![report]);
             changed(&app);
@@ -550,6 +559,10 @@ fn run_batch(app: &AppHandle, shared: &Shared, id: &str, steps: Vec<Parsed>) {
     let mut done: Vec<serde_json::Value> = Vec::new();
     let mut failed = false;
     for (i, step) in steps.into_iter().enumerate() {
+        if stopped_from_ionexa(id) {
+            // IONEXA closed it already: nothing more to run or to report.
+            return;
+        }
         if lock(&shared).agent.is_stopped() {
             done.push(serde_json::json!({ "status": "refused", "say": "Stop everything" }));
             failed = true;
@@ -558,7 +571,7 @@ fn run_batch(app: &AppHandle, shared: &Shared, id: &str, steps: Vec<Parsed>) {
         let entry = match step {
             Parsed::Folders => serde_json::json!({ "summary": "list the allowed folders", "status": "done", "result": lock(&shared).agent.folders_json() }),
             Parsed::Op(iowork_core::ops::Op::Restart) => {
-                let restarted = run_restart_blocking(app, shared);
+                let restarted = run_restart_blocking(app, shared, id);
                 serde_json::json!({ "summary": "restart", "status": if restarted { "done" } else { "refused" } })
             }
             Parsed::Op(op) => {
@@ -676,7 +689,7 @@ fn overlay(app: &AppHandle, restart_secs: Option<u64>) -> Option<tauri::WebviewW
 
 /// 60 seconds on top of everything with Cancel, then the system's own
 /// restart (programs may still ask to save). True when it restarted.
-fn run_restart_blocking(app: &AppHandle, shared: &Shared) -> bool {
+fn run_restart_blocking(app: &AppHandle, shared: &Shared, command_id: &str) -> bool {
     while SCREEN_BUSY.compare_exchange(false, true, Ordering::SeqCst, Ordering::SeqCst).is_err() {
         if lock(&shared).agent.is_stopped() {
             return false;
@@ -688,7 +701,7 @@ fn run_restart_blocking(app: &AppHandle, shared: &Shared) -> bool {
     let mut cancelled = false;
     for _ in 0..(RESTART_COUNTDOWN_SECS * 4) {
         std::thread::sleep(Duration::from_millis(250));
-        if OVERLAY_STOP.load(Ordering::SeqCst) || lock(&shared).agent.is_stopped() {
+        if OVERLAY_STOP.load(Ordering::SeqCst) || lock(&shared).agent.is_stopped() || stopped_from_ionexa(command_id) {
             cancelled = true;
             break;
         }
@@ -723,7 +736,7 @@ fn run_screen_blocking(app: &AppHandle, shared: &Shared, command_id: &str, step_
     let ending = match (c, token, ready.and_then(|_| hands::RealHands::new())) {
         (Ok(client), Some(token), Ok(mut hands)) => {
             let mut brain = ClientBrain { client, token, command_id: command_id.to_string(), step_index };
-            let mut stopped = || OVERLAY_STOP.load(Ordering::SeqCst) || lock(&shared).agent.is_stopped();
+            let mut stopped = || OVERLAY_STOP.load(Ordering::SeqCst) || lock(&shared).agent.is_stopped() || stopped_from_ionexa(command_id);
             screen_task::run(&mut session, &mut hands, &mut brain, &mut stopped)
         }
         (_, None, _) => screen_task::Ending { status: "failed", say: "not connected to IONEXA".into(), steps: 0 },
@@ -844,7 +857,31 @@ fn run_loop(app: AppHandle, shared: Shared) {
         }
 
         let token = token.unwrap();
-        let polled = c.poll(&token, started);
+        let polled = c.poll_all(&token, started).map(|p| {
+            if !p.cancelled.is_empty() {
+                let mut dropped = false;
+                {
+                    let mut inner = lock(&shared);
+                    for id in &p.cancelled {
+                        dropped |= inner.agent.cancel(id);
+                    }
+                }
+                let mut known = CANCELLED.lock().unwrap_or_else(|e| e.into_inner());
+                for id in p.cancelled {
+                    if !known.contains(&id) {
+                        known.push(id);
+                    }
+                }
+                // Only the newest are ever asked about; the list stays small.
+                let excess = known.len().saturating_sub(200);
+                known.drain(..excess);
+                drop(known);
+                if dropped {
+                    changed(&app);
+                }
+            }
+            p.commands
+        });
         if polled.is_ok() {
             started = false;
             // An old "no answer from IONEXA" goes once IONEXA answers again.

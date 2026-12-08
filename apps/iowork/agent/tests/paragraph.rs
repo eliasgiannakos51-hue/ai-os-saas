@@ -269,3 +269,32 @@ fn the_list_of_2026_12_07_asks_and_a_missing_documents_says_so() {
     assert!(agent.waiting().is_empty(), "not asked again");
     let _ = fs::remove_dir_all(&home);
 }
+
+/// The short test of 2026-12-08, as the planner may write it — with the
+/// Greek name of the Desktop — on a computer that allowed nothing: one ask
+/// for Desktop, then five steps for one press.
+#[test]
+fn the_desktop_test_of_2026_12_08_asks_once_then_is_ready() {
+    use iowork_core::guard::known_folder_path;
+    let d = "Επιφάνεια εργασίας/Αποτέλεσμα IOWork";
+    let step = |k: &str, a: Value| serde_json::json!({ "kind": k, "args": a });
+    let steps = vec![
+        step("create_dir", serde_json::json!({ "path": d })),
+        step("write_file", serde_json::json!({ "path": format!("{d}/αναφορά.txt"), "text": "Το IOWork δουλεύει! Δοκιμή 8 Δεκεμβρίου" })),
+        step("read", serde_json::json!({ "path": format!("{d}/αναφορά.txt") })),
+        step("screenshot", serde_json::json!({ "folder": d })),
+        step("open_folder", serde_json::json!({ "path": d })),
+    ];
+    let cmd = WireCommand { id: "dec8".into(), kind: "batch".into(), args: serde_json::json!({ "steps": steps }).as_object().unwrap().clone(), summary: "5 steps".into() };
+    let home = std::env::temp_dir().join(format!("iowork-dec8-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&home);
+    fs::create_dir_all(home.join("Desktop")).unwrap();
+    let mut agent = Agent::new(Roots::new(), None);
+    let r = agent.receive(cmd);
+    assert_eq!(r.status, "awaiting_approval", "{:?}", r.result);
+    assert_eq!(r.result["needsFolders"], serde_json::json!(["Desktop"]));
+    let again = agent.allow_folders_and_retry("dec8", &[known_folder_path(&home, "Desktop").unwrap()]).unwrap();
+    assert_eq!(again.status, "awaiting_approval", "{:?}", again.result);
+    assert_eq!(agent.waiting()[0].step_count(), 5);
+    let _ = fs::remove_dir_all(&home);
+}

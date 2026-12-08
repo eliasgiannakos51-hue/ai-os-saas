@@ -337,12 +337,16 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
   const follow = async (id: string, commandId: string, since: number = Date.now()) => {
     try {
       const started = since;
+      // When the computer's IOWork last spoke to IONEXA, kept for the
+      // closing line too: «did not answer» alone said nothing about why.
+      let seenAt: string | null = null;
       while (Date.now() - started < COMPUTER_FOLLOW_MS) {
         await pauseBeforeAsking();
         const poll = await fetch(`/api/iowork/commands?id=${encodeURIComponent(commandId)}`).catch(() => null);
         const body = poll ? ((await poll.json().catch(() => null)) as { command?: { status: string; result: Record<string, unknown> | null }; deviceSeenAt?: string | null } | null) : null;
         const c = body?.command;
         if (!c) continue;
+        if (body?.deviceSeenAt) seenAt = body.deviceSeenAt;
         // Not taken in 20 seconds: the app polls every few, so IOWork is not
         // open, or open but not connected. Said now, not after the ten
         // minutes it takes to expire (2026-12-07).
@@ -353,9 +357,9 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
         else if (c.status === "refused") return patchComputer(id, "computerRefused", { result: c.result });
         else if (c.status === "failed") return patchComputer(id, "computerFailed", { result: c.result });
         else if (c.status === "cancelled") return patchComputer(id, "computerStopped");
-        else if (c.status === "expired") return patchComputer(id, "computerExpired");
+        else if (c.status === "expired") return patchComputer(id, "computerExpired", { result: { seenAt } });
       }
-      patchComputer(id, "computerExpired");
+      patchComputer(id, "computerExpired", { result: { seenAt } });
     } catch {
       patchComputer(id, "computerFailed", { result: null });
     }
@@ -881,7 +885,16 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
                         {resultLines(msg.computer.result).join("\n")}
                       </pre>
                     )}
-                    {msg.status === "computerExpired" && <p className="text-[12px]" style={{ color: C.orange }}>{t("computerExpired")}</p>}
+                    {msg.status === "computerExpired" && (
+                      <p className="text-[12px] break-words" style={{ color: C.orange }}>
+                        {t("computerExpired")}{" "}
+                        <span style={{ color: C.textSub }}>
+                          {typeof msg.computer.result?.seenAt === "string"
+                            ? t("computerLastSeen", { when: formatDateTime(msg.computer.result.seenAt, locale) })
+                            : t("computerNeverSeen")}
+                        </span>
+                      </p>
+                    )}
                     {msg.status === "computerStopped" && <p className="text-[12px]" style={{ color: C.textSub }}>{t("computerStopped")}</p>}
                     {(msg.status === "computerWaiting" || msg.status === "computerApprove" || msg.status === "computerRunning") && msg.computer.commandId && (
                       <div>

@@ -5413,6 +5413,7 @@
       "computerFailed": "未能完成。{reason}",
       "computerExpired": "电脑没有回应。请打开 IOWork；如果显示「Connect」，请在 Computers 中重新连接，然后再发送一次。",
       "computerStop": "停止",
+      "computerNeverSeen": "等待期间，电脑上的 IOWork 完全没有联系 IONEXA。",
       "history": "历史",
       "newChat": "新对话",
       "historyEmpty": "还没有保存的对话。",

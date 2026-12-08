@@ -5413,6 +5413,7 @@
       "computerFailed": "Cela n’a pas abouti. {reason}",
       "computerExpired": "L’ordinateur n’a pas répondu. Ouvre IOWork ; s’il affiche « Connect », reconnecte-le depuis Computers et renvoie la demande.",
       "computerStop": "Arrêter",
+      "computerNeverSeen": "L’IOWork de l’ordinateur n’a pas contacté IONEXA pendant l’attente.",
       "history": "Historique",
       "newChat": "Nouvelle discussion",
       "historyEmpty": "Aucune conversation enregistrée pour l’instant.",

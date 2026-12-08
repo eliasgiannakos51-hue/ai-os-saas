@@ -477,6 +477,12 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
   },
   {
     kind: "table",
+    table: "iowork_chats",
+    migration: "20261208000000_iowork_chats.sql",
+    breaks: "The IOWork page keeps no history: «Ιστορικό» says it is not available and each conversation lives only in the browser it was typed in, lost on another device or after clearing the browser",
+  },
+  {
+    kind: "table",
     table: "telegram_links",
     migration: "20261031000001_telegram_link.sql",
     breaks: "The whole Connect page goes down to a «not ready yet» Telegram section: the account can connect no chat, and a chat that was connected before loses the right to command Ionexa with nothing on screen saying why",

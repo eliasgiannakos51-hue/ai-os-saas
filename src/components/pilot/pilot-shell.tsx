@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useRef, useEffect, type ReactNode } from "react";
-import { useTranslations } from "next-intl";
-import { Laptop, Monitor, Send, CheckCircle2, ExternalLink, ArrowRight, Globe, FileText, Music, Video, Mail, MessageSquare, ShoppingCart, Calendar, Map, Languages, Search, XCircle, AlertTriangle } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { formatDateTime } from "@/lib/format-number";
+import { History, Plus, Trash2, FolderOpen, Laptop, Monitor, Send, CheckCircle2, ExternalLink, ArrowRight, Globe, FileText, Music, Video, Mail, MessageSquare, ShoppingCart, Calendar, Map, Languages, Search, XCircle, AlertTriangle } from "lucide-react";
 import { planCommand, type PilotPlan, type PilotPrevious, type PilotStepKey } from "@/lib/pilot/intent";
 import { ChatComposer, type ChatComposerHandle } from "@/components/chat/chat-composer";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
@@ -82,6 +83,40 @@ type PilotMessage =
 // screen.rs): a long list is followed to its end, not dropped at 20 minutes.
 /** Where this browser keeps the IOWork conversation, and how much of it. */
 const STORE_KEY = "iowork-chat-v1";
+const CHAT_ID_KEY = "iowork-chat-id-v1";
+/** A save to the account waits this long after the last change. */
+const SAVE_AFTER_MS = 800;
+
+/** Messages back from storage or the account: dates as dates. */
+function revive(list: PilotMessage[]): PilotMessage[] {
+  return (Array.isArray(list) ? list : []).map((m) => ({ ...m, at: new Date(m.at) }));
+}
+
+/**
+ * The folders a job worked in, for «Άνοιξε στον υπολογιστή»: a folder it
+ * made or opened, and the folder of every file it wrote, copied, moved,
+ * renamed or saved a screenshot in. At most five, in the order met.
+ */
+function touchedFolders(command: IoworkCommand): string[] {
+  const steps: { kind: string; args: Record<string, unknown> }[] =
+    command.kind === "batch" && Array.isArray((command.args as { steps?: unknown }).steps)
+      ? ((command.args as { steps: { kind: string; args: Record<string, unknown> }[] }).steps)
+      : [{ kind: command.kind, args: command.args as Record<string, unknown> }];
+  const out: string[] = [];
+  const add = (p: unknown, isFolder: boolean) => {
+    if (typeof p !== "string" || !p.includes("/") && !isFolder) return;
+    const folder = isFolder ? p : p.slice(0, p.lastIndexOf("/"));
+    if (folder && !out.includes(folder)) out.push(folder);
+  };
+  for (const st of steps) {
+    const a = st.args ?? {};
+    if (st.kind === "create_dir" || st.kind === "open_folder") add(a.path, true);
+    else if (st.kind === "screenshot") add(a.folder, true);
+    else if (st.kind === "write_file" || st.kind === "rename") add(a.path, false);
+    else if (st.kind === "copy" || st.kind === "move") add(a.to, false);
+  }
+  return out.slice(0, 5);
+}
 const KEPT_MESSAGES = 60;
 /** How long a command may sit untaken before the chat says IOWork is not listening. */
 const NOT_PICKED_MS = 20_000;
@@ -154,6 +189,7 @@ const clock = (s: number) => {
 
 export function PilotShell({ title, computers }: { title?: string; computers?: ReactNode } = {}) {
   const t = useTranslations("dashboard.pilot");
+  const locale = useLocale();
   const heading = title ?? t("title");
   const [showComputers, setShowComputers] = useState(false);
   const [permitted, setPermitted] = useState(false);
@@ -339,7 +375,9 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
     let kept: PilotMessage[] = [];
     try {
       const raw = localStorage.getItem(STORE_KEY);
-      if (raw) kept = (JSON.parse(raw) as PilotMessage[]).map((m) => ({ ...m, at: new Date(m.at) }));
+      if (raw) kept = revive(JSON.parse(raw) as PilotMessage[]);
+      const kid = localStorage.getItem(CHAT_ID_KEY);
+      if (kid) setChatId(kid);
     } catch { /* nothing kept */ }
     const live: { id: string; commandId: string; at: number }[] = [];
     kept = kept.map((m) => {
@@ -355,6 +393,7 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
     if (kept.length > 0) setMessages(kept);
     setRestored(true);
     for (const l of live) void follow(l.id, l.commandId, l.at);
+    void loadHistory();
     // Once, on arriving.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -362,6 +401,98 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
     if (!restored) return;
     try { localStorage.setItem(STORE_KEY, JSON.stringify(messages.slice(-KEPT_MESSAGES))); } catch { /* this visit only */ }
   }, [messages, restored]);
+
+  // THE HISTORY (the owner, 2026-12-08: «σαν chat, με το history»): every
+  // conversation is saved to the account (api/iowork/chats), a moment after
+  // it changes, and listed under «Ιστορικό». Before its migration is run
+  // the routes say migration_missing and only this browser keeps it.
+  const [chatId, setChatId] = useState<string | null>(null);
+  const [history, setHistory] = useState<{ id: string; title: string; updated_at: string }[] | null>(null);
+  const [showHistory, setShowHistory] = useState(false);
+  const savingFor = useRef<string | null>(null);
+  const loadHistory = async () => {
+    const res = await fetch("/api/iowork/chats").catch(() => null);
+    const body = res ? ((await res.json().catch(() => null)) as { ok?: boolean; chats?: { id: string; title: string; updated_at: string }[] } | null) : null;
+    setHistory(body?.ok ? body.chats ?? [] : null);
+  };
+  useEffect(() => {
+    if (!restored || messages.length === 0) return;
+    const timer = window.setTimeout(async () => {
+      const firstSaid = messages.find((m) => m.role === "user");
+      const title = firstSaid && firstSaid.role === "user" ? firstSaid.text.slice(0, 80) : "IOWork";
+      const payload = JSON.stringify({ title, messages: messages.slice(-KEPT_MESSAGES) });
+      if (chatId) {
+        await fetch(`/api/iowork/chats/${encodeURIComponent(chatId)}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: payload }).catch(() => null);
+        return;
+      }
+      // One new row per conversation, even if two saves overlap.
+      if (savingFor.current === "new") return;
+      savingFor.current = "new";
+      const res = await fetch("/api/iowork/chats", { method: "POST", headers: { "Content-Type": "application/json" }, body: payload }).catch(() => null);
+      const body = res ? ((await res.json().catch(() => null)) as { ok?: boolean; id?: string } | null) : null;
+      savingFor.current = null;
+      if (body?.ok && body.id) {
+        setChatId(body.id);
+        try { localStorage.setItem(CHAT_ID_KEY, body.id); } catch { /* this visit only */ }
+        void loadHistory();
+      }
+    }, SAVE_AFTER_MS);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [messages, restored, chatId]);
+
+  const newChat = () => {
+    setMessages([]);
+    setChatId(null);
+    try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(CHAT_ID_KEY); } catch { /* nothing kept */ }
+    setShowHistory(false);
+  };
+  const openChat = async (cid: string) => {
+    const res = await fetch(`/api/iowork/chats/${encodeURIComponent(cid)}`).catch(() => null);
+    const body = res ? ((await res.json().catch(() => null)) as { ok?: boolean; chat?: { id: string; messages: PilotMessage[] } } | null) : null;
+    if (!body?.ok || !body.chat) return;
+    const kept = revive(body.chat.messages ?? []);
+    setMessages(kept);
+    setChatId(body.chat.id);
+    try { localStorage.setItem(CHAT_ID_KEY, body.chat.id); } catch { /* this visit only */ }
+    setShowHistory(false);
+    // What was still on its way is followed again, as after a refresh.
+    for (const m of kept) {
+      if (m.role === "pilot" && (m.status === "computerWaiting" || m.status === "computerApprove" || m.status === "computerRunning") && m.computer?.commandId) {
+        void follow(m.id, m.computer.commandId, m.at.getTime());
+      }
+    }
+  };
+  const deleteChat = async (cid: string) => {
+    await fetch(`/api/iowork/chats/${encodeURIComponent(cid)}`, { method: "DELETE" }).catch(() => null);
+    if (cid === chatId) newChat();
+    void loadHistory();
+  };
+
+  // «ΔΕΙΞΕ ΜΟΥ ΣΤΟΝ ΥΠΟΛΟΓΙΣΤΗ» (2026-12-08): a finished job lists the
+  // folders it worked in, and one press opens that folder on the computer
+  // (an open_folder command — the computer still asks for its own press,
+  // unless the person trusts their commands there).
+  const [opening, setOpening] = useState<Record<string, "sent" | "done" | "failed">>({});
+  const openOnComputer = async (key: string, deviceId: string, folder: string) => {
+    setOpening((o) => ({ ...o, [key]: "sent" }));
+    const res = await fetch("/api/iowork/commands", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ deviceId, kind: "open_folder", args: { path: folder } }),
+    }).catch(() => null);
+    const data = res ? ((await res.json().catch(() => null)) as { ok?: boolean; id?: string } | null) : null;
+    if (!data?.ok || !data.id) return setOpening((o) => ({ ...o, [key]: "failed" }));
+    const started = Date.now();
+    while (Date.now() - started < 10 * 60 * 1000) {
+      await pauseBeforeAsking();
+      const poll = await fetch(`/api/iowork/commands?id=${encodeURIComponent(data.id)}`).catch(() => null);
+      const c = poll ? ((await poll.json().catch(() => null)) as { command?: { status: string } } | null)?.command : null;
+      if (c?.status === "done") return setOpening((o) => ({ ...o, [key]: "done" }));
+      if (c && ["refused", "failed", "cancelled", "expired"].includes(c.status)) return setOpening((o) => ({ ...o, [key]: "failed" }));
+    }
+    setOpening((o) => ({ ...o, [key]: "failed" }));
+  };
 
   // The computer is connected now? Then the kept plan goes to it.
   const sendWhenConnected = async (id: string, waiting: Omit<ComputerPlan, "device">) => {
@@ -517,19 +648,49 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
           <h1 className="text-sm font-semibold" style={{ color: C.text }}>{heading}</h1>
           <span className="text-[10px]" style={{ color: C.green }}>● {t("connected")}</span>
         </div>
+        <button type="button" onClick={() => { setShowHistory((v) => !v); void loadHistory(); }} aria-expanded={showHistory}
+          className="ms-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-item px-3 text-[11px] hover:opacity-80"
+          style={{ color: showHistory ? C.text : C.textSub, background: showHistory ? C.node : "transparent" }}>
+          <History className="h-3.5 w-3.5" /> {t("history")}
+        </button>
+        <button type="button" onClick={newChat}
+          className="inline-flex min-h-[44px] items-center gap-1.5 rounded-item px-3 text-[11px] hover:opacity-80" style={{ color: C.textSub }}>
+          <Plus className="h-3.5 w-3.5" /> {t("newChat")}
+        </button>
         {computers && (
           <button type="button" onClick={() => setShowComputers((v) => !v)} aria-expanded={showComputers}
-            className="ms-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-item px-3 text-[11px] hover:opacity-80"
+            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-item px-3 text-[11px] hover:opacity-80"
             style={{ color: showComputers ? C.text : C.textSub, background: showComputers ? C.node : "transparent" }}>
             <Laptop className="h-3.5 w-3.5" /> {t("computers")}
           </button>
         )}
-        <button type="button" onClick={revoke} className={`${computers ? "" : "ms-auto "}min-h-[44px] rounded-item px-3 text-[11px] hover:opacity-80`} style={{ color: C.textSub }}>
+        <button type="button" onClick={revoke} className="min-h-[44px] rounded-item px-3 text-[11px] hover:opacity-80" style={{ color: C.textSub }}>
           {t("revoke")}
         </button>
       </div>
       {/* THE CONNECTED COMPUTERS, one press away: connect one with its code,
           see what is connected, disconnect (components/iowork/iowork-devices.tsx). */}
+      {showHistory && (
+        <div className="px-4 py-3" style={{ borderBottom: `1px solid ${C.border}`, background: C.panel }}>
+          <div className="mx-auto max-w-3xl space-y-1">
+            {history === null && <p className="text-[12px]" style={{ color: C.textSub }}>{t("historyUnavailable")}</p>}
+            {history !== null && history.length === 0 && <p className="text-[12px]" style={{ color: C.textSub }}>{t("historyEmpty")}</p>}
+            {history?.map((h) => (
+              <div key={h.id} className="flex items-center gap-2">
+                <button type="button" onClick={() => void openChat(h.id)}
+                  className="min-h-[44px] min-w-0 flex-1 truncate rounded-item px-3 text-start text-[12px] hover:opacity-80"
+                  style={{ background: h.id === chatId ? C.node : "transparent", color: C.text }}>
+                  {h.title} <span style={{ color: C.textSub }}>· {formatDateTime(h.updated_at, locale)}</span>
+                </button>
+                <button type="button" onClick={() => void deleteChat(h.id)} aria-label={t("deleteChat")}
+                  className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-item hover:opacity-80" style={{ color: C.textSub }}>
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
       {computers && showComputers && (
         <div className="bg-background px-4 py-4" style={{ borderBottom: `1px solid ${C.border}` }}>
           <div className="mx-auto max-w-3xl">{computers}</div>
@@ -644,7 +805,7 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
                       <p className="text-[12px] break-words" style={{ color: C.orange }}>
                         {t("computerNotPicked")}{" "}
                         {typeof msg.computer.result?.seenAt === "string" && (
-                          <span style={{ color: C.textSub }}>{t("computerLastSeen", { when: new Date(msg.computer.result.seenAt).toLocaleString() })}</span>
+                          <span style={{ color: C.textSub }}>{t("computerLastSeen", { when: formatDateTime(msg.computer.result.seenAt, locale) })}</span>
                         )}
                       </p>
                     )}
@@ -665,6 +826,38 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
                             {resultLines(msg.computer.result).join("\n")}
                           </pre>
                         )}
+                        {/* THE CLOSING MESSAGE (2026-12-08): what it did, in one
+                            line, and where to see it on the computer. */}
+                        <div className="space-y-2 rounded-item p-3" style={{ background: `${C.green}12`, border: `1px solid ${C.green}40` }}>
+                          <p className="text-[12px] font-semibold" style={{ color: C.text }}>
+                            {typeof msg.computer.result?.of === "number"
+                              ? t("closingBatch", { done: Number(msg.computer.result.done ?? 0), of: Number(msg.computer.result.of) })
+                              : t("closingOne", { what: msg.computer.command.summary })}
+                          </p>
+                          {touchedFolders(msg.computer.command).length > 0 && (
+                            <>
+                              <p className="text-[12px]" style={{ color: C.textSub }}>{t("closingSee")}</p>
+                              <div className="flex flex-wrap gap-2">
+                                {touchedFolders(msg.computer.command).map((f) => {
+                                  const key = `${msg.id}:${f}`;
+                                  const state = opening[key];
+                                  return (
+                                    <button key={f} type="button" disabled={state === "sent"}
+                                      onClick={() => void openOnComputer(key, msg.computer!.device.id, f)}
+                                      className="inline-flex min-h-[44px] items-center gap-2 rounded-item px-3 text-[12px] hover:opacity-80 disabled:opacity-60"
+                                      style={{ background: C.node, color: C.text, border: `1px solid ${C.border}` }}>
+                                      <FolderOpen className="h-3.5 w-3.5" style={{ color: C.blue }} />
+                                      {t("openOnComputer", { folder: f })}
+                                      {state === "sent" && <span style={{ color: C.textSub }}> · {t("openingSent")}</span>}
+                                      {state === "done" && <span style={{ color: C.green }}> · {t("openingDone")}</span>}
+                                      {state === "failed" && <span style={{ color: C.orange }}> · {t("openingFailed")}</span>}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </>
+                          )}
+                        </div>
                       </>
                     )}
                     {msg.status === "computerRefused" && (

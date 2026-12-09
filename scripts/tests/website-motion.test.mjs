@@ -54,6 +54,14 @@ check("edit: every edit, before the script strip", /updatedHtml = injectMotionRu
 const builder = readFileSync("src/lib/website-builder.ts", "utf8");
 check("the prompt no longer asks the model for a motion script", !/IntersectionObserver/.test(builder) && /you write NO JavaScript for it/.test(builder));
 
+// The cinematic enhancement (lib/cinematic/enhance-3d.ts) used to carry a
+// reveal of its own that hid every section with no fallback; it now marks
+// sections for the shared runtime instead.
+const { enhance3D } = await loadTs("src/lib/cinematic/enhance-3d.ts");
+const enhanced = injectMotionRuntime(enhance3D(`<!DOCTYPE html><html><head></head><body><section class="a">x</section><section data-reveal="clip">y</section></body></html>`));
+check("cinematic: sections are marked for the shared runtime", /<section class="a" data-reveal="up">/.test(enhanced) && /<section data-reveal="clip">/.test(enhanced) && enhanced.includes('id="ix-motion-js"'));
+check("cinematic: no reveal of its own that hides without a fallback", !/ix-reveal|ix-visible/.test(enhanced));
+
 console.log("\n== 4. in a real browser ==");
 const chrome = ["/usr/bin/google-chrome", "/usr/bin/chromium", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].find((p) => existsSync(p));
 let pw = null;

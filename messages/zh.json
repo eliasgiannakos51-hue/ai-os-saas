@@ -238,7 +238,7 @@
       "games": "游戏",
       "skills": "技能",
       "payments": "收款",
-      "pilot": "Pilot"
+      "pilot": "IOWork"
     },
     "hints": {
       "chat": "什么都可以问——不绑定任何模块。",
@@ -306,7 +306,7 @@
       "games": "描述一个游戏，用文字修改它的计划，然后在这里玩——与你的账户隔离。",
       "skills": "你教给 Ionexa 一次的流程，让它每次都遵循相同的步骤。目前这里只显示它们。",
       "payments": "接受客户付款。连接、创建产品、收款。",
-      "pilot": "用自然语言控制你的设备 — 告诉Pilot你想做什么。"
+      "pilot": "用自然语言控制你的设备 — 告诉IOWork你想做什么。"
     },
     "closeMenu": "关闭菜单",
     "rail": {
@@ -333,7 +333,7 @@
       "balanceEmpty": "积分已用完",
       "balanceUnlimited": "无限积分"
     },
-    "pilot": "Pilot"
+    "pilot": "IOWork"
   },
   "landing": {
     "description": "它记住你的产品、价格、客户和数字——然后用这些来写。一个放着你真实菜单的网站，一份用九月真实数字的演示，知道你卖什么的帖子。不是一份还得你自己改的通用草稿。",
@@ -414,7 +414,7 @@
       "meetings": "会议 → 行动",
       "games": "游戏",
       "ionexaPayments": "Ionexa Payments",
-      "pilot": "Pilot",
+      "pilot": "IOWork",
       "notes": "笔记"
     },
     "businessTitle": "商业版",
@@ -3345,7 +3345,7 @@
         "analyze": "分析",
         "files": "文件",
         "automations": "自动化",
-        "pilot": "Pilot",
+        "pilot": "IOWork",
         "projects": "项目",
         "goals": "目标",
         "meetings": "会议",
@@ -5413,6 +5413,9 @@
       "computerFailed": "未能完成。{reason}",
       "computerExpired": "电脑没有回应。请打开 IOWork；如果显示「Connect」，请在 Computers 中重新连接，然后再发送一次。",
       "computerStop": "停止",
+      "computerLive": "电脑「{name}」已连接",
+      "computerAsleep": "电脑「{name}」自 {when} 起没有响应：请在那台电脑上打开 IOWork，若显示「Connect」，请在 Computers 中连接",
+      "computerNone": "没有已连接的电脑：请打开 Computers",
       "computerNeverSeen": "等待期间，电脑上的 IOWork 完全没有联系 IONEXA。",
       "history": "历史",
       "newChat": "新对话",
@@ -5466,7 +5469,7 @@
       "delete": "删除笔记",
       "deleteYes": "删除",
       "deleteNo": "保留",
-      "byPilot": "由 Pilot 撰写",
+      "byPilot": "由 IOWork 撰写",
       "sourceLink": "它读取的内容",
       "loadFailed": "无法加载笔记。请刷新页面重试。"
     }

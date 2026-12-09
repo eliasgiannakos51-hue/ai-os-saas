@@ -8,7 +8,11 @@
  *
  * Effects applied:
  * 1. 3D TILT on hover for all card-like containers
- * 2. SCROLL REVEAL for all sections (fade-in with stagger)
+ * 2. SCROLL REVEAL for all sections — since 2026-12-09 by marking them
+ *    data-reveal="up" for the shared runtime (lib/website-motion.ts, added
+ *    after this step), not by a reveal of its own: its own hid every
+ *    section with no fallback when scripts do not run, ignored "reduce
+ *    motion", and ran at a fixed 0.8s on every site.
  * 3. PARALLAX DEPTH for background images
  * 4. GLASSMORPHISM for navigation
  * 5. HOVER ZOOM for all images
@@ -31,24 +35,6 @@ const CINEMATIC_3D_CSS = `
 .ix-tilt:hover > * {
   transform: rotateY(-3deg) rotateX(3deg) translateZ(10px);
 }
-
-/* Scroll reveal */
-.ix-reveal {
-  opacity: 0;
-  transform: translateY(30px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
-}
-.ix-reveal.ix-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-/* Stagger children */
-.ix-reveal:nth-child(2) { transition-delay: 0.1s; }
-.ix-reveal:nth-child(3) { transition-delay: 0.2s; }
-.ix-reveal:nth-child(4) { transition-delay: 0.3s; }
-.ix-reveal:nth-child(5) { transition-delay: 0.4s; }
-.ix-reveal:nth-child(6) { transition-delay: 0.5s; }
 
 /* Image hover zoom */
 .ix-zoom {
@@ -85,17 +71,7 @@ html { scroll-behavior: smooth; }
 /* === END CINEMATIC === */
 `;
 
-const CINEMATIC_3D_SCRIPT = `
-<script>
-(function(){
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if(e.isIntersecting){ e.target.classList.add('ix-visible'); io.unobserve(e.target); }
-    });
-  }, {threshold: 0.12});
-  document.querySelectorAll('.ix-reveal').forEach(function(el){ io.observe(el); });
-})();
-</script>`;
+
 
 const PLAYERS_SCRIPT = '<script src="/ionexa-players.js"></script>';
 
@@ -131,18 +107,10 @@ export function enhance3D(html: string): string {
     }
   );
 
-  // 3. Add ix-reveal to all <section> elements
-  result = result.replace(
-    /<section\b([^>]*?)class="([^"]*)"/gi,
-    (match, before, classes) => {
-      if (classes.includes("ix-reveal")) return match;
-      return `<section${before}class="${classes} ix-reveal"`;
-    }
-  );
-  // Also sections without a class
-  result = result.replace(
-    /<section(?!\s[^>]*class=)(\s|>)/gi,
-    '<section class="ix-reveal"$1'
+  // 3. Every <section> the page has not already given a motion of its own
+  //    arrives as it scrolls into view — through the shared runtime.
+  result = result.replace(/<section\b([^>]*)>/gi, (match, attrs: string) =>
+    /\sdata-reveal(?:-stagger)?\b/i.test(attrs) ? match : `<section${attrs} data-reveal="up">`
   );
 
   // 4. Add ix-zoom to containers that have <img> inside them
@@ -163,11 +131,11 @@ export function enhance3D(html: string): string {
     );
   }
 
-  // 6. Inject scroll-reveal script before </body>
+  // 6. The players script before </body> (the reveal is the shared runtime's)
   if (result.includes("</body>")) {
-    result = result.replace("</body>", `${CINEMATIC_3D_SCRIPT}\n${PLAYERS_SCRIPT}\n</body>`);
+    result = result.replace("</body>", `${PLAYERS_SCRIPT}\n</body>`);
   } else {
-    result += `\n${CINEMATIC_3D_SCRIPT}\n${PLAYERS_SCRIPT}`;
+    result += `\n${PLAYERS_SCRIPT}`;
   }
 
   return result;

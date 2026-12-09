@@ -238,7 +238,7 @@
       "games": "ゲーム",
       "skills": "スキル",
       "payments": "決済",
-      "pilot": "Pilot"
+      "pilot": "IOWork"
     },
     "hints": {
       "chat": "何でも聞けます — どのモジュールにも紐づきません。",
@@ -306,7 +306,7 @@
       "games": "ゲームを説明し、計画を言葉で変えて、アカウントから隔離されたまま、ここで遊べます。",
       "skills": "Ionexaに一度教えた手順で、毎回同じ手順に従います。今のところここでは表示するだけです。",
       "payments": "お客様からの支払いを受け付けます。接続、商品作成、入金。",
-      "pilot": "自然言語でデバイスを操作 — Pilotに指示を出そう。"
+      "pilot": "自然言語でデバイスを操作 — IOWorkに指示を出そう。"
     },
     "closeMenu": "メニューを閉じる",
     "rail": {
@@ -333,7 +333,7 @@
       "balanceEmpty": "クレジットが残っていません",
       "balanceUnlimited": "クレジット無制限"
     },
-    "pilot": "Pilot"
+    "pilot": "IOWork"
   },
   "landing": {
     "description": "あなたの商品、価格、顧客、数字を覚えたうえで書きます。本当のメニューが載ったウェブサイト、9月の実際の数字を使ったスライド、何を売っているかを知っている投稿。直しが前提の汎用的な下書きではありません。",
@@ -414,7 +414,7 @@
       "meetings": "会議 → アクション",
       "games": "ゲーム",
       "ionexaPayments": "Ionexa Payments",
-      "pilot": "Pilot",
+      "pilot": "IOWork",
       "notes": "メモ"
     },
     "businessTitle": "ビジネス",
@@ -3345,7 +3345,7 @@
         "analyze": "分析",
         "files": "ファイル",
         "automations": "自動化",
-        "pilot": "Pilot",
+        "pilot": "IOWork",
         "projects": "プロジェクト",
         "goals": "目標",
         "meetings": "会議",
@@ -5413,6 +5413,9 @@
       "computerFailed": "実行できませんでした。{reason}",
       "computerExpired": "コンピューターが応答しませんでした。IOWork を開き、「Connect」と表示されていれば Computers から接続し直して、もう一度送ってください。",
       "computerStop": "停止",
+      "computerLive": "コンピューター「{name}」は接続中です",
+      "computerAsleep": "コンピューター「{name}」は {when} から応答していません。そこで IOWork を開き、「Connect」と表示されていれば Computers から接続してください",
+      "computerNone": "接続されたコンピューターはありません。Computers を開いてください",
       "computerNeverSeen": "待っている間、コンピューターの IOWork は IONEXA に一度も接続しませんでした。",
       "history": "履歴",
       "newChat": "新しいチャット",
@@ -5466,7 +5469,7 @@
       "delete": "メモを削除",
       "deleteYes": "削除",
       "deleteNo": "残す",
-      "byPilot": "Pilotが作成",
+      "byPilot": "IOWorkが作成",
       "sourceLink": "読み取った内容",
       "loadFailed": "メモを読み込めませんでした。ページを再読み込みしてください。"
     }

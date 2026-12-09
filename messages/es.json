@@ -238,7 +238,7 @@
       "games": "Juegos",
       "skills": "Habilidades",
       "payments": "Pagos",
-      "pilot": "Pilot"
+      "pilot": "IOWork"
     },
     "hints": {
       "chat": "Pregunta lo que sea — sin vínculo a ningún módulo.",
@@ -306,7 +306,7 @@
       "games": "Describe un juego, cambia su plan con palabras y juégalo aquí, aislado de tu cuenta.",
       "skills": "Procedimientos que le enseñaste a Ionexa una vez, para que siga los mismos pasos cada vez. Por ahora esto solo los muestra.",
       "payments": "Acepta pagos de tus clientes. Conecta, crea productos, cobra.",
-      "pilot": "Controla tu dispositivo con lenguaje natural — dile a Pilot qué hacer."
+      "pilot": "Controla tu dispositivo con lenguaje natural — dile a IOWork qué hacer."
     },
     "closeMenu": "Cerrar el menú",
     "rail": {
@@ -333,7 +333,7 @@
       "balanceEmpty": "No quedan créditos",
       "balanceUnlimited": "Créditos ilimitados"
     },
-    "pilot": "Pilot"
+    "pilot": "IOWork"
   },
   "landing": {
     "description": "Guarda tus productos, precios, clientes y cifras — y luego escribe con ellos. Una web con tu carta real, una presentación con las cifras reales de septiembre, publicaciones que saben qué vendes. No un borrador genérico que tengas que corregir.",
@@ -414,7 +414,7 @@
       "meetings": "Reuniones → acciones",
       "games": "Juegos",
       "ionexaPayments": "Ionexa Payments",
-      "pilot": "Pilot",
+      "pilot": "IOWork",
       "notes": "Notas"
     },
     "businessTitle": "Business",
@@ -3345,7 +3345,7 @@
         "analyze": "Análisis",
         "files": "Archivos",
         "automations": "Automatizaciones",
-        "pilot": "Pilot",
+        "pilot": "IOWork",
         "projects": "Proyectos",
         "goals": "Objetivos",
         "meetings": "Reuniones",
@@ -5413,6 +5413,9 @@
       "computerFailed": "No se hizo. {reason}",
       "computerExpired": "El ordenador no respondió. Abre IOWork; si dice «Connect», vuelve a conectarlo desde Computers y envíalo otra vez.",
       "computerStop": "Detener",
+      "computerLive": "El ordenador «{name}» está conectado",
+      "computerAsleep": "El ordenador «{name}» no escucha desde {when}: abre IOWork allí y, si dice «Connect», conéctalo desde Computers",
+      "computerNone": "Ningún ordenador conectado: abre Computers",
       "computerNeverSeen": "El IOWork del ordenador no contactó con IONEXA mientras esperaba.",
       "history": "Historial",
       "newChat": "Nueva conversación",
@@ -5466,7 +5469,7 @@
       "delete": "Borrar nota",
       "deleteYes": "Borrar",
       "deleteNo": "Conservar",
-      "byPilot": "Escrita por Pilot",
+      "byPilot": "Escrita por IOWork",
       "sourceLink": "lo que leyó",
       "loadFailed": "No se pudieron cargar las notas. Recarga la página."
     }

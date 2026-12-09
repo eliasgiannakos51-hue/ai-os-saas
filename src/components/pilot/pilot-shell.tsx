@@ -81,6 +81,8 @@ type PilotMessage =
 /** How long the screen follows a command: the person may take a while to press Approve. */
 // Past the computer's own ceiling for a screen task (90 minutes, core
 // screen.rs): a long list is followed to its end, not dropped at 20 minutes.
+/** A computer that asked for work this recently is listening (the app asks every few seconds). */
+const LIVE_WITHIN_MS = 90_000;
 /** Where this browser keeps the IOWork conversation, and how much of it. */
 const STORE_KEY = "iowork-chat-v1";
 const CHAT_ID_KEY = "iowork-chat-id-v1";
@@ -372,6 +374,28 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
     if (res?.ok) patchComputer(id, "computerStopped");
   };
 
+  // IS THE COMPUTER LISTENING? (2026-12-09). The header said «Ready» for
+  // four days while the Mac's IOWork was open but not connected, and every
+  // command sat untaken. It now says what IONEXA knows: when the computer's
+  // IOWork last asked for work (it asks every few seconds while it runs).
+  const [link, setLink] = useState<{ live: boolean; label: string | null; seenAt: string | null } | null>(null);
+  useEffect(() => {
+    if (!computers) return;
+    let stop = false;
+    const look = async () => {
+      const res = await fetch("/api/iowork/devices").catch(() => null);
+      const body = res ? ((await res.json().catch(() => null)) as { ok?: boolean; devices?: { label: string; last_seen_at: string }[] } | null) : null;
+      if (stop || !body?.ok || !Array.isArray(body.devices)) return;
+      const newest = [...body.devices].sort((a, b) => Date.parse(b.last_seen_at) - Date.parse(a.last_seen_at))[0];
+      setLink(newest
+        ? { live: Date.now() - Date.parse(newest.last_seen_at) < LIVE_WITHIN_MS, label: newest.label, seenAt: newest.last_seen_at }
+        : { live: false, label: null, seenAt: null });
+    };
+    void look();
+    const timer = window.setInterval(look, 30_000);
+    return () => { stop = true; window.clearInterval(timer); };
+  }, [computers]);
+
   // KEPT ACROSS A REFRESH OR A CLOSED TAB: the conversation, in this
   // browser. What was still on its way to the computer is followed again.
   const [restored, setRestored] = useState(false);
@@ -650,7 +674,13 @@ export function PilotShell({ title, computers }: { title?: string; computers?: R
         </div>
         <div className="min-w-0">
           <h1 className="text-sm font-semibold" style={{ color: C.text }}>{heading}</h1>
-          <span className="text-[10px]" style={{ color: C.green }}>● {t("connected")}</span>
+          {computers && link ? (
+            <span className="text-[10px]" style={{ color: link.live ? C.green : C.orange }}>
+              ● {link.live ? t("computerLive", { name: link.label ?? "" }) : link.label ? t("computerAsleep", { name: link.label ?? "", when: link.seenAt ? formatDateTime(link.seenAt, locale) : "—" }) : t("computerNone")}
+            </span>
+          ) : (
+            <span className="text-[10px]" style={{ color: C.green }}>● {t("connected")}</span>
+          )}
         </div>
         <button type="button" onClick={() => { setShowHistory((v) => !v); void loadHistory(); }} aria-expanded={showHistory}
           className="ms-auto inline-flex min-h-[44px] items-center gap-1.5 rounded-item px-3 text-[11px] hover:opacity-80"

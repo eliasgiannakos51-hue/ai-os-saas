@@ -238,7 +238,7 @@
       "games": "ألعاب",
       "skills": "المهارات",
       "payments": "المدفوعات",
-      "pilot": "Pilot"
+      "pilot": "IOWork"
     },
     "hints": {
       "chat": "اسأل أي شيء — غير مرتبط بأي وحدة.",
@@ -306,7 +306,7 @@
       "games": "صِف لعبة، وغيّر خطتها بالكلمات، والعبها هنا معزولة عن حسابك.",
       "skills": "إجراءات علّمتها لـ Ionexa مرة واجدة، حتى يتبع نفس الخطوات كل مرة. حاليًا تعرض هنا فقط.",
       "payments": "اقبل المدفوعات من عملائك. اربط، أنشئ منتجات، احصل على أموالك.",
-      "pilot": "تحكم بجهازك بلغة طبيعية — أخبر Pilot بما تريد وشاهده يحدث."
+      "pilot": "تحكم بجهازك بلغة طبيعية — أخبر IOWork بما تريد وشاهده يحدث."
     },
     "closeMenu": "إغلاق القائمة",
     "rail": {
@@ -333,7 +333,7 @@
       "balanceEmpty": "لم يتبقَّ أي رصيد",
       "balanceUnlimited": "رصيد غير محدود"
     },
-    "pilot": "Pilot"
+    "pilot": "IOWork"
   },
   "landing": {
     "description": "يحتفظ بمنتجاتك وأسعارك وعملائك وأرقامك — ثم يكتب بها. موقع يحمل قائمتك الحقيقية، وعرض تقديمي بأرقام سبتمبر الفعلية، ومنشورات تعرف ما تبيعه. ليس مسودة عامة عليك تصحيحها.",
@@ -414,7 +414,7 @@
       "meetings": "الاجتماعات ← الإجراءات",
       "games": "الألعاب",
       "ionexaPayments": "Ionexa Payments",
-      "pilot": "Pilot",
+      "pilot": "IOWork",
       "notes": "الملاحظات"
     },
     "businessTitle": "الأعمال",
@@ -3345,7 +3345,7 @@
         "analyze": "التحليل",
         "files": "الملفات",
         "automations": "الأتمتة",
-        "pilot": "Pilot",
+        "pilot": "IOWork",
         "projects": "المشاريع",
         "goals": "الأهداف",
         "meetings": "الاجتماعات",
@@ -5413,6 +5413,9 @@
       "computerFailed": "لم يتم. {reason}",
       "computerExpired": "لم يردّ الحاسوب. افتح IOWork؛ إذا ظهر «Connect» فأعد ربطه من Computers ثم أرسل الطلب مجددًا.",
       "computerStop": "إيقاف",
+      "computerLive": "الحاسوب «{name}» متصل",
+      "computerAsleep": "الحاسوب «{name}» لا يستمع منذ {when}: افتح IOWork عليه، وإذا ظهر «Connect» فاربطه من Computers",
+      "computerNone": "لا يوجد حاسوب متصل: افتح Computers",
       "computerNeverSeen": "لم يتصل IOWork على الحاسوب بـ IONEXA أثناء الانتظار.",
       "history": "السجل",
       "newChat": "محادثة جديدة",
@@ -5466,7 +5469,7 @@
       "delete": "حذف الملاحظة",
       "deleteYes": "حذف",
       "deleteNo": "احتفظ بها",
-      "byPilot": "كتبها Pilot",
+      "byPilot": "كتبها IOWork",
       "sourceLink": "ما قرأه",
       "loadFailed": "تعذّر تحميل الملاحظات. أعد تحميل الصفحة."
     }

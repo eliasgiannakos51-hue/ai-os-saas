@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- IOWork polls IONEXA every few seconds from a background thread. With
+	     its window hidden or behind others, macOS App Nap can stretch those
+	     seconds into minutes, and a command then sits untaken (2026-12-09:
+	     three tests in a row on the owner's Mac). Tauri merges this file
+	     into the app's own Info.plist. -->
+	<key>NSAppSleepDisabled</key>
+	<true/>
+</dict>
+</plist>

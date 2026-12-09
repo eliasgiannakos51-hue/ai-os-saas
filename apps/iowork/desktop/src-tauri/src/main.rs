@@ -135,6 +135,35 @@ fn keyring_entry() -> Option<keyring::Entry> {
 /// which asks nothing.
 static TOKEN_FILE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 
+/// WHAT THE APP DID, in a file the owner can print from Terminal
+/// (`diagnostics.log` in the app's folder, 2026-12-09): started which build,
+/// found a token or not, each change between "IONEXA answers" and an error,
+/// each command it was given. Three tests in a row sat untaken while nothing
+/// on either screen said why, and the owner's Mac cannot be seen from here.
+/// No token, no file contents, no paths: states and command ids only.
+static DIAG_FILE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+static DIAG_LAST: Mutex<String> = Mutex::new(String::new());
+
+fn diag(line: &str) {
+    let Some(p) = DIAG_FILE.get() else { return };
+    // The same state again is not written again (a poll every few seconds).
+    {
+        let mut last = DIAG_LAST.lock().unwrap_or_else(|e| e.into_inner());
+        if *last == line {
+            return;
+        }
+        *last = line.to_string();
+    }
+    if std::fs::metadata(p).map(|m| m.len() > 300_000).unwrap_or(false) {
+        let _ = std::fs::rename(p, p.with_extension("old.log"));
+    }
+    let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    if let Ok(mut f) = std::fs::OpenOptions::new().create(true).append(true).open(p) {
+        use std::io::Write;
+        let _ = writeln!(f, "{secs} {line}");
+    }
+}
+
 fn token_load() -> Option<String> {
     if cfg!(target_os = "macos") {
         if let Some(t) = TOKEN_FILE.get().and_then(|p| std::fs::read_to_string(p).ok()).map(|t| t.trim().to_string()).filter(|t| !t.is_empty()) {
@@ -802,9 +831,13 @@ fn run_loop(app: AppHandle, shared: Shared) {
     // The first poll since the app opened tells IONEXA (Client::poll).
     let mut started = true;
     std::thread::spawn(move || {
+    diag(&format!("started build {} base {}", BUILD_SHA.unwrap_or("dev"), lock(&shared).config.base.as_deref().unwrap_or(DEFAULT_BASE)));
     if let Some(t) = token_load() {
         lock(&shared).token = Some(t);
         changed(&app);
+        diag("token: found — connected");
+    } else {
+        diag("token: none — the window shows Connect");
     }
     loop {
         std::thread::sleep(POLL_EVERY);
@@ -814,7 +847,13 @@ fn run_loop(app: AppHandle, shared: Shared) {
             let inner = lock(&shared);
             (client(&inner), inner.token.clone(), inner.pairing.clone())
         };
-        let Ok(c) = c else { continue };
+        let c = match c {
+            Ok(c) => c,
+            Err(e) => {
+                diag(&format!("client error: {e}"));
+                continue;
+            }
+        };
 
         if token.is_none() {
             let every = lock(&shared).pair_every_ticks.max(1);
@@ -824,6 +863,7 @@ fn run_loop(app: AppHandle, shared: Shared) {
             if let Some((_, secret)) = pairing {
                 match c.pair_poll(&secret) {
                     Ok(PairState::Paired { token, account, .. }) => {
+                        diag("pairing: paired");
                         token_save(&token);
                         let mut inner = lock(&shared);
                         inner.token = Some(token);
@@ -835,10 +875,12 @@ fn run_loop(app: AppHandle, shared: Shared) {
                         changed(&app);
                     }
                     Ok(PairState::Expired) => {
+                        diag("pairing: code expired");
                         lock(&shared).pairing = None;
                         changed(&app);
                     }
                     Ok(PairState::Refused(code)) => {
+                        diag(&format!("pairing: refused {code}"));
                         let mut inner = lock(&shared);
                         inner.pairing = None;
                         inner.error = Some(if code == "too_many_devices" {
@@ -850,7 +892,10 @@ fn run_loop(app: AppHandle, shared: Shared) {
                         changed(&app);
                     }
                     Ok(PairState::Waiting) => {}
-                    Err(e) => lock(&shared).error = Some(e.to_string()),
+                    Err(e) => {
+                        diag(&format!("pairing error: {e}"));
+                        lock(&shared).error = Some(e.to_string());
+                    }
                 }
             }
             continue;
@@ -883,6 +928,7 @@ fn run_loop(app: AppHandle, shared: Shared) {
             p.commands
         });
         if polled.is_ok() {
+            diag("poll: IONEXA answers");
             started = false;
             // An old "no answer from IONEXA" goes once IONEXA answers again.
             let mut inner = lock(&shared);
@@ -895,6 +941,7 @@ fn run_loop(app: AppHandle, shared: Shared) {
         match polled {
             Ok(commands) if commands.is_empty() => {}
             Ok(commands) => {
+                diag(&format!("poll: got {} command(s): {}", commands.len(), commands.iter().map(|c| format!("{} {}", c.kind, c.id)).collect::<Vec<_>>().join(", ")));
                 let reports: Vec<Report> = {
                     let mut inner = lock(&shared);
                     commands.into_iter().map(|cmd| inner.agent.receive(cmd)).collect()
@@ -924,6 +971,7 @@ fn run_loop(app: AppHandle, shared: Shared) {
                 changed(&app);
             }
             Err(ClientError::NotPaired) => {
+                diag("poll: IONEXA says not paired — the window shows Connect");
                 // Disconnected in IONEXA, or 30 days idle: pair again.
                 token_clear();
                 let mut inner = lock(&shared);
@@ -933,7 +981,10 @@ fn run_loop(app: AppHandle, shared: Shared) {
                 drop(inner);
                 changed(&app);
             }
-            Err(e) => lock(&shared).error = Some(e.to_string()),
+            Err(e) => {
+                diag(&format!("poll error: {e}"));
+                lock(&shared).error = Some(e.to_string());
+            }
         }
     }
     });
@@ -955,6 +1006,8 @@ fn main() {
             let dir = app.path().app_config_dir().expect("a config folder");
             let config_path = dir.join("config.json");
             let log_path = dir.join("actions.log");
+            let _ = std::fs::create_dir_all(&dir);
+            let _ = DIAG_FILE.set(dir.join("diagnostics.log"));
             let config: Config = std::fs::read_to_string(&config_path)
                 .ok()
                 .and_then(|t| serde_json::from_str(&t).ok())

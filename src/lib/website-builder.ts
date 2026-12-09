@@ -256,39 +256,30 @@ Available named fonts you recognize and can use exactly by this name: ${GOOGLE_F
 // that fit" does not survive contact with four concrete hex values sitting
 // right above it.
 const ANIMATIONS_SECTION = `
-ANIMATIONS (pure CSS). These are REFERENCE IMPLEMENTATIONS, not a checklist — copy the CSS for an effect when that effect is right for THIS site, and skip the rest. Most good sites use one, or none. Using all five on every site is a failure, not thoroughness.
+ANIMATIONS. These are REFERENCE IMPLEMENTATIONS, not a checklist — use an effect when it is right for THIS site, and skip the rest. Most good sites use one, or none. Using all five on every site is a failure, not thoroughness.
 
-1) Scroll-reveal fade-in — add class="reveal" to a section, plus this CSS and this exact tiny script (the ONLY two purposes an inline <script> may ever be used for in this document are this effect and the contact-form handler described below):
-   CSS:
-     .reveal { opacity: 0; transform: translateY(MOTION_DISTANCE); transition: opacity MOTION_DURATION MOTION_EASING, transform MOTION_DURATION MOTION_EASING; }
-     .reveal.is-visible { opacity: 1; transform: translateY(0); }
-   Script (place once, right before </body>):
-     <script>
-       var revealEls = document.querySelectorAll('.reveal');
-       var io = new IntersectionObserver(function(entries){
-         entries.forEach(function(entry){ if (entry.isIntersecting) entry.target.classList.add('is-visible'); });
-       }, { threshold: 0.15 });
-       revealEls.forEach(function(el){ io.observe(el); });
-     </script>
+1) Scroll motion — data attributes only; you write NO JavaScript for it. IONEXA adds its own tested runtime afterwards (keeps everything visible if scripts cannot run, honours "reduce motion", mirrors start/end in right-to-left pages).
+  data-reveal="KIND" — arrives as it scrolls into view, once. KIND: up (default) · down · start / end (from the reading-start / reading-end side) · fade · scale · blur · clip (wipes open; good on a photograph) · zoom (a photograph settles from 112%, inside an overflow:hidden box) · words (a heading's words one by one; plain text only, no tags inside).
+  data-reveal-stagger="KIND" — on a list or grid PARENT: its children arrive one after another. Never also on each child.
+  data-parallax="0.15" — moves slower than the page (-0.5 to 0.5). For a hero photo: the <img> in an overflow:hidden box, ~20% taller than the box.
+  data-scroll-progress — an empty <div data-scroll-progress></div> right after <body>: a thin reading-progress bar, coloured by --ix-progress. For long pages only.
+  data-header-shrink — on the header: it gets class ix-scrolled once the page scrolls; style .ix-scrolled smaller.
+  data-count-up — on an element whose whole text is ONE number the page already states ("+250", "98%"): it counts up to it. Never write a number just to animate it.
+  Timing, at the top of your <style>: :root { --ix-dur: MOTION_DURATION; --ix-dist: MOTION_DISTANCE; --ix-ease: MOTION_EASING; --ix-stagger: MOTION_STAGGER; }
+  Quiet is better: one reveal kind for the body, perhaps one other gesture for the hero. Never on the header, the first screen's essential text, or a form.
 
-2) Parallax-style background movement — a section with a background photo:
-     .parallax-section { background-image: url('...'); background-attachment: fixed; background-size: cover; background-position: center; }
+2) Photographic hero depth — .parallax-section: a section with a full-bleed photograph behind its text, the photograph carrying data-parallax. Never background-attachment: fixed (iPhones ignore it).
 
 3) Smooth hover lift — for whatever element this page actually has that should respond to a pointer. Name the class after that element in THIS design; do not introduce a card because a hover effect exists.
      .lift { transition: transform MOTION_DURATION MOTION_EASING, box-shadow MOTION_DURATION MOTION_EASING; }
      .lift:hover { transform: translateY(calc(-1 * MOTION_DISTANCE)) scale(1.02); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
 
-4) Animated gradient — for any large colour field this design already calls for. The four colour stops below are written as PLACEHOLDERS on purpose: substitute four real colours from THIS site's own palette. Emitting a literal purple/orange gradient on a law firm or a bakery is exactly the kind of copied default this section exists to prevent. Several shapes above forbid a gradient outright; the shape you chose wins over this snippet.
+4) Animated gradient — for any large colour field this design already calls for. The four colour stops are PLACEHOLDERS: substitute four real colours from THIS site's palette — a literal purple/orange gradient on a law firm or a bakery is the copied default this exists to prevent. Several shapes above forbid a gradient outright; the shape wins.
      .gradient-bg { background: linear-gradient(-45deg, COLOR_1, COLOR_2, COLOR_3, COLOR_4); background-size: 400% 400%; animation: gradientShift MOTION_AMBIENT ease infinite; }
      @keyframes gradientShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
 
-5) Staggered entrance for a list — write one delay rule per item the list ACTUALLY has, however many that is. The count below is an illustration of the pattern, not a target:
-     .stagger-item { opacity: 0; animation: fadeInUp MOTION_DURATION MOTION_EASING forwards; }
-     .stagger-item:nth-child(n) { animation-delay: calc(n * MOTION_STAGGER); }  /* i.e. one rule per real item */
-     @keyframes fadeInUp { from { opacity: 0; transform: translateY(MOTION_DISTANCE); } to { opacity: 1; transform: translateY(0); } }
-
 MOTION_DURATION, MOTION_DISTANCE, MOTION_EASING, MOTION_STAGGER and MOTION_AMBIENT are PLACEHOLDERS, like the gradient's COLOR_1..COLOR_4: substitute the numbers from the MOTION TIMING line of this site's DESIGN VARIATION block, never literals. Every site moving at the same speed reads as the same template however different its layout is.
-Reach for these when the description asks for "impressive"/"modern"/"animated" or similar. A restrained, serious or editorial site is BETTER with no animation at all — do not add motion to prove effort.`;
+Reach for these when the description asks for "impressive"/"modern"/"animated" or similar, or the MOTION VOCABULARY asks. A restrained, serious or editorial site is BETTER with no animation at all — do not add motion to prove effort.`;
 
 // THE SECTION THAT DID NOT EXIST, and whose absence is the real reason
 // every generated site looked the same.
@@ -621,7 +612,7 @@ const SYSTEM_PROMPT = `You generate complete, production-ready single-file websi
 CORE RULES:
 - Output complete HTML documents: <!DOCTYPE html> through </html>. Nothing else — no explanation, no markdown code fences, no commentary before or after. Most sites are ONE document; see MULTIPLE PAGES below for when to write more and how to separate them.
 - All CSS must be inline in a single <style> tag in <head>. The ONLY external resources ever allowed are Google Fonts links (see FONTS below) and photo URLs (see IMAGES below) — no other external stylesheets, no external JS libraries/CDNs, no icon fonts from a CDN.
-- No <script> tags EXCEPT the two specific, narrow exceptions described in ANIMATIONS (scroll-reveal) and the contact-form handler described in FUNCTIONAL CONTACT ELEMENTS below — nothing else may use JavaScript. Everything else must be a static page.
+- No <script> tags EXCEPT the contact-form handler described in FUNCTIONAL CONTACT ELEMENTS below — nothing else may use JavaScript. Scroll motion is NOT a script you write: it is the data attributes in ANIMATIONS, and IONEXA adds the runtime. Everything else must be a static page.
 - Must be responsive: include a <meta name="viewport"> tag and use relative units / flexbox / grid / media queries so it looks good on both mobile and desktop.
 - Use semantic HTML5 (header, nav, main, section, footer, etc.) and a real, polished visual design (not a bare unstyled page) — sensible typography, spacing, and a coherent color scheme that fits what was described.
 - Use placeholder text/content that fits the description where specific non-critical content wasn't given — never leave Lorem Ipsum, always write real-sounding copy relevant to the request. See DO NOT INVENT CRITICAL FACTS below for the difference between ordinary filler copy (fine) and specific real-world facts (not fine unless explicitly authorized).

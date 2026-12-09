@@ -307,6 +307,13 @@ check(
   (animations.match(/translateY\([^)]*\)/g) ?? []).join(" | ")
 );
 check("and the rule is stated once", /are PLACEHOLDERS, like the gradient's COLOR_1\.\.COLOR_4/.test(animations));
+// The scroll motion is our runtime (lib/website-motion.ts) since
+// 2026-12-09, timed by four custom properties the page sets. Those four
+// must be the drawn tokens, or every site's reveals move alike again.
+check(
+  "the scroll-motion timing is the site's own (--ix-* are the MOTION tokens)",
+  /--ix-dur:\s*MOTION_DURATION;\s*--ix-dist:\s*MOTION_DISTANCE;\s*--ix-ease:\s*MOTION_EASING;\s*--ix-stagger:\s*MOTION_STAGGER;/.test(animations)
+);
 
 console.log("\n== 7. typography has more than three outcomes, AND THEY ARE DRAWN ==");
 const fonts = section("FONTS_SECTION");

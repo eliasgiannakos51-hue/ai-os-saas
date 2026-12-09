@@ -154,10 +154,10 @@ const MUTANTS = [
   // ------------------------------------------------------------------
   {
     gate: VARIETY_GATE,
-    name: "the reveal snippet hard-codes 0.7s again, so every site moves alike",
+    name: "the scroll-motion timing is hard-coded again, so every site moves alike",
     file: BUILDER,
-    from: "transition: opacity MOTION_DURATION MOTION_EASING, transform MOTION_DURATION MOTION_EASING;",
-    to: "transition: opacity 0.7s ease-out, transform 0.7s ease-out;",
+    from: ":root { --ix-dur: MOTION_DURATION; --ix-dist: MOTION_DISTANCE; --ix-ease: MOTION_EASING; --ix-stagger: MOTION_STAGGER; }",
+    to: ":root { --ix-dur: 0.7s; --ix-dist: 24px; --ix-ease: ease-out; --ix-stagger: 0.1s; }",
   },
 
   // ------------------------------------------------------------------

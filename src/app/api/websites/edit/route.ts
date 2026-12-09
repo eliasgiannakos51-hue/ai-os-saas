@@ -44,6 +44,7 @@ import { normalisePages } from "@/lib/publishing/website-pages";
 import { parsePhotoSource } from "@/lib/website-design-brief";
 import { enforceSeoHead } from "@/lib/seo/head";
 import { enforceImageAltText } from "@/lib/seo/alt-text";
+import { injectMotionRuntime } from "@/lib/website-motion";
 import { applyEditedDocument, resolveEditTarget, HOME_INDEX } from "@/lib/publishing/page-edit-target";
 import { findPageBoxes, markBoxForEdit, readBoxIndex, scopeChangeToBox, takeEditedBox } from "@/lib/website-boxes";
 
@@ -449,6 +450,11 @@ export async function POST(request: Request) {
       if (cinematicSitesEnabled && targetIndex === HOME_INDEX) {
         updatedHtml = applyCinematicHeroParallax(updatedHtml).html;
       }
+      // SCROLL MOTION (lib/website-motion.ts): the page's data-reveal /
+      // data-parallax / … attributes get IONEXA's own runtime, refreshed on
+      // every edit, so a model that dropped or garbled it cannot leave a
+      // page hidden behind a script that never runs.
+      updatedHtml = injectMotionRuntime(updatedHtml);
       updatedHtml = stripDisallowedExternalScripts(updatedHtml, cinematicSitesEnabled);
       const securityIssues = scanWebsiteHtmlForSecurityIssues(updatedHtml, { appHost: getSiteHostname() ?? undefined, cinematicSitesEnabled });
       const contentReview = await reviewWebsiteContentSafety(apiKey, updatedHtml, costs, user.id);

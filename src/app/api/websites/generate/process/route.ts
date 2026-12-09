@@ -1,3 +1,4 @@
+import { injectMotionRuntime } from "@/lib/website-motion";
 import { NextResponse } from "next/server";
 import { scrubSecrets } from "@/lib/scrub-secrets";
 import { loadMemories, memoryPromptFor } from "@/lib/memory/store";
@@ -854,6 +855,11 @@ export async function POST(request: Request) {
           cleaned[i] = enhance3D(cleaned[i]);
         }
       }
+      // SCROLL MOTION for every site (lib/website-motion.ts): the model only
+      // marks elements with data-reveal / data-parallax / …; our tested
+      // runtime is added here, so nothing is ever hidden behind a script
+      // that does not run and "reduce motion" is always honoured.
+      for (let i = 0; i < cleaned.length; i++) cleaned[i] = injectMotionRuntime(cleaned[i]);
       const stripped = cleaned.map((doc) => stripDisallowedExternalScripts(doc, cinematicSitesEnabled));
 
       // FINDABLE ON THE WEB. The prompt asks for a real title, a real

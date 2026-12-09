@@ -152,11 +152,11 @@ export const TYPE_SCALES = [
 // model implements a pattern it was already given rather than improvising.
 export const MOTION_VOCABULARIES = [
   "static — no scroll or entrance animation anywhere; presence comes from typography and spacing alone",
-  "fade-rise — content blocks fade in and rise ~14px as they enter the viewport, 400-600ms, once, via the reveal-on-scroll pattern",
-  "stagger — grid/list children animate in sequence, 60-90ms apart, so groups arrive as a cascade",
-  "slide-from-edge — alternating sections slide in subtly (~24px) from left and right",
-  "scale-settle — cards and images scale from 0.96 to 1 with a soft shadow settling as they enter",
-  "drift — ONE slow ambient movement in the hero only (gradient shift or floating shape); everything else static",
+  "fade-rise — content blocks fade in and rise as they enter the viewport, once: data-reveal=\"up\" on the sections, and data-reveal=\"words\" on the hero headline",
+  "stagger — grid/list children arrive in sequence so groups land as a cascade: data-reveal-stagger on each list or grid, data-reveal=\"fade\" elsewhere",
+  "slide-from-edge — alternating text and image blocks slide in subtly from the reading-start and reading-end sides: data-reveal=\"start\" / \"end\", photographs with data-reveal=\"clip\"",
+  "scale-settle — blocks and images settle from slightly smaller as they enter: data-reveal=\"scale\", photographs with data-reveal=\"zoom\" inside an overflow:hidden frame",
+  "drift — ONE slow movement in the hero only (data-parallax on the hero photograph, or the gradient shift); everything else static",
 ] as const;
 
 /**

@@ -1,3 +1,4 @@
+import { withoutMotionRuntime } from "@/lib/website-motion";
 import "server-only";
 import { runCompletion } from "@/lib/ai/providers/complete";
 import type { AiToolSpec } from "@/lib/ai/providers/types";
@@ -99,7 +100,11 @@ export async function reviewWebsiteContentSafety(
   userId: string
 ): Promise<ContentSafetyReviewResult> {
   try {
-    const trimmed = html.length > MAX_HTML_CHARS_FOR_REVIEW ? html.slice(0, MAX_HTML_CHARS_FOR_REVIEW) : html;
+    // Our own motion runtime (lib/website-motion.ts) is not the model's
+    // content: left in, its 6 KB in <head> would push the page's own text
+    // past the review's cut and spend tokens on code we wrote.
+    const own = withoutMotionRuntime(html);
+    const trimmed = own.length > MAX_HTML_CHARS_FOR_REVIEW ? own.slice(0, MAX_HTML_CHARS_FOR_REVIEW) : own;
     // THROUGH THE ROUTER, AND THE FORCED TOOL IS THE SAFETY PROPERTY.
     // Everything below reads the tool's input; a model left to decide
     // could answer "this looks fine" in prose, `toolCalls` would be

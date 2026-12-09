@@ -155,7 +155,7 @@ const BACKGROUND_INSTRUCTIONS: Record<Exclude<WebsiteBackgroundStyle, "auto">, s
   gradient:
     "BACKGROUND: an ANIMATED GRADIENT for the hero section, built with the .gradient-bg + @keyframes gradientShift pattern given in ANIMATIONS above, using the colours specified in this brief. The rest of the page stays on a calm solid background so the hero is the only moving thing.",
   photo:
-    "BACKGROUND: a full-bleed photographic hero. Use the PLACEHOLDER image convention for it, with a dark overlay (e.g. linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45))) over the photo so the heading stays readable, plus the .parallax-section pattern (background-attachment: fixed) given in ANIMATIONS above.",
+    "BACKGROUND: a full-bleed photographic hero. Use the PLACEHOLDER image convention for it, with a dark overlay (e.g. linear-gradient(rgba(0,0,0,0.45), rgba(0,0,0,0.45))) over the photo so the heading stays readable, built as the .parallax-section pattern given in ANIMATIONS above (data-parallax on the photograph, never background-attachment: fixed).",
   pattern:
     "BACKGROUND: a subtle geometric CSS pattern behind the page — a light dot grid, fine diagonal lines or a soft mesh, built with pure CSS (repeating-linear-gradient or radial-gradient), at low opacity so it reads as texture and never competes with the text. No background photos.",
   "own-photo":

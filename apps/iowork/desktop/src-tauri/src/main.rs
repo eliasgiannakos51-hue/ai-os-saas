@@ -315,6 +315,16 @@ async fn pair_start(app: AppHandle, state: State<'_, Shared>) -> Result<String, 
         inner.error = None;
     }
     changed(&app);
+    // ONE PRESS, NO TYPING (2026-12-10): IONEXA opens in the browser with
+    // this code in the link; the person, signed in there, sees which
+    // computer asks and presses «Σύνδεσε». The link connects nothing alone.
+    let base = lock(&state).config.base.clone().unwrap_or_else(|| DEFAULT_BASE.to_string());
+    let url = format!("{}/dashboard/iowork?pair={}", base.trim_end_matches('/'), started.display);
+    diag("pairing: opened IONEXA in the browser with the code");
+    #[cfg(target_os = "macos")]
+    let _ = std::process::Command::new("/usr/bin/open").arg(&url).spawn();
+    #[cfg(windows)]
+    let _ = std::process::Command::new("explorer.exe").arg(&url).spawn();
     Ok(started.display)
 }
 

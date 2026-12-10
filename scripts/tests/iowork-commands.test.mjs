@@ -74,6 +74,17 @@ check("poll: stale commands expire instead of running late", /status: "expired"[
   check("stop: only what is not finished becomes cancelled", /status: "cancelled"[\s\S]{0,200}\.in\("status", \["pending", "delivered", "awaiting_approval", "running"\]\)/.test(del));
   check("stop: the computer hears it on its poll", /\.eq\("status", "cancelled"\)[\s\S]{0,200}cancelled: \(stopped \?\? \[\]\)/.test(poll));
 }
+{
+  // 2026-12-10, one press: the desktop app opens IONEXA with its code; the
+  // code reaches the PREVIEW only — a link can never connect a computer.
+  const dev = readFileSync("src/components/iowork/iowork-devices.tsx", "utf8");
+  const auto = dev.slice(dev.indexOf("const autoPreviewed"), dev.indexOf("async function previewCode"));
+  check("a code from the link is previewed, never confirmed by itself", /void previewCode\(initialCode\)/.test(auto) && !/confirm/.test(auto.replace(/\/\/.*$/gm, "")));
+  const page = readFileSync("src/app/dashboard/iowork/page.tsx", "utf8");
+  check("the page takes only a code-shaped ?pair", /\/\^\[A-Za-z0-9-\]\{4,16\}\$\/\.test\(pairRaw\)/.test(page));
+  const app = readFileSync("apps/iowork/desktop/src-tauri/src/main.rs", "utf8");
+  check("the desktop app opens IONEXA with its code", /\/dashboard\/iowork\?pair=\{\}/.test(app));
+}
 check("result: only this device's rows", /\.eq\("device_id", device\.id\)/.test(result));
 check("result: a final status is never overwritten", /\.not\("status", "in"/.test(result));
 check("result: the server cannot be told 'cancelled'/'expired' by the computer", !c.DEVICE_STATUSES.includes("cancelled") && !c.DEVICE_STATUSES.includes("expired"));

@@ -189,11 +189,12 @@ const clock = (s: number) => {
   return h > 0 ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
 };
 
-export function PilotShell({ title, computers }: { title?: string; computers?: ReactNode } = {}) {
+export function PilotShell({ title, computers, openComputers }: { title?: string; computers?: ReactNode; openComputers?: boolean } = {}) {
   const t = useTranslations("dashboard.pilot");
   const locale = useLocale();
   const heading = title ?? t("title");
-  const [showComputers, setShowComputers] = useState(false);
+  // Open from the start when the desktop app sent the person here to connect it.
+  const [showComputers, setShowComputers] = useState(!!openComputers);
   const [permitted, setPermitted] = useState(false);
   // ON A PHONE (the owner, 2026-12-04: «για το κινητό μην το βάλεις να τα
   // κάνει όλα και να το ελέγχει, αλλά να μπορεί να ανοίγει το YouTube κλπ,

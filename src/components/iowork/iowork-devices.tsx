@@ -46,10 +46,13 @@ export function IoworkDevices({
   initialDevices,
   max,
   maxWaitMinutes,
+  initialCode,
 }: {
   initialDevices: IoworkDevice[];
   max: number;
   maxWaitMinutes: number;
+  /** The code the desktop app put in the link it opened (?pair=…): shown for one press, never accepted by itself. */
+  initialCode?: string;
 }) {
   const t = useTranslations("dashboard.iowork");
   const locale = useLocale();
@@ -132,7 +135,31 @@ export function IoworkDevices({
    *  see what they are about to approve before anything approves it. */
   async function connect(event: React.FormEvent) {
     event.preventDefault();
-    if (!code.trim() || connecting) return;
+    await previewCode(code);
+  }
+
+  // ONE PRESS, NO TYPING (the owner, 2026-12-10: «να το κάνει μόνο του το
+  // IONEXA»). The desktop app's «Σύνδεση» opens this page with its code in
+  // the link; the code goes straight to the PREVIEW — which computer, from
+  // where, when — and the person still presses «Σύνδεσε». A link alone
+  // never connects anything: anyone can send a link, only the person
+  // signed in here can press.
+  const autoPreviewed = useRef(false);
+  useEffect(() => {
+    if (!initialCode || autoPreviewed.current) return;
+    autoPreviewed.current = true;
+    void previewCode(initialCode);
+    try {
+      const url = new URL(window.location.href);
+      url.searchParams.delete("pair");
+      window.history.replaceState(null, "", url.toString());
+    } catch { /* the address bar keeps it; harmless, the code expires */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialCode]);
+
+  async function previewCode(raw: string) {
+    const code = raw.trim();
+    if (!code || connecting) return;
     setConnecting(true);
     try {
       const res = await fetch("/api/iowork/devices", {

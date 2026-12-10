@@ -37,7 +37,11 @@ type Row = Omit<IoworkDevice, "idle">;
  * works, and this page does not read it: the two decisions are separate
  * on purpose.
  */
-export default async function IoworkPage() {
+export default async function IoworkPage({ searchParams }: { searchParams: Promise<{ pair?: string | string[] }> }) {
+  // The desktop app's «Σύνδεση» opens this page with its code (?pair=…),
+  // so nothing is typed: the code shows for one press (iowork-devices.tsx).
+  const pairRaw = (await searchParams).pair;
+  const pairCode = typeof pairRaw === "string" && /^[A-Za-z0-9-]{4,16}$/.test(pairRaw) ? pairRaw : undefined;
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const t = await getTranslations();
@@ -75,7 +79,8 @@ export default async function IoworkPage() {
   return (
     <PilotShell
       title={t("dashboard.tools.names.iowork")}
-      computers={<IoworkDevices initialDevices={devices} max={MAX_DEVICES_PER_USER} maxWaitMinutes={PAIRING_TTL_MINUTES} />}
+      computers={<IoworkDevices initialDevices={devices} max={MAX_DEVICES_PER_USER} maxWaitMinutes={PAIRING_TTL_MINUTES} initialCode={pairCode} />}
+      openComputers={!!pairCode}
     />
   );
 }

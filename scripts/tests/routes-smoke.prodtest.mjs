@@ -655,65 +655,6 @@ console.log("\n== 3. new controls are actually visible (production build, 375px)
     (await page.locator('a[href^="/pricing#plan-"]').count()) === 0
   );
 
-  // The design controls sit behind the shell's «Design» option since the
-  // shell became the only Site page (2026-10-23); the old form showed them
-  // open. The same controls, one press away.
-  await page.locator('[data-testid="site-design"]').click();
-  const visible = async (selector) => {
-    const el = page.locator(selector).first();
-    return (await el.count()) > 0 && (await el.isVisible());
-  };
-  /** The same, for a needle resolved out of the page's own locale. */
-  const visibleText = async (key) => {
-    const el = page.getByText(await uiRe(page, key)).first();
-    return (await el.count()) > 0 && (await el.isVisible());
-  };
-  const hasText = async (tag, key, suffix = "") =>
-    `${tag}:has-text(${quoteForSelector(await uiTextStrict(page, key))})${suffix}`;
-
-  checkTrue("design section heading is on screen", await visible(await hasText("h3", "dashboard.websiteBuilder.design.title")));
-  checkTrue("a primary colour picker is on screen", await visible('input[type="color"]'));
-  const colourInputs = await page.locator('input[type="color"]').count();
-  check("both primary and secondary colour pickers exist", colourInputs, 2);
-  checkTrue("background options are on screen", await visible(await hasText("button", "dashboard.websiteBuilder.design.backgrounds.gradient")));
-  checkTrue('"You choose" is the default background', await visible(
-      await hasText('button[aria-pressed="true"]', "dashboard.websiteBuilder.design.backgrounds.auto")
-    ));
-  // aria-disabled, NOT disabled, and the difference is the feature.
-  //
-  // A `disabled` button cannot be tapped, so it cannot say WHY it is
-  // unavailable — and "My own photo" with nothing uploaded has exactly
-  // one useful thing to do: explain that a photo has to be uploaded
-  // first (design-controls.tsx sets chipNote on the press). This check
-  // named the attribute that would have made that impossible, so it went
-  // red against the better behaviour.
-  //
-  // CHECKED AS BEHAVIOUR TOO. An attribute alone is a promise; pressing
-  // it and finding it still unselected is the promise kept.
-  {
-    const own = page.locator(
-      await hasText("button", "dashboard.websiteBuilder.design.backgrounds.own-photo", '[aria-disabled="true"]')
-    );
-    checkTrue('"My own photo" is offered but not usable with nothing uploaded', (await own.count()) > 0);
-    if ((await own.count()) > 0) {
-      // force: true, because Playwright treats aria-disabled as "not
-      // enabled" and will not click it at all — it retried for thirty
-      // seconds and timed out. A browser has no such rule: aria-disabled
-      // is advisory, the click is dispatched, and React's handler runs,
-      // which is the whole point of choosing it over `disabled`. Forcing
-      // reproduces what a thumb does; waiting reproduces Playwright.
-      await own.first().click({ force: true });
-      check(
-        "...and pressing it does not select it",
-        await own.first().getAttribute("aria-pressed"),
-        "false"
-      );
-      checkTrue(
-        "...it says why instead",
-        await visibleText("dashboard.websiteBuilder.design.ownPhotoNeedsUpload")
-      );
-    }
-  }
   // The shell's photo control is the field's «+», labelled with what the
   // photos are for (dashboard.toolShell.site.photosAttach), where the old
   // form had a paragraph (imageIntro) above its upload button.
@@ -722,42 +663,112 @@ console.log("\n== 3. new controls are actually visible (production build, 375px)
     (await page.locator(`[aria-label=${quoteForSelector(await uiTextStrict(page, "dashboard.toolShell.site.photosAttach"))}]`).count()) > 0
   );
 
-  // The controls must actually DO something — one that renders and is
-  // inert is exactly the failure this section exists to catch.
-  //
-  // `fill()`, not a hand-dispatched Event. Setting .value from script and
-  // dispatching an event does not reach a React onChange: React's value
-  // tracker sees no change and swallows it. That is a property of the
-  // test technique, not of the app, and using it would have produced a
-  // failure that says nothing about whether a real click works.
-  await page.locator('input[type="color"]').first().fill("#1d4ed8");
-  check(
-    "picking a colour fills the paired hex field",
-    await page.locator(`input[aria-label="${await uiTextStrict(page, "dashboard.websiteBuilder.design.primary")} (hex)"]`).inputValue(),
-    "#1d4ed8"
-  );
+  // THE DESIGN CONTROLS ARE HIDDEN FROM THE COMPOSER ON PURPOSE: the owner
+  // asked for Design and Pages to leave it (0bb43e1d, 2026-11-17), and this
+  // section went on clicking a button that is no longer shown — red on
+  // every push since, which hid every other red behind it. It is skipped,
+  // said out loud, until the option is visible again; then it runs as it was.
+  const designShown = await page.locator('[data-testid="site-design"]').isVisible();
+  if (!designShown) {
+    console.log("  SKIPPED  design controls: hidden from the composer on purpose (owner, 0bb43e1d, 2026-11-17)");
+  } else {
+    // The design controls sit behind the shell's «Design» option since the
+    // shell became the only Site page (2026-10-23); the old form showed them
+    // open. The same controls, one press away.
+    await page.locator('[data-testid="site-design"]').click();
+    const visible = async (selector) => {
+      const el = page.locator(selector).first();
+      return (await el.count()) > 0 && (await el.isVisible());
+    };
+    /** The same, for a needle resolved out of the page's own locale. */
+    const visibleText = async (key) => {
+      const el = page.getByText(await uiRe(page, key)).first();
+      return (await el.count()) > 0 && (await el.isVisible());
+    };
+    const hasText = async (tag, key, suffix = "") =>
+      `${tag}:has-text(${quoteForSelector(await uiTextStrict(page, key))})${suffix}`;
 
-  // ...and the other direction: typing a hex drives the swatch.
-  await page.locator(`input[aria-label="${await uiTextStrict(page, "dashboard.websiteBuilder.design.secondary")} (hex)"]`).fill("#f59e0b");
-  check(
-    "typing a hex drives the colour swatch",
-    await page.locator('input[type="color"]').nth(1).inputValue(),
-    "#f59e0b"
-  );
+    checkTrue("design section heading is on screen", await visible(await hasText("h3", "dashboard.websiteBuilder.design.title")));
+    checkTrue("a primary colour picker is on screen", await visible('input[type="color"]'));
+    const colourInputs = await page.locator('input[type="color"]').count();
+    check("both primary and secondary colour pickers exist", colourInputs, 2);
+    checkTrue("background options are on screen", await visible(await hasText("button", "dashboard.websiteBuilder.design.backgrounds.gradient")));
+    checkTrue('"You choose" is the default background', await visible(
+        await hasText('button[aria-pressed="true"]', "dashboard.websiteBuilder.design.backgrounds.auto")
+      ));
+    // aria-disabled, NOT disabled, and the difference is the feature.
+    //
+    // A `disabled` button cannot be tapped, so it cannot say WHY it is
+    // unavailable — and "My own photo" with nothing uploaded has exactly
+    // one useful thing to do: explain that a photo has to be uploaded
+    // first (design-controls.tsx sets chipNote on the press). This check
+    // named the attribute that would have made that impossible, so it went
+    // red against the better behaviour.
+    //
+    // CHECKED AS BEHAVIOUR TOO. An attribute alone is a promise; pressing
+    // it and finding it still unselected is the promise kept.
+    {
+      const own = page.locator(
+        await hasText("button", "dashboard.websiteBuilder.design.backgrounds.own-photo", '[aria-disabled="true"]')
+      );
+      checkTrue('"My own photo" is offered but not usable with nothing uploaded', (await own.count()) > 0);
+      if ((await own.count()) > 0) {
+        // force: true, because Playwright treats aria-disabled as "not
+        // enabled" and will not click it at all — it retried for thirty
+        // seconds and timed out. A browser has no such rule: aria-disabled
+        // is advisory, the click is dispatched, and React's handler runs,
+        // which is the whole point of choosing it over `disabled`. Forcing
+        // reproduces what a thumb does; waiting reproduces Playwright.
+        await own.first().click({ force: true });
+        check(
+          "...and pressing it does not select it",
+          await own.first().getAttribute("aria-pressed"),
+          "false"
+        );
+        checkTrue(
+          "...it says why instead",
+          await visibleText("dashboard.websiteBuilder.design.ownPhotoNeedsUpload")
+        );
+      }
+    }
 
-  // A background chip really selects.
-  await page
-    .locator(await hasText("button", "dashboard.websiteBuilder.design.backgrounds.gradient"))
-    .first()
-    .click();
-  checkTrue(
-    "choosing a background marks it selected",
-    (await page
-      .locator(
-        await hasText('button[aria-pressed="true"]', "dashboard.websiteBuilder.design.backgrounds.gradient")
-      )
-      .count()) > 0
-  );
+    // The controls must actually DO something — one that renders and is
+    // inert is exactly the failure this section exists to catch.
+    //
+    // `fill()`, not a hand-dispatched Event. Setting .value from script and
+    // dispatching an event does not reach a React onChange: React's value
+    // tracker sees no change and swallows it. That is a property of the
+    // test technique, not of the app, and using it would have produced a
+    // failure that says nothing about whether a real click works.
+    await page.locator('input[type="color"]').first().fill("#1d4ed8");
+    check(
+      "picking a colour fills the paired hex field",
+      await page.locator(`input[aria-label="${await uiTextStrict(page, "dashboard.websiteBuilder.design.primary")} (hex)"]`).inputValue(),
+      "#1d4ed8"
+    );
+
+    // ...and the other direction: typing a hex drives the swatch.
+    await page.locator(`input[aria-label="${await uiTextStrict(page, "dashboard.websiteBuilder.design.secondary")} (hex)"]`).fill("#f59e0b");
+    check(
+      "typing a hex drives the colour swatch",
+      await page.locator('input[type="color"]').nth(1).inputValue(),
+      "#f59e0b"
+    );
+
+    // A background chip really selects.
+    await page
+      .locator(await hasText("button", "dashboard.websiteBuilder.design.backgrounds.gradient"))
+      .first()
+      .click();
+    checkTrue(
+      "choosing a background marks it selected",
+      (await page
+        .locator(
+          await hasText('button[aria-pressed="true"]', "dashboard.websiteBuilder.design.backgrounds.gradient")
+        )
+        .count()) > 0
+    );
+  }
 
   // THE PLAN GOES BACK, or every section after this one silently runs as
   // a paying customer and stops measuring what it says it measures.

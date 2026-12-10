@@ -232,7 +232,9 @@ jobs:
       # on "Executable doesn't exist". Same install as the smoke job.
       - name: chromium, for the integration suite that needs one
         timeout-minutes: 10
-        run: npx playwright install --with-deps chromium
+        run: |
+          sudo apt-get update -qq || true
+          npx playwright install --with-deps chromium
 
       - name: integration suites
         timeout-minutes: 15
@@ -277,6 +279,10 @@ jobs:
       - name: chromium
         timeout-minutes: 10
         run: |
+          # The runner's package lists can be stale: on 2026-12-10 the
+          # font packages Playwright asks for were "unable to locate" and
+          # the browser smoke died before it started. Refresh them first.
+          sudo apt-get update -qq || true
           npx playwright install --with-deps chromium
           echo "CHROMIUM_PATH=$(node -e 'console.log(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
       # It stands up its own stand-in Supabase on 127.0.0.1 and builds
@@ -322,6 +328,10 @@ jobs:
       - name: chromium
         timeout-minutes: 10
         run: |
+          # The runner's package lists can be stale: on 2026-12-10 the
+          # font packages Playwright asks for were "unable to locate" and
+          # the browser smoke died before it started. Refresh them first.
+          sudo apt-get update -qq || true
           npx playwright install --with-deps chromium
           echo "CHROMIUM_PATH=$(node -e 'console.log(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
       # THE OTHER PROGRAMS THAT OPEN A POWERPOINT AND A WORD FILE.
@@ -495,6 +505,10 @@ jobs:
         timeout-minutes: 10
         if: steps.which.outputs.is_production == 'true'
         run: |
+          # The runner's package lists can be stale: on 2026-12-10 the
+          # font packages Playwright asks for were "unable to locate" and
+          # the browser smoke died before it started. Refresh them first.
+          sudo apt-get update -qq || true
           npx playwright install --with-deps chromium
           echo "CHROMIUM_PATH=$(node -e 'console.log(require("playwright").chromium.executablePath())')" >> "$GITHUB_ENV"
       # THE CREDENTIALS ARE A REPOSITORY SECRET AND NOTHING ELSE. Never

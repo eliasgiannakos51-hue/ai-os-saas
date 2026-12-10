@@ -86,6 +86,13 @@ console.log("\n== 3f. a command that asks for work is not an address ==");
 check("his «see all the videos and write them in notes» goes to the model, not to a YouTube search of the sentence",
   p.planCommand("uelv na anojesis to yutube na deis ola ta binteo toy panagivth moyroydel panos moyroy kaina pareis hn gosh ka na thn graceis sths simeioseis h se kapoia farmogh simiosev ston ypologisth").kind === "unsupported");
 check("…and in English", p.planCommand("open youtube, watch all videos of MrBeast and take notes").kind === "unsupported");
+// 2026-12-10: a paragraph of computer work became a Google search for the
+// whole paragraph, because its "ψάξε" read as a search.
+check("computer work goes to the model, not to Google", p.planCommand("Φτιάξε στην Επιφάνεια εργασίας έναν φάκελο «Δοκιμή IOWork». Μέσα φτιάξε ένα αρχείο «σημείωμα.txt». Μετά ψάξε για αρχεία που έχουν στο όνομα τη λέξη «σημείωμα». Στο τέλος άνοιξε τον φάκελο.").kind === "unsupported");
+check("…a folder alone too", p.planCommand("άνοιξε τον φάκελο Λήψεις").kind === "unsupported");
+check("…a list of steps with no computer word", p.planCommand("Άνοιξε το Spotify. Μετά βάλε μουσική. Μετά άνοιξε το YouTube.").kind === "unsupported");
+check("a plain search is still a search", p.planCommand("ψάξε για συνταγές μουσακά").kind === "open");
+check("…and YouTube still opens YouTube", p.planCommand("άνοιξε το youtube").kind === "open");
 check("a plain search still opens at once", url("Open YouTube and search for lofi music") === "https://www.youtube.com/results?search_query=lofi%20music");
 
 console.log("\n== 4. the screen ==");

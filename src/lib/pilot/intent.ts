@@ -424,11 +424,29 @@ export function readNoteCommand(typed: string): { title: string; body: string } 
   return { title, body };
 }
 
+/**
+ * WORK ON THE COMPUTER, OR A LIST OF STEPS — never a web search
+ * (2026-12-10: «Φτιάξε στην Επιφάνεια εργασίας έναν φάκελο… Μετά ψάξε για
+ * αρχεία…» became a Google search for the whole paragraph, because its
+ * "ψάξε" read as a search and nothing else in it was a task word). Files,
+ * folders, the computer's own apps and settings, or a paragraph of several
+ * steps go past the rules, to the model, which writes the computer's list.
+ */
+const COMPUTER_WORDS = /(?<![\p{L}])(?:φακελ|φάκελ|αρχει|αρχεί|επιφανεια εργασιας|επιφάνεια εργασίας|εγγραφα|έγγραφα|ληψεις|λήψεις|στιγμιοτυπ|στιγμιότυπ|ενταση|ένταση|αριθμομηχαν|ρυθμισεις|ρυθμίσεις|εγκατεστησ|εγκατέστησ|απεγκαταστ|μετονομασ|μετονόμασ|μετακινησ|μετακίνησ|αντιγραφ|αντίγραφ|σβησε|σβήσε|διεγραψε|διέγραψε|κάδο|καδο|στον υπολογιστη|στον υπολογιστή|folders?|files?|desktop|downloads|documents folder|screenshot|volume|calculator|finder|install|uninstall|rename|my computer|on (?:the|my) (?:mac|pc|computer))/iu;
+const STEP_WORDS = /(?<![\p{L}])(?:μετα|μετά|στο τελος|στο τέλος|επειτα|έπειτα|then|after that|finally)(?![\p{L}])/giu;
+
+function asksForComputerWork(text: string): boolean {
+  if (COMPUTER_WORDS.test(text)) return true;
+  // Two "then"s, or a long paragraph: a list, whatever its words.
+  return (text.match(STEP_WORDS)?.length ?? 0) >= 2 || text.length > 220;
+}
+
 function planWith(typed: string, typedGreek: boolean): PilotPlan {
   const text = typedGreek ? `${typed}\n${decodeGreekKeyboard(typed)}` : typed;
   const note = readNoteCommand(typed);
   if (note) return { kind: "note", ...note };
   if (has(text, TASK_WORDS)) return { kind: "unsupported" };
+  if (asksForComputerWork(text)) return { kind: "unsupported" };
   const seconds = readSeconds(typed);
   const query = readQuery(typed, undefined, typedGreek);
   const open = (app: PilotApp, url: string, steps: PilotStepKey[], secs: number | null = null): PilotPlan => ({

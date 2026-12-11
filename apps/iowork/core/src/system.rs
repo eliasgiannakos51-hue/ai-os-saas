@@ -218,3 +218,17 @@ pub mod real {
         Err(Refusal::Io("not available on this system".into()))
     }
 }
+
+/// A web page IOWork may open on the computer: https:// only (no file:,
+/// no javascript:, no app schemes that could run something), one line, no
+/// spaces or quotes, at most 2000 characters, with a host.
+pub fn web_page(url: &str) -> Result<String, Refusal> {
+    let u = url.trim();
+    let bad = || Refusal::Io("only an https:// web page can be opened".into());
+    let rest = u.strip_prefix("https://").ok_or_else(bad)?;
+    let host = rest.split(['/', '?', '#']).next().unwrap_or("");
+    if u.len() > 2000 || host.is_empty() || host.starts_with('-') || u.chars().any(|c| c.is_whitespace() || c.is_control() || c == '"' || c == '\'' || c == '`' || c == '\\') {
+        return Err(bad());
+    }
+    Ok(u.to_string())
+}

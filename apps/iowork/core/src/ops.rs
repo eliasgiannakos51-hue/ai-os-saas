@@ -50,6 +50,9 @@ pub enum Op {
     Uninstall { package: String },
     /// §9 «άνοιγμα φακέλων»: show an allowed folder in Finder / Explorer.
     OpenFolder { path: PathBuf },
+    /// A web page in the computer's own browser (2026-12-11, «να κάνει τα
+    /// πάντα στον υπολογιστή»). https:// only, checked by system::web_page.
+    OpenUrl { url: String },
     /// §9 «στιγμιότυπα»: the main screen, saved as a new PNG inside an
     /// allowed folder (never overwriting, undo puts it away).
     Screenshot { folder: PathBuf },
@@ -92,6 +95,7 @@ impl Op {
             Op::Install { package } => format!("install {package} from the official catalogue"),
             Op::Uninstall { package } => format!("uninstall {package}"),
             Op::OpenFolder { path } => format!("open the folder {}", path.display()),
+            Op::OpenUrl { url } => format!("open the page {url}"),
             Op::Screenshot { folder } => format!("save a screenshot in {}", folder.display()),
             Op::Restart => "restart the computer (after a 60-second countdown)".into(),
         }
@@ -343,6 +347,7 @@ fn run_one(roots: &Roots, plan_id: &str, op: &Op, launcher: &dyn Launcher) -> Re
         Op::OpenSettings { page } => launcher.open_settings(crate::system::setting_page(page)?).map(|_| Output::Done),
         Op::Install { package } => launcher.install(&crate::system::package_id(package)?).map(|_| Output::Done),
         Op::Uninstall { package } => launcher.uninstall(&crate::system::may_uninstall(package)?).map(|_| Output::Done),
+        Op::OpenUrl { url } => launcher.open_url(&crate::system::web_page(url)?).map(|_| Output::Done),
         Op::OpenFolder { path } => {
             let real = roots.existing(path)?;
             if !real.is_dir() {

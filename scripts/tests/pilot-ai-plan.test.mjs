@@ -103,8 +103,10 @@ console.log("\n== 7. a long paragraph reaches the model (2026-12-05) ==");
 }
 
 console.log("\n== 8. no computer yet: the plan is kept, never a dead end (2026-12-05) ==");
-check("a computer plan without a computer keeps the plan with what to do", /if \(!data\.device\) return settle\(\{ status: "needsComputer", waitingComputer: \{ command: ai\.command/.test(shell));
-check("«Στείλ' το τώρα» looks for the computer again and sends the kept plan", /const sendWhenConnected = async[\s\S]{0,200}fetch\("\/api\/iowork\/devices"\)[\s\S]{0,800}void sendToComputer\(id, comp\)/.test(shell));
+// Since 2026-12-11 a computer that is not LISTENING counts as none: the
+// plan waits, and goes by itself once one is (waitForComputer).
+check("a computer plan without a listening computer keeps the plan with what to do", /const live = data\.device \? await liveDevice\(\) : null;\s*if \(!live\) \{[\s\S]{0,200}settle\(\{ status: "needsComputer", waitingComputer: waiting \}\);\s*void waitForComputer\(id, waiting\);/.test(shell));
+check("«Στείλ' το τώρα» looks for a listening computer and sends the kept plan", /const liveDevice = async[\s\S]{0,200}fetch\("\/api\/iowork\/devices"\)[\s\S]{0,400}LIVE_WITHIN_MS/.test(shell) && /const sendWhenConnected = async[\s\S]{0,120}await liveDevice\(\)[\s\S]{0,800}void sendToComputer\(id, comp\)/.test(shell));
 check("the download links come from one place (lib/iowork/downloads.ts)", /IOWORK_DOWNLOADS\.mac/.test(shell) && /IOWORK_DOWNLOADS\.windows/.test(shell));
 
 console.log("\n== 9. a paragraph is never cut to its first step (2026-12-05) ==");

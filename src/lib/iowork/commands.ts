@@ -26,6 +26,9 @@ export const IOWORK_COMMAND_KINDS = [
   // §9 «άνοιγμα φακέλων», «στιγμιότυπα» (2026-12-04): show an allowed folder
   // in Finder / Explorer; save the screen as a new PNG in an allowed folder.
   "open_folder", "screenshot",
+  // A web page in the computer's own browser (2026-12-11): https:// only,
+  // checked again on the computer (system::web_page in apps/iowork/core).
+  "open_url",
   // §9's screen, mouse and keyboard: one task in words, approved once on
   // the computer, then carried out look-by-look through
   // api/iowork/device/step (lib/iowork/screen-step.ts) and checked
@@ -150,6 +153,10 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
       const id = typeof a.plan_id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(a.plan_id) ? a.plan_id : null;
       return id ? ok({ plan_id: id }, `undo ${id}`) : null;
     }
+    case "open_url": {
+      const url = webPage(a.url);
+      return url ? ok({ url }, `open the page ${url}`) : null;
+    }
     case "open_folder": {
       const path = labelPath(a.path);
       return path ? ok({ path }, `open the folder ${path}`) : null;
@@ -216,4 +223,17 @@ export function isCommandStale(createdAt: string, now: number = Date.now()): boo
 export function bearerToken(header: string | null): string | null {
   const m = header?.match(/^Bearer ([A-Za-z0-9_-]{20,200})$/);
   return m ? m[1] : null;
+}
+
+/**
+ * A web page IOWork may open on the computer: https:// only, one line, no
+ * spaces or quotes, a host, at most 2000 characters. The same rule as
+ * system::web_page on the computer, which checks it again.
+ */
+export function webPage(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const u = raw.trim();
+  if (u.length > 2000 || !u.startsWith("https://") || /[\s"'`\\\u0000-\u001f]/.test(u)) return null;
+  const host = u.slice(8).split(/[/?#]/)[0];
+  return host && !host.startsWith("-") ? u : null;
 }

@@ -99,6 +99,10 @@ pub trait Launcher {
     fn screenshot_png(&self) -> Result<Vec<u8>, Refusal> {
         Err(Refusal::Io("not available here".into()))
     }
+    /// A page system::web_page already checked, in the default browser.
+    fn open_url(&self, _url: &str) -> Result<(), Refusal> {
+        Err(Refusal::Io("not available here".into()))
+    }
 }
 
 pub struct SystemLauncher;
@@ -229,5 +233,18 @@ impl Launcher for SystemLauncher {
         }
         #[cfg(not(any(target_os = "macos", windows)))]
         return status(std::process::Command::new("xdg-open").arg(real));
+    }
+    #[allow(unused_variables)]
+    fn open_url(&self, url: &str) -> Result<(), Refusal> {
+        // An argument, never a shell line: the URL is one checked word.
+        #[cfg(target_os = "macos")]
+        return status(std::process::Command::new("/usr/bin/open").arg(url));
+        #[cfg(windows)]
+        {
+            std::process::Command::new("explorer.exe").arg(url).spawn().map_err(|e| Refusal::Io(e.to_string()))?;
+            return Ok(());
+        }
+        #[cfg(not(any(target_os = "macos", windows)))]
+        return status(std::process::Command::new("xdg-open").arg(url));
     }
 }

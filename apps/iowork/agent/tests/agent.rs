@@ -375,3 +375,17 @@ fn a_command_stopped_from_ionexa_is_dropped_here() {
     assert!(a.waiting().is_empty());
     assert!(!a.cancel("c9"), "only once");
 }
+
+// 2026-12-11: a web page on the computer itself — https:// only.
+#[test]
+fn a_web_page_opens_on_the_computer_only_over_https() {
+    let (_d, mut a) = setup();
+    let rec = Recorder::default();
+    let r = a.receive(cmd("u1", "open_url", json!({ "url": "https://www.youtube.com/" })));
+    assert_eq!(r.status, "awaiting_approval", "{:?}", r.result);
+    for bad in ["http://example.com", "file:///etc/passwd", "javascript:alert(1)", "https://", "https://a b", "tg://resolve"] {
+        let r = a.receive(cmd("u2", "open_url", json!({ "url": bad })));
+        assert_eq!(r.status, "refused", "{bad} must be refused");
+    }
+    let _ = a.approve("u1", &rec);
+}

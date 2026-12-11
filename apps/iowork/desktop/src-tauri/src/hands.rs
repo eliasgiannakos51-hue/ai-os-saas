@@ -148,6 +148,7 @@ impl iowork_core::apps::Launcher for DesktopLauncher {
     fn install(&self, i: &str) -> Result<(), iowork_core::guard::Refusal> { iowork_core::apps::SystemLauncher.install(i) }
     fn uninstall(&self, i: &str) -> Result<(), iowork_core::guard::Refusal> { iowork_core::apps::SystemLauncher.uninstall(i) }
     fn open_folder(&self, p: &std::path::Path) -> Result<(), iowork_core::guard::Refusal> { iowork_core::apps::SystemLauncher.open_folder(p) }
+    fn open_url(&self, u: &str) -> Result<(), iowork_core::guard::Refusal> { iowork_core::apps::SystemLauncher.open_url(u) }
     fn screenshot_png(&self) -> Result<Vec<u8>, iowork_core::guard::Refusal> {
         let io = |e: String| iowork_core::guard::Refusal::Io(e);
         #[cfg(target_os = "macos")]

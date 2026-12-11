@@ -553,7 +553,7 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
   const waitForComputer = async (id: string, waiting: Omit<ComputerPlan, "device">) => {
     const started = Date.now();
     while (Date.now() - started < WAIT_FOR_COMPUTER_MS) {
-      await new Promise((r) => setTimeout(r, 4000));
+      await pauseBeforeAsking();
       // Stopped waiting if the person sent it by hand or left the conversation.
       const still = messagesRef.current.find((m) => m.id === id);
       if (!still || still.role !== "pilot" || still.status !== "needsComputer") return;

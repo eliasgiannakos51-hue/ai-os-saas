@@ -552,8 +552,11 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
   // and sends the kept list the moment there is one: connect, and it goes.
   const waitForComputer = async (id: string, waiting: Omit<ComputerPlan, "device">) => {
     const started = Date.now();
+    let turn = 0;
     while (Date.now() - started < WAIT_FOR_COMPUTER_MS) {
       await pauseBeforeAsking();
+      // Every fourth pause (~6 s): often enough to feel immediate, few enough requests.
+      if (++turn % 4 !== 0) continue;
       // Stopped waiting if the person sent it by hand or left the conversation.
       const still = messagesRef.current.find((m) => m.id === id);
       if (!still || still.role !== "pilot" || still.status !== "needsComputer") return;

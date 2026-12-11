@@ -81,6 +81,8 @@ type PilotMessage =
 /** How long the screen follows a command: the person may take a while to press Approve. */
 // Past the computer's own ceiling for a screen task (90 minutes, core
 // screen.rs): a long list is followed to its end, not dropped at 20 minutes.
+/** How long a kept list waits for a computer to connect before it stops looking. */
+const WAIT_FOR_COMPUTER_MS = 30 * 60 * 1000;
 /** A computer that asked for work this recently is listening (the app asks every few seconds). */
 const LIVE_WITHIN_MS = 90_000;
 /** Where this browser keeps the IOWork conversation, and how much of it. */
@@ -208,6 +210,9 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
     setOnPhone(/Android|iPhone|iPad|iPod/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1));
   }, []);
   const [messages, setMessages] = useState<PilotMessage[]>([]);
+  // The latest messages, for loops that outlive a render (waitForComputer).
+  const messagesRef = useRef<PilotMessage[]>([]);
+  messagesRef.current = messages;
   const composerRef = useRef<ChatComposerHandle>(null);
   const chatEnd = useRef<HTMLDivElement>(null);
   // The balance in the top bar follows a charge at once (lib credits context).
@@ -280,8 +285,18 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
         // NO COMPUTER YET (2026-12-05, the owner: «κάν' το να κάνει τις
         // δουλειές, όχι άλλα error»): the plan is kept, with what to do to
         // connect one, and «Στείλ' το τώρα» sends it the moment one is there.
-        if (!data.device) return settle({ status: "needsComputer", waitingComputer: { command: ai.command, stepText: ai.stepText, note: ai.note } });
-        return settle({ status: "awaiting", computer: { command: ai.command, device: data.device, stepText: ai.stepText, note: ai.note } });
+        // A COMPUTER THAT IS NOT LISTENING is no computer (2026-12-11): five
+        // tests went to a Mac last heard from on 7 December and waited ten
+        // minutes each. The list waits HERE instead, says how to connect,
+        // and goes by itself the moment a computer is listening.
+        const live = data.device ? await liveDevice() : null;
+        if (!live) {
+          const waiting = { command: ai.command, stepText: ai.stepText, note: ai.note };
+          settle({ status: "needsComputer", waitingComputer: waiting });
+          void waitForComputer(id, waiting);
+          return;
+        }
+        return settle({ status: "awaiting", computer: { command: ai.command, device: live, stepText: ai.stepText, note: ai.note } });
       }
       if (ai.kind !== "open") {
         return settle({
@@ -422,6 +437,8 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
     if (kept.length > 0) setMessages(kept);
     setRestored(true);
     for (const l of live) void follow(l.id, l.commandId, l.at);
+    // A list still waiting for a computer keeps waiting after a refresh.
+    for (const m of kept) if (m.role === "pilot" && m.status === "needsComputer" && m.waitingComputer) void waitForComputer(m.id, m.waitingComputer);
     void loadHistory();
     // Once, on arriving.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -523,11 +540,36 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
     setOpening((o) => ({ ...o, [key]: "failed" }));
   };
 
+  /** The computer whose IOWork asked for work in the last LIVE_WITHIN_MS, or null. */
+  const liveDevice = async (): Promise<{ id: string; label: string } | null> => {
+    const res = await fetch("/api/iowork/devices").catch(() => null);
+    const body = res ? ((await res.json().catch(() => null)) as { devices?: { id: string; label: string; last_seen_at: string }[] } | null) : null;
+    const newest = [...(body?.devices ?? [])].sort((a, b) => Date.parse(b.last_seen_at) - Date.parse(a.last_seen_at))[0];
+    return newest && Date.now() - Date.parse(newest.last_seen_at) < LIVE_WITHIN_MS ? { id: newest.id, label: newest.label } : null;
+  };
+
+  // Looks every few seconds for a listening computer, for up to WAIT_FOR_COMPUTER_MS,
+  // and sends the kept list the moment there is one: connect, and it goes.
+  const waitForComputer = async (id: string, waiting: Omit<ComputerPlan, "device">) => {
+    const started = Date.now();
+    while (Date.now() - started < WAIT_FOR_COMPUTER_MS) {
+      await new Promise((r) => setTimeout(r, 4000));
+      // Stopped waiting if the person sent it by hand or left the conversation.
+      const still = messagesRef.current.find((m) => m.id === id);
+      if (!still || still.role !== "pilot" || still.status !== "needsComputer") return;
+      const device = await liveDevice();
+      if (device) {
+        const comp: ComputerPlan = { ...waiting, device };
+        setMessages((all) => all.map((m) => (m.id === id && m.role === "pilot" ? { ...m, status: "awaiting", computer: comp, waitingComputer: undefined, note: undefined } : m)));
+        void sendToComputer(id, comp);
+        return;
+      }
+    }
+  };
+
   // The computer is connected now? Then the kept plan goes to it.
   const sendWhenConnected = async (id: string, waiting: Omit<ComputerPlan, "device">) => {
-    const res = await fetch("/api/iowork/devices").catch(() => null);
-    const body = res ? ((await res.json().catch(() => null)) as { devices?: { id: string; label: string }[] } | null) : null;
-    const device = body?.devices?.[0];
+    const device = await liveDevice();
     if (!device) {
       setMessages((all) => all.map((m) => (m.id === id && m.role === "pilot" ? { ...m, note: t("stillNoComputer") } : m)));
       setShowComputers(true);

@@ -5438,7 +5438,7 @@
       "permScreenPhone": "En el móvil, IOWork abre la propia app (YouTube, Spotify, WhatsApp, Instagram…) si está instalada; si no, su web. Nunca controla tu móvil.",
       "tooLong": "La orden es demasiado larga: hasta 8.000 caracteres. Divídela en dos mensajes.",
       "needsComputer": "Listo para tu ordenador:",
-      "needsComputerHow": "Para hacerlo, conéctalo una vez (1 minuto):\n1. Descarga y abre la app IOWork.\n2. Pulsa «Conectar» allí y escribe el código en «Conectar ordenador».\n3. Pulsa «Enviar ahora».",
+      "needsComputerHow": "Tu ordenador no está escuchando ahora, así que la lista espera aquí:\n1. Abre IOWork en el ordenador (descárgalo abajo si no lo tienes).\n2. Pulsa «Connect»: se abre IONEXA y confirmas.\n3. En cuanto se conecte, la lista sale sola.",
       "downloadMac": "Descargar para Mac",
       "downloadWindows": "Descargar para Windows",
       "connectComputer": "Conectar ordenador",

@@ -121,7 +121,7 @@ console.log("\n== 6. a paragraph: one batch, one approval (2026-12-04) ==");
   check("no batch inside a batch", c.readCommand("batch", { steps: [{ kind: "batch", args: { steps: [] } }] }) === null);
   check("an unknown step kind refuses the list", c.readCommand("batch", { steps: [{ kind: "shell", args: { cmd: "rm -rf /" } }] }) === null);
   check("a list of one is just that command", c.readCommand("batch", { steps: [{ kind: "open_app", args: { name: "Spotify" } }] })?.kind === "open_app");
-  check("bounded at MAX_BATCH, the same number as wire.rs", c.MAX_BATCH === 200 && /pub const MAX_BATCH: usize = 200;/.test(readFileSync("apps/iowork/agent/src/wire.rs", "utf8")) && c.readCommand("batch", { steps: Array(201).fill({ kind: "list", args: { path: "" } }) }) === null && c.readCommand("batch", { steps: Array(200).fill({ kind: "list", args: { path: "" } }) })?.kind === "batch");
+  check("bounded at MAX_BATCH, the same number as wire.rs", c.MAX_BATCH === 1000 && /pub const MAX_BATCH: usize = 1000;/.test(readFileSync("apps/iowork/agent/src/wire.rs", "utf8")) && c.readCommand("batch", { steps: Array(1001).fill({ kind: "list", args: { path: "" } }) }) === null && c.readCommand("batch", { steps: Array(1000).fill({ kind: "list", args: { path: "" } }) })?.kind === "batch");
   check("empty is refused", c.readCommand("batch", { steps: [] }) === null);
 }
 

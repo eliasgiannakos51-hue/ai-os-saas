@@ -31,8 +31,8 @@ use std::time::{Duration, Instant};
 // model that loops would click and spend credits until someone noticed. So
 // a ceiling well past any real task (it was 80 steps / 15 minutes), there
 // only to end a runaway.
-pub const MAX_STEPS: u32 = 400;
-pub const MAX_DURATION: Duration = Duration::from_secs(90 * 60);
+pub const MAX_STEPS: u32 = 2000;
+pub const MAX_DURATION: Duration = Duration::from_secs(8 * 60 * 60);
 pub const MAX_TYPED_CHARS: usize = 2000;
 /// How far the pointer may be from where the last action left it before
 /// the person is taken to have grabbed the mouse.

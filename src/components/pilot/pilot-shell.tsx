@@ -79,8 +79,9 @@ type PilotMessage =
   | { id: string; role: "pilot"; plan: OpenPlan | null; status: PilotStatus; at: Date; needName?: string; note?: string; notePlan?: NotePlan; computer?: ComputerPlan; waitingComputer?: Omit<ComputerPlan, "device"> };
 
 /** How long the screen follows a command: the person may take a while to press Approve. */
-// Past the computer's own ceiling for a screen task (90 minutes, core
-// screen.rs): a long list is followed to its end, not dropped at 20 minutes.
+// Past the computer's own ceiling for a screen task (8 hours since
+// 2026-12-11, core screen.rs) with room for a list of several: a long
+// job is followed to its end, not dropped half way.
 /** How long a kept list waits for a computer to connect before it stops looking. */
 const WAIT_FOR_COMPUTER_MS = 30 * 60 * 1000;
 /** A computer that asked for work this recently is listening (the app asks every few seconds). */
@@ -124,7 +125,7 @@ function touchedFolders(command: IoworkCommand): string[] {
 const KEPT_MESSAGES = 60;
 /** How long a command may sit untaken before the chat says IOWork is not listening. */
 const NOT_PICKED_MS = 20_000;
-const COMPUTER_FOLLOW_MS = 100 * 60 * 1000;
+const COMPUTER_FOLLOW_MS = 24 * 60 * 60 * 1000;
 const COMPUTER_POLL_MS = 1500;
 /** The one wait in this screen: between two questions to api/iowork/commands about a real request. */
 const pauseBeforeAsking = () => new Promise<void>((resolve) => window.setTimeout(resolve, COMPUTER_POLL_MS));

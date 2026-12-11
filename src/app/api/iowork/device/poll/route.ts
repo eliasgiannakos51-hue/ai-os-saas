@@ -11,8 +11,8 @@ export const dynamic = "force-dynamic";
 /** How long a new copy of the app has to take a command before an old copy closes it. */
 const OLD_COPY_GRACE_MS = 30_000;
 
-/** How long a stop is repeated to the computer: past the longest a list can run (90 minutes). */
-const STOPPED_TELL_MS = 2 * 60 * 60 * 1000;
+/** How long a stop is repeated to the computer: past the longest a list can run. */
+const STOPPED_TELL_MS = 24 * 60 * 60 * 1000;
 export const fetchCache = "force-no-store";
 
 // @service-role-justified token-auth — the computer has no session; its

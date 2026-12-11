@@ -35,10 +35,12 @@ export const maxDuration = 60;
 // Charged per step like api/pilot/plan: reserved on an estimate, settled on
 // the measured usage, released when no action came back.
 const MODEL = "claude-sonnet-4-6";
-/** Steps one task may ask for, per hour — above the app's own ceiling of 80. */
-// The owner, 2026-12-04: «να μην έχει όριο». A ceiling past the app's own
-// (400 steps / 90 minutes, core screen.rs), there only against a runaway.
-const STEPS_PER_TASK = 450;
+/** Steps one task may ask for, per hour. */
+// The owner, 2026-12-04: «να μην έχει όριο», and 2026-12-11: work of hours
+// in one go. A step every ~3 s is ~1200 an hour; this is there only
+// against a runaway, the computer's own ceiling being the step and time
+// limits in core screen.rs (2000 steps / 8 hours since 2026-12-11).
+const STEPS_PER_TASK = 1500;
 
 export async function POST(request: Request) {
   try {

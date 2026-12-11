@@ -34,7 +34,7 @@ fn s<'a>(args: &'a Map<String, Value>, k: &str) -> Result<&'a str, Refusal> {
 }
 
 /// Steps one batch may carry: past any real paragraph, only a bound on size.
-pub const MAX_BATCH: usize = 200;
+pub const MAX_BATCH: usize = 1000;
 
 pub fn parse(cmd: &WireCommand, roots: &Roots) -> Result<Parsed, Refusal> {
     let a = &cmd.args;

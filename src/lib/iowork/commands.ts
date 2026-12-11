@@ -65,7 +65,7 @@ export type IoworkStep = { kind: Exclude<IoworkCommandKind, "batch">; args: Reco
 export type IoworkCommand = { kind: IoworkCommandKind; args: Record<string, string> | { steps: IoworkStep[] }; summary: string };
 
 /** Steps one batch may carry: past any real paragraph, only a bound on size (MAX_BATCH in wire.rs). */
-export const MAX_BATCH = 200;
+export const MAX_BATCH = 1000;
 
 const isKind = (k: unknown): k is IoworkCommandKind =>
   typeof k === "string" && (IOWORK_COMMAND_KINDS as readonly string[]).includes(k);

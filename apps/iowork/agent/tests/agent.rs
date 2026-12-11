@@ -274,7 +274,7 @@ fn a_batch_refuses_whole_if_any_step_is_bad_and_cannot_nest() {
     assert_eq!(a.receive(bad).status, "refused");
     let nested = cmd("b3", "batch", json!({ "steps": [{ "kind": "batch", "args": { "steps": [] } }] }));
     assert_eq!(a.receive(nested).status, "refused");
-    let huge: Vec<_> = (0..201).map(|_| json!({ "kind": "list", "args": { "path": "" } })).collect();
+    let huge: Vec<_> = (0..1001).map(|_| json!({ "kind": "list", "args": { "path": "" } })).collect();
     assert_eq!(a.receive(cmd("b4", "batch", json!({ "steps": huge }))).status, "refused");
 }
 

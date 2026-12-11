@@ -262,6 +262,40 @@ impl Worker {
     }
 }
 
+impl Worker {
+    /// A screen task's findings as a NEW text file (screen_task::Step::Save):
+    /// the label path resolved inside the allowed folders like any other,
+    /// written through the same approved-plan path as write_file — so never
+    /// overwriting: a name already taken becomes "name (2).txt", "(3)"… —
+    /// and its change shares the task's id, so undo takes it back.
+    pub fn save_text(&self, task_id: &str, label: &str, text: &str) -> Result<String, String> {
+        let first = self.roots.from_label(label).map_err(|r| refusal_text(&r))?;
+        let stem = first.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+        let ext = first.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
+        for n in 1..=50 {
+            let path = if n == 1 { first.clone() } else { first.with_file_name(format!("{stem} ({n}){ext}")) };
+            let op = Op::WriteFile { path: path.clone(), contents: text.as_bytes().to_vec() };
+            match self.run_batch_op(task_id, op, &NoLauncher) {
+                Ok(_) => return Ok(self.roots.to_label(&path).unwrap_or_else(|| label.to_string())),
+                Err(why) if why == refusal_text(&Refusal::Exists) => continue,
+                Err(why) => return Err(why),
+            }
+        }
+        Err(refusal_text(&Refusal::Exists))
+    }
+}
+
+/// Writing a file needs no app launcher.
+struct NoLauncher;
+impl Launcher for NoLauncher {
+    fn open(&self, _name: &str) -> Result<(), Refusal> {
+        Err(Refusal::NotApproved)
+    }
+    fn quit(&self, _name: &str) -> Result<(), Refusal> {
+        Err(Refusal::NotApproved)
+    }
+}
+
 impl Agent {
     /// A snapshot for carrying out approved work without holding the agent.
     pub fn worker(&self) -> Worker {

@@ -127,3 +127,37 @@ fn a_screen_task_waits_for_the_press_and_only_then_has_a_session() {
     let empty: WireCommand = serde_json::from_value(json!({ "id": "s2", "kind": "screen_task", "args": { "task": "  " } })).unwrap();
     assert_eq!(a.receive(empty).status, "refused");
 }
+
+// 2026-12-11: a research task ends in real files. The model's save_text
+// goes through the agent's own guard (allowed folders, never overwriting),
+// and touches neither the mouse nor the keyboard.
+#[test]
+fn a_screen_task_saves_what_it_found_as_new_files_never_over_old_ones() {
+    use iowork_agent::screen_task::run_with_files;
+    let dir = std::env::temp_dir().join(format!("iowork-save-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("Desktop").join("Ρώμη")).unwrap();
+    std::fs::write(dir.join("Desktop").join("Ρώμη").join("πτήσεις.txt"), "old").unwrap();
+    let mut roots = Roots::new();
+    roots.allow(&dir.join("Desktop")).unwrap();
+    let agent = Agent::new(roots, None);
+    let worker = agent.worker();
+
+    let save = |p: &str, t: &str| read_step(&json!({ "action": "save_text", "path": p, "text": t, "say": "keep the flights" }));
+    let mut s = ScreenSession::by_local_press("research").unwrap();
+    let mut hands = FakeHands::new("Safari");
+    let mut brain = Script(vec![
+        save("Desktop/Ρώμη/πτήσεις.txt", "Aegean 09:10 €180"),
+        save("/etc/passwd", "x"),
+        read_step(&json!({ "action": "done", "say": "Saved." })),
+    ], vec![]);
+    let end = run_with_files(&mut s, &mut hands, &mut brain, &mut || false, &mut |p, t| worker.save_text("t1", p, t));
+    assert_eq!(end.status, "done");
+    assert!(hands.done.is_empty(), "saving moves no mouse and types nothing");
+    assert_eq!(std::fs::read_to_string(dir.join("Desktop").join("Ρώμη").join("πτήσεις.txt")).unwrap(), "old", "never overwritten");
+    assert_eq!(std::fs::read_to_string(dir.join("Desktop").join("Ρώμη").join("πτήσεις (2).txt")).unwrap(), "Aegean 09:10 €180");
+    let seen = brain.1.last().unwrap().join("\n");
+    assert!(seen.contains("saved Desktop/Ρώμη/πτήσεις (2).txt"), "{seen}");
+    assert!(seen.contains("REFUSED by the computer: save /etc/passwd"), "{seen}");
+    let _ = std::fs::remove_dir_all(&dir);
+}

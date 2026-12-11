@@ -33,6 +33,13 @@ pub trait Hands {
 #[derive(Debug, Clone, PartialEq)]
 pub enum Step {
     Act(Action, String),
+    /// Save what the task found as a NEW text file in an allowed folder
+    /// (2026-12-11: a research task must end in real files, not only in
+    /// what it saw). Label path, text, say. Never overwrites.
+    Save(String, String, String),
+    /// Keep one finding in the task's memory: the server keeps every
+    /// "REMEMBERED: " line, not only the last steps (readHistory).
+    Remember(String, String),
     Done(String),
     GiveUp(String),
 }
@@ -70,6 +77,14 @@ pub fn read_step(v: &Value) -> Step {
             if keys.is_empty() { Step::GiveUp(say) } else { Step::Act(Action::Keys { keys }, say) }
         }
         "wait" => Step::Act(Action::Wait { ms: v["ms"].as_u64().unwrap_or(1000).min(10_000) as u32 }, say),
+        "remember" => match v["text"].as_str() {
+            Some(t) if !t.trim().is_empty() => Step::Remember(t.trim().chars().take(400).collect(), say),
+            _ => Step::GiveUp(say),
+        },
+        "save_text" => match (v["path"].as_str(), v["text"].as_str()) {
+            (Some(p), Some(t)) if !p.trim().is_empty() && !t.is_empty() => Step::Save(p.trim().to_string(), t.to_string(), say),
+            _ => Step::GiveUp(say),
+        },
         "done" => Step::Done(say),
         _ => Step::GiveUp(say),
     }
@@ -84,7 +99,21 @@ pub struct Ending {
 }
 
 /// Run one approved task. `stopped` is asked before every step ("Stop everything").
+/// A task that asks to save a file is told it cannot here; see `run_with_files`.
 pub fn run(session: &mut ScreenSession, hands: &mut dyn Hands, brain: &mut dyn Brain, stopped: &mut dyn FnMut() -> bool) -> Ending {
+    run_with_files(session, hands, brain, stopped, &mut |_, _| Err("saving files is not available here".into()))
+}
+
+/// As `run`, with `save(label_path, text)` for the task's own findings: it
+/// writes a new file through the same guard as every other change (allowed
+/// folders, never overwriting) and answers the name it wrote.
+pub fn run_with_files(
+    session: &mut ScreenSession,
+    hands: &mut dyn Hands,
+    brain: &mut dyn Brain,
+    stopped: &mut dyn FnMut() -> bool,
+    save: &mut dyn FnMut(&str, &str) -> Result<String, String>,
+) -> Ending {
     let mut history: Vec<String> = Vec::new();
     let mut refusals = 0;
     loop {
@@ -111,6 +140,21 @@ pub fn run(session: &mut ScreenSession, hands: &mut dyn Hands, brain: &mut dyn B
         match step {
             Step::Done(say) => return Ending { status: "done", say, steps: session.steps() },
             Step::GiveUp(say) => return Ending { status: "failed", say, steps: session.steps() },
+            Step::Remember(text, _say) => history.push(format!("REMEMBERED: {text}")),
+            Step::Save(path, text, say) => {
+                // Not a screen action: no mouse, no keyboard; the guard behind
+                // `save` is the line here, as for any write_file.
+                match save(&path, &text) {
+                    Ok(written) => history.push(format!("{} (saved {written}, {} characters)", if say.is_empty() { "saved" } else { &say }, text.chars().count())),
+                    Err(why) => {
+                        refusals += 1;
+                        history.push(format!("REFUSED by the computer: save {path} — {why}"));
+                        if refusals >= 3 {
+                            return Ending { status: "refused", say: format!("the computer refused: {why}"), steps: session.steps() };
+                        }
+                    }
+                }
+            }
             Step::Act(action, say) => {
                 let ctx = hands.context(&shot);
                 match session.check(&action, &ctx) {

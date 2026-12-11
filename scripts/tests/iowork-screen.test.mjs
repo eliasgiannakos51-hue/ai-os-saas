@@ -16,6 +16,14 @@ const c = await loadTs("src/lib/iowork/commands.ts");
 console.log("\n== 1. one action, inside the screenshot ==");
 check("a click inside is kept", JSON.stringify(s.readScreenStep({ action: "click", x: 10, y: 20, say: "ok" }, 1280, 800)) === JSON.stringify({ action: "click", x: 10, y: 20, say: "ok" }));
 check("a click outside gives up", s.readScreenStep({ action: "click", x: 1280, y: 5, say: "" }, 1280, 800).action === "give_up");
+// 2026-12-11: long research keeps what it found.
+check("remember keeps one finding, one line", JSON.stringify(s.readScreenStep({ action: "remember", text: " Aegean\n09:10  €180 ", say: "" }, 1280, 800)) === JSON.stringify({ action: "remember", text: "Aegean 09:10 €180", say: "" }));
+check("save_text needs a path and text", s.readScreenStep({ action: "save_text", text: "x", say: "" }, 1280, 800).action === "give_up" && s.readScreenStep({ action: "save_text", path: "Desktop/a.txt", text: "x", say: "" }, 1280, 800).action === "save_text");
+{
+  const hist = [...Array(30).keys()].map((i) => (i % 10 === 0 ? `${s.REMEMBERED}finding ${i}` : `step ${i}`));
+  const kept = s.readHistory(hist);
+  check("every remembered finding outlives the last-20 window", ["finding 0", "finding 10", "finding 20"].every((f) => kept.some((h) => h.endsWith(f))) && kept.filter((h) => h.startsWith("step")).length === 20);
+}
 check("a negative point gives up", s.readScreenStep({ action: "move", x: -1, y: 5, say: "" }, 1280, 800).action === "give_up");
 check("an unknown action gives up (no 'shell', no 'run')", ["shell", "run", "exec", "", null].every((a) => s.readScreenStep({ action: a, say: "" }, 1280, 800).action === "give_up"));
 check("typing is bounded", s.readScreenStep({ action: "type", text: "x".repeat(2001), say: "" }, 1280, 800).action === "give_up" && s.readScreenStep({ action: "type", text: "hello", say: "" }, 1280, 800).action === "type");

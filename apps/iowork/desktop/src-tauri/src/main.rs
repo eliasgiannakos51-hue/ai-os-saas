@@ -776,7 +776,14 @@ fn run_screen_blocking(app: &AppHandle, shared: &Shared, command_id: &str, step_
         (Ok(client), Some(token), Ok(mut hands)) => {
             let mut brain = ClientBrain { client, token, command_id: command_id.to_string(), step_index };
             let mut stopped = || OVERLAY_STOP.load(Ordering::SeqCst) || lock(&shared).agent.is_stopped() || stopped_from_ionexa(command_id);
-            screen_task::run(&mut session, &mut hands, &mut brain, &mut stopped)
+            // What the task finds, it may keep as new text files (save_text),
+            // through the agent's own guard — allowed folders, never overwriting.
+            let worker = lock(&shared).agent.worker();
+            let mut save = |p: &str, t: &str| {
+                let _one = RUN.lock().unwrap_or_else(|e| e.into_inner());
+                worker.save_text(command_id, p, t)
+            };
+            screen_task::run_with_files(&mut session, &mut hands, &mut brain, &mut stopped, &mut save)
         }
         (_, None, _) => screen_task::Ending { status: "failed", say: "not connected to IONEXA".into(), steps: 0 },
         (Err(e), _, _) | (_, _, Err(e)) => screen_task::Ending { status: "failed", say: e, steps: 0 },

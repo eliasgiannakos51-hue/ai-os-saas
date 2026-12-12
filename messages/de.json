@@ -5454,7 +5454,10 @@
       "failNotEnabled": "IOWork ist für dieses Konto nicht geöffnet.",
       "failBadCommand": "Ein Schritt war ungültig, daher wurde nichts gesendet. Schreibe den Befehl neu.",
       "failRateLimited": "Viele Befehle in kurzer Zeit — versuche es in einer Minute erneut.",
-      "failServer": "Der Server antwortete {status}. Versuche es erneut; wenn es sich wiederholt, sende einen Screenshot."
+      "failServer": "Der Server antwortete {status}. Versuche es erneut; wenn es sich wiederholt, sende einen Screenshot.",
+      "progress": "{done} von {of} Aufgaben · {pct}%",
+      "closingMissed": "Das wurde nicht erledigt:",
+      "closingPages": "Die geöffneten Seiten:"
     },
     "notes": {
       "title": "Notizen",

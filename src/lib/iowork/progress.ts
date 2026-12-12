@@ -1,0 +1,74 @@
+/**
+ * WHERE A JOB ON THE COMPUTER STANDS, for the IOWork chat
+ * (src/components/pilot/pilot-shell.tsx). The owner, 2026-12-12: «να βγάλει
+ * τα κυκλάκια με τις δουλειές και από κάτω μια μπάρα … 1%–57%, και να κάνει
+ * τσεκ στα κυκλάκια», then a closing message with links to the work.
+ *
+ * The computer reports after every step of a batch (the desktop app's
+ * run_batch → Agent::batch_report "running"), one entry per step in order,
+ * and its report budget never cuts that list (agent.rs fit), so entry i is
+ * circle i. Run: node scripts/tests/iowork-progress.test.mjs
+ */
+import type { IoworkCommand } from "@/lib/iowork/commands";
+
+type Result = Record<string, unknown> | null | undefined;
+type Step = { kind: string; args: Record<string, unknown> };
+
+function stepsOf(command: IoworkCommand): Step[] {
+  const args = command.args as { steps?: unknown };
+  return command.kind === "batch" && Array.isArray(args.steps)
+    ? (args.steps as Step[])
+    : [{ kind: command.kind, args: command.args as Record<string, unknown> }];
+}
+
+/** The web pages a command opened, for the closing message's links (https only). */
+export function openedPages(command: IoworkCommand): string[] {
+  const steps = stepsOf(command);
+  const out: string[] = [];
+  for (const st of steps) {
+    const u = st.kind === "open_url" ? st.args?.url : undefined;
+    if (typeof u === "string" && /^https:\/\//.test(u) && !out.includes(u)) out.push(u);
+  }
+  return out.slice(0, 10);
+}
+
+/**
+ * WHERE EACH JOB STANDS (the owner, 2026-12-12: «να βγάλει τα κυκλάκια με
+ * τις δουλειές και από κάτω μια μπάρα … 1%–57%, και να κάνει τσεκ στα
+ * κυκλάκια»). The computer reports after every step of a batch
+ * (desktop main.rs run_batch → batch_report "running"), one entry per step
+ * in order, so entry i is circle i. A single command has no list: it is
+ * done when the command is.
+ */
+export type StepState = "done" | "missed" | "now" | "waiting";
+export function stepStates(status: string, result: Result, count: number): StepState[] {
+  const reported = Array.isArray(result?.steps) ? (result!.steps as { status?: unknown }[]) : null;
+  return Array.from({ length: count }, (_, i): StepState => {
+    if (reported && i < reported.length) return reported[i]?.status === "done" ? "done" : "missed";
+    if (!reported && status === "computerDone") return "done";
+    if (status === "computerRunning" && i === (reported?.length ?? 0)) return "now";
+    return "waiting";
+  });
+}
+/** Jobs finished (done or not) and the share of the whole, 0–100. */
+export function progressOf(states: StepState[]): { finished: number; done: number; pct: number } {
+  const finished = states.filter((x) => x === "done" || x === "missed").length;
+  const done = states.filter((x) => x === "done").length;
+  return { finished, done, pct: states.length ? Math.round((100 * finished) / states.length) : 0 };
+}
+/** A batch that ran to its last step, even if some steps did not happen. */
+export function batchFinished(result: Result): boolean {
+  return Array.isArray(result?.steps) && typeof result?.of === "number" && (result!.steps as unknown[]).length >= (result!.of as number);
+}
+/** Steps that really happened (a refused one is not "done"). */
+export function stepsDone(result: Result): number {
+  return Array.isArray(result?.steps) ? (result!.steps as { status?: unknown }[]).filter((x) => x?.status === "done").length : Number(result?.done ?? 0);
+}
+/** The steps that did not happen, with the computer's reason, for the closing message. */
+export function missedSteps(result: Result): string[] {
+  if (!Array.isArray(result?.steps)) return [];
+  return (result!.steps as { summary?: unknown; status?: unknown; say?: unknown }[])
+    .filter((x) => x?.status !== "done")
+    .map((x) => `${typeof x.summary === "string" ? x.summary : "—"}${typeof x.say === "string" && x.say ? ` — ${x.say}` : ""}`)
+    .slice(0, 50);
+}

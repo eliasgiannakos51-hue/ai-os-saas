@@ -5454,7 +5454,10 @@
       "failNotEnabled": "このアカウントでは IOWork が開放されていません。",
       "failBadCommand": "無効なステップがあったため、何も送信されませんでした。コマンドを書き直してください。",
       "failRateLimited": "短時間にコマンドが多すぎます。1 分後にもう一度お試しください。",
-      "failServer": "サーバーの応答は {status} でした。もう一度お試しください。繰り返す場合はスクリーンショットを送ってください。"
+      "failServer": "サーバーの応答は {status} でした。もう一度お試しください。繰り返す場合はスクリーンショットを送ってください。",
+      "progress": "{of} 件中 {done} 件 · {pct}%",
+      "closingMissed": "できなかったこと：",
+      "closingPages": "開いたページ："
     },
     "notes": {
       "title": "メモ",

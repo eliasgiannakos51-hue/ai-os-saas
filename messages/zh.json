@@ -5454,7 +5454,10 @@
       "failNotEnabled": "此账户未开放 IOWork。",
       "failBadCommand": "有一个步骤无效,因此没有发送任何内容。请重新输入指令。",
       "failRateLimited": "短时间内指令过多 — 请一分钟后再试。",
-      "failServer": "服务器返回 {status}。请重试;如果再次出现,请发送截图。"
+      "failServer": "服务器返回 {status}。请重试;如果再次出现,请发送截图。",
+      "progress": "{of} 项中 {done} 项 · {pct}%",
+      "closingMissed": "以下未完成：",
+      "closingPages": "打开的页面："
     },
     "notes": {
       "title": "笔记",

@@ -5454,7 +5454,10 @@
       "failNotEnabled": "Το IOWork δεν είναι ανοιχτό για αυτόν τον λογαριασμό.",
       "failBadCommand": "Ένα βήμα δεν ήταν έγκυρο, οπότε δεν στάλθηκε τίποτα. Ξαναγράψε την εντολή.",
       "failRateLimited": "Πολλές εντολές σε λίγη ώρα — δοκίμασε σε ένα λεπτό.",
-      "failServer": "Ο server απάντησε {status}. Δοκίμασε ξανά· αν επαναληφθεί, στείλε screenshot."
+      "failServer": "Ο server απάντησε {status}. Δοκίμασε ξανά· αν επαναληφθεί, στείλε screenshot.",
+      "progress": "{done} από {of} δουλειές · {pct}%",
+      "closingMissed": "Αυτά δεν έγιναν:",
+      "closingPages": "Οι σελίδες που άνοιξε:"
     },
     "notes": {
       "title": "Σημειώσεις",

@@ -5454,7 +5454,10 @@
       "failNotEnabled": "IOWork n’est pas ouvert pour ce compte.",
       "failBadCommand": "Une étape n’était pas valide, rien n’a été envoyé. Réécris la commande.",
       "failRateLimited": "Beaucoup de commandes en peu de temps — réessaie dans une minute.",
-      "failServer": "Le serveur a répondu {status}. Réessaie ; si cela se répète, envoie une capture."
+      "failServer": "Le serveur a répondu {status}. Réessaie ; si cela se répète, envoie une capture.",
+      "progress": "{done} tâches sur {of} · {pct}%",
+      "closingMissed": "Ceci n’a pas été fait :",
+      "closingPages": "Les pages ouvertes :"
     },
     "notes": {
       "title": "Notes perso",

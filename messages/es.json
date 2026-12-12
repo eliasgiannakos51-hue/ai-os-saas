@@ -5454,7 +5454,10 @@
       "failNotEnabled": "IOWork no está abierto para esta cuenta.",
       "failBadCommand": "Un paso no era válido, así que no se envió nada. Escribe la orden de nuevo.",
       "failRateLimited": "Muchas órdenes en poco tiempo — inténtalo en un minuto.",
-      "failServer": "El servidor respondió {status}. Inténtalo de nuevo; si se repite, envía una captura."
+      "failServer": "El servidor respondió {status}. Inténtalo de nuevo; si se repite, envía una captura.",
+      "progress": "{done} de {of} tareas · {pct}%",
+      "closingMissed": "Esto no se hizo:",
+      "closingPages": "Las páginas que abrió:"
     },
     "notes": {
       "title": "Notas",

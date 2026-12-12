@@ -5454,7 +5454,10 @@
       "failNotEnabled": "IOWork is not open for this account.",
       "failBadCommand": "One step was not valid, so nothing was sent. Write the command again.",
       "failRateLimited": "Many commands in a short time — try again in a minute.",
-      "failServer": "The server answered {status}. Try again; if it repeats, send a screenshot."
+      "failServer": "The server answered {status}. Try again; if it repeats, send a screenshot.",
+      "progress": "{done} of {of} jobs · {pct}%",
+      "closingMissed": "These were not done:",
+      "closingPages": "The pages it opened:"
     },
     "notes": {
       "title": "Notes",

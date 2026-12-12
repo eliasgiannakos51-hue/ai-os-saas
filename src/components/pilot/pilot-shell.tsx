@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDateTime } from "@/lib/format-number";
 import { History, Plus, Trash2, FolderOpen, Laptop, Monitor, Send, CheckCircle2, ExternalLink, ArrowRight, Globe, FileText, Music, Video, Mail, MessageSquare, ShoppingCart, Calendar, Map, Languages, Search, XCircle, AlertTriangle } from "lucide-react";
+import { batchFinished, missedSteps, openedPages, progressOf, stepStates, stepsDone } from "@/lib/iowork/progress";
 import { planCommand, type PilotPlan, type PilotPrevious, type PilotStepKey } from "@/lib/pilot/intent";
 import { ChatComposer, type ChatComposerHandle } from "@/components/chat/chat-composer";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
@@ -922,16 +923,36 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
                     <p className="flex items-center gap-1.5 text-[11px] font-medium" style={{ color: C.textSub }}>
                       <Laptop className="h-3.5 w-3.5" /> {t("computerPlan", { device: msg.computer.device.label })}
                     </p>
-                    <ol className="space-y-1.5">
-                      {msg.computer.stepText.map((label, i) => (
-                        <li key={i} className="flex items-center gap-2 text-[12px]" style={{ color: msg.status === "computerDone" ? C.green : C.text }}>
-                          {msg.status === "computerDone"
-                            ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-                            : <span className="h-3 w-3 shrink-0 rounded-full" style={{ border: `1px solid ${C.textSub}` }} />}
-                          <span className="min-w-0 break-words">{label}</span>
-                        </li>
-                      ))}
-                    </ol>
+                    {(() => {
+                      const states = stepStates(msg.status, msg.computer.result, msg.computer.stepText.length);
+                      const p = progressOf(states);
+                      const showBar = ["computerRunning", "computerDone", "computerFailed", "computerStopped"].includes(msg.status);
+                      return (
+                        <>
+                          <ol className="space-y-1.5">
+                            {msg.computer.stepText.map((label, i) => (
+                              <li key={i} data-step-state={states[i]} className="flex items-center gap-2 text-[12px]"
+                                style={{ color: states[i] === "done" ? C.green : states[i] === "missed" ? C.orange : states[i] === "now" ? C.blue : C.text }}>
+                                {states[i] === "done" ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                                  : states[i] === "missed" ? <XCircle className="h-3.5 w-3.5 shrink-0" />
+                                  : states[i] === "now" ? <ThinkingIndicator size="sm" />
+                                  : <span className="h-3 w-3 shrink-0 rounded-full" style={{ border: `1px solid ${C.textSub}` }} />}
+                                <span className="min-w-0 break-words">{label}</span>
+                              </li>
+                            ))}
+                          </ol>
+                          {showBar && (
+                            <div className="space-y-1 pt-1" data-testid="iowork-progress">
+                              <div className="h-2 w-full overflow-hidden rounded-full" style={{ background: C.node }}
+                                role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p.pct}>
+                                <div className="h-full rounded-full transition-all duration-500" style={{ width: `${Math.max(p.pct, msg.status === "computerRunning" ? 1 : 0)}%`, background: C.green }} />
+                              </div>
+                              <p className="text-[11px]" style={{ color: C.textSub }}>{t("progress", { done: p.finished, of: states.length, pct: p.pct })}</p>
+                            </div>
+                          )}
+                        </>
+                      );
+                    })()}
                     <p className="truncate text-[10px]" style={{ color: C.textSub }}>{msg.computer.command.summary}</p>
                     {msg.computer.note && <p className="text-[11px] break-words" style={{ color: C.orange }}>{msg.computer.note}</p>}
                     {msg.status === "awaiting" && (
@@ -968,22 +989,49 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
                     {msg.status === "computerApprove" && (
                       <p className="flex items-center gap-2 text-[12px]" style={{ color: C.orange }}><ThinkingIndicator size="sm" /> {needsFolders(msg.computer.result) ? t("computerAllowFolders", { folders: needsFolders(msg.computer.result) }) : t("computerApprove")}</p>
                     )}
-                    {msg.status === "computerDone" && (
+                    {(msg.status === "computerDone" || (msg.status === "computerFailed" && batchFinished(msg.computer.result))) && (
                       <>
-                        <p className="flex items-center gap-1.5 text-[12px]" style={{ color: C.green }}><CheckCircle2 className="h-3.5 w-3.5" /> {t("computerDone")}</p>
+                        {msg.status === "computerDone" && (
+                          <p className="flex items-center gap-1.5 text-[12px]" style={{ color: C.green }}><CheckCircle2 className="h-3.5 w-3.5" /> {t("computerDone")}</p>
+                        )}
                         {resultLines(msg.computer.result).length > 0 && (
                           <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-item p-2 text-[12px] font-sans" style={{ background: C.node, color: C.text }}>
                             {resultLines(msg.computer.result).join("\n")}
                           </pre>
                         )}
-                        {/* THE CLOSING MESSAGE (2026-12-08): what it did, in one
-                            line, and where to see it on the computer. */}
-                        <div className="space-y-2 rounded-item p-3" style={{ background: `${C.green}12`, border: `1px solid ${C.green}40` }}>
+                        {/* THE CLOSING MESSAGE (2026-12-08, and for every job
+                            from 2026-12-12): what it did, what it could not,
+                            the pages it opened, and where to see it on the
+                            computer — also when some steps did not happen. */}
+                        <div className="space-y-2 rounded-item p-3" data-testid="iowork-closing" style={{ background: `${C.green}12`, border: `1px solid ${C.green}40` }}>
                           <p className="text-[12px] font-semibold" style={{ color: C.text }}>
                             {typeof msg.computer.result?.of === "number"
-                              ? t("closingBatch", { done: Number(msg.computer.result.done ?? 0), of: Number(msg.computer.result.of) })
+                              ? t("closingBatch", { done: stepsDone(msg.computer.result), of: Number(msg.computer.result.of) })
                               : t("closingOne", { what: msg.computer.command.summary })}
                           </p>
+                          {missedSteps(msg.computer.result).length > 0 && (
+                            <>
+                              <p className="text-[12px]" style={{ color: C.orange }}>{t("closingMissed")}</p>
+                              <ul className="space-y-0.5 text-[12px]" style={{ color: C.textSub }}>
+                                {missedSteps(msg.computer.result).map((m, i) => <li key={i} className="break-words">✗ {m}</li>)}
+                              </ul>
+                            </>
+                          )}
+                          {openedPages(msg.computer.command).length > 0 && (
+                            <>
+                              <p className="text-[12px]" style={{ color: C.textSub }}>{t("closingPages")}</p>
+                              <div className="flex flex-wrap gap-2">
+                                {openedPages(msg.computer.command).map((u) => (
+                                  <a key={u} href={u} target="_blank" rel="noopener noreferrer"
+                                    className="inline-flex min-h-[44px] max-w-full items-center gap-2 rounded-item px-3 text-[12px] hover:opacity-80"
+                                    style={{ background: C.node, color: C.text, border: `1px solid ${C.border}` }}>
+                                    <ExternalLink className="h-3.5 w-3.5 shrink-0" style={{ color: C.blue }} />
+                                    <span className="truncate">{u.replace(/^https:\/\/(www\.)?/, "").slice(0, 60)}</span>
+                                  </a>
+                                ))}
+                              </div>
+                            </>
+                          )}
                           {touchedFolders(msg.computer.command).length > 0 && (
                             <>
                               <p className="text-[12px]" style={{ color: C.textSub }}>{t("closingSee")}</p>
@@ -1021,12 +1069,12 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
                     {msg.status === "computerRefused" && !msg.computer.result?.build && (
                       <p className="text-[12px] break-words" style={{ color: C.orange }}>{t("computerOldApp")}</p>
                     )}
-                    {msg.status === "computerFailed" && (
+                    {msg.status === "computerFailed" && !batchFinished(msg.computer.result) && (
                       <p className="text-[12px] break-words" style={{ color: C.orange }}>
                         {t("computerFailed", { reason: computerReason(msg.computer.result) })}
                       </p>
                     )}
-                    {msg.status === "computerFailed" && Array.isArray(msg.computer.result?.steps) && (
+                    {msg.status === "computerFailed" && !batchFinished(msg.computer.result) && Array.isArray(msg.computer.result?.steps) && (
                       <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-item p-2 text-[12px] font-sans" style={{ background: C.node, color: C.text }}>
                         {resultLines(msg.computer.result).join("\n")}
                       </pre>

@@ -52,9 +52,31 @@ struct Config {
     folders: Vec<PathBuf>,
     /// The account this computer joined, shown so a wrong one is noticed.
     account: Option<String>,
-    /// The person's trust switch (Agent::set_trust). Off unless they turned it on here.
+    /// The person's trust switch (Agent::set_trust). ON unless they turned
+    /// it off here (the owner, 2026-12-12: «ο πελάτης να πατάει στο IONEXA
+    /// ένα confirm και να τελειώνει … δεν το ανοίγω, δεν το πειράζω»): the
+    /// confirm in the IONEXA chat is the approval. Read through trust_on().
     #[serde(default)]
     trust: bool,
+    /// True once the person moved the switch in this window; until then the
+    /// switch is on, also for a config saved with the old default (off).
+    #[serde(default)]
+    trust_chosen: bool,
+    /// The build that last asked the Mac's own two permissions
+    /// (hands::ask_mac_permissions). An unsigned build is a new app to macOS,
+    /// so each new build asks again, once, if they are missing.
+    #[serde(default)]
+    permissions_asked_by: Option<String>,
+    /// The release this app last updated itself to (auto_update): never
+    /// twice to the same one, so a release still uploading cannot loop.
+    #[serde(default)]
+    updated_to: Option<String>,
+}
+
+impl Config {
+    fn trust_on(&self) -> bool {
+        if self.trust_chosen { self.trust } else { true }
+    }
 }
 
 struct Inner {
@@ -84,6 +106,22 @@ fn lock(shared: &Shared) -> MutexGuard<'_, Inner> {
 /// Approved changes run one at a time (as they did under the one lock),
 /// but outside the lock, so the window and the polling keep going.
 static RUN: Mutex<()> = Mutex::new(());
+
+/// Jobs started by approve_now and not yet reported (auto_update waits for 0).
+static JOBS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+/// Counts one job for as long as it lives.
+struct Job;
+impl Job {
+    fn start() -> Job {
+        JOBS.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+        Job
+    }
+}
+impl Drop for Job {
+    fn drop(&mut self) {
+        JOBS.fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
+    }
+}
 
 /// Commands the person stopped from IONEXA (the Stop button, 2026-12-08),
 /// as the poll reports them: a running list or screen task ends at its next
@@ -405,12 +443,14 @@ fn approve_now(app: &AppHandle, shared: &Shared, id: &str) {
     };
     match begun {
         Some(Begun::Report(r)) => send(shared, vec![r]),
-        Some(Begun::Op(job)) => {
+        Some(Begun::Op(work)) => {
             let (app, shared) = (app.clone(), shared.clone());
+            let job = Job::start();
             std::thread::spawn(move || {
+            let _job = job;
                 let report = {
                     let _one = RUN.lock().unwrap_or_else(|e| e.into_inner());
-                    worker.finish(job, &hands::DesktopLauncher)
+                    worker.finish(work, &hands::DesktopLauncher)
                 };
                 send(&shared, vec![report]);
                 changed(&app);
@@ -420,7 +460,9 @@ fn approve_now(app: &AppHandle, shared: &Shared, id: &str) {
     }
     if let Some((command_id, session)) = screen {
         let (app, shared) = (app.clone(), shared.clone());
+        let job = Job::start();
         std::thread::spawn(move || {
+            let _job = job;
             let task = session.task.clone();
             let ending = run_screen_blocking(&app, &shared, &command_id, None, session);
             let report = lock(&shared).agent.screen_ended(&command_id, &task, ending.status, &ending.say, ending.steps);
@@ -430,7 +472,9 @@ fn approve_now(app: &AppHandle, shared: &Shared, id: &str) {
     }
     if let Some(command_id) = restart {
         let (app, shared) = (app.clone(), shared.clone());
+        let job = Job::start();
         std::thread::spawn(move || {
+            let _job = job;
             let restarted = run_restart_blocking(&app, &shared, &command_id);
             let report = lock(&shared).agent.restart_ended(&command_id, restarted);
             send(&shared, vec![report]);
@@ -439,7 +483,11 @@ fn approve_now(app: &AppHandle, shared: &Shared, id: &str) {
     }
     if let Some((command_id, steps)) = batch {
         let (app, shared) = (app.clone(), shared.clone());
-        std::thread::spawn(move || run_batch(&app, &shared, &command_id, steps));
+        let job = Job::start();
+        std::thread::spawn(move || {
+            let _job = job;
+            run_batch(&app, &shared, &command_id, steps)
+        });
     }
     changed(app);
 }
@@ -449,10 +497,21 @@ fn approve_now(app: &AppHandle, shared: &Shared, id: &str) {
 /// same press approves the command.
 #[tauri::command]
 async fn allow_folders(app: AppHandle, state: State<'_, Shared>, id: String) -> Result<(), String> {
+    allow_usual_folders(&app, state.inner(), &id)
+}
+
+/// Allow the usual folders a waiting command named («Desktop», «Documents»…)
+/// and run it. From the window's button, or by itself when the trust switch
+/// is on: the confirm in IONEXA already said yes to this list, and a usual
+/// folder is the person's own (guard::known_folder; never Library or a
+/// hidden folder).
+fn allow_usual_folders(app: &AppHandle, shared: &Shared, id: &str) -> Result<(), String> {
+    let state = shared;
+    let id = id.to_string();
     let home = std::env::var("HOME").or_else(|_| std::env::var("USERPROFILE")).map_err(|_| "no home folder".to_string())?;
     let home = PathBuf::from(home);
     let report = {
-        let mut inner = lock(&state);
+        let mut inner = lock(state);
         let wanted: Vec<String> = inner.agent.waiting().iter().find(|w| w.id == id).and_then(|w| w.needs_folders().map(|f| f.to_vec())).unwrap_or_default();
         let mut paths = Vec::new();
         for name in &wanted {
@@ -469,11 +528,11 @@ async fn allow_folders(app: AppHandle, state: State<'_, Shared>, id: String) -> 
         report
     };
     let ready = report.as_ref().map(|r| r.status == "awaiting_approval").unwrap_or(false);
-    send(state.inner(), report.into_iter().collect());
+    send(state, report.into_iter().collect());
     if ready {
-        approve_now(&app, state.inner(), &id);
+        approve_now(app, state, &id);
     }
-    changed(&app);
+    changed(app);
     Ok(())
 }
 
@@ -532,14 +591,14 @@ const DOWNLOAD_BASE: &str = "https://github.com/eliasgiannakos51-hue/ai-os-saas/
 /// the downloaded setup opens and replaces the installed app.
 #[tauri::command]
 async fn update_now(app: AppHandle) -> Result<(), String> {
-    let ready = tauri::async_runtime::spawn_blocking(prepare_update).await.map_err(|e| e.to_string())??;
+    let ready = tauri::async_runtime::spawn_blocking(|| prepare_update_with(false)).await.map_err(|e| e.to_string())??;
     let _ = std::process::Command::new(&ready.0).args(&ready.1).spawn().map_err(|e| e.to_string())?;
     app.exit(0);
     Ok(())
 }
 
 /// Download and unpack the new build; the program and arguments that finish the job.
-fn prepare_update() -> Result<(String, Vec<String>), String> {
+fn prepare_update_with(background: bool) -> Result<(String, Vec<String>), String> {
     let dir = std::env::temp_dir().join(format!("iowork-update-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
@@ -560,16 +619,16 @@ fn prepare_update() -> Result<(String, Vec<String>), String> {
     }
 
     #[cfg(target_os = "macos")]
-    let done = finish_mac(&dir, &file);
+    let done = finish_mac(&dir, &file, background);
     #[cfg(not(target_os = "macos"))]
-    let done = Ok((file.to_string_lossy().into_owned(), vec![]));
+    let done = { let _ = background; Ok((file.to_string_lossy().into_owned(), vec![])) };
     done
 }
 
 /// Mac: the new app unpacked next to the download, and the script that
 /// swaps it in once this app has closed.
 #[cfg(target_os = "macos")]
-fn finish_mac(dir: &std::path::Path, file: &std::path::Path) -> Result<(String, Vec<String>), String> {
+fn finish_mac(dir: &std::path::Path, file: &std::path::Path, background: bool) -> Result<(String, Vec<String>), String> {
     // .../IOWork.app/Contents/MacOS/IOWork → .../IOWork.app
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let bundle = exe.ancestors().nth(3).map(|p| p.to_path_buf()).filter(|p| p.extension().map(|e| e == "app").unwrap_or(false));
@@ -600,10 +659,12 @@ fn finish_mac(dir: &std::path::Path, file: &std::path::Path) -> Result<(String, 
          /usr/bin/pkill -x IOWork; sleep 1; /usr/bin/pkill -9 -x IOWork; \
          for v in /Volumes/IOWork*; do [ -d \"$v\" ] && /usr/bin/hdiutil detach \"$v\" -force; done; \
          /bin/rm -rf {target} && /bin/mv {staged} {target} && /usr/bin/xattr -cr {target}; \
-         /usr/bin/open {target}",
+         /usr/bin/open {target}{hidden}",
         pid = std::process::id(),
         target = q(&target),
         staged = q(&staged),
+        // By itself: it comes back hidden, as it starts at login.
+        hidden = if background { " --args --background" } else { "" },
     );
     Ok(("/bin/sh".into(), vec!["-c".into(), script]))
 }
@@ -615,6 +676,7 @@ fn set_trust(app: AppHandle, state: State<'_, Shared>, on: bool) {
     let mut inner = lock(&state);
     inner.agent.set_trust(on);
     inner.config.trust = on;
+    inner.config.trust_chosen = true;
     save(&inner);
     drop(inner);
     changed(&app);
@@ -872,6 +934,71 @@ fn activity(state: State<'_, Shared>) -> Vec<String> {
 
 /// The loop: finish a waiting pairing, then ask IONEXA for commands.
 /// Outbound HTTPS only; no port is opened on this computer (plan §3).
+/// The Mac's two questions (Screen Recording, Accessibility), once per
+/// build and only while one is missing: asked while the person is setting
+/// up, not in the middle of a long job.
+fn ask_permissions_once(shared: &Shared) {
+    let build = BUILD_SHA.unwrap_or("dev").to_string();
+    let ask = {
+        let mut inner = lock(shared);
+        let ask = inner.config.permissions_asked_by.as_deref() != Some(build.as_str());
+        inner.config.permissions_asked_by = Some(build);
+        save(&inner);
+        ask
+    };
+    if ask && !hands::permissions_granted() {
+        diag("permissions: asking the Mac for Screen Recording and Accessibility");
+        hands::ask_mac_permissions();
+    }
+}
+
+/// How often the hidden app looks for a newer build: every 30 minutes.
+const AUTO_UPDATE_TICKS: u64 = 900;
+
+/// THE APP KEEPS ITSELF CURRENT (2026-12-12: the owner never opens its
+/// window, so «Ενημέρωση τώρα» is a button nobody presses). When a newer
+/// build is published and nothing is waiting or running, it installs it
+/// the way update_now does and starts again hidden. Never twice to the same
+/// release (Config::updated_to).
+fn auto_update(app: &AppHandle, shared: &Shared) {
+    // Mac only for now: on Windows the setup would not start the app again.
+    if !cfg!(target_os = "macos") {
+        return;
+    }
+    let Some(mine) = BUILD_SHA else { return };
+    let latest: Option<String> = ureq::get(RELEASE_API)
+        .set("User-Agent", "IOWork")
+        .timeout(Duration::from_secs(10))
+        .call()
+        .ok()
+        .and_then(|r| r.into_json::<serde_json::Value>().ok())
+        .and_then(|v| v["target_commitish"].as_str().map(str::to_string));
+    let Some(latest) = latest else { return };
+    {
+        let inner = lock(shared);
+        if latest == mine || inner.config.updated_to.as_deref() == Some(latest.as_str()) || !inner.agent.waiting().is_empty() {
+            return;
+        }
+    }
+    // Nothing running: no job alive, no screen task on screen.
+    if JOBS.load(std::sync::atomic::Ordering::SeqCst) > 0 || SCREEN_BUSY.load(std::sync::atomic::Ordering::SeqCst) {
+        return;
+    }
+    diag(&format!("update: {mine} → {latest}, by itself"));
+    match prepare_update_with(true) {
+        Ok((prog, args)) => {
+            let mut inner = lock(shared);
+            inner.config.updated_to = Some(latest);
+            save(&inner);
+            drop(inner);
+            if std::process::Command::new(&prog).args(&args).spawn().is_ok() {
+                app.exit(0);
+            }
+        }
+        Err(e) => diag(&format!("update: {e}")),
+    }
+}
+
 fn run_loop(app: AppHandle, shared: Shared) {
     let mut tick: u64 = 0;
     // The first poll since the app opened tells IONEXA (Client::poll).
@@ -882,6 +1009,8 @@ fn run_loop(app: AppHandle, shared: Shared) {
         lock(&shared).token = Some(t);
         changed(&app);
         diag("token: found — connected");
+        // Connected before, maybe by an older copy that never asked them.
+        ask_permissions_once(&shared);
     } else {
         diag("token: none — asking IONEXA to connect, by itself");
         // By itself: IONEXA opens in the browser with the code, and one
@@ -891,6 +1020,9 @@ fn run_loop(app: AppHandle, shared: Shared) {
     loop {
         std::thread::sleep(POLL_EVERY);
         tick += 1;
+        if tick % AUTO_UPDATE_TICKS == 0 {
+            auto_update(&app, &shared);
+        }
 
         let (c, token, pairing) = {
             let inner = lock(&shared);
@@ -927,6 +1059,7 @@ fn run_loop(app: AppHandle, shared: Shared) {
                         save(&inner);
                         drop(inner);
                         changed(&app);
+                        ask_permissions_once(&shared);
                     }
                     Ok(PairState::Expired) => {
                         diag("pairing: code expired");
@@ -1010,9 +1143,21 @@ fn run_loop(app: AppHandle, shared: Shared) {
                 send(&shared, reports);
                 let mut needs_press = false;
                 for id in waiting_ids {
-                    let auto = lock(&shared).agent.auto_approves(&id);
+                    let (auto, folders_only) = {
+                        let inner = lock(&shared);
+                        let folders = inner.agent.trust() && !inner.agent.is_stopped()
+                            && inner.agent.waiting().iter().any(|w| w.id == id && w.needs_folders().is_some());
+                        (inner.agent.auto_approves(&id), folders)
+                    };
                     if auto {
                         approve_now(&app, &shared, &id);
+                    } else if folders_only {
+                        // Trusted, and only waiting for a usual folder: allowed
+                        // here, then run — no window (allow_usual_folders).
+                        if let Err(e) = allow_usual_folders(&app, &shared, &id) {
+                            diag(&format!("folders: {e}"));
+                            needs_press = true;
+                        }
                     } else {
                         needs_press = true;
                     }
@@ -1106,7 +1251,7 @@ fn main() {
             // system asks on the way can never hold the window up.
             let token = None;
             let mut agent = Agent::new(roots, Some(ActionLog::at(&log_path)));
-            agent.set_trust(config.trust);
+            agent.set_trust(config.trust_on());
             let shared: Shared = Arc::new(Mutex::new(Inner {
                 agent,
                 config,

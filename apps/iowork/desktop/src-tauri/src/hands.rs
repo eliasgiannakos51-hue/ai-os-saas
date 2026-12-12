@@ -114,6 +114,32 @@ pub fn permissions_ready() -> Result<(), String> {
     Ok(())
 }
 
+/// Both of the Mac's permissions are on (always true elsewhere).
+pub fn permissions_granted() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        return unsafe { CGPreflightScreenCaptureAccess() && AXIsProcessTrusted() };
+    }
+    #[allow(unreachable_code)]
+    true
+}
+
+/// Right after connecting, once: the Mac's own two questions — Screen
+/// Recording and Accessibility — so they are answered while the person is
+/// setting up, not in the middle of a long job (screen_png and
+/// permissions_ready still ask again if one was refused).
+pub fn ask_mac_permissions() {
+    #[cfg(target_os = "macos")]
+    {
+        if !unsafe { CGPreflightScreenCaptureAccess() } {
+            unsafe { CGRequestScreenCaptureAccess() };
+        }
+        if !unsafe { AXIsProcessTrusted() } {
+            let _ = std::process::Command::new("/usr/bin/open").arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility").status();
+        }
+    }
+}
+
 /// Does a password field have the keyboard right now?
 fn password_field() -> bool {
     #[cfg(target_os = "macos")]

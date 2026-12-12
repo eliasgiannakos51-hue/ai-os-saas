@@ -27,7 +27,7 @@ export const dynamic = "force-dynamic";
 /** The desktop app asks for work every few seconds while it runs; this is "listening". */
 const LISTENING_WITHIN_MS = 90_000;
 
-export const maxDuration = 60;
+export const maxDuration = 300; // @function-limit 300
 
 /**
  * PILOT'S FALLBACK: a command the rules (lib/pilot/intent.ts) do not know
@@ -97,7 +97,9 @@ export async function POST(request: Request) {
     const device = ((devices ?? []) as { id: string; label: string; last_seen_at: string }[]).find((d) => !isDeviceIdle(d.last_seen_at)) ?? null;
 
     const language = resolveLanguage(command, "el");
-    const system = pilotSystemPrompt(language, device?.label ?? null);
+    // The person's own address, for «το email μου» in a sign-up step: their
+    // own words about their own account, written into their own task.
+    const system = pilotSystemPrompt(language, device?.label ?? null, user.email ?? null);
     const userTurn = pilotUserMessage(command, previous);
     const plan = await resolveEffectivePlan(user);
     const pricingConfig = resolvePricingConfig();
@@ -131,14 +133,18 @@ export async function POST(request: Request) {
           // A batch of up to MAX_BATCH steps (lib/iowork/commands.ts) with a
           // line of Greek for each: 3000 ran out on a 16-step paragraph
           // (2026-12-04), and a cut tool call is no call at all.
-          maxTokens: 12000,
+          // 2026-12-12: the owner asks for lists of up to a thousand jobs.
+          // 12000 tokens is about 150 steps with their lines, and 60 seconds
+          // of route cut a long plan before it ended; a long list is now
+          // given the room (and the 300-second route) it needs.
+          maxTokens: 32000,
           system: [{ type: "text", text: system }],
           messages: [{ role: "user", content: userTurn }],
           tools: [PILOT_AI_TOOL],
           toolChoice: { type: "tool", name: PILOT_AI_TOOL.name },
           requires: ["tool_calling"],
         },
-        { userId: user.id },
+        { userId: user.id, timeoutMs: 240_000 },
       );
       if (outcome.ok) costs.record("classification", outcome.usage, outcome.reportedModel || outcome.model);
       const call = outcome.ok ? outcome.toolCalls.find((c) => c.name === PILOT_AI_TOOL.name) : undefined;

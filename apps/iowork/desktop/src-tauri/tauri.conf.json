@@ -19,7 +19,7 @@
     "active": true,
     "targets": ["dmg", "nsis"],
     "icon": ["icons/32x32.png", "icons/128x128.png", "icons/128x128@2x.png", "icons/icon.icns", "icons/icon.ico"],
-    "shortDescription": "Pilot on your computer, only where you allow it",
+    "shortDescription": "IOWork on your computer, only where you allow it",
     "category": "Productivity"
   }
 }

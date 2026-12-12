@@ -304,21 +304,30 @@ fn status(state: State<'_, Shared>) -> StatusView {
 
 #[tauri::command]
 async fn pair_start(app: AppHandle, state: State<'_, Shared>) -> Result<String, String> {
-    let c = client(&lock(&state))?;
+    let shared: Shared = (*state).clone();
+    start_pairing(&app, &shared)
+}
+
+/// Ask IONEXA for a pairing code and open IONEXA in the browser with it.
+/// The window's «Σύνδεση», and — since 2026-12-12 — the app by itself on
+/// start when it has no token: the owner never opened the app to press it
+/// («δεν το ανοίγω, δεν το πειράζω… να το κάνει μόνο του»).
+fn start_pairing(app: &AppHandle, state: &Shared) -> Result<String, String> {
+    let c = client(&lock(state))?;
     let started = c.pair_start(&computer_name(), platform()).map_err(|e| match e {
         other => other.to_string(),
     })?;
     {
-        let mut inner = lock(&state);
+        let mut inner = lock(state);
         inner.pairing = Some((started.display.clone(), started.claim_secret));
         inner.pair_every_ticks = (started.poll_seconds.max(5) + POLL_EVERY.as_secs() - 1) / POLL_EVERY.as_secs();
         inner.error = None;
     }
-    changed(&app);
+    changed(app);
     // ONE PRESS, NO TYPING (2026-12-10): IONEXA opens in the browser with
     // this code in the link; the person, signed in there, sees which
     // computer asks and presses «Σύνδεσε». The link connects nothing alone.
-    let base = lock(&state).config.base.clone().unwrap_or_else(|| DEFAULT_BASE.to_string());
+    let base = lock(state).config.base.clone().unwrap_or_else(|| DEFAULT_BASE.to_string());
     let url = format!("{}/dashboard/iowork?pair={}", base.trim_end_matches('/'), started.display);
     diag("pairing: opened IONEXA in the browser with the code");
     #[cfg(target_os = "macos")]
@@ -854,7 +863,12 @@ fn run_loop(app: AppHandle, shared: Shared) {
         changed(&app);
         diag("token: found — connected");
     } else {
-        diag("token: none — the window shows Connect");
+        diag("token: none — asking IONEXA to connect, by itself");
+        // By itself, once per start: IONEXA opens in the browser with the
+        // code, and one press there connects this computer for good.
+        if let Err(e) = start_pairing(&app, &shared) {
+            diag(&format!("pairing could not start: {e}"));
+        }
     }
     loop {
         std::thread::sleep(POLL_EVERY);
@@ -1019,7 +1033,33 @@ fn main() {
             }
         }))
         .plugin(tauri_plugin_dialog::init())
+        // STARTS WITH THE COMPUTER, IN THE BACKGROUND (2026-12-12): the owner
+        // never opens the app, so it opens itself at login with no window
+        // (--background) and keeps listening for IONEXA. Closing the window
+        // hides it; Quit (⌘Q) ends it; Settings → General → Login Items
+        // turns the start-at-login off.
+        .plugin(tauri_plugin_autostart::init(tauri_plugin_autostart::MacosLauncher::LaunchAgent, Some(vec!["--background"])))
+        .on_window_event(|window, event| {
+            if let tauri::WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "main" {
+                    api.prevent_close();
+                    let _ = window.hide();
+                }
+            }
+        })
         .setup(|app| {
+            {
+                use tauri_plugin_autostart::ManagerExt;
+                let auto = app.autolaunch();
+                if !auto.is_enabled().unwrap_or(false) {
+                    let _ = auto.enable();
+                }
+            }
+            if std::env::args().any(|a| a == "--background") {
+                if let Some(w) = app.get_webview_window("main") {
+                    let _ = w.hide();
+                }
+            }
             let dir = app.path().app_config_dir().expect("a config folder");
             let config_path = dir.join("config.json");
             let log_path = dir.join("actions.log");
@@ -1057,6 +1097,18 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             status, pair_start, add_folder, remove_folder, approve, refuse, stop_all, resume, disconnect, activity, stop_screen, set_trust, allow_folders, version_info, open_download, update_now
         ])
-        .run(tauri::generate_context!())
-        .expect("IOWork could not start");
+        .build(tauri::generate_context!())
+        .expect("IOWork could not start")
+        .run(|app, event| {
+            // A click on the Dock icon brings the hidden window back.
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Reopen { .. } = event {
+                if let Some(w) = app.get_webview_window("main") {
+                    let _ = w.show();
+                    let _ = w.set_focus();
+                }
+            }
+            #[cfg(not(target_os = "macos"))]
+            let _ = (app, event);
+        });
 }

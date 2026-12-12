@@ -413,6 +413,39 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
     return () => { stop = true; window.clearInterval(timer); };
   }, [computers]);
 
+  // A COMPUTER NEXT TO YOU ASKS TO BE CONNECTED (2026-12-12): no code, no
+  // app window. While no computer listens, the page asks every few seconds
+  // whether one on the same internet address is waiting
+  // (api/iowork/pair/nearby) and offers it here, by name, for one press.
+  const [nearby, setNearby] = useState<{ code: string; label: string } | null>(null);
+  const [joining, setJoining] = useState<"idle" | "busy" | "done" | "failed">("idle");
+  const dismissed = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    if (!computers || link?.live) { setNearby(null); return; }
+    let stop = false;
+    const look = async () => {
+      const res = await fetch("/api/iowork/pair/nearby").catch(() => null);
+      const body = res ? ((await res.json().catch(() => null)) as { ok?: boolean; waiting?: { code: string; label: string }[] } | null) : null;
+      if (stop || !body?.ok) return;
+      setNearby((body.waiting ?? []).find((w) => !dismissed.current.has(w.code)) ?? null);
+    };
+    void look();
+    const timer = window.setInterval(look, 5000);
+    return () => { stop = true; window.clearInterval(timer); };
+  }, [computers, link?.live]);
+  const joinNearby = async (code: string) => {
+    setJoining("busy");
+    const res = await fetch("/api/iowork/devices", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, action: "confirm" }) }).catch(() => null);
+    const ok = !!res && ((await res.json().catch(() => null)) as { ok?: boolean } | null)?.ok === true;
+    setJoining(ok ? "done" : "failed");
+    if (ok) { dismissed.current.add(code); setNearby(null); }
+  };
+  const refuseNearby = async (code: string) => {
+    dismissed.current.add(code);
+    setNearby(null);
+    await fetch("/api/iowork/devices", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, action: "cancel" }) }).catch(() => null);
+  };
+
   // KEPT ACROSS A REFRESH OR A CLOSED TAB: the conversation, in this
   // browser. What was still on its way to the computer is followed again.
   const [restored, setRestored] = useState(false);
@@ -751,6 +784,26 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
       </div>
       {/* THE CONNECTED COMPUTERS, one press away: connect one with its code,
           see what is connected, disconnect (components/iowork/iowork-devices.tsx). */}
+      {nearby && (
+        <div className="px-4 py-3" style={{ borderBottom: `1px solid ${C.border}`, background: `${C.blue}14` }}>
+          <div className="mx-auto flex max-w-3xl flex-wrap items-center gap-3">
+            <Laptop className="h-4 w-4 shrink-0" style={{ color: C.blue }} />
+            <p className="min-w-0 flex-1 text-[13px]" style={{ color: C.text }}>{t("nearbyAsks", { name: nearby.label })}</p>
+            <button type="button" disabled={joining === "busy"} onClick={() => void joinNearby(nearby.code)}
+              className="inline-flex min-h-[44px] items-center rounded-item px-4 text-xs font-semibold hover:opacity-90 disabled:opacity-60" style={{ background: C.blue, color: C.text }}>
+              {t("nearbyConnect")}
+            </button>
+            <button type="button" onClick={() => void refuseNearby(nearby.code)}
+              className="inline-flex min-h-[44px] items-center rounded-item px-3 text-xs hover:opacity-80" style={{ color: C.textSub }}>
+              {t("nearbyNotMine")}
+            </button>
+          </div>
+        </div>
+      )}
+      {joining === "done" && !nearby && !link?.live && (
+        <p className="px-4 py-2 text-center text-[12px]" style={{ color: C.green }}>{t("nearbyDone")}</p>
+      )}
+      {joining === "failed" && <p className="px-4 py-2 text-center text-[12px]" style={{ color: C.orange }}>{t("nearbyFailed")}</p>}
       {showHistory && (
         <div className="px-4 py-3" style={{ borderBottom: `1px solid ${C.border}`, background: C.panel }}>
           <div className="mx-auto max-w-3xl space-y-1">

@@ -85,6 +85,16 @@ check("poll: stale commands expire instead of running late", /status: "expired"[
   const app = readFileSync("apps/iowork/desktop/src-tauri/src/main.rs", "utf8");
   check("the desktop app opens IONEXA with its code", /\/dashboard\/iowork\?pair=\{\}/.test(app));
 }
+{
+  // 2026-12-12, connect with no code: only a pairing still waiting, asked
+  // for from the SAME address as the signed-in person, in its 10 minutes —
+  // and binding still needs the person's press (action "confirm").
+  const near = readFileSync("src/app/api/iowork/pair/nearby/route.ts", "utf8");
+  check("nearby: same address, unclaimed, within the code's life", /\.eq\("requester_ip", ip\)/.test(near) && /\.is\("user_id", null\)/.test(near) && /\.is\("claimed_at", null\)/.test(near) && /PAIRING_TTL_MINUTES \* 60_000/.test(near));
+  check("nearby: signed in and on the switch, and it binds nothing", /if \(!user\) return/.test(near) && /isFeatureOn\("iowork-tool", user\)/.test(near) && !/\.update\(|\.insert\(|\.delete\(/.test(near));
+  const sh = readFileSync("src/components/pilot/pilot-shell.tsx", "utf8");
+  check("the page binds only on the person's press", /onClick=\{\(\) => void joinNearby\(nearby\.code\)\}/.test(sh) && /action: "confirm"/.test(sh.slice(sh.indexOf("const joinNearby"), sh.indexOf("const refuseNearby"))));
+}
 check("result: only this device's rows", /\.eq\("device_id", device\.id\)/.test(result));
 check("result: a final status is never overwritten", /\.not\("status", "in"/.test(result));
 check("result: the server cannot be told 'cancelled'/'expired' by the computer", !c.DEVICE_STATUSES.includes("cancelled") && !c.DEVICE_STATUSES.includes("expired"));

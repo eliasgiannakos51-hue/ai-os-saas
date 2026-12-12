@@ -231,7 +231,7 @@ check(
 // what it was, so the explanation above stays true.
 check(
   "signing in is still a client-side navigation",
-  /router\.push\("\/dashboard\/overview"\)/.test(readFileSync("src/app/login/login-form.tsx", "utf8")),
+  /router\.push\((?:nextPath \?\? )?"\/dashboard\/overview"\)/.test(readFileSync("src/app/login/login-form.tsx", "utf8")),
 );
 
 console.log(

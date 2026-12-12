@@ -142,6 +142,26 @@ static TOKEN_FILE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
 /// on either screen said why, and the owner's Mac cannot be seen from here.
 /// No token, no file contents, no paths: states and command ids only.
 static DIAG_FILE: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
+
+/// How many times one start of the app asks to be connected by itself
+/// (each code lives 10 minutes): the first at start, then after each expiry.
+const AUTO_PAIR_TRIES: u32 = 3;
+static AUTO_PAIR: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+/// Polls between tries when IONEXA could not be reached (~40 s at POLL_EVERY).
+const AUTO_PAIR_RETRY_TICKS: u64 = 20;
+
+/// One automatic «Σύνδεση», while this start has tries left and no token.
+/// Each opens IONEXA in the browser, so the count keeps it from nagging.
+fn auto_pair(app: &AppHandle, shared: &Shared) {
+    if lock(shared).token.is_some() || AUTO_PAIR.fetch_add(1, Ordering::SeqCst) >= AUTO_PAIR_TRIES {
+        return;
+    }
+    if let Err(e) = start_pairing(app, shared) {
+        // Not reached (no network yet): this try does not count.
+        AUTO_PAIR.fetch_sub(1, Ordering::SeqCst);
+        diag(&format!("pairing could not start: {e}"));
+    }
+}
 static DIAG_LAST: Mutex<String> = Mutex::new(String::new());
 
 fn diag(line: &str) {
@@ -864,11 +884,9 @@ fn run_loop(app: AppHandle, shared: Shared) {
         diag("token: found — connected");
     } else {
         diag("token: none — asking IONEXA to connect, by itself");
-        // By itself, once per start: IONEXA opens in the browser with the
-        // code, and one press there connects this computer for good.
-        if let Err(e) = start_pairing(&app, &shared) {
-            diag(&format!("pairing could not start: {e}"));
-        }
+        // By itself: IONEXA opens in the browser with the code, and one
+        // press there connects this computer for good.
+        auto_pair(&app, &shared);
     }
     loop {
         std::thread::sleep(POLL_EVERY);
@@ -887,6 +905,11 @@ fn run_loop(app: AppHandle, shared: Shared) {
         };
 
         if token.is_none() {
+            // At login the network may not be up yet: a start that could not
+            // reach IONEXA tries again about every minute (auto_pair's own count).
+            if pairing.is_none() && tick % AUTO_PAIR_RETRY_TICKS == 0 {
+                auto_pair(&app, &shared);
+            }
             let every = lock(&shared).pair_every_ticks.max(1);
             if tick % every != 0 {
                 continue;
@@ -909,6 +932,10 @@ fn run_loop(app: AppHandle, shared: Shared) {
                         diag("pairing: code expired");
                         lock(&shared).pairing = None;
                         changed(&app);
+                        // Nobody pressed it in time (signed out, away from the
+                        // desk): ask again, by itself, up to AUTO_PAIR_TRIES
+                        // times per start — then the window's Connect remains.
+                        auto_pair(&app, &shared);
                     }
                     Ok(PairState::Refused(code)) => {
                         diag(&format!("pairing: refused {code}"));

@@ -318,7 +318,7 @@ for (const l of favLinks) {
 // (connected, cancelled, expired, etc., src/app/dashboard/discord/
 // page.tsx) back on return from Discord's OAuth redirect.
 // 77 -> 78 ON 2026-11-11: payments subscriptions API route adds a deep link.
-const DEEP_LINK_FLOOR = 79;
+const DEEP_LINK_FLOOR = 80;
 reportBaseline("DEEP_LINK_FLOOR", DEEP_LINK_FLOOR, emitted.size);
 check(
   `the app was scanned for deep links (${emitted.size} distinct, over ${files.length} files)`,

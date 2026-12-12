@@ -8,6 +8,18 @@ import { isSuspended } from "@/lib/auth/suspension";
 import { crossSiteVerdict } from "@/lib/security/cross-site";
 import { contentDomain, requestHost, routeContentHost } from "@/lib/publishing/content-origin";
 
+/**
+ * IOWORK'S ONE-PRESS CONNECT survives a sign-in (2026-12-12): the desktop
+ * app opens /dashboard/iowork?pair=CODE, and a person who is signed out
+ * comes back to that code after signing in instead of the overview, where
+ * the code was lost. Only this one shape: the login form accepts nothing
+ * else as `next` (IOWORK_PAIR_NEXT in app/login/login-form.tsx).
+ */
+function ioworkPairNext(u: URL): string {
+  const pair = u.pathname === "/dashboard/iowork" ? u.searchParams.get("pair") : null;
+  return pair && /^[A-Za-z0-9-]{4,16}$/.test(pair) ? `?next=${encodeURIComponent(`/dashboard/iowork?pair=${pair}`)}` : "";
+}
+
 export async function proxy(request: NextRequest) {
   // PUBLISHED SITES AND APPS ON A DOMAIN OF THEIR OWN, when one is set
   // (PUBLISHED_SITE_DOMAIN; lib/publishing/content-origin.ts). Decided
@@ -179,6 +191,7 @@ export async function proxy(request: NextRequest) {
 
   if (!user && isDashboardRoute) {
     const url = request.nextUrl.clone();
+    url.search = ioworkPairNext(request.nextUrl);
     url.pathname = "/login";
     return withRefreshedCookies(NextResponse.redirect(url));
   }

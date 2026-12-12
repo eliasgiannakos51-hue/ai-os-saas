@@ -232,7 +232,17 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
     try { localStorage.removeItem(PERMIT_KEY); } catch { /* nothing kept */ }
   };
 
-  useEffect(() => { chatEnd.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
+  // THE PRESS STAYS IN SIGHT (the owner, 2026-12-12, on the page the app
+  // opened: the restored conversation scrolled to its last card and the
+  // connect button sat above, out of view). While the page was opened to
+  // connect a computer, or one on the same address is asking, it holds the
+  // top; the person's own next message lets the conversation follow again.
+  const topRef = useRef<HTMLDivElement>(null);
+  const holdTop = useRef(!!openComputers);
+  useEffect(() => {
+    if (holdTop.current) { topRef.current?.scrollIntoView({ block: "start" }); return; }
+    chatEnd.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages]);
 
   const awaiting = messages.some((m) => m.role === "pilot" && (m.status === "awaiting" || m.status === "thinking" || m.status === "computerSending"));
 
@@ -242,6 +252,7 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
   const submit = (said: string) => {
     const text = said.trim();
     if (!text || awaiting) return;
+    holdTop.current = false;
     // The last thing Pilot planned, so "na pas sto prwto mhnyma" right
     // after a Telegram chat stays in that chat.
     let lastPlan: OpenPlan | undefined;
@@ -433,6 +444,11 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
     const timer = window.setInterval(look, 5000);
     return () => { stop = true; window.clearInterval(timer); };
   }, [computers, link?.live]);
+  useEffect(() => {
+    if (!nearby) return;
+    holdTop.current = true;
+    topRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  }, [nearby]);
   const joinNearby = async (code: string) => {
     setJoining("busy");
     const res = await fetch("/api/iowork/devices", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code, action: "confirm" }) }).catch(() => null);
@@ -748,7 +764,7 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
   // ── CHAT ──
   return (
     <div className="flex h-full flex-col" style={{ background: C.bg, minHeight: "80vh" }}>
-      <div className="flex items-center gap-3 border-b px-4 py-3" style={{ borderColor: C.border, background: C.panel }}>
+      <div ref={topRef} className="flex items-center gap-3 border-b px-4 py-3" style={{ borderColor: C.border, background: C.panel }}>
         <div className="flex h-8 w-8 items-center justify-center rounded-full" style={{ background: `${C.green}20` }}>
           <Monitor className="h-4 w-4" style={{ color: C.green }} />
         </div>

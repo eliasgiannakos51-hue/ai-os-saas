@@ -31,7 +31,7 @@
  * the route that stores it uses — and the computer checks it a third time
  * and asks the person before any change (apps/iowork/core).
  */
-import { readCommand, type IoworkCommand, type IoworkStep } from "@/lib/iowork/commands";
+import { IOWORK_LIMITS, readCommand, type IoworkCommand, type IoworkStep } from "@/lib/iowork/commands";
 
 export const PILOT_AI_TOOL = {
   name: "open_plan",
@@ -133,6 +133,34 @@ export function safeAppUrl(raw: unknown): string | null {
 }
 
 /** The model's tool input, narrowed to what the screen may show and open. */
+/**
+ * A FILE OF WHAT A SCREEN TASK FINDS IS WRITTEN BY THAT TASK (2026-12-12).
+ * Asked for flights "kept in flights.txt", the planner wrote a screen_task
+ * and then a write_file of its own — whose text it could not know when
+ * planning, so the file would hold a guess, not the flights. Every
+ * write_file that directly follows a screen_task becomes an instruction
+ * inside that task to save what it found there (save_text, which never
+ * overwrites), and the guessed write_file is dropped.
+ */
+export function foldFindingsIntoScreenTasks(steps: unknown[]): unknown[] {
+  const out: unknown[] = [];
+  const isStep = (x: unknown): x is { kind: unknown; args?: Record<string, unknown> } => !!x && typeof x === "object";
+  for (const step of steps) {
+    const prev = out[out.length - 1];
+    if (
+      isStep(step) && step.kind === "write_file" && typeof step.args?.path === "string" &&
+      isStep(prev) && prev.kind === "screen_task" && typeof prev.args?.task === "string"
+    ) {
+      const add = ` Then save everything you found, written out in full, with save_text to "${step.args.path}".`;
+      const task = `${prev.args.task}${add}`;
+      out[out.length - 1] = { ...prev, args: { ...prev.args, task: [...task].length <= IOWORK_LIMITS.task ? task : `${[...prev.args.task].slice(0, IOWORK_LIMITS.task - [...add].length).join("")}${add}` } };
+      continue;
+    }
+    out.push(step);
+  }
+  return out;
+}
+
 export function readAiPlan(input: unknown): PilotAiPlan {
   const o = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const note = str(o.note, MAX.note) ?? undefined;
@@ -144,7 +172,7 @@ export function readAiPlan(input: unknown): PilotAiPlan {
   }
   if (o.action === "computer") {
     const command = Array.isArray(o.computer_steps) && o.computer_steps.length > 0
-      ? readCommand("batch", { steps: o.computer_steps })
+      ? readCommand("batch", { steps: foldFindingsIntoScreenTasks(o.computer_steps) })
       : readCommand(o.computer_kind, o.computer_args);
     if (!command) return { kind: "unsupported", note };
     // A list shows one line per step (up to MAX_BATCH), in the person's

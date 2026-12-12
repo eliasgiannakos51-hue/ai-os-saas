@@ -24,6 +24,9 @@ export const dynamic = "force-dynamic";
 // 60, not 30 (2026-12-04): a paragraph of sixteen computer steps, in Greek,
 // is one long tool call; at 30 s the platform cut it off and the owner saw
 // «Pilot could not find an answer» on his first real test.
+/** The desktop app asks for work every few seconds while it runs; this is "listening". */
+const LISTENING_WITHIN_MS = 90_000;
+
 export const maxDuration = 60;
 
 /**
@@ -165,7 +168,11 @@ export async function POST(request: Request) {
       return NextResponse.json({
         ok: true,
         plan: aiPlan,
-        device: aiPlan.kind === "computer" && device ? { id: device.id, label: device.label } : null,
+        // Only a computer that is LISTENING (asked for work in the last
+        // LISTENING_WITHIN_MS): a plan handed a computer last heard from
+        // days ago sat untaken for ten minutes, five times (2026-12-07…12).
+        // null keeps the plan and tells the page how to connect.
+        device: aiPlan.kind === "computer" && device && Date.now() - Date.parse(device.last_seen_at) < LISTENING_WITHIN_MS ? { id: device.id, label: device.label } : null,
         usage: buildUsageReceipt({ creditsCharged: settlement.creditsCharged, bypass: bypassCredits, wouldHaveCharged: null }),
       });
     } catch (err) {

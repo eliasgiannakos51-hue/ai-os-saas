@@ -46,14 +46,14 @@ export const PILOT_AI_TOOL = {
         items: {
           type: "object",
           properties: {
-            kind: { type: "string" },
+            kind: { type: "string", enum: ["list", "read", "search", "create_dir", "write_file", "copy", "move", "rename", "trash", "undo", "open_app", "quit_app", "open_folder", "open_url", "screenshot", "screen_task", "setting", "open_settings", "install", "uninstall", "restart"] },
             args: {
               type: "object",
               description: "The same fields as computer_args for that kind.",
               properties: {
                 task: { type: "string" }, folder: { type: "string" }, page: { type: "string" }, package: { type: "string" }, value: { type: "string" },
                 path: { type: "string" }, query: { type: "string" }, text: { type: "string" }, from: { type: "string" },
-                to: { type: "string" }, new_name: { type: "string" }, name: { type: "string" }, plan_id: { type: "string" },
+                to: { type: "string" }, new_name: { type: "string" }, name: { type: "string" }, plan_id: { type: "string" }, url: { type: "string" },
               },
             },
           },
@@ -63,14 +63,14 @@ export const PILOT_AI_TOOL = {
       computer_kind: { type: "string", enum: ["list", "read", "search", "create_dir", "write_file", "copy", "move", "rename", "trash", "undo", "open_app", "quit_app", "open_folder", "open_url", "screenshot", "screen_task", "setting", "open_settings", "install", "uninstall", "restart"], description: "For action computer: the operation." },
       computer_args: {
         type: "object",
-        description: "For action computer. Paths are '<allowed folder>/<path inside it>' (e.g. 'Documents/Invoices'); list with path '' shows the allowed folders. list/read/trash/create_dir: {path}. search: {query}. write_file: {path, text}. copy/move: {from, to}. rename: {path, new_name}. open_app/quit_app: {name} — the app's name as the computer shows it (e.g. 'Microsoft Excel', 'Steam'). screen_task: {task} — the whole task in the person's words, for anything that needs looking at the screen and clicking or typing. setting: {name: 'volume', value: 0-100} or {name: 'dark_mode', value: 'on'|'off'}. open_settings: {page: display|sound|network|bluetooth|notifications|wallpaper|battery|keyboard|mouse|apps}. install/uninstall: {package} — on Windows the winget id (e.g. 'Valve.Steam', 'Spotify.Spotify'), on a Mac the app's name or its Homebrew cask. restart: {}. open_folder: {path} — shows an allowed folder in Finder/Explorer. open_url: {url} — an https:// web page, opened in the computer's own browser (for opening YouTube or any site ON THE COMPUTER). screenshot: {folder} — saves the screen as a picture in an allowed folder.",
+        description: "For action computer. Paths are '<allowed folder>/<path inside it>' (e.g. 'Documents/Invoices'); list with path '' shows the allowed folders. list/read/trash/create_dir: {path}. search: {query}. write_file: {path, text}. copy/move: {from, to}. rename: {path, new_name}. open_app/quit_app: {name} — the app's name as the computer shows it (e.g. 'Microsoft Excel', 'Steam'); a Mac's own apps by their English names (Notes, Calculator, Calendar, Reminders, Music, Photos, Maps, Mail, TextEdit), whatever language the person writes in. screen_task: {task} — the whole task in the person's words, for anything that needs looking at the screen and clicking or typing. setting: {name: 'volume', value: 0-100} or {name: 'dark_mode', value: 'on'|'off'}. open_settings: {page: display|sound|network|bluetooth|notifications|wallpaper|battery|keyboard|mouse|apps}. install/uninstall: {package} — on Windows the winget id (e.g. 'Valve.Steam', 'Spotify.Spotify'), on a Mac the app's name or its Homebrew cask. restart: {}. open_folder: {path} — shows an allowed folder in Finder/Explorer. open_url: {url} — an https:// web page, opened in the computer's own browser (for opening YouTube or any site ON THE COMPUTER). screenshot: {folder} — saves the screen as a picture in an allowed folder.",
         properties: {
           task: { type: "string" }, folder: { type: "string" }, page: { type: "string" }, package: { type: "string" },
           // A string, not a union of types: some providers reject ["string","number"]
           // (readCommand accepts "40", "on", "off").
           value: { type: "string", description: "volume: '0'–'100'; dark_mode: 'on' or 'off'." },
           path: { type: "string" }, query: { type: "string" }, text: { type: "string" }, from: { type: "string" },
-          to: { type: "string" }, new_name: { type: "string" }, name: { type: "string" }, plan_id: { type: "string" },
+          to: { type: "string" }, new_name: { type: "string" }, name: { type: "string" }, plan_id: { type: "string" }, url: { type: "string" },
         },
       },
       note_title: { type: "string", description: "For action note: a short title, in the person's language." },

@@ -133,3 +133,11 @@ fn a_folder_is_found_by_the_name_the_person_says() {
     assert_eq!(roots.from_label("Λήψεις/x"), Err(Refusal::OutsideAllowed), "Downloads was not allowed");
     assert_eq!(roots.from_label("Μουσική"), Err(Refusal::OutsideAllowed));
 }
+
+#[test]
+fn a_greek_mac_app_name_finds_apples_own() {
+    // 2026-12-14: a Greek Mac shows «Σημειώσεις»; `open -a` knows «Notes».
+    assert_eq!(iowork_core::apps::apple_name("Σημειώσεις"), Some("Notes"));
+    assert_eq!(iowork_core::apps::apple_name(" αριθμομηχανή "), Some("Calculator"));
+    assert_eq!(iowork_core::apps::apple_name("Steam"), None);
+}

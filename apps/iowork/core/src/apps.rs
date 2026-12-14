@@ -169,12 +169,47 @@ fn collect_shortcuts(dir: &std::path::Path, depth: usize, out: &mut Vec<std::pat
     }
 }
 
+/// Apple's own name for a built-in Mac app said in Greek (or in lower case),
+/// for `open -a`, which looks apps up by their bundle name.
+pub fn apple_name(name: &str) -> Option<&'static str> {
+    let n = name.trim().to_lowercase();
+    const MAP: &[(&[&str], &str)] = &[
+        (&["σημειώσεις", "σημειωσεις", "notes"], "Notes"),
+        (&["αριθμομηχανή", "αριθμομηχανη", "calculator"], "Calculator"),
+        (&["ημερολόγιο", "ημερολογιο", "calendar"], "Calendar"),
+        (&["υπενθυμίσεις", "υπενθυμισεις", "reminders"], "Reminders"),
+        (&["μουσική", "μουσικη", "music"], "Music"),
+        (&["φωτογραφίες", "φωτογραφιες", "photos"], "Photos"),
+        (&["χάρτες", "χαρτες", "maps"], "Maps"),
+        (&["μηνύματα", "μηνυματα", "messages"], "Messages"),
+        (&["αλληλογραφία", "αλληλογραφια", "mail"], "Mail"),
+        (&["επαφές", "επαφες", "contacts"], "Contacts"),
+        (&["προεπισκόπηση", "προεπισκοπηση", "preview"], "Preview"),
+        (&["επεξεργασία κειμένου", "επεξεργασια κειμενου", "textedit"], "TextEdit"),
+        (&["ρολόι", "ρολοι", "clock"], "Clock"),
+        (&["καιρός", "καιρος", "weather"], "Weather"),
+        (&["βιβλία", "βιβλια", "books"], "Books"),
+        (&["σελίδες", "σελιδες", "pages"], "Pages"),
+        (&["αριθμοί", "αριθμοι", "numbers"], "Numbers"),
+        (&["σαφάρι", "safari"], "Safari"),
+    ];
+    MAP.iter().find(|(names, _)| names.contains(&n.as_str())).map(|(_, en)| *en)
+}
+
 impl Launcher for SystemLauncher {
     #[allow(unused_variables)]
     fn open(&self, name: &str) -> Result<(), Refusal> {
         let name = may_open(name)?;
         #[cfg(target_os = "macos")]
-        return status(std::process::Command::new("/usr/bin/open").arg("-a").arg(&name));
+        {
+            // A Greek Mac shows «Σημειώσεις», but `open -a` knows «Notes»
+            // (2026-12-14): the shown name first, then Apple's own.
+            let first = status(std::process::Command::new("/usr/bin/open").arg("-a").arg(&name));
+            return match (first, apple_name(&name)) {
+                (Err(Refusal::Missing), Some(en)) => status(std::process::Command::new("/usr/bin/open").arg("-a").arg(en)),
+                (r, _) => r,
+            };
+        }
         #[cfg(windows)]
         {
             let mut found = Vec::new();

@@ -153,5 +153,14 @@ console.log("\n== 8. a failure says why (2026-12-06) ==");
   check("every failure of the send carries a reason", /return patchComputer\(id, "computerFailed", \{ result: \{ reason \} \}\);/.test(shell) && !/patchComputer\(id, "computerFailed", \{ result: null \}\);\s*const commandId/.test(shell));
 }
 
+
+console.log("\n== what a model writes as often as the exact shape (2026-12-14) ==");
+check("«skroutz.gr» opens as https://skroutz.gr", c.readCommand("open_url", { url: "skroutz.gr" })?.args.url === "https://skroutz.gr");
+check("«http://…» opens as https://…", c.readCommand("open_url", { url: "http://www.public.gr/x" })?.args.url === "https://www.public.gr/x");
+check("…but a script address is still refused", c.readCommand("open_url", { url: "javascript:alert(1)" }) === null);
+check("write_file takes «content» as well as «text»", c.readCommand("write_file", { path: "Desktop/a.txt", content: "γεια" })?.args.text === "γεια");
+const longTask = "Ψάξε ".repeat(400);
+check("an over-long screen task is kept to the limit, not dropped", [...(c.readCommand("screen_task", { task: longTask })?.args.task ?? "")].length === c.IOWORK_LIMITS.task);
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

@@ -136,7 +136,8 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
     }
     case "write_file": {
       const path = labelPath(a.path);
-      const text = typeof a.text === "string" ? a.text : null;
+      // «content» is the name a model reaches for as often as «text».
+      const text = typeof a.text === "string" ? a.text : typeof a.content === "string" ? a.content : null;
       if (!path || text === null || new TextEncoder().encode(text).length > IOWORK_LIMITS.text) return null;
       return ok({ path, text }, `create file ${path}`);
     }
@@ -154,7 +155,13 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
       return id ? ok({ plan_id: id }, `undo ${id}`) : null;
     }
     case "open_url": {
-      const url = webPage(a.url);
+      // A model writes «skroutz.gr» or «http://…» as often as «https://…»
+      // (2026-12-14): said as the https page it means, never dropped.
+      const raw = typeof a.url === "string" ? a.url.trim() : a.url;
+      // Only something shaped like a site («name.tld…») is completed;
+      // «javascript:…» and other schemes stay what they are, and refused.
+      const site = typeof raw === "string" && /^(http:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+([/:?#]|$)/i.test(raw);
+      const url = webPage(site ? `https://${(raw as string).replace(/^http:\/\//i, "")}` : raw);
       return url ? ok({ url }, `open the page ${url}`) : null;
     }
     case "open_folder": {
@@ -166,8 +173,11 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
       return folder ? ok({ folder }, `save a screenshot in ${folder}`) : null;
     }
     case "screen_task": {
-      const task = typeof a.task === "string" ? a.task.trim() : "";
-      return task && [...task].length <= IOWORK_LIMITS.task && !task.includes("\0") ? ok({ task }, `on the screen: ${task}`) : null;
+      // Kept to the limit rather than refused: one long sentence of a
+      // paragraph should not drop the whole part (2026-12-14).
+      const whole = typeof a.task === "string" ? a.task.trim() : "";
+      const task = [...whole].slice(0, IOWORK_LIMITS.task).join("");
+      return task && !task.includes("\0") ? ok({ task }, `on the screen: ${task}`) : null;
     }
     case "setting": {
       if (a.name === "volume") {

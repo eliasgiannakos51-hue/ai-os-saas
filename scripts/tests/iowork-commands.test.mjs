@@ -159,7 +159,7 @@ check("«skroutz.gr» opens as https://skroutz.gr", c.readCommand("open_url", { 
 check("«http://…» opens as https://…", c.readCommand("open_url", { url: "http://www.public.gr/x" })?.args.url === "https://www.public.gr/x");
 check("…but a script address is still refused", c.readCommand("open_url", { url: "javascript:alert(1)" }) === null);
 check("write_file takes «content» as well as «text»", c.readCommand("write_file", { path: "Desktop/a.txt", content: "γεια" })?.args.text === "γεια");
-const longTask = "Ψάξε ".repeat(400);
+const longTask = "Ψάξε ".repeat(1000);
 check("an over-long screen task is kept to the limit, not dropped", [...(c.readCommand("screen_task", { task: longTask })?.args.task ?? "")].length === c.IOWORK_LIMITS.task);
 
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} passed, ${fail} failed`);

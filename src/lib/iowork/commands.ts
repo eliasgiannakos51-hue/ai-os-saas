@@ -58,7 +58,7 @@ export function packageId(raw: unknown): string | null {
 /** Kinds that run without a press on the computer (plan §2: reading only). */
 export const READ_ONLY_KINDS: ReadonlySet<IoworkCommandKind> = new Set(["list", "read", "search"]);
 
-export const IOWORK_LIMITS = { path: 1000, query: 200, name: 255, appName: 80, text: 1_000_000, task: 1000 } as const;
+export const IOWORK_LIMITS = { path: 1000, query: 200, name: 255, appName: 80, text: 1_000_000, task: 4000 } as const;
 
 /** One step of a batch, as stored inside its args. */
 export type IoworkStep = { kind: Exclude<IoworkCommandKind, "batch">; args: Record<string, string> };

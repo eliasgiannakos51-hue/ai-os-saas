@@ -13,7 +13,7 @@ fn click(x: i32, y: i32) -> Action {
 #[test]
 fn a_session_only_starts_from_a_press_with_a_task() {
     assert!(ScreenSession::by_local_press("").is_err());
-    assert!(ScreenSession::by_local_press(&"x".repeat(1001)).is_err());
+    assert!(ScreenSession::by_local_press(&"x".repeat(4001)).is_err());
     assert!(ScreenSession::by_local_press("switch to the other game").is_ok());
 }
 

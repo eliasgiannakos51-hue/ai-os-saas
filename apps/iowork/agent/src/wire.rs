@@ -75,7 +75,7 @@ pub fn parse(cmd: &WireCommand, roots: &Roots) -> Result<Parsed, Refusal> {
         "undo" => Op::Undo { plan_id: s(a, "plan_id")?.to_string() },
         "screen_task" => {
             let task = s(a, "task")?.trim();
-            if task.is_empty() || task.chars().count() > 1000 {
+            if task.is_empty() || task.chars().count() > 4000 {
                 return Err(Refusal::BadName);
             }
             return Ok(Parsed::Screen(task.to_string()));

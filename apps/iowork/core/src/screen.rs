@@ -192,7 +192,7 @@ impl ScreenSession {
     /// Called only from the desktop app's Approve button for a screen task.
     pub fn by_local_press(task: &str) -> Result<Self, Refusal> {
         let task = task.trim();
-        if task.is_empty() || task.chars().count() > 1000 {
+        if task.is_empty() || task.chars().count() > 4000 {
             return Err(Refusal::BadName);
         }
         Ok(Self { task: task.to_string(), started: Instant::now(), steps: 0, last_pointer: None, stopped: None })

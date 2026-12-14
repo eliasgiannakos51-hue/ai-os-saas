@@ -56,7 +56,7 @@ export type ScreenStep =
   | { action: "save_text"; path: string; text: string; say: string }
   | { action: "done" | "give_up"; say: string };
 
-export const STEP_LIMITS = { say: 300, text: 2000, keys: 4, key: 20, waitMs: 5000, history: 20, historyItem: 200, screenshotBytes: 2_500_000, task: 1000, remember: 400, remembered: 80, saveText: 60_000, path: 400 } as const;
+export const STEP_LIMITS = { say: 300, text: 2000, keys: 4, key: 20, waitMs: 5000, history: 20, historyItem: 200, screenshotBytes: 2_500_000, task: 4000, remember: 400, remembered: 80, saveText: 60_000, path: 400 } as const;
 
 /** The marker the computer puts before a remembered finding in its history (screen_task.rs). */
 export const REMEMBERED = "REMEMBERED: ";

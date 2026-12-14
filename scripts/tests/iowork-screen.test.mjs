@@ -44,7 +44,10 @@ console.log("\n== 3. the command that starts it ==");
 check("screen_task is a kind", c.IOWORK_COMMAND_KINDS.includes("screen_task"));
 check("…with a task in words", c.readCommand("screen_task", { task: "άλλαξε παιχνίδι" })?.args.task === "άλλαξε παιχνίδι");
 // 2026-12-14: an oversized task is kept to the limit, not refused (one long sentence should not drop a part).
-check("…never empty, never sent oversized", c.readCommand("screen_task", { task: "  " }) === null && c.readCommand("screen_task", { task: "x".repeat(1001) })?.args.task.length === 1000);
+check("…never empty, never sent oversized", c.readCommand("screen_task", { task: "  " }) === null && c.readCommand("screen_task", { task: "x".repeat(4001) })?.args.task.length === 4000);
+// The computer refuses what IONEXA would send: the two limits must be one number.
+const rustLimits = [readFileSync("apps/iowork/agent/src/wire.rs", "utf8"), readFileSync("apps/iowork/core/src/screen.rs", "utf8")].map((t) => Number((t.match(/task\.chars\(\)\.count\(\) > (\d+)/) ?? [])[1]));
+check(`…and the computer accepts the same length (${rustLimits.join(", ")} = ${c.IOWORK_LIMITS.task})`, rustLimits.every((n) => n === c.IOWORK_LIMITS.task));
 check("…and it is not a reading kind (it waits for the press)", !c.READ_ONLY_KINDS.has("screen_task"));
 check("the computer may report it as running", c.DEVICE_STATUSES.includes("running") && !c.FINAL_STATUSES.has("running"));
 

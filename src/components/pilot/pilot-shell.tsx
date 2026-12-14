@@ -953,7 +953,10 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
                         </>
                       );
                     })()}
-                    <p className="truncate text-[10px]" style={{ color: C.textSub }}>{msg.computer.command.summary}</p>
+                    {/* A list's own summary («21 steps: create dir …») is the circles again, in English. */}
+                    {msg.computer.command.kind !== "batch" && (
+                      <p className="truncate text-[10px]" style={{ color: C.textSub }}>{msg.computer.command.summary}</p>
+                    )}
                     {msg.computer.note && <p className="text-[11px] break-words" style={{ color: C.orange }}>{msg.computer.note}</p>}
                     {msg.status === "awaiting" && (
                       <div className="flex gap-2 pt-1">
@@ -994,7 +997,8 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
                         {msg.status === "computerDone" && (
                           <p className="flex items-center gap-1.5 text-[12px]" style={{ color: C.green }}><CheckCircle2 className="h-3.5 w-3.5" /> {t("computerDone")}</p>
                         )}
-                        {resultLines(msg.computer.result).length > 0 && (
+                        {/* A list's lines are already the circles above. */}
+                        {!Array.isArray(msg.computer.result?.steps) && resultLines(msg.computer.result).length > 0 && (
                           <pre className="max-h-64 overflow-y-auto whitespace-pre-wrap break-words rounded-item p-2 text-[12px] font-sans" style={{ background: C.node, color: C.text }}>
                             {resultLines(msg.computer.result).join("\n")}
                           </pre>

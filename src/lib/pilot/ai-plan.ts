@@ -31,7 +31,7 @@
  * the route that stores it uses — and the computer checks it a third time
  * and asks the person before any change (apps/iowork/core).
  */
-import { IOWORK_LIMITS, readCommand, type IoworkCommand, type IoworkStep } from "@/lib/iowork/commands";
+import { IOWORK_LIMITS, MAX_BATCH, readCommand, type IoworkCommand, type IoworkStep } from "@/lib/iowork/commands";
 
 export const PILOT_AI_TOOL = {
   name: "open_plan",
@@ -143,9 +143,21 @@ export function safeAppUrl(raw: unknown): string | null {
  * overwrites), and the guessed write_file is dropped.
  */
 export function foldFindingsIntoScreenTasks(steps: unknown[]): unknown[] {
+  return foldWithLines(steps, null).steps;
+}
+
+/**
+ * The same fold, carrying the person's line for each step along with it
+ * (2026-12-14: a fold made the list one shorter than the model's lines, so
+ * every line fell back to the English summaries — «create dir …», «on the
+ * screen: …» — on a Greek screen). A folded write_file's line joins the
+ * screen task's line. lines is null when the model's count did not match.
+ */
+export function foldWithLines(steps: unknown[], lines: string[] | null): { steps: unknown[]; lines: string[] | null } {
   const out: unknown[] = [];
+  const said: string[] = [];
   const isStep = (x: unknown): x is { kind: unknown; args?: Record<string, unknown> } => !!x && typeof x === "object";
-  for (const step of steps) {
+  steps.forEach((step, i) => {
     const prev = out[out.length - 1];
     if (
       isStep(step) && step.kind === "write_file" && typeof step.args?.path === "string" &&
@@ -154,11 +166,13 @@ export function foldFindingsIntoScreenTasks(steps: unknown[]): unknown[] {
       const add = ` Then save everything you found, written out in full, with save_text to "${step.args.path}".`;
       const task = `${prev.args.task}${add}`;
       out[out.length - 1] = { ...prev, args: { ...prev.args, task: [...task].length <= IOWORK_LIMITS.task ? task : `${[...prev.args.task].slice(0, IOWORK_LIMITS.task - [...add].length).join("")}${add}` } };
-      continue;
+      if (lines) said[said.length - 1] = `${said[said.length - 1]} → ${lines[i]}`.slice(0, MAX.step);
+      return;
     }
     out.push(step);
-  }
-  return out;
+    if (lines) said.push(lines[i]);
+  });
+  return { steps: out, lines: lines ? said : null };
 }
 
 export function readAiPlan(input: unknown): PilotAiPlan {
@@ -171,19 +185,41 @@ export function readAiPlan(input: unknown): PilotAiPlan {
     return { kind: "note", title: str(o.note_title, MAX.noteTitle) ?? body.split("\n")[0].slice(0, 80), body, stepText: steps };
   }
   if (o.action === "computer") {
-    const command = Array.isArray(o.computer_steps) && o.computer_steps.length > 0
-      ? readCommand("batch", { steps: foldFindingsIntoScreenTasks(o.computer_steps) })
-      : readCommand(o.computer_kind, o.computer_args);
+    const said = (Array.isArray(o.steps) ? o.steps : []).map((s) => str(s, MAX.step) ?? "");
+    let command: IoworkCommand | null;
+    let kept: string[] | null = null;
+    let left = "";
+    if (Array.isArray(o.computer_steps) && o.computer_steps.length > 0) {
+      const raw = o.computer_steps.slice(0, MAX_BATCH);
+      const folded = foldWithLines(raw, said.length === raw.length && said.every(Boolean) ? said : null);
+      // ONE BAD STEP NO LONGER REFUSES THE LIST (2026-12-14): of a long
+      // paragraph, the steps the computer would refuse anyway (an http://
+      // address, an over-long task) are left out and named in the note,
+      // and the rest goes. A thousand steps should not hang on one.
+      const good: unknown[] = [];
+      const goodLines: string[] = [];
+      const bad: string[] = [];
+      folded.steps.forEach((st, i) => {
+        const x = (st && typeof st === "object" ? st : {}) as { kind?: unknown; args?: unknown };
+        const one = x.kind === "batch" ? null : readCommand(x.kind, x.args);
+        if (one && one.kind !== "batch") { good.push(st); goodLines.push(folded.lines?.[i] ?? one.summary); }
+        else bad.push(folded.lines?.[i] ?? String(x.kind ?? "?"));
+      });
+      command = good.length ? readCommand("batch", { steps: good }) : null;
+      kept = folded.lines ? goodLines : null;
+      left = bad.length ? `✗ ${bad.join("\n✗ ")}` : "";
+    } else {
+      command = readCommand(o.computer_kind, o.computer_args);
+    }
     if (!command) return { kind: "unsupported", note };
     // A list shows one line per step (up to MAX_BATCH), in the person's
     // words when the model wrote one per step, else the steps' own summaries.
     const stored = command.kind === "batch" ? (command.args as { steps: IoworkStep[] }).steps : null;
-    const want = stored ? stored.length : MAX.steps;
-    const steps = (Array.isArray(o.steps) ? o.steps : []).map((s) => str(s, MAX.step)).filter((s): s is string => s !== null).slice(0, want);
-    const lines = stored && steps.length !== stored.length
-      ? stored.map((s) => readCommand(s.kind, s.args)?.summary ?? s.kind)
-      : steps.length ? steps : [command.summary];
-    return { kind: "computer", command, stepText: lines, note };
+    const lines = stored
+      ? (kept && kept.length === stored.length ? kept : stored.map((s) => readCommand(s.kind, s.args)?.summary ?? s.kind))
+      : said.filter(Boolean).slice(0, MAX.steps).length ? said.filter(Boolean).slice(0, MAX.steps) : [command.summary];
+    const fullNote = [note, left].filter(Boolean).join("\n").slice(0, MAX.note) || undefined;
+    return { kind: "computer", command, stepText: lines, note: fullNote };
   }
   if (o.possible !== true || o.action === "none") return { kind: "unsupported", note };
   const url = safeWebUrl(o.web_url);

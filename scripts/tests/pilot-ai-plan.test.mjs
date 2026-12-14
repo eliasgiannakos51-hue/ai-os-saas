@@ -89,7 +89,19 @@ console.log("\n== 6. a paragraph of commands (2026-12-04) ==");
   check("one line per step, in the person's words", JSON.stringify(many.stepText) === JSON.stringify(["Φτιάχνω φάκελο", "Παίρνω στιγμιότυπο", "Ανοίγω Spotify"]));
   const wrongCount = a.readAiPlan({ action: "computer", computer_steps: [{ kind: "open_app", args: { name: "A" } }, { kind: "open_app", args: { name: "B" } }], steps: ["only one"] });
   check("…else the steps' own summaries, never a mismatched list", JSON.stringify(wrongCount.stepText) === JSON.stringify(["open A", "open B"]));
-  check("a bad step makes the whole plan unsupported", a.readAiPlan({ action: "computer", computer_steps: [{ kind: "open_app", args: { name: "A" } }, { kind: "shell", args: {} }], steps: [] }).kind === "unsupported");
+  // 2026-12-14: one bad step no longer refuses a list; it is left out and named.
+  const oneBad = a.readAiPlan({ action: "computer", computer_steps: [{ kind: "open_app", args: { name: "A" } }, { kind: "shell", args: {} }, { kind: "open_app", args: { name: "B" } }], steps: ["Ανοίγω A", "Τρέχω shell", "Ανοίγω B"] });
+  check("a bad step is left out and the rest still goes", oneBad.kind === "computer" && oneBad.command.kind === "batch" && oneBad.command.args.steps.length === 2);
+  check("…its line is named in the note and the others keep the person's words",
+    JSON.stringify(oneBad.stepText) === JSON.stringify(["Ανοίγω A", "Ανοίγω B"]) && /✗ Τρέχω shell/.test(oneBad.note ?? ""), JSON.stringify(oneBad));
+  check("only bad steps is still unsupported", a.readAiPlan({ action: "computer", computer_steps: [{ kind: "shell", args: {} }], steps: [] }).kind === "unsupported");
+  const folded = a.readAiPlan({ action: "computer", computer_steps: [
+    { kind: "screen_task", args: { task: "Βρες πτήσεις στο Google Flights" } },
+    { kind: "write_file", args: { path: "Desktop/Ρώμη/πτήσεις.txt", content: "x" } },
+    { kind: "create_dir", args: { path: "Desktop/Ρώμη" } },
+  ], steps: ["Ψάχνω πτήσεις", "Γράφω πτήσεις.txt", "Φτιάχνω φάκελο"] });
+  check("a folded save keeps the person's words, joined to its screen line (2026-12-14: they fell back to English)",
+    JSON.stringify(folded.stepText) === JSON.stringify(["Ψάχνω πτήσεις → Γράφω πτήσεις.txt", "Φτιάχνω φάκελο"]), JSON.stringify(folded.stepText));
   check("the prompt asks for ALL of them, no limit", /ALL of them in computer_steps/.test(a.pilotSystemPrompt("el", "PC")) && /no limit/.test(a.pilotSystemPrompt("el", "PC")));
 }
 

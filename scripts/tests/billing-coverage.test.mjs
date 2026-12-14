@@ -87,7 +87,7 @@ const DECLARED = {
     note: "was a flat 1 credit; the input is the WHOLE record, so the price now tracks the record's size. Reservation sized after the record loads.",
   },
   "src/lib/ai/providers/adapters/anthropic.ts": {
-    calls: 1,
+    calls: 2, // 2026-12-14: create() for short answers, stream().finalMessage() above the SDK's ten-minute line — one call either way
     billing: "settled",
     note:
       "V4 #12. THE SHARED ADAPTER, and the one entry in this table that is not a feature. " +

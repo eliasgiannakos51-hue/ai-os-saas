@@ -1127,7 +1127,10 @@ console.log("\n== 5e. THE IMAGE DOOR, AND THE CAPABILITY THAT WAS DECLARED WITHO
   // --- "streaming": declared by nobody, because nobody implements it ---
   const adapterFiles = ["anthropic", "openai", "google", "groq", "mistral"].map((n) => `src/lib/ai/providers/adapters/${n}.ts`);
   const anyAdapterStreams = adapterFiles.some((f) =>
-    /\.messages\.stream\s*\(|["']?stream["']?\s*:\s*true|streamSSE|ReadableStream/.test(stripComments(src(f)))
+    // A stream read to its end inside the adapter (`.stream(…).finalMessage()`,
+    // 2026-12-14, for the SDK's ten-minute rule) hands the caller one whole
+    // answer: buffering, not the "streaming" a request can ask for.
+    /\.messages\.stream\s*\((?![^;]*\.finalMessage\(\))|["']?stream["']?\s*:\s*true|streamSSE|ReadableStream/.test(stripComments(src(f)))
   );
   const catalogClaimsStreaming = AI_CATALOG.some((m) => m.capabilities.includes("streaming"));
   // BOTH WAYS, which is the only version of this check worth having: the

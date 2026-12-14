@@ -19,12 +19,21 @@ import { citationsFromAnthropicContent } from "@/lib/ai/providers/citations";
  * adapter drops them, because there is nothing on the other side to drop
  * them into.
  */
+/** The SDK's own line for non-streamed requests (it throws above 21,333). */
+export const STREAM_ABOVE_TOKENS = 16_000;
+
 export async function callAnthropic(call: AdapterCall): Promise<AdapterResponse> {
   const { request } = call;
   const client = new Anthropic({ apiKey: call.apiKey });
 
-  const response = await client.messages.create(
-    {
+  // LONG ANSWERS STREAM (2026-12-14). The SDK refuses a non-streamed
+  // request whose max_tokens could take over ten minutes (above 21,333):
+  // «Streaming is required…», thrown before anything is sent. The IOWork
+  // plan asks for 32,000 (api/pilot/plan), and from 2026-12-12 to this fix
+  // every long command there failed with «could not find an answer».
+  // finalMessage() returns the same Message as create(), so nothing below
+  // changes; short requests keep the plain call.
+  const params = {
       model: call.model,
       max_tokens: request.maxTokens,
       ...(request.temperature !== undefined ? { temperature: request.temperature } : {}),
@@ -62,9 +71,10 @@ export async function callAnthropic(call: AdapterCall): Promise<AdapterResponse>
           ? { tools, tool_choice: request.toolChoice as Anthropic.ToolChoice }
           : { tools };
       })(),
-    },
-    { signal: call.signal }
-  );
+    } satisfies Anthropic.MessageCreateParamsNonStreaming;
+  const response = request.maxTokens > STREAM_ABOVE_TOKENS
+    ? await client.messages.stream(params, { signal: call.signal }).finalMessage()
+    : await client.messages.create(params, { signal: call.signal });
 
   const text = response.content
     .filter((block): block is Anthropic.TextBlock => block.type === "text")

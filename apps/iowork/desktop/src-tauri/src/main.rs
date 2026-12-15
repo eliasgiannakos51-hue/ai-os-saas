@@ -952,6 +952,43 @@ fn ask_permissions_once(shared: &Shared) {
     }
 }
 
+/// How often the hidden app checks whether Screen Recording was switched on.
+const SCREEN_WATCH_TICKS: u64 = 15;
+
+/// THE SWITCH IS ENOUGH (2026-12-14: the owner's research steps all stopped
+/// on Screen Recording, and macOS only applies that switch to a NEW start of
+/// the app — «quit and reopen» is a step nobody takes on a hidden app). While
+/// this copy cannot see the screen, a fresh copy is asked; once it can, this
+/// one starts again by itself, hidden, when nothing is running — at most once
+/// in ten minutes, so a Mac that keeps saying no cannot make it loop.
+fn watch_screen_permission(app: &AppHandle) {
+    if !cfg!(target_os = "macos") || hands::screen_ok() {
+        return;
+    }
+    if JOBS.load(std::sync::atomic::Ordering::SeqCst) > 0 || SCREEN_BUSY.load(std::sync::atomic::Ordering::SeqCst) {
+        return;
+    }
+    let Ok(exe) = std::env::current_exe() else { return };
+    let fresh_sees = std::process::Command::new(&exe).arg("--probe-screen").status().map(|s| s.success()).unwrap_or(false);
+    if !fresh_sees {
+        return;
+    }
+    let Some(marker) = DIAG_FILE.get().and_then(|p| p.parent()).map(|d| d.join("screen-restart")) else { return };
+    let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let last = std::fs::read_to_string(&marker).ok().and_then(|t| t.trim().parse::<u64>().ok()).unwrap_or(0);
+    if now.saturating_sub(last) < 600 {
+        return;
+    }
+    let _ = std::fs::write(&marker, now.to_string());
+    // …/IOWork.app/Contents/MacOS/IOWork → …/IOWork.app
+    let Some(bundle) = exe.ancestors().nth(3).map(|p| p.to_path_buf()) else { return };
+    diag("permissions: Screen Recording is on now — starting again so it applies");
+    let script = format!("sleep 2; /usr/bin/open '{}' --args --background", bundle.to_string_lossy().replace('\'', "'\\''"));
+    if std::process::Command::new("/bin/sh").arg("-c").arg(script).spawn().is_ok() {
+        app.exit(0);
+    }
+}
+
 /// How often the hidden app looks for a newer build: every 30 minutes.
 const AUTO_UPDATE_TICKS: u64 = 900;
 
@@ -1022,6 +1059,9 @@ fn run_loop(app: AppHandle, shared: Shared) {
         tick += 1;
         if tick % AUTO_UPDATE_TICKS == 0 {
             auto_update(&app, &shared);
+        }
+        if tick % SCREEN_WATCH_TICKS == 0 {
+            watch_screen_permission(&app);
         }
 
         let (c, token, pairing) = {
@@ -1194,6 +1234,11 @@ fn run_loop(app: AppHandle, shared: Shared) {
 }
 
 fn main() {
+    // A copy started only to ask «may IOWork see the screen now?»
+    // (watch_screen_permission): it answers by its exit code, before any window.
+    if std::env::args().any(|a| a == "--probe-screen") {
+        std::process::exit(if hands::screen_ok() { 0 } else { 1 });
+    }
     tauri::Builder::default()
         // First, so a second copy hands over to this one and quits before
         // it starts polling with the same token: the open window comes forward.

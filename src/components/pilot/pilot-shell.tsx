@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDateTime } from "@/lib/format-number";
 import { History, Plus, Trash2, FolderOpen, Laptop, Monitor, Send, CheckCircle2, ExternalLink, ArrowRight, Globe, FileText, Music, Video, Mail, MessageSquare, ShoppingCart, Calendar, Map, Languages, Search, XCircle, AlertTriangle } from "lucide-react";
-import { batchFinished, missedSteps, openedPages, progressOf, stepStates, stepsDone } from "@/lib/iowork/progress";
+import { batchFinished, missedSteps, missedSummary, openedPages, progressOf, stepStates, stepsDone } from "@/lib/iowork/progress";
 import { planCommand, type PilotPlan, type PilotPrevious, type PilotStepKey } from "@/lib/pilot/intent";
 import { ChatComposer, type ChatComposerHandle } from "@/components/chat/chat-composer";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
@@ -1015,6 +1015,12 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
                           </p>
                           {missedSteps(msg.computer.result).length > 0 && (
                             <>
+                              {missedSummary(msg.computer.result).shared && (
+                                <p className="rounded-item p-2 text-[12px] font-semibold break-words" data-testid="iowork-shared-reason"
+                                  style={{ background: `${C.orange}18`, border: `1px solid ${C.orange}55`, color: C.text }}>
+                                  {missedSummary(msg.computer.result).shared}
+                                </p>
+                              )}
                               <p className="text-[12px]" style={{ color: C.orange }}>{t("closingMissed")}</p>
                               <ul className="space-y-0.5 text-[12px]" style={{ color: C.textSub }}>
                                 {missedSteps(msg.computer.result).map((m, i) => <li key={i} className="break-words">✗ {m}</li>)}

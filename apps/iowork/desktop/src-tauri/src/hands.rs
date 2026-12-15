@@ -104,7 +104,8 @@ pub fn permissions_ready() -> Result<(), String> {
     {
         if !unsafe { CGPreflightScreenCaptureAccess() } {
             unsafe { CGRequestScreenCaptureAccess() };
-            return Err("allow IOWork in System Settings → Privacy & Security → Screen Recording, then quit and reopen IOWork (Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια → Εγγραφή οθόνης)".into());
+            show_screen_recording_settings();
+            return Err(SCREEN_RECORDING_HOW.into());
         }
         if !unsafe { AXIsProcessTrusted() } {
             let _ = std::process::Command::new("/usr/bin/open").arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility").status();
@@ -112,6 +113,36 @@ pub fn permissions_ready() -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+/// What a step says when the Mac has not let IOWork see the screen. IOWork
+/// opens that page of the settings itself, and starts again by itself once
+/// the switch is on (watch_screen_permission in main.rs) — so the person
+/// only turns one switch.
+pub const SCREEN_RECORDING_HOW: &str = "Το Mac δεν έχει δώσει ακόμα στο IOWork άδεια να βλέπει την οθόνη. Άνοιξε τον διακόπτη του IOWork στις Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια → Εγγραφή οθόνης (η σελίδα άνοιξε μόνη της)· αν είναι ήδη ανοιχτός, κλείσ' τον και άνοιξέ τον ξανά. Το IOWork ξεκινά μόνο του ξανά και μετά ξαναστέλνεις την εντολή. (Mac: System Settings → Privacy & Security → Screen Recording → IOWork on.)";
+
+/// The Screen Recording page of the settings, at most once in ten minutes.
+pub fn show_screen_recording_settings() {
+    #[cfg(target_os = "macos")]
+    {
+        use std::sync::atomic::{AtomicU64, Ordering};
+        static LAST: AtomicU64 = AtomicU64::new(0);
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+        if now.saturating_sub(LAST.load(Ordering::SeqCst)) >= 600 {
+            LAST.store(now, Ordering::SeqCst);
+            let _ = std::process::Command::new("/usr/bin/open").arg("x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture").status();
+        }
+    }
+}
+
+/// Can this process see the screen (always true elsewhere)?
+pub fn screen_ok() -> bool {
+    #[cfg(target_os = "macos")]
+    {
+        return unsafe { CGPreflightScreenCaptureAccess() };
+    }
+    #[allow(unreachable_code)]
+    true
 }
 
 /// Both of the Mac's permissions are on (always true elsewhere).
@@ -180,7 +211,8 @@ impl iowork_core::apps::Launcher for DesktopLauncher {
         #[cfg(target_os = "macos")]
         if !unsafe { CGPreflightScreenCaptureAccess() } {
             unsafe { CGRequestScreenCaptureAccess() };
-            return Err(io("allow IOWork in System Settings → Privacy & Security → Screen Recording, then quit and reopen IOWork (Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια → Εγγραφή οθόνης)".into()));
+            show_screen_recording_settings();
+            return Err(io(SCREEN_RECORDING_HOW.into()));
         }
         let monitors = xcap::Monitor::all().map_err(|e| io(e.to_string()))?;
         let m = monitors.iter().find(|m| m.is_primary().unwrap_or(false)).or_else(|| monitors.first()).ok_or_else(|| io("no screen found".into()))?;

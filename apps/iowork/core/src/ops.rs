@@ -307,6 +307,27 @@ fn next_slot(root: &Path, plan_id: &str) -> Result<PathBuf, Refusal> {
     Err(Refusal::Io("undo store full".into()))
 }
 
+/// A new path that never overwrites: the name asked for, or when it is
+/// taken «name (2).txt», «(3)»… (2026-12-14: a file already at the place a
+/// move or copy was going to turned the step orange; the agent's save_text
+/// has always done this). Every other refusal stays as it was.
+fn free_new_path(roots: &crate::guard::Roots, path: &Path) -> Result<PathBuf, Refusal> {
+    match roots.new_path(path) {
+        Err(Refusal::Exists) => {
+            let stem = path.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
+            let ext = path.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
+            for n in 2..=100 {
+                match roots.new_path(&path.with_file_name(format!("{stem} ({n}){ext}"))) {
+                    Err(Refusal::Exists) => continue,
+                    other => return other,
+                }
+            }
+            Err(Refusal::Exists)
+        }
+        other => other,
+    }
+}
+
 fn copy_tree(from: &Path, to: &Path) -> Result<(), Refusal> {
     let meta = fs::symlink_metadata(from).map_err(io)?;
     if meta.file_type().is_symlink() {
@@ -375,7 +396,13 @@ fn run_one(roots: &Roots, plan_id: &str, op: &Op, launcher: &dyn Launcher) -> Re
         Op::Restart => Err(Refusal::NotApproved),
         Op::List { .. } | Op::Read { .. } | Op::Search { .. } => execute_read(roots, op),
         Op::CreateDir { path } => {
-            let real = roots.new_path(path)?;
+            // A folder that is already there is what was asked for
+            // (2026-12-14: a second run of the same paragraph turned six
+            // «create folder» steps orange). Nothing is created or recorded.
+            let real = match roots.new_path(path) {
+                Err(Refusal::Exists) if roots.existing(path).map(|p| p.is_dir()).unwrap_or(false) => return Ok(Output::Done),
+                other => other?,
+            };
             fs::create_dir(&real).map_err(io)?;
             record(&root_for(roots, &real)?, plan_id, &UndoStep::PutAway { created: real })?;
             Ok(Output::Done)
@@ -384,7 +411,7 @@ fn run_one(roots: &Roots, plan_id: &str, op: &Op, launcher: &dyn Launcher) -> Re
             if contents.len() > MAX_WRITE {
                 return Err(Refusal::TooLarge);
             }
-            let real = roots.new_path(path)?;
+            let real = free_new_path(roots, path)?;
             // create_new: if something appeared since the check, refuse.
             let mut f = fs::OpenOptions::new().write(true).create_new(true).open(&real).map_err(|_| Refusal::Exists)?;
             f.write_all(contents).map_err(io)?;
@@ -393,7 +420,7 @@ fn run_one(roots: &Roots, plan_id: &str, op: &Op, launcher: &dyn Launcher) -> Re
         }
         Op::Copy { from, to } => {
             let src = roots.existing(from)?;
-            let dst = roots.new_path(to)?;
+            let dst = free_new_path(roots, to)?;
             if crate::guard::within(&dst, &src) {
                 return Err(Refusal::BadName); // a folder into itself
             }
@@ -403,7 +430,7 @@ fn run_one(roots: &Roots, plan_id: &str, op: &Op, launcher: &dyn Launcher) -> Re
         }
         Op::Move { from, to } => {
             let src = roots.existing(from)?;
-            let dst = roots.new_path(to)?;
+            let dst = free_new_path(roots, to)?;
             if crate::guard::within(&dst, &src) {
                 return Err(Refusal::BadName);
             }

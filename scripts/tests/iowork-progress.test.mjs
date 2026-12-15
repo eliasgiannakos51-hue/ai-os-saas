@@ -50,5 +50,10 @@ check("the bar is a progressbar fed by progressOf", /role="progressbar"[^>]*aria
 check("the closing message shows for a finished batch with a miss", /msg\.status === "computerFailed" && batchFinished\(msg\.computer\.result\)/.test(shell));
 check("the closing message lists what did not happen and the pages", /missedSteps\(msg\.computer\.result\)\.map/.test(shell) && /openedPages\(msg\.computer\.command\)\.map/.test(shell));
 
+const twice = { of: 3, steps: [{ summary: "a", status: "refused", say: "no screen" }, { summary: "b", status: "refused", say: "no screen" }, { summary: "c", status: "refused", say: "exists" }] };
+const sum = p.missedSummary(twice);
+check("a reason shared by several steps is said once, above them", sum.shared === "no screen" && sum.steps.join() === "a,b,c — exists", JSON.stringify(sum));
+check("…and the chat shows it", /missedSummary\(msg\.computer\.result\)\.shared/.test(shell));
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

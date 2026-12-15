@@ -274,6 +274,11 @@ impl Worker {
         let ext = first.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
         for n in 1..=50 {
             let path = if n == 1 { first.clone() } else { first.with_file_name(format!("{stem} ({n}){ext}")) };
+            // The name is chosen here so the report names the file it wrote
+            // (core's WriteFile would also step aside, but silently).
+            if path.symlink_metadata().is_ok() {
+                continue;
+            }
             let op = Op::WriteFile { path: path.clone(), contents: text.as_bytes().to_vec() };
             match self.run_batch_op(task_id, op, &NoLauncher) {
                 Ok(_) => return Ok(self.roots.to_label(&path).unwrap_or_else(|| label.to_string())),

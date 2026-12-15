@@ -64,11 +64,23 @@ export function batchFinished(result: Result): boolean {
 export function stepsDone(result: Result): number {
   return Array.isArray(result?.steps) ? (result!.steps as { status?: unknown }[]).filter((x) => x?.status === "done").length : Number(result?.done ?? 0);
 }
-/** The steps that did not happen, with the computer's reason, for the closing message. */
+/**
+ * The steps that did not happen, with the computer's reason. A reason
+ * shared by several steps is said ONCE, above them (2026-12-14: one missing
+ * Screen Recording switch was printed nine times, each a paragraph long).
+ */
 export function missedSteps(result: Result): string[] {
-  if (!Array.isArray(result?.steps)) return [];
-  return (result!.steps as { summary?: unknown; status?: unknown; say?: unknown }[])
+  return missedSummary(result).steps;
+}
+export function missedSummary(result: Result): { steps: string[]; shared: string | null } {
+  if (!Array.isArray(result?.steps)) return { steps: [], shared: null };
+  const missed = (result!.steps as { summary?: unknown; status?: unknown; say?: unknown }[])
     .filter((x) => x?.status !== "done")
-    .map((x) => `${typeof x.summary === "string" ? x.summary : "—"}${typeof x.say === "string" && x.say ? ` — ${x.say}` : ""}`)
-    .slice(0, 50);
+    .map((x) => ({ what: typeof x.summary === "string" ? x.summary : "—", why: typeof x.say === "string" ? x.say : "" }));
+  const count = new Map<string, number>();
+  for (const m of missed) if (m.why) count.set(m.why, (count.get(m.why) ?? 0) + 1);
+  let shared: string | null = null;
+  for (const [why, n] of count) if (n >= 2 && (!shared || n > (count.get(shared) ?? 0))) shared = why;
+  const steps = missed.map((m) => (m.why && m.why !== shared ? `${m.what} — ${m.why}` : m.what)).slice(0, 50);
+  return { steps, shared };
 }

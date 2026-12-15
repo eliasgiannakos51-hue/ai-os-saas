@@ -175,14 +175,30 @@ fn nothing_is_overwritten_and_names_are_plain() {
         Op::Rename { path: a.join("a.txt"), new_name: "..".into() },
         Op::Trash { path: a.clone() },
     ]);
-    assert_eq!(out[0], Err(Refusal::Exists));
-    assert_eq!(out[1], Err(Refusal::Exists));
-    assert_eq!(out[2], Err(Refusal::Exists));
+    // 2026-12-14: a taken name is never overwritten — the copy, the move and
+    // the new file each land beside it as «b (2).txt», «(3)», «(4)».
+    assert!(out[0].is_ok() && out[1].is_ok() && out[2].is_ok(), "{out:?}");
     assert_eq!(out[3], Err(Refusal::BadName));
     assert_eq!(out[4], Err(Refusal::BadName));
     assert_eq!(out[5], Err(Refusal::BadName));
     assert_eq!(fs::read_to_string(a.join("b.txt")).unwrap(), "B");
-    assert_eq!(fs::read_to_string(a.join("a.txt")).unwrap(), "A");
+    assert_eq!(fs::read_to_string(a.join("b (2).txt")).unwrap(), "A");
+    assert_eq!(fs::read_to_string(a.join("b (3).txt")).unwrap(), "A");
+    assert_eq!(fs::read_to_string(a.join("b (4).txt")).unwrap(), "X");
+    assert!(!a.join("a.txt").exists());
+}
+
+#[test]
+fn a_folder_already_there_is_done_not_refused() {
+    let (a, _o, roots) = setup();
+    fs::create_dir(a.join("Έρευνα")).unwrap();
+    fs::write(a.join("file.txt"), "F").unwrap();
+    let out = run(&roots, "d1", vec![
+        Op::CreateDir { path: a.join("Έρευνα") },
+        Op::CreateDir { path: a.join("file.txt") },
+    ]);
+    assert!(out[0].is_ok(), "{out:?}");
+    assert_eq!(out[1], Err(Refusal::Exists), "a FILE of that name is still not a folder");
 }
 
 #[test]

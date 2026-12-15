@@ -442,7 +442,7 @@ fn run_one(roots: &Roots, plan_id: &str, op: &Op, launcher: &dyn Launcher) -> Re
             plain_name(new_name)?;
             let src = roots.existing(path)?;
             let parent = src.parent().ok_or(Refusal::BadName)?;
-            let dst = roots.new_path(&parent.join(new_name))?;
+            let dst = free_new_path(roots, &parent.join(new_name))?;
             fs::rename(&src, &dst).map_err(io)?;
             record(&root_for(roots, &dst)?, plan_id, &UndoStep::MoveBack { now: dst, was: src })?;
             Ok(Output::Done)

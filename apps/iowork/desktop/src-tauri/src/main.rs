@@ -989,8 +989,10 @@ fn watch_screen_permission(app: &AppHandle) {
     }
 }
 
-/// How often the hidden app looks for a newer build: every 30 minutes.
-const AUTO_UPDATE_TICKS: u64 = 900;
+/// How often the hidden app looks for a newer build: every 5 minutes
+/// (2026-12-15: at 30, the owner's test ran on the old copy twice after a
+/// fix had shipped). Twelve calls an hour, under GitHub's sixty.
+const AUTO_UPDATE_TICKS: u64 = 150;
 
 /// THE APP KEEPS ITSELF CURRENT (2026-12-12: the owner never opens its
 /// window, so «Ενημέρωση τώρα» is a button nobody presses). When a newer

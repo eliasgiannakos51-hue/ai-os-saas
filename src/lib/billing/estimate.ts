@@ -386,6 +386,17 @@ export const ACTION_PROFILES = {
     baseOutputChars: 400,
     outputCharsPerInputChar: 2,
   },
+  // One IOWork research step (api/iowork/device/research, 2026-12-15):
+  // web searches whose results come back as input on every turn, then one
+  // written answer saved as a file. The input is sized at the call site
+  // for a full set of results; the answer does not grow with them. The
+  // searches are priced per query through expectedWebSearches.
+  ioworkResearch: {
+    systemPromptTokens: 500,
+    auxiliaryCalls: [],
+    baseOutputChars: 12000,
+    outputCharsPerInputChar: 0,
+  },
   // Downloading a document as a PDF in ANOTHER language
   // (api/documents/[id]/pdf?lang=). The input is the whole document's
   // HTML and the output is the same HTML translated, so output tracks

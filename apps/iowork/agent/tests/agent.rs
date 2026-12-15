@@ -254,6 +254,7 @@ fn a_paragraph_becomes_one_batch_one_approval_and_undo_takes_it_all_back() {
             Parsed::Folders => { assert_eq!(a.folders_json(), json!({ "folders": ["Documents"] })); }
             Parsed::Screen(t) => assert_eq!(t, "άνοιξε την αριθμομηχανή"),
             Parsed::Batch(_) => panic!("no batch in a batch"),
+            Parsed::Research { .. } => panic!("no research in this list"),
         }
     }
     assert_eq!(std::fs::read_to_string(d.join("Δοκιμή").join("a.txt")).unwrap(), "γεια");
@@ -388,4 +389,25 @@ fn a_web_page_opens_on_the_computer_only_over_https() {
         assert_eq!(r.status, "refused", "{bad} must be refused");
     }
     let _ = a.approve("u1", &rec);
+}
+
+
+#[test]
+fn a_research_step_is_checked_for_its_folder_and_waits_for_the_press_as_a_list() {
+    // 2026-12-15: research on the web needs no screen; the computer only
+    // saves what IONEXA found. Its file must be inside the allowed folders.
+    let dir = std::env::temp_dir().join(format!("iowork-research-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("Documents")).unwrap();
+    let mut roots = Roots::new();
+    roots.allow(&dir.join("Documents")).unwrap();
+    let mut a = Agent::new(roots, None);
+    let r = a.receive(cmd("r1", "research", json!({ "task": "τιμές AirPods Pro 2 στο Skroutz", "path": "Documents/skroutz.txt" })));
+    assert_eq!(r.status, "awaiting_approval");
+    assert_eq!(a.waiting()[0].step_count(), 1, "on its own it is a list of one");
+    let out = a.receive(cmd("r2", "research", json!({ "task": "x", "path": "/etc/passwd" })));
+    assert_ne!(out.status, "awaiting_approval", "a file outside the allowed folders is never a research target");
+    let empty = a.receive(cmd("r3", "research", json!({ "task": "  ", "path": "Documents/a.txt" })));
+    assert_eq!(empty.status, "refused");
+    let _ = std::fs::remove_dir_all(&dir);
 }

@@ -191,6 +191,9 @@ const ROUTED = {
   "src/app/api/pilot/plan/route.ts": {
     note: "Pilot's fallback (2026-12-02): a command its rules do not know becomes one address. A forced tool (open_plan) on Haiku; reserved on the textAction estimate, settled as pilot_plan, released when no tool call comes back. Commands the rules know never reach it.",
   },
+  "src/app/api/iowork/device/research/route.ts": {
+    note: "IOWork's research step (2026-12-15): one part of a paragraph found out on the web and written as a file the computer saves — no screen. Sonnet with Anthropic's server web search (8 at most); reserved on the ioworkResearch estimate with its searches, settled as iowork_research on the DEVICE'S account, released when no text comes back.",
+  },
   "src/app/api/iowork/device/step/route.ts": {
     note: "IOWork's screen task (2026-12-03): one screenshot in, one action out, per step, for a task the person approved on the computer. A forced tool (screen_action) on Sonnet with vision; reserved on the textAction estimate with one image, settled as iowork_step on the DEVICE'S account, released when no tool call comes back.",
   },
@@ -770,6 +773,7 @@ for (const [label, file, feature] of [
   ["text-actions", "src/app/api/text-actions/route.ts", "text_action"],
   ["pilot/plan", "src/app/api/pilot/plan/route.ts", "pilot_plan"],
   ["iowork/device/step", "src/app/api/iowork/device/step/route.ts", "iowork_step"],
+  ["iowork/device/research", "src/app/api/iowork/device/research/route.ts", "iowork_research"],
   ["reflection/generate", "src/app/api/reflection/generate/route.ts", "weekly_reflection"],
 ]) {
   const body = readFileSync(file, "utf8");
@@ -1310,6 +1314,7 @@ const ROUTES_THAT_SETTLE = [
   "src/app/api/text-actions/route.ts",
   "src/app/api/pilot/plan/route.ts",
   "src/app/api/iowork/device/step/route.ts",
+  "src/app/api/iowork/device/research/route.ts",
   "src/app/api/documents/[id]/pdf/route.ts",
   "src/app/api/reflection/generate/route.ts",
   "src/app/api/websites/generate/route.ts",

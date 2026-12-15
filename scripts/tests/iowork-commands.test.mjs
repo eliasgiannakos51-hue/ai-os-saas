@@ -162,5 +162,16 @@ check("write_file takes «content» as well as «text»", c.readCommand("write_f
 const longTask = "Ψάξε ".repeat(1000);
 check("an over-long screen task is kept to the limit, not dropped", [...(c.readCommand("screen_task", { task: longTask })?.args.task ?? "")].length === c.IOWORK_LIMITS.task);
 
+
+console.log("\n== research: finding out on the web, saved as a file (2026-12-15) ==");
+const rs = c.readCommand("research", { task: "τιμές AirPods Pro 2 στο Skroutz", path: "Desktop/Τεστ/skroutz.txt" });
+check("a research step keeps its task and file", rs?.kind === "research" && rs.args.path === "Desktop/Τεστ/skroutz.txt" && rs.args.task.startsWith("τιμές"));
+check("…never without a file or a task", c.readCommand("research", { task: "x" }) === null && c.readCommand("research", { task: " ", path: "Desktop/a.txt" }) === null);
+check("…and it goes in a list", c.readCommand("batch", { steps: [{ kind: "research", args: { task: "καιρός Αθήνα", path: "Desktop/καιρός.txt" } }, { kind: "open_folder", args: { path: "Desktop" } }] })?.kind === "batch");
+const est = readFileSync("src/app/api/iowork/device/research/route.ts", "utf8");
+const r = await loadTs("src/lib/iowork/research.ts");
+check(`the searches reserved for are the searches allowed (${r.RESEARCH_SEARCHES})`, new RegExp(`expectedWebSearches: ${r.RESEARCH_SEARCHES},`).test(est) && /serverWebSearch: \{ maxUses: RESEARCH_SEARCHES \}/.test(est));
+check("the computer reads the same kind (wire.rs)", /"research" => \{/.test(readFileSync("apps/iowork/agent/src/wire.rs", "utf8")));
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

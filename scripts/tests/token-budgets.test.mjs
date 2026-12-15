@@ -155,6 +155,9 @@ const CLASSIFIED = {
     // complete tool_use block: the route answers `no_answer`, releases the
     // hold, and the computer ends the task as failed.
     "src/app/api/iowork/device/step/route.ts",
+    // IOWork's research step (2026-12-15): 8000 tokens of plain text, the
+    // file it saves. A cut answer is still a file, shorter; nothing breaks.
+    "src/app/api/iowork/device/research/route.ts",
     "src/lib/agents/template-fill.ts",
     "src/lib/agents/agent-builder.ts",
     // Package 30: one forced tool call returning a row of at most eight

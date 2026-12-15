@@ -34,6 +34,10 @@ export const IOWORK_COMMAND_KINDS = [
   // api/iowork/device/step (lib/iowork/screen-step.ts) and checked
   // action-by-action by apps/iowork/core (screen.rs).
   "screen_task",
+  // Finding something out on the web, saved as a new text file
+  // (2026-12-15): IONEXA searches and writes (api/iowork/device/research),
+  // the computer only saves it — no screen, so no Screen Recording.
+  "research",
   // §9's settings, install, uninstall, restart (apps/iowork/core, system.rs):
   // named values only; security pages and system packages refused there.
   "setting", "open_settings", "install", "uninstall", "restart",
@@ -133,6 +137,12 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
     case "search": {
       const q = typeof a.query === "string" ? a.query.trim() : "";
       return q && q.length <= IOWORK_LIMITS.query && !q.includes("\0") ? ok({ query: q }, `search "${q}"`) : null;
+    }
+    case "research": {
+      const path = labelPath(a.path);
+      const whole = typeof a.task === "string" ? a.task.trim() : "";
+      const task = [...whole].slice(0, IOWORK_LIMITS.task).join("");
+      return path && task && !task.includes("\0") ? ok({ task, path }, `research: ${task} → ${path}`) : null;
     }
     case "write_file": {
       const path = labelPath(a.path);

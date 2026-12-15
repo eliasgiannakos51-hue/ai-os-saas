@@ -594,6 +594,12 @@ const NO_SESSION_BY_DESIGN = {
     "deleted after 30 days idle) — not a cookie, because the app is not a browser. " +
     "Every query is bound to that device's id; it hands out only rows it moved " +
     "from pending to delivered. Rate-limited to 2400/hour per device.",
+  "src/app/api/iowork/device/research/route.ts":
+    "the paired iowork desktop app, during a list the person confirmed, asking IONEXA to " +
+    "search the web for one research step and write the answer for it to save. Authenticated " +
+    "by the device token (lib/iowork/device-auth.ts); the step must belong to this device's own " +
+    "running command; the account charged is the device's own, behind its iowork-tool switch, " +
+    "reserved and settled like every model call.",
   "src/app/api/iowork/device/step/route.ts":
     "the paired iowork desktop app, during a screen task the person approved ON " +
     "the computer, sending one screenshot and getting one action back. Authenticated " +

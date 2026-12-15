@@ -56,6 +56,7 @@ fn parsed_irreversible(p: &Parsed) -> bool {
     match p {
         Parsed::Op(op) => op.irreversible(),
         Parsed::Batch(steps) => steps.iter().any(parsed_irreversible),
+        Parsed::Research { .. } => false,
         _ => false,
     }
 }
@@ -367,7 +368,13 @@ impl Agent {
             }
             Err(r) => return self.refused(&cmd.id, &summary, &r),
         };
+        // Research on its own runs as a list of one (the desktop's run_batch).
+        let parsed = match parsed {
+            r @ Parsed::Research { .. } => Parsed::Batch(vec![r]),
+            other => other,
+        };
         match parsed {
+            Parsed::Research { .. } => unreachable!("wrapped as a list of one just above"),
             Parsed::Batch(steps) => {
                 self.note(&cmd.id, &format!("{} steps", steps.len()), "waiting for approval");
                 self.waiting.push(Waiting { id: cmd.id.clone(), summary: summary.clone(), pending: Pending::Batch(steps) });

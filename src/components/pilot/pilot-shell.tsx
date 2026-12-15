@@ -118,7 +118,7 @@ function touchedFolders(command: IoworkCommand): string[] {
     const a = st.args ?? {};
     if (st.kind === "create_dir" || st.kind === "open_folder") add(a.path, true);
     else if (st.kind === "screenshot") add(a.folder, true);
-    else if (st.kind === "write_file" || st.kind === "rename") add(a.path, false);
+    else if (st.kind === "write_file" || st.kind === "rename" || st.kind === "research") add(a.path, false);
     else if (st.kind === "copy" || st.kind === "move") add(a.to, false);
   }
   return out.slice(0, 5);

@@ -723,6 +723,7 @@ fn run_batch(app: &AppHandle, shared: &Shared, id: &str, steps: Vec<Parsed>) {
                 }
                 Err(_) => serde_json::json!({ "summary": task, "status": "refused" }),
             },
+            Parsed::Research { task, label } => run_research(shared, id, i, &task, &label),
             Parsed::Batch(_) => serde_json::json!({ "status": "refused", "say": "no batch inside a batch" }),
         };
         if entry["status"] != "done" {
@@ -737,6 +738,42 @@ fn run_batch(app: &AppHandle, shared: &Shared, id: &str, steps: Vec<Parsed>) {
     let report = lock(&shared).agent.batch_report(id, status, &done, of);
     send(shared, vec![report]);
     changed(app);
+}
+
+/// One research step: IONEXA searches the web and writes the answer
+/// (POST /api/iowork/device/research); here it is only saved, as a new
+/// file that never overwrites (Worker::save_text). Asked again twice on a
+/// dropped connection, like a screen step.
+fn run_research(shared: &Shared, id: &str, i: usize, task: &str, label: &str) -> serde_json::Value {
+    let summary = format!("research: {task}");
+    let (c, token) = {
+        let inner = lock(shared);
+        (client(&inner), inner.token.clone())
+    };
+    let (Ok(client), Some(token)) = (c, token) else {
+        return serde_json::json!({ "summary": summary, "status": "refused", "say": "not connected to IONEXA" });
+    };
+    let mut tries = 0;
+    let text = loop {
+        match client.research(&token, id, Some(i)) {
+            Ok(t) => break Ok(t),
+            Err(e) if tries < 2 && e.passing() => {
+                tries += 1;
+                std::thread::sleep(Duration::from_secs(5));
+            }
+            Err(e) => break Err(e.to_string()),
+        }
+    };
+    match text {
+        Ok(t) => {
+            let worker = lock(shared).agent.worker();
+            match worker.save_text(id, label, &t) {
+                Ok(saved) => serde_json::json!({ "summary": summary, "status": "done", "result": { "saved": saved } }),
+                Err(why) => serde_json::json!({ "summary": summary, "status": "refused", "say": why }),
+            }
+        }
+        Err(why) => serde_json::json!({ "summary": summary, "status": "refused", "say": why }),
+    }
 }
 
 /// The model, asked through IONEXA (POST /api/iowork/device/step).

@@ -179,6 +179,20 @@ impl Client {
         Ok(crate::screen_task::read_step(&v["step"]))
     }
 
+    /// What IONEXA found on the web for one research step, written out.
+    pub fn research(&self, token: &str, command_id: &str, step_index: Option<usize>) -> Result<String, ClientError> {
+        let v: serde_json::Value = self
+            .agent
+            .post(&format!("{}/api/iowork/device/research", self.base))
+            .timeout(Duration::from_secs(290))
+            .set("Authorization", &format!("Bearer {token}"))
+            .send_json(json!({ "commandId": command_id, "stepIndex": step_index }))
+            .map_err(err)?
+            .into_json()
+            .map_err(|e| ClientError::Network(e.to_string()))?;
+        v["text"].as_str().filter(|t| !t.trim().is_empty()).map(str::to_string).ok_or_else(|| ClientError::Network("IONEXA found nothing to write".into()))
+    }
+
     pub fn report(&self, token: &str, report: &Report) -> Result<(), ClientError> {
         self.agent
             .post(&format!("{}/api/iowork/device/result", self.base))

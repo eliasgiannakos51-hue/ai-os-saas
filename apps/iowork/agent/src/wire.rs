@@ -23,6 +23,11 @@ pub enum Parsed {
     Folders,
     /// A task on the screen, in words (approved once, then run by `screen_task`).
     Screen(String),
+    /// Finding something out on the web, kept as a new text file (2026-12-15).
+    /// IONEXA searches and writes (POST /api/iowork/device/research); the
+    /// computer only saves — no screen, so no Screen Recording needed.
+    /// `label` is the file's place as the person said it, checked here.
+    Research { task: String, label: String },
     /// Several of the above in order, under ONE approval (the owner,
     /// 2026-12-04: «μία έγκριση στην αρχή, πολλά πράγματα μαζί»).
     Batch(Vec<Parsed>),
@@ -73,6 +78,15 @@ pub fn parse(cmd: &WireCommand, roots: &Roots) -> Result<Parsed, Refusal> {
         "rename" => Op::Rename { path: path("path")?, new_name: s(a, "new_name")?.to_string() },
         "trash" => Op::Trash { path: path("path")? },
         "undo" => Op::Undo { plan_id: s(a, "plan_id")?.to_string() },
+        "research" => {
+            let task = s(a, "task")?.trim();
+            if task.is_empty() || task.chars().count() > 4000 {
+                return Err(Refusal::BadName);
+            }
+            let label = s(a, "path")?.to_string();
+            path("path")?; // inside the allowed folders, or asks for them
+            return Ok(Parsed::Research { task: task.to_string(), label });
+        }
         "screen_task" => {
             let task = s(a, "task")?.trim();
             if task.is_empty() || task.chars().count() > 4000 {

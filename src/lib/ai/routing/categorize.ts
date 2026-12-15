@@ -121,6 +121,7 @@ export const FEATURE_CATEGORIES: Record<string, Category> = {
   // Pilot's fallback: a command becomes one address (api/pilot/plan).
   pilot_plan: "extraction",
   iowork_step: "extraction",
+  iowork_research: "research",
   create_precheck: "extraction",
   transition_detect: "extraction",
   clarification_check: "extraction",

@@ -87,6 +87,13 @@ export function classifyError(err: unknown): ErrorClassification {
   if (status === 529) return { outcome: "overloaded", failover: true, status };
   if (status >= 500) return { outcome: "server_error", failover: true, status };
   if (status === 401 || status === 403) return { outcome: "auth_error", failover: true, status };
+  // AN EMPTY ACCOUNT IS NOT A MALFORMED REQUEST (2026-12-16: Anthropic's
+  // credit ran out and every IOWork plan came back «bad_request 400» on two
+  // models, with no other provider asked). It is the account, like a 401:
+  // another configured provider may answer, so it fails over.
+  if (status === 400 && /credit balance|billing|insufficient (credit|funds|quota)|quota exceeded/i.test(String((err as { message?: unknown })?.message ?? ""))) {
+    return { outcome: "auth_error", failover: true, status };
+  }
   if (status >= 400) return { outcome: "bad_request", failover: false, status };
 
   return { outcome: "unknown_error", failover: false, status };

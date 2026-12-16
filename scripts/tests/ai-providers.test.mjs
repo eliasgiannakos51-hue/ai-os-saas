@@ -490,6 +490,9 @@ for (const [status, outcome, shouldFailover] of CASES) {
   ok(`${status} -> ${outcome}, failover ${shouldFailover}`,
     c.outcome === outcome && c.failover === shouldFailover, JSON.stringify(c));
 }
+ok("an empty provider account (400 «credit balance is too low») is the account, not the request, and fails over (2026-12-16)",
+  classifyError({ status: 400, message: "400 {\"type\":\"error\",\"error\":{\"type\":\"invalid_request_error\",\"message\":\"Your credit balance is too low to access the Anthropic API.\"}}" }).failover === true);
+ok("…while a plain 400 still does not", classifyError({ status: 400, message: "messages: text content blocks must be non-empty" }).failover === false);
 ok("an abort is a timeout and fails over",
   classifyError({ name: "AbortError" }).outcome === "timeout" && classifyError({ name: "AbortError" }).failover === true);
 ok("a socket reset is a network error and fails over",

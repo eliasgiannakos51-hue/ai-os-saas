@@ -55,5 +55,20 @@ const sum = p.missedSummary(twice);
 check("a reason shared by several steps is said once, above them", sum.shared === "no screen" && sum.steps.join() === "a,b,c — exists", JSON.stringify(sum));
 check("…and the chat shows it", /missedSummary\(msg\.computer\.result\)\.shared/.test(shell));
 
+const made = p.madeFiles({ kind: "batch", args: { steps: [
+  { kind: "research", args: { task: "x", path: "Desktop/Τεστ/σύγκριση.txt" } },
+  { kind: "write_file", args: { path: "Desktop/Τεστ/a.txt", text: "a" } },
+  { kind: "research", args: { task: "y", path: "Desktop/Τεστ/καιρός.txt" } },
+  { kind: "write_file", args: { path: "Desktop/Τεστ/run.command", text: "x" } },
+] } }, { of: 4, steps: [
+  { status: "done", result: { saved: "Desktop/Τεστ/σύγκριση (2).txt" } },
+  { status: "done" },
+  { status: "refused" },
+  { status: "done" },
+] });
+check("the closing message opens the files the work really made, under the name they were saved as (2026-12-16)",
+  made.join() === "Desktop/Τεστ/σύγκριση (2).txt,Desktop/Τεστ/a.txt", made.join());
+check("…and the chat shows them", /madeFiles\(msg\.computer\.command, msg\.computer\.result\)/.test(shell));
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

@@ -277,3 +277,14 @@ fn a_folder_the_system_closed_says_so_not_missing() {
         other => panic!("{other:?}"),
     }
 }
+
+#[test]
+fn a_document_opens_but_a_program_never_does() {
+    // 2026-12-16: the closing message opens the files the work made. Only
+    // documents: a script or an app «opened» would be a program run.
+    assert!(iowork_core::ops::is_document(std::path::Path::new("Έρευνα/σύγκριση.txt")));
+    assert!(iowork_core::ops::is_document(std::path::Path::new("a/B.PDF")));
+    for bad in ["run.command", "x.sh", "Evil.app", "setup.pkg", "a.dmg", "noext", "t.scpt", "w.workflow", "a.terminal"] {
+        assert!(!iowork_core::ops::is_document(std::path::Path::new(bad)), "{bad}");
+    }
+}

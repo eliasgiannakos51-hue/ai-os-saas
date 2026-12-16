@@ -84,3 +84,25 @@ export function missedSummary(result: Result): { steps: string[]; shared: string
   const steps = missed.map((m) => (m.why && m.why !== shared ? `${m.what} — ${m.why}` : m.what)).slice(0, 50);
   return { steps, shared };
 }
+
+/**
+ * The files the work made, for the closing message's «Άνοιξε «σύγκριση.txt»»
+ * (2026-12-16: «link που το πατάς και σε πάει στον υπολογιστή να δεις τη
+ * δουλειά»). A new file or a research answer that was really saved: the
+ * name the computer reports it saved under («x (2).txt») when it gives one
+ * as a place in the person's words, else the one asked for. Documents only
+ * — the computer opens nothing else (core ops is_document).
+ */
+export function madeFiles(command: IoworkCommand, result: Result): string[] {
+  const reported = Array.isArray(result?.steps) ? (result!.steps as { status?: unknown; result?: { saved?: unknown } }[]) : null;
+  const out: string[] = [];
+  stepsOf(command).forEach((st, i) => {
+    if (st.kind !== "write_file" && st.kind !== "research") return;
+    const r = reported ? reported[i] : null;
+    if (reported && r?.status !== "done") return;
+    const saved = typeof r?.result?.saved === "string" && !r.result.saved.startsWith("/") ? r.result.saved : null;
+    const path = saved ?? (typeof st.args?.path === "string" ? st.args.path : null);
+    if (path && /\.(txt|md|rtf|csv|json|pdf|png|jpe?g|gif|docx?|xlsx?|pptx?)$/i.test(path) && !out.includes(path)) out.push(path);
+  });
+  return out.slice(0, 12);
+}

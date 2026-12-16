@@ -311,6 +311,13 @@ fn next_slot(root: &Path, plan_id: &str) -> Result<PathBuf, Refusal> {
 /// taken «name (2).txt», «(3)»… (2026-12-14: a file already at the place a
 /// move or copy was going to turned the step orange; the agent's save_text
 /// has always done this). Every other refusal stays as it was.
+/// Kinds of file the closing message may open in their own app: text,
+/// pictures, office documents, PDFs. Not a script, app, installer or link.
+pub fn is_document(p: &Path) -> bool {
+    const DOCS: &[&str] = &["txt", "md", "rtf", "csv", "json", "pdf", "png", "jpg", "jpeg", "gif", "heic", "webp", "docx", "doc", "xlsx", "xls", "pptx", "ppt", "pages", "numbers", "key", "odt", "ods"];
+    p.extension().and_then(|e| e.to_str()).map(|e| DOCS.contains(&e.to_ascii_lowercase().as_str())).unwrap_or(false)
+}
+
 fn free_new_path(roots: &crate::guard::Roots, path: &Path) -> Result<PathBuf, Refusal> {
     match roots.new_path(path) {
         Err(Refusal::Exists) => {
@@ -371,7 +378,12 @@ fn run_one(roots: &Roots, plan_id: &str, op: &Op, launcher: &dyn Launcher) -> Re
         Op::OpenUrl { url } => launcher.open_url(&crate::system::web_page(url)?).map(|_| Output::Done),
         Op::OpenFolder { path } => {
             let real = roots.existing(path)?;
-            if !real.is_dir() {
+            // A folder, or a DOCUMENT the work made (2026-12-16: «σε πάει
+            // στον υπολογιστή να δεις τη δουλειά» — the closing message's
+            // «Άνοιξε «σύγκριση.txt»»). Never a program: anything that is
+            // not on the document list stays closed, so no file can be RUN
+            // by being «opened».
+            if !real.is_dir() && !(real.is_file() && is_document(&real)) {
                 return Err(Refusal::Missing);
             }
             launcher.open_folder(&real).map(|_| Output::Done)

@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDateTime } from "@/lib/format-number";
 import { History, Plus, Trash2, FolderOpen, Laptop, Monitor, Send, CheckCircle2, ExternalLink, ArrowRight, Globe, FileText, Music, Video, Mail, MessageSquare, ShoppingCart, Calendar, Map, Languages, Search, XCircle, AlertTriangle } from "lucide-react";
-import { batchFinished, missedSteps, missedSummary, openedPages, progressOf, stepStates, stepsDone } from "@/lib/iowork/progress";
+import { batchFinished, madeFiles, missedSteps, missedSummary, openedPages, progressOf, stepStates, stepsDone } from "@/lib/iowork/progress";
 import { planCommand, type PilotPlan, type PilotPrevious, type PilotStepKey } from "@/lib/pilot/intent";
 import { ChatComposer, type ChatComposerHandle } from "@/components/chat/chat-composer";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
@@ -1044,11 +1044,12 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
                               </div>
                             </>
                           )}
-                          {touchedFolders(msg.computer.command).length > 0 && (
+                          {(touchedFolders(msg.computer.command).length > 0 || madeFiles(msg.computer.command, msg.computer.result).length > 0) && (
                             <>
                               <p className="text-[12px]" style={{ color: C.textSub }}>{t("closingSee")}</p>
                               <div className="flex flex-wrap gap-2">
-                                {touchedFolders(msg.computer.command).map((f) => {
+                                {/* The files first — what the work made — then their folders. */}
+                                {[...madeFiles(msg.computer.command, msg.computer.result), ...touchedFolders(msg.computer.command)].map((f) => {
                                   const key = `${msg.id}:${f}`;
                                   const state = opening[key];
                                   return (
@@ -1056,8 +1057,10 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
                                       onClick={() => void openOnComputer(key, msg.computer!.device.id, f)}
                                       className="inline-flex min-h-[44px] items-center gap-2 rounded-item px-3 text-[12px] hover:opacity-80 disabled:opacity-60"
                                       style={{ background: C.node, color: C.text, border: `1px solid ${C.border}` }}>
-                                      <FolderOpen className="h-3.5 w-3.5" style={{ color: C.blue }} />
-                                      {t("openOnComputer", { folder: f })}
+                                      {/\.[a-z0-9]{2,5}$/i.test(f)
+                                        ? <FileText className="h-3.5 w-3.5" style={{ color: C.green }} />
+                                        : <FolderOpen className="h-3.5 w-3.5" style={{ color: C.blue }} />}
+                                      {t("openOnComputer", { folder: /\.[a-z0-9]{2,5}$/i.test(f) ? f.split("/").pop()! : f })}
                                       {state === "sent" && <span style={{ color: C.textSub }}> · {t("openingSent")}</span>}
                                       {state === "done" && <span style={{ color: C.green }}> · {t("openingDone")}</span>}
                                       {state === "failed" && <span style={{ color: C.orange }}> · {t("openingFailed")}</span>}

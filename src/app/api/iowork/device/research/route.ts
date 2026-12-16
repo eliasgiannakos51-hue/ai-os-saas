@@ -39,6 +39,10 @@ export const maxDuration = 300; // @function-limit 300
 // Charged like api/iowork/device/step: reserved on an estimate that counts
 // the searches, settled on the measured usage, released when nothing came back.
 const MODEL = "claude-sonnet-4-6";
+/** The second try: another model, its own rate limit, fewer searches. */
+const RETRY_MODEL = "claude-haiku-4-5";
+const RETRY_SEARCHES = 5;
+const RETRY_AFTER_MS = 20_000;
 /** Research steps one list may ask for, per hour (against a runaway only). */
 const RESEARCH_PER_COMMAND = 200;
 
@@ -112,24 +116,42 @@ export async function POST(request: Request) {
     const costs = new CostAccumulator();
     try {
       void recordAiCallForDailySpend(estimate.estimatedCredits);
-      const outcome = await runCompletion(
+      // TWO TRIES, THE SECOND ON ANOTHER MODEL (2026-12-16: of five research
+      // steps in a row on the owner's Mac, the first two wrote their files and
+      // the last three came back 502 — search results are tens of thousands
+      // of input tokens each, and back-to-back steps run into the per-minute
+      // input limit). A failed first try waits, then asks Haiku, whose limit
+      // is counted apart, with fewer searches. What failed is logged with its
+      // provider status, so the next miss names itself.
+      const ask = (model: string, searches: number, timeoutMs: number) => runCompletion(
         {
           purpose: "research",
-          model: MODEL,
+          model: model,
           maxTokens: 8000,
           system: [{ type: "text", text: system }],
           messages: [{ role: "user", content: task }],
-          // The same 8 the estimate above reserves for (RESEARCH_SEARCHES).
-          serverWebSearch: { maxUses: RESEARCH_SEARCHES },
+          serverWebSearch: { maxUses: searches },
           requires: ["server_web_search"],
         },
-        { userId: user.id, timeoutMs: 240_000 },
+        { userId: user.id, timeoutMs },
       );
+      // The same 8 the estimate above reserves for (RESEARCH_SEARCHES).
+      // 130 + 20 + 120 seconds stays inside the route's 300 and the app's 290.
+      let outcome = await ask(MODEL, RESEARCH_SEARCHES, 130_000);
+      if (!outcome.ok || !outcome.text.trim()) {
+        logApiError("/api/iowork/device/research", new Error(outcome.ok ? "empty answer" : `${outcome.kind}: ${outcome.detail}`), { stage: "first_try", model: MODEL });
+        if (outcome.ok) costs.record("web_search", outcome.usage, outcome.reportedModel || outcome.model);
+        await new Promise((r) => setTimeout(r, RETRY_AFTER_MS));
+        outcome = await ask(RETRY_MODEL, RETRY_SEARCHES, 120_000);
+        if (!outcome.ok) logApiError("/api/iowork/device/research", new Error(`${outcome.kind}: ${outcome.detail}`), { stage: "second_try", model: RETRY_MODEL });
+      }
       if (outcome.ok) costs.record("web_search", outcome.usage, outcome.reportedModel || outcome.model);
       const text = outcome.ok ? outcome.text.trim() : "";
       if (!text) {
-        await releaseReservation(user.id, reservationId);
-        return NextResponse.json({ ok: false, code: "no_answer" }, { status: 502 });
+        // Something was spent on a first try that answered empty: settle that, never more.
+        if (costs.callCount === 0) await releaseReservation(user.id, reservationId);
+        else await settleReservation({ userId: user.id, reservationId, feature: "iowork_research", costs, plan, bypassCharge: bypassCredits, metadata: { failed: true } });
+        return NextResponse.json({ ok: false, code: "no_answer", say: "IONEXA δεν βρήκε απάντηση στο web γι' αυτό το βήμα αυτή τη στιγμή — ξαναστείλ' το σε λίγο." }, { status: 502 });
       }
       await settleReservation({
         userId: user.id,

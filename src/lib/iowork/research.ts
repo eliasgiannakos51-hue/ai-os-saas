@@ -16,6 +16,7 @@ export function researchSystemPrompt(language: string, today: string): string {
     "Plain text only: no Markdown symbols (no #, **, or | tables); a table is aligned columns of plain text. Give real names, real numbers and units (€, °C), with the date you found them.",
     "When the task names a site (Skroutz, Public, Amazon…), use what that site shows; say so plainly when a figure could not be confirmed there rather than guessing one.",
     "When the task asks to compare or recommend, do the comparison yourself from what you found and say which is best and why, in the number of lines asked.",
+    "You cannot open files on the computer. When the task mentions files or earlier findings (e.g. «from skroutz.txt»), search the shops or sources they came from again yourself and compare from that.",
     "End with a short list of the pages you used (title and address).",
     "Never ask the person a question back and never describe what you are doing: the file is the whole answer.",
   ].join("\n");

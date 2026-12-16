@@ -175,6 +175,16 @@ export function foldWithLines(steps: unknown[], lines: string[] | null): { steps
   return { steps: out, lines: lines ? said : null };
 }
 
+/**
+ * A step's own line when the model's lines did not match: a research or
+ * screen step says its task (the person's words), not «research: …» /
+ * «on the screen: …» in English (2026-12-16, on a Greek screen).
+ */
+function fallbackLine(s: IoworkStep): string {
+  if ((s.kind === "research" || s.kind === "screen_task") && typeof s.args?.task === "string") return s.args.task;
+  return readCommand(s.kind, s.args)?.summary ?? s.kind;
+}
+
 export function readAiPlan(input: unknown): PilotAiPlan {
   const o = (input && typeof input === "object" ? input : {}) as Record<string, unknown>;
   const note = str(o.note, MAX.note) ?? undefined;
@@ -216,7 +226,7 @@ export function readAiPlan(input: unknown): PilotAiPlan {
     // words when the model wrote one per step, else the steps' own summaries.
     const stored = command.kind === "batch" ? (command.args as { steps: IoworkStep[] }).steps : null;
     const lines = stored
-      ? (kept && kept.length === stored.length ? kept : stored.map((s) => readCommand(s.kind, s.args)?.summary ?? s.kind))
+      ? (kept && kept.length === stored.length ? kept : stored.map(fallbackLine))
       : said.filter(Boolean).slice(0, MAX.steps).length ? said.filter(Boolean).slice(0, MAX.steps) : [command.summary];
     const fullNote = [note, left].filter(Boolean).join("\n").slice(0, MAX.note) || undefined;
     return { kind: "computer", command, stepText: lines, note: fullNote };

@@ -82,7 +82,11 @@ impl std::fmt::Display for ClientError {
             ClientError::NotPaired => write!(f, "this computer is not connected to IONEXA any more — press Connect"),
             ClientError::NotEnabled => write!(f, "IOWork is not open for this account yet"),
             ClientError::Network(e) => write!(f, "no answer from IONEXA (internet?) — trying again: {e}"),
-            ClientError::Server(s) => write!(f, "IONEXA answered {s}"),
+            ClientError::Server(s) => match s.split_once(' ') {
+                // «502 <IONEXA's own words>» shows the words alone.
+                Some((code, said)) if code.len() == 3 && code.bytes().all(|b| b.is_ascii_digit()) && !said.starts_with('{') && !said.is_empty() => write!(f, "{said}"),
+                _ => write!(f, "IONEXA answered {s}"),
+            },
         }
     }
 }
@@ -92,7 +96,15 @@ fn err(e: ureq::Error) -> ClientError {
         ureq::Error::Status(401, _) => ClientError::NotPaired,
         ureq::Error::Status(403, _) => ClientError::NotEnabled,
         ureq::Error::Status(410, _) => ClientError::Server("expired".into()),
-        ureq::Error::Status(code, r) => ClientError::Server(format!("{code} {}", r.into_string().unwrap_or_default())),
+        ureq::Error::Status(code, r) => {
+            // IONEXA's own words for the person when it gives them
+            // (2026-12-16: «IONEXA answered 502 {"ok":false,…}» reached the
+            // closing message as it was); the raw reply otherwise.
+            let body = r.into_string().unwrap_or_default();
+            let say = serde_json::from_str::<serde_json::Value>(&body).ok().and_then(|v| v["say"].as_str().map(str::to_string));
+            // The status stays first: passing() reads it.
+            ClientError::Server(format!("{code} {}", say.unwrap_or(body)))
+        }
         other => ClientError::Network(other.to_string()),
     }
 }

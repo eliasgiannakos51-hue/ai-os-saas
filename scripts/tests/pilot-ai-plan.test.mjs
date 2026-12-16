@@ -94,6 +94,12 @@ console.log("\n== 6. a paragraph of commands (2026-12-04) ==");
   check("a bad step is left out and the rest still goes", oneBad.kind === "computer" && oneBad.command.kind === "batch" && oneBad.command.args.steps.length === 2);
   check("…its line is named in the note and the others keep the person's words",
     JSON.stringify(oneBad.stepText) === JSON.stringify(["Ανοίγω A", "Ανοίγω B"]) && /✗ Τρέχω shell/.test(oneBad.note ?? ""), JSON.stringify(oneBad));
+  const mism = a.readAiPlan({ action: "computer", computer_steps: [
+    { kind: "research", args: { task: "Τιμές AirPods στο Skroutz", path: "Desktop/s.txt" } },
+    { kind: "create_dir", args: { path: "Desktop/Τεστ" } },
+  ], steps: ["μία γραμμή μόνο"] });
+  check("lines that do not match fall back to the task in the person's words, not «research: …» (2026-12-16)",
+    mism.stepText?.[0] === "Τιμές AirPods στο Skroutz", JSON.stringify(mism.stepText));
   check("only bad steps is still unsupported", a.readAiPlan({ action: "computer", computer_steps: [{ kind: "shell", args: {} }], steps: [] }).kind === "unsupported");
   const folded = a.readAiPlan({ action: "computer", computer_steps: [
     { kind: "screen_task", args: { task: "Βρες πτήσεις στο Google Flights" } },

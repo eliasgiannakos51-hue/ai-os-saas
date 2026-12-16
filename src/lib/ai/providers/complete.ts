@@ -286,7 +286,11 @@ export async function runCompletion(
       if (!classified.failover) {
         // OUR BUG, NOT THE VENDOR'S. Stop, and say so, instead of paying
         // three providers to reject the same malformed request.
-        lastFailure = { kind: "bad_request", detail: `${provider}/${classified.outcome} status=${classified.status}` };
+        // The provider's own sentence goes with it (2026-12-16: «status=400»
+        // twice on the IOWork plan said nothing; a 400 is as often «credit
+        // balance too low» as a malformed request, and only the words tell).
+        const said = String((err as { message?: unknown })?.message ?? "").replace(/\s+/g, " ").slice(0, 240);
+        lastFailure = { kind: "bad_request", detail: `${provider}/${classified.outcome} status=${classified.status}${said ? ` — ${said}` : ""}` };
         break;
       }
       lastFailure = { kind: "all_failed", detail: `${provider}/${classified.outcome} status=${classified.status}` };

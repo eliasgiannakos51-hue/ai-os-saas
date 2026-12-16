@@ -48,6 +48,8 @@ export const maxDuration = 300; // @function-limit 300
  * language (dashboard.pilot.*).
  */
 const MODEL = "claude-haiku-4-5";
+/** The second try when the first brings back no plan (its own rate limits). */
+const RETRY_MODEL = "claude-sonnet-4-6";
 // 8000, not 1000 (2026-12-05): the owner's first real paragraph of tasks
 // was 1116 characters and came back as «could not find an answer» twice —
 // refused here, before any model saw it. A paragraph of many computer steps
@@ -126,10 +128,17 @@ export async function POST(request: Request) {
     const costs = new CostAccumulator();
     try {
       void recordAiCallForDailySpend(estimate.estimatedCredits);
-      const outcome = await runCompletion(
+      // TWO TRIES (2026-12-16: «could not find an answer» on the owner's
+      // 14-part paragraph, after it had planned the same paragraph an hour
+      // earlier). A first try that brings back no plan — an overloaded or
+      // rate-limited provider, or an answer cut at its token limit — is
+      // logged with what happened, and asked once more of Sonnet, which
+      // has its own limits and a longer reach. The reason goes back with
+      // a 502, so the next miss names itself on the screen.
+      const ask = (model: string, timeoutMs: number) => runCompletion(
         {
           purpose: "classification",
-          model: MODEL,
+          model: model,
           // A batch of up to MAX_BATCH steps (lib/iowork/commands.ts) with a
           // line of Greek for each: 3000 ran out on a 16-step paragraph
           // (2026-12-04), and a cut tool call is no call at all.
@@ -144,13 +153,27 @@ export async function POST(request: Request) {
           toolChoice: { type: "tool", name: PILOT_AI_TOOL.name },
           requires: ["tool_calling"],
         },
-        { userId: user.id, timeoutMs: 240_000 },
+        { userId: user.id, timeoutMs },
       );
+      const why = (o: Awaited<ReturnType<typeof ask>>) =>
+        o.ok ? `no plan (stop: ${o.stopReason ?? "?"}, ${o.usage.output_tokens ?? "?"} tokens out)` : `${o.kind}: ${o.detail}`.slice(0, 300);
+      let outcome = await ask(MODEL, 150_000);
+      let firstMiss = "";
+      if (!outcome.ok || !outcome.toolCalls.some((c) => c.name === PILOT_AI_TOOL.name)) {
+        firstMiss = why(outcome);
+        logApiError("/api/pilot/plan", new Error(firstMiss), { stage: "first_try", model: MODEL });
+        if (outcome.ok) costs.record("classification", outcome.usage, outcome.reportedModel || outcome.model);
+        await new Promise((r) => setTimeout(r, 3000));
+        outcome = await ask(RETRY_MODEL, 130_000);
+      }
       if (outcome.ok) costs.record("classification", outcome.usage, outcome.reportedModel || outcome.model);
       const call = outcome.ok ? outcome.toolCalls.find((c) => c.name === PILOT_AI_TOOL.name) : undefined;
       if (!call) {
+        const reason = [firstMiss, why(outcome)].filter(Boolean).join(" · then ");
+        logApiError("/api/pilot/plan", new Error(reason), { stage: "both_tries" });
+        // The screen says «Nothing was charged», so nothing is.
         await releaseReservation(user.id, reservationId);
-        return NextResponse.json({ ok: false, code: "no_answer" }, { status: 502 });
+        return NextResponse.json({ ok: false, code: "no_answer", reason }, { status: 502 });
       }
       // THE BACKSTOP to the prompt's rule: a note about a video, a page, an
       // email or a file is a note about something nobody here read. It is

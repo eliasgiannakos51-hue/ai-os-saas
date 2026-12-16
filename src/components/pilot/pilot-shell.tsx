@@ -77,7 +77,7 @@ type NotePlan = { title: string; body: string; stepText?: string[] };
 
 type PilotMessage =
   | { id: string; role: "user"; text: string; at: Date }
-  | { id: string; role: "pilot"; plan: OpenPlan | null; status: PilotStatus; at: Date; needName?: string; note?: string; notePlan?: NotePlan; computer?: ComputerPlan; waitingComputer?: Omit<ComputerPlan, "device"> };
+  | { id: string; role: "pilot"; plan: OpenPlan | null; status: PilotStatus; at: Date; needName?: string; note?: string; failReason?: string; notePlan?: NotePlan; computer?: ComputerPlan; waitingComputer?: Omit<ComputerPlan, "device"> };
 
 /** How long the screen follows a command: the person may take a while to press Approve. */
 // Past the computer's own ceiling for a screen task (8 hours since
@@ -286,12 +286,14 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ command, previous: prev }),
       });
-      const data = (await res.json().catch(() => null)) as { ok?: boolean; code?: string; plan?: PilotAiPlan; device?: { id: string; label: string } | null } | null;
+      const data = (await res.json().catch(() => null)) as { ok?: boolean; code?: string; reason?: string; plan?: PilotAiPlan; device?: { id: string; label: string } | null } | null;
       if (data) void reportUsage(data);
       if (res.status === 402) return settle({ status: "noCredits" });
       // Said as what it is, not as «could not find an answer» (2026-12-05).
       if (data?.code === "too_long") return settle({ status: "unsupported", note: t("tooLong") });
-      if (!res.ok || !data?.ok || !data.plan) return settle({ status: "aiFailed" });
+      // What IONEXA said went wrong, under the message (2026-12-16): the next
+      // «could not find an answer» names its cause instead of being a guess.
+      if (!res.ok || !data?.ok || !data.plan) return settle({ status: "aiFailed", failReason: typeof data?.reason === "string" ? data.reason.slice(0, 300) : res.ok ? undefined : `HTTP ${res.status}` });
       const ai = data.plan;
       if (ai.kind === "note") return settle({ status: "awaiting", notePlan: { title: ai.title, body: ai.body, stepText: ai.stepText } });
       if (ai.kind === "computer") {
@@ -1151,6 +1153,9 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
                           : msg.status === "aiFailed"
                             ? t("aiFailed")
                             : msg.note ?? t("unsupported")}
+                      {msg.status === "aiFailed" && msg.failReason && (
+                        <span className="mt-1 block text-[10px]" style={{ color: C.textSub }}>{msg.failReason}</span>
+                      )}
                     </span>
                   </p>
                 ) : (

@@ -124,7 +124,12 @@ for (const f of users) {
   // A checkbox, a radio, a file picker or a number spinner takes no
   // free-form text; anything else does. AG1 Κ3 adds type="number" for
   // the credit cap setting — a constrained control, not a text field.
-  check(`${f}: nothing to type into but the shell's field`, !/<textarea\b|<input\b(?![^>]*type="(?:checkbox|radio|file|number)")/.test(src));
+  // ONE EXCEPTION, NAMED: a spreadsheet's formula bar IS the product
+  // (the owner's «28. SHEETS» Κομμάτι 5, «γράφεις όπως στο Excel»,
+  // 2026-12-17). Exactly one input there, and only there.
+  const formulaBar = f.endsWith("sheets/sheets-shell.tsx") ? /<input\s+ref=\{formulaRef\}[^>]*data-testid="sheets-formula-value"[\s\S]*?\/>/ : null;
+  const typed = formulaBar ? src.replace(formulaBar, "") : src;
+  check(`${f}: nothing to type into but the shell's field`, !/<textarea\b|<input\b(?![^>]*type="(?:checkbox|radio|file|number)")/.test(typed));
   check(`${f}: no steps on top, no box of limits`, !/<StepFlow\b|_LIMITS\.map\(/.test(src));
   check(`${f}: imports no page component, so the old page is not drawn behind it`, !/from "@\/components\/[^"]+-workspace"/.test(src));
 }

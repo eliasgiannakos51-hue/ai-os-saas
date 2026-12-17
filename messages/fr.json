@@ -5122,10 +5122,8 @@
     },
     "sheets": {
       "placeholder": "Décris le tableau dont tu as besoin, ou la modification",
-      "limits": "Les formules, les graphiques et l'export xlsx ne sont pas encore branchés · rien n'est facturé sur cet écran",
-      "soon": "Je ne peux pas encore construire le tableau : cet écran est la première pièce. Viennent ensuite les formules, puis le tableau à partir d'une description.",
+      "limits": "Écris dans une cellule ou la barre de formule · les formules se calculent aussitôt · le téléchargement Excel garde les formules · facturé seulement quand tu demandes un tableau ou un changement en mots",
       "download": "Télécharger",
-      "downloadSoon": "Le téléchargement arrivera avec l'export xlsx et csv, les formules intactes",
       "work": {
         "title": "Tableau"
       },
@@ -5147,7 +5145,17 @@
           "pricelist": "Une liste de prix avec TVA et marge"
         }
       },
-      "extend": "Étendre la sélection"
+      "extend": "Étendre la sélection",
+      "done": "Fait — {count, plural, one {# cellule modifiée} other {# cellules modifiées}}.",
+      "csv": "Télécharger CSV",
+      "csvHow": "Les valeurs de la feuille affichée, en CSV",
+      "downloadHow": "Toutes les feuilles en Excel (.xlsx), avec les formules",
+      "errors": {
+        "failed": "Le tableau n’a pas abouti cette fois — rien n’a été facturé, réessaie.",
+        "credits": "Pas assez de crédits pour cela.",
+        "stopped": "Arrêté ; le tableau est resté tel quel.",
+        "busy": "Trop de demandes — réessaie dans un instant."
+      }
     },
     "skills": {
       "name": "Compétences",

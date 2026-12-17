@@ -1,0 +1,128 @@
+/**
+ * SHEETS FROM A DESCRIPTION, AND CHANGES IN WORDS (the owner's «28.
+ * SHEETS», Κομμάτι 3 and 6: «χτισμένος από περιγραφή, αλλάζει επιλέγοντας
+ * κελιά και λέγοντας «πρόσθεσε ΦΠΑ 24%»»; built 2026-12-17).
+ *
+ * The model is handed the sheet as it is (its non-empty cells) and the
+ * person's words, and answers with the CELLS TO SET — a value or a
+ * formula each, an empty value to clear one. Nothing it sends is trusted:
+ * `readBuild` keeps only real references inside the grid, caps every value
+ * and the count, and drops anything else. The totals are never typed by
+ * the model: the prompt asks for formulas, so they are worked out by
+ * lib/sheets/engine.ts here and by Excel itself in the file.
+ *
+ * Pure: scripts/tests/sheets-build.test.mjs runs readBuild and the prompt builders.
+ */
+import { parseRef } from "@/lib/sheets/refs";
+import type { SheetData } from "@/lib/sheets/engine";
+
+export const SHEET_BUILD_MODEL = "claude-sonnet-4-6";
+export const SHEET_BUILD_MAX_TOKENS = 12000;
+/** Cells one answer may set; the current sheet handed to the model is capped the same. */
+export const MAX_CELLS = 3000;
+export const MAX_VALUE = 1000;
+export const MAX_SAID = 4000;
+/** Inside the grid the screen draws (lib/sheets/grid.ts: 10.000 rows × A…Z). */
+const MAX_ROW = 10000;
+const MAX_COL = 26;
+
+export const BUILD_SHEET_TOOL = {
+  name: "set_cells",
+  description: "Set the cells of the spreadsheet. Totals and anything computed are FORMULAS, never typed numbers.",
+  inputSchema: {
+    type: "object" as const,
+    properties: {
+      reply: { type: "string", description: "One or two sentences to the person, in their language: what the sheet now does." },
+      cells: {
+        type: "array",
+        description: "Every cell to set. value is the text, a number (\"450\", \"0.24\") or a formula starting with = (\"=SUM(B2:B9)\"). An empty value clears the cell.",
+        items: {
+          type: "object",
+          properties: { ref: { type: "string", description: "A1-style, columns A–Z, rows 1–10000" }, value: { type: "string" } },
+          required: ["ref", "value"],
+        },
+      },
+    },
+    required: ["reply", "cells"],
+  },
+};
+
+export function buildSheetSystemPrompt(language: string): string {
+  return [
+    "You build and change spreadsheets for a person, as an expert Excel analyst would.",
+    `Write every label and the reply in the person's language (code "${language}").`,
+    "RULES:",
+    "- Row 1 holds the column headings. Data below them. Keep one table tidy, starting at A1, unless the person asks otherwise.",
+    "- EVERYTHING COMPUTED IS A FORMULA in Excel syntax with commas between arguments: =SUM(B2:B9), =B2*C2, =IF(D2<E2,\"Παραγγελία\",\"\"), =ROUND(B2*0.24,2), =AVERAGE(), =SUMIF(), =VLOOKUP(). Never type a result you could compute.",
+    "- Numbers are plain: 1234.5 (a dot for decimals, no thousands separator, no currency sign inside the value); put the unit in the heading («Ποσό (€)»). A rate is 0.24 or 24%.",
+    "- Use realistic example rows when the person asks for a template with data; say in the reply that they are examples to replace.",
+    "- When the sheet already has content, change only what the request needs and return ONLY the cells that change (a value of \"\" clears a cell). Keep their formulas consistent: a new row gets the same formulas as the rows around it, and totals' ranges grow to include it.",
+    "- A request about the selected cells (given as «Selected: B2:D9») applies to those cells.",
+    `- At most ${MAX_CELLS} cells, each value at most ${MAX_VALUE} characters. Columns A–Z only.`,
+  ].join("\n");
+}
+
+/** The sheet as the model reads it: one non-empty cell per line, «B5 =SUM(B2:B4)». */
+export function sheetForPrompt(data: SheetData): string {
+  const refs = Object.keys(data)
+    .filter((r) => data[r] !== "" && parseRef(r))
+    .sort((a, b) => {
+      const x = parseRef(a)!;
+      const y = parseRef(b)!;
+      return x.row - y.row || x.col - y.col;
+    })
+    .slice(0, MAX_CELLS);
+  return refs.map((r) => `${r} ${data[r].slice(0, MAX_VALUE)}`).join("\n");
+}
+
+export function buildSheetMessage(said: string, data: SheetData, selected: string | null): string {
+  const current = sheetForPrompt(data);
+  return [
+    current ? `The sheet now (one cell per line):\n${current}` : "The sheet is empty.",
+    selected ? `Selected: ${selected}` : "",
+    `The person says: ${said}`,
+  ].filter(Boolean).join("\n\n");
+}
+
+export type BuildResult = { reply: string; cells: SheetData };
+
+/** The model's answer, kept to real cells inside the grid; null when nothing usable came back. */
+export function readBuild(input: unknown): BuildResult | null {
+  if (!input || typeof input !== "object") return null;
+  const o = input as { reply?: unknown; cells?: unknown };
+  if (!Array.isArray(o.cells)) return null;
+  const cells: SheetData = {};
+  let n = 0;
+  for (const c of o.cells) {
+    if (n >= MAX_CELLS) break;
+    const x = c as { ref?: unknown; value?: unknown };
+    if (typeof x?.ref !== "string") continue;
+    const ref = x.ref.trim().toUpperCase();
+    const at = parseRef(ref);
+    if (!at || at.row > MAX_ROW || at.col > MAX_COL) continue;
+    const value = typeof x.value === "number" ? String(x.value) : typeof x.value === "string" ? x.value : null;
+    if (value === null) continue;
+    // eslint-disable-next-line no-control-regex
+    cells[ref] = value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, "").slice(0, MAX_VALUE);
+    n++;
+  }
+  const reply = typeof o.reply === "string" ? o.reply.trim().slice(0, 600) : "";
+  if (n === 0 && !reply) return null;
+  return { reply, cells };
+}
+
+/** The request body's sheet, capped and cleaned the same way. */
+export function readSheetBody(v: unknown): SheetData {
+  const out: SheetData = {};
+  if (!v || typeof v !== "object") return out;
+  let n = 0;
+  for (const [k, val] of Object.entries(v as Record<string, unknown>)) {
+    if (n >= MAX_CELLS) break;
+    const ref = k.toUpperCase();
+    const at = parseRef(ref);
+    if (!at || at.row > MAX_ROW || at.col > MAX_COL || typeof val !== "string" || val === "") continue;
+    out[ref] = val.slice(0, MAX_VALUE);
+    n++;
+  }
+  return out;
+}

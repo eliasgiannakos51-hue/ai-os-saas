@@ -158,6 +158,10 @@ const CLASSIFIED = {
     // IOWork's research step (2026-12-15): 8000 tokens of plain text, the
     // file it saves. A cut answer is still a file, shorter; nothing breaks.
     "src/app/api/iowork/device/research/route.ts",
+    // Sheets from words (2026-12-17): 12000 tokens of cells. A cut answer
+    // is a tool call that does not parse; readBuild returns null and the
+    // route says so — no half-applied sheet.
+    "src/app/api/sheets/build/route.ts",
     "src/lib/agents/template-fill.ts",
     "src/lib/agents/agent-builder.ts",
     // Package 30: one forced tool call returning a row of at most eight

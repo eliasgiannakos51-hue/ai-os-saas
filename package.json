@@ -47,6 +47,7 @@
     "@supabase/ssr": "^0.12.3",
     "@supabase/supabase-js": "^2.110.9",
     "@xyflow/react": "^13.0.3",
+    "fast-formula-parser": "^1.0.19",
     "lucide-react": "^1.27.0",
     "next": "^16.4.5",
     "next-intl": "^4.13.4",

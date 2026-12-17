@@ -5122,10 +5122,8 @@
     },
     "sheets": {
       "placeholder": "Descrivi la tabella che ti serve, o la modifica",
-      "limits": "Le formule, i grafici e l'esportazione in xlsx non sono ancora collegati · in questa schermata non si paga nulla",
-      "soon": "Non posso ancora costruire la tabella: questa schermata è il primo pezzo. Poi arrivano le formule e quindi la tabella da una descrizione.",
+      "limits": "Scrivi in una cella o nella barra della formula · le formule si calcolano subito · il download Excel mantiene le formule · addebitato solo quando chiedi una tabella o una modifica a parole",
       "download": "Scarica",
-      "downloadSoon": "Il download arriva con l'esportazione in xlsx e csv, con le formule intatte",
       "work": {
         "title": "Tabella"
       },
@@ -5147,7 +5145,17 @@
           "pricelist": "Un listino prezzi con IVA e margine"
         }
       },
-      "extend": "Estendi la selezione"
+      "extend": "Estendi la selezione",
+      "done": "Fatto — {count, plural, one {# cella cambiata} other {# celle cambiate}}.",
+      "csv": "Scarica CSV",
+      "csvHow": "I valori del foglio che vedi, in CSV",
+      "downloadHow": "Tutti i fogli in Excel (.xlsx), con le formule",
+      "errors": {
+        "failed": "La tabella non è venuta questa volta — nessun addebito, riprova.",
+        "credits": "Crediti insufficienti.",
+        "stopped": "Fermato; la tabella è rimasta com’era.",
+        "busy": "Troppe richieste — riprova tra poco."
+      }
     },
     "skills": {
       "name": "Competenze",

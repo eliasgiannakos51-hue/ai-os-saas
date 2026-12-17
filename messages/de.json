@@ -5122,10 +5122,8 @@
     },
     "sheets": {
       "placeholder": "Beschreibe die Tabelle, die du brauchst, oder die Änderung",
-      "limits": "Formeln, Diagramme und der xlsx-Export sind noch nicht angeschlossen · auf diesem Bildschirm wird nichts berechnet",
-      "soon": "Ich kann die Tabelle noch nicht bauen – dieser Bildschirm ist das erste Stück. Danach kommen die Formeln und dann die Tabelle aus einer Beschreibung.",
+      "limits": "In eine Zelle oder die Formelleiste schreiben · Formeln rechnen sofort · der Excel-Download behält die Formeln · berechnet nur, wenn du eine Tabelle oder Änderung in Worten verlangst",
       "download": "Herunterladen",
-      "downloadSoon": "Das Herunterladen kommt mit dem xlsx- und csv-Export, die Formeln bleiben erhalten",
       "work": {
         "title": "Tabelle"
       },
@@ -5147,7 +5145,17 @@
           "pricelist": "Eine Preisliste mit Mehrwertsteuer und Marge"
         }
       },
-      "extend": "Auswahl erweitern"
+      "extend": "Auswahl erweitern",
+      "done": "Fertig — {count, plural, one {# Zelle} other {# Zellen}} geändert.",
+      "csv": "CSV herunterladen",
+      "csvHow": "Die Werte des sichtbaren Blatts als CSV",
+      "downloadHow": "Alle Blätter als Excel (.xlsx), mit den Formeln",
+      "errors": {
+        "failed": "Die Tabelle kam diesmal nicht zustande — nichts berechnet, versuch es erneut.",
+        "credits": "Nicht genug Credits dafür.",
+        "stopped": "Gestoppt; die Tabelle ist unverändert.",
+        "busy": "Zu viele Anfragen — versuch es gleich noch einmal."
+      }
     },
     "skills": {
       "name": "Fähigkeiten",

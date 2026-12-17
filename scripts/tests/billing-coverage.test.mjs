@@ -191,6 +191,9 @@ const ROUTED = {
   "src/app/api/pilot/plan/route.ts": {
     note: "Pilot's fallback (2026-12-02): a command its rules do not know becomes one address. A forced tool (open_plan) on Haiku; reserved on the textAction estimate, settled as pilot_plan, released when no tool call comes back. Commands the rules know never reach it.",
   },
+  "src/app/api/sheets/build/route.ts": {
+    note: "Sheets from words (the owner's «28. SHEETS», Κομμάτια 3 and 6, 2026-12-17): one forced-tool call (set_cells) that builds a sheet from a description or changes it; reserved on the sheetBuild estimate before the model, settled as sheet_build on what was used — also when the answer is unusable, since the tokens were spent — and released on a Stop or a provider failure. Behind the sheets-tool switch.",
+  },
   "src/app/api/iowork/device/research/route.ts": {
     note: "IOWork's research step (2026-12-15): one part of a paragraph found out on the web and written as a file the computer saves — no screen. Sonnet with Anthropic's server web search (8 at most); reserved on the ioworkResearch estimate with its searches, settled as iowork_research on the DEVICE'S account, released when no text comes back.",
   },

@@ -182,8 +182,8 @@ const MUTANTS = [
   {
     name: "opening another sheet keeps the first sheet's selection, so the bar names a cell of the wrong sheet",
     file: SHELL,
-    from: "  function goTo(sheet: number) {\n    setActiveSheet(sheet);\n    setAnchor({ row: 0, col: 0 });",
-    to: "  function goTo(sheet: number) {\n    setActiveSheet(sheet);\n    setFocus({ row: 0, col: 0 });",
+    from: "    setActiveSheet(sheet);\n    setAnchor({ row: 0, col: 0 });",
+    to: "    setActiveSheet(sheet);\n    setFocus({ row: 0, col: 0 });",
     expect: "opening a sheet puts the selection back at A1",
   },
   // ---- the viewport, read once and wrong --------------------------
@@ -209,20 +209,27 @@ const MUTANTS = [
     to: "  const draggingRef = { current: false };",
     expect: "a drag is a ref, so a pointermove over the grid is not a re-render",
   },
-  // ---- the one white button, and its honesty --------------------------
+  // ---- the one white button: Excel with its formulas (Κομμάτι 8, 2026-12-17)
   {
-    name: "Download looks wired: the button is live with nothing behind it",
+    name: "Download goes back to doing nothing",
     file: SHELL,
-    from: "            type=\"button\"\n            disabled\n            aria-label={t(\"download\")}",
-    to: "            type=\"button\"\n            aria-label={t(\"download\")}",
-    expect: "because xlsx and csv are his",
+    from: "              onClick={() => download(\"xlsx\")}\n              aria-label={t(\"download\")}",
+    to: "              onClick={() => {}}\n              aria-label={t(\"download\")}",
+    expect: "it downloads every sheet as .xlsx",
   },
   {
-    name: "the marker dot goes, so an inert control reads as a working one",
+    name: "a cell shows what was typed instead of what its formula works out to",
     file: SHELL,
-    from: '<span className="absolute end-1 top-1 h-1.5 w-1.5 rounded-full bg-button-ink/50" aria-hidden="true" />',
-    to: '<span aria-hidden="true" />',
-    expect: "carrying the marker dot",
+    from: "{shown(values[cellName(row, col)] ?? null)}",
+    to: "{data[cellName(row, col)] ?? \"\"}",
+    expect: "every cell shows what its formula works out to",
+  },
+  {
+    name: "the answer's cells are dropped instead of applied",
+    file: SHELL,
+    from: "        setCells(out.cells);",
+    to: "        void out.cells;",
+    expect: "the answer's cells are applied",
   },
   {
     name: "the second filled control stops being declared where the design rule is kept",
@@ -231,13 +238,13 @@ const MUTANTS = [
     to: '  "dashboard/sheets/page.tsx": 3,',
     expect: "the page's two filled controls are declared",
   },
-  // ---- the field, which must not encourage ----------------------------
+  // ---- the field: the sheet goes with the words (2026-12-17) ----------
   {
-    name: "a request is answered with the work's title, so it reads as done",
+    name: "the request goes without the sheet, so a change cannot see what it changes",
     file: SHELL,
-    from: '      { id: `t${current.length}`, role: "tool", text: t("soon") },',
-    to: '      { id: `t${current.length}`, role: "tool", text: t("work.title") },',
-    expect: "one sentence that names the piece it waits for",
+    from: "body: JSON.stringify({ said, sheet: data, selected, locale }),",
+    to: "body: JSON.stringify({ said, selected, locale }),",
+    expect: "a request goes to api/sheets/build with the sheet as it is",
   },
   // ---- the 404 that replaces a promise nobody could keep -------------
   {

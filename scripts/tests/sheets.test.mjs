@@ -88,10 +88,17 @@ console.log("== 1. no library came in, and the licences are written down ==");
 const deps = Object.keys(pkg.dependencies ?? {});
 const SHEET_LIBRARY = /sheet|spreadsheet|formula|handsontable|hyperformula|datagrid|data-grid|ag-grid|xlsx|excel|univer|luckysheet/i;
 const brought = deps.filter((d) => SHEET_LIBRARY.test(d));
-check(`no spreadsheet, grid or formula library is a dependency (${deps.length} read)`,
-  deps.length >= 10 && brought.length === 0, brought.join(", "));
+// 2026-12-17: the owner chose the formula engine («κάνε αυτό που λέει»:
+// the free MIT option docs/SHEETS-ENGINE.md recommends). That ONE library
+// is allowed, by its exact name and licence; any other still fails here.
+const ALLOWED = { "fast-formula-parser": "MIT" };
+const licence = (d) => { try { return JSON.parse(readFileSync(`node_modules/${d}/package.json`, "utf8")).license; } catch { return null; } };
+const unexpected = brought.filter((d) => !(d in ALLOWED) || licence(d) !== ALLOWED[d]);
+check(`no spreadsheet, grid or formula library is a dependency but the chosen MIT engine (${deps.length} read)`,
+  deps.length >= 10 && unexpected.length === 0 && brought.length <= 1, unexpected.join(", "));
 check("the grid is ours, and small enough to be ours", existsSync(GRID) && readFileSync(GRID, "utf8").split("\n").length < 120);
-check("neither the shell nor the page imports one", !SHEET_LIBRARY.test(src.replace(/sheets?-shell|\/sheets\b|dashboard\.sheets|SheetsShell|sheets-|SHEET_|sheet\./gi, "")) || !/^import .*(handsontable|hyperformula|formulajs|ag-grid|exceljs|xlsx)/m.test(src));
+check("neither the shell nor the page imports a grid library", !/^import .*(handsontable|hyperformula|formulajs|ag-grid|exceljs|from "xlsx")/m.test(src));
+check("the engine comes in through lib/sheets/engine.ts alone", /from "fast-formula-parser"/.test(readFileSync("src/lib/sheets/engine.ts", "utf8")) && !/fast-formula-parser/.test(src));
 // The two traps, each with the exact string the npm registry returns —
 // "GPL" alone would pass on a doc that says "not GPL" about the wrong
 // package.
@@ -282,10 +289,14 @@ check("the bar exists and shows the selected cell's own reference",
 check("...the cell's contents beside it", /data-testid="sheets-formula-value"/.test(src) && /t\("formula\.empty"\)/.test(src));
 check("...and the count of cells when more than one is selected",
   /selectedCount > 1 &&[\s\S]{0,200}data-testid="sheets-selected-count"/.test(src) && /t\("formula\.selected", \{ count: selectedCount \}\)/.test(src));
-// The shared shell allows exactly one thing on a screen that takes keys
-// (scripts/tests/tool-shell.test.mjs). Typing a formula is his Κομμάτι 5.
-check("nothing on this screen takes a key but the shell's field",
-  !/<textarea\b|<input\b|contentEditable/.test(src));
+// Κομμάτι 5 (2026-12-17): the formula bar takes keys, the one exception to
+// the shell's single field (named in scripts/tests/tool-shell.test.mjs).
+check("the formula bar is the only other thing that takes keys",
+  (src.match(/<input\b/g) ?? []).length === 1 && /<input\s+ref=\{formulaRef\}\s+data-testid="sheets-formula-value"/.test(src) && !/<textarea\b|contentEditable/.test(src));
+check("...Enter keeps what was typed and moves down; Escape puts back what was there",
+  /if \(e\.key === "Enter"\) \{\s*e\.preventDefault\(\);\s*commit\(true\);/.test(src) && /e\.key === "Escape"[\s\S]{0,80}setDraft\(data\[anchorRef\] \?\? ""\)/.test(src));
+check("every cell shows what its formula works out to, from the engine",
+  /const values = useMemo\(\(\) => evaluate\(data\), \[data\]\);/.test(src) && /\{shown\(values\[cellName\(row, col\)\] \?\? null\)\}/.test(src));
 
 // ---------------------------------------------------------------------
 console.log("\n== 7. καρτέλες φύλλων from below, and the «+» really adds one ==");
@@ -312,12 +323,11 @@ check("opening a sheet puts the selection back at A1", /function goTo\(sheet: nu
 check("every tab and the «+» clear 44px, which is a finger", (src.match(/min-h-\[44px\]/g) ?? []).length >= 2 && /h-11 w-11/.test(src));
 
 // ---------------------------------------------------------------------
-console.log("\n== 8. ένα λευκό κουμπί «Download», drawn and marked inert ==");
+console.log("\n== 8. ένα λευκό κουμπί «Download» — now Excel with its formulas, and CSV (Κομμάτι 8, 2026-12-17) ==");
 check("it is the white button the directive asked for", /data-testid="sheets-download"/.test(src) && /bg-button/.test(src));
-check("...disabled, because xlsx and csv are his Κομμάτι 8", /data-testid="sheets-download"/.test(src) && /disabled\b[\s\S]{0,300}data-testid="sheets-download"/.test(src));
-check("...carrying the marker dot this product uses for a control with nothing behind it yet",
-  /rounded-full bg-button-ink\/50/.test(src));
-check("...and saying so on hover, in the reader's language", /title=\{t\("downloadSoon"\)\}/.test(src));
+check("...it downloads every sheet as .xlsx, built by lib/sheets/xlsx.ts", /onClick=\{\(\) => download\("xlsx"\)\}/.test(src) && /buildXlsx\(sheets\.map\(/.test(src));
+check("...and CSV beside it, the sheet in view, through the one CSV exporter (defused)", /data-testid="sheets-download-csv"/.test(src) && /const rows = sheetRows\(data\);/.test(src) && /downloadCSV\(`\$\{name\}\.csv`, "\\uFEFF" \+ toCSV\(/.test(src));
+check("...and says what it does on hover, in the reader's language", /title=\{t\("downloadHow"\)\}/.test(src) && /title=\{t\("csvHow"\)\}/.test(src));
 // The second filled control on this page is declared, with the reason,
 // where the design rule is kept — not left to be discovered.
 const primary = readFileSync("scripts/tests/one-primary-action.test.mjs", "utf8");
@@ -326,8 +336,9 @@ check("the page's two filled controls are declared with the owner's own words be
 
 // ---------------------------------------------------------------------
 console.log("\n== 9. the field answers honestly, and invents nothing ==");
-check("a request is answered with one sentence that names the piece it waits for",
-  /text: t\("soon"\)/.test(src) && /role: "tool"/.test(src));
+check("a request goes to api/sheets/build with the sheet as it is, and the answer's cells are applied",
+  /fetch\("\/api\/sheets\/build"/.test(src) && /body: JSON\.stringify\(\{ said, sheet: data, selected, locale \}\)/.test(src) && /setCells\(out\.cells\)/.test(src) && /role: "tool"/.test(src));
+check("...and Stop is a Stop", /onStop=\{\(\) => stopWork\(abortRef\.current\)\}/.test(src) && /new WorkController\(\)/.test(src));
 check("...and no cell is filled with a number from nowhere",
   !/Math\.random|SAMPLE|DEMO_ROWS|placeholderRows/.test(src));
 check("the work opens on the first send, and closes from the shell's own button",
@@ -335,7 +346,7 @@ check("the work opens on the first send, and closes from the shell's own button"
 
 // ---------------------------------------------------------------------
 console.log("\n== 10. every word of it, in ten languages ==");
-const FLAT = ["placeholder", "limits", "soon", "download", "downloadSoon"];
+const FLAT = ["placeholder", "limits", "download", "downloadHow", "csv", "csvHow", "done"];
 const enSheets = sheetsMessages("en");
 for (const l of LOCALES) {
   const m = sheetsMessages(l);

@@ -96,6 +96,7 @@ export const FEATURE_TIERS: Record<string, Tier> = {
   presentation_generate: "complex",
   presentation_edit: "complex",
   document_generate: "complex",
+  sheet_build: "complex",
   document_edit: "complex",
   posts_generate: "complex",
   meeting_analyse: "complex",

@@ -1350,6 +1350,22 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
   // (lib/documents/writer-access.ts). Open to everyone since 2026-10-23
   // (no switch). NOT A ROW YET: the tier is the owner's to confirm, and a
   // row the owner has not confirmed is the lie this file exists to stop.
+  // SHEETS FROM WORDS (the owner's «28. SHEETS», 2026-12-17): a table built
+  // or changed by description. Behind the "sheets-tool" switch; no plan
+  // tier yet — that is the owner's to set when he opens it.
+  {
+    id: "sheetBuilder",
+    group: "make",
+    minPlan: "free",
+    routes: ["sheets/build"],
+    charges: true,
+    notSold:
+      "behind the sheets-tool switch (src/app/api/sheets/build/route.ts); " +
+      "published as a row when the owner opens Sheets and sets its tier",
+    enforcedIn: "src/app/api/sheets/build/route.ts",
+    enforcedSymbol: "isFeatureOn(\"sheets-tool\", user)",
+    cell: () => ({ type: "check" }),
+  },
   {
     id: "documentWriter",
     group: "make",

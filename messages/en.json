@@ -5122,10 +5122,8 @@
     },
     "sheets": {
       "placeholder": "Describe the table you need, or the change you want",
-      "limits": "Formulas, charts and xlsx export are not wired yet · nothing is charged on this screen",
-      "soon": "I can't build the table yet — this screen is the first piece. Formulas come next, then a table from a description.",
+      "limits": "Type in a cell or the formula bar · formulas work out at once · the Excel download keeps the formulas · charged only when you ask for a table or a change in words",
       "download": "Download",
-      "downloadSoon": "Download arrives with xlsx and csv export, with the formulas intact",
       "work": {
         "title": "Table"
       },
@@ -5147,7 +5145,17 @@
           "pricelist": "A price list with VAT and margin"
         }
       },
-      "extend": "Extend the selection"
+      "extend": "Extend the selection",
+      "done": "Done — {count, plural, one {# cell} other {# cells}} changed.",
+      "csv": "Download CSV",
+      "csvHow": "The values of the sheet you see, as CSV",
+      "downloadHow": "Every sheet as Excel (.xlsx), with the formulas",
+      "errors": {
+        "failed": "The table did not come out this time — nothing was charged, try again.",
+        "credits": "Not enough credits for this.",
+        "stopped": "Stopped; the table is as it was.",
+        "busy": "Too many requests at once — try again shortly."
+      }
     },
     "skills": {
       "name": "Skills",

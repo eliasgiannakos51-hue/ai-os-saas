@@ -1,0 +1,59 @@
+// Run: node scripts/tests/sheets-engine.itest.mjs
+// Sheets' formulas and its Excel file, RUN (2026-12-17): src/lib/sheets/engine.ts
+// and src/lib/sheets/xlsx.ts. An itest because the engine is a package
+// (fast-formula-parser, MIT) and only loadTsWithDeps can bundle it; the
+// model's answer is checked in the build by scripts/tests/sheets-build.test.mjs.
+// An .xlsx is read back from its own zip; when LibreOffice is on the
+// machine, it opens the file and works the formulas out itself.
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { loadTsWithDeps } from "./load-ts.mjs";
+
+let pass = 0, fail = 0;
+function check(name, ok, detail = "") { if (ok) { pass++; console.log(`  PASS  ${name}`); } else { fail++; console.log(`  FAIL  ${name}${detail ? `\n        ${detail}` : ""}`); } }
+
+const e = await loadTsWithDeps("src/lib/sheets/engine.ts");
+const x = await loadTsWithDeps("src/lib/sheets/xlsx.ts");
+
+console.log("== 1. the formulas, worked out ==");
+const budget = { A1: "Έξοδο", B1: "Ποσό", A2: "Ενοίκιο", B2: "450", A3: "Ρεύμα", B3: "80", A4: "Σύνολο", B4: "=SUM(B2:B3)", A5: "Με ΦΠΑ", B5: "=ROUND(B4*1.24,2)", C1: "=IF(B4>500,\"πολλά\",\"λίγα\")" };
+const v = e.evaluate(budget);
+check("SUM over a range", v.B4 === 530, String(v.B4));
+check("a formula on a formula", v.B5 === 657.2, String(v.B5));
+check("IF with Greek text", v.C1 === "πολλά", String(v.C1));
+check("VLOOKUP, SUMIF, AVERAGE", (() => { const w = e.evaluate({ A1: "1", A2: "2", A3: "3", B1: "=VLOOKUP(2,A1:A3,1,FALSE)", B2: "=SUMIF(A1:A3,\">1\")", B3: "=AVERAGE(A1:A3)" }); return w.B1 === 2 && w.B2 === 5 && w.B3 === 2; })());
+const cyc = e.evaluate({ A1: "=B1", B1: "=A1" });
+check("a cell that reaches itself says #CYCLE!, it never hangs", cyc.A1 === "#CYCLE!" && cyc.B1 === "#CYCLE!", JSON.stringify(cyc));
+const err = e.evaluate({ A1: "=1/0", A2: "=NOSUCH(1)" });
+check("Excel's own error words: #DIV/0! and #NAME?", err.A1 === "#DIV/0!" && err.A2 === "#NAME?", JSON.stringify(err));
+check("a number typed with a dot is a number; text stays text", e.literal("1234.5") === 1234.5 && e.literal("24%") === 0.24 && e.literal("1.234,50") === "1.234,50");
+
+console.log("\n== 2. the Excel file keeps the formulas ==");
+const bytes = x.buildXlsx([{ name: "Προϋπολογισμός", data: budget }, { name: "Προϋπολογισμός", data: {} }]);
+const zip = Buffer.from(bytes).toString("latin1");
+check("the parts Excel needs are there", ["[Content_Types].xml", "xl/workbook.xml", "xl/worksheets/sheet1.xml", "xl/worksheets/sheet2.xml", "xl/styles.xml"].every((n) => zip.includes(n)));
+const sheet1 = Buffer.from(bytes).toString("utf8");
+check("a formula is written as a formula, with the worked-out value beside it", sheet1.includes("<f>SUM(B2:B3)</f><v>530</v>") && sheet1.includes("<f>ROUND(B4*1.24,2)</f><v>657.2</v>"));
+check("Excel is told to work everything out again on opening", sheet1.includes('fullCalcOnLoad="1"'));
+check("two tabs of the same name become two names", x.sheetNames(["Α", "α", "x/y"]).join("|") === "Α|α (2)|x y");
+const rows = x.sheetRows(budget);
+check("the CSV rows are the shown values, to the last filled column (C1 holds a formula)", JSON.stringify(rows[0]) === JSON.stringify(["Έξοδο", "Ποσό", "πολλά"]) && JSON.stringify(rows[3]) === JSON.stringify(["Σύνολο", 530, null]), JSON.stringify(rows.slice(0, 4)));
+const soffice = ["/usr/bin/soffice", "/usr/bin/libreoffice"].find((p) => existsSync(p));
+if (soffice) {
+  const dir = mkdtempSync(path.join(tmpdir(), "sheets-"));
+  const file = path.join(dir, "t.xlsx");
+  writeFileSync(file, bytes);
+  try {
+    execFileSync(soffice, ["--headless", "--convert-to", "csv", "--outdir", dir, file], { stdio: "ignore", timeout: 120000 });
+    // LibreOffice names its output after the input, with the new extension.
+    const back = readFileSync(file.replace(/xlsx$/, "csv"), "utf8");
+    check("LibreOffice opens the file and works out the same totals", back.includes("Σύνολο,530") && back.includes("657.2"), back);
+  } catch (err2) {
+    check("LibreOffice opens the file", false, String(err2));
+  }
+} else console.log("  (no LibreOffice on this machine: the open-in-Calc check is skipped)");
+
+console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);
+process.exit(fail === 0 ? 0 : 1);

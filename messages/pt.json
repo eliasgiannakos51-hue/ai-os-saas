@@ -5122,10 +5122,8 @@
     },
     "sheets": {
       "placeholder": "Descreve a tabela de que precisas, ou a alteração",
-      "limits": "As fórmulas, os gráficos e a exportação para xlsx ainda não estão ligados · nesta janela não é cobrado nada",
-      "soon": "Ainda não consigo construir a tabela — esta janela é a primeira peça. A seguir vêm as fórmulas e depois a tabela a partir de uma descrição.",
+      "limits": "Escreve numa célula ou na barra de fórmulas · as fórmulas calculam-se logo · o download Excel mantém as fórmulas · cobrado só quando pedes uma tabela ou uma alteração por palavras",
       "download": "Transferir",
-      "downloadSoon": "A transferência chega com a exportação para xlsx e csv, com as fórmulas intactas",
       "work": {
         "title": "Tabela"
       },
@@ -5147,7 +5145,17 @@
           "pricelist": "Uma lista de preços com IVA e margem"
         }
       },
-      "extend": "Ampliar a seleção"
+      "extend": "Ampliar a seleção",
+      "done": "Feito — {count, plural, one {# célula alterada} other {# células alteradas}}.",
+      "csv": "Descarregar CSV",
+      "csvHow": "Os valores da folha que vês, em CSV",
+      "downloadHow": "Todas as folhas em Excel (.xlsx), com as fórmulas",
+      "errors": {
+        "failed": "A tabela não saiu desta vez — nada foi cobrado, tenta outra vez.",
+        "credits": "Créditos insuficientes.",
+        "stopped": "Parado; a tabela ficou como estava.",
+        "busy": "Demasiados pedidos — tenta daqui a pouco."
+      }
     },
     "skills": {
       "name": "Habilidades",

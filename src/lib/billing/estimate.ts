@@ -629,6 +629,16 @@ export const ACTION_PROFILES = {
     baseOutputChars: 400,
     outputCharsPerInputChar: 1,
   },
+  // A SHEET BUILT OR CHANGED IN WORDS (api/sheets/build, 2026-12-17): the
+  // sheet as it is goes up (capped at 3,000 cells), and the cells to set
+  // come back — up to a whole new table. The call site passes the sheet
+  // and the words plus a 12,000-character allowance for a full answer.
+  sheetBuild: {
+    systemPromptTokens: 700,
+    auxiliaryCalls: [],
+    baseOutputChars: 400,
+    outputCharsPerInputChar: 1,
+  },
   // THE WHOLE DOCUMENT CHANGED (api/documents/[id]/edit, no block): the
   // document goes up and comes back, presentationEdit's shape.
   documentEdit: {

@@ -306,6 +306,7 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   // one settle as two features, so a margin can be set on writing apart
   // from changing.
   documentGenerate: "document_generate",
+  sheetBuild: "sheet_build",
   documentEdit: "document_edit",
   documentBlockEdit: "document_edit",
   // MASTER 16, package 26: making a game (its plan, then the game) and

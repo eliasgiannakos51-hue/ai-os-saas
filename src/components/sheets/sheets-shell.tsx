@@ -1,8 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
-import { Download, Plus } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Download, FileText, Plus } from "lucide-react";
+import { evaluate, shown, type SheetData } from "@/lib/sheets/engine";
+import { buildXlsx, sheetRows } from "@/lib/sheets/xlsx";
+import { downloadCSV, toCSV } from "@/lib/download/table-csv";
+import { WorkController, stopWork } from "@/lib/work/client";
+import { useCredits } from "@/components/credits/credits-context";
 import { ToolShell, type ShellTurn } from "@/components/shell/tool-shell";
 import { useEditorShell } from "@/components/shell/editor-shell-context";
 import {
@@ -68,12 +73,106 @@ export function SheetsShell() {
   // `actions` — the same split website-shell.tsx's `sitePrimary` uses.
   const editor = useEditorShell();
 
+  const locale = useLocale();
+  const { refresh: refreshCredits } = useCredits();
   const [turns, setTurns] = useState<ShellTurn[]>([]);
   const [open, setOpen] = useState(false);
   const [sheets, setSheets] = useState<number[]>([1]);
   const [activeSheet, setActiveSheet] = useState(1);
   const [anchor, setAnchor] = useState<Cell>({ row: 0, col: 0 });
   const [focus, setFocus] = useState<Cell>({ row: 0, col: 0 });
+
+  // WHAT WAS TYPED, PER SHEET, AND WHAT IT SHOWS (Κομμάτια 2 and 5,
+  // 2026-12-17). The typed text is the truth — «=SUM(B2:B9)» — and every
+  // shown value is worked out from it by lib/sheets/engine.ts on each
+  // change, so a total can never be a stale number.
+  const [books, setBooks] = useState<Record<number, SheetData>>({ 1: {} });
+  const data = books[activeSheet] ?? {};
+  const values = useMemo(() => evaluate(data), [data]);
+  const anchorRef = cellName(anchor.row, anchor.col);
+  const [draft, setDraft] = useState("");
+  const formulaRef = useRef<HTMLInputElement | null>(null);
+  const gridKeysRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    setDraft(data[anchorRef] ?? "");
+    // Only when the chosen cell or the sheet changes — not on every keystroke.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [anchorRef, activeSheet]);
+  function setCells(changes: SheetData) {
+    setBooks((all) => {
+      const next = { ...(all[activeSheet] ?? {}) };
+      for (const [ref, v] of Object.entries(changes)) {
+        if (v === "") delete next[ref];
+        else next[ref] = v;
+      }
+      return { ...all, [activeSheet]: next };
+    });
+  }
+  function commit(moveDown: boolean) {
+    if ((data[anchorRef] ?? "") !== draft) setCells({ [anchorRef]: draft });
+    if (moveDown) {
+      const next = { row: Math.min(anchor.row + 1, SHEET_ROWS - 1), col: anchor.col };
+      setAnchor(next);
+      setFocus(next);
+      gridKeysRef.current?.focus();
+    }
+  }
+  function onGridKey(e: React.KeyboardEvent) {
+    if (e.target !== e.currentTarget) return;
+    const move = (dr: number, dc: number) => {
+      e.preventDefault();
+      const next = { row: Math.max(0, Math.min(SHEET_ROWS - 1, anchor.row + dr)), col: Math.max(0, Math.min(SHEET_COLUMNS - 1, anchor.col + dc)) };
+      setAnchor(next);
+      if (!e.shiftKey) setFocus(next);
+    };
+    if (e.key === "ArrowDown") return move(1, 0);
+    if (e.key === "ArrowUp") return move(-1, 0);
+    if (e.key === "ArrowRight" || e.key === "Tab") return move(0, 1);
+    if (e.key === "ArrowLeft") return move(0, -1);
+    if (e.key === "Delete" || e.key === "Backspace") {
+      e.preventDefault();
+      const clear: SheetData = {};
+      for (let r = range.top; r <= range.bottom; r++) for (let c = range.left; c <= range.right; c++) clear[cellName(r, c)] = "";
+      setCells(clear);
+      setDraft("");
+      return;
+    }
+    if (e.key === "Enter" || e.key === "F2") {
+      e.preventDefault();
+      formulaRef.current?.focus();
+      return;
+    }
+    // Typing on a chosen cell starts writing into it, as in Excel.
+    if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      setDraft(e.key);
+      formulaRef.current?.focus();
+    }
+  }
+
+  function sheetTitle(n: number) {
+    return t("sheet.tab", { n });
+  }
+  function download(kind: "xlsx" | "csv") {
+    const name = `${tNames("sheets")}-${new Date().toISOString().slice(0, 10)}`;
+    if (kind === "csv") {
+      // The one CSV exporter (lib/download/table-csv.ts) defuses every cell;
+      // the BOM is what makes Excel read Greek as Greek.
+      const rows = sheetRows(data);
+      downloadCSV(`${name}.csv`, "\uFEFF" + toCSV((rows[0] ?? []).map((v) => (v === null ? "" : String(v))), rows.slice(1)));
+      return;
+    }
+    const blob = new Blob([buildXlsx(sheets.map((n) => ({ name: sheetTitle(n), data: books[n] ?? {} }))) as BlobPart], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${name}.${kind}`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  const hasContent = Object.keys(data).length > 0;
 
   // THE WINDOW, FROM THE SCROLL OFFSET. No library and no measurement of
   // each row: every row is ROW_HEIGHT tall by construction, so which ones
@@ -151,6 +250,7 @@ export function SheetsShell() {
   }
 
   function goTo(sheet: number) {
+    setBooks((all) => (all[sheet] ? all : { ...all, [sheet]: {} }));
     setActiveSheet(sheet);
     setAnchor({ row: 0, col: 0 });
     setFocus({ row: 0, col: 0 });
@@ -182,18 +282,47 @@ export function SheetsShell() {
     goTo(next);
   }
 
-  function send(text: string) {
+  // THE TABLE FROM WORDS (Κομμάτια 3 and 6): the sheet as it is and the
+  // words go to api/sheets/build; the cells to set come back and are
+  // applied here, and the formulas are worked out on the spot. Stop is a
+  // Stop (lib/work/client.ts), and the sheet is never half-applied: the
+  // cells arrive in one answer or not at all.
+  const [sending, setSending] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
+  async function send(text: string) {
     const said = text.trim();
-    if (!said) return;
+    if (!said || sending) return;
     setOpen(true);
-    setTurns((current) => [
-      ...current,
-      { id: `u${current.length}`, role: "user", text: said },
-      // HONEST, NOT ENCOURAGING. Building the table from a description is
-      // his Κομμάτι 3; answering "done" here, or quietly filling cells
-      // with invented numbers, is exactly what this screen must not do.
-      { id: `t${current.length}`, role: "tool", text: t("soon") },
-    ]);
+    const n = turns.length;
+    setTurns((current) => [...current, { id: `u${n}`, role: "user", text: said }]);
+    setSending(true);
+    const controller = new WorkController();
+    abortRef.current = controller;
+    const selected = selectedCount > 1 ? `${cellName(range.top, range.left)}:${cellName(range.bottom, range.right)}` : anchorRef;
+    let reply = t("errors.failed");
+    try {
+      const res = await fetch("/api/sheets/build", {
+        method: "POST",
+        headers: controller.headers({ "Content-Type": "application/json" }),
+        signal: controller.signal,
+        body: JSON.stringify({ said, sheet: data, selected, locale }),
+      });
+      const out = (await res.json().catch(() => null)) as { ok?: boolean; code?: string; reply?: string; cells?: SheetData } | null;
+      if (res.ok && out?.ok && out.cells) {
+        setCells(out.cells);
+        reply = out.reply || t("done", { count: Object.keys(out.cells).length });
+      } else {
+        const code = out?.code ?? "";
+        reply = code === "insufficient_credits" ? t("errors.credits") : code === "stopped" ? t("errors.stopped") : res.status === 429 ? t("errors.busy") : t("errors.failed");
+      }
+    } catch {
+      reply = controller.signal.aborted ? t("errors.stopped") : t("errors.failed");
+    } finally {
+      setSending(false);
+      abortRef.current = null;
+      void refreshCredits();
+    }
+    setTurns((current) => [...current, { id: `t${n}`, role: "tool", text: reply }]);
   }
 
   const work = open
@@ -211,24 +340,38 @@ export function SheetsShell() {
           // without the corner dot (its PrimaryButton draws one shape
           // only, components/shell/editor-shell.tsx) — the «soon» tooltip
           // still says why it does nothing.
-          <button
-            type="button"
-            disabled
-            aria-label={t("download")}
-            title={t("downloadSoon")}
-            data-testid="sheets-download"
-            className="relative inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-card bg-button px-2.5 text-sm font-semibold text-button-ink opacity-60 sm:px-3"
-          >
-            <Download className="h-4 w-4" aria-hidden="true" />
-            <span className="hidden sm:inline">{t("download")}</span>
-            <span className="absolute end-1 top-1 h-1.5 w-1.5 rounded-full bg-button-ink/50" aria-hidden="true" />
-          </button>
+          <span className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              disabled={!hasContent}
+              onClick={() => download("csv")}
+              aria-label={t("csv")}
+              title={t("csvHow")}
+              data-testid="sheets-download-csv"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-card bg-panel px-2.5 text-sm text-foreground hover:bg-panel-hover disabled:opacity-50 sm:px-3"
+            >
+              <FileText className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">CSV</span>
+            </button>
+            <button
+              type="button"
+              disabled={!hasContent}
+              onClick={() => download("xlsx")}
+              aria-label={t("download")}
+              title={t("downloadHow")}
+              data-testid="sheets-download"
+              className="inline-flex min-h-[44px] shrink-0 items-center gap-1.5 rounded-card bg-button px-2.5 text-sm font-semibold text-button-ink disabled:opacity-50 sm:px-3"
+            >
+              <Download className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">{t("download")}</span>
+            </button>
+          </span>
         ),
         primary: editor
           ? {
               label: t("download"),
-              onClick: () => {},
-              disabled: true,
+              onClick: () => download("xlsx"),
+              disabled: !hasContent,
               icon: <Download className="h-4 w-4" aria-hidden="true" />,
             }
           : undefined,
@@ -252,9 +395,30 @@ export function SheetsShell() {
                   : cellName(anchor.row, anchor.col)}
               </span>
               <span className="shrink-0 text-xs text-muted">{t("formula.label")}</span>
-              <span data-testid="sheets-formula-value" className="min-w-0 flex-1 truncate text-xs text-muted">
-                {t("formula.empty")}
-              </span>
+              {/* THE FORMULA BAR TAKES KEYS (Κομμάτι 5, «γράφεις όπως στο
+                  Excel»): the one exception to the shell's single field,
+                  named in scripts/tests/tool-shell.test.mjs. Enter keeps
+                  it and moves down; Escape puts back what was there. */}
+              <input
+                ref={formulaRef}
+                data-testid="sheets-formula-value"
+                value={draft}
+                placeholder={t("formula.empty")}
+                aria-label={t("formula.label")}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") {
+                    e.preventDefault();
+                    commit(true);
+                  } else if (e.key === "Escape") {
+                    e.preventDefault();
+                    setDraft(data[anchorRef] ?? "");
+                    gridKeysRef.current?.focus();
+                  }
+                }}
+                onBlur={() => commit(false)}
+                className="min-w-0 flex-1 bg-transparent font-mono text-xs text-foreground outline-none placeholder:text-muted"
+              />
               {selectedCount > 1 && (
                 <span data-testid="sheets-selected-count" className="shrink-0 text-[11px] tabular-nums text-muted">
                   {t("formula.selected", { count: selectedCount })}
@@ -264,7 +428,13 @@ export function SheetsShell() {
 
             {/* Ο ΠΙΝΑΚΑΣ ΣΤΟ ΚΕΝΤΡΟ. */}
             <div
-              ref={scrollerRef}
+              ref={(node) => {
+                scrollerRef.current = node;
+                gridKeysRef.current = node;
+              }}
+              tabIndex={0}
+              onKeyDown={onGridKey}
+              aria-label={t("work.title")}
               onScroll={(e) => setScrollTop((e.target as HTMLDivElement).scrollTop)}
               onPointerUp={endDrag}
               onPointerLeave={endDrag}
@@ -326,11 +496,16 @@ export function SheetsShell() {
                           data-cell={cellName(row, col)}
                           onPointerDown={() => onCellDown({ row, col })}
                           onPointerEnter={() => onCellEnter({ row, col })}
-                          className={`shrink-0 border-b border-e border-divider text-xs leading-[28px] ${
+                          onDoubleClick={() => formulaRef.current?.focus()}
+                          className={`shrink-0 truncate border-b border-e border-divider px-1.5 text-xs leading-[28px] text-foreground ${
+                            typeof values[cellName(row, col)] === "number" ? "text-end tabular-nums" : ""
+                          } ${
                             isAnchor ? "bg-foreground/15 ring-1 ring-inset ring-foreground" : inRange ? "bg-foreground/15" : ""
                           }`}
                           style={{ width: COL_WIDTH }}
-                        />
+                        >
+                          {shown(values[cellName(row, col)] ?? null)}
+                        </span>
                       );
                     })}
                   </div>
@@ -407,8 +582,9 @@ export function SheetsShell() {
       name={tNames("sheets")}
       turns={turns}
       placeholder={t("placeholder")}
-      sending={false}
-      onSend={send}
+      sending={sending}
+      onSend={(text) => void send(text)}
+      onStop={() => stopWork(abortRef.current)}
       empty={{
         heading: t("empty.heading"),
         why: t("empty.why"),

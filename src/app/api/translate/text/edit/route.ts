@@ -17,6 +17,7 @@ import { isTranslateStyle, translateEditInputChars, type TranslateStyle } from "
 import { cleanGlossaryTerms } from "@/lib/translate/text-source";
 import { anyProviderConfigured } from "@/lib/ai/providers/registry";
 import { translateParagraphEdit } from "@/lib/translate/translate-call";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60; // @function-limit 60
@@ -69,6 +70,8 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, code: "not_signed_in" }, { status: 401 });
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
   if (!(await isFeatureOn("translate-tool", user))) return NextResponse.json({ ok: false, code: "not_enabled" }, { status: 403 });
   if (!parsed.ok) return NextResponse.json({ ok: false, code: parsed.code }, { status: 400 });
   const { target, style, paragraph, instruction, glossary } = parsed;
@@ -115,7 +118,7 @@ export async function POST(request: Request) {
 
     const costs = new CostAccumulator();
     void recordAiCallForDailySpend(estimate.estimatedCredits);
-    const outcome = await translateParagraphEdit({ target, style, paragraph, instruction, glossary, costs, userId: user.id, signal: request.signal });
+    const outcome = await translateParagraphEdit({ target, style, paragraph, instruction, glossary, costs, userId: user.id, signal: work });
     if (!outcome.ok) {
       await releaseReservation(user.id, reservationId);
       const status = outcome.kind === "aborted" ? 499 : outcome.kind === "unusable" ? 502 : 503;

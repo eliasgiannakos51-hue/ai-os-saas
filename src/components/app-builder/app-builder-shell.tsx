@@ -12,6 +12,7 @@ import { PhoneFrame } from "@/components/app-builder/phone-frame";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 import { estimateForAction } from "@/lib/billing/estimate";
 import { DEFAULTS } from "@/lib/billing/pricing-config";
+import { WorkController, stopWork } from "@/lib/work/client";
 import {
   APP_BOX_KINDS,
   APP_MODEL,
@@ -175,10 +176,10 @@ export function AppBuilderShell({ initialApps, systemChars, initialText }: { ini
   async function post(url: string, body: Record<string, unknown>, step: "plan" | "box" | "approve"): Promise<{ app: AppRow; dropped?: string[] } | null> {
     if (running) return null;
     setRunning(step);
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     try {
-      const res = await fetch(url, { method: step === "plan" ? "POST" : "PATCH", headers: { "Content-Type": "application/json" }, signal: controller.signal, body: JSON.stringify(body) });
+      const res = await fetch(url, { method: step === "plan" ? "POST" : "PATCH", headers: controller.headers({ "Content-Type": "application/json" }), signal: controller.signal, body: JSON.stringify(body) });
       const answer = await res.json().catch(() => null);
       refreshCredits();
       if (!res.ok || !answer?.ok) {
@@ -462,7 +463,7 @@ export function AppBuilderShell({ initialApps, systemChars, initialText }: { ini
       sending={running !== null}
       initialText={initialText}
       onSend={(text) => void send(text)}
-      onStop={() => abortRef.current?.abort()}
+      onStop={() => stopWork(abortRef.current)}
       onLengthChange={setLength}
       options={[
         <button key="recent" type="button" onClick={() => setPane("recent")} data-testid="apps-recent-open" className={OPTION}>

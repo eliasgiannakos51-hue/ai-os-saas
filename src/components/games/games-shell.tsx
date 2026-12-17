@@ -10,6 +10,7 @@ import { ToolShell, ChosenBox, OPTION, ACTION, workIsBeside, type ShellTurn } fr
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 import { buildMessage, changeMessage, boxMessage, planMessage, readPlan, type GameBoxKind, type GamePlan } from "@/lib/games/game-plan";
 import { GAME_SANDBOX, sealGame } from "@/lib/games/game-html";
+import { WorkController, stopWork } from "@/lib/work/client";
 
 /**
  * GAMES (MASTER 16, package 26), in the shell every tool shares: the
@@ -95,11 +96,11 @@ export function GamesShell({
   }
 
   async function post(url: string, body: Record<string, unknown>, kind: NonNullable<typeof running>) {
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     setRunning(kind);
     try {
-      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, locale }), signal: controller.signal });
+      const res = await fetch(url, { method: "POST", headers: controller.headers({ "Content-Type": "application/json" }), body: JSON.stringify({ ...body, locale }), signal: controller.signal });
       const data = await res.json().catch(() => null);
       refreshCredits();
       if (!res.ok || !data?.ok) {
@@ -275,7 +276,7 @@ export function GamesShell({
       placeholder={!open ? t("placeholder") : built ? t("placeholderChange") : box ? t("placeholderBox") : t("placeholder")}
       sending={running !== null}
       onSend={(text) => void send(text)}
-      onStop={() => abortRef.current?.abort()}
+      onStop={() => stopWork(abortRef.current)}
       onLengthChange={setLength}
       options={options}
       footer={

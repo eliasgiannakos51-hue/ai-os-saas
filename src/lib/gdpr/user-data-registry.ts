@@ -316,6 +316,8 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   // What Pilot asked a computer to do and how it ended (folder labels, app names, results).
   { table: "iowork_commands", label: "iowork_commands", scope: "user_content" },
   { table: "iowork_chats", label: "iowork_chats", scope: "user_content" },
+  // One row per Stop press (api/work/stop, 2026-12-17): when and for which request.
+  { table: "work_stops", label: "work_stops", scope: "account" },
   // Telegram (the owner's directive 24, κομμάτι 1, 2026-10-31): which
   // Telegram chat this account connected, and the name it goes by. The chat
   // id itself is in two unreadable shapes — a keyed HMAC and ciphertext

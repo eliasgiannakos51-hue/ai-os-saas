@@ -74,8 +74,10 @@ console.log("== 1. the arithmetic of a stopped turn ==");
 console.log("\n== 2. the route stops, counts, and settles the part that arrived ==");
 {
   const route = read(ROUTE);
-  check("the request's abort signal requests a stop", /request\.signal\?\.addEventListener\("abort", requestStop\)/.test(route));
-  check("...and so does the stream's cancel()", /cancel\(\) \{\s*requestStop\(\);/.test(route));
+  // 2026-12-17: the signal is the work's (src/lib/work/stop.ts): the request's
+  // own when work does not go on after a refresh, a Stop press's when it does.
+  check("the request's abort signal requests a stop", /const work = await workSignal\(request, user\);/.test(route) && /work\.addEventListener\("abort", requestStop\)/.test(route));
+  check("...and so does the stream's cancel(), when the page is what the work follows", /cancel\(\) \{\s*if \(work === request\.signal\) requestStop\(\);/.test(route));
   check("a stop aborts the Anthropic stream in flight", /activeStream\?\.abort\(\)/.test(route) && /activeStream = claudeStream;/.test(route));
   check("a stop that arrives between rounds still stops the next one", /if \(stopped\.value\) claudeStream\.abort\(\);/.test(route));
   check("deltas stop being written to a closed response", /safeEnqueue\(controller, ndjsonLine\(\{ type: "delta"/.test(route));
@@ -108,9 +110,9 @@ console.log("\n== 2. the route stops, counts, and settles the part that arrived 
 console.log("\n== 3. the client: one press, the box comes back ==");
 {
   const ws = read(WORKSPACE);
-  check("one AbortController per send", /const controller = new AbortController\(\);\s*abortRef\.current = controller;/.test(ws));
+  check("one AbortController per send (a WorkController, 2026-12-17: it names the request so a Stop can be told from a closed page)", /const controller = new WorkController\(\);\s*abortRef\.current = controller;/.test(ws));
   check("...passed to the fetch", /signal: controller\.signal,/.test(ws));
-  check("the stop handler aborts it", /function stopGeneration\(\) \{\s*abortRef\.current\?\.abort\(\);/.test(ws));
+  check("the stop handler aborts it, saying it was a stop (stopWork, 2026-12-17)", /function stopGeneration\(\) \{\s*stopWork\(abortRef\.current\);/.test(ws));
   check("...and is handed to the composer", /onStop=\{stopGeneration\}/.test(ws));
   check("an abort is not reported as a dropped connection",
     /if \(controller\.signal\.aborted\) \{\s*setStoppedNote\(true\);[\s\S]{0,200}\} else if \(streamError\) \{/.test(ws),

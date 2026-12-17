@@ -10,6 +10,7 @@ import { chargedGameStep } from "@/lib/games/charge";
 import { planGame } from "@/lib/games/game-call";
 import { MAX_GAME_DESCRIPTION_CHARS, planMessage } from "@/lib/games/game-plan";
 import { gameSystemPrompt } from "@/lib/games/game-system";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120; // @function-limit 120
@@ -50,6 +51,8 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ ok: false, code: "not_signed_in" }, { status: 401 });
   const gate = await gameGate(user);
   if (!gate.ok) return NextResponse.json({ ok: false, code: gate.code }, { status: 403 });
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
 
   try {
     const locale = resolveLanguage(description, uiLocale);
@@ -63,7 +66,7 @@ export async function POST(request: Request) {
       fingerprint: description,
       route: "/api/games",
       metadata: { step: "plan", descriptionChars: description.length },
-      run: (costs) => planGame({ description, locale, costs, userId: user.id, signal: request.signal }),
+      run: (costs) => planGame({ description, locale, costs, userId: user.id, signal: work }),
     });
     if (!step.ok) return step.response;
 

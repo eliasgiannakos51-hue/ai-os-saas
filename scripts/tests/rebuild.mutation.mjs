@@ -445,8 +445,8 @@ const MUTANTS = [
   {
     name: "writing the app stops reading back the App-logic phase's definition",
     file: ONE,
-    from: "run: (costs) => writeApp({ plan, locale, reference, appDefinition, costs, userId: user.id, signal: request.signal }),",
-    to: "run: (costs) => writeApp({ plan, locale, reference, costs, userId: user.id, signal: request.signal }),",
+    from: "run: (costs) => writeApp({ plan, locale, reference, appDefinition, costs, userId: user.id, signal: work }),",
+    to: "run: (costs) => writeApp({ plan, locale, reference, costs, userId: user.id, signal: work }),",
     expect: "writing the app reads back whatever the App-logic phase saved, and folds it into the SAME build call the one-phase app always used",
   },
   {

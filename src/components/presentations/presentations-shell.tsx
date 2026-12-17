@@ -36,6 +36,7 @@ import {
 } from "@/lib/presentations/deck";
 import type { DeckRow, NoteRow } from "@/lib/presentations/rows";
 import { MAX_UPLOAD_BYTES } from "@/lib/data-analysis/limits";
+import { WorkController, stopWork } from "@/lib/work/client";
 
 /** What a spreadsheet given to Slides is, while it is read and after. */
 type DataFile = { name: string; state: "reading" | "ready" | "failed"; id?: string; rows?: number; error?: string };
@@ -271,7 +272,7 @@ export function PresentationsShell({
     if (running) return;
     say("user", description);
     setRunning(true);
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     // THE PHOTOGRAPHS ARE UNDONE IF NO DECK COMES BACK TO HOLD THEM, as on
     // the page: every exit that is not a saved deck removes what was put
@@ -292,7 +293,7 @@ export function PresentationsShell({
       uploaded = ownImagePaths;
       const response = await fetch("/api/presentations/generate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
         body: JSON.stringify({
           description: description.slice(0, MAX_DECK_DESCRIPTION_CHARS),
@@ -339,12 +340,12 @@ export function PresentationsShell({
     // scripts/tests/tool-shell-edges.prodtest.mjs): the field shows Stop while
     // this runs, and the edit route stops the model on the request's own
     // abort (api/presentations/[id]/edit, `signal: request.signal`).
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     try {
       const response = await fetch(`/api/presentations/${open.id}/edit`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
         body: JSON.stringify({ instruction: instruction.slice(0, MAX_INSTRUCTION_CHARS), ...(box === null ? {} : { slideIndex: box }) }),
       });
@@ -523,7 +524,7 @@ export function PresentationsShell({
       }
       holdSend={chartsFromFile && dataFile?.state === "reading"}
       onSend={(text) => void (editing ? change(text) : write(text))}
-      onStop={() => abortRef.current?.abort()}
+      onStop={() => stopWork(abortRef.current)}
       initialText={initialDescription}
       onLengthChange={setLength}
       options={[

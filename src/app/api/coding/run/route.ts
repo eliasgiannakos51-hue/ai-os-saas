@@ -25,6 +25,7 @@ import { loadWorkspaceContext, renderWorkspaceContext } from "@/lib/ai/workspace
 import { loadChatContextForCoding } from "@/lib/ai/cross-module-store";
 import { MAX_INPUT_CHARS, OPERATION_SPECS, buildCodePrompt, deriveTitle, isCodeLanguage, planTurn } from "@/lib/coding/operations";
 import { isPowerLevel, modelForPower } from "@/lib/coding/power";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120; // @function-limit 120
@@ -49,6 +50,8 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "not_signed_in" }, { status: 401 });
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
 
   try {
     const body = (await request.json()) as Record<string, unknown>;
@@ -179,7 +182,7 @@ export async function POST(request: Request) {
       },
       // THE STOP BUTTON — V4.6: the request's own abort signal. When the
       // person stops, the provider call is aborted with it.
-      { userId: user.id, signal: request.signal }
+      { userId: user.id, signal: work }
     );
 
     const admin = createAdminClient();

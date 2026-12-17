@@ -11,6 +11,7 @@ import { releaseReservation, reserveCredits, settleReservation } from "@/lib/bil
 import { readFlow } from "@/lib/automations/boxes";
 import { changeBox } from "@/lib/automations/builder";
 import { FLOW_FEATURE, flowPrices } from "@/lib/automations/flow-pricing";
+import { workSignal } from "@/lib/work/stop";
 import {
   FLOW_COLUMNS,
   MAX_SAID_CHARS,
@@ -61,6 +62,8 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   if (!user) return refuse("not_signed_in", 401);
   const gate = await flowGate(user);
   if (gate instanceof NextResponse) return gate;
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
 
   const { data: found, error: loadError } = await supabase
     .from("automation_flows")
@@ -103,11 +106,11 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     void recordAiCallForDailySpend(price);
 
     const costs = new CostAccumulator();
-    const changed = await changeBox({ boxes: current.boxes, id: boxId, instruction, timeZone: flow.time_zone, costs, userId: user.id, signal: request.signal });
+    const changed = await changeBox({ boxes: current.boxes, id: boxId, instruction, timeZone: flow.time_zone, costs, userId: user.id, signal: work });
     if (!changed.ok && changed.kind === "provider") {
       await releaseReservation(user.id, reservationId);
       logApiError("/api/automations/flows/[id]/change", new Error(changed.detail), { stage: "change" });
-      return refuse(request.signal.aborted ? "stopped" : "ai_unavailable", request.signal.aborted ? 499 : 503);
+      return refuse(work.aborted ? "stopped" : "ai_unavailable", work.aborted ? 499 : 503);
     }
     const settlement = await settleReservation({
       userId: user.id,

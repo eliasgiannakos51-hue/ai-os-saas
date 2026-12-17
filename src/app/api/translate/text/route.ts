@@ -19,6 +19,7 @@ import { isTranslateStyle, translateTextInputChars, type TranslateStyle } from "
 import { MAX_TRANSLATE_TARGETS, MAX_TRANSLATE_TEXT_CHARS, cleanGlossaryTerms, planText, rebuildText } from "@/lib/translate/text-source";
 import { anyProviderConfigured } from "@/lib/ai/providers/registry";
 import { translateTextPieces } from "@/lib/translate/translate-call";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300; // @function-limit 300
@@ -84,6 +85,8 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, code: "not_signed_in" }, { status: 401 });
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
   if (!(await isFeatureOn("translate-tool", user))) return NextResponse.json({ ok: false, code: "not_enabled" }, { status: 403 });
   if (!parsed.ok) return NextResponse.json({ ok: false, code: parsed.code }, { status: 400 });
   const { text, targets, style, mode, glossary } = parsed;
@@ -155,7 +158,7 @@ export async function POST(request: Request) {
     const results: { target: string; paragraphs: string[]; kept: number; sameLanguage: boolean }[] = [];
     let failure: { code: string } | null = null;
     for (const target of liveTargets) {
-      const outcome = await translateTextPieces({ pieces: plan.pieces, target, style, glossary, costs, userId: user.id, signal: request.signal });
+      const outcome = await translateTextPieces({ pieces: plan.pieces, target, style, glossary, costs, userId: user.id, signal: work });
       if (!outcome.ok) {
         failure = { code: outcome.kind === "aborted" ? "stopped" : "ai_unavailable" };
         break;

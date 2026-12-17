@@ -8,6 +8,7 @@ import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { useCredits } from "@/components/credits/credits-context";
 import { LANGUAGES } from "@/lib/languages";
 import { formatNumber } from "@/lib/format-number";
+import { WorkController, stopWork } from "@/lib/work/client";
 
 /**
  * «Μετάφραση» on a site or a document (MASTER 16, package 28), behind the
@@ -123,13 +124,13 @@ export function TranslateDialog({
 
   async function translate() {
     if (price.state !== "priced" || run.state === "running") return;
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     setRun({ state: "running" });
     try {
       const res = await fetch("/api/translate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: controller.headers({ "Content-Type": "application/json" }),
         body: JSON.stringify({ kind, id, target }),
         signal: controller.signal,
       });
@@ -267,7 +268,7 @@ export function TranslateDialog({
             <div className="mt-4 flex justify-end gap-2">
               <button
                 type="button"
-                onClick={() => (run.state === "running" ? abortRef.current?.abort() : onClose())}
+                onClick={() => (run.state === "running" ? stopWork(abortRef.current) : onClose())}
                 className="btn-outline text-xs text-muted"
               >
                 {run.state === "running" ? t("stop") : tCommon("cancel")}

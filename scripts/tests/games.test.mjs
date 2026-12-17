@@ -233,7 +233,7 @@ console.log("\n== 5. the screen, the words, the switch ==");
   ok("with a box chosen, words change that box; without one, they make a new plan", /if \(!open \|\| \(!built && box === null\)\) \{\s*const game = await post\("\/api\/games", \{ description: text \}, "plan"\);/.test(shell) && /if \(!built && box !== null\) \{\s*const game = await post\(`\/api\/games\/\$\{open\.id\}`, \{ action: "box", kind: box, instruction: text \}, "box"\);/.test(shell));
   ok("on a phone, pressing a box closes the plan that covers the field", /setBox\(\(v\) => \(v === b\.kind \? null : b\.kind\)\);\s*if \(!workIsBeside\(\)\) setPane\(null\);/.test(shell));
   ok("every earlier version can be brought back, and the current one is not offered", /\{i > 0 && \(\s*<button type="button" onClick=\{\(\) => void restore\(i\)\}/.test(shell));
-  ok("a stop is a stop: the request is aborted", /onStop=\{\(\) => abortRef\.current\?\.abort\(\)\}/.test(shell) && /signal: controller\.signal/.test(shell));
+  ok("a stop is a stop: the request is aborted (and said to be a stop, 2026-12-17)", /onStop=\{\(\) => stopWork\(abortRef\.current\)\}/.test(shell) && /signal: controller\.signal/.test(shell));
   const KEYS = ["placeholder", "placeholderBox", "placeholderChange", "boxHint", "planned", "boxChanged", "build", "building", "built", "changed", "restored", "recent", "noneYet", "download", "play", "sealed", "versions", "version", "first", "restore"];
   const ERRORS = ["insufficient", "unavailable", "unusable", "rateLimited", "notIncluded", "tooLong", "stopped", "failed"];
   for (const l of LOCALES) {

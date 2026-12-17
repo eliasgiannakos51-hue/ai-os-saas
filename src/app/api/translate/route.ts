@@ -21,6 +21,7 @@ import { MAX_TRANSLATE_CHARS, TRANSLATE_MODEL, textChars, translateInputChars } 
 import { planDocument, planSite } from "@/lib/translate/sources";
 import { anyProviderConfigured } from "@/lib/ai/providers/registry";
 import { translatePieces } from "@/lib/translate/translate-call";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300; // @function-limit 300
@@ -152,6 +153,8 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, code: "not_signed_in" }, { status: 401 });
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
 
   // NOT "is the Anthropic key set" any more: the call below goes through
   // the router, which can be served by any configured provider
@@ -199,7 +202,7 @@ export async function POST(request: Request) {
 
     const costs = new CostAccumulator();
     void recordAiCallForDailySpend(estimate.estimatedCredits);
-    const outcome = await translatePieces({ pieces, target, costs, userId: user.id, signal: request.signal });
+    const outcome = await translatePieces({ pieces, target, costs, userId: user.id, signal: work });
     if (!outcome.ok) {
       await releaseReservation(user.id, reservationId);
       if (outcome.kind === "aborted") return NextResponse.json({ ok: false, code: "stopped" }, { status: 499 });

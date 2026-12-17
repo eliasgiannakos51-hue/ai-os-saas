@@ -16,6 +16,7 @@ import { firstUrl } from "@/lib/rebuild/structure";
 import { loadMemories } from "@/lib/memory/store";
 import { readBrand } from "@/lib/memory/brand";
 import { memoryWindowFor } from "@/lib/memory/memory-window";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 // Needed next to force-dynamic, not redundant with it — see
@@ -79,6 +80,8 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, code: "not_signed_in" }, { status: 401 });
   const gate = await rebuildGate(user);
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
 
   try {
     const { count, error: countError } = await supabase.from("rebuild_projects").select("id", { count: "exact", head: true }).eq("user_id", user.id);
@@ -112,7 +115,7 @@ export async function POST(request: Request) {
       fingerprint: description,
       route: "/api/rebuild",
       metadata: { step: "plan", descriptionChars: description.length, withReference: Boolean(reference), featureCount: features.length },
-      run: (costs) => planApp({ description, locale, reference: reference?.rendered, features, brand, costs, userId: user.id, signal: request.signal }),
+      run: (costs) => planApp({ description, locale, reference: reference?.rendered, features, brand, costs, userId: user.id, signal: work }),
     });
     if (!step.ok) return step.response;
 

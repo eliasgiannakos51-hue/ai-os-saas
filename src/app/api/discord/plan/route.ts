@@ -16,6 +16,7 @@ import { DISCORD_FEATURE, discordPlanPrice } from "@/lib/discord/pricing";
 import { planServer } from "@/lib/discord/planner";
 import { boxKindOf, carryTicks, removeBox, replaceOneBox, setTick } from "@/lib/discord/blueprint";
 import { createBuild, loadBuild, ownsGuild, saveBlueprint, screenBuild } from "@/lib/discord/store";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120; // @function-limit 120
@@ -59,6 +60,8 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return refuse("not_signed_in", 401);
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
   if (!(await isFeatureOn("discord-bot", user))) return refuse("not_found", 404);
 
   const limited = await checkRateLimit({ scope: "discord_plan", identifier: user.id, maxAttempts: 60, windowMinutes: 60 });
@@ -127,12 +130,12 @@ export async function POST(request: Request) {
       void recordAiCallForDailySpend(price);
 
       const costs = new CostAccumulator();
-      const answer = await planServer({ said, current: current ? { blueprint: current.blueprint, box } : null, costs, userId: user.id, signal: request.signal });
+      const answer = await planServer({ said, current: current ? { blueprint: current.blueprint, box } : null, costs, userId: user.id, signal: work });
       if (!answer.ok && answer.kind === "provider") {
         await releaseReservation(user.id, reservationId);
         settled = true;
         logApiError("/api/discord/plan", new Error(answer.detail), { stage: "model" });
-        return refuse(request.signal.aborted ? "stopped" : "ai_unavailable", request.signal.aborted ? 499 : 503);
+        return refuse(work.aborted ? "stopped" : "ai_unavailable", work.aborted ? 499 : 503);
       }
       const settlement = await settleReservation({
         userId: user.id,

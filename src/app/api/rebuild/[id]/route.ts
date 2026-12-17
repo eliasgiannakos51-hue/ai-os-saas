@@ -12,6 +12,7 @@ import { pushAppVersion, checkAppHtml } from "@/lib/rebuild/rebuild-html";
 import { readDefinition } from "@/lib/apps/app-plan";
 import { appSystemPrompt } from "@/lib/apps/app-system";
 import { validateSubdomain } from "@/lib/publishing/subdomain";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300; // @function-limit 300
@@ -73,6 +74,8 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, code: "not_signed_in" }, { status: 401 });
   const gate = await rebuildGate(user);
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
 
   try {
     const { data: project, error } = await supabase.from("rebuild_projects").select(COLUMNS).eq("id", params.id).eq("user_id", user.id).maybeSingle();
@@ -168,7 +171,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
         inputChars: appSystemPrompt().length + description.length,
         fingerprint: `${params.id}:appLogic`, route: "/api/rebuild/[id]",
         metadata: { step: "appLogic", projectId: params.id },
-        run: (costs) => planAppLogic({ description, locale, costs, userId: user.id, signal: request.signal }),
+        run: (costs) => planAppLogic({ description, locale, costs, userId: user.id, signal: work }),
       });
       if (!step.ok) return step.response;
       return answer({ app_definition: step.value }, step.creditsCharged);
@@ -182,7 +185,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
         inputChars: rebuildSystemPrompt().length + message.length,
         fingerprint: `${params.id}:${kind}:${instruction}`, route: "/api/rebuild/[id]",
         metadata: { step: "box", kind, projectId: params.id },
-        run: (costs) => rewriteAppBox({ plan, kind, instruction, locale, costs, userId: user.id, signal: request.signal }),
+        run: (costs) => rewriteAppBox({ plan, kind, instruction, locale, costs, userId: user.id, signal: work }),
       });
       if (!step.ok) return step.response;
       return answer({ plan: withBox(plan, kind, step.value) }, step.creditsCharged);
@@ -195,7 +198,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
         inputChars: rebuildSystemPrompt().length + message.length,
         fingerprint: `${params.id}:build`, route: "/api/rebuild/[id]",
         metadata: { step: "build", projectId: params.id, withAppDefinition: Boolean(appDefinition) },
-        run: (costs) => writeApp({ plan, locale, reference, appDefinition, costs, userId: user.id, signal: request.signal }),
+        run: (costs) => writeApp({ plan, locale, reference, appDefinition, costs, userId: user.id, signal: work }),
       });
       if (!step.ok) return step.response;
       return answer({ html: step.value, versions: pushAppVersion(project.versions, { html: step.value, at: new Date().toISOString(), note: "build" }) }, step.creditsCharged);
@@ -209,7 +212,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       inputChars: rebuildSystemPrompt().length + message.length,
       fingerprint: `${params.id}:${instruction}`, route: "/api/rebuild/[id]",
       metadata: { step: "change", projectId: params.id, htmlChars: html.length },
-      run: (costs) => changeApp({ html, instruction, locale, costs, userId: user.id, signal: request.signal }),
+      run: (costs) => changeApp({ html, instruction, locale, costs, userId: user.id, signal: work }),
     });
     if (!step.ok) return step.response;
     return answer({ html: step.value, versions: pushAppVersion(project.versions, { html: step.value, at: new Date().toISOString(), note: instruction.slice(0, 120) }) }, step.creditsCharged);

@@ -24,6 +24,7 @@ import { readMinutes } from "@/lib/automations/time-saved";
 import type { TemplateId } from "@/lib/automations/templates";
 import { resolveBrowserTimeZone } from "@/lib/agents/cron-expression";
 import type { UserAutomation } from "@/types/user-automation";
+import { WorkController, stopWork } from "@/lib/work/client";
 
 /**
  * AUTOMATIONS AS BOXES (MASTER 16, package 30), for everybody since
@@ -321,12 +322,12 @@ export function AutomationShell({
 
   async function call(url: string, method: "POST" | "PATCH" | "DELETE", body: Record<string, unknown> | null, kind: Exclude<Running, null>): Promise<Record<string, unknown> | null> {
     setRunning(kind);
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     try {
       const response = await fetch(url, {
         method,
-        headers: body ? { "Content-Type": "application/json" } : undefined,
+        headers: controller.headers(body ? { "Content-Type": "application/json" } : undefined),
         signal: controller.signal,
         body: body ? JSON.stringify(body) : undefined,
       });
@@ -1121,7 +1122,7 @@ export function AutomationShell({
         placeholder={chosenBox ? t("placeholderBox") : pending ? t("placeholderAnswer") : t("placeholder")}
         sending={running !== null}
         onSend={send}
-        onStop={() => abortRef.current?.abort()}
+        onStop={() => stopWork(abortRef.current)}
         initialText={initialSaid}
         options={optionButtons.length > 0 ? optionButtons : undefined}
         footer={

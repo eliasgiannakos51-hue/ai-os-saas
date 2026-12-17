@@ -13,6 +13,7 @@ import { buildFlow } from "@/lib/automations/builder";
 import { FLOW_FEATURE, flowPrices } from "@/lib/automations/flow-pricing";
 import { FLOW_COLUMNS, MAX_FLOWS, MAX_SAID_CHARS, flowGate, readTimeZone, refuse } from "@/lib/automations/flow-access";
 import { linkResultToProject, ownedProjectId } from "@/lib/projects/link-result";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 // Large automations (100+ nodes) need up to 16k tokens of output.
@@ -59,6 +60,8 @@ export async function POST(request: Request) {
   if (!user) return refuse("not_signed_in", 401);
   const gate = await flowGate(user);
   if (gate instanceof NextResponse) return gate;
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
   // STARTING WORK FROM A PROJECT AUTO-JOINS IT (owner's message
   // 2026-10-22, point 6) — read back as the caller's own BEFORE anything
   // is spent, same reasoning as every other gate above: a bad id should
@@ -102,11 +105,11 @@ export async function POST(request: Request) {
     void recordAiCallForDailySpend(price);
 
     const costs = new CostAccumulator();
-    const built = await buildFlow({ said, timeZone, tier, costs, userId: user.id, signal: request.signal });
+    const built = await buildFlow({ said, timeZone, tier, costs, userId: user.id, signal: work });
     if (!built.ok && built.kind === "provider") {
       await releaseReservation(user.id, reservationId);
       logApiError("/api/automations/flows", new Error(built.detail), { stage: "build" });
-      return refuse(request.signal.aborted ? "stopped" : "ai_unavailable", request.signal.aborted ? 499 : 503);
+      return refuse(work.aborted ? "stopped" : "ai_unavailable", work.aborted ? 499 : 503);
     }
 
     // A question or an answer that is not a row of boxes still used the

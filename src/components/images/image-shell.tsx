@@ -17,6 +17,7 @@ import { DEFAULTS } from "@/lib/billing/pricing-config";
 import { HelpTip } from "@/components/ui/help-tip";
 import { ALL_TOOLS } from "@/lib/nav/all-tools";
 import type { ImagePrices } from "@/lib/images/image-pricing";
+import { WorkController, stopWork } from "@/lib/work/client";
 import {
   IMAGE_ASPECTS,
   IMAGE_VARIANTS,
@@ -230,12 +231,12 @@ export function ImageShell({
 
   async function call(url: string, body: Record<string, unknown>, kind: Exclude<Running, null>): Promise<Record<string, unknown> | null> {
     setRunning(kind);
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     try {
       const response = await fetch(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
         body: JSON.stringify(body),
       });
@@ -620,7 +621,7 @@ export function ImageShell({
         placeholder={editing && chosen !== null ? t("placeholderEdit", { n: chosen + 1 }) : t("placeholder")}
         sending={running !== null}
         onSend={send}
-        onStop={() => abortRef.current?.abort()}
+        onStop={() => stopWork(abortRef.current)}
         options={[
           <span key="aspect" className={`relative ${turns.length === 0 && !open ? "hidden" : ""}`}>
             <button type="button" onClick={() => setChoosingAspect((v) => !v)} aria-expanded={choosingAspect} data-testid="image-aspect" className={OPTION}>

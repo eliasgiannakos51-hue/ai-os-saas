@@ -44,8 +44,8 @@ const MUTANTS = [
   {
     name: "the stream's cancel() no longer requests a stop",
     file: ROUTE,
-    from: "      cancel() {\n        requestStop();\n      },",
-    to: "      cancel() {\n        /* nothing */\n      },",
+    from: "        if (work === request.signal) requestStop();\n      },",
+    to: "        /* nothing */\n      },",
     expect: "and so does the stream's cancel()",
   },
   {

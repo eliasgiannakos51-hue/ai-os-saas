@@ -32,6 +32,7 @@ import { memoryActiveFor } from "@/lib/memory/memory-policy";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { isUnsplashConfigured, searchUnsplashPhoto, triggerUnsplashDownload } from "@/lib/unsplash";
 import { isPostImageSource, type PostImage, type PostImageSource } from "@/lib/posts/post-images";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 // One forced-tool call returning at most five short posts; measured well
@@ -84,6 +85,8 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "not_signed_in" }, { status: 401 });
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
 
   // THE PLAN GATE, before anything that costs money. V5 shipped this
   // feature and put it in no plan at all; the tiering of 2026-09-13
@@ -206,7 +209,7 @@ export async function POST(request: Request) {
       wantsPhoto: pictureSource === "unsplash" && isUnsplashConfigured(),
       userId: user.id,
       // THE STOP BUTTON: the request's own abort signal.
-      signal: request.signal,
+      signal: work,
     });
 
     const admin = createAdminClient();

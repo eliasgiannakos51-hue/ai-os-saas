@@ -38,6 +38,7 @@ import { memoryPromptFor } from "@/lib/memory/store";
 import { memoryActiveFor } from "@/lib/memory/memory-policy";
 import { PRESENTATION_MODEL } from "@/lib/presentations/prompt";
 import { resolveOwnImages, resolveUnsplashImages } from "@/lib/presentations/images";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 // The same one long Sonnet call the generator makes, plus the same
@@ -103,6 +104,8 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "unauthenticated" }, { status: 401 });
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
 
   if (!accountHasCapability(await resolveEffectivePlanSlug(user), "presentations", isAdminEmail(user.email))) {
     // A CODE AND NO ENGLISH SENTENCE. The generator's copy of this
@@ -211,7 +214,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       costs,
       memoryBlock,
       userId: user.id,
-      signal: request.signal,
+      signal: work,
     });
 
     if (!outcome.ok && outcome.kind === "aborted") {

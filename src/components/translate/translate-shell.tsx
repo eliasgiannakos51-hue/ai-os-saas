@@ -16,6 +16,7 @@ import { estimateForAction } from "@/lib/billing/estimate";
 import { DEFAULTS } from "@/lib/billing/pricing-config";
 import { TRANSLATE_MODEL, TRANSLATE_STYLES, translateEditInputChars, type TranslateStyle } from "@/lib/translate/translate-prompt";
 import { MAX_GLOSSARY_TERMS, MAX_TRANSLATE_TARGETS, splitParagraphs, translateTextLiveEstimateChars } from "@/lib/translate/text-source";
+import { WorkController, stopWork } from "@/lib/work/client";
 
 /**
  * TRANSLATE, AS ITS OWN TOOL (the owner's "ΛΕΙΤΟΥΡΓΙΚΟ, ΚΟΜΜΑΤΙ ΚΟΜΜΑΤΙ",
@@ -151,12 +152,12 @@ export function TranslateShell() {
     if (running) return;
     say("user", text);
     setRunning(true);
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     try {
       const res = await fetch("/api/translate/text", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
         body: JSON.stringify({ text, targets, style, glossary, mode: "run" }),
       });
@@ -181,14 +182,14 @@ export function TranslateShell() {
     const { turnId, target, index } = editing;
     say("user", instruction);
     setRunning(true);
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     try {
       const paragraph = turns.find((t) => t.id === turnId)?.results?.find((r) => r.target === target)?.paragraphs[index];
       if (!paragraph) return;
       const res = await fetch("/api/translate/text/edit", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
         body: JSON.stringify({ target, style, paragraph, instruction, glossary, mode: "run" }),
       });
@@ -311,7 +312,7 @@ export function TranslateShell() {
         }
         void (editing ? editParagraph(text) : translate(text));
       }}
-      onStop={() => abortRef.current?.abort()}
+      onStop={() => stopWork(abortRef.current)}
       onLengthChange={setLength}
       options={[
         <span key="targets" className="relative">

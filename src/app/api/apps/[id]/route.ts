@@ -9,6 +9,7 @@ import { chargedAppStep } from "@/lib/apps/charge";
 import { rewriteAppBox } from "@/lib/apps/app-call";
 import { MAX_APP_INSTRUCTION_CHARS, boxInputChars, isAppBoxKind, readDefinition } from "@/lib/apps/app-plan";
 import { appSystemPrompt } from "@/lib/apps/app-system";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120; // @function-limit 120
@@ -43,6 +44,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, code: "not_signed_in" }, { status: 401 });
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
   if (!(await isFeatureOn("apps-tool", user))) return NextResponse.json({ ok: false, code: "not_enabled" }, { status: 403 });
 
   const { data: row } = await supabase.from("user_apps").select(SELECT).eq("id", id).eq("user_id", user.id).maybeSingle();
@@ -88,7 +91,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
       fingerprint: `${id}:${kind}:${instruction}`,
       route: "/api/apps/[id]",
       metadata: { step: "box", box: kind },
-      run: (costs) => rewriteAppBox({ definition, kind, instruction, locale: row.locale, costs, userId: user.id, signal: request.signal }),
+      run: (costs) => rewriteAppBox({ definition, kind, instruction, locale: row.locale, costs, userId: user.id, signal: work }),
     });
     if (!step.ok) return step.response;
 

@@ -126,7 +126,7 @@ const MUTANTS = [
   {
     name: "Stop no longer stops",
     file: POSTS,
-    from: "      onStop={() => abortRef.current?.abort()}",
+    from: "      onStop={() => stopWork(abortRef.current)}",
     to: "      onStop={() => {}}",
     expect: "Stop aborts the request",
   },

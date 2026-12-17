@@ -483,6 +483,12 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
   },
   {
     kind: "table",
+    table: "work_stops",
+    migration: "20261217000000_work_stops.sql",
+    breaks: "With «background-work» on, a Stop press cannot be recorded, so every tool falls back to stopping its work when the page is closed — the behaviour from before; nothing is charged for a stop that was not seen",
+  },
+  {
+    kind: "table",
     table: "telegram_links",
     migration: "20261031000001_telegram_link.sql",
     breaks: "The whole Connect page goes down to a «not ready yet» Telegram section: the account can connect no chat, and a chat that was connected before loses the right to command Ionexa with nothing on screen saying why",

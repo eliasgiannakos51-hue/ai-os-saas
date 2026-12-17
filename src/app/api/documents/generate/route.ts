@@ -20,6 +20,7 @@ import { blocksToHtml, checkDocDescription, docEstimateInputChars, isDocKind, ty
 import { DOCUMENT_MODEL } from "@/lib/documents/writer-prompt";
 import { writeDocument } from "@/lib/documents/write-call";
 import { writerGate } from "@/lib/documents/writer-access";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120; // @function-limit 120
@@ -64,6 +65,8 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, code: "not_signed_in" }, { status: 401 });
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
 
   const gate = await writerGate(user);
   if (!gate.ok) return NextResponse.json({ ok: false, code: gate.code }, { status: 403 });
@@ -113,7 +116,7 @@ export async function POST(request: Request) {
     const memoryBlock = memoryActiveFor({ surface: "chat", user, planLimit: plan?.capabilities.chatMemoryLimit ?? 0 })
       ? await memoryPromptFor(supabase, user.id, plan?.capabilities.chatMemoryLimit ?? 0)
       : "";
-    const outcome = await writeDocument({ description, kind, locale, businessContext, memoryBlock, costs, userId: user.id, signal: request.signal });
+    const outcome = await writeDocument({ description, kind, locale, businessContext, memoryBlock, costs, userId: user.id, signal: work });
 
     if (!outcome.ok && (outcome.kind === "aborted" || outcome.kind === "provider")) {
       await releaseReservation(user.id, reservationId);

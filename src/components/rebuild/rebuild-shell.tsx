@@ -18,6 +18,7 @@ import { buildMessage, changeMessage, boxMessage, planMessage, planText, readPla
 import { MAX_FEATURE_CHARS, featuresMessage } from "@/lib/rebuild/rebuild-features";
 import { APP_SANDBOX, sealApp } from "@/lib/rebuild/rebuild-html";
 import { readDefinition } from "@/lib/apps/app-plan";
+import { WorkController, stopWork } from "@/lib/work/client";
 
 /**
  * REBUILD (the final All tools grid), in the shell every tool shares: the
@@ -238,11 +239,11 @@ export function RebuildShell({
   }
 
   async function post(url: string, body: Record<string, unknown>, kind: NonNullable<Running>) {
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     setRunning(kind);
     try {
-      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...body, locale }), signal: controller.signal });
+      const res = await fetch(url, { method: "POST", headers: controller.headers({ "Content-Type": "application/json" }), body: JSON.stringify({ ...body, locale }), signal: controller.signal });
       const data = await res.json().catch(() => null);
       refreshCredits();
       if (!res.ok || !data?.ok) {
@@ -268,11 +269,11 @@ export function RebuildShell({
   }
 
   async function postFeatures(description: string): Promise<boolean> {
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     setRunning("features");
     try {
-      const res = await fetch("/api/rebuild/features", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ description, locale }), signal: controller.signal });
+      const res = await fetch("/api/rebuild/features", { method: "POST", headers: controller.headers({ "Content-Type": "application/json" }), body: JSON.stringify({ description, locale }), signal: controller.signal });
       const data = await res.json().catch(() => null);
       refreshCredits();
       if (!res.ok || !data?.ok) {
@@ -697,7 +698,7 @@ export function RebuildShell({
       placeholder={!open ? (editingFeature !== null ? t("features.editPlaceholder") : t("placeholder")) : editingSubdomain ? t("publish.editPlaceholder") : built ? t("placeholderChange") : box ? t("placeholderBox") : t("placeholder")}
       sending={running !== null}
       onSend={(text) => void send(text)}
-      onStop={() => abortRef.current?.abort()}
+      onStop={() => stopWork(abortRef.current)}
       onLengthChange={setLength}
       footer={
         <>

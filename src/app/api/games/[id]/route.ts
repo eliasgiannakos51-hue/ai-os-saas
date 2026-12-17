@@ -9,6 +9,7 @@ import { changeGame, rewriteGameBox, writeGame } from "@/lib/games/game-call";
 import { MAX_INSTRUCTION_CHARS, boxMessage, buildMessage, changeMessage, isGameBoxKind, readPlan, withBox } from "@/lib/games/game-plan";
 import { gameSystemPrompt } from "@/lib/games/game-system";
 import { pushVersion } from "@/lib/games/game-html";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300; // @function-limit 300
@@ -50,6 +51,8 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   if (!user) return NextResponse.json({ ok: false, code: "not_signed_in" }, { status: 401 });
   const gate = await gameGate(user);
   if (!gate.ok) return NextResponse.json({ ok: false, code: gate.code }, { status: 403 });
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
 
   try {
     const { data: game, error } = await supabase
@@ -103,7 +106,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
         inputChars: gameSystemPrompt().length + message.length,
         fingerprint: `${params.id}:${kind}:${instruction}`, route: "/api/games/[id]",
         metadata: { step: "box", kind, gameId: params.id },
-        run: (costs) => rewriteGameBox({ plan, kind, instruction, locale, costs, userId: user.id, signal: request.signal }),
+        run: (costs) => rewriteGameBox({ plan, kind, instruction, locale, costs, userId: user.id, signal: work }),
       });
       if (!step.ok) return step.response;
       return answer({ plan: withBox(plan, kind, step.value) }, step.creditsCharged);
@@ -116,7 +119,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
         inputChars: gameSystemPrompt().length + message.length,
         fingerprint: `${params.id}:build`, route: "/api/games/[id]",
         metadata: { step: "build", gameId: params.id },
-        run: (costs) => writeGame({ plan, locale, costs, userId: user.id, signal: request.signal }),
+        run: (costs) => writeGame({ plan, locale, costs, userId: user.id, signal: work }),
       });
       if (!step.ok) return step.response;
       return answer({ html: step.value, versions: pushVersion(game.versions, { html: step.value, at: new Date().toISOString(), note: "build" }) }, step.creditsCharged);
@@ -130,7 +133,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       inputChars: gameSystemPrompt().length + message.length,
       fingerprint: `${params.id}:${instruction}`, route: "/api/games/[id]",
       metadata: { step: "change", gameId: params.id, htmlChars: html.length },
-      run: (costs) => changeGame({ html, instruction, locale, costs, userId: user.id, signal: request.signal }),
+      run: (costs) => changeGame({ html, instruction, locale, costs, userId: user.id, signal: work }),
     });
     if (!step.ok) return step.response;
     return answer({ html: step.value, versions: pushVersion(game.versions, { html: step.value, at: new Date().toISOString(), note: instruction.slice(0, 120) }) }, step.creditsCharged);

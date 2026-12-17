@@ -27,6 +27,7 @@ import {
 import { DOCUMENT_MODEL } from "@/lib/documents/writer-prompt";
 import { rewriteBlock, rewriteDocument } from "@/lib/documents/write-call";
 import { writerGate } from "@/lib/documents/writer-access";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120; // @function-limit 120
@@ -68,6 +69,8 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, code: "not_signed_in" }, { status: 401 });
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
 
   const gate = await writerGate(user);
   if (!gate.ok) return NextResponse.json({ ok: false, code: gate.code }, { status: 403 });
@@ -137,13 +140,13 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     let next: ReturnType<typeof keepOnlyBlock> = null;
     let failure: { kind: "aborted" | "provider" | "unusable"; detail: string } | null = null;
     if (box !== null) {
-      const out = await rewriteBlock({ title, blocks: stored, index: box, instruction, locale, memoryBlock, costs, userId: user.id, signal: request.signal });
+      const out = await rewriteBlock({ title, blocks: stored, index: box, instruction, locale, memoryBlock, costs, userId: user.id, signal: work });
       if (out.ok) {
         next = keepOnlyBlock(stored, box, out.value);
         if (!next) failure = { kind: "unusable", detail: "the rewritten block could not take its place" };
       } else failure = out;
     } else {
-      const out = await rewriteDocument({ title, blocks: stored, instruction, locale, memoryBlock, costs, userId: user.id, signal: request.signal });
+      const out = await rewriteDocument({ title, blocks: stored, instruction, locale, memoryBlock, costs, userId: user.id, signal: work });
       if (out.ok) {
         next = out.value.blocks;
         nextTitle = out.value.title;

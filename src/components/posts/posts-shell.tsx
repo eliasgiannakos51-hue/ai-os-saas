@@ -20,6 +20,7 @@ import {
 } from "@/lib/create-attachment-image";
 import { POST_IMAGE_SIZES, type PostImageSource } from "@/lib/posts/post-images";
 import { UNSPLASH_HOME_URL, withUnsplashUtm } from "@/lib/website-image-placeholders";
+import { WorkController, stopWork } from "@/lib/work/client";
 import {
   MAX_DESCRIPTION_CHARS,
   PLATFORMS,
@@ -146,7 +147,7 @@ export function PostsShell({
     const text = description.slice(0, MAX_DESCRIPTION_CHARS);
     setTurns((prev) => [...prev, { id: `u${prev.length}`, role: "user", text }]);
     setRunning(true);
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     // THE PHOTO IS UNDONE IF NO POSTS COME BACK TO HOLD IT, as in Slides:
     // every exit that is not a saved set removes what was put in
@@ -172,7 +173,7 @@ export function PostsShell({
       }
       const response = await fetch("/api/posts/generate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
         body: JSON.stringify({
           description: text,
@@ -363,7 +364,7 @@ export function PostsShell({
       placeholder={t("form.descriptionPlaceholder")}
       sending={running}
       onSend={(text) => void write(text)}
-      onStop={() => abortRef.current?.abort()}
+      onStop={() => stopWork(abortRef.current)}
       initialText={initialDescription}
       onLengthChange={setLength}
       attach={

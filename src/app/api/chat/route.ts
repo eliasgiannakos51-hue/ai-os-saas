@@ -89,6 +89,7 @@ import { attachAnswerChart } from "@/lib/chat/answer-chart";
 import { emailTranslator } from "@/lib/email/email-locale";
 import type { TableProfile } from "@/lib/data-analysis/profile";
 import { addChatEvidence, chatTimelineForClient, chatTimelineWorthShowing, markChatStep, type ChatStep, type ChatTimelineEntry } from "@/lib/chat/chat-timeline";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 
@@ -400,6 +401,8 @@ export async function POST(request: Request) {
         { status: 401 }
       );
     }
+    // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+    const work = await workSignal(request, user);
 
     // CANNED ANSWER — checked before the circuit breaker, before credits,
     // before any context is loaded, because none of that machinery exists
@@ -1078,7 +1081,7 @@ export async function POST(request: Request) {
         /* already finished */
       }
     };
-    request.signal?.addEventListener("abort", requestStop);
+    work.addEventListener("abort", requestStop);
     // The client is gone once stopped, so a write into the response is a
     // write into a closed stream. Guarded, not skipped by hope.
     const safeEnqueue = (controller: ReadableStreamDefaultController, chunk: Uint8Array) => {
@@ -1099,7 +1102,10 @@ export async function POST(request: Request) {
 
     const stream = new ReadableStream({
       cancel() {
-        requestStop();
+        // A closed page cancels the stream too. With work going on after a
+        // refresh (the signal is not the request's own — src/lib/work/stop.ts),
+        // only the Stop press stops it, through `work` above.
+        if (work === request.signal) requestStop();
       },
       async start(controller) {
         controller.enqueue(

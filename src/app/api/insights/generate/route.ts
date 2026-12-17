@@ -26,6 +26,7 @@ import { INSIGHT_MODEL } from "@/lib/insights/insight-models";
 import { MAX_INSIGHTS, runDetectors } from "@/lib/insights/detectors";
 import { narrateFindings } from "@/lib/insights/narrate";
 import { claimFreeActivationRun } from "@/lib/import/activation";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -69,6 +70,8 @@ export async function POST(request: Request) {
     if (!user) {
       return NextResponse.json({ ok: false, error: "Not authenticated." }, { status: 401 });
     }
+    // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+    const work = await workSignal(request, user);
 
     // THE PLAN GATE, before anything that costs money. V5 shipped this
     // feature and put it in no plan at all; the tiering of 2026-09-13
@@ -219,7 +222,7 @@ export async function POST(request: Request) {
     }
     void recordAiCallForDailySpend(estimate.estimatedCredits);
 
-    const narrated = await narrateFindings({ findings, language, costs, userId: user.id, signal: request.signal });
+    const narrated = await narrateFindings({ findings, language, costs, userId: user.id, signal: work });
 
     const settlement = await settleReservation({
       userId: user.id,

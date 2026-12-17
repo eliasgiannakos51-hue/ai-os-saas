@@ -11,6 +11,7 @@ import { chargedAppStep } from "@/lib/apps/charge";
 import { planApp } from "@/lib/apps/app-call";
 import { MAX_APP_DESCRIPTION_CHARS, planInputChars } from "@/lib/apps/app-plan";
 import { appSystemPrompt } from "@/lib/apps/app-system";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120; // @function-limit 120
@@ -41,6 +42,8 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, code: "not_signed_in" }, { status: 401 });
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
   // The switch first, before anything sent is looked at: a half-built
   // piece is never reachable by somebody the tool is not open to.
   if (!(await isFeatureOn("apps-tool", user))) return NextResponse.json({ ok: false, code: "not_enabled" }, { status: 403 });
@@ -66,7 +69,7 @@ export async function POST(request: Request) {
       fingerprint: description,
       route: "/api/apps",
       metadata: { step: "plan", descriptionChars: description.length },
-      run: (costs) => planApp({ description, locale, costs, userId: user.id, signal: request.signal }),
+      run: (costs) => planApp({ description, locale, costs, userId: user.id, signal: work }),
     });
     if (!step.ok) return step.response;
 

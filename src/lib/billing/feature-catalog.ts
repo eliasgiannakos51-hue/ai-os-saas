@@ -671,7 +671,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     group: "run",
     minPlan: "free",
     charges: false,
-    routes: ["jobs", "jobs/[id]", "jobs/[id]/cancel", "jobs/[id]/consume", "jobs/[id]/continue"],
+    routes: ["jobs", "jobs/[id]", "jobs/[id]/cancel", "jobs/[id]/consume", "jobs/[id]/continue", "work/stop"],
     enforcedIn: "src/app/api/jobs/route.ts",
     enforcedSymbol: "export",
     cell: () => ({ type: "check" }),

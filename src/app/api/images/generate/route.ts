@@ -9,6 +9,7 @@ import { releaseReservation, reserveCredits, settleReservation } from "@/lib/bil
 import { callImage, imageApiKey } from "@/lib/images/gemini-image";
 import { IMAGE_FEATURE, IMAGE_PREVIEW_MODEL, IMAGE_RATES_USD } from "@/lib/images/image-pricing";
 import { IMAGE_ROW_COLUMNS, imageGate, refuse, removePictures, showImages, spendingAllowed, storePicture, type ImageRow } from "@/lib/images/image-access";
+import { workSignal } from "@/lib/work/stop";
 import {
   IMAGE_VARIANTS,
   MAX_IMAGE_DESCRIPTION_CHARS,
@@ -59,6 +60,8 @@ export async function POST(request: Request) {
   if (!user) return refuse("not_signed_in", 401);
   const gate = await imageGate(user);
   if (gate instanceof NextResponse) return gate;
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
   const spend = await spendingAllowed(user, gate, "image_generate", fingerprintRequest(description, aspect));
   if (spend instanceof NextResponse) return spend;
   const { plan, prices } = gate;
@@ -79,7 +82,7 @@ export async function POST(request: Request) {
     const id = crypto.randomUUID();
     const outcomes = await Promise.all(
       Array.from({ length: IMAGE_VARIANTS }, (_, index) =>
-        callImage({ apiKey, model: IMAGE_PREVIEW_MODEL, prompt: variantPrompt(description, index), aspect, signal: request.signal })
+        callImage({ apiKey, model: IMAGE_PREVIEW_MODEL, prompt: variantPrompt(description, index), aspect, signal: work })
       )
     );
 
@@ -93,7 +96,7 @@ export async function POST(request: Request) {
 
     if (variants.length === 0) {
       await releaseReservation(user.id, reservationId);
-      if (request.signal.aborted) return refuse("stopped", 499);
+      if (work.aborted) return refuse("stopped", 499);
       const refused = outcomes.some((o) => !o.ok && o.kind === "refused");
       for (const o of outcomes) if (!o.ok && o.kind === "provider") logApiError("/api/images/generate", new Error(o.detail), { kind: o.kind });
       return refuse(refused ? "refused" : "ai_unavailable", refused ? 422 : 503);

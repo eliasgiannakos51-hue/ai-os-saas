@@ -52,6 +52,7 @@ import type { ClientStep } from "@/lib/jobs/job-timeline";
 import type { WorkMode } from "@/lib/chat/work-modes";
 import { chatTimelineWorthShowing, isChatStep, readChatStepFrame, type ChatStep } from "@/lib/chat/chat-timeline";
 import { resolveBrowserTimeZone } from "@/lib/agents/cron-expression";
+import { WorkController, stopWork } from "@/lib/work/client";
 
 // What each phase of an answer is called on screen (lib/chat/chat-timeline.ts).
 // Named rather than built from the step, so every message is a literal.
@@ -304,7 +305,7 @@ export function ChatWorkspace({
   const abortRef = useRef<AbortController | null>(null);
   const [stoppedNote, setStoppedNote] = useState(false);
   function stopGeneration() {
-    abortRef.current?.abort();
+    stopWork(abortRef.current);
   }
   const [loadingMessages, setLoadingMessages] = useState(false);
   // NO MESSAGE YET: the screen of MASTER 14.2 — the earth, the greeting
@@ -685,13 +686,13 @@ export function ChatWorkspace({
     setStreamingText(null);
     setLiveTimeline([]);
     setStoppedNote(false);
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
 
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
         body: JSON.stringify({
           conversationId: sentFromId,

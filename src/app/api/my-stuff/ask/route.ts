@@ -23,6 +23,7 @@ import { runCompletion } from "@/lib/ai/providers/complete";
 import { kindsToRead } from "@/lib/my-stuff/classify";
 import { loadMyStuffCandidates } from "@/lib/my-stuff/ask-store";
 import { buildMyStuffPrompt, citationsFor, renderMyStuffContext, MY_STUFF_MAX_QUESTION_CHARS, type MyStuffCitation } from "@/lib/my-stuff/ask-context";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60; // @function-limit 60
@@ -57,6 +58,8 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "not_signed_in" }, { status: 401 });
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
 
   try {
     const body = (await request.json()) as Record<string, unknown>;
@@ -123,7 +126,7 @@ export async function POST(request: Request) {
         system: [{ type: "text", text: prompt.system }],
         messages: [{ role: "user", content: prompt.user }],
       },
-      { userId: user.id, signal: request.signal }
+      { userId: user.id, signal: work }
     );
 
     if (!outcome.ok && outcome.kind === "aborted") {

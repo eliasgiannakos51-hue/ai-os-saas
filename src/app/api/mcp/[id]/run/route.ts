@@ -21,6 +21,7 @@ import { callMcpTool, McpError } from "@/lib/mcp/client";
 import { getMcpServerForUse } from "@/lib/mcp/store";
 import { buildPlanPrompt, PLAN_TOOL, PLAN_TOOL_NAME, readPlan } from "@/lib/mcp/plan";
 import { MCP_LIMITS } from "@/lib/mcp/types";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60; // @function-limit 60
@@ -49,6 +50,8 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, error: "not_signed_in" }, { status: 401 });
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
   const { id } = await ctx.params;
 
   try {
@@ -107,7 +110,7 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
         toolChoice: { type: "tool", name: PLAN_TOOL_NAME },
         requires: ["tool_calling"],
       },
-      { userId: user.id, signal: request.signal }
+      { userId: user.id, signal: work }
     );
 
     if (!outcome.ok && outcome.kind === "aborted") {

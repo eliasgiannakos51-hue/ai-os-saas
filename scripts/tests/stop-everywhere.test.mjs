@@ -132,7 +132,7 @@ console.log("\n== 3. the boundaries, and the money at each ==");
   check("code: a stop is never failed over to the next provider",
     /catch \(err\) \{\s*if \(options\.signal\?\.aborted\) \{[\s\S]{0,900}?return \{ ok: false, kind: "aborted", detail: "stopped by the caller", attempts \};/.test(complete));
   const coding = read(CODING_ROUTE);
-  check("code: the route passes the request's signal", /signal: request\.signal/.test(coding));
+  check("code: the route passes the request's signal (the work's, 2026-12-17: src/lib/work/stop.ts)", /const work = await workSignal\(request, user\);/.test(coding) && /signal: work \}/.test(coding));
   check("code: a stop releases the hold — nothing delivered, nothing charged", /outcome\.kind === "aborted"\) \{[\s\S]*?releaseReservation\(user\.id, reservationId\)/.test(coding));
   check("code: ...and writes no 'failed' row for it", !/outcome\.kind === "aborted"\) \{[\s\S]*?code_sessions/.test(coding.slice(coding.indexOf('outcome.kind === "aborted"'), coding.indexOf("if (!outcome.ok) {"))));
 }
@@ -149,8 +149,8 @@ console.log("\n== 4. a button, on each surface ==");
   // button of its own, and that component draws the Stop button itself
   // — `data-testid="chat-stop"` — whenever its own `sending` prop is
   // true. What this screen owns is wiring `onStop` to abort the fetch.
-  check("code: the field is wired to stop a run in flight", /onStop=\{\(\) => abortRef\.current\?\.abort\(\)\}/.test(codingUi));
-  check("code: ...that aborts the fetch", /abortRef\.current\?\.abort\(\)/.test(codingUi) && /signal: controller\.signal/.test(codingUi));
+  check("code: the field is wired to stop a run in flight", /onStop=\{\(\) => stopWork\(abortRef\.current\)\}/.test(codingUi));
+  check("code: ...that aborts the fetch", /stopWork\(abortRef\.current\)/.test(codingUi) && /signal: controller\.signal/.test(codingUi) && /class WorkController extends AbortController[\s\S]*stop\(\): void \{[\s\S]*this\.abort\(\);/.test(read("src/lib/work/client.ts")));
   const LOCALES = ["en", "el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
   for (const l of LOCALES) {
     const steps = JSON.parse(readFileSync(`messages/${l}.json`, "utf8")).aiSteps ?? {};

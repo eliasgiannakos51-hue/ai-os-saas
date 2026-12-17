@@ -39,6 +39,7 @@ import {
 // importing this page.
 export type { DeckRow, NoteRow } from "@/lib/presentations/rows";
 import type { DeckRow, NoteRow } from "@/lib/presentations/rows";
+import { WorkController, stopWork } from "@/lib/work/client";
 
 /** The four things this page does not do, as identifiers the UI and the
  *  gate both read. A fifth one appearing here without a message key is a
@@ -212,13 +213,13 @@ export function PresentationsWorkspace({
   // charged and nothing is recorded as failed.
   const abortRef = useRef<AbortController | null>(null);
   function stopRun() {
-    abortRef.current?.abort();
+    stopWork(abortRef.current);
   }
 
   async function generate() {
     if (!description.trim() || running) return;
     setRunning(true);
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     // THE PHOTOGRAPHS ARE UNDONE IF NO DECK COMES BACK TO HOLD THEM.
     //
@@ -245,7 +246,7 @@ export function PresentationsWorkspace({
       uploaded = ownImagePaths;
       const response = await fetch("/api/presentations/generate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
         body: JSON.stringify({ description, slideCount, imageSource, ownImagePaths, locale }),
       });

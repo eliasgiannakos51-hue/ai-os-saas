@@ -22,6 +22,7 @@ import { POWER_LEVELS, modelForPower, type PowerLevel } from "@/lib/coding/power
 import { useFormatRelativeTime } from "@/lib/use-relative-time";
 import { GitHubConnect, type GitHubSelection } from "@/components/coding/github-connect";
 import type { GitHubPrResult } from "@/lib/github/types";
+import { WorkController, stopWork } from "@/lib/work/client";
 
 export type CodeSession = {
   id: string;
@@ -287,7 +288,7 @@ export function CodingWorkspace({ sessions, initialTask, isAdmin = false, github
     setOpenedId(null);
     say("user", trimmed);
     setSending(true);
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     // THE ACTIVE TAB ONLY — a remark edits whichever file is open, the
     // same "one file, not a project" rule MAX_INPUT_CHARS already
@@ -298,7 +299,7 @@ export function CodingWorkspace({ sessions, initialTask, isAdmin = false, github
     try {
       const response = await fetch("/api/coding/run", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
         body: JSON.stringify({ text: trimmed, priorCode: activeFile?.content ?? null, priorLanguage: activeFile?.language ?? null, power }),
       });
@@ -635,7 +636,7 @@ export function CodingWorkspace({ sessions, initialTask, isAdmin = false, github
                 ref={composerRef}
                 sending={sending}
                 onSend={send}
-                onStop={() => abortRef.current?.abort()}
+                onStop={() => stopWork(abortRef.current)}
                 initialText={initialTask}
                 placeholder={t("placeholder")}
                 onLengthChange={setInputLength}

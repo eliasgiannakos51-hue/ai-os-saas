@@ -16,6 +16,7 @@ import { DocumentPdfButton } from "@/components/documents/document-pdf-button";
 import { TranslateButton } from "@/components/translate/translate-button";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 import type { PdfBlock } from "@/lib/pdf/blocks";
+import { WorkController, stopWork } from "@/lib/work/client";
 import {
   DOC_KINDS,
   MAX_DOC_DESCRIPTION_CHARS,
@@ -147,12 +148,12 @@ export function DocumentsShell({
     if (running) return;
     say("user", description);
     setRunning(true);
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     try {
       const response = await fetch("/api/documents/generate", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
         body: JSON.stringify({ description: description.slice(0, MAX_DOC_DESCRIPTION_CHARS), kind, locale }),
       });
@@ -178,12 +179,12 @@ export function DocumentsShell({
     if (running || !open) return;
     say("user", instruction);
     setRunning(true);
-    const controller = new AbortController();
+    const controller = new WorkController();
     abortRef.current = controller;
     try {
       const response = await fetch(`/api/documents/${open.id}/edit`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
         body: JSON.stringify({ instruction: instruction.slice(0, MAX_DOC_INSTRUCTION_CHARS), ...(box === null ? {} : { blockIndex: box }) }),
       });
@@ -360,7 +361,7 @@ export function DocumentsShell({
       placeholder={editing && box !== null ? (editor ? tShell("editor.changeThis") : tShell("box.placeholder", { name: t("block", { n: box + 1 }) })) : editing ? t("changePlaceholder") : t("placeholder")}
       sending={running}
       onSend={(text) => void (editing ? change(text) : write(text))}
-      onStop={() => abortRef.current?.abort()}
+      onStop={() => stopWork(abortRef.current)}
       onLengthChange={setLength}
       // Once a document is open its kind is fixed (the option is disabled
       // then), so in the editor layout it leaves the field, which is then

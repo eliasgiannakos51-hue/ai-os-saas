@@ -49,6 +49,7 @@ import { PRESENTATION_MODEL } from "@/lib/presentations/prompt";
 import { resolveOwnImages, resolveUnsplashImages } from "@/lib/presentations/images";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { researchBrief, withSourcesSlides } from "@/lib/research/research-to-slides";
+import { workSignal } from "@/lib/work/stop";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -140,6 +141,8 @@ export async function POST(request: Request) {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ error: "not_signed_in" }, { status: 401 });
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
 
   // THE PLAN GATE, before anything that costs money. V5 shipped this
   // feature and put it in no plan at all; the tiering of 2026-09-13
@@ -307,7 +310,7 @@ export async function POST(request: Request) {
       userId: user.id,
       // THE STOP BUTTON: the request's own abort signal. When the person
       // stops, the provider call is aborted with it.
-      signal: request.signal,
+      signal: work,
     });
 
     if (!outcome.ok && outcome.kind === "aborted") {

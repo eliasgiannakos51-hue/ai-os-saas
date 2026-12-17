@@ -19,6 +19,7 @@ import { BUCKET_KINDS, type MyStuffBucket } from "@/lib/my-stuff/buckets";
 import type { MyStuffCitation, MyStuffSession, MyStuffSessionTurn } from "@/lib/my-stuff/types";
 import { KIND_ICON } from "@/components/my-stuff/kind-icon";
 import { useSortAndPaginate } from "@/lib/use-sort-and-paginate";
+import { WorkController } from "@/lib/work/client";
 
 /**
  * «1. MY STUFF: ΝΕΑ ΟΘΟΝΗ» (the owner's message, 2026-10-28) — Κομμάτι 1:
@@ -133,12 +134,12 @@ export function MyStuffWorkspace({
     if (asking) return;
     setAsking(true);
     setAskError(null);
-    const controller = new AbortController();
+    const controller = new WorkController();
     askAbort.current = controller;
     try {
       const res = await fetch("/api/my-stuff/ask", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
         body: JSON.stringify({ question, sessionId: currentSessionId }),
       });

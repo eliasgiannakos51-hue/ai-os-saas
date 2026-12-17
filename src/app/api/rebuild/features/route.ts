@@ -12,6 +12,7 @@ import { featuresMessage } from "@/lib/rebuild/rebuild-features";
 import { rebuildSystemPrompt } from "@/lib/rebuild/rebuild-system";
 import { readReferencePage } from "@/lib/rebuild/reference";
 import { firstUrl } from "@/lib/rebuild/structure";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60; // @function-limit 60
@@ -51,6 +52,8 @@ export async function POST(request: Request) {
   } = await supabase.auth.getUser();
   if (!user) return NextResponse.json({ ok: false, code: "not_signed_in" }, { status: 401 });
   const gate = await rebuildGate(user);
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
 
   try {
     // The Free plan's protection (one app kept) would mean nothing if a
@@ -79,7 +82,7 @@ export async function POST(request: Request) {
       fingerprint: description,
       route: "/api/rebuild/features",
       metadata: { step: "features", descriptionChars: description.length, withReference: Boolean(reference) },
-      run: (costs) => deriveFeatures({ description, locale, reference: reference?.rendered, costs, userId: user.id, signal: request.signal }),
+      run: (costs) => deriveFeatures({ description, locale, reference: reference?.rendered, costs, userId: user.id, signal: work }),
     });
     if (!step.ok) return step.response;
 

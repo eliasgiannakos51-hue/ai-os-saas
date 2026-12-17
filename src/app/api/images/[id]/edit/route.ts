@@ -9,6 +9,7 @@ import { IMAGE_FEATURE } from "@/lib/images/image-pricing";
 import { IMAGE_ROW_COLUMNS, UUID, claimImage, imageGate, refuse, releaseImage, spendingAllowed, type ImageRow } from "@/lib/images/image-access";
 import { remake } from "@/lib/images/image-remake";
 import { IMAGE_VARIANTS, MAX_IMAGE_INSTRUCTION_CHARS, checkImageText, readVariants } from "@/lib/images/image-studio";
+import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 // One picture, bounded by IMAGE_CALL_TIMEOUT_MS.
@@ -44,6 +45,8 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   if (!user) return refuse("not_signed_in", 401);
   const gate = await imageGate(user);
   if (gate instanceof NextResponse) return gate;
+  // A Stop, told apart from a closed page (src/lib/work/stop.ts).
+  const work = await workSignal(request, user);
 
   // Held from the claim until remake() takes the row over (it lets go of
   // both in its own `finally` and failure paths), so a throw in between
@@ -83,7 +86,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     }
     void recordAiCallForDailySpend(gate.prices.edit);
     claimed = false;
-    return await remake({ user, plan: gate.plan, bypass: spend.bypass, apiKey, row, variant, job: { kind: "edit", instruction: verdict.text }, reservationId, signal: request.signal });
+    return await remake({ user, plan: gate.plan, bypass: spend.bypass, apiKey, row, variant, job: { kind: "edit", instruction: verdict.text }, reservationId, signal: work });
   } catch (err) {
     logApiError("/api/images/[id]/edit", err);
     if (claimed) {

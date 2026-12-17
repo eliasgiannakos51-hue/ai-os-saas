@@ -11,6 +11,7 @@ import { readNdjsonStream } from "@/lib/ndjson-stream";
 import { messageBoxKey, planBoxes, type Blueprint, type BoxKind, type ChannelPlan, type Overwrite } from "@/lib/discord/blueprint";
 import { ROLE_ELEVATED, type ElevatedPermission, type PermissionName } from "@/lib/discord/permissions";
 import type { DiscordScreen } from "@/lib/discord/screen";
+import { WorkController, stopWork } from "@/lib/work/client";
 
 type BoxState = "made" | "failed" | "deleted";
 type Build = NonNullable<DiscordScreen["build"]>;
@@ -85,7 +86,7 @@ export function DiscordShell({ initial, flash, botPermissions }: { initial: Disc
   };
 
   async function post(path: string, payload: Record<string, unknown>) {
-    const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload), signal: abortRef.current?.signal });
+    const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", ...(abortRef.current instanceof WorkController ? abortRef.current.headers() : {}) }, body: JSON.stringify(payload), signal: abortRef.current?.signal });
     const body = (await res.json().catch(() => null)) as Record<string, unknown> | null;
     return { ok: res.ok && body?.ok === true, body: body ?? {} };
   }
@@ -93,7 +94,7 @@ export function DiscordShell({ initial, flash, botPermissions }: { initial: Disc
   async function send(text: string) {
     if (busy) return;
     setTurns((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", text }]);
-    abortRef.current = new AbortController();
+    abortRef.current = new WorkController();
     setBusy("plan");
     try {
       const change = Boolean(build && editable);
@@ -227,7 +228,7 @@ export function DiscordShell({ initial, flash, botPermissions }: { initial: Disc
       placeholder={selected ? t("boxPlaceholder", { name: boxName(selected) }) : build && editable ? t("changePlaceholder") : t("placeholder")}
       sending={busy === "plan"}
       onSend={(text) => void send(text)}
-      onStop={() => abortRef.current?.abort()}
+      onStop={() => stopWork(abortRef.current)}
       holdSend={busy !== null && busy !== "plan"}
       options={
         initial.guilds.length > 1 && !build

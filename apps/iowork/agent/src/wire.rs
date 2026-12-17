@@ -16,6 +16,9 @@ pub struct WireCommand {
     pub summary: String,
 }
 
+/// What a make_file step may be (lib/iowork/make.ts, MAKE_KINDS, plus .txt).
+pub const MAKE_KINDS: &[&str] = &["docx", "pdf", "md", "txt", "xlsx", "csv", "pptx"];
+
 /// What a command became.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Parsed {
@@ -28,6 +31,10 @@ pub enum Parsed {
     /// computer only saves — no screen, so no Screen Recording needed.
     /// `label` is the file's place as the person said it, checked here.
     Research { task: String, label: String },
+    /// A file MADE for the person (2026-12-17): Word, Excel with formulas,
+    /// PowerPoint, CSV, PDF or a text report — IONEXA writes it
+    /// (POST /api/iowork/device/make) and the computer saves the bytes.
+    Make { task: String, label: String },
     /// Several of the above in order, under ONE approval (the owner,
     /// 2026-12-04: «μία έγκριση στην αρχή, πολλά πράγματα μαζί»).
     Batch(Vec<Parsed>),
@@ -78,6 +85,20 @@ pub fn parse(cmd: &WireCommand, roots: &Roots) -> Result<Parsed, Refusal> {
         "rename" => Op::Rename { path: path("path")?, new_name: s(a, "new_name")?.to_string() },
         "trash" => Op::Trash { path: path("path")? },
         "undo" => Op::Undo { plan_id: s(a, "plan_id")?.to_string() },
+        "make_file" => {
+            let task = s(a, "task")?.trim();
+            if task.is_empty() || task.chars().count() > 4000 {
+                return Err(Refusal::BadName);
+            }
+            let label = s(a, "path")?.to_string();
+            // Only the kinds IONEXA makes: never a script or a program.
+            let ext = label.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
+            if !MAKE_KINDS.contains(&ext.as_str()) {
+                return Err(Refusal::BadName);
+            }
+            path("path")?; // inside the allowed folders, or asks for them
+            return Ok(Parsed::Make { task: task.to_string(), label });
+        }
         "research" => {
             let task = s(a, "task")?.trim();
             if task.is_empty() || task.chars().count() > 4000 {

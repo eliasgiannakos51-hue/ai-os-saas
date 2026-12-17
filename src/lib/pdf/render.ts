@@ -35,3 +35,13 @@ export async function pdfResponse(
     },
   });
 }
+
+/**
+ * The same PDF as bytes, for a caller that does not answer with it — IOWork
+ * makes a PDF that the person's computer saves (api/iowork/device/make).
+ * The fonts are registered here for the same reason as above.
+ */
+export async function pdfBytes(element: ReactElement): Promise<Uint8Array> {
+  registerPdfFonts();
+  return new Uint8Array(await renderToBuffer(element as ReactElement<DocumentProps>));
+}

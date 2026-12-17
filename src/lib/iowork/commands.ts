@@ -18,6 +18,7 @@
  * Paths are folder LABELS ("Documents/report.pdf"): the computer turns a
  * label into the folder the person picked. A full path never leaves it.
  */
+import { makeKindOf } from "@/lib/iowork/make";
 
 export const IOWORK_COMMAND_KINDS = [
   "list", "read", "search",
@@ -34,6 +35,11 @@ export const IOWORK_COMMAND_KINDS = [
   // api/iowork/device/step (lib/iowork/screen-step.ts) and checked
   // action-by-action by apps/iowork/core (screen.rs).
   "screen_task",
+  // A file MADE for the person — Word, Excel with formulas, PowerPoint,
+  // CSV, PDF, a report (2026-12-17, the owner's «Αρχεία, έγγραφα και
+  // Office»): IONEXA writes it (api/iowork/device/make, lib/iowork/make.ts)
+  // and the computer saves the bytes as a new file.
+  "make_file",
   // Finding something out on the web, saved as a new text file
   // (2026-12-15): IONEXA searches and writes (api/iowork/device/research),
   // the computer only saves it — no screen, so no Screen Recording.
@@ -137,6 +143,12 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
     case "search": {
       const q = typeof a.query === "string" ? a.query.trim() : "";
       return q && q.length <= IOWORK_LIMITS.query && !q.includes("\0") ? ok({ query: q }, `search "${q}"`) : null;
+    }
+    case "make_file": {
+      const path = labelPath(a.path);
+      const whole = typeof a.task === "string" ? a.task.trim() : "";
+      const task = [...whole].slice(0, IOWORK_LIMITS.task).join("");
+      return path && task && makeKindOf(path) && !task.includes("\0") ? ok({ task, path }, `make ${path}: ${task}`) : null;
     }
     case "research": {
       const path = labelPath(a.path);

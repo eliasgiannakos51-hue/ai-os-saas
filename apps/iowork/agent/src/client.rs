@@ -205,6 +205,21 @@ impl Client {
         v["text"].as_str().filter(|t| !t.trim().is_empty()).map(str::to_string).ok_or_else(|| ClientError::Network("IONEXA found nothing to write".into()))
     }
 
+    /// A file IONEXA made for one make_file step, as its bytes.
+    pub fn make(&self, token: &str, command_id: &str, step_index: Option<usize>) -> Result<Vec<u8>, ClientError> {
+        let v: serde_json::Value = self
+            .agent
+            .post(&format!("{}/api/iowork/device/make", self.base))
+            .timeout(Duration::from_secs(295))
+            .set("Authorization", &format!("Bearer {token}"))
+            .send_json(json!({ "commandId": command_id, "stepIndex": step_index }))
+            .map_err(err)?
+            .into_json()
+            .map_err(|e| ClientError::Network(e.to_string()))?;
+        let data = v["data"].as_str().ok_or_else(|| ClientError::Network("IONEXA sent no file".into()))?;
+        base64_decode(data).ok_or_else(|| ClientError::Network("IONEXA sent a file that does not decode".into()))
+    }
+
     pub fn report(&self, token: &str, report: &Report) -> Result<(), ClientError> {
         self.agent
             .post(&format!("{}/api/iowork/device/result", self.base))
@@ -213,4 +228,43 @@ impl Client {
             .map_err(err)?;
         Ok(())
     }
+}
+
+/// Standard base64 (RFC 4648, with padding), as api/iowork/device/make sends
+/// it — a few lines rather than a crate for the one place that reads it.
+pub fn base64_decode(s: &str) -> Option<Vec<u8>> {
+    fn val(c: u8) -> Option<u32> {
+        match c {
+            b'A'..=b'Z' => Some((c - b'A') as u32),
+            b'a'..=b'z' => Some((c - b'a' + 26) as u32),
+            b'0'..=b'9' => Some((c - b'0' + 52) as u32),
+            b'+' => Some(62),
+            b'/' => Some(63),
+            _ => None,
+        }
+    }
+    let clean: Vec<u8> = s.bytes().filter(|b| !b.is_ascii_whitespace()).collect();
+    if clean.len() % 4 != 0 {
+        return None;
+    }
+    let mut out = Vec::with_capacity(clean.len() / 4 * 3);
+    for chunk in clean.chunks(4) {
+        let pad = chunk.iter().rev().take_while(|&&b| b == b'=').count();
+        if pad > 2 {
+            return None;
+        }
+        let mut n: u32 = 0;
+        for (i, &b) in chunk.iter().enumerate() {
+            let v = if i >= 4 - pad { 0 } else { val(b)? };
+            n = (n << 6) | v;
+        }
+        out.push((n >> 16) as u8);
+        if pad < 2 {
+            out.push((n >> 8) as u8);
+        }
+        if pad < 1 {
+            out.push(n as u8);
+        }
+    }
+    Some(out)
 }

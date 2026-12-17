@@ -254,7 +254,7 @@ fn a_paragraph_becomes_one_batch_one_approval_and_undo_takes_it_all_back() {
             Parsed::Folders => { assert_eq!(a.folders_json(), json!({ "folders": ["Documents"] })); }
             Parsed::Screen(t) => assert_eq!(t, "άνοιξε την αριθμομηχανή"),
             Parsed::Batch(_) => panic!("no batch in a batch"),
-            Parsed::Research { .. } => panic!("no research in this list"),
+            Parsed::Research { .. } | Parsed::Make { .. } => panic!("no research or made file in this list"),
         }
     }
     assert_eq!(std::fs::read_to_string(d.join("Δοκιμή").join("a.txt")).unwrap(), "γεια");
@@ -410,4 +410,34 @@ fn a_research_step_is_checked_for_its_folder_and_waits_for_the_press_as_a_list()
     let empty = a.receive(cmd("r3", "research", json!({ "task": "  ", "path": "Documents/a.txt" })));
     assert_eq!(empty.status, "refused");
     let _ = std::fs::remove_dir_all(&dir);
+}
+
+
+#[test]
+fn a_made_file_is_a_document_kind_inside_the_folders_and_never_a_program() {
+    // 2026-12-17: Word, Excel, PowerPoint, CSV, PDF, a report — made by
+    // IONEXA, saved here. Never a .command, .sh, .app or any other kind.
+    let dir = std::env::temp_dir().join(format!("iowork-make-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(dir.join("Documents")).unwrap();
+    let mut roots = Roots::new();
+    roots.allow(&dir.join("Documents")).unwrap();
+    let mut a = Agent::new(roots, None);
+    for ok in ["Documents/Προϋπολογισμός.xlsx", "Documents/Προσφορά.docx", "Documents/deck.pptx", "Documents/t.csv", "Documents/r.pdf", "Documents/r.md"] {
+        let r = a.receive(cmd(&format!("m-{ok}"), "make_file", json!({ "task": "κάτι", "path": ok })));
+        assert_eq!(r.status, "awaiting_approval", "{ok}");
+    }
+    for bad in ["Documents/run.command", "Documents/x.sh", "Documents/Evil.app", "Documents/noext"] {
+        let r = a.receive(cmd(&format!("b-{bad}"), "make_file", json!({ "task": "κάτι", "path": bad })));
+        assert_eq!(r.status, "refused", "{bad}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
+#[test]
+fn base64_from_ionexa_decodes_back_to_the_bytes() {
+    assert_eq!(iowork_agent::client::base64_decode("UEsDBA==").unwrap(), vec![0x50, 0x4b, 0x03, 0x04]);
+    assert_eq!(iowork_agent::client::base64_decode("zrPOtc65zrE=").unwrap(), "γεια".as_bytes());
+    assert_eq!(iowork_agent::client::base64_decode("YWJj").unwrap(), b"abc");
+    assert!(iowork_agent::client::base64_decode("abc").is_none());
 }

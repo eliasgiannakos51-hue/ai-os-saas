@@ -162,6 +162,9 @@ const CLASSIFIED = {
     // is a tool call that does not parse; readBuild returns null and the
     // route says so — no half-applied sheet.
     "src/app/api/sheets/build/route.ts",
+    // IOWork's Excel/CSV maker (2026-12-17): the same 12000-token set_cells
+    // call as Sheets, for a file saved on the person's computer.
+    "src/app/api/iowork/device/make/route.ts",
     "src/lib/agents/template-fill.ts",
     "src/lib/agents/agent-builder.ts",
     // Package 30: one forced tool call returning a row of at most eight

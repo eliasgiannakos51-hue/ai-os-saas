@@ -56,7 +56,7 @@ fn parsed_irreversible(p: &Parsed) -> bool {
     match p {
         Parsed::Op(op) => op.irreversible(),
         Parsed::Batch(steps) => steps.iter().any(parsed_irreversible),
-        Parsed::Research { .. } => false,
+        Parsed::Research { .. } | Parsed::Make { .. } => false,
         _ => false,
     }
 }
@@ -270,6 +270,12 @@ impl Worker {
     /// overwriting: a name already taken becomes "name (2).txt", "(3)"… —
     /// and its change shares the task's id, so undo takes it back.
     pub fn save_text(&self, task_id: &str, label: &str, text: &str) -> Result<String, String> {
+        self.save_bytes(task_id, label, text.as_bytes())
+    }
+
+    /// The same, for a file IONEXA made (a .docx, .xlsx, .pptx…): new, never
+    /// over an existing one, inside the allowed folders, undoable.
+    pub fn save_bytes(&self, task_id: &str, label: &str, bytes: &[u8]) -> Result<String, String> {
         let first = self.roots.from_label(label).map_err(|r| refusal_text(&r))?;
         let stem = first.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
         let ext = first.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
@@ -280,7 +286,7 @@ impl Worker {
             if path.symlink_metadata().is_ok() {
                 continue;
             }
-            let op = Op::WriteFile { path: path.clone(), contents: text.as_bytes().to_vec() };
+            let op = Op::WriteFile { path: path.clone(), contents: bytes.to_vec() };
             match self.run_batch_op(task_id, op, &NoLauncher) {
                 Ok(_) => return Ok(self.roots.to_label(&path).unwrap_or_else(|| label.to_string())),
                 Err(why) if why == refusal_text(&Refusal::Exists) => continue,
@@ -370,11 +376,11 @@ impl Agent {
         };
         // Research on its own runs as a list of one (the desktop's run_batch).
         let parsed = match parsed {
-            r @ Parsed::Research { .. } => Parsed::Batch(vec![r]),
+            r @ (Parsed::Research { .. } | Parsed::Make { .. }) => Parsed::Batch(vec![r]),
             other => other,
         };
         match parsed {
-            Parsed::Research { .. } => unreachable!("wrapped as a list of one just above"),
+            Parsed::Research { .. } | Parsed::Make { .. } => unreachable!("wrapped as a list of one just above"),
             Parsed::Batch(steps) => {
                 self.note(&cmd.id, &format!("{} steps", steps.len()), "waiting for approval");
                 self.waiting.push(Waiting { id: cmd.id.clone(), summary: summary.clone(), pending: Pending::Batch(steps) });

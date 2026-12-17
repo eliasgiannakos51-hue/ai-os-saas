@@ -173,5 +173,14 @@ const r = await loadTs("src/lib/iowork/research.ts");
 check(`the searches reserved for are the searches allowed (${r.RESEARCH_SEARCHES})`, new RegExp(`expectedWebSearches: ${r.RESEARCH_SEARCHES},`).test(est) && /ask\(MODEL, RESEARCH_SEARCHES,/.test(est));
 check("the computer reads the same kind (wire.rs)", /"research" => \{/.test(readFileSync("apps/iowork/agent/src/wire.rs", "utf8")));
 
+
+console.log("\n== make_file: Word, Excel, PowerPoint, CSV, PDF, a report — made by IONEXA, saved on the computer (2026-12-17) ==");
+for (const [file, ok] of [["Desktop/Προσφορά.docx", true], ["Desktop/Π.xlsx", true], ["Desktop/deck.pptx", true], ["Desktop/t.csv", true], ["Desktop/r.pdf", true], ["Desktop/r.txt", true], ["Desktop/run.command", false], ["Desktop/x.exe", false], ["Desktop/noext", false]]) {
+  const made = c.readCommand("make_file", { task: "μια προσφορά", path: file });
+  check(`${file}: ${ok ? "a kind IONEXA makes" : "never — not a document"}`, ok ? made?.kind === "make_file" && made.args.path === file : made === null);
+}
+check("…never without words for what goes in it", c.readCommand("make_file", { task: " ", path: "Desktop/a.docx" }) === null);
+check("the computer refuses the same kinds (wire.rs MAKE_KINDS)", /pub const MAKE_KINDS: &\[&str\] = &\["docx", "pdf", "md", "txt", "xlsx", "csv", "pptx"\];/.test(readFileSync("apps/iowork/agent/src/wire.rs", "utf8")));
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

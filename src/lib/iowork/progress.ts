@@ -97,7 +97,7 @@ export function madeFiles(command: IoworkCommand, result: Result): string[] {
   const reported = Array.isArray(result?.steps) ? (result!.steps as { status?: unknown; result?: { saved?: unknown } }[]) : null;
   const out: string[] = [];
   stepsOf(command).forEach((st, i) => {
-    if (st.kind !== "write_file" && st.kind !== "research") return;
+    if (st.kind !== "write_file" && st.kind !== "research" && st.kind !== "make_file") return;
     const r = reported ? reported[i] : null;
     if (reported && r?.status !== "done") return;
     const saved = typeof r?.result?.saved === "string" && !r.result.saved.startsWith("/") ? r.result.saved : null;

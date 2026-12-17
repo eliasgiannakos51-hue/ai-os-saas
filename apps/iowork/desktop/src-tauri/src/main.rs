@@ -724,6 +724,7 @@ fn run_batch(app: &AppHandle, shared: &Shared, id: &str, steps: Vec<Parsed>) {
                 Err(_) => serde_json::json!({ "summary": task, "status": "refused" }),
             },
             Parsed::Research { task, label } => run_research(shared, id, i, &task, &label),
+            Parsed::Make { task, label } => run_make(shared, id, i, &task, &label),
             Parsed::Batch(_) => serde_json::json!({ "status": "refused", "say": "no batch inside a batch" }),
         };
         if entry["status"] != "done" {
@@ -768,6 +769,41 @@ fn run_research(shared: &Shared, id: &str, i: usize, task: &str, label: &str) ->
         Ok(t) => {
             let worker = lock(shared).agent.worker();
             match worker.save_text(id, label, &t) {
+                Ok(saved) => serde_json::json!({ "summary": summary, "status": "done", "result": { "saved": saved } }),
+                Err(why) => serde_json::json!({ "summary": summary, "status": "refused", "say": why }),
+            }
+        }
+        Err(why) => serde_json::json!({ "summary": summary, "status": "refused", "say": why }),
+    }
+}
+
+/// One make_file step: IONEXA writes the file (POST /api/iowork/device/make);
+/// here it is only saved, new, never over another (Worker::save_bytes).
+fn run_make(shared: &Shared, id: &str, i: usize, task: &str, label: &str) -> serde_json::Value {
+    let summary = format!("make {label}");
+    let (c, token) = {
+        let inner = lock(shared);
+        (client(&inner), inner.token.clone())
+    };
+    let (Ok(client), Some(token)) = (c, token) else {
+        return serde_json::json!({ "summary": summary, "status": "refused", "say": "not connected to IONEXA" });
+    };
+    let _ = task;
+    let mut tries = 0;
+    let bytes = loop {
+        match client.make(&token, id, Some(i)) {
+            Ok(b) => break Ok(b),
+            Err(e) if tries < 2 && e.passing() => {
+                tries += 1;
+                std::thread::sleep(Duration::from_secs(5));
+            }
+            Err(e) => break Err(e.to_string()),
+        }
+    };
+    match bytes {
+        Ok(b) => {
+            let worker = lock(shared).agent.worker();
+            match worker.save_bytes(id, label, &b) {
                 Ok(saved) => serde_json::json!({ "summary": summary, "status": "done", "result": { "saved": saved } }),
                 Err(why) => serde_json::json!({ "summary": summary, "status": "refused", "say": why }),
             }

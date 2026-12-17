@@ -266,7 +266,10 @@ const justifiedRoutes = routes.filter((f) => SERVICE_ROLE_DECLARED.test(readFile
 // app and device token, during a list the person confirmed; the research
 // step is matched by command id AND device, the account charged is the
 // device's own. token-auth, like step.
-check(`exemptions are few and declared (${justifiedRoutes.length})`, justifiedRoutes.length <= 14);
+// 14 -> 15 on 2026-12-17, for api/iowork/device/make: the same desktop app
+// and device token, the step matched by command id AND device, the account
+// charged the device's own. token-auth, like research.
+check(`exemptions are few and declared (${justifiedRoutes.length})`, justifiedRoutes.length <= 15);
 for (const file of justifiedRoutes) {
   const src = readFileSync(file, "utf8");
   const reason = src.match(SERVICE_ROLE_DECLARED)?.[1];

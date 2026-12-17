@@ -622,7 +622,9 @@ console.log('\n== 12. Site and Document to their approved screens, under the sam
   check("Document: pressing a paragraph keeps the work open on a phone, and focuses the field only from the keyboard",
     /if \(!editor && !workIsBeside\(\)\) setPane\(null\);/.test(docs) && /if \(!editor \|\| event\.detail === 0\) composerRef\.current\?\.focus\(\);/.test(docs));
   check("Document: the chosen paragraph gets the same «<name> · selected» label as Site's, and a solid ink ring, never the old blue dashed one",
-    /data-testid="doc-box-selected-label"/.test(docs) && /tShell\("editor\.selectedTag", \{ name: t\("block", \{ n: index \+ 1 \}\) \}\)/.test(docs) &&
+    // …drawn only for the chosen paragraph, under its own guard (a hole found
+    // by tool-shell.mutation on 2026-12-17: the label could vanish and this stayed green).
+    /\{editor && box === index && block\.kind !== "rule" && \([\s\S]{0,400}data-testid="doc-box-selected-label"/.test(docs) && /tShell\("editor\.selectedTag", \{ name: t\("block", \{ n: index \+ 1 \}\) \}\)/.test(docs) &&
       /ring-2 ring-button-ink/.test(docs) && !/border-blue|border-dashed|outline-blue/.test(docs));
   for (const l of LOCALES) {
     const m = JSON.parse(readFileSync(`messages/${l}.json`, "utf8")).dashboard ?? {};

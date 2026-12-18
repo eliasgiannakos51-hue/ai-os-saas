@@ -125,6 +125,8 @@ export const FEATURE_CATEGORIES: Record<string, Category> = {
   iowork_research: "research",
   // A logo or graphic drawn as SVG for the computer (api/iowork/device/make).
   iowork_graphic: "code",
+  // Personal emails to a list, from the person's file (api/iowork/device/make).
+  iowork_emails: "writing",
   create_precheck: "extraction",
   transition_detect: "extraction",
   clarification_check: "extraction",

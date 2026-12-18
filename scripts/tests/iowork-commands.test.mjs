@@ -191,7 +191,7 @@ check("…never a program or a path outside the folders", from(["A/run.command"]
 check("without sources a made file stays as it was", c.readCommand("make_file", { task: "x", path: "A/x.docx" })?.args.sources === undefined);
 check("the computer reads the same kinds (wire.rs SOURCE_KINDS)", readFileSync("apps/iowork/agent/src/wire.rs", "utf8").includes(`pub const SOURCE_KINDS: &[&str] = &[${m.SOURCE_KINDS.map((k) => `"${k}"`).join(", ")}];`));
 check("…and the same 3 MB for all of them together (agent.rs MAX_SOURCE_BYTES)", m.MAX_SOURCE_BYTES === 3 * 1024 * 1024 && readFileSync("apps/iowork/agent/src/agent.rs", "utf8").includes("pub const MAX_SOURCE_BYTES: u64 = 3 * 1024 * 1024;"));
-check("a file the computer writes may be as big as one IONEXA makes (ops.rs MAX_WRITE)", m.MAX_MADE_BYTES === 8 * 1024 * 1024 && readFileSync("apps/iowork/core/src/ops.rs", "utf8").includes("pub const MAX_WRITE: usize = 8 * 1024 * 1024;"));
+check("a file the computer writes may be as big as one IONEXA makes, and as a download (ops.rs MAX_WRITE)", m.MAX_MADE_BYTES === 8 * 1024 * 1024 && readFileSync("apps/iowork/core/src/ops.rs", "utf8").includes("pub const MAX_WRITE: usize = 50 * 1024 * 1024;") && readFileSync("apps/iowork/agent/src/download.rs", "utf8").includes("pub const MAX_DOWNLOAD: u64 = 50 * 1024 * 1024;"));
 check("«6 διαφάνειες» makes 6, «12 slides» 12, none says 8", m.slidesAsked("Πλάνο με 6 διαφάνειες") === 6 && m.slidesAsked("a 12 slides deck") === 12 && m.slidesAsked("μια παρουσίαση") === 8);
 check("…kept within 3–20", m.slidesAsked("1 διαφάνεια") === 3 && m.slidesAsked("50 slides") === 20);
 const withSrc = m.taskWithSources("μετάφρασε στα αγγλικά", [{ name: "a.docx", text: "Α".repeat(50_000) }, { name: "b.txt", text: "Β".repeat(50_000) }]);
@@ -244,7 +244,53 @@ check("internal links include www. and relative ones; # and other sites apart", 
 check("the page named in the words: https, a bare domain, never a file name", seo.pageInTask("Κάνε SEO στο https://fournos.gr/menu.") === "https://fournos.gr/menu" && seo.pageInTask("έλεγξε το fournos.gr για SEO") === "https://fournos.gr" && seo.pageInTask("γράψε το seo-report.md") === null);
 check("an SEO request is recognised in Greek and English", seo.asksForSeo("λέξεις-κλειδιά για το site") && seo.asksForSeo("SEO audit") && !seo.asksForSeo("τιμές στο Skroutz"));
 const research = readFileSync("src/app/api/iowork/device/research/route.ts", "utf8");
+check("a page's words, without its scripts, with table cells apart", seo.pageText(html).includes("Ζεστό ψωμί και γλυκά") && !seo.pageText(html).includes("var a"));
+check("…and any page the person names is read whole for a research step", /if \(page && !seo\)/.test(research) && /pageText\(read\.html\)/.test(research));
 check("the research step reads the page through the Rebuild tool's guard and hands the model the measurements", /readPublicHtml\(page\)/.test(research) && /seoBrief\(seoFacts\(read\.url, read\.html\)\)/.test(research) && /content: question/.test(research));
+
+console.log("\n== a file from the web saved in a folder: https, documents and media only (2026-12-18) ==");
+const dl = (args) => c.readCommand("download", args);
+check("an https address and a folder; a bare domain becomes https", dl({ url: "https://x.gr/menu.pdf", folder: "Downloads" })?.args.url === "https://x.gr/menu.pdf" && dl({ url: "http://x.gr/a.pdf", folder: "Downloads" })?.args.url === "https://x.gr/a.pdf");
+check("a name the person gave is kept when it is a document", dl({ url: "https://x.gr/a", folder: "Downloads", name: "Κατάλογος.pdf" })?.args.name === "Κατάλογος.pdf");
+for (const [why, args] of [["a program's name", { url: "https://x.gr/a", folder: "D", name: "setup.exe" }], ["an archive's name", { url: "https://x.gr/a", folder: "D", name: "a.zip" }], ["javascript:", { url: "javascript:alert(1)", folder: "D" }], ["no folder", { url: "https://x.gr/a.pdf" }], ["a path as the name", { url: "https://x.gr/a", folder: "D", name: "../x.pdf" }]]) check(`refused: ${why}`, dl(args) === null);
+const rustKinds = [.../pub const DOWNLOAD_KINDS: &\[&str\] = &\[([\s\S]*?)\];/.exec(readFileSync("apps/iowork/agent/src/download.rs", "utf8"))[1].matchAll(/"([a-z0-9]+)"/g)].map((m) => m[1]);
+check("the same kinds as the computer (download.rs DOWNLOAD_KINDS)", rustKinds.join() === c.DOWNLOAD_KINDS.join(), rustKinds.join());
+const prog = await loadTs("src/lib/iowork/progress.ts");
+check("a download's saved file gets its «open» button", prog.madeFiles({ kind: "batch", args: { steps: [{ kind: "download", args: { url: "https://x.gr/a.pdf", folder: "Downloads" } }] } }, { steps: [{ status: "done", result: { saved: "Downloads/a.pdf" } }] })[0] === "Downloads/a.pdf");
+
+console.log("\n== personal emails to the people in the person's own list (2026-12-18) ==");
+const em = (args) => c.readCommand("email_many", args);
+check("a task and 1–3 text files", em({ task: "ευχαριστήριο για την παραγγελία", sources: ["Documents/Πελάτες.xlsx"] })?.args.sources[0] === "Documents/Πελάτες.xlsx");
+check("…never a picture, never none, never four", em({ task: "x", sources: ["A/a.jpg"] }) === null && em({ task: "x", sources: [] }) === null && em({ task: "x", sources: ["A/a.csv", "A/b.csv", "A/c.csv", "A/d.csv"] }) === null);
+const list = "Όνομα\tEmail\nΜαρία\tmaria@example.gr\nΝίκος\tnikos@example.com";
+const listKept = m.keepListEmails([
+  { to: "maria@example.gr", subject: "Ευχαριστούμε", body: "Γεια σου Μαρία" },
+  { to: "MARIA@example.gr", subject: "x", body: "δεύτερη φορά" },
+  { to: "invented@example.gr", subject: "x", body: "δεν είναι στη λίστα" },
+  { to: "nikos@example.com?bcc=x@y.z", subject: "x", body: "x" },
+  { to: "nikos@example.com", subject: "Ευχαριστούμε", body: "" },
+], list);
+check("only addresses that ARE in the list, each once, with a text", listKept.length === 1 && listKept[0].to === "maria@example.gr");
+check("never more than 25", m.keepListEmails(Array.from({ length: 40 }, (_, i) => ({ to: `p${i}@x.gr`, subject: "s", body: "b" })), Array.from({ length: 40 }, (_, i) => `p${i}@x.gr`).join(" ")).length === 25);
+const makeRoute = readFileSync("src/app/api/iowork/device/make/route.ts", "utf8");
+check("the route makes them from the confirmed list and keeps only the list's addresses", /\.in\("kind", \["make_file", "email_many", "batch"\]\)/.test(makeRoute) && /keepListEmails\(input\?\.emails, listText\)/.test(makeRoute));
+check("the computer opens each through its own mail-link check", /mail_link\(std::slice::from_ref\(to\), subject, body\)/.test(readFileSync("apps/iowork/desktop/src-tauri/src/main.rs", "utf8")));
+
+console.log("\n== IOWork work on a schedule: days and a time in the person's zone (2026-12-18) ==");
+const sch = await loadTs("src/lib/iowork/schedule.ts");
+const at = (iso) => new Date(iso);
+check("Friday 15:00 Athens → next Monday 09:00 Athens is 07:00 UTC (winter)", sch.nextRun([1], 540, "Europe/Athens", at("2026-12-18T13:00:00Z")).toISOString() === "2026-12-21T07:00:00.000Z");
+check("…and 06:00 UTC in summer", sch.nextRun([1], 540, "Europe/Athens", at("2027-06-05T10:00:00Z")).toISOString() === "2027-06-07T06:00:00.000Z");
+check("later the same day when the time has not come yet", sch.nextRun([5], 1110, "Europe/Athens", at("2026-12-18T13:00:00Z")).toISOString() === "2026-12-18T16:30:00.000Z");
+check("exactly at the time: strictly after, so a week on (a run never repeats its slot)", sch.nextRun([5], 900, "Europe/Athens", at("2026-12-18T13:00:00Z")).toISOString() === "2026-12-25T13:00:00.000Z");
+check("the morning the clocks go forward", sch.nextRun([0], 540, "Europe/Athens", at("2027-03-27T12:00:00Z")).toISOString() === "2027-03-28T06:00:00.000Z");
+check("days and «H:MM» read; a day 7, a day twice or 24:00 refused", JSON.stringify(sch.readSchedule([3, 1], "9:05")) === JSON.stringify({ days: [1, 3], atMinute: 545 }) && sch.readSchedule([7], "09:00") === null && sch.readSchedule([1, 1], "09:00") === null && sch.readSchedule([1], "24:00") === null);
+check("a zone the platform does not know is not taken", sch.knownTimeZone("Europe/Athens") === "Europe/Athens" && sch.knownTimeZone("Mars/Olympus") === null);
+const schedRoute = readFileSync("src/app/api/iowork/schedules/route.ts", "utf8");
+const cronRoute = readFileSync("src/app/api/cron/iowork-schedules/route.ts", "utf8");
+check("a schedule is made only from the person's own confirmed command, checked again", /from\("iowork_commands"\)\.select\("id, device_id, kind, args"\)\.eq\("id", body\.commandId\)\.eq\("user_id", user\.id\)/.test(schedRoute) && /readCommand\(command\.kind, command\.args\)/.test(schedRoute));
+check("each run: claimed first (a slot never runs twice), steps checked again, IOWork still on", /\.eq\("next_run_at", row\.next_run_at\)/.test(cronRoute) && /readCommand\(row\.kind, row\.args\)/.test(cronRoute) && /isFeatureOn\("iowork-tool", account\.user\)/.test(cronRoute));
+check("the cron is scheduled every 15 minutes", /"path": "\/api\/cron\/iowork-schedules",\s*"schedule": "\*\/15 \* \* \* \*"/.test(readFileSync("vercel.json", "utf8")));
 
 console.log("\n== email: written in the computer's mail app, the person presses Send (2026-12-18) ==");
 const mail = (args) => c.readCommand("email", args);

@@ -318,6 +318,7 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   { table: "iowork_chats", label: "iowork_chats", scope: "user_content" },
   // One row per Stop press (api/work/stop, 2026-12-17): when and for which request.
   { table: "work_stops", label: "work_stops", scope: "account" },
+  { table: "iowork_schedules", label: "iowork_schedules", scope: "user_content" },
   // Telegram (the owner's directive 24, κομμάτι 1, 2026-10-31): which
   // Telegram chat this account connected, and the name it goes by. The chat
   // id itself is in two unreadable shapes — a keyed HMAC and ciphertext

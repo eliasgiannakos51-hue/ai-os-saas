@@ -401,6 +401,14 @@ export const ACTION_PROFILES = {
     baseOutputChars: 9000,
     outputCharsPerInputChar: 0,
   },
+  // PERSONAL EMAILS TO A LIST (2026-12-18): one forced-tool call that
+  // writes up to MAX_LIST_EMAILS short emails from the person's file.
+  ioworkEmails: {
+    systemPromptTokens: 700,
+    auxiliaryCalls: [],
+    baseOutputChars: 25 * 900,
+    outputCharsPerInputChar: 0,
+  },
   ioworkResearch: {
     systemPromptTokens: 500,
     auxiliaryCalls: [],

@@ -254,7 +254,7 @@ fn a_paragraph_becomes_one_batch_one_approval_and_undo_takes_it_all_back() {
             Parsed::Folders => { assert_eq!(a.folders_json(), json!({ "folders": ["Documents"] })); }
             Parsed::Screen(t) => assert_eq!(t, "άνοιξε την αριθμομηχανή"),
             Parsed::Batch(_) => panic!("no batch in a batch"),
-            Parsed::Research { .. } | Parsed::Make { .. } => panic!("no research or made file in this list"),
+            Parsed::Research { .. } | Parsed::Make { .. } | Parsed::Download { .. } | Parsed::EmailMany { .. } => panic!("no research or made file in this list"),
         }
     }
     assert_eq!(std::fs::read_to_string(d.join("Δοκιμή").join("a.txt")).unwrap(), "γεια");
@@ -542,5 +542,51 @@ fn many_files_renamed_by_one_rule_wait_for_the_press_and_refuse_a_path() {
         ("r5", json!({ "folder": "Documents/reports", "template": "   " })),
     ] {
         assert_eq!(a.receive(cmd(id, "rename_many", args)).status, "refused", "{id}");
+    }
+}
+
+#[test]
+fn a_download_is_a_document_or_media_never_a_program() {
+    use iowork_agent::download::file_name;
+    assert_eq!(file_name(None, "https://x.gr/files/%CE%A4%CE%B9%CE%BC%CE%AD%CF%82.pdf", None, "application/pdf").unwrap(), "Τιμές.pdf");
+    assert_eq!(file_name(None, "https://x.gr/get?id=4", Some("attachment; filename=\"menu.docx\""), "application/octet-stream").unwrap(), "menu.docx");
+    assert_eq!(file_name(None, "https://x.gr/get", Some("attachment; filename*=UTF-8''%CE%91.xlsx"), "application/octet-stream").unwrap(), "Α.xlsx");
+    assert_eq!(file_name(None, "https://x.gr/report", None, "application/pdf").unwrap(), "report.pdf");
+    assert_eq!(file_name(None, "https://x.gr/download.php?id=3", None, "application/pdf").unwrap(), "download.pdf");
+    assert_eq!(file_name(Some("Κατάλογος.pdf"), "https://x.gr/a.pdf", None, "application/pdf").unwrap(), "Κατάλογος.pdf");
+    for (url, disp, ct) in [
+        ("https://x.gr/setup.exe", None, "application/octet-stream"),
+        ("https://x.gr/app.dmg", None, "application/x-apple-diskimage"),
+        ("https://x.gr/a.zip", None, "application/zip"),
+        ("https://x.gr/get", Some("attachment; filename=\"run.command\""), "application/pdf"),
+        ("https://x.gr/x.sh", None, "text/plain"),
+        ("https://x.gr/get", Some("attachment; filename=\"../../evil.pdf\""), "application/pdf"),
+    ] {
+        assert!(file_name(None, url, disp, ct).is_none(), "{url} {disp:?}");
+    }
+    // the step itself: https only, a folder inside, a name that is a document
+    let (_docs, mut a) = setup();
+    assert_eq!(a.receive(cmd("d1", "download", json!({ "url": "https://x.gr/a.pdf", "folder": "Documents/reports" }))).status, "awaiting_approval");
+    for (id, args) in [
+        ("d2", json!({ "url": "http://x.gr/a.pdf", "folder": "Documents" })),
+        ("d3", json!({ "url": "https://x.gr/a.pdf", "folder": "/etc" })),
+        ("d4", json!({ "url": "https://x.gr/a", "folder": "Documents", "name": "setup.exe" })),
+        ("d5", json!({ "url": "file:///etc/passwd", "folder": "Documents" })),
+    ] {
+        assert_eq!(a.receive(cmd(id, "download", args)).status, "refused", "{id}");
+    }
+}
+
+#[test]
+fn emails_to_a_list_read_one_to_three_text_files_inside_the_folders() {
+    let (_docs, mut a) = setup();
+    assert_eq!(a.receive(cmd("m1", "email_many", json!({ "task": "ευχαριστήριο", "sources": ["Documents/reports/q3.txt"] }))).status, "awaiting_approval");
+    for (id, args) in [
+        ("m2", json!({ "task": "x", "sources": [] })),
+        ("m3", json!({ "task": "x", "sources": ["Documents/photo.jpg"] })),
+        ("m4", json!({ "task": "x", "sources": ["/etc/passwd.txt"] })),
+        ("m5", json!({ "task": " ", "sources": ["Documents/reports/q3.txt"] })),
+    ] {
+        assert_eq!(a.receive(cmd(id, "email_many", args)).status, "refused", "{id}");
     }
 }

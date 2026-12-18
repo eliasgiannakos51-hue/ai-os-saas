@@ -18,7 +18,7 @@ import { reserveCredits, settleReservation, releaseReservation } from "@/lib/bil
 import { resolveLanguage } from "@/lib/text/resolve-language";
 import { authenticateDevice } from "@/lib/iowork/device-auth";
 import { RESEARCH_SEARCHES, researchSystemPrompt } from "@/lib/iowork/research";
-import { asksForSeo, pageInTask, seoBrief, seoFacts } from "@/lib/iowork/seo";
+import { asksForSeo, pageInTask, pageText, seoBrief, seoFacts } from "@/lib/iowork/seo";
 import { readPublicHtml } from "@/lib/rebuild/reference";
 
 export const dynamic = "force-dynamic";
@@ -97,8 +97,18 @@ export async function POST(request: Request) {
     // through the Rebuild tool's guard (public https only), and measured
     // (lib/iowork/seo.ts); the model gets the measurements as facts.
     let question = task;
-    const page = asksForSeo(task) ? pageInTask(task) : null;
-    if (page) {
+    const seo = asksForSeo(task);
+    const page = pageInTask(task);
+    if (page && !seo) {
+      // A PAGE THE PERSON NAMED, READ WHOLE (2026-12-18, «Ανάγνωση
+      // ιστοσελίδων — εξαγωγή πληροφοριών»): its words go to the model with
+      // the task, so it answers from the page itself, not from a summary.
+      const read = await readPublicHtml(page).catch(() => ({ ok: false as const, reason: "unreachable" as const }));
+      question = read.ok
+        ? `${task}\n\nTHE PAGE ${read.url}, AS IT READS NOW (read by IONEXA):\n${pageText(read.html)}\n\nAnswer from this page first; search the web only for what it does not say.`
+        : `${task}\n\n(The page ${page} could not be read directly: ${read.reason}. Use the web search.)`;
+    }
+    if (page && seo) {
       const read = await readPublicHtml(page).catch(() => ({ ok: false as const, reason: "unreachable" as const }));
       question = read.ok
         ? `${task}\n\n${seoBrief(seoFacts(read.url, read.html))}\n\nWrite the SEO report from these measurements: what is right, what to fix (each fix concrete — the new title, the new description, the missing H1 text), then the keywords this page should target (search the web for what people search and who ranks), and the 3–5 competitors that rank for them.`

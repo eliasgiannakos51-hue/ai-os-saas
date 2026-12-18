@@ -97,12 +97,13 @@ export function madeFiles(command: IoworkCommand, result: Result): string[] {
   const reported = Array.isArray(result?.steps) ? (result!.steps as { status?: unknown; result?: { saved?: unknown } }[]) : null;
   const out: string[] = [];
   stepsOf(command).forEach((st, i) => {
-    if (st.kind !== "write_file" && st.kind !== "research" && st.kind !== "make_file") return;
+    if (st.kind !== "write_file" && st.kind !== "research" && st.kind !== "make_file" && st.kind !== "download") return;
     const r = reported ? reported[i] : null;
     if (reported && r?.status !== "done") return;
     const saved = typeof r?.result?.saved === "string" && !r.result.saved.startsWith("/") ? r.result.saved : null;
     const path = saved ?? (typeof st.args?.path === "string" ? st.args.path : null);
-    if (path && /\.(txt|md|rtf|csv|json|pdf|png|svg|jpe?g|gif|docx?|xlsx?|pptx?)$/i.test(path) && !out.includes(path)) out.push(path);
+    // A download names no path before it runs: only what the computer saved.
+    if (path && /\.(txt|md|rtf|csv|json|pdf|png|svg|jpe?g|gif|webp|heic|docx?|xlsx?|pptx?|odt|ods|odp|epub|mp3|m4a|wav|mp4|mov|webm)$/i.test(path) && !out.includes(path)) out.push(path);
   });
   return out.slice(0, 12);
 }

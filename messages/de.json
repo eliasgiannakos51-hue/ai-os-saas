@@ -5473,7 +5473,33 @@
       "closingMissed": "Das wurde nicht erledigt:",
       "closingPages": "Die geöffneten Seiten:",
       "suggestion4": "Erstelle auf dem Schreibtisch eine Excel-Datei „Ausgaben.xlsx“ mit Monatsausgaben, Summe und 19 % MwSt. als Formeln",
-      "suggestion5": "Übersetze „Angebot.docx“ aus Dokumente ins Englische als neue Word-Datei"
+      "suggestion5": "Übersetze „Angebot.docx“ aus Dokumente ins Englische als neue Word-Datei",
+      "schedule": {
+        "repeat": "Automatisch wiederholen",
+        "which": "An welchen Tagen?",
+        "everyDay": "Jeden Tag",
+        "at": "Uhrzeit",
+        "how": "Dieselben Schritte laufen erneut auf demselben Computer, wenn er zu dieser Zeit an und verbunden ist.",
+        "save": "Speichern",
+        "saving": "Wird gespeichert…",
+        "cancel": "Abbrechen",
+        "saved": "Läuft wieder von selbst — zum ersten Mal: {when}",
+        "failed": "Nicht gespeichert — versuch es noch einmal.",
+        "tooMany": "Du hast schon 20 geplante Aufgaben — lösche zuerst eine.",
+        "migrationMissing": "Eine Migration fehlt (20261218000000_iowork_schedules.sql).",
+        "listTitle": "{count, plural, one {# geplante Aufgabe} other {# geplante Aufgaben}}",
+        "next": "nächste: {when}",
+        "remove": "Löschen",
+        "days": {
+          "mon": "Mo",
+          "tue": "Di",
+          "wed": "Mi",
+          "thu": "Do",
+          "fri": "Fr",
+          "sat": "Sa",
+          "sun": "So"
+        }
+      }
     },
     "notes": {
       "title": "Notizen",

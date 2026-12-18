@@ -35,6 +35,68 @@ export const MAKER: Record<MakeKind, { maker: "document" | "sheet" | "deck" | "g
   png: { maker: "graphic", action: "ioworkGraphic", feature: "iowork_graphic" },
 };
 
+/**
+ * PERSONAL EMAILS TO A LIST (2026-12-18): an `email_many` step is made by
+ * the same route as a file — its sources are the person's list — and comes
+ * back as emails the computer opens one by one in its mail app.
+ */
+export const EMAILS_MAKER = { maker: "emails", action: "ioworkEmails", feature: "iowork_emails" } as const;
+/** Emails one list step may write (the computer opens each as a window). */
+export const MAX_LIST_EMAILS = 25;
+
+export const WRITE_EMAILS_TOOL = {
+  name: "write_emails",
+  description: "One email for each person in the list, ready for the person to read and send.",
+  inputSchema: {
+    type: "object",
+    properties: {
+      emails: {
+        type: "array",
+        description: `At most ${MAX_LIST_EMAILS}, one per person, in the list's order.`,
+        items: {
+          type: "object",
+          properties: { to: { type: "string", description: "That person's address EXACTLY as it is in the file." }, subject: { type: "string" }, body: { type: "string" } },
+          required: ["to", "subject", "body"],
+        },
+      },
+    },
+    required: ["emails"],
+  },
+} as const;
+
+export const EMAILS_SYSTEM_PROMPT = [
+  "You write personal emails for a person to send, one to each recipient in THEIR OWN list (given below as a file).",
+  "- Only addresses that are in the file, copied exactly; never invent, guess or complete one. A row with no address gets no email.",
+  `- At most ${MAX_LIST_EMAILS}; if the list is longer, the first ${MAX_LIST_EMAILS} in its order.`,
+  "- Each email uses that person's own details from the file (name, company, amount, date, product…) where the task asks; a greeting with their name when the file has it.",
+  "- Plain text, short paragraphs, in the language the task is written in unless it says otherwise; a subject line per email. No placeholders like [Name] left in.",
+  "- Nothing the person did not ask for: no promises, discounts or dates they did not give.",
+].join("\n");
+
+/**
+ * The emails to open: each a plain address that IS in the list's words
+ * (case-blind), never twice, at most MAX_LIST_EMAILS, subject and text
+ * capped as the computer's mail link caps them (system.rs mail_link).
+ */
+export function keepListEmails(raw: unknown, listText: string): { to: string; subject: string; body: string }[] {
+  // Addresses compared case-blind by the regex's i flag (an address, not text a person searches).
+  const inList = (address: string) => new RegExp(address.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i").test(listText);
+  const seen = new Set<string>();
+  const out: { to: string; subject: string; body: string }[] = [];
+  for (const e of Array.isArray(raw) ? raw : []) {
+    const x = e as { to?: unknown; subject?: unknown; body?: unknown };
+    const to = typeof x?.to === "string" ? x.to.trim() : "";
+    const body = typeof x?.body === "string" ? x.body.trim() : "";
+    const key = [...seen].find((s) => new RegExp(`^${s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`, "i").test(to));
+    if (!to || !body || key !== undefined || !inList(to)) continue;
+    if (!(to.length <= 254 && /^[\p{L}\p{N}._+-]+@[\p{L}\p{N}._+-]+$/u.test(to) && /@[^.-][^@]*\.[^@]*[^.-]$/.test(to))) continue;
+    seen.add(to);
+    out.push({ to, subject: typeof x.subject === "string" ? [...x.subject.trim()].slice(0, 300).join("") : "", body: [...body].slice(0, 20_000).join("") });
+    if (out.length >= MAX_LIST_EMAILS) break;
+  }
+  return out;
+}
+
 /** Slides in a deck IOWork makes when the person names no number. */
 export const DECK_SLIDES = 8;
 

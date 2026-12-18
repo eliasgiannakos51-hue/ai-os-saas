@@ -1,5 +1,6 @@
 "use client";
 
+import { RepeatThis, ScheduleList } from "@/components/pilot/iowork-schedules";
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { formatDateTime } from "@/lib/format-number";
@@ -117,7 +118,7 @@ function touchedFolders(command: IoworkCommand): string[] {
   for (const st of steps) {
     const a = st.args ?? {};
     if (st.kind === "create_dir" || st.kind === "open_folder") add(a.path, true);
-    else if (st.kind === "screenshot") add(a.folder, true);
+    else if (st.kind === "screenshot" || st.kind === "download" || st.kind === "rename_many") add(a.folder, true);
     else if (st.kind === "write_file" || st.kind === "rename" || st.kind === "research" || st.kind === "make_file") add(a.path, false);
     else if (st.kind === "copy" || st.kind === "move") add(a.to, false);
   }
@@ -851,6 +852,7 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
       )}
 
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        {computers && <ScheduleList colours={{ ...C, onBlue: C.text }} />}
         {messages.length === 0 && (
           <div className="text-center py-16 space-y-4">
             <Monitor className="mx-auto h-12 w-12" style={{ color: C.border }} />
@@ -1070,6 +1072,8 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
                               </div>
                             </>
                           )}
+                          {/* The same steps again, on chosen days (api/iowork/schedules). */}
+                          {msg.status === "computerDone" && msg.computer.commandId && <RepeatThis commandId={msg.computer.commandId} colours={{ ...C, onBlue: C.text }} />}
                         </div>
                       </>
                     )}

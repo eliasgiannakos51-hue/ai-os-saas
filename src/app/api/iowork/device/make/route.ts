@@ -18,7 +18,7 @@ import { effectiveCreditPriceEurForAccount } from "@/lib/billing/credit-formula"
 import { reserveCredits, settleReservation, releaseReservation } from "@/lib/billing/reservations";
 import { resolveLanguage } from "@/lib/text/resolve-language";
 import { authenticateDevice } from "@/lib/iowork/device-auth";
-import { IMAGE_SOURCE_KINDS, MAKER, MAKE_SOURCES, MAX_MADE_BYTES, MAX_SOURCE_BYTES, makeKindOf, slidesAsked, sourceKindOf, taskWithSources, type MakeKind, type SourceKind } from "@/lib/iowork/make";
+import { EMAILS_MAKER, EMAILS_SYSTEM_PROMPT, IMAGE_SOURCE_KINDS, MAKER, WRITE_EMAILS_TOOL, keepListEmails, MAKE_SOURCES, MAX_MADE_BYTES, MAX_SOURCE_BYTES, makeKindOf, slidesAsked, sourceKindOf, taskWithSources, type MakeKind, type SourceKind } from "@/lib/iowork/make";
 import { ExtractionError, extractText } from "@/lib/files/extract";
 import { sniffFileType } from "@/lib/files/file-types";
 import { writeDocument } from "@/lib/documents/write-call";
@@ -64,6 +64,9 @@ const MAKES_PER_COMMAND = 100;
 
 type Made = { ok: true; bytes: Uint8Array } | { ok: false; kind: "aborted" | "provider" | "unusable"; detail: string };
 
+/** The model that writes personal emails to a list. */
+const EMAILS_MODEL = "claude-sonnet-4-6";
+
 /** The model that draws a logo or graphic as SVG. */
 const GRAPHIC_MODEL = "claude-sonnet-4-6";
 /** A .png of a drawing: this wide, in pixels (sharp renders the SVG). */
@@ -92,16 +95,19 @@ export async function POST(request: Request) {
       .select("id, user_id, kind, args, status")
       .eq("id", body.commandId)
       .eq("device_id", device.id)
-      .in("kind", ["make_file", "batch"])
+      .in("kind", ["make_file", "email_many", "batch"])
       .maybeSingle();
     if (!command || command.status !== "running") return NextResponse.json({ ok: false, code: "not_running" }, { status: 409 });
     const stepIndex = typeof body.stepIndex === "number" && Number.isInteger(body.stepIndex) ? body.stepIndex : null;
     const stored = command.kind === "batch"
       ? (stepIndex !== null ? (command.args as { steps?: { kind?: unknown; args?: { task?: unknown; path?: unknown; sources?: unknown } }[] })?.steps?.[stepIndex] : undefined)
       : { kind: "make_file", args: command.args as { task?: unknown; path?: unknown; sources?: unknown } };
-    const task = stored?.kind === "make_file" && typeof stored.args?.task === "string" ? stored.args.task : "";
+    // An email_many step (2026-12-18) is made here too: its sources are the
+    // person's list, and it comes back as emails, not a file.
+    const many = stored?.kind === "email_many";
+    const task = (stored?.kind === "make_file" || many) && typeof stored?.args?.task === "string" ? stored.args.task : "";
     const kind: MakeKind | null = stored?.kind === "make_file" && typeof stored.args?.path === "string" ? makeKindOf(stored.args.path) : null;
-    if (!task || !kind) return NextResponse.json({ ok: false, code: "not_running" }, { status: 409 });
+    if (!task || (!kind && !many)) return NextResponse.json({ ok: false, code: "not_running" }, { status: 409 });
     // The files it is made from: ONLY those named in the step the person
     // confirmed — a name the computer adds is refused, a named one it did
     // not send is refused — and never more than the computer may send.
@@ -137,13 +143,15 @@ export async function POST(request: Request) {
     // Words of the sources, approximated before reading them (3 MB of a
     // .docx is far fewer words; the cap in taskWithSources is the ceiling).
     const sourceChars = files.length ? 60_000 : 0;
-    const how = MAKER[kind];
+    const how = many || !kind ? EMAILS_MAKER : MAKER[kind];
     const plan = await resolveEffectivePlan(user);
     const pricingConfig = resolvePricingConfig();
     const sheetSystem = kind === "xlsx" ? buildWorkbookSystemPrompt(locale) : buildSheetSystemPrompt(locale);
     const sheetMessageEstimate = buildSheetMessage(task, {}, null).length + sourceChars;
     const estimate =
-      how.maker === "document"
+      how.maker === "emails"
+        ? estimateForAction("ioworkEmails", { model: EMAILS_MODEL, inputChars: EMAILS_SYSTEM_PROMPT.length + task.length + sourceChars, planSlug: plan?.slug ?? null }, pricingConfig, plan ? effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricingConfig) : undefined)
+        : how.maker === "document"
         ? estimateForAction("documentGenerate", { model: DOCUMENT_MODEL, inputChars: docEstimateInputChars(task.length + sourceChars), planSlug: plan?.slug ?? null }, pricingConfig, plan ? effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricingConfig) : undefined)
         : how.maker === "sheet"
           ? estimateForAction("sheetBuild", { model: SHEET_BUILD_MODEL, inputChars: sheetSystem.length + sheetMessageEstimate + 12_000, planSlug: plan?.slug ?? null }, pricingConfig, plan ? effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricingConfig) : undefined)
@@ -155,7 +163,7 @@ export async function POST(request: Request) {
     if (!bypassCredits && plan) {
       const check = await hasEnoughCredits(user.id, estimate.reserveCredits, plan);
       if (!check.ok) return NextResponse.json({ ok: false, code: "insufficient_credits", say: "Δεν φτάνουν τα credits για να φτιαχτεί αυτό το αρχείο." }, { status: 402 });
-      const reservation = await reserveCredits(user.id, estimate.reserveCredits, how.feature, { kind });
+      const reservation = await reserveCredits(user.id, estimate.reserveCredits, how.feature, { kind: kind ?? "emails" });
       if (!reservation.ok) return NextResponse.json({ ok: false, code: "insufficient_credits" }, { status: 402 });
       reservationId = reservation.reservationId;
     }
@@ -168,10 +176,22 @@ export async function POST(request: Request) {
       for (const f of files) read.push(await readSource(f.name, f.bytes, costs, user.id));
       const unread = read.find((r): r is { ok: false; say: string } => !r.ok);
       if (unread) {
-        await settleReservation({ userId: user.id, reservationId, feature: how.feature, costs, plan, bypassCharge: bypassCredits, metadata: { via: "iowork_make", kind, outcome: "unreadable_source", bytes: 0 } });
+        await settleReservation({ userId: user.id, reservationId, feature: how.feature, costs, plan, bypassCharge: bypassCredits, metadata: { via: "iowork_make", kind: kind ?? "emails", outcome: "unreadable_source", bytes: 0 } });
         return NextResponse.json({ ok: false, code: "unreadable", say: unread.say }, { status: 422 });
       }
-      const full = taskWithSources(task, read.filter((r): r is { ok: true; name: string; text: string } => r.ok));
+      const texts = read.filter((r): r is { ok: true; name: string; text: string } => r.ok);
+      const full = taskWithSources(task, texts);
+      if (many || !kind) {
+        const out = await makeEmails(full, texts.map((t) => t.text).join("\n"), costs, user.id);
+        if (!out.ok && out.kind !== "unusable") {
+          await releaseReservation(user.id, reservationId);
+          logApiError("/api/iowork/device/make", new Error(out.detail), { kind: "emails" });
+          return NextResponse.json({ ok: false, code: "no_answer", say: "Το IONEXA δεν μπόρεσε να γράψει τα email αυτή τη στιγμή — ξαναστείλ' το σε λίγο." }, { status: 502 });
+        }
+        await settleReservation({ userId: user.id, reservationId, feature: how.feature, costs, plan, bypassCharge: bypassCredits, metadata: { via: "iowork_make", kind: "emails", outcome: out.ok ? "made" : "unusable", emails: out.ok ? out.emails.length : 0 } });
+        if (!out.ok) return NextResponse.json({ ok: false, code: "unusable", say: "Δεν βρέθηκαν διευθύνσεις email στο αρχείο — βάλε μια στήλη με τα email και ξαναστείλ' το." }, { status: 422 });
+        return NextResponse.json({ ok: true, kind: "emails", emails: out.emails });
+      }
       made =
         how.maker === "document"
           ? await makeDocument(kind, full, locale, costs, user.id)
@@ -341,6 +361,32 @@ async function makeGraphic(kind: MakeKind, task: string, costs: CostAccumulator,
   } catch (err) {
     return { ok: false, kind: "unusable", detail: `png: ${String(err)}` };
   }
+}
+
+/**
+ * Personal emails to the person's list: one forced-tool call, then only
+ * emails whose address is a plain one AND appears in the list's own words
+ * (never one the model made up), each once, at most MAX_LIST_EMAILS.
+ */
+async function makeEmails(task: string, listText: string, costs: CostAccumulator, userId: string): Promise<{ ok: true; emails: { to: string; subject: string; body: string }[] } | { ok: false; kind: "aborted" | "provider" | "unusable"; detail: string }> {
+  const outcome = await runCompletion(
+    {
+      purpose: "create",
+      model: EMAILS_MODEL,
+      maxTokens: 16000,
+      system: [{ type: "text", text: EMAILS_SYSTEM_PROMPT }],
+      messages: [{ role: "user", content: task }],
+      tools: [WRITE_EMAILS_TOOL],
+      toolChoice: { type: "tool", name: WRITE_EMAILS_TOOL.name },
+      requires: ["tool_calling"],
+    },
+    { userId },
+  );
+  if (!outcome.ok) return { ok: false, kind: outcome.kind === "aborted" ? "aborted" : "provider", detail: `${outcome.kind}: ${outcome.detail}` };
+  costs.record("generation", outcome.usage, outcome.reportedModel || outcome.model);
+  const input = outcome.toolCalls.find((c) => c.name === WRITE_EMAILS_TOOL.name)?.input as { emails?: unknown } | undefined;
+  const emails = keepListEmails(input?.emails, listText);
+  return emails.length ? { ok: true, emails } : { ok: false, kind: "unusable", detail: "no address from the list" };
 }
 
 /** A written document as Markdown text, for a .md or .txt report. */

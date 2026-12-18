@@ -489,6 +489,12 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
   },
   {
     kind: "table",
+    table: "iowork_schedules",
+    migration: "20261218000000_iowork_schedules.sql",
+    breaks: "«Κάν' το αυτόματα» under a finished IOWork list says a migration is missing, and no scheduled IOWork work runs: the cron finds no table and stores nothing",
+  },
+  {
+    kind: "table",
     table: "telegram_links",
     migration: "20261031000001_telegram_link.sql",
     breaks: "The whole Connect page goes down to a «not ready yet» Telegram section: the account can connect no chat, and a chat that was connected before loses the right to command Ionexa with nothing on screen saying why",

@@ -221,6 +221,26 @@ impl Client {
         base64_decode(data).ok_or_else(|| ClientError::Network("IONEXA sent a file that does not decode".into()))
     }
 
+    /// Personal emails to a list (an email_many step): IONEXA writes them
+    /// from the sources, through the same route as a made file.
+    pub fn emails(&self, token: &str, command_id: &str, step_index: Option<usize>, sources: &[(String, Vec<u8>)]) -> Result<Vec<(String, String, String)>, ClientError> {
+        let sources: Vec<serde_json::Value> = sources.iter().map(|(name, b)| json!({ "name": name, "data": base64_encode(b) })).collect();
+        let v: serde_json::Value = self
+            .agent
+            .post(&format!("{}/api/iowork/device/make", self.base))
+            .timeout(Duration::from_secs(295))
+            .set("Authorization", &format!("Bearer {token}"))
+            .send_json(json!({ "commandId": command_id, "stepIndex": step_index, "sources": sources }))
+            .map_err(err)?
+            .into_json()
+            .map_err(|e| ClientError::Network(e.to_string()))?;
+        let list = v["emails"].as_array().ok_or_else(|| ClientError::Network("IONEXA sent no emails".into()))?;
+        Ok(list
+            .iter()
+            .filter_map(|e| Some((e["to"].as_str()?.to_string(), e["subject"].as_str().unwrap_or("").to_string(), e["body"].as_str()?.to_string())))
+            .collect())
+    }
+
     pub fn report(&self, token: &str, report: &Report) -> Result<(), ClientError> {
         self.agent
             .post(&format!("{}/api/iowork/device/result", self.base))

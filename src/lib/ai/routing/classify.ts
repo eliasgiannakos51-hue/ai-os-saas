@@ -116,6 +116,7 @@ export const FEATURE_TIERS: Record<string, Tier> = {
   iowork_step: "complex",
   iowork_research: "complex",
   iowork_graphic: "complex",
+  iowork_emails: "complex",
   create_precheck: "simple",
   import_map: "simple",
   text_action: "simple",

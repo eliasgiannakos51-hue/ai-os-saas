@@ -19,10 +19,11 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 pub const MAX_READ: u64 = 1_000_000;
-/// A file IOWork writes: 8 MB, the same as IONEXA's MAX_MADE_BYTES
-/// (src/lib/iowork/make.ts) — was 1 MB, which would have refused a made
+/// A file IOWork writes: 50 MB — a download's limit (the agent crate's
+/// download.rs, MAX_DOWNLOAD), and above IONEXA's MAX_MADE_BYTES
+/// (src/lib/iowork/make.ts). Was 1 MB, which would have refused a made
 /// PowerPoint or PDF over it after it had been paid for (2026-12-18 review).
-pub const MAX_WRITE: usize = 8 * 1024 * 1024;
+pub const MAX_WRITE: usize = 50 * 1024 * 1024;
 pub const MAX_RESULTS: usize = 200;
 const MAX_DEPTH: usize = 12;
 
@@ -328,7 +329,7 @@ fn next_slot(root: &Path, plan_id: &str) -> Result<PathBuf, Refusal> {
 /// Kinds of file the closing message may open in their own app: text,
 /// pictures, office documents, PDFs. Not a script, app, installer or link.
 pub fn is_document(p: &Path) -> bool {
-    const DOCS: &[&str] = &["txt", "md", "rtf", "csv", "json", "pdf", "png", "svg", "jpg", "jpeg", "gif", "heic", "webp", "docx", "doc", "xlsx", "xls", "pptx", "ppt", "pages", "numbers", "key", "odt", "ods"];
+    const DOCS: &[&str] = &["txt", "md", "rtf", "csv", "json", "pdf", "png", "svg", "jpg", "jpeg", "gif", "heic", "webp", "docx", "doc", "xlsx", "xls", "pptx", "ppt", "pages", "numbers", "key", "odt", "ods", "odp", "epub", "mp3", "m4a", "wav", "mp4", "mov", "webm"];
     p.extension().and_then(|e| e.to_str()).map(|e| DOCS.contains(&e.to_ascii_lowercase().as_str())).unwrap_or(false)
 }
 

@@ -5473,7 +5473,33 @@
       "closingMissed": "Isto não foi feito:",
       "closingPages": "As páginas que abriu:",
       "suggestion4": "No Ambiente de trabalho, faz um Excel «Despesas.xlsx» com as despesas mensais, o total e o IVA de 23% com fórmulas",
-      "suggestion5": "Traduz para inglês «Proposta.docx» dos Documentos num novo Word"
+      "suggestion5": "Traduz para inglês «Proposta.docx» dos Documentos num novo Word",
+      "schedule": {
+        "repeat": "Fazer automaticamente",
+        "which": "Que dias?",
+        "everyDay": "Todos os dias",
+        "at": "Hora",
+        "how": "Os mesmos passos voltam a correr no mesmo computador, se estiver ligado e ligado à rede a essa hora.",
+        "save": "Guardar",
+        "saving": "A guardar…",
+        "cancel": "Cancelar",
+        "saved": "Volta a correr sozinho — primeira vez: {when}",
+        "failed": "Não foi guardado — tenta de novo.",
+        "tooMany": "Já tens 20 tarefas agendadas — apaga uma primeiro.",
+        "migrationMissing": "Falta uma migração (20261218000000_iowork_schedules.sql).",
+        "listTitle": "{count, plural, one {# tarefa agendada} other {# tarefas agendadas}}",
+        "next": "próxima: {when}",
+        "remove": "Apagar",
+        "days": {
+          "mon": "Seg",
+          "tue": "Ter",
+          "wed": "Qua",
+          "thu": "Qui",
+          "fri": "Sex",
+          "sat": "Sáb",
+          "sun": "Dom"
+        }
+      }
     },
     "notes": {
       "title": "Notas",

@@ -16,5 +16,6 @@
 
 pub mod agent;
 pub mod client;
+pub mod download;
 pub mod screen_task;
 pub mod wire;

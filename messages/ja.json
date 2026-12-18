@@ -5473,7 +5473,33 @@
       "closingMissed": "できなかったこと：",
       "closingPages": "開いたページ：",
       "suggestion4": "デスクトップに月々の支出・合計・消費税10%を数式で入れたExcel「支出.xlsx」を作って",
-      "suggestion5": "書類フォルダの「見積書.docx」を英語に翻訳して新しいWordにして"
+      "suggestion5": "書類フォルダの「見積書.docx」を英語に翻訳して新しいWordにして",
+      "schedule": {
+        "repeat": "自動で繰り返す",
+        "which": "何曜日？",
+        "everyDay": "毎日",
+        "at": "時刻",
+        "how": "その時刻にコンピュータが起動して接続されていれば、同じ手順が同じコンピュータで再び実行されます。",
+        "save": "保存",
+        "saving": "保存中…",
+        "cancel": "キャンセル",
+        "saved": "自動で再実行されます — 初回：{when}",
+        "failed": "保存できませんでした — もう一度お試しください。",
+        "tooMany": "予定された作業がすでに20件あります — 先に1件削除してください。",
+        "migrationMissing": "マイグレーションが不足しています（20261218000000_iowork_schedules.sql）。",
+        "listTitle": "{count, plural, other {予定された作業 #件}}",
+        "next": "次回：{when}",
+        "remove": "削除",
+        "days": {
+          "mon": "月",
+          "tue": "火",
+          "wed": "水",
+          "thu": "木",
+          "fri": "金",
+          "sat": "土",
+          "sun": "日"
+        }
+      }
     },
     "notes": {
       "title": "メモ",

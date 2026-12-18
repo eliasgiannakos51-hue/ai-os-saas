@@ -5473,7 +5473,33 @@
       "closingMissed": "Esto no se hizo:",
       "closingPages": "Las páginas que abrió:",
       "suggestion4": "En el Escritorio, haz un Excel «Gastos.xlsx» con los gastos mensuales, el total y el IVA del 21 % con fórmulas",
-      "suggestion5": "Traduce al inglés «Oferta.docx» de Documentos en un Word nuevo"
+      "suggestion5": "Traduce al inglés «Oferta.docx» de Documentos en un Word nuevo",
+      "schedule": {
+        "repeat": "Hacerlo automáticamente",
+        "which": "¿Qué días?",
+        "everyDay": "Todos los días",
+        "at": "Hora",
+        "how": "Los mismos pasos se repetirán en el mismo ordenador, si está encendido y conectado a esa hora.",
+        "save": "Guardar",
+        "saving": "Guardando…",
+        "cancel": "Cancelar",
+        "saved": "Se repetirá solo — primera vez: {when}",
+        "failed": "No se guardó — inténtalo de nuevo.",
+        "tooMany": "Ya tienes 20 tareas programadas — borra una primero.",
+        "migrationMissing": "Falta una migración (20261218000000_iowork_schedules.sql).",
+        "listTitle": "{count, plural, one {# tarea programada} other {# tareas programadas}}",
+        "next": "próxima: {when}",
+        "remove": "Borrar",
+        "days": {
+          "mon": "Lun",
+          "tue": "Mar",
+          "wed": "Mié",
+          "thu": "Jue",
+          "fri": "Vie",
+          "sat": "Sáb",
+          "sun": "Dom"
+        }
+      }
     },
     "notes": {
       "title": "Notas",

@@ -5473,7 +5473,33 @@
       "closingMissed": "Ceci n’a pas été fait :",
       "closingPages": "Les pages ouvertes :",
       "suggestion4": "Sur le Bureau, fais un Excel « Dépenses.xlsx » avec les dépenses mensuelles, le total et la TVA à 20 % en formules",
-      "suggestion5": "Traduis en anglais « Offre.docx » des Documents dans un nouveau Word"
+      "suggestion5": "Traduis en anglais « Offre.docx » des Documents dans un nouveau Word",
+      "schedule": {
+        "repeat": "Le faire automatiquement",
+        "which": "Quels jours ?",
+        "everyDay": "Tous les jours",
+        "at": "Heure",
+        "how": "Les mêmes étapes reprendront sur le même ordinateur, s’il est allumé et connecté à cette heure-là.",
+        "save": "Enregistrer",
+        "saving": "Enregistrement…",
+        "cancel": "Annuler",
+        "saved": "Ça reprendra tout seul — première fois : {when}",
+        "failed": "Non enregistré — réessaie.",
+        "tooMany": "Tu as déjà 20 tâches programmées — supprimes-en une d’abord.",
+        "migrationMissing": "Il manque une migration (20261218000000_iowork_schedules.sql).",
+        "listTitle": "{count, plural, one {# tâche programmée} other {# tâches programmées}}",
+        "next": "prochaine : {when}",
+        "remove": "Supprimer",
+        "days": {
+          "mon": "Lun",
+          "tue": "Mar",
+          "wed": "Mer",
+          "thu": "Jeu",
+          "fri": "Ven",
+          "sat": "Sam",
+          "sun": "Dim"
+        }
+      }
     },
     "notes": {
       "title": "Notes perso",

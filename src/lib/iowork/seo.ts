@@ -117,6 +117,13 @@ export function seoFacts(url: string, html: string): SeoFacts {
   };
 }
 
+/** The words of a page as a reader sees them (no scripts, styles or menus' markup), at most `max` characters. */
+export function pageText(html: string, max = 60_000): string {
+  const body = (/<body\b[\s\S]*<\/body>/i.exec(html)?.[0] ?? html).replace(/<(script|style|noscript|template|svg)\b[\s\S]*?<\/\1>/gi, " ");
+  const withBreaks = body.replace(/<\/(p|div|li|h[1-6]|tr|section|article|br)\s*>|<br\s*\/?>/gi, "\n").replace(/<(td|th)\b[^>]*>/gi, " | ");
+  return decode(withBreaks.replace(/<[^>]*>/g, " ")).replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim().slice(0, max);
+}
+
 /** The facts as the model reads them, with what a good page has beside each. */
 export function seoBrief(f: SeoFacts): string {
   const yes = (b: boolean) => (b ? "yes" : "NO");

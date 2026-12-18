@@ -5473,7 +5473,33 @@
       "closingMissed": "Questo non è stato fatto:",
       "closingPages": "Le pagine aperte:",
       "suggestion4": "Sulla Scrivania crea un Excel «Spese.xlsx» con le spese mensili, il totale e l'IVA al 22% con formule",
-      "suggestion5": "Traduci in inglese «Offerta.docx» da Documenti in un nuovo Word"
+      "suggestion5": "Traduci in inglese «Offerta.docx» da Documenti in un nuovo Word",
+      "schedule": {
+        "repeat": "Fallo in automatico",
+        "which": "Quali giorni?",
+        "everyDay": "Ogni giorno",
+        "at": "Ora",
+        "how": "Gli stessi passaggi ripartiranno sullo stesso computer, se a quell’ora è acceso e collegato.",
+        "save": "Salva",
+        "saving": "Salvataggio…",
+        "cancel": "Annulla",
+        "saved": "Ripartirà da solo — la prima volta: {when}",
+        "failed": "Non salvato — riprova.",
+        "tooMany": "Hai già 20 attività programmate — eliminane una prima.",
+        "migrationMissing": "Manca una migrazione (20261218000000_iowork_schedules.sql).",
+        "listTitle": "{count, plural, one {# attività programmata} other {# attività programmate}}",
+        "next": "prossima: {when}",
+        "remove": "Elimina",
+        "days": {
+          "mon": "Lun",
+          "tue": "Mar",
+          "wed": "Mer",
+          "thu": "Gio",
+          "fri": "Ven",
+          "sat": "Sab",
+          "sun": "Dom"
+        }
+      }
     },
     "notes": {
       "title": "Appunti",

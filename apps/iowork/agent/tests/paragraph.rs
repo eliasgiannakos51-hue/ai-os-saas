@@ -60,7 +60,7 @@ fn the_owners_paragraph_runs_and_undoes() {
             Parsed::Folders => results.push(Ok(agent.folders_json())),
             Parsed::Op(op) => results.push(agent.run_batch_op(&id, op, &desk)),
             Parsed::Screen(task) => screen.push(task),
-            Parsed::Research { .. } | Parsed::Make { .. } => panic!("no research or made file in this paragraph"),
+            Parsed::Research { .. } | Parsed::Make { .. } | Parsed::Download { .. } | Parsed::EmailMany { .. } => panic!("no research or made file in this paragraph"),
             Parsed::Batch(_) => panic!("no batch in a batch"),
         }
     }

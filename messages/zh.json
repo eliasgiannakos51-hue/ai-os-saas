@@ -5473,7 +5473,33 @@
       "closingMissed": "以下未完成：",
       "closingPages": "打开的页面：",
       "suggestion4": "在桌面做一个 Excel“支出.xlsx”，包含每月支出、合计和 13% 增值税公式",
-      "suggestion5": "把“文稿”里的“报价.docx”翻译成英文，存成新的 Word"
+      "suggestion5": "把“文稿”里的“报价.docx”翻译成英文，存成新的 Word",
+      "schedule": {
+        "repeat": "自动重复",
+        "which": "哪几天？",
+        "everyDay": "每天",
+        "at": "时间",
+        "how": "到时如果电脑开着并已连接，同样的步骤会在同一台电脑上再次运行。",
+        "save": "保存",
+        "saving": "正在保存…",
+        "cancel": "取消",
+        "saved": "将自动再次运行 — 第一次：{when}",
+        "failed": "未保存 — 请重试。",
+        "tooMany": "你已有 20 个计划任务 — 请先删除一个。",
+        "migrationMissing": "缺少一个迁移（20261218000000_iowork_schedules.sql）。",
+        "listTitle": "{count, plural, other {# 个计划任务}}",
+        "next": "下次：{when}",
+        "remove": "删除",
+        "days": {
+          "mon": "周一",
+          "tue": "周二",
+          "wed": "周三",
+          "thu": "周四",
+          "fri": "周五",
+          "sat": "周六",
+          "sun": "周日"
+        }
+      }
     },
     "notes": {
       "title": "笔记",

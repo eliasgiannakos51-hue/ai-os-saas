@@ -44,6 +44,14 @@ pub enum Parsed {
     /// `from`: files on the computer it is made from (read here, sent with
     /// the request), each a label inside the allowed folders.
     Make { task: String, label: String, from: Vec<String> },
+    /// A file from the web saved in a folder (2026-12-18, download.rs):
+    /// `url` checked https, `folder` a label inside the allowed folders,
+    /// `name` the file name the person gave, if any.
+    Download { url: String, folder: String, name: Option<String> },
+    /// Personal emails to the people in the person's own list (2026-12-18):
+    /// IONEXA writes them from `from` (read here, sent with the request),
+    /// the computer opens each in its mail app; the person presses Send.
+    EmailMany { task: String, from: Vec<String> },
     /// Several of the above in order, under ONE approval (the owner,
     /// 2026-12-04: «μία έγκριση στην αρχή, πολλά πράγματα μαζί»).
     Batch(Vec<Parsed>),
@@ -159,6 +167,46 @@ pub fn parse(cmd: &WireCommand, roots: &Roots) -> Result<Parsed, Refusal> {
                 }
             }
             return Ok(Parsed::Make { task: task.to_string(), label, from });
+        }
+        "email_many" => {
+            let task = s(a, "task")?.trim();
+            if task.is_empty() || task.chars().count() > 4000 {
+                return Err(Refusal::BadName);
+            }
+            let list = a.get("sources").and_then(Value::as_array).ok_or(Refusal::BadName)?;
+            if list.is_empty() || list.len() > MAX_SOURCES {
+                return Err(Refusal::BadName);
+            }
+            let mut from = Vec::new();
+            for f in list {
+                let f = f.as_str().ok_or(Refusal::BadName)?.to_string();
+                let ext = f.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
+                // A list is text: a spreadsheet, a table, a document — not a picture.
+                if !["docx", "xlsx", "pdf", "csv", "md", "txt"].contains(&ext.as_str()) {
+                    return Err(Refusal::BadName);
+                }
+                roots.from_label(&f)?;
+                from.push(f);
+            }
+            return Ok(Parsed::EmailMany { task: task.to_string(), from });
+        }
+        "download" => {
+            let url = iowork_core::system::web_page(s(a, "url")?)?;
+            let folder = s(a, "folder")?.to_string();
+            let named = roots.from_label(&folder)?; // inside the allowed folders, or asks for them
+            let _ = named;
+            let name = match a.get("name").and_then(Value::as_str).map(str::trim).filter(|n| !n.is_empty()) {
+                Some(n) => {
+                    iowork_core::guard::plain_name(n)?;
+                    let ext = n.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
+                    if !crate::download::DOWNLOAD_KINDS.contains(&ext.as_str()) {
+                        return Err(Refusal::BadName);
+                    }
+                    Some(n.to_string())
+                }
+                None => None,
+            };
+            return Ok(Parsed::Download { url, folder, name });
         }
         "research" => {
             let task = s(a, "task")?.trim();

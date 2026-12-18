@@ -38,6 +38,15 @@ export const IOWORK_COMMAND_KINDS = [
   // μετονομασία»): applied by the computer itself (apps/iowork/core,
   // rename.rs) — no model sees the folder, one Undo takes it all back.
   "rename_many",
+  // A file from the web saved in a folder (2026-12-18, «Κατέβασμα
+  // αρχείων»): fetched by the computer itself, https only, documents and
+  // media only (download.rs in the IOWork agent crate, DOWNLOAD_KINDS).
+  "download",
+  // PERSONAL EMAILS TO A LIST (2026-12-18, «Να στέλνει μαζικά email — με
+  // κατάλληλο εργαλείο»): IONEXA writes one email per person in the
+  // person's own file (api/iowork/device/make, email_many), the computer
+  // opens each in its mail app — and the person presses Send on each.
+  "email_many",
   // §9's screen, mouse and keyboard: one task in words, approved once on
   // the computer, then carried out look-by-look through
   // api/iowork/device/step (lib/iowork/screen-step.ts) and checked
@@ -61,6 +70,14 @@ export const IOWORK_COMMAND_KINDS = [
   "batch",
 ] as const;
 export type IoworkCommandKind = (typeof IOWORK_COMMAND_KINDS)[number];
+
+/** One plain address (name@domain.tld) — the check system.rs email_address makes on the computer. */
+export function plainAddress(x: string): boolean {
+  return x.length <= 254 && /^[\p{L}\p{N}._+-]+@[\p{L}\p{N}._+-]+$/u.test(x) && /@[^.-][^@]*\.[^@]*[^.-]$/.test(x);
+}
+
+/** What may be downloaded: the agent crate's download.rs DOWNLOAD_KINDS, the same list. */
+export const DOWNLOAD_KINDS = ["pdf", "txt", "md", "rtf", "csv", "json", "docx", "doc", "xlsx", "xls", "pptx", "ppt", "odt", "ods", "odp", "epub", "png", "jpg", "jpeg", "gif", "webp", "heic", "svg", "mp3", "m4a", "wav", "mp4", "mov", "webm"];
 
 /** Settings pages that may be opened — the same list as SETTINGS_PAGES in apps/iowork/core (system.rs). */
 export const SETTINGS_PAGES = ["display", "sound", "network", "bluetooth", "notifications", "wallpaper", "battery", "keyboard", "mouse", "apps"] as const;
@@ -195,12 +212,16 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
     case "open_url": {
       // A model writes «skroutz.gr» or «http://…» as often as «https://…»
       // (2026-12-14): said as the https page it means, never dropped.
-      const raw = typeof a.url === "string" ? a.url.trim() : a.url;
-      // Only something shaped like a site («name.tld…») is completed;
-      // «javascript:…» and other schemes stay what they are, and refused.
-      const site = typeof raw === "string" && /^(http:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+([/:?#]|$)/i.test(raw);
-      const url = webPage(site ? `https://${(raw as string).replace(/^http:\/\//i, "")}` : raw);
+      const url = sitePage(a.url);
       return url ? ok({ url }, `open the page ${url}`) : null;
+    }
+    case "download": {
+      const url = sitePage(a.url);
+      const folder = labelPath(a.folder);
+      const name = typeof a.name === "string" && a.name.trim() ? a.name.trim() : undefined;
+      if (!url || !folder) return null;
+      if (name !== undefined && (!/^[^/\\\0]{1,180}$/.test(name) || !DOWNLOAD_KINDS.includes((/\.([a-z0-9]+)$/i.exec(name)?.[1] ?? "").toLowerCase()))) return null;
+      return ok(name ? { url, folder, name } : { url, folder }, `download ${url} → ${folder}${name ? `/${name}` : ""}`);
     }
     case "rename_many": {
       const folder = labelPath(a.folder);
@@ -231,12 +252,20 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
       if (start !== undefined) args.start = String(start);
       return ok(args, `rename the files «${match}» in ${folder} → «${template}»`);
     }
+    case "email_many": {
+      const whole = typeof a.task === "string" ? a.task.trim() : "";
+      const task = [...whole].slice(0, IOWORK_LIMITS.task).join("");
+      if (!task || task.includes("\0") || !Array.isArray(a.sources) || a.sources.length === 0 || a.sources.length > MAKE_SOURCES) return null;
+      const from = a.sources.map((f) => labelPath(f));
+      if (from.some((f) => !f || !sourceKindOf(f) || /\.(png|jpe?g|webp)$/i.test(f))) return null;
+      return ok({ task, sources: from as string[] }, `write personal emails to the people in ${from.join(", ")}: ${task}`);
+    }
     case "email": {
       // One to twenty plain addresses; only a subject and a text, never
       // cc/bcc or an attachment — what the mail link carries (system.rs).
       const raw = Array.isArray(a.to) ? a.to : typeof a.to === "string" ? a.to.split(/[,;]/) : [];
       const to = raw.map((x) => (typeof x === "string" ? x.trim() : "")).filter(Boolean);
-      const plain = (x: string) => x.length <= 254 && /^[\p{L}\p{N}._+-]+@[\p{L}\p{N}._+-]+$/u.test(x) && /@[^.-][^@]*\.[^@]*[^.-]$/.test(x);
+      const plain = plainAddress;
       const subject = typeof a.subject === "string" ? [...a.subject.trim()].slice(0, 300).join("") : "";
       const body = typeof a.body === "string" ? a.body.trim() : "";
       if (to.length === 0 || to.length > 20 || !to.every(plain) || !body || [...body].length > 20_000 || body.includes("\0")) return null;
@@ -318,6 +347,18 @@ export function bearerToken(header: string | null): string | null {
  * spaces or quotes, a host, at most 2000 characters. The same rule as
  * system::web_page on the computer, which checks it again.
  */
+/**
+ * An https page from what a model writes — «skroutz.gr» or «http://…» as
+ * often as «https://…» (2026-12-14): said as the https page it means. Only
+ * something shaped like a site («name.tld…») is completed; «javascript:…»
+ * and other schemes stay what they are, and are refused by webPage.
+ */
+export function sitePage(value: unknown): string | null {
+  const raw = typeof value === "string" ? value.trim() : value;
+  const site = typeof raw === "string" && /^(http:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+([/:?#]|$)/i.test(raw);
+  return webPage(site ? `https://${(raw as string).replace(/^http:\/\//i, "")}` : raw);
+}
+
 export function webPage(raw: unknown): string | null {
   if (typeof raw !== "string") return null;
   const u = raw.trim();

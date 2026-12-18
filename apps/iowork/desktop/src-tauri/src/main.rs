@@ -725,6 +725,8 @@ fn run_batch(app: &AppHandle, shared: &Shared, id: &str, steps: Vec<Parsed>) {
             },
             Parsed::Research { task, label } => run_research(shared, id, i, &task, &label),
             Parsed::Make { task, label, from } => run_make(shared, id, i, &task, &label, &from),
+            Parsed::Download { url, folder, name } => run_download(shared, id, &url, &folder, name.as_deref()),
+            Parsed::EmailMany { task, from } => run_email_many(shared, id, i, &task, &from),
             Parsed::Batch(_) => serde_json::json!({ "status": "refused", "say": "no batch inside a batch" }),
         };
         if entry["status"] != "done" {
@@ -823,6 +825,67 @@ fn run_make(shared: &Shared, id: &str, i: usize, task: &str, label: &str, from: 
         Ok(b) => {
             let worker = lock(shared).agent.worker();
             match worker.save_bytes(id, label, &b) {
+                Ok(saved) => serde_json::json!({ "summary": summary, "status": "done", "result": { "saved": saved } }),
+                Err(why) => serde_json::json!({ "summary": summary, "status": "refused", "say": why }),
+            }
+        }
+        Err(why) => serde_json::json!({ "summary": summary, "status": "refused", "say": why }),
+    }
+}
+
+/// Personal emails to a list: the list read here, the emails written by
+/// IONEXA, each opened in the computer's mail app (system::mail_link checks
+/// every address again) — the person presses Send on each, nothing is sent.
+fn run_email_many(shared: &Shared, id: &str, i: usize, task: &str, from: &[String]) -> serde_json::Value {
+    let summary = format!("write emails: {task}");
+    let _job = Job::start();
+    let (c, token) = {
+        let inner = lock(shared);
+        (client(&inner), inner.token.clone())
+    };
+    let (Ok(client), Some(token)) = (c, token) else {
+        return serde_json::json!({ "summary": summary, "status": "refused", "say": "not connected to IONEXA" });
+    };
+    let mut sources = Vec::new();
+    {
+        let worker = lock(shared).agent.worker();
+        for f in from {
+            match worker.read_source(f) {
+                Ok(bytes) => sources.push((f.clone(), bytes)),
+                Err(why) => return serde_json::json!({ "summary": summary, "status": "refused", "say": format!("{f}: {why}") }),
+            }
+        }
+    }
+    let emails = match client.emails(&token, id, Some(i), &sources) {
+        Ok(e) => e,
+        Err(e) => return serde_json::json!({ "summary": summary, "status": "refused", "say": e.to_string() }),
+    };
+    let mut opened = 0;
+    for (to, subject, body) in &emails {
+        if let Ok(link) = iowork_core::system::mail_link(std::slice::from_ref(to), subject, body) {
+            if iowork_core::apps::Launcher::open_url(&hands::DesktopLauncher, &link).is_ok() {
+                opened += 1;
+                // One window at a time: a mail app opening twenty at once drops some.
+                std::thread::sleep(Duration::from_millis(900));
+            }
+        }
+    }
+    if opened == 0 {
+        return serde_json::json!({ "summary": summary, "status": "refused", "say": "no email could be opened" });
+    }
+    serde_json::json!({ "summary": summary, "status": "done", "result": { "opened": opened } })
+}
+
+/// A file from the web, saved as a new file in the folder (download.rs):
+/// fetched by the computer itself, documents and media only.
+fn run_download(shared: &Shared, id: &str, url: &str, folder: &str, name: Option<&str>) -> serde_json::Value {
+    let summary = format!("download {url}");
+    let _job = Job::start();
+    match iowork_agent::download::fetch(url, name) {
+        Ok((file, bytes)) => {
+            let worker = lock(shared).agent.worker();
+            let label = format!("{}/{file}", folder.trim_end_matches('/'));
+            match worker.save_bytes(id, &label, &bytes) {
                 Ok(saved) => serde_json::json!({ "summary": summary, "status": "done", "result": { "saved": saved } }),
                 Err(why) => serde_json::json!({ "summary": summary, "status": "refused", "say": why }),
             }

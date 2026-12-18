@@ -277,6 +277,8 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   ioworkResearch: "iowork_research",
   // A logo or graphic IOWork draws as SVG (and PNG) for the computer.
   ioworkGraphic: "iowork_graphic",
+  // Personal emails to a list IOWork opens in the computer's mail app.
+  ioworkEmails: "iowork_emails",
   // A PDF download translated into another language: its own feature so
   // the cost log and the margin report can see it apart from the in-editor
   // text actions, and CREDIT_MARGIN_DOCUMENT_TRANSLATE can govern it.

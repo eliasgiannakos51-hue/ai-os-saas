@@ -5473,7 +5473,33 @@
       "closingMissed": "These were not done:",
       "closingPages": "The pages it opened:",
       "suggestion4": "On the Desktop, make an Excel “Expenses.xlsx” with monthly expenses, a total and 24% VAT as formulas",
-      "suggestion5": "Translate “Offer.docx” from Documents into Greek as a new Word file"
+      "suggestion5": "Translate “Offer.docx” from Documents into Greek as a new Word file",
+      "schedule": {
+        "repeat": "Do this automatically",
+        "which": "Which days?",
+        "everyDay": "Every day",
+        "at": "Time",
+        "how": "The same steps will run again on the same computer, if it is on and connected at that time.",
+        "save": "Save",
+        "saving": "Saving…",
+        "cancel": "Cancel",
+        "saved": "It will run again by itself — first time: {when}",
+        "failed": "Not saved — try again.",
+        "tooMany": "You already have 20 scheduled jobs — delete one first.",
+        "migrationMissing": "A migration is missing (20261218000000_iowork_schedules.sql).",
+        "listTitle": "{count, plural, one {# scheduled job} other {# scheduled jobs}}",
+        "next": "next: {when}",
+        "remove": "Delete",
+        "days": {
+          "mon": "Mon",
+          "tue": "Tue",
+          "wed": "Wed",
+          "thu": "Thu",
+          "fri": "Fri",
+          "sat": "Sat",
+          "sun": "Sun"
+        }
+      }
     },
     "notes": {
       "title": "Notes",

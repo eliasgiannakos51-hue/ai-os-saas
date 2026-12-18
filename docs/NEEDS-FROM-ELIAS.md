@@ -20,7 +20,9 @@
 3. **Αυτόματη δημοσίευση σε Instagram/Facebook, TikTok, LinkedIn.** Θέλει developer εφαρμογή και έγκριση από κάθε πλατφόρμα (Meta App Review, TikTok Content Posting API, LinkedIn Marketing).
 4. **Αφαίρεση φόντου εικόνας.** Θέλει κλειδί υπηρεσίας, π.χ. remove.bg ή Photoroom API.
 
-**ΝΕΑ MIGRATIONS ΝΑ ΤΡΕΞΕΙΣ: καμία**
+**Για τις προγραμματισμένες δουλειές του IOWork** («Κάν' το αυτόματα», 2026-12-18) τρέξε το migration παρακάτω. Μέχρι να το τρέξεις, το κουμπί γράφει ότι λείπει migration.
+
+**ΝΕΑ MIGRATIONS ΝΑ ΤΡΕΞΕΙΣ: 20261218000000_iowork_schedules.sql**
 
 ## Σημειώσεις και Pilot που «βλέπει» βίντεο (2026-12-03) — ένα migration, δύο κλειδιά
 

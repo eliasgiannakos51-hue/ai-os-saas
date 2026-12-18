@@ -202,5 +202,14 @@ check("the route takes only the files named when confirmed", /sent\.length !== n
 check("…and refuses more than 3 MB of them", /> MAX_SOURCE_BYTES/.test(route));
 check("a picture is read with eyes that need vision", /requires: \["vision"\]/.test(route));
 
+console.log("\n== email: written in the computer's mail app, the person presses Send (2026-12-18) ==");
+const mail = (args) => c.readCommand("email", args);
+check("addresses as a list or «a, b», subject and text kept", mail({ to: "maria@example.gr, nikos@example.com", subject: "Προσφορά", body: "Γεια σας" })?.args.to.length === 2 && mail({ to: ["άννα@παράδειγμα.ελ"], body: "x" })?.args.to[0] === "άννα@παράδειγμα.ελ");
+for (const bad of ["a@x.com?bcc=evil@z.com", "a@x.com&cc=b@y.com", "<a@x.com>", "no-at", "a@b", "a@.x.com", "a b@x.com"]) check(`refused address ${JSON.stringify(bad)}`, mail({ to: bad, body: "x" }) === null);
+check("never without a text, never to nobody, never to 21", mail({ to: "a@x.com", body: " " }) === null && mail({ to: [], body: "x" }) === null && mail({ to: Array(21).fill("a@x.com"), body: "x" }) === null);
+const core = readFileSync("apps/iowork/core/src/system.rs", "utf8");
+check("the computer builds the link itself, with only subject and body (system.rs mail_link)", /pub fn mail_link/.test(core) && /mailto:\{\}\?subject=\{\}&body=\{\}/.test(core));
+check("the plan may ask for it, and is told the person presses Send", /"email"/.test(readFileSync("src/lib/pilot/ai-plan.ts", "utf8")) && /PERSON presses Send/.test(readFileSync("src/lib/pilot/ai-plan.ts", "utf8")));
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

@@ -56,6 +56,12 @@ pub enum Op {
     /// A web page in the computer's own browser (2026-12-11, «να κάνει τα
     /// πάντα στον υπολογιστή»). https:// only, checked by system::web_page.
     OpenUrl { url: String },
+    /// An email WRITTEN, never sent (2026-12-18, the owner's list «Email και
+    /// επικοινωνία»: «να γράφει / να απαντά / να στέλνει με άδεια»). Opens
+    /// the computer's own mail app (Mail, Outlook) with the recipients,
+    /// subject and text filled in; the person reads it and presses Send.
+    /// Built by system::mail_link, which checks every address.
+    Email { to: Vec<String>, subject: String, body: String },
     /// §9 «στιγμιότυπα»: the main screen, saved as a new PNG inside an
     /// allowed folder (never overwriting, undo puts it away).
     Screenshot { folder: PathBuf },
@@ -99,6 +105,7 @@ impl Op {
             Op::Uninstall { package } => format!("uninstall {package}"),
             Op::OpenFolder { path } => format!("open the folder {}", path.display()),
             Op::OpenUrl { url } => format!("open the page {url}"),
+            Op::Email { to, subject, .. } => format!("write an email to {} — «{subject}» (you press Send)", to.join(", ")),
             Op::Screenshot { folder } => format!("save a screenshot in {}", folder.display()),
             Op::Restart => "restart the computer (after a 60-second countdown)".into(),
         }
@@ -379,6 +386,7 @@ fn run_one(roots: &Roots, plan_id: &str, op: &Op, launcher: &dyn Launcher) -> Re
         Op::Install { package } => launcher.install(&crate::system::package_id(package)?).map(|_| Output::Done),
         Op::Uninstall { package } => launcher.uninstall(&crate::system::may_uninstall(package)?).map(|_| Output::Done),
         Op::OpenUrl { url } => launcher.open_url(&crate::system::web_page(url)?).map(|_| Output::Done),
+        Op::Email { to, subject, body } => launcher.open_url(&crate::system::mail_link(to, subject, body)?).map(|_| Output::Done),
         Op::OpenFolder { path } => {
             let real = roots.existing(path)?;
             // A folder, or a DOCUMENT the work made (2026-12-16: «σε πάει

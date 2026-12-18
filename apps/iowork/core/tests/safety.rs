@@ -288,3 +288,22 @@ fn a_document_opens_but_a_program_never_does() {
         assert!(!iowork_core::ops::is_document(std::path::Path::new(bad)), "{bad}");
     }
 }
+
+#[test]
+fn an_email_is_written_in_the_mail_app_never_sent_and_never_more_than_asked() {
+    use iowork_core::system::{email_address, mail_link};
+    let link = mail_link(&["maria@example.gr".into(), "nikos@example.com".into()], "Προσφορά & τιμές", "Γεια σας,\nη τιμή είναι 450 €.\n?cc=x@evil.com").unwrap();
+    assert!(link.starts_with("mailto:maria@example.gr,nikos@example.com?subject="));
+    // only subject and body; the text's own "?" "&" "=" are encoded, so nothing becomes a header
+    assert_eq!(link.matches('&').count(), 1);
+    assert_eq!(link.matches('?').count(), 1);
+    assert!(!link.contains("cc="));
+    assert!(link.contains("%0D%0A")); // lines kept
+    assert!(!link.contains(' '));
+    for bad in ["", "no-at", "a@b", "a b@x.com", "a@x.com?bcc=y@z.com", "a@x.com&cc=y@z.com", "<a@x.com>", "a@.x.com", "a%40x@y.com", "\"a\"@x.com"] {
+        assert!(!email_address(bad), "{bad}");
+    }
+    assert!(mail_link(&[], "s", "b").is_err());
+    assert!(mail_link(&vec!["a@x.com".to_string(); 21], "s", "b").is_err());
+    assert!(mail_link(&["a@x.com".into()], "s", &"x".repeat(20_001)).is_err());
+}

@@ -165,6 +165,17 @@ pub fn parse(cmd: &WireCommand, roots: &Roots) -> Result<Parsed, Refusal> {
         "restart" => Op::Restart,
         "open_folder" => Op::OpenFolder { path: path("path")? },
         "open_url" => Op::OpenUrl { url: iowork_core::system::web_page(s(a, "url")?)? },
+        "email" => {
+            let to: Vec<String> = match a.get("to") {
+                Some(Value::String(one)) => one.split([',', ';']).map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect(),
+                Some(Value::Array(list)) => list.iter().filter_map(Value::as_str).map(|x| x.trim().to_string()).collect(),
+                _ => return Err(Refusal::BadName),
+            };
+            let subject = a.get("subject").and_then(Value::as_str).unwrap_or("").to_string();
+            let body = s(a, "body")?.to_string();
+            iowork_core::system::mail_link(&to, &subject, &body)?; // checked now, refused before the press
+            Op::Email { to, subject, body }
+        }
         "screenshot" => Op::Screenshot { folder: path("folder")? },
         "open_app" => Op::OpenApp { name: s(a, "name")?.to_string() },
         "quit_app" => Op::QuitApp { name: s(a, "name")?.to_string() },

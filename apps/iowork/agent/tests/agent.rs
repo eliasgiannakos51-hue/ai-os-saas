@@ -495,3 +495,15 @@ fn base64_round_trips_for_the_files_sent_to_ionexa() {
     assert_eq!(base64_encode(b"abc"), "YWJj");
     assert_eq!(base64_encode(&[0x50, 0x4b, 0x03, 0x04]), "UEsDBA==");
 }
+
+#[test]
+fn an_email_step_waits_for_the_press_and_refuses_a_bad_address_at_once() {
+    let (_docs, mut a) = setup();
+    let ok = a.receive(cmd("e1", "email", json!({ "to": ["maria@example.gr"], "subject": "Προσφορά", "body": "Γεια σας" })));
+    assert_eq!(ok.status, "awaiting_approval");
+    let also = a.receive(cmd("e2", "email", json!({ "to": "a@x.com; b@y.com", "body": "x" })));
+    assert_eq!(also.status, "awaiting_approval");
+    for (id, to) in [("e3", json!("a@x.com?bcc=evil@z.com")), ("e4", json!([])), ("e5", json!(42))] {
+        assert_eq!(a.receive(cmd(id, "email", json!({ "to": to, "body": "x" }))).status, "refused", "{id}");
+    }
+}

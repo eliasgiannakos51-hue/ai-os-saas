@@ -219,6 +219,44 @@ pub mod real {
     }
 }
 
+/// Recipients one written email may have.
+pub const MAX_RECIPIENTS: usize = 20;
+
+/// One plain address: name@domain.tld, nothing that could end the link
+/// early or add a header (no ?, &, %, quotes, spaces, commas or angle brackets).
+pub fn email_address(a: &str) -> bool {
+    let a = a.trim();
+    let Some((user, domain)) = a.split_once('@') else { return false };
+    let plain = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_alphanumeric() || "._+-".contains(c));
+    a.len() <= 254 && plain(user) && plain(domain) && domain.contains('.') && !domain.starts_with(['.', '-']) && !domain.ends_with(['.', '-'])
+}
+
+/// The mailto: link that opens the computer's mail app with the email
+/// written in it — and nothing else: only `subject` and `body` are ever
+/// set (no cc/bcc smuggled in a subject, no attachment parameters), each
+/// percent-encoded whole. Never sends: the mail app waits for the person.
+pub fn mail_link(to: &[String], subject: &str, body: &str) -> Result<String, Refusal> {
+    if to.is_empty() || to.len() > MAX_RECIPIENTS || !to.iter().all(|a| email_address(a)) {
+        return Err(Refusal::Io("an email needs one to twenty plain addresses (name@example.com)".into()));
+    }
+    if subject.chars().count() > 300 || body.chars().count() > 20_000 {
+        return Err(Refusal::TooLarge);
+    }
+    fn enc(s: &str) -> String {
+        let mut out = String::with_capacity(s.len() * 3);
+        for b in s.replace("\r\n", "\n").replace('\n', "\r\n").bytes() {
+            if b.is_ascii_alphanumeric() || b"-._~".contains(&b) {
+                out.push(b as char);
+            } else {
+                out.push_str(&format!("%{b:02X}"));
+            }
+        }
+        out
+    }
+    let to: Vec<String> = to.iter().map(|a| a.trim().to_string()).collect();
+    Ok(format!("mailto:{}?subject={}&body={}", to.join(","), enc(subject), enc(body)))
+}
+
 /// A web page IOWork may open on the computer: https:// only (no file:,
 /// no javascript:, no app schemes that could run something), one line, no
 /// spaces or quotes, at most 2000 characters, with a host.

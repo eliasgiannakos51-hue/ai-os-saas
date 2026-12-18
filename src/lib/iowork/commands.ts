@@ -30,6 +30,10 @@ export const IOWORK_COMMAND_KINDS = [
   // A web page in the computer's own browser (2026-12-11): https:// only,
   // checked again on the computer (system::web_page in apps/iowork/core).
   "open_url",
+  // An email WRITTEN in the computer's own mail app, never sent (2026-12-18,
+  // the owner's list «Email και επικοινωνία»): the person reads it and
+  // presses Send. Built and checked again by system::mail_link (apps/iowork/core).
+  "email",
   // §9's screen, mouse and keyboard: one task in words, approved once on
   // the computer, then carried out look-by-look through
   // api/iowork/device/step (lib/iowork/screen-step.ts) and checked
@@ -193,6 +197,17 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
       const site = typeof raw === "string" && /^(http:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+([/:?#]|$)/i.test(raw);
       const url = webPage(site ? `https://${(raw as string).replace(/^http:\/\//i, "")}` : raw);
       return url ? ok({ url }, `open the page ${url}`) : null;
+    }
+    case "email": {
+      // One to twenty plain addresses; only a subject and a text, never
+      // cc/bcc or an attachment — what the mail link carries (system.rs).
+      const raw = Array.isArray(a.to) ? a.to : typeof a.to === "string" ? a.to.split(/[,;]/) : [];
+      const to = raw.map((x) => (typeof x === "string" ? x.trim() : "")).filter(Boolean);
+      const plain = (x: string) => x.length <= 254 && /^[\p{L}\p{N}._+-]+@[\p{L}\p{N}._+-]+$/u.test(x) && /@[^.-][^@]*\.[^@]*[^.-]$/.test(x);
+      const subject = typeof a.subject === "string" ? [...a.subject.trim()].slice(0, 300).join("") : "";
+      const body = typeof a.body === "string" ? a.body.trim() : "";
+      if (to.length === 0 || to.length > 20 || !to.every(plain) || !body || [...body].length > 20_000 || body.includes("\0")) return null;
+      return ok({ to, subject, body }, `write an email to ${to.join(", ")}: ${subject || body.slice(0, 80)}`);
     }
     case "open_folder": {
       const path = labelPath(a.path);

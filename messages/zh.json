@@ -3410,7 +3410,8 @@
         "iowork": "在你的电脑上工作，生成文件",
         "translate": "文本、文档和网站，支持任何语言",
         "apps": "根据描述生成可保存数据的应用",
-        "audio": "配音、播客与音乐"
+        "audio": "配音、播客与音乐",
+        "sheets": "带真实公式的表格，可导出 Excel"
       },
       "comingSoonBadge": "即将推出"
     },
@@ -4820,6 +4821,11 @@
           "a": "新菜单的想法",
           "b": "我从一个视频中学到的",
           "c": "周六的购物清单"
+        },
+        "sheets": {
+          "a": "含合计和增值税的月度预算",
+          "b": "含金额和日期的客户名单",
+          "c": "添加一列显示每行的利润"
         }
       }
     },
@@ -5334,9 +5340,9 @@
       "permNote": "要在你的电脑里工作(应用、文件),请从「电脑」连接一次。之后在这里点「确认」就够了;电脑只在卸载或重启前询问。",
       "grant": "启动 IOWork",
       "connected": "就绪——打开页面和应用",
-      "empty": "告诉 IOWork 要打开什么",
-      "emptyHint": "例如“打开 YouTube 搜索 lofi music”，或粘贴 YouTube 链接并加上“在 2:30”",
-      "placeholder": "告诉 IOWork 要打开什么…",
+      "empty": "告诉 IOWork 要做什么",
+      "emptyHint": "例如“打开 YouTube 搜索 lofi music”，或在电脑已连接时：“在桌面做一个本月支出的 Excel”",
+      "placeholder": "告诉 IOWork 要做什么…",
       "suggestion1": "打开 YouTube 搜索 lofi music",
       "suggestion2": "去宪法广场的路线",
       "suggestion3": "新建一个 Google 文档",
@@ -5465,7 +5471,9 @@
       "failServer": "服务器返回 {status}。请重试;如果再次出现,请发送截图。",
       "progress": "{of} 项中 {done} 项 · {pct}%",
       "closingMissed": "以下未完成：",
-      "closingPages": "打开的页面："
+      "closingPages": "打开的页面：",
+      "suggestion4": "在桌面做一个 Excel“支出.xlsx”，包含每月支出、合计和 13% 增值税公式",
+      "suggestion5": "把“文稿”里的“报价.docx”翻译成英文，存成新的 Word"
     },
     "notes": {
       "title": "笔记",

@@ -441,3 +441,57 @@ fn base64_from_ionexa_decodes_back_to_the_bytes() {
     assert_eq!(iowork_agent::client::base64_decode("YWJj").unwrap(), b"abc");
     assert!(iowork_agent::client::base64_decode("abc").is_none());
 }
+
+#[test]
+fn a_made_file_may_be_made_from_up_to_three_documents_inside_the_folders() {
+    // 2026-12-18: «άλλαξε / μετάφρασε / σύγκρινε το αρχείο μου», an Excel
+    // from what research found — the files are named when confirmed.
+    let (_docs, mut a) = setup();
+    let r = a.receive(cmd("f1", "make_file", json!({ "task": "μετάφρασε", "path": "Documents/en.docx", "sources": ["Documents/reports/q3.txt"] })));
+    assert_eq!(r.status, "awaiting_approval");
+    for (id, from) in [
+        ("f2", json!(["Documents/a.exe"])),
+        ("f3", json!(["Documents/a.txt", "Documents/b.txt", "Documents/c.txt", "Documents/d.txt"])),
+        ("f4", json!(["/etc/passwd.txt"])),
+        ("f5", json!("Documents/reports/q3.txt")),
+    ] {
+        let r = a.receive(cmd(id, "make_file", json!({ "task": "x", "path": "Documents/x.docx", "sources": from })));
+        assert_eq!(r.status, "refused", "{id}");
+    }
+}
+
+#[test]
+fn a_source_is_read_only_inside_the_folders_and_only_a_document() {
+    let (docs, a) = setup();
+    let w = a.worker();
+    assert_eq!(w.read_source("Documents/reports/q3.txt").unwrap(), b"Q3 numbers");
+    // named without its folder: found by its name inside the allowed folders
+    assert_eq!(w.read_source("Documents/Q3.TXT").unwrap(), b"Q3 numbers");
+    assert!(w.read_source("Documents/.env").is_err());
+    assert!(w.read_source("Documents/missing.txt").is_err());
+    fs::write(docs.join("tool.sh"), "echo").unwrap();
+    assert!(w.read_source("Documents/tool.sh").is_err());
+}
+
+#[test]
+fn a_made_file_into_a_folder_not_there_yet_makes_the_folder() {
+    let (docs, a) = setup();
+    let w = a.worker();
+    let saved = w.save_bytes("t1", "Documents/Προσφορές/2027/Προσφορά.docx", b"PK").unwrap();
+    assert_eq!(saved, "Documents/Προσφορές/2027/Προσφορά.docx");
+    assert_eq!(fs::read(docs.join("Προσφορές").join("2027").join("Προσφορά.docx")).unwrap(), b"PK");
+    // a second one never overwrites
+    assert_eq!(w.save_bytes("t1", "Documents/Προσφορές/2027/Προσφορά.docx", b"PK2").unwrap(), "Documents/Προσφορές/2027/Προσφορά (2).docx");
+    // never outside the allowed folders
+    assert!(w.save_bytes("t1", "Elsewhere/x.docx", b"PK").is_err());
+}
+
+#[test]
+fn base64_round_trips_for_the_files_sent_to_ionexa() {
+    use iowork_agent::client::{base64_decode, base64_encode};
+    for b in [&b""[..], b"a", b"ab", b"abc", "γεια σου".as_bytes(), &[0u8, 255, 128, 7]] {
+        assert_eq!(base64_decode(&base64_encode(b)).unwrap(), b);
+    }
+    assert_eq!(base64_encode(b"abc"), "YWJj");
+    assert_eq!(base64_encode(&[0x50, 0x4b, 0x03, 0x04]), "UEsDBA==");
+}

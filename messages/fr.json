@@ -3410,7 +3410,8 @@
         "iowork": "Travaille sur votre ordinateur, crée vos fichiers",
         "translate": "Texte, documents et sites, dans toutes les langues",
         "apps": "Une appli qui garde des données, depuis un texte",
-        "audio": "Voix off, podcasts et musique"
+        "audio": "Voix off, podcasts et musique",
+        "sheets": "Des tableaux à vraies formules, en Excel"
       },
       "comingSoonBadge": "Bientôt"
     },
@@ -4820,6 +4821,11 @@
           "a": "Idées pour le nouveau menu",
           "b": "Ce que j'ai appris d'une vidéo",
           "c": "Liste de courses du samedi"
+        },
+        "sheets": {
+          "a": "Un budget mensuel avec totaux et TVA",
+          "b": "Une liste de clients avec montants et dates",
+          "c": "Ajoute une colonne avec le bénéfice de chaque ligne"
         }
       }
     },
@@ -5334,9 +5340,9 @@
       "permNote": "Pour travailler dans ton ordinateur (apps, fichiers), connecte-le une fois depuis « Ordinateurs ». Ensuite, « Confirmer » ici suffit ; l’ordinateur ne demande qu’avant une désinstallation ou un redémarrage.",
       "grant": "Lancer IOWork",
       "connected": "Prêt — ouvre des pages et des apps",
-      "empty": "Dis à IOWork quoi ouvrir",
-      "emptyHint": "ex. « Ouvre YouTube et cherche lofi music » ou colle un lien YouTube avec « à 2:30 »",
-      "placeholder": "Dis à IOWork quoi ouvrir…",
+      "empty": "Dis à IOWork quoi faire",
+      "emptyHint": "ex. « Ouvre YouTube et cherche lofi music » ou, avec ton ordinateur connecté : « Fais sur le Bureau un Excel des dépenses du mois »",
+      "placeholder": "Dis à IOWork quoi faire…",
       "suggestion1": "Ouvre YouTube et cherche lofi music",
       "suggestion2": "Itinéraire vers la place Syntagma",
       "suggestion3": "Crée un nouveau Google Doc",
@@ -5465,7 +5471,9 @@
       "failServer": "Le serveur a répondu {status}. Réessaie ; si cela se répète, envoie une capture.",
       "progress": "{done} tâches sur {of} · {pct}%",
       "closingMissed": "Ceci n’a pas été fait :",
-      "closingPages": "Les pages ouvertes :"
+      "closingPages": "Les pages ouvertes :",
+      "suggestion4": "Sur le Bureau, fais un Excel « Dépenses.xlsx » avec les dépenses mensuelles, le total et la TVA à 20 % en formules",
+      "suggestion5": "Traduis en anglais « Offre.docx » des Documents dans un nouveau Word"
     },
     "notes": {
       "title": "Notes perso",

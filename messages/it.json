@@ -3410,7 +3410,8 @@
         "iowork": "Lavora sul tuo computer, crea i tuoi file",
         "translate": "Testo, documenti e siti, in qualsiasi lingua",
         "apps": "Un'app che salva dati, da una descrizione",
-        "audio": "Voce fuori campo, podcast e musica"
+        "audio": "Voce fuori campo, podcast e musica",
+        "sheets": "Tabelle con formule vere, in Excel"
       },
       "comingSoonBadge": "Presto"
     },
@@ -4820,6 +4821,11 @@
           "a": "Idee per il nuovo menù",
           "b": "Cosa ho imparato da un video",
           "c": "Lista della spesa di sabato"
+        },
+        "sheets": {
+          "a": "Un budget mensile con totali e IVA",
+          "b": "Un elenco clienti con importi e date",
+          "c": "Aggiungi una colonna con il profitto di ogni riga"
         }
       }
     },
@@ -5334,9 +5340,9 @@
       "permNote": "Per lavorare nel tuo computer (app, file), collegalo una volta da «Computer». Poi basta «Conferma» qui; il computer chiede solo prima di disinstallare o riavviare.",
       "grant": "Avvia IOWork",
       "connected": "Pronto — apre pagine e app",
-      "empty": "Di' a IOWork cosa aprire",
-      "emptyHint": "es. «Apri YouTube e cerca lofi music» o incolla un link di YouTube con «a 2:30»",
-      "placeholder": "Di' a IOWork cosa aprire…",
+      "empty": "Di' a IOWork cosa fare",
+      "emptyHint": "es. «Apri YouTube e cerca lofi music» o, con il computer collegato: «Crea sulla Scrivania un Excel con le spese del mese»",
+      "placeholder": "Di' a IOWork cosa fare…",
       "suggestion1": "Apri YouTube e cerca lofi music",
       "suggestion2": "Indicazioni per piazza Syntagma",
       "suggestion3": "Crea un nuovo Google Doc",
@@ -5465,7 +5471,9 @@
       "failServer": "Il server ha risposto {status}. Riprova; se si ripete, invia uno screenshot.",
       "progress": "{done} di {of} lavori · {pct}%",
       "closingMissed": "Questo non è stato fatto:",
-      "closingPages": "Le pagine aperte:"
+      "closingPages": "Le pagine aperte:",
+      "suggestion4": "Sulla Scrivania crea un Excel «Spese.xlsx» con le spese mensili, il totale e l'IVA al 22% con formule",
+      "suggestion5": "Traduci in inglese «Offerta.docx» da Documenti in un nuovo Word"
     },
     "notes": {
       "title": "Appunti",

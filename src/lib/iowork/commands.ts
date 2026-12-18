@@ -18,7 +18,7 @@
  * Paths are folder LABELS ("Documents/report.pdf"): the computer turns a
  * label into the folder the person picked. A full path never leaves it.
  */
-import { makeKindOf } from "@/lib/iowork/make";
+import { MAKE_SOURCES, makeKindOf, sourceKindOf } from "@/lib/iowork/make";
 
 export const IOWORK_COMMAND_KINDS = [
   "list", "read", "search",
@@ -71,8 +71,8 @@ export const READ_ONLY_KINDS: ReadonlySet<IoworkCommandKind> = new Set(["list", 
 export const IOWORK_LIMITS = { path: 1000, query: 200, name: 255, appName: 80, text: 1_000_000, task: 4000 } as const;
 
 /** One step of a batch, as stored inside its args. */
-export type IoworkStep = { kind: Exclude<IoworkCommandKind, "batch">; args: Record<string, string> };
-export type IoworkCommand = { kind: IoworkCommandKind; args: Record<string, string> | { steps: IoworkStep[] }; summary: string };
+export type IoworkStep = { kind: Exclude<IoworkCommandKind, "batch">; args: Record<string, string | string[]> };
+export type IoworkCommand = { kind: IoworkCommandKind; args: Record<string, string | string[]> | { steps: IoworkStep[] }; summary: string };
 
 /** Steps one batch may carry: past any real paragraph, only a bound on size (MAX_BATCH in wire.rs). */
 export const MAX_BATCH = 1000;
@@ -112,7 +112,7 @@ export function appName(raw: unknown): string | null {
 export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | null {
   if (!isKind(kind)) return null;
   const a = (rawArgs && typeof rawArgs === "object" ? rawArgs : {}) as Record<string, unknown>;
-  const ok = (args: Record<string, string>, summary: string): IoworkCommand => ({ kind, args, summary: summary.slice(0, 500) });
+  const ok = (args: Record<string, string | string[]>, summary: string): IoworkCommand => ({ kind, args, summary: summary.slice(0, 500) });
   switch (kind) {
     case "batch": {
       const raw = Array.isArray(a.steps) ? a.steps : [];
@@ -148,7 +148,15 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
       const path = labelPath(a.path);
       const whole = typeof a.task === "string" ? a.task.trim() : "";
       const task = [...whole].slice(0, IOWORK_LIMITS.task).join("");
-      return path && task && makeKindOf(path) && !task.includes("\0") ? ok({ task, path }, `make ${path}: ${task}`) : null;
+      if (!path || !task || !makeKindOf(path) || task.includes("\0")) return null;
+      // The files it is made from (2026-12-18): named when confirmed, read by
+      // the computer, at most MAKE_SOURCES of the kinds IONEXA reads.
+      if (a.sources === undefined) return ok({ task, path }, `make ${path}: ${task}`);
+      if (!Array.isArray(a.sources) || a.sources.length === 0 || a.sources.length > MAKE_SOURCES) return null;
+      const from = a.sources.map((f) => labelPath(f));
+      if (from.some((f) => !f || !sourceKindOf(f))) return null;
+      // narrowed by the check above
+      return ok({ task, path, sources: from as string[] }, `make ${path} from ${from.join(", ")}: ${task}`);
     }
     case "research": {
       const path = labelPath(a.path);

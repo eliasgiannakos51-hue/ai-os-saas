@@ -3410,7 +3410,8 @@
         "iowork": "Works on your computer, makes your files",
         "translate": "Text, documents and sites, in any language",
         "apps": "An app that saves data, from a description",
-        "audio": "Voice-over, podcasts and music"
+        "audio": "Voice-over, podcasts and music",
+        "sheets": "Tables with real formulas, to Excel"
       },
       "comingSoonBadge": "Coming soon"
     },
@@ -4820,6 +4821,11 @@
           "a": "Ideas for the new menu",
           "b": "What I learned from a video",
           "c": "Shopping list for Saturday"
+        },
+        "sheets": {
+          "a": "A monthly budget with totals and VAT",
+          "b": "A client list with amounts and dates",
+          "c": "Add a column with each row's profit"
         }
       }
     },
@@ -5334,9 +5340,9 @@
       "permNote": "To work inside your computer (apps, files), connect it once from “Computers”. After that, “Confirm” here is enough; the computer asks only before an uninstall or a restart.",
       "grant": "Start IOWork",
       "connected": "Ready — opens pages and apps",
-      "empty": "Tell IOWork what to open",
-      "emptyHint": "e.g. “Open YouTube and search for lofi music” or paste a YouTube link with “at 2:30”",
-      "placeholder": "Tell IOWork what to open…",
+      "empty": "Tell IOWork what to do",
+      "emptyHint": "e.g. “Open YouTube and search for lofi music”, or with a computer connected: “Make an Excel of this month's expenses on the Desktop”",
+      "placeholder": "Tell IOWork what to do…",
       "suggestion1": "Open YouTube and search for lofi music",
       "suggestion2": "Directions to Syntagma Square",
       "suggestion3": "Create a new Google Doc",
@@ -5465,7 +5471,9 @@
       "failServer": "The server answered {status}. Try again; if it repeats, send a screenshot.",
       "progress": "{done} of {of} jobs · {pct}%",
       "closingMissed": "These were not done:",
-      "closingPages": "The pages it opened:"
+      "closingPages": "The pages it opened:",
+      "suggestion4": "On the Desktop, make an Excel “Expenses.xlsx” with monthly expenses, a total and 24% VAT as formulas",
+      "suggestion5": "Translate “Offer.docx” from Documents into Greek as a new Word file"
     },
     "notes": {
       "title": "Notes",

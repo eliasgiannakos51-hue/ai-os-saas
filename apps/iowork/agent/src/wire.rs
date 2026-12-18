@@ -19,6 +19,13 @@ pub struct WireCommand {
 /// What a make_file step may be (lib/iowork/make.ts, MAKE_KINDS, plus .txt).
 pub const MAKE_KINDS: &[&str] = &["docx", "pdf", "md", "txt", "xlsx", "csv", "pptx"];
 
+/// Files a made file may be made FROM (2026-12-18: «άλλαξε / μετάφρασε /
+/// σύγκρινε το αρχείο μου», an Excel from what research found): the kinds
+/// IONEXA reads (lib/files/extract.ts; a photo or a scan saved as a picture
+/// is read by the model's eyes), at most MAX_SOURCES of them.
+pub const SOURCE_KINDS: &[&str] = &["docx", "xlsx", "pdf", "csv", "md", "txt", "png", "jpg", "jpeg", "webp"];
+pub const MAX_SOURCES: usize = 3;
+
 /// What a command became.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Parsed {
@@ -34,7 +41,9 @@ pub enum Parsed {
     /// A file MADE for the person (2026-12-17): Word, Excel with formulas,
     /// PowerPoint, CSV, PDF or a text report — IONEXA writes it
     /// (POST /api/iowork/device/make) and the computer saves the bytes.
-    Make { task: String, label: String },
+    /// `from`: files on the computer it is made from (read here, sent with
+    /// the request), each a label inside the allowed folders.
+    Make { task: String, label: String, from: Vec<String> },
     /// Several of the above in order, under ONE approval (the owner,
     /// 2026-12-04: «μία έγκριση στην αρχή, πολλά πράγματα μαζί»).
     Batch(Vec<Parsed>),
@@ -97,7 +106,23 @@ pub fn parse(cmd: &WireCommand, roots: &Roots) -> Result<Parsed, Refusal> {
                 return Err(Refusal::BadName);
             }
             path("path")?; // inside the allowed folders, or asks for them
-            return Ok(Parsed::Make { task: task.to_string(), label });
+            let mut from = Vec::new();
+            if let Some(list) = a.get("sources") {
+                let list = list.as_array().ok_or(Refusal::BadName)?;
+                if list.len() > MAX_SOURCES {
+                    return Err(Refusal::TooLarge);
+                }
+                for f in list {
+                    let f = f.as_str().ok_or(Refusal::BadName)?.to_string();
+                    let ext = f.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
+                    if !SOURCE_KINDS.contains(&ext.as_str()) {
+                        return Err(Refusal::BadName);
+                    }
+                    roots.from_label(&f)?; // inside the allowed folders
+                    from.push(f);
+                }
+            }
+            return Ok(Parsed::Make { task: task.to_string(), label, from });
         }
         "research" => {
             let task = s(a, "task")?.trim();

@@ -3410,7 +3410,8 @@
         "iowork": "Arbeitet auf deinem Computer, erstellt Dateien",
         "translate": "Text, Dokumente und Websites, in jeder Sprache",
         "apps": "Eine App, die Daten speichert, aus einer Beschreibung",
-        "audio": "Voice-over, Podcasts und Musik"
+        "audio": "Voice-over, Podcasts und Musik",
+        "sheets": "Tabellen mit echten Formeln, als Excel"
       },
       "comingSoonBadge": "Demnächst"
     },
@@ -4820,6 +4821,11 @@
           "a": "Ideen für die neue Speisekarte",
           "b": "Was ich aus einem Video gelernt habe",
           "c": "Einkaufsliste für Samstag"
+        },
+        "sheets": {
+          "a": "Ein Monatsbudget mit Summen und MwSt.",
+          "b": "Eine Kundenliste mit Beträgen und Daten",
+          "c": "Füge eine Spalte mit dem Gewinn jeder Zeile hinzu"
         }
       }
     },
@@ -5334,9 +5340,9 @@
       "permNote": "Um in deinem Computer zu arbeiten (Apps, Dateien), verbinde ihn einmal über „Computer“. Danach genügt „Bestätigen“ hier; der Computer fragt nur vor einer Deinstallation oder einem Neustart.",
       "grant": "IOWork starten",
       "connected": "Bereit — öffnet Seiten und Apps",
-      "empty": "Sag IOWork, was es öffnen soll",
-      "emptyHint": "z. B. „Öffne YouTube und suche lofi music“ oder füge einen YouTube-Link mit „bei 2:30“ ein",
-      "placeholder": "Sag IOWork, was es öffnen soll…",
+      "empty": "Sag IOWork, was es tun soll",
+      "emptyHint": "z. B. „Öffne YouTube und suche lofi music“ oder, mit verbundenem Computer: „Erstelle auf dem Schreibtisch eine Excel-Tabelle mit den Ausgaben des Monats“",
+      "placeholder": "Sag IOWork, was es tun soll…",
       "suggestion1": "Öffne YouTube und suche lofi music",
       "suggestion2": "Route zum Syntagma-Platz",
       "suggestion3": "Neues Google Doc erstellen",
@@ -5465,7 +5471,9 @@
       "failServer": "Der Server antwortete {status}. Versuche es erneut; wenn es sich wiederholt, sende einen Screenshot.",
       "progress": "{done} von {of} Aufgaben · {pct}%",
       "closingMissed": "Das wurde nicht erledigt:",
-      "closingPages": "Die geöffneten Seiten:"
+      "closingPages": "Die geöffneten Seiten:",
+      "suggestion4": "Erstelle auf dem Schreibtisch eine Excel-Datei „Ausgaben.xlsx“ mit Monatsausgaben, Summe und 19 % MwSt. als Formeln",
+      "suggestion5": "Übersetze „Angebot.docx“ aus Dokumente ins Englische als neue Word-Datei"
     },
     "notes": {
       "title": "Notizen",

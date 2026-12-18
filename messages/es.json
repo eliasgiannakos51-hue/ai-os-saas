@@ -3410,7 +3410,8 @@
         "iowork": "Trabaja en tu ordenador y crea tus archivos",
         "translate": "Texto, documentos y sitios, en cualquier idioma",
         "apps": "Una app que guarda datos, a partir de una descripción",
-        "audio": "Locución, podcasts y música"
+        "audio": "Locución, podcasts y música",
+        "sheets": "Tablas con fórmulas reales, a Excel"
       },
       "comingSoonBadge": "Próximamente"
     },
@@ -4820,6 +4821,11 @@
           "a": "Ideas para el nuevo menú",
           "b": "Lo que aprendí de un vídeo",
           "c": "Lista de la compra del sábado"
+        },
+        "sheets": {
+          "a": "Un presupuesto mensual con totales e IVA",
+          "b": "Una lista de clientes con importes y fechas",
+          "c": "Añade una columna con el beneficio de cada fila"
         }
       }
     },
@@ -5334,9 +5340,9 @@
       "permNote": "Para trabajar dentro de tu ordenador (apps, archivos), conéctalo una vez desde «Ordenadores». Después basta con «Confirmar» aquí; el ordenador solo pregunta antes de desinstalar o reiniciar.",
       "grant": "Iniciar IOWork",
       "connected": "Listo — abre páginas y apps",
-      "empty": "Dile a IOWork qué abrir",
-      "emptyHint": "p. ej. «Abre YouTube y busca lofi music» o pega un enlace de YouTube con «en 2:30»",
-      "placeholder": "Dile a IOWork qué abrir…",
+      "empty": "Dile a IOWork qué hacer",
+      "emptyHint": "p. ej. «Abre YouTube y busca lofi music» o, con el ordenador conectado: «Haz en el Escritorio un Excel con los gastos del mes»",
+      "placeholder": "Dile a IOWork qué hacer…",
       "suggestion1": "Abre YouTube y busca lofi music",
       "suggestion2": "Cómo llegar a la plaza Syntagma",
       "suggestion3": "Crea un Google Doc nuevo",
@@ -5465,7 +5471,9 @@
       "failServer": "El servidor respondió {status}. Inténtalo de nuevo; si se repite, envía una captura.",
       "progress": "{done} de {of} tareas · {pct}%",
       "closingMissed": "Esto no se hizo:",
-      "closingPages": "Las páginas que abrió:"
+      "closingPages": "Las páginas que abrió:",
+      "suggestion4": "En el Escritorio, haz un Excel «Gastos.xlsx» con los gastos mensuales, el total y el IVA del 21 % con fórmulas",
+      "suggestion5": "Traduce al inglés «Oferta.docx» de Documentos en un Word nuevo"
     },
     "notes": {
       "title": "Notas",

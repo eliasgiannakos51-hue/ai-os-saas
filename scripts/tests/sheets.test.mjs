@@ -141,27 +141,28 @@ check("the doc ends in a ΘΕΛΩ with the licence written in it, as the directi
 check("the migrations line is there even though this piece touches none", /\*\*ΝΕΑ MIGRATIONS ΝΑ ΤΡΕΞΕΙΣ: καμία\*\*/.test(doc));
 
 // ---------------------------------------------------------------------
-console.log("\n== 2. the switch, and a 404 rather than a promise ==");
+console.log("\n== 2. the switch, and the Coming Soon screen of its own tile ==");
 check('"sheets-tool" is declared in FLAGS', /"sheets-tool":\s*"/.test(flags));
 check("the page reads that switch and nothing else", /isFeatureOn\("sheets-tool", user\)/.test(page) &&
   (page.match(/isFeatureOn\(/g) ?? []).length === 1);
-// notFound() AND NOT ComingSoonShell, and the difference is a promise
-// nobody could keep: that screen's «Ειδοποίησέ με» is answered by
-// scripts/notify-tool-ready.mjs, which reads lib/nav/all-tools.ts, where
-// Sheets has no entry.
-check("anyone the switch is not open to gets notFound(), not a Notify-me nobody can answer",
-  /notFound\(\)/.test(page) && !/ComingSoonShell/.test(page));
+// ComingSoonShell since 2026-12-18 (was notFound() while Sheets had no
+// tile): its «Ειδοποίησέ με» is answered by scripts/notify-tool-ready.mjs,
+// which reads lib/nav/all-tools.ts — where Sheets now has its square.
+check("anyone the switch is not open to gets the Coming Soon screen, never a 404",
+  /<ComingSoonShell[\s\S]{0,80}toolKey="sheets"/.test(page) && !/notFound\(\)/.test(page));
 check("...and the reason is written in the page, next to the call",
   /notify-tool-ready\.mjs/.test(readFileSync(PAGE, "utf8")));
 check("the real shell is behind that same check", /<SheetsShell \/>/.test(page));
 check("the page draws it inside the full-height wrapper", /<div className="h-\[calc\(100dvh-8rem\)\] md:h-\[calc\(100vh-4rem\)\]">/.test(page));
 
 // ---------------------------------------------------------------------
-console.log("\n== 3. no 26th tile was added quietly, and the question is asked ==");
+console.log("\n== 3. its own square, the owner's answer (2026-12-17: «kane ayto poy leei») ==");
 const { ALL_TOOLS } = await loadTs("src/lib/nav/all-tools.ts");
-check(`Sheets is not in the owner's grid (${ALL_TOOLS.length} tiles read)`,
-  ALL_TOOLS.length >= 25 && !ALL_TOOLS.some((t) => t.name === "sheets" || t.href === "/dashboard/sheets"),
+const sheetsTile = ALL_TOOLS.find((t) => t.name === "sheets");
+check(`Sheets has its square, in Make, right after Document (${ALL_TOOLS.length} tiles read)`,
+  sheetsTile?.href === "/dashboard/sheets" && sheetsTile.group === "make" && ALL_TOOLS[ALL_TOOLS.indexOf(sheetsTile) - 1]?.name === "document",
   ALL_TOOLS.map((t) => t.name).join(", "));
+check("...Σύντομα for everyone the switch is not open to", sheetsTile?.ready === false);
 const needs = readFileSync("docs/NEEDS-FROM-ELIAS.md", "utf8");
 check("...and the choice between a 26th square and a door from Document is put to him",
   /\/dashboard\/sheets/.test(needs) && /26/.test(needs) && /Document/.test(needs));

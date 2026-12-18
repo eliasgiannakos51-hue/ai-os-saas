@@ -859,7 +859,7 @@ export function PilotShell({ title, computers, openComputers }: { title?: string
               <p className="text-xs mt-1" style={{ color: C.textSub }}>{t("emptyHint")}</p>
             </div>
             <div className="flex flex-wrap justify-center gap-2 mt-4">
-              {(["suggestion1", "suggestion2", "suggestion3"] as const).map((k) => (
+              {(["suggestion1", "suggestion4", "suggestion5", "suggestion2", "suggestion3"] as const).map((k) => (
                 <button key={k} type="button" onClick={() => { composerRef.current?.setText(t(k)); composerRef.current?.focus(); }}
                   className="min-h-[44px] rounded-item px-3 py-1.5 text-[11px] hover:opacity-80"
                   style={{ background: C.node, color: C.textSub, border: `1px solid ${C.border}` }}>

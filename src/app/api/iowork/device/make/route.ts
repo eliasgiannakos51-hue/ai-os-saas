@@ -18,7 +18,9 @@ import { effectiveCreditPriceEurForAccount } from "@/lib/billing/credit-formula"
 import { reserveCredits, settleReservation, releaseReservation } from "@/lib/billing/reservations";
 import { resolveLanguage } from "@/lib/text/resolve-language";
 import { authenticateDevice } from "@/lib/iowork/device-auth";
-import { DECK_SLIDES, MAKER, MAX_MADE_BYTES, makeKindOf, type MakeKind } from "@/lib/iowork/make";
+import { IMAGE_SOURCE_KINDS, MAKER, MAKE_SOURCES, MAX_MADE_BYTES, MAX_SOURCE_BYTES, makeKindOf, slidesAsked, sourceKindOf, taskWithSources, type MakeKind, type SourceKind } from "@/lib/iowork/make";
+import { ExtractionError, extractText } from "@/lib/files/extract";
+import { sniffFileType } from "@/lib/files/file-types";
 import { writeDocument } from "@/lib/documents/write-call";
 import { renderDocx } from "@/lib/documents/docx";
 import { docEstimateInputChars } from "@/lib/documents/writer";
@@ -60,6 +62,11 @@ const MAKES_PER_COMMAND = 100;
 
 type Made = { ok: true; bytes: Uint8Array } | { ok: false; kind: "aborted" | "provider" | "unusable"; detail: string };
 
+/** The model that reads a picture among the sources (a photo, a scan). */
+const READ_IMAGE_MODEL = "claude-sonnet-4-6";
+/** A file's words, or why it could not be read — said to the person. */
+type Read = { ok: true; name: string; text: string } | { ok: false; say: string };
+
 export async function POST(request: Request) {
   try {
     if (!anyProviderConfigured(process.env)) return NextResponse.json({ ok: false, code: "no_provider" }, { status: 500 });
@@ -70,7 +77,7 @@ export async function POST(request: Request) {
     const device = await authenticateDevice(admin, request);
     if (!device) return NextResponse.json({ ok: false, code: "not_paired" }, { status: 401 });
 
-    const body = (await request.json().catch(() => ({}))) as { commandId?: unknown; stepIndex?: unknown };
+    const body = (await request.json().catch(() => ({}))) as { commandId?: unknown; stepIndex?: unknown; sources?: unknown };
     if (typeof body.commandId !== "string") return NextResponse.json({ ok: false, code: "bad_request" }, { status: 400 });
 
     const { data: command } = await admin
@@ -83,11 +90,23 @@ export async function POST(request: Request) {
     if (!command || command.status !== "running") return NextResponse.json({ ok: false, code: "not_running" }, { status: 409 });
     const stepIndex = typeof body.stepIndex === "number" && Number.isInteger(body.stepIndex) ? body.stepIndex : null;
     const stored = command.kind === "batch"
-      ? (stepIndex !== null ? (command.args as { steps?: { kind?: unknown; args?: { task?: unknown; path?: unknown } }[] })?.steps?.[stepIndex] : undefined)
-      : { kind: "make_file", args: command.args as { task?: unknown; path?: unknown } };
+      ? (stepIndex !== null ? (command.args as { steps?: { kind?: unknown; args?: { task?: unknown; path?: unknown; sources?: unknown } }[] })?.steps?.[stepIndex] : undefined)
+      : { kind: "make_file", args: command.args as { task?: unknown; path?: unknown; sources?: unknown } };
     const task = stored?.kind === "make_file" && typeof stored.args?.task === "string" ? stored.args.task : "";
     const kind: MakeKind | null = stored?.kind === "make_file" && typeof stored.args?.path === "string" ? makeKindOf(stored.args.path) : null;
     if (!task || !kind) return NextResponse.json({ ok: false, code: "not_running" }, { status: 409 });
+    // The files it is made from: ONLY those named in the step the person
+    // confirmed — a name the computer adds is refused, a named one it did
+    // not send is refused — and never more than the computer may send.
+    const named = Array.isArray(stored?.args?.sources) ? (stored.args.sources as unknown[]).filter((f): f is string => typeof f === "string").slice(0, MAKE_SOURCES) : [];
+    const sent = Array.isArray(body.sources) ? (body.sources as { name?: unknown; data?: unknown }[]) : [];
+    if (sent.length !== named.length || sent.some((f) => typeof f?.name !== "string" || typeof f.data !== "string" || !named.includes(f.name))) {
+      return NextResponse.json({ ok: false, code: "bad_request", say: "Τα αρχεία που στάλθηκαν δεν είναι αυτά που επιβεβαίωσες." }, { status: 400 });
+    }
+    const files = sent.map((f) => ({ name: String(f.name), bytes: Buffer.from(String(f.data), "base64") }));
+    if (files.reduce((n, f) => n + f.bytes.length, 0) > MAX_SOURCE_BYTES) {
+      return NextResponse.json({ ok: false, code: "too_big", say: "Τα αρχεία μαζί ξεπερνούν τα 3 MB." }, { status: 413 });
+    }
 
     const { allowed } = await checkRateLimit({ scope: "iowork_device_make", identifier: command.id, maxAttempts: MAKES_PER_COMMAND, windowMinutes: 60 });
     if (!allowed) return NextResponse.json({ ok: false, code: "rateLimited" }, { status: 429 });
@@ -107,17 +126,21 @@ export async function POST(request: Request) {
     }
 
     const locale = resolveLanguage(task, "el");
+    const slides = slidesAsked(task);
+    // Words of the sources, approximated before reading them (3 MB of a
+    // .docx is far fewer words; the cap in taskWithSources is the ceiling).
+    const sourceChars = files.length ? 60_000 : 0;
     const how = MAKER[kind];
     const plan = await resolveEffectivePlan(user);
     const pricingConfig = resolvePricingConfig();
     const sheetSystem = buildSheetSystemPrompt(locale);
-    const sheetMessage = buildSheetMessage(task, {}, null);
+    const sheetMessageEstimate = buildSheetMessage(task, {}, null).length + sourceChars;
     const estimate =
       how.maker === "document"
-        ? estimateForAction("documentGenerate", { model: DOCUMENT_MODEL, inputChars: docEstimateInputChars(task.length), planSlug: plan?.slug ?? null }, pricingConfig, plan ? effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricingConfig) : undefined)
+        ? estimateForAction("documentGenerate", { model: DOCUMENT_MODEL, inputChars: docEstimateInputChars(task.length + sourceChars), planSlug: plan?.slug ?? null }, pricingConfig, plan ? effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricingConfig) : undefined)
         : how.maker === "sheet"
-          ? estimateForAction("sheetBuild", { model: SHEET_BUILD_MODEL, inputChars: sheetSystem.length + sheetMessage.length + 12_000, planSlug: plan?.slug ?? null }, pricingConfig, plan ? effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricingConfig) : undefined)
-          : estimateForAction("presentationGenerate", { model: PRESENTATION_MODEL, inputChars: deckEstimateInputChars(task.length, DECK_SLIDES), planSlug: plan?.slug ?? null }, pricingConfig, plan ? effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricingConfig) : undefined);
+          ? estimateForAction("sheetBuild", { model: SHEET_BUILD_MODEL, inputChars: sheetSystem.length + sheetMessageEstimate + 12_000, planSlug: plan?.slug ?? null }, pricingConfig, plan ? effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricingConfig) : undefined)
+          : estimateForAction("presentationGenerate", { model: PRESENTATION_MODEL, inputChars: deckEstimateInputChars(task.length + sourceChars, slides), planSlug: plan?.slug ?? null }, pricingConfig, plan ? effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricingConfig) : undefined);
 
     let reservationId = "";
     if (!bypassCredits && plan) {
@@ -132,12 +155,21 @@ export async function POST(request: Request) {
     void recordAiCallForDailySpend(estimate.estimatedCredits);
     let made: Made;
     try {
+      const read: Read[] = [];
+      for (const f of files) read.push(await readSource(f.name, f.bytes, costs, user.id));
+      const unread = read.find((r): r is { ok: false; say: string } => !r.ok);
+      if (unread) {
+        await settleReservation({ userId: user.id, reservationId, feature: how.feature, costs, plan, bypassCharge: bypassCredits, metadata: { via: "iowork_make", kind, outcome: "unreadable_source", bytes: 0 } });
+        return NextResponse.json({ ok: false, code: "unreadable", say: unread.say }, { status: 422 });
+      }
+      const full = taskWithSources(task, read.filter((r): r is { ok: true; name: string; text: string } => r.ok));
+      const name = (stored?.args?.path as string).split("/").pop()!.replace(/\.[^.]+$/, "");
       made =
         how.maker === "document"
-          ? await makeDocument(kind, task, locale, costs, user.id)
+          ? await makeDocument(kind, full, locale, costs, user.id)
           : how.maker === "sheet"
-            ? await makeSheet(kind, task, sheetSystem, sheetMessage, costs, user.id)
-            : await makeDeck(task, locale, costs, user.id);
+            ? await makeSheet(kind, name, sheetSystem, buildSheetMessage(full, {}, null), costs, user.id)
+            : await makeDeck(full, slides, locale, costs, user.id);
     } catch (err) {
       logApiError("/api/iowork/device/make", err, { stage: "make", kind });
       made = { ok: false, kind: "provider", detail: String(err) };
@@ -168,7 +200,7 @@ export async function POST(request: Request) {
 
 /** Word, PDF or a text report: the Documents writer, then the file. */
 async function makeDocument(kind: MakeKind, task: string, locale: string, costs: CostAccumulator, userId: string): Promise<Made> {
-  const out = await writeDocument({ description: task.slice(0, 4000), kind: "free", locale, costs, userId });
+  const out = await writeDocument({ description: task, kind: "free", locale, costs, userId });
   if (!out.ok) return out;
   const { title, blocks } = out.value;
   if (kind === "docx") return { ok: true, bytes: renderDocx(title, blocks, locale) };
@@ -180,7 +212,7 @@ async function makeDocument(kind: MakeKind, task: string, locale: string, costs:
 }
 
 /** Excel with its formulas, or CSV: the Sheets maker, then the file. */
-async function makeSheet(kind: MakeKind, task: string, system: string, message: string, costs: CostAccumulator, userId: string): Promise<Made> {
+async function makeSheet(kind: MakeKind, name: string, system: string, message: string, costs: CostAccumulator, userId: string): Promise<Made> {
   const outcome = await runCompletion(
     {
       purpose: "create",
@@ -198,7 +230,8 @@ async function makeSheet(kind: MakeKind, task: string, system: string, message: 
   costs.record("generation", outcome.usage, outcome.reportedModel || outcome.model);
   const built = readBuild(outcome.toolCalls.find((c) => c.name === BUILD_SHEET_TOOL.name)?.input);
   if (!built || Object.keys(built.cells).length === 0) return { ok: false, kind: "unusable", detail: "no cells" };
-  if (kind === "xlsx") return { ok: true, bytes: buildXlsx([{ name: "Sheet1", data: built.cells }]) };
+  // The tab carries the file's own name (Excel cuts it to 31 characters).
+  if (kind === "xlsx") return { ok: true, bytes: buildXlsx([{ name, data: built.cells }]) };
   const rows = sheetRows(built.cells);
   // The one CSV exporter, which defuses every cell; a BOM so Excel reads Greek.
   const csv = "\uFEFF" + toCSV((rows[0] ?? []).map((v) => (v === null ? "" : String(v))), rows.slice(1));
@@ -206,10 +239,52 @@ async function makeSheet(kind: MakeKind, task: string, system: string, message: 
 }
 
 /** PowerPoint: the Slides maker, then the file (no pictures: nothing to fetch on a computer's behalf). */
-async function makeDeck(task: string, locale: string, costs: CostAccumulator, userId: string): Promise<Made> {
-  const out = await generateDeck({ description: task.slice(0, 4000), slideCount: DECK_SLIDES, locale, imageSource: "none", costs, userId });
+async function makeDeck(task: string, slides: number, locale: string, costs: CostAccumulator, userId: string): Promise<Made> {
+  const out = await generateDeck({ description: task, slideCount: slides, locale, imageSource: "none", costs, userId });
   if (!out.ok) return { ok: false, kind: out.kind === "aborted" ? "aborted" : out.kind === "provider" ? "provider" : "unusable", detail: out.detail };
   return { ok: true, bytes: new Uint8Array(await renderDeckPptx(out.deck, new Map())) };
+}
+
+/**
+ * One source file's words. A document is read by lib/files/extract.ts —
+ * the same reader as Files, which runs nothing inside it. A picture (a
+ * photo of a receipt, a scanned page saved as an image) is read by the
+ * model's eyes and written out as text, charged with the rest. A scanned
+ * PDF has no words to extract: the person is told to save its pages as
+ * pictures, which IOWork then reads.
+ */
+async function readSource(name: string, bytes: Buffer, costs: CostAccumulator, userId: string): Promise<Read> {
+  const short = name.split("/").pop() ?? name;
+  const kind: SourceKind | null = sourceKindOf(name);
+  if (!kind) return { ok: false, say: `«${short}»: αυτό το είδος αρχείου δεν διαβάζεται.` };
+  if (IMAGE_SOURCE_KINDS.includes(kind)) {
+    const media = bytes[0] === 0x89 && bytes[1] === 0x50 ? "image/png" : bytes[0] === 0xff && bytes[1] === 0xd8 ? "image/jpeg" : bytes.subarray(8, 12).toString("latin1") === "WEBP" ? "image/webp" : null;
+    if (!media) return { ok: false, say: `«${short}»: δεν είναι εικόνα PNG, JPEG ή WEBP.` };
+    const outcome = await runCompletion(
+      {
+        purpose: "create",
+        model: READ_IMAGE_MODEL,
+        maxTokens: 8000,
+        system: [{ type: "text", text: "Write out ALL the text in this picture exactly as it is, in its own language — every line, number, date, name and total — keeping tables as rows with columns separated by ' | '. Then, after a line '---', one sentence on what the picture is. Nothing else." }],
+        messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: media, data: bytes.toString("base64") } }, { type: "text", text: `The picture «${short}».` }] }],
+        requires: ["vision"],
+      },
+      { userId },
+    );
+    if (!outcome.ok) return { ok: false, say: `«${short}»: η εικόνα δεν διαβάστηκε αυτή τη στιγμή — ξαναστείλ' το σε λίγο.` };
+    costs.record("generation", outcome.usage, outcome.reportedModel || outcome.model);
+    return { ok: true, name: short, text: outcome.text.trim() };
+  }
+  const fileKind = sniffFileType(new Uint8Array(bytes), short);
+  if (!fileKind || fileKind === "other") return { ok: false, say: `«${short}»: το περιεχόμενο δεν μοιάζει με ${kind.toUpperCase()}.` };
+  try {
+    const out = extractText(bytes, fileKind);
+    return { ok: true, name: short, text: out.pages.map((p) => `[${p.label}]\n${p.text}`).join("\n\n") };
+  } catch (err) {
+    const why = err instanceof ExtractionError ? err.message : "";
+    if (/no text layer/.test(why)) return { ok: false, say: `«${short}»: είναι σαρωμένο PDF χωρίς κείμενο. Αποθήκευσε τις σελίδες του ως εικόνες (Προεπισκόπηση → Εξαγωγή → PNG) και ζήτα το ξανά από τις εικόνες.` };
+    return { ok: false, say: `«${short}»: δεν διαβάστηκε (${why || "άγνωστο σφάλμα"}).` };
+  }
 }
 
 /** A written document as Markdown text, for a .md or .txt report. */

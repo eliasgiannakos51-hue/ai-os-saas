@@ -1488,9 +1488,9 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     minPlan: "starter",
     pages: ["sheets"],
     charges: false,
-    notSold: "Not sold and not reachable: the screen is built behind the switch 'sheets-tool' (the owner's «28. SHEETS: ΠΙΝΑΚΕΣ ΜΕ ΠΡΑΓΜΑΤΙΚΟΥΣ ΤΥΠΟΥΣ», 2026-10-31, Κομμάτι 1) and the page is notFound() for anyone it is not open to, so only the owner and the test account can open it at all. It has no All tools tile, on purpose — where its door goes is his own open question (docs/NEEDS-FROM-ELIAS.md), and the formula engine's licence is Κομμάτι 2's (docs/SHEETS-ENGINE.md). Published when both are answered.",
+    notSold: "Not sold and not reachable: the screen is built behind the switch 'sheets-tool' (the owner's «28. SHEETS: ΠΙΝΑΚΕΣ ΜΕ ΠΡΑΓΜΑΤΙΚΟΥΣ ΤΥΠΟΥΣ», 2026-10-31, Κομμάτι 1) and anyone it is not open to gets the Coming Soon screen, so only the owner and the test account can use it. Its «Φύλλα» tile in All tools came 2026-12-18 (the owner's answer of 2026-12-17); the formula engine is fast-formula-parser, MIT (docs/SHEETS-ENGINE.md). Published when saving sheets is built and he opens the switch.",
     enforcedIn: "src/app/dashboard/sheets/page.tsx",
-    enforcedSymbol: 'if (!(await isFeatureOn("sheets-tool", user))) notFound();',
+    enforcedSymbol: 'if (!(await isFeatureOn("sheets-tool", user))) {',
     cell: () => ({ type: "cross" }),
   },
   {

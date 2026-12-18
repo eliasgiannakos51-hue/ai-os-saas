@@ -45,33 +45,76 @@ export function sheetNames(names: string[]): string[] {
   });
 }
 
-function cellXml(ref: string, raw: string, value: CellValue): string {
+/**
+ * HOW IT LOOKS WHEN IT OPENS (2026-12-18 review: the first files opened
+ * with every column at Excel's default width — Greek labels cut off — and
+ * nothing to tell the header from the rows). Four styles, in styles.xml:
+ * 0 plain, 1 bold (the header row), 2 a number with two decimals and
+ * thousands, 3 both. Widths follow the longest shown value per column.
+ */
+const PLAIN = 0;
+const BOLD = 1;
+const MONEY = 2;
+
+function cellXml(ref: string, raw: string, value: CellValue, style: number): string {
+  const s = style ? ` s="${style}"` : "";
   if (raw.startsWith("=")) {
     const f = `<f>${esc(raw.slice(1))}</f>`;
-    if (typeof value === "number") return `<c r="${ref}">${f}<v>${value}</v></c>`;
-    if (typeof value === "boolean") return `<c r="${ref}" t="b">${f}<v>${value ? 1 : 0}</v></c>`;
-    if (typeof value === "string" && value.startsWith("#")) return `<c r="${ref}" t="e">${f}<v>${esc(value)}</v></c>`;
-    return `<c r="${ref}" t="str">${f}<v>${esc(value === null ? "" : String(value))}</v></c>`;
+    if (typeof value === "number") return `<c r="${ref}"${s}>${f}<v>${value}</v></c>`;
+    if (typeof value === "boolean") return `<c r="${ref}"${s} t="b">${f}<v>${value ? 1 : 0}</v></c>`;
+    if (typeof value === "string" && value.startsWith("#")) return `<c r="${ref}"${s} t="e">${f}<v>${esc(value)}</v></c>`;
+    return `<c r="${ref}"${s} t="str">${f}<v>${esc(value === null ? "" : String(value))}</v></c>`;
   }
-  if (typeof value === "number") return `<c r="${ref}"><v>${value}</v></c>`;
-  if (typeof value === "boolean") return `<c r="${ref}" t="b"><v>${value ? 1 : 0}</v></c>`;
-  return `<c r="${ref}" t="inlineStr"><is><t xml:space="preserve">${esc(raw)}</t></is></c>`;
+  if (typeof value === "number") return `<c r="${ref}"${s}><v>${value}</v></c>`;
+  if (typeof value === "boolean") return `<c r="${ref}"${s} t="b"><v>${value ? 1 : 0}</v></c>`;
+  return `<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${esc(raw)}</t></is></c>`;
+}
+
+/** Row 1 is a header when every cell in it is text (no number, no formula) and rows follow. */
+export function hasHeaderRow(data: SheetData): boolean {
+  let first = 0;
+  let below = false;
+  for (const ref of Object.keys(data)) {
+    const at = parseRef(ref);
+    if (!at || data[ref] === "") continue;
+    if (at.row === 1) {
+      const raw = data[ref].trim();
+      if (raw.startsWith("=") || (raw !== "" && Number.isFinite(Number(raw)))) return false;
+      first++;
+    } else below = true;
+  }
+  return first > 0 && below;
 }
 
 function sheetXml(data: SheetData): string {
   const values = evaluate(data);
+  const header = hasHeaderRow(data);
   const byRow = new Map<number, { col: number; ref: string }[]>();
+  const widths = new Map<number, number>();
   for (const ref of Object.keys(data)) {
     if (data[ref] === "") continue;
     const at = parseRef(ref);
     if (!at) continue;
     (byRow.get(at.row) ?? byRow.set(at.row, []).get(at.row)!).push({ col: at.col, ref: ref.toUpperCase() });
+    const v = values[ref.toUpperCase()] ?? null;
+    const shown = typeof v === "number" && !Number.isInteger(v) ? v.toFixed(2).length + 3 : String(v ?? data[ref]).length;
+    widths.set(at.col, Math.max(widths.get(at.col) ?? 0, shown));
   }
   const rows = [...byRow.keys()].sort((a, b) => a - b).map((r) => {
-    const cells = byRow.get(r)!.sort((a, b) => a.col - b.col).map(({ ref }) => cellXml(ref, data[ref], values[ref] ?? null)).join("");
+    const cells = byRow
+      .get(r)!
+      .sort((a, b) => a.col - b.col)
+      .map(({ ref }) => {
+        const v = values[ref] ?? null;
+        const style = (header && r === 1 ? BOLD : PLAIN) + (typeof v === "number" && !Number.isInteger(v) ? MONEY : 0);
+        return cellXml(ref, data[ref], v, style);
+      })
+      .join("");
     return `<row r="${r}">${cells}</row>`;
   });
-  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>${rows.join("")}</sheetData></worksheet>`;
+  const cols = [...widths.keys()].sort((a, b) => a - b).map((c) => `<col min="${c}" max="${c}" width="${Math.min(60, Math.max(9, widths.get(c)! + 2))}" customWidth="1"/>`);
+  const views = header ? `<sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>` : "";
+  return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">${views}${cols.length ? `<cols>${cols.join("")}</cols>` : ""}<sheetData>${rows.join("")}</sheetData></worksheet>`;
 }
 
 /** The workbook, every sheet in order, as the bytes of an .xlsx. */
@@ -112,7 +155,7 @@ export function buildXlsx(sheets: SheetForFile[]): Uint8Array {
     {
       name: "xl/styles.xml",
       data: enc.encode(
-        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="1"><font><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="1"><xf xfId="0"/></cellXfs></styleSheet>`,
+        `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf xfId="0"/><xf xfId="0" fontId="1" applyFont="1"/><xf xfId="0" numFmtId="164" applyNumberFormat="1"/><xf xfId="0" fontId="1" numFmtId="164" applyFont="1" applyNumberFormat="1"/></cellXfs></styleSheet>`,
       ),
     },
     ...list.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: enc.encode(sheetXml(s.data)) })),

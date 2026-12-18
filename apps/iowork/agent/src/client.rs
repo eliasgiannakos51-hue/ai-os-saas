@@ -206,13 +206,14 @@ impl Client {
     }
 
     /// A file IONEXA made for one make_file step, as its bytes.
-    pub fn make(&self, token: &str, command_id: &str, step_index: Option<usize>) -> Result<Vec<u8>, ClientError> {
+    pub fn make(&self, token: &str, command_id: &str, step_index: Option<usize>, sources: &[(String, Vec<u8>)]) -> Result<Vec<u8>, ClientError> {
+        let sources: Vec<serde_json::Value> = sources.iter().map(|(name, b)| json!({ "name": name, "data": base64_encode(b) })).collect();
         let v: serde_json::Value = self
             .agent
             .post(&format!("{}/api/iowork/device/make", self.base))
             .timeout(Duration::from_secs(295))
             .set("Authorization", &format!("Bearer {token}"))
-            .send_json(json!({ "commandId": command_id, "stepIndex": step_index }))
+            .send_json(json!({ "commandId": command_id, "stepIndex": step_index, "sources": sources }))
             .map_err(err)?
             .into_json()
             .map_err(|e| ClientError::Network(e.to_string()))?;
@@ -228,6 +229,20 @@ impl Client {
             .map_err(err)?;
         Ok(())
     }
+}
+
+/// Standard base64 (RFC 4648, with padding), for the files a made file is made from.
+pub fn base64_encode(b: &[u8]) -> String {
+    const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    let mut out = String::with_capacity(b.len().div_ceil(3) * 4);
+    for c in b.chunks(3) {
+        let n = (c[0] as u32) << 16 | (*c.get(1).unwrap_or(&0) as u32) << 8 | *c.get(2).unwrap_or(&0) as u32;
+        out.push(T[(n >> 18) as usize & 63] as char);
+        out.push(T[(n >> 12) as usize & 63] as char);
+        out.push(if c.len() > 1 { T[(n >> 6) as usize & 63] as char } else { '=' });
+        out.push(if c.len() > 2 { T[n as usize & 63] as char } else { '=' });
+    }
+    out
 }
 
 /// Standard base64 (RFC 4648, with padding), as api/iowork/device/make sends

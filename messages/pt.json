@@ -3410,7 +3410,8 @@
         "iowork": "Trabalha no teu computador e cria os teus ficheiros",
         "translate": "Texto, documentos e sites, em qualquer idioma",
         "apps": "Uma app que guarda dados, a partir de uma descrição",
-        "audio": "Voz off, podcasts e música"
+        "audio": "Voz off, podcasts e música",
+        "sheets": "Tabelas com fórmulas reais, em Excel"
       },
       "comingSoonBadge": "Brevemente"
     },
@@ -4820,6 +4821,11 @@
           "a": "Ideias para o novo menu",
           "b": "O que aprendi com um vídeo",
           "c": "Lista de compras de sábado"
+        },
+        "sheets": {
+          "a": "Um orçamento mensal com totais e IVA",
+          "b": "Uma lista de clientes com valores e datas",
+          "c": "Junta uma coluna com o lucro de cada linha"
         }
       }
     },
@@ -5334,9 +5340,9 @@
       "permNote": "Para trabalhar dentro do seu computador (apps, arquivos), conecte-o uma vez em «Computadores». Depois, basta «Confirmar» aqui; o computador só pergunta antes de desinstalar ou reiniciar.",
       "grant": "Iniciar o IOWork",
       "connected": "Pronto — abre páginas e apps",
-      "empty": "Diz ao IOWork o que abrir",
-      "emptyHint": "ex. «Abre o YouTube e procura lofi music» ou cola um link do YouTube com «aos 2:30»",
-      "placeholder": "Diz ao IOWork o que abrir…",
+      "empty": "Diz ao IOWork o que fazer",
+      "emptyHint": "ex. «Abre o YouTube e procura lofi music» ou, com o computador ligado: «Faz no Ambiente de trabalho um Excel com as despesas do mês»",
+      "placeholder": "Diz ao IOWork o que fazer…",
       "suggestion1": "Abre o YouTube e procura lofi music",
       "suggestion2": "Caminho para a praça Syntagma",
       "suggestion3": "Cria um novo Google Doc",
@@ -5465,7 +5471,9 @@
       "failServer": "O servidor respondeu {status}. Tente de novo; se repetir, envie uma captura.",
       "progress": "{done} de {of} tarefas · {pct}%",
       "closingMissed": "Isto não foi feito:",
-      "closingPages": "As páginas que abriu:"
+      "closingPages": "As páginas que abriu:",
+      "suggestion4": "No Ambiente de trabalho, faz um Excel «Despesas.xlsx» com as despesas mensais, o total e o IVA de 23% com fórmulas",
+      "suggestion5": "Traduz para inglês «Proposta.docx» dos Documentos num novo Word"
     },
     "notes": {
       "title": "Notas",

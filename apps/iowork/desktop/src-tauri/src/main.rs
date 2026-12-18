@@ -724,7 +724,7 @@ fn run_batch(app: &AppHandle, shared: &Shared, id: &str, steps: Vec<Parsed>) {
                 Err(_) => serde_json::json!({ "summary": task, "status": "refused" }),
             },
             Parsed::Research { task, label } => run_research(shared, id, i, &task, &label),
-            Parsed::Make { task, label } => run_make(shared, id, i, &task, &label),
+            Parsed::Make { task, label, from } => run_make(shared, id, i, &task, &label, &from),
             Parsed::Batch(_) => serde_json::json!({ "status": "refused", "say": "no batch inside a batch" }),
         };
         if entry["status"] != "done" {
@@ -779,7 +779,7 @@ fn run_research(shared: &Shared, id: &str, i: usize, task: &str, label: &str) ->
 
 /// One make_file step: IONEXA writes the file (POST /api/iowork/device/make);
 /// here it is only saved, new, never over another (Worker::save_bytes).
-fn run_make(shared: &Shared, id: &str, i: usize, task: &str, label: &str) -> serde_json::Value {
+fn run_make(shared: &Shared, id: &str, i: usize, task: &str, label: &str, from: &[String]) -> serde_json::Value {
     let summary = format!("make {label}");
     let (c, token) = {
         let inner = lock(shared);
@@ -789,9 +789,28 @@ fn run_make(shared: &Shared, id: &str, i: usize, task: &str, label: &str) -> ser
         return serde_json::json!({ "summary": summary, "status": "refused", "say": "not connected to IONEXA" });
     };
     let _ = task;
+    // The files it is made from, read here (inside the allowed folders,
+    // documents only, never over 10 MB) and sent with the request.
+    let mut sources = Vec::new();
+    {
+        let worker = lock(shared).agent.worker();
+        let mut total = 0u64;
+        for f in from {
+            match worker.read_source(f) {
+                Ok(bytes) => {
+                    total += bytes.len() as u64;
+                    sources.push((f.clone(), bytes));
+                }
+                Err(why) => return serde_json::json!({ "summary": summary, "status": "refused", "say": format!("{f}: {why}") }),
+            }
+        }
+        if total > iowork_agent::agent::MAX_SOURCE_BYTES {
+            return serde_json::json!({ "summary": summary, "status": "refused", "say": "τα αρχεία μαζί ξεπερνούν τα 3 MB που μπορούν να σταλούν στο IONEXA" });
+        }
+    }
     let mut tries = 0;
     let bytes = loop {
-        match client.make(&token, id, Some(i)) {
+        match client.make(&token, id, Some(i), &sources) {
             Ok(b) => break Ok(b),
             Err(e) if tries < 2 && e.passing() => {
                 tries += 1;

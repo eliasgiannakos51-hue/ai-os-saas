@@ -15,7 +15,7 @@ import { armSendOnArrival } from "@/lib/nav/send-on-arrival";
 import { NEVER_RECENT } from "@/lib/nav/recent-tools";
 import { useToast } from "@/components/toast/toast-context";
 import { MY_STUFF_ICON, CHAT_ICON } from "@/lib/module-icons";
-import { Hammer, Languages, LayoutTemplate, Clapperboard, Scissors, UserRound, Music, Laptop, Box } from "lucide-react";
+import { Hammer, Languages, LayoutTemplate, Clapperboard, Scissors, UserRound, Music, Laptop, Box, Sheet } from "lucide-react";
 
 /** The icon of a tool that has no sidebar row of its own — every new
  *  address this round (and the chat row, which quick jobs point to but
@@ -32,6 +32,7 @@ const ROWLESS_ICONS: Record<string, LucideIcon> = {
   "/dashboard/avatars": UserRound,
   "/dashboard/audio": Music,
   "/dashboard/iowork": Laptop,
+  "/dashboard/sheets": Sheet,
   "/dashboard/chat": CHAT_ICON,
 };
 
@@ -57,6 +58,7 @@ const TOOL_ACCENT: Partial<Record<string, [string, string]>> = {
   "/dashboard/app-builder":    ["20 184 166",  "45 212 191"],   // teal
   "/dashboard/games":          ["217 70 239",  "232 121 249"],  // fuchsia
   "/dashboard/documents":      ["99 102 241",  "129 140 248"],  // indigo
+  "/dashboard/sheets":         ["22 163 74",   "74 222 128"],   // green (a spreadsheet)
   "/dashboard/presentations":  ["168 85 247",  "192 132 252"],  // purple
   "/dashboard/posts":          ["236 72 153",  "244 114 182"],  // pink
   "/dashboard/images":         ["244 63 94",   "251 113 133"],  // rose
@@ -143,6 +145,7 @@ export function ToolsGrid({ isOwner, pinned = [], live = [] }: { isOwner: boolea
     apps: t("names.apps"),
     games: t("names.games"),
     document: t("names.document"),
+    sheets: t("names.sheets"),
     slides: t("names.slides"),
     posts: t("names.posts"),
     image: t("names.image"),
@@ -180,6 +183,7 @@ export function ToolsGrid({ isOwner, pinned = [], live = [] }: { isOwner: boolea
     apps: t("lines.apps"),
     games: t("lines.games"),
     document: t("lines.document"),
+    sheets: t("lines.sheets"),
     slides: t("lines.slides"),
     posts: t("lines.posts"),
     image: t("lines.image"),

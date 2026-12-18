@@ -35,6 +35,17 @@ const x = await loadTsWithDeps("src/lib/sheets/xlsx.ts");
 const xlsxFile = path.join(dir, "budget.xlsx");
 writeFileSync(xlsxFile, x.buildXlsx([{ name: "Sheet1", data: { A1: "Έξοδο", B1: "Ποσό", A2: "Ενοίκιο", B2: "450", A3: "Σύνολο", B3: "=SUM(B2:B2)*2" } }]));
 
+// How it looks when it opens (2026-12-18): a bold, frozen header row,
+// widths that fit, two decimals on an amount that has them.
+const looksFile = path.join(dir, "looks.xlsx");
+const looks = x.buildXlsx([{ name: "Προϋπολογισμός", data: { A1: "Έξοδο", B1: "Ποσό", A2: "Ηλεκτρικό ρεύμα γραφείου", B2: "1234.5", A3: "ΦΠΑ 24%", B3: "=B2*0.24" } }]);
+writeFileSync(looksFile, looks);
+const looksText = Buffer.from(looks).toString("latin1");
+check("the header row is bold and stays in view (frozen)", /<c r="A1" s="1"/.test(looksText) && looksText.includes('state="frozen"'));
+check("columns are as wide as their longest value", /<col min="1" max="1" width="2[0-9]"/.test(looksText));
+check("an amount with decimals shows two, with thousands", /<c r="B2" s="2"/.test(looksText) && looksText.includes('formatCode="#,##0.00"'));
+check("a sheet of numbers only has no header row", !x.hasHeaderRow({ A1: "1", A2: "2" }) && !x.hasHeaderRow({ A1: "Μόνο" }) && x.hasHeaderRow({ A1: "Α", A2: "1" }));
+
 const pptx = await loadTsWithDeps("src/lib/presentations/pptx.ts");
 const deck = { version: 1, title: "Πλάνο 2027", locale: "el", imageSource: "none", slides: [
   { layout: "title", title: "Πλάνο 2027", bullets: ["Η χρονιά σε μια σελίδα"], notes: "", imageQuery: null, image: null },
@@ -48,6 +59,7 @@ check("a PowerPoint file is a zip with its slides", Buffer.from(deckBytes).subar
 if (soffice) {
   try { check("LibreOffice opens the Word file and reads its words", open(wordFile, "txt:Text (encoded):UTF8").includes("450 € τον μήνα")); } catch (e) { check("LibreOffice opens the Word file", false, String(e)); }
   try { check("LibreOffice opens the Excel file and works its formula out (900)", open(xlsxFile, "csv").includes("Σύνολο,900")); } catch (e) { check("LibreOffice opens the Excel file", false, String(e)); }
+  try { check("LibreOffice opens the formatted Excel file and shows 1,234.50 and 296.28 (values as shown)", (() => { const t = open(looksFile, "csv:Text - txt - csv (StarCalc):44,34,76,1,,0,false,true,true"); return t.includes("1,234.50") && t.includes("296.28"); })()); } catch (e) { check("LibreOffice opens the formatted Excel file", false, String(e)); }
   try { const pdf = path.join(dir, "plan.pdf"); execFileSync(soffice, ["--headless", "--convert-to", "pdf", "--outdir", dir, pptxFile], { stdio: "ignore", timeout: 120000 }); check("LibreOffice opens the PowerPoint file (and prints it)", existsSync(pdf) && readFileSync(pdf).subarray(0, 4).toString() === "%PDF"); } catch (e) { check("LibreOffice opens the PowerPoint file", false, String(e)); }
 } else console.log("  (no LibreOffice here: the open-it checks are skipped)");
 

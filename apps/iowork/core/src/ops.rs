@@ -19,7 +19,10 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 
 pub const MAX_READ: u64 = 1_000_000;
-pub const MAX_WRITE: usize = 1_000_000;
+/// A file IOWork writes: 8 MB, the same as IONEXA's MAX_MADE_BYTES
+/// (src/lib/iowork/make.ts) — was 1 MB, which would have refused a made
+/// PowerPoint or PDF over it after it had been paid for (2026-12-18 review).
+pub const MAX_WRITE: usize = 8 * 1024 * 1024;
 pub const MAX_RESULTS: usize = 200;
 const MAX_DEPTH: usize = 12;
 

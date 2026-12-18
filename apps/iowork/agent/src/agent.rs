@@ -277,6 +277,24 @@ impl Worker {
     /// over an existing one, inside the allowed folders, undoable.
     pub fn save_bytes(&self, task_id: &str, label: &str, bytes: &[u8]) -> Result<String, String> {
         let first = self.roots.from_label(label).map_err(|r| refusal_text(&r))?;
+        // A folder the person named that is not there yet is made first
+        // (2026-12-18: «φτιάξε στο φάκελο Προσφορές ένα Word» with no
+        // «create folder» step ended as "not found"). Only inside the
+        // allowed folders, one level at a time, each recorded for undo.
+        if let Some(parent) = first.parent() {
+            let mut missing = Vec::new();
+            let mut at = parent.to_path_buf();
+            while at.symlink_metadata().is_err() && self.roots.root_of(&at).is_some() {
+                missing.push(at.clone());
+                match at.parent() {
+                    Some(up) => at = up.to_path_buf(),
+                    None => break,
+                }
+            }
+            for dir in missing.into_iter().rev() {
+                self.run_batch_op(task_id, Op::CreateDir { path: dir }, &NoLauncher)?;
+            }
+        }
         let stem = first.file_stem().map(|s| s.to_string_lossy().into_owned()).unwrap_or_default();
         let ext = first.extension().map(|e| format!(".{}", e.to_string_lossy())).unwrap_or_default();
         for n in 1..=50 {
@@ -296,6 +314,44 @@ impl Worker {
         Err(refusal_text(&Refusal::Exists))
     }
 }
+
+impl Worker {
+    /// A file a made file is made FROM (wire.rs SOURCE_KINDS): inside the
+    /// allowed folders, an existing document, at most MAX_SOURCE_BYTES.
+    /// Only read — nothing on the computer changes.
+    pub fn read_source(&self, label: &str) -> Result<Vec<u8>, String> {
+        let named = self.roots.from_label(label).map_err(|r| refusal_text(&r))?;
+        let real = match self.roots.existing(&named) {
+            Ok(real) => real,
+            // The person names a file, not always where it is («το
+            // Προσφορά.docx μου»): the same name anywhere in the allowed
+            // folders, the most recently changed one if there are several.
+            Err(Refusal::Missing) => {
+                let name = named.file_name().map(|n| n.to_string_lossy().to_lowercase()).unwrap_or_default();
+                iowork_core::ops::search(&self.roots, &name)
+                    .into_iter()
+                    .filter(|p| p.is_file() && p.file_name().map(|n| n.to_string_lossy().to_lowercase() == name).unwrap_or(false))
+                    .max_by_key(|p| std::fs::metadata(p).and_then(|m| m.modified()).ok())
+                    .ok_or_else(|| refusal_text(&Refusal::Missing))?
+            }
+            Err(r) => return Err(refusal_text(&r)),
+        };
+        if !real.is_file() || !iowork_core::ops::is_document(&real) {
+            return Err(refusal_text(&Refusal::BadName));
+        }
+        let size = std::fs::metadata(&real).map_err(|e| e.to_string())?.len();
+        if size > MAX_SOURCE_BYTES {
+            return Err(refusal_text(&Refusal::TooLarge));
+        }
+        std::fs::read(&real).map_err(|e| e.to_string())
+    }
+}
+
+/// The files one made file is made from, together, at most 3 MB: they go to
+/// IONEXA in one request as base64 (×4/3), and Vercel refuses a request
+/// body over about 4.5 MB before the route runs (lib/files/file-types.ts
+/// FILE_BUCKET says the same). src/lib/iowork/make.ts MAX_SOURCE_BYTES.
+pub const MAX_SOURCE_BYTES: u64 = 3 * 1024 * 1024;
 
 /// Writing a file needs no app launcher.
 struct NoLauncher;

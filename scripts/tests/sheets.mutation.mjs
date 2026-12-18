@@ -248,11 +248,11 @@ const MUTANTS = [
   },
   // ---- the 404 that replaces a promise nobody could keep -------------
   {
-    name: "a customer gets a «Notify me» for a tool with no tile to notify about",
+    name: "a customer's «Notify me» is filed under another tool, so the day Sheets opens nobody is told",
     file: PAGE,
-    from: '  if (!(await isFeatureOn("sheets-tool", user))) notFound();',
-    to: '  if (!(await isFeatureOn("sheets-tool", user))) return <ComingSoonShell toolKey="sheets" name="Sheets" />;',
-    expect: "gets notFound(), not a Notify-me nobody can answer",
+    from: '          toolKey="sheets"',
+    to: '          toolKey="notes"',
+    expect: "gets the Coming Soon screen, never a 404",
   },
   {
     name: "the page reads another tool's switch, so Sheets opens whenever Films does",
@@ -263,17 +263,24 @@ const MUTANTS = [
   },
   // ---- the 26th square, which is his decision and not mine -----------
   {
-    name: "a 26th tile is added to the owner's own grid, quietly",
+    name: "the Sheets square moves out of Make, away from Document where the owner put it",
     file: REGISTRY,
-    from: '  { name: "projects", group: "organise", href: "/dashboard/projects", ready: true },',
-    to: '  { name: "sheets", group: "make", href: "/dashboard/sheets", ready: false, waitingFor: "the screen is built behind the sheets-tool switch but the engine is not chosen yet" },\n  { name: "projects", group: "organise", href: "/dashboard/projects", ready: true },',
-    expect: "Sheets is not in the owner's grid",
+    from: '    name: "sheets", group: "make", href: "/dashboard/sheets", ready: false,',
+    to: '    name: "sheets", group: "organise", href: "/dashboard/sheets", ready: false,',
+    expect: "Sheets has its square, in Make, right after Document",
   },
   {
-    name: "the deliberate exemption loses its reason, so an unreachable route reads as an accident",
+    name: "the Sheets square reads as ready for everyone while it is still behind its switch",
+    file: REGISTRY,
+    from: '    name: "sheets", group: "make", href: "/dashboard/sheets", ready: false,',
+    to: '    name: "sheets", group: "make", href: "/dashboard/sheets", ready: true,',
+    expect: "Σύντομα for everyone the switch is not open to",
+  },
+  {
+    name: "a stale exemption stays after the tile came, so a lost way in would read as deliberate",
     file: ENTRY_POINTS,
-    from: '  "/dashboard/sheets": "staff-only behind the \'sheets-tool\' switch and notFound() for everyone else; its door (a 26th tile, or a link from Document) is the owner\'s own open question",',
-    to: '  "/dashboard/sheets": "",',
+    from: `  "/dashboard/documents/[id]": "a document's own page, opened from the documents list",`,
+    to: `  "/dashboard/documents/[id]": "a document's own page, opened from the documents list",\n  "/dashboard/sheets": "staff-only behind the 'sheets-tool' switch; kept here by mistake after its tile came",`,
     expect: "exempted on purpose, with a reason, exactly while there is no tile",
   },
   // ---- the licence rule, both halves ----------------------------------

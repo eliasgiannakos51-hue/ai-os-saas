@@ -182,5 +182,25 @@ for (const [file, ok] of [["Desktop/Προσφορά.docx", true], ["Desktop/Π.
 check("…never without words for what goes in it", c.readCommand("make_file", { task: " ", path: "Desktop/a.docx" }) === null);
 check("the computer refuses the same kinds (wire.rs MAKE_KINDS)", /pub const MAKE_KINDS: &\[&str\] = &\["docx", "pdf", "md", "txt", "xlsx", "csv", "pptx"\];/.test(readFileSync("apps/iowork/agent/src/wire.rs", "utf8")));
 
+console.log("\n== make_file FROM the person's own files: change, translate, compare, type out a photo (2026-12-18) ==");
+const m = await loadTs("src/lib/iowork/make.ts");
+const from = (sources) => c.readCommand("make_file", { task: "μετάφρασε", path: "Documents/en.docx", sources });
+check("one to three of the person's files, kept as label paths", from(["Documents/Προσφορά.docx"])?.args.sources?.[0] === "Documents/Προσφορά.docx" && from(["A/a.pdf", "A/b.xlsx", "A/c.jpg"])?.args.sources.length === 3);
+check("…never four, never none, never a single string", from(["A/a.txt", "A/b.txt", "A/c.txt", "A/d.txt"]) === null && from([]) === null && from("A/a.txt") === null);
+check("…never a program or a path outside the folders", from(["A/run.command"]) === null && from(["/etc/passwd.txt"]) === null && from(["A/../../x.txt"]) === null);
+check("without sources a made file stays as it was", c.readCommand("make_file", { task: "x", path: "A/x.docx" })?.args.sources === undefined);
+check("the computer reads the same kinds (wire.rs SOURCE_KINDS)", readFileSync("apps/iowork/agent/src/wire.rs", "utf8").includes(`pub const SOURCE_KINDS: &[&str] = &[${m.SOURCE_KINDS.map((k) => `"${k}"`).join(", ")}];`));
+check("…and the same 3 MB for all of them together (agent.rs MAX_SOURCE_BYTES)", m.MAX_SOURCE_BYTES === 3 * 1024 * 1024 && readFileSync("apps/iowork/agent/src/agent.rs", "utf8").includes("pub const MAX_SOURCE_BYTES: u64 = 3 * 1024 * 1024;"));
+check("a file the computer writes may be as big as one IONEXA makes (ops.rs MAX_WRITE)", m.MAX_MADE_BYTES === 8 * 1024 * 1024 && readFileSync("apps/iowork/core/src/ops.rs", "utf8").includes("pub const MAX_WRITE: usize = 8 * 1024 * 1024;"));
+check("«6 διαφάνειες» makes 6, «12 slides» 12, none says 8", m.slidesAsked("Πλάνο με 6 διαφάνειες") === 6 && m.slidesAsked("a 12 slides deck") === 12 && m.slidesAsked("μια παρουσίαση") === 8);
+check("…kept within 3–20", m.slidesAsked("1 διαφάνεια") === 3 && m.slidesAsked("50 slides") === 20);
+const withSrc = m.taskWithSources("μετάφρασε στα αγγλικά", [{ name: "a.docx", text: "Α".repeat(50_000) }, { name: "b.txt", text: "Β".repeat(50_000) }]);
+check("each source is named and gets its share, the second not crowded out", withSrc.includes("«a.docx»") && withSrc.includes("«b.txt»") && withSrc.split("Β").length - 1 === 30_000 && withSrc.includes("(beginning only)"));
+check("no sources: the task as it was", m.taskWithSources("x", []) === "x");
+const route = stripComments(readFileSync("src/app/api/iowork/device/make/route.ts", "utf8"));
+check("the route takes only the files named when confirmed", /sent\.length !== named\.length/.test(route) && /!named\.includes\(f\.name\)/.test(route));
+check("…and refuses more than 3 MB of them", /> MAX_SOURCE_BYTES/.test(route));
+check("a picture is read with eyes that need vision", /requires: \["vision"\]/.test(route));
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILED"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

@@ -30,7 +30,7 @@ export type AllToolsNameKey =
   | "myStuff" | "connect" | "meetings" | "analyze" | "research" | "translate"
   | "rebuild" | "site" | "apps" | "games" | "document" | "slides" | "posts"
   | "image" | "threeD" | "video" | "films" | "editing" | "avatars" | "audio" | "coding"
-  | "agents" | "automations" | "notes" | "iowork" | "projects"
+  | "agents" | "automations" | "notes" | "iowork" | "projects" | "sheets"
   // Kept so other screens can still read a name/line that is no longer a
   // tile of its own (components/analyze/analyze-shell.tsx reads
   // names.files for its work pane's title).
@@ -117,6 +117,14 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   // DOCUMENT: line changed from "Documents, slides and sheets" to
   // "Documents and sheets" — Slides is its own tile now.
   { name: "document", group: "make", href: "/dashboard/documents", ready: true },
+  // SHEETS: its own square (the owner, 2026-12-17: «kane ayto poy leei» to
+  // a new «Φύλλα» tile, after Documents). Works for the owner and the test
+  // account behind "sheets-tool"; Σύντομα for everyone else until he opens
+  // that switch on /dashboard/system-health.
+  {
+    name: "sheets", group: "make", href: "/dashboard/sheets", ready: false,
+    waitingFor: "works for the owner and the test account behind 'sheets-tool'; saving sheets (a table and a migration) is not built yet, so it flips to ready when that lands and the owner opens the switch",
+  },
   // SLIDES: already built (the "presentations" page, MASTER 16 package 13
   // and earlier); only the switch `tool-shell` stood in front of it
   // (removed 2026-10-23 along with the other nine).

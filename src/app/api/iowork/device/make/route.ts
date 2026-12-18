@@ -28,13 +28,15 @@ import { DOCUMENT_MODEL } from "@/lib/documents/writer-prompt";
 import { PdfDocument } from "@/lib/pdf/document";
 import { pdfBytes } from "@/lib/pdf/render";
 import type { PdfBlock } from "@/lib/pdf/blocks";
-import { BUILD_SHEET_TOOL, SHEET_BUILD_MAX_TOKENS, SHEET_BUILD_MODEL, buildSheetMessage, buildSheetSystemPrompt, readBuild } from "@/lib/sheets/build";
+import { BUILD_SHEET_TOOL, SHEET_BUILD_MAX_TOKENS, SHEET_BUILD_MODEL, WORKBOOK_MAX_TOKENS, WORKBOOK_TOOL, buildSheetMessage, buildSheetSystemPrompt, buildWorkbookSystemPrompt, readBuild, readWorkbook } from "@/lib/sheets/build";
 import { buildXlsx, sheetRows } from "@/lib/sheets/xlsx";
 import { toCSV } from "@/lib/download/table-csv";
 import { generateDeck } from "@/lib/presentations/generate";
 import { renderDeckPptx } from "@/lib/presentations/pptx";
 import { deckEstimateInputChars } from "@/lib/presentations/deck";
 import { PRESENTATION_MODEL } from "@/lib/presentations/prompt";
+import sharp from "sharp";
+import { DRAW_SVG_TOOL, GRAPHIC_SYSTEM_PROMPT, plainSvg } from "@/lib/iowork/svg";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300; // @function-limit 300
@@ -61,6 +63,11 @@ export const maxDuration = 300; // @function-limit 300
 const MAKES_PER_COMMAND = 100;
 
 type Made = { ok: true; bytes: Uint8Array } | { ok: false; kind: "aborted" | "provider" | "unusable"; detail: string };
+
+/** The model that draws a logo or graphic as SVG. */
+const GRAPHIC_MODEL = "claude-sonnet-4-6";
+/** A .png of a drawing: this wide, in pixels (sharp renders the SVG). */
+const GRAPHIC_PNG_WIDTH = 2048;
 
 /** The model that reads a picture among the sources (a photo, a scan). */
 const READ_IMAGE_MODEL = "claude-sonnet-4-6";
@@ -133,13 +140,15 @@ export async function POST(request: Request) {
     const how = MAKER[kind];
     const plan = await resolveEffectivePlan(user);
     const pricingConfig = resolvePricingConfig();
-    const sheetSystem = buildSheetSystemPrompt(locale);
+    const sheetSystem = kind === "xlsx" ? buildWorkbookSystemPrompt(locale) : buildSheetSystemPrompt(locale);
     const sheetMessageEstimate = buildSheetMessage(task, {}, null).length + sourceChars;
     const estimate =
       how.maker === "document"
         ? estimateForAction("documentGenerate", { model: DOCUMENT_MODEL, inputChars: docEstimateInputChars(task.length + sourceChars), planSlug: plan?.slug ?? null }, pricingConfig, plan ? effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricingConfig) : undefined)
         : how.maker === "sheet"
           ? estimateForAction("sheetBuild", { model: SHEET_BUILD_MODEL, inputChars: sheetSystem.length + sheetMessageEstimate + 12_000, planSlug: plan?.slug ?? null }, pricingConfig, plan ? effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricingConfig) : undefined)
+          : how.maker === "graphic"
+            ? estimateForAction("ioworkGraphic", { model: GRAPHIC_MODEL, inputChars: GRAPHIC_SYSTEM_PROMPT.length + task.length + sourceChars, planSlug: plan?.slug ?? null }, pricingConfig, plan ? effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricingConfig) : undefined)
           : estimateForAction("presentationGenerate", { model: PRESENTATION_MODEL, inputChars: deckEstimateInputChars(task.length + sourceChars, slides), planSlug: plan?.slug ?? null }, pricingConfig, plan ? effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricingConfig) : undefined);
 
     let reservationId = "";
@@ -163,13 +172,14 @@ export async function POST(request: Request) {
         return NextResponse.json({ ok: false, code: "unreadable", say: unread.say }, { status: 422 });
       }
       const full = taskWithSources(task, read.filter((r): r is { ok: true; name: string; text: string } => r.ok));
-      const name = (stored?.args?.path as string).split("/").pop()!.replace(/\.[^.]+$/, "");
       made =
         how.maker === "document"
           ? await makeDocument(kind, full, locale, costs, user.id)
           : how.maker === "sheet"
-            ? await makeSheet(kind, name, sheetSystem, buildSheetMessage(full, {}, null), costs, user.id)
-            : await makeDeck(full, slides, locale, costs, user.id);
+            ? await makeSheet(kind, sheetSystem, buildSheetMessage(full, {}, null), costs, user.id)
+            : how.maker === "graphic"
+              ? await makeGraphic(kind, full, costs, user.id)
+              : await makeDeck(full, slides, locale, costs, user.id);
     } catch (err) {
       logApiError("/api/iowork/device/make", err, { stage: "make", kind });
       made = { ok: false, kind: "provider", detail: String(err) };
@@ -211,27 +221,39 @@ async function makeDocument(kind: MakeKind, task: string, locale: string, costs:
   return { ok: true, bytes: new TextEncoder().encode(blocksToMarkdown(title, blocks)) };
 }
 
-/** Excel with its formulas, or CSV: the Sheets maker, then the file. */
-async function makeSheet(kind: MakeKind, name: string, system: string, message: string, costs: CostAccumulator, userId: string): Promise<Made> {
+/**
+ * Excel or CSV: the Sheets maker, then the file. An .xlsx is a whole
+ * workbook (sheets, a pivot-style summary in formulas, real charts —
+ * lib/sheets/build.ts WORKBOOK_TOOL, lib/sheets/xlsx.ts); a .csv is one table.
+ */
+async function makeSheet(kind: MakeKind, system: string, message: string, costs: CostAccumulator, userId: string): Promise<Made> {
+  const book = kind === "xlsx";
+  const tool = book ? WORKBOOK_TOOL : BUILD_SHEET_TOOL;
   const outcome = await runCompletion(
     {
       purpose: "create",
       model: SHEET_BUILD_MODEL,
-      maxTokens: SHEET_BUILD_MAX_TOKENS,
+      maxTokens: book ? WORKBOOK_MAX_TOKENS : SHEET_BUILD_MAX_TOKENS,
       system: [{ type: "text", text: system }],
       messages: [{ role: "user", content: message }],
-      tools: [BUILD_SHEET_TOOL],
-      toolChoice: { type: "tool", name: BUILD_SHEET_TOOL.name },
+      tools: [tool],
+      toolChoice: { type: "tool", name: tool.name },
       requires: ["tool_calling"],
     },
     { userId },
   );
   if (!outcome.ok) return { ok: false, kind: outcome.kind === "aborted" ? "aborted" : "provider", detail: `${outcome.kind}: ${outcome.detail}` };
   costs.record("generation", outcome.usage, outcome.reportedModel || outcome.model);
-  const built = readBuild(outcome.toolCalls.find((c) => c.name === BUILD_SHEET_TOOL.name)?.input);
+  const input = outcome.toolCalls.find((c) => c.name === tool.name)?.input;
+  if (book) {
+    const wb = readWorkbook(input);
+    if (!wb) return { ok: false, kind: "unusable", detail: "no sheet" };
+    // The model's own tab names: its formulas and charts refer to them.
+    const sheets = wb.sheets.map((s) => ({ name: s.name, data: s.data, charts: wb.charts.filter((c) => c.sheet.toLowerCase() === s.name.toLowerCase()) }));
+    return { ok: true, bytes: buildXlsx(sheets) };
+  }
+  const built = readBuild(input);
   if (!built || Object.keys(built.cells).length === 0) return { ok: false, kind: "unusable", detail: "no cells" };
-  // The tab carries the file's own name (Excel cuts it to 31 characters).
-  if (kind === "xlsx") return { ok: true, bytes: buildXlsx([{ name, data: built.cells }]) };
   const rows = sheetRows(built.cells);
   // The one CSV exporter, which defuses every cell; a BOM so Excel reads Greek.
   const csv = "\uFEFF" + toCSV((rows[0] ?? []).map((v) => (v === null ? "" : String(v))), rows.slice(1));
@@ -284,6 +306,40 @@ async function readSource(name: string, bytes: Buffer, costs: CostAccumulator, u
     const why = err instanceof ExtractionError ? err.message : "";
     if (/no text layer/.test(why)) return { ok: false, say: `«${short}»: είναι σαρωμένο PDF χωρίς κείμενο. Αποθήκευσε τις σελίδες του ως εικόνες (Προεπισκόπηση → Εξαγωγή → PNG) και ζήτα το ξανά από τις εικόνες.` };
     return { ok: false, say: `«${short}»: δεν διαβάστηκε (${why || "άγνωστο σφάλμα"}).` };
+  }
+}
+
+/**
+ * A logo, poster, banner, diagram or storyboard: drawn as SVG by one
+ * forced-tool call, kept only if it is one plain picture
+ * (lib/iowork/svg.ts plainSvg — nothing that runs or reaches out), and for
+ * a .png rendered by sharp at GRAPHIC_PNG_WIDTH on a transparent ground.
+ */
+async function makeGraphic(kind: MakeKind, task: string, costs: CostAccumulator, userId: string): Promise<Made> {
+  const outcome = await runCompletion(
+    {
+      purpose: "create",
+      model: GRAPHIC_MODEL,
+      maxTokens: 16000,
+      system: [{ type: "text", text: GRAPHIC_SYSTEM_PROMPT }],
+      messages: [{ role: "user", content: task }],
+      tools: [DRAW_SVG_TOOL],
+      toolChoice: { type: "tool", name: DRAW_SVG_TOOL.name },
+      requires: ["tool_calling"],
+    },
+    { userId },
+  );
+  if (!outcome.ok) return { ok: false, kind: outcome.kind === "aborted" ? "aborted" : "provider", detail: `${outcome.kind}: ${outcome.detail}` };
+  costs.record("generation", outcome.usage, outcome.reportedModel || outcome.model);
+  const input = outcome.toolCalls.find((c) => c.name === DRAW_SVG_TOOL.name)?.input as { svg?: unknown } | undefined;
+  const svg = typeof input?.svg === "string" ? plainSvg(input.svg) : null;
+  if (!svg) return { ok: false, kind: "unusable", detail: "not one plain svg" };
+  if (kind === "svg") return { ok: true, bytes: new TextEncoder().encode(svg) };
+  try {
+    const png = await sharp(new TextEncoder().encode(svg), { density: 300, limitInputPixels: 100_000_000 }).resize({ width: GRAPHIC_PNG_WIDTH, withoutEnlargement: false }).png().toBuffer();
+    return { ok: true, bytes: new Uint8Array(png) };
+  } catch (err) {
+    return { ok: false, kind: "unusable", detail: `png: ${String(err)}` };
   }
 }
 

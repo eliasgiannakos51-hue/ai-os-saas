@@ -86,7 +86,12 @@ function get(url: URL, deadline: number): Promise<Hop | ReferenceFailure> {
   });
 }
 
-export async function readReferencePage(rawUrl: string): Promise<ReferenceResult> {
+/**
+ * A public page's HTML, through the same guard and limits (2026-12-18:
+ * IOWork's SEO check reads the page's own tags, lib/iowork/seo.ts). The
+ * address checks, the redirect walk and the size cap are readReferencePage's.
+ */
+export async function readPublicHtml(rawUrl: string): Promise<{ ok: true; url: string; host: string; html: string } | { ok: false; reason: ReferenceFailure }> {
   const deadline = Date.now() + REFERENCE_LIMITS.timeoutMs * 2;
   let current = rawUrl;
   for (let hop = 0; hop <= REFERENCE_LIMITS.maxRedirects; hop++) {
@@ -103,8 +108,14 @@ export async function readReferencePage(rawUrl: string): Promise<ReferenceResult
       }
       continue;
     }
-    const structure = extractStructure(answer.body);
-    return { ok: true, host: parsed.url.hostname, structure, rendered: renderReference(parsed.url.hostname, structure) };
+    return { ok: true, url: parsed.url.toString(), host: parsed.url.hostname, html: answer.body };
   }
   return { ok: false, reason: "too_many_redirects" };
+}
+
+export async function readReferencePage(rawUrl: string): Promise<ReferenceResult> {
+  const page = await readPublicHtml(rawUrl);
+  if (!page.ok) return page;
+  const structure = extractStructure(page.html);
+  return { ok: true, host: page.host, structure, rendered: renderReference(page.host, structure) };
 }

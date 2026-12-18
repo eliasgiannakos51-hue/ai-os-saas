@@ -17,7 +17,7 @@ pub struct WireCommand {
 }
 
 /// What a make_file step may be (lib/iowork/make.ts, MAKE_KINDS, plus .txt).
-pub const MAKE_KINDS: &[&str] = &["docx", "pdf", "md", "txt", "xlsx", "csv", "pptx"];
+pub const MAKE_KINDS: &[&str] = &["docx", "pdf", "md", "txt", "xlsx", "csv", "pptx", "svg", "png"];
 
 /// Files a made file may be made FROM (2026-12-18: «άλλαξε / μετάφρασε /
 /// σύγκρινε το αρχείο μου», an Excel from what research found): the kinds
@@ -93,6 +93,42 @@ pub fn parse(cmd: &WireCommand, roots: &Roots) -> Result<Parsed, Refusal> {
         "move" => Op::Move { from: path("from")?, to: path("to")? },
         "rename" => Op::Rename { path: path("path")?, new_name: s(a, "new_name")?.to_string() },
         "trash" => Op::Trash { path: path("path")? },
+        "rename_many" => {
+            use iowork_core::rename::{Case, Order, RenameRule};
+            let text = |k: &str, max: usize| -> Result<Option<String>, Refusal> {
+                match a.get(k) {
+                    None | Some(Value::Null) => Ok(None),
+                    Some(Value::String(v)) if v.chars().count() <= max && !v.contains(['/', '\\', '\0']) => Ok(Some(v.clone())),
+                    _ => Err(Refusal::BadName),
+                }
+            };
+            let template = text("template", 120)?.unwrap_or_else(|| "{name}".into());
+            if template.trim().is_empty() {
+                return Err(Refusal::BadName);
+            }
+            let find = match text("find", 120)? {
+                Some(f) if !f.is_empty() => Some((f, text("replace_with", 120)?.unwrap_or_default())),
+                _ => None,
+            };
+            let case = match text("case", 10)?.as_deref() {
+                None | Some("keep") => Case::Keep,
+                Some("lower") => Case::Lower,
+                Some("upper") => Case::Upper,
+                Some("title") => Case::Title,
+                _ => return Err(Refusal::BadName),
+            };
+            let order = match text("order", 10)?.as_deref() {
+                None | Some("name") => Order::Name,
+                Some("date") => Order::Date,
+                _ => return Err(Refusal::BadName),
+            };
+            let start = match a.get("start") {
+                None => 1,
+                Some(v) => v.as_u64().or_else(|| v.as_str().and_then(|x| x.parse().ok())).filter(|n| *n <= 1_000_000).ok_or(Refusal::BadName)? as u32,
+            };
+            let rule = RenameRule { matching: text("match", 120)?.unwrap_or_else(|| "*".into()), template, find, case, start, order };
+            Op::RenameMany { folder: path("folder")?, rule }
+        }
         "undo" => Op::Undo { plan_id: s(a, "plan_id")?.to_string() },
         "make_file" => {
             let task = s(a, "task")?.trim();

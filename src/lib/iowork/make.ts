@@ -10,25 +10,29 @@
  * src/app/api/iowork/device/make/route.ts (the server half) and by
  * src/lib/iowork/commands.ts (which kinds a step may ask for).
  */
-export const MAKE_KINDS = ["docx", "pdf", "md", "xlsx", "csv", "pptx"] as const;
+// svg/png (2026-12-18): a logo, poster, banner, diagram or storyboard
+// drawn as SVG (lib/iowork/svg.ts) — the .png is that drawing as a picture.
+export const MAKE_KINDS = ["docx", "pdf", "md", "xlsx", "csv", "pptx", "svg", "png"] as const;
 export type MakeKind = (typeof MAKE_KINDS)[number];
 
 /** The kind a file name asks for, by its extension; null for anything else. */
 export function makeKindOf(path: string): MakeKind | null {
   // A file extension, not text a person searches: compared case-blind by the regex.
-  const m = /\.(docx|pdf|md|txt|xlsx|csv|pptx)$/i.exec(path)?.[1];
+  const m = /\.(docx|pdf|md|txt|xlsx|csv|pptx|svg|png)$/i.exec(path)?.[1];
   if (!m) return null;
   return /^txt$/i.test(m) ? "md" : (MAKE_KINDS.find((k) => k.toUpperCase() === m.toUpperCase()) ?? null);
 }
 
 /** Which of IONEXA's own makers writes each kind, and the estimate it is charged on. */
-export const MAKER: Record<MakeKind, { maker: "document" | "sheet" | "deck"; action: "documentGenerate" | "sheetBuild" | "presentationGenerate"; feature: "document_generate" | "sheet_build" | "presentation_generate" }> = {
+export const MAKER: Record<MakeKind, { maker: "document" | "sheet" | "deck" | "graphic"; action: "documentGenerate" | "sheetBuild" | "presentationGenerate" | "ioworkGraphic"; feature: "document_generate" | "sheet_build" | "presentation_generate" | "iowork_graphic" }> = {
   docx: { maker: "document", action: "documentGenerate", feature: "document_generate" },
   pdf: { maker: "document", action: "documentGenerate", feature: "document_generate" },
   md: { maker: "document", action: "documentGenerate", feature: "document_generate" },
   xlsx: { maker: "sheet", action: "sheetBuild", feature: "sheet_build" },
   csv: { maker: "sheet", action: "sheetBuild", feature: "sheet_build" },
   pptx: { maker: "deck", action: "presentationGenerate", feature: "presentation_generate" },
+  svg: { maker: "graphic", action: "ioworkGraphic", feature: "iowork_graphic" },
+  png: { maker: "graphic", action: "ioworkGraphic", feature: "iowork_graphic" },
 };
 
 /** Slides in a deck IOWork makes when the person names no number. */

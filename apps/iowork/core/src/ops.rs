@@ -36,6 +36,9 @@ pub enum Op {
     Copy { from: PathBuf, to: PathBuf },
     Move { from: PathBuf, to: PathBuf },
     Rename { path: PathBuf, new_name: String },
+    /// Many files in one folder renamed by one rule (rename.rs), each
+    /// recorded for undo. 2026-12-18, «Μαζική μετονομασία».
+    RenameMany { folder: PathBuf, rule: crate::rename::RenameRule },
     Trash { path: PathBuf },
     /// Put back everything an earlier plan changed.
     Undo { plan_id: String },
@@ -94,6 +97,7 @@ impl Op {
             Op::Copy { from, to } => format!("copy {} -> {}", from.display(), to.display()),
             Op::Move { from, to } => format!("move {} -> {}", from.display(), to.display()),
             Op::Rename { path, new_name } => format!("rename {} -> {new_name}", path.display()),
+            Op::RenameMany { folder, rule } => format!("rename the files «{}» in {} to «{}»", rule.matching, folder.display(), rule.template),
             Op::Trash { path } => format!("move to trash {}", path.display()),
             Op::Undo { plan_id } => format!("undo {plan_id}"),
             Op::OpenApp { name } => format!("open app {name}"),
@@ -324,7 +328,7 @@ fn next_slot(root: &Path, plan_id: &str) -> Result<PathBuf, Refusal> {
 /// Kinds of file the closing message may open in their own app: text,
 /// pictures, office documents, PDFs. Not a script, app, installer or link.
 pub fn is_document(p: &Path) -> bool {
-    const DOCS: &[&str] = &["txt", "md", "rtf", "csv", "json", "pdf", "png", "jpg", "jpeg", "gif", "heic", "webp", "docx", "doc", "xlsx", "xls", "pptx", "ppt", "pages", "numbers", "key", "odt", "ods"];
+    const DOCS: &[&str] = &["txt", "md", "rtf", "csv", "json", "pdf", "png", "svg", "jpg", "jpeg", "gif", "heic", "webp", "docx", "doc", "xlsx", "xls", "pptx", "ppt", "pages", "numbers", "key", "odt", "ods"];
     p.extension().and_then(|e| e.to_str()).map(|e| DOCS.contains(&e.to_ascii_lowercase().as_str())).unwrap_or(false)
 }
 
@@ -460,6 +464,32 @@ fn run_one(roots: &Roots, plan_id: &str, op: &Op, launcher: &dyn Launcher) -> Re
             fs::rename(&src, &dst).map_err(io)?;
             record(&root_for(roots, &dst)?, plan_id, &UndoStep::MoveBack { now: dst, was: src })?;
             Ok(Output::Done)
+        }
+        Op::RenameMany { folder, rule } => {
+            let dir = roots.existing(folder)?;
+            if !dir.is_dir() {
+                return Err(Refusal::Missing);
+            }
+            let moves = crate::rename::plan_renames(&dir, rule, |p| roots.existing(p).is_ok())?;
+            let root = root_for(roots, &dir)?;
+            // Two steps, so a file may take a name another one is leaving
+            // («2.jpg»→«1.jpg» while «1.jpg»→«0.jpg»): first each to a name
+            // of its own, then to its new name. Undo walks it back newest first.
+            let mut parked = Vec::with_capacity(moves.len());
+            for (i, (from, to)) in moves.iter().enumerate() {
+                let tmp = dir.join(format!(".iowork-renaming-{plan_id}-{i}"));
+                fs::rename(from, &tmp).map_err(io)?;
+                record(&root, plan_id, &UndoStep::MoveBack { now: tmp.clone(), was: from.clone() })?;
+                parked.push((tmp, to.clone()));
+            }
+            let mut said = Vec::with_capacity(moves.len());
+            for ((tmp, to), (from, _)) in parked.iter().zip(moves.iter()) {
+                fs::rename(tmp, to).map_err(io)?;
+                record(&root, plan_id, &UndoStep::MoveBack { now: to.clone(), was: tmp.clone() })?;
+                let name = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
+                said.push(format!("{} → {}", name(from), name(to)));
+            }
+            Ok(Output::Entries(said))
         }
         Op::Rename { path, new_name } => {
             plain_name(new_name)?;

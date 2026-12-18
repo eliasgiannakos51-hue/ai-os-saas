@@ -277,6 +277,11 @@ impl Worker {
     /// over an existing one, inside the allowed folders, undoable.
     pub fn save_bytes(&self, task_id: &str, label: &str, bytes: &[u8]) -> Result<String, String> {
         let first = self.roots.from_label(label).map_err(|r| refusal_text(&r))?;
+        // A drawing is a document a browser RUNS: checked again here, not
+        // only by IONEXA (src/lib/iowork/svg.ts plainSvg).
+        if first.extension().map(|e| e.eq_ignore_ascii_case("svg")).unwrap_or(false) && !svg_is_plain(bytes) {
+            return Err("this drawing carries something that could run when opened — not saved".into());
+        }
         // A folder the person named that is not there yet is made first
         // (2026-12-18: «φτιάξε στο φάκελο Προσφορές ένα Word» with no
         // «create folder» step ended as "not found"). Only inside the
@@ -345,6 +350,50 @@ impl Worker {
         }
         std::fs::read(&real).map_err(|e| e.to_string())
     }
+}
+
+/// An SVG with nothing that runs or reaches out: the same markers
+/// src/lib/iowork/svg.ts refuses (script, foreignObject, iframe, embed,
+/// object, DOCTYPE/ENTITY, javascript:, event attributes, @import, and any
+/// href or url() leaving the file).
+pub fn svg_is_plain(bytes: &[u8]) -> bool {
+    let Ok(text) = std::str::from_utf8(bytes) else { return false };
+    let t = text.to_ascii_lowercase();
+    for bad in ["<script", "<foreignobject", "<iframe", "<embed", "<object", "<!doctype", "<!entity", "javascript:", "vbscript:", "data:text/html", "@import"] {
+        if t.contains(bad) {
+            return false;
+        }
+    }
+    // an event attribute: a separator, "on", letters, optional spaces, "="
+    let b = t.as_bytes();
+    for i in 0..b.len() {
+        if (b[i].is_ascii_whitespace() || b[i] == b'"' || b[i] == b'\'' || b[i] == b'/') && t[i + 1..].starts_with("on") {
+            let rest = &t[i + 3..];
+            let letters = rest.bytes().take_while(|c| c.is_ascii_lowercase()).count();
+            if letters > 0 && rest[letters..].trim_start().starts_with('=') {
+                return false;
+            }
+        }
+    }
+    // links and url() only to #ids inside the file or an embedded picture
+    let inside = |s: &str| {
+        let s = s.trim_start_matches(|c: char| c == '"' || c == '\'' || c.is_whitespace());
+        s.starts_with('#') || ["data:image/png;base64,", "data:image/jpeg;base64,", "data:image/gif;base64,", "data:image/webp;base64,"].iter().any(|p| s.starts_with(p))
+    };
+    for key in ["href", "url("] {
+        let mut from = 0;
+        while let Some(at) = t[from..].find(key) {
+            let after = &t[from + at + key.len()..];
+            let value = if key == "href" { after.trim_start().strip_prefix('=') } else { Some(after) };
+            if let Some(v) = value {
+                if !inside(v) {
+                    return false;
+                }
+            }
+            from += at + key.len();
+        }
+    }
+    true
 }
 
 /// The files one made file is made from, together, at most 3 MB: they go to

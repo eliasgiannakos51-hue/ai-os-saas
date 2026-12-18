@@ -34,6 +34,10 @@ export const IOWORK_COMMAND_KINDS = [
   // the owner's list «Email και επικοινωνία»): the person reads it and
   // presses Send. Built and checked again by system::mail_link (apps/iowork/core).
   "email",
+  // Many files in one folder renamed by ONE RULE (2026-12-18, «Μαζική
+  // μετονομασία»): applied by the computer itself (apps/iowork/core,
+  // rename.rs) — no model sees the folder, one Undo takes it all back.
+  "rename_many",
   // §9's screen, mouse and keyboard: one task in words, approved once on
   // the computer, then carried out look-by-look through
   // api/iowork/device/step (lib/iowork/screen-step.ts) and checked
@@ -197,6 +201,35 @@ export function readCommand(kind: unknown, rawArgs: unknown): IoworkCommand | nu
       const site = typeof raw === "string" && /^(http:\/\/)?[a-z0-9-]+(\.[a-z0-9-]+)+([/:?#]|$)/i.test(raw);
       const url = webPage(site ? `https://${(raw as string).replace(/^http:\/\//i, "")}` : raw);
       return url ? ok({ url }, `open the page ${url}`) : null;
+    }
+    case "rename_many": {
+      const folder = labelPath(a.folder);
+      const text = (k: string, max: number): string | null | undefined => {
+        const v = a[k];
+        if (v === undefined || v === null) return undefined;
+        return typeof v === "string" && [...v].length <= max && !/[/\\\0]/.test(v) ? v : null;
+      };
+      // null is «refused», undefined is «not given»: kept apart, not ??-merged.
+      const templateGiven = text("template", 120);
+      const matchGiven = text("match", 120);
+      if (templateGiven === null || matchGiven === null) return null;
+      const template = templateGiven ?? "{name}";
+      const match = matchGiven ?? "*";
+      const find = text("find", 120);
+      const replaceWith = text("replace_with", 120);
+      const caseKind = text("case", 10);
+      const order = text("order", 10);
+      const start = a.start === undefined ? undefined : Number(a.start);
+      if (!folder || find === null || replaceWith === null || caseKind === null || order === null || !template.trim()) return null;
+      if (caseKind !== undefined && !["keep", "lower", "upper", "title"].includes(caseKind)) return null;
+      if (order !== undefined && !["name", "date"].includes(order)) return null;
+      if (start !== undefined && !(Number.isInteger(start) && start >= 0 && start <= 1_000_000)) return null;
+      const args: Record<string, string> = { folder, match, template };
+      if (find) Object.assign(args, { find, replace_with: replaceWith ?? "" });
+      if (caseKind) args.case = caseKind;
+      if (order) args.order = order;
+      if (start !== undefined) args.start = String(start);
+      return ok(args, `rename the files «${match}» in ${folder} → «${template}»`);
     }
     case "email": {
       // One to twenty plain addresses; only a subject and a text, never

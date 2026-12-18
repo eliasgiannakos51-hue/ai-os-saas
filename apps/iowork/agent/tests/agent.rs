@@ -507,3 +507,40 @@ fn an_email_step_waits_for_the_press_and_refuses_a_bad_address_at_once() {
         assert_eq!(a.receive(cmd(id, "email", json!({ "to": to, "body": "x" }))).status, "refused", "{id}");
     }
 }
+
+#[test]
+fn a_drawing_is_saved_only_when_nothing_in_it_can_run() {
+    use iowork_agent::agent::svg_is_plain;
+    let ok = r##"<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g"/></defs><rect fill="url(#g)" width="512" height="512"/><use href="#g"/><text>Φούρνος Ελένη</text></svg>"##.as_bytes();
+    assert!(svg_is_plain(ok));
+    for bad in [
+        &br#"<svg viewBox="0 0 1 1"><script>alert(1)</script></svg>"#[..],
+        br#"<svg viewBox="0 0 1 1" onload="x()"></svg>"#,
+        br#"<svg viewBox="0 0 1 1"><a href="javascript:x()"/></svg>"#,
+        br#"<svg viewBox="0 0 1 1"><image href="https://evil.example/x.png"/></svg>"#,
+        br#"<svg viewBox="0 0 1 1"><rect style="fill:url(https://evil.example/f)"/></svg>"#,
+        br#"<svg viewBox="0 0 1 1"><foreignObject><div/></foreignObject></svg>"#,
+        br#"<svg viewBox="0 0 1 1"><rect ONCLICK = "x()"/></svg>"#,
+    ] {
+        assert!(!svg_is_plain(bad), "{}", String::from_utf8_lossy(bad));
+    }
+    let (_docs, a) = setup();
+    let w = a.worker();
+    assert!(w.save_bytes("t", "Documents/logo.svg", br#"<svg viewBox="0 0 1 1"><script/></svg>"#).is_err());
+    assert_eq!(w.save_bytes("t", "Documents/logo.svg", ok).unwrap(), "Documents/logo.svg");
+}
+
+#[test]
+fn many_files_renamed_by_one_rule_wait_for_the_press_and_refuse_a_path() {
+    let (_docs, mut a) = setup();
+    let ok = a.receive(cmd("r1", "rename_many", json!({ "folder": "Documents/reports", "match": "*.txt", "template": "Αναφορά {n:2}", "case": "title", "order": "date", "start": "5" })));
+    assert_eq!(ok.status, "awaiting_approval");
+    for (id, args) in [
+        ("r2", json!({ "folder": "Documents/reports", "template": "../x {n}" })),
+        ("r3", json!({ "folder": "Documents/reports", "template": "x", "case": "shout" })),
+        ("r4", json!({ "folder": "/etc", "template": "x" })),
+        ("r5", json!({ "folder": "Documents/reports", "template": "   " })),
+    ] {
+        assert_eq!(a.receive(cmd(id, "rename_many", args)).status, "refused", "{id}");
+    }
+}

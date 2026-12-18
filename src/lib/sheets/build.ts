@@ -126,3 +126,103 @@ export function readSheetBody(v: unknown): SheetData {
   }
   return out;
 }
+
+/**
+ * A WHOLE WORKBOOK FOR A FILE (2026-12-18, the owner's list «Excel:
+ * δημιουργία, τύποι, Pivot, γραφήματα, μαζική επεξεργασία»): what IOWork's
+ * .xlsx is made with (api/iowork/device/make). Up to MAX_BOOK_SHEETS
+ * sheets — the data, and a «Σύνοψη» that groups it with SUMIFS/COUNTIFS/
+ * AVERAGEIFS, a pivot that recalculates as the data changes — and up to
+ * MAX_CHARTS real Excel charts drawn from cell ranges (lib/sheets/xlsx.ts).
+ */
+export const MAX_BOOK_SHEETS = 5;
+export const WORKBOOK_MAX_TOKENS = 20000;
+
+export const WORKBOOK_TOOL = {
+  name: "make_workbook",
+  description: "The whole Excel workbook: its sheets with their cells, and its charts. Totals and summaries are FORMULAS.",
+  inputSchema: {
+    type: "object" as const,
+    properties: {
+      reply: { type: "string", description: "One or two sentences, in the person's language: what the workbook holds." },
+      sheets: {
+        type: "array",
+        description: `1 to ${MAX_BOOK_SHEETS} sheets, in order.`,
+        items: {
+          type: "object",
+          properties: {
+            name: { type: "string", description: "The tab's name, in the person's language, at most 31 characters, none of []:*?/\\" },
+            cells: {
+              type: "array",
+              items: { type: "object", properties: { ref: { type: "string" }, value: { type: "string" } }, required: ["ref", "value"] },
+            },
+          },
+          required: ["name", "cells"],
+        },
+      },
+      charts: {
+        type: "array",
+        description: "Up to 4 charts. Ranges are on the chart's own sheet (\"A2:A13\") or name another (\"Δεδομένα!B2:B13\").",
+        items: {
+          type: "object",
+          properties: {
+            sheet: { type: "string", description: "The name of the sheet the chart sits on." },
+            kind: { type: "string", enum: ["column", "bar", "line", "pie"] },
+            title: { type: "string" },
+            categories: { type: "string", description: "The labels, e.g. A2:A13" },
+            series: { type: "array", items: { type: "object", properties: { name: { type: "string" }, values: { type: "string" } }, required: ["name", "values"] } },
+            at: { type: "string", description: "Top-left cell for the chart, beside the table (e.g. E2)." },
+          },
+          required: ["sheet", "kind", "title", "categories", "series"],
+        },
+      },
+    },
+    required: ["reply", "sheets"],
+  },
+};
+
+export function buildWorkbookSystemPrompt(language: string): string {
+  return [
+    buildSheetSystemPrompt(language),
+    "A WHOLE WORKBOOK, with the make_workbook tool:",
+    `- Up to ${MAX_BOOK_SHEETS} sheets. The data on the first; each sheet's own table starts at A1 with headings in row 1.`,
+    "- PIVOT / SUMMARY / «ανά κατηγορία / μήνα / πελάτη»: a sheet named for it (e.g. «Σύνοψη») listing each group once and computing it with SUMIFS, COUNTIFS or AVERAGEIFS over the data sheet's columns — e.g. =SUMIFS('Πωλήσεις'!D:D,'Πωλήσεις'!B:B,A2) — plus a total row. Never typed numbers: it must update when the data changes.",
+    "- CHARTS when the person asks for a chart/γράφημα, or when a summary is over time or by category: column for comparing groups, line for change over time, pie only for parts of one whole (at most 8 slices), bar for long labels. Categories and values are ranges of real cells; put the chart beside its table (at).",
+    "- BULK CHANGES to a file the person gave: keep every row they had, apply the change to every row (a new column with a formula filled down, a corrected value, a split or joined column), and say in the reply how many rows changed.",
+    "- Sheet references in formulas quote names with spaces or non-Latin letters: 'Πωλήσεις 2027'!A1.",
+  ].join("\n");
+}
+
+export type WorkbookResult = { reply: string; sheets: { name: string; data: SheetData }[]; charts: { sheet: string; kind: "column" | "bar" | "line" | "pie"; title: string; categories: string; series: { name: string; values: string }[]; at?: string }[] };
+
+/** The model's workbook, each sheet kept as readBuild keeps one; null when no sheet has a cell. */
+export function readWorkbook(input: unknown): WorkbookResult | null {
+  if (!input || typeof input !== "object") return null;
+  const o = input as { reply?: unknown; sheets?: unknown; charts?: unknown };
+  if (!Array.isArray(o.sheets)) return null;
+  const sheets: WorkbookResult["sheets"] = [];
+  for (const raw of o.sheets.slice(0, MAX_BOOK_SHEETS)) {
+    const x = raw as { name?: unknown; cells?: unknown };
+    const built = readBuild({ cells: x?.cells, reply: "" });
+    if (!built || Object.keys(built.cells).length === 0) continue;
+    const name = typeof x.name === "string" && x.name.trim() ? x.name.trim().slice(0, 31) : `Sheet${sheets.length + 1}`;
+    sheets.push({ name, data: built.cells });
+  }
+  if (sheets.length === 0) return null;
+  const kinds = ["column", "bar", "line", "pie"] as const;
+  const charts: WorkbookResult["charts"] = [];
+  for (const raw of Array.isArray(o.charts) ? o.charts.slice(0, 4) : []) {
+    const c = raw as { sheet?: unknown; kind?: unknown; title?: unknown; categories?: unknown; series?: unknown; at?: unknown };
+    const kind = kinds.find((k) => k === c?.kind);
+    if (!kind || typeof c.sheet !== "string" || typeof c.categories !== "string" || !Array.isArray(c.series)) continue;
+    const series = c.series
+      .map((s) => s as { name?: unknown; values?: unknown })
+      .filter((s) => typeof s?.values === "string")
+      .slice(0, 6)
+      .map((s) => ({ name: typeof s.name === "string" ? s.name.slice(0, 80) : "", values: String(s.values) }));
+    if (series.length === 0) continue;
+    charts.push({ sheet: c.sheet, kind, title: typeof c.title === "string" ? c.title.slice(0, 120) : "", categories: c.categories, series, at: typeof c.at === "string" ? c.at : undefined });
+  }
+  const reply = typeof o.reply === "string" ? o.reply.trim().slice(0, 600) : "";
+  return { reply, sheets, charts };
+}

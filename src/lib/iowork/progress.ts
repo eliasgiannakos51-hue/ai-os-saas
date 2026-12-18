@@ -102,7 +102,7 @@ export function madeFiles(command: IoworkCommand, result: Result): string[] {
     if (reported && r?.status !== "done") return;
     const saved = typeof r?.result?.saved === "string" && !r.result.saved.startsWith("/") ? r.result.saved : null;
     const path = saved ?? (typeof st.args?.path === "string" ? st.args.path : null);
-    if (path && /\.(txt|md|rtf|csv|json|pdf|png|jpe?g|gif|docx?|xlsx?|pptx?)$/i.test(path) && !out.includes(path)) out.push(path);
+    if (path && /\.(txt|md|rtf|csv|json|pdf|png|svg|jpe?g|gif|docx?|xlsx?|pptx?)$/i.test(path) && !out.includes(path)) out.push(path);
   });
   return out.slice(0, 12);
 }

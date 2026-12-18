@@ -275,6 +275,8 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   textAction: "text_action",
   // IOWork's research step: its own key, priced on searches as well as tokens.
   ioworkResearch: "iowork_research",
+  // A logo or graphic IOWork draws as SVG (and PNG) for the computer.
+  ioworkGraphic: "iowork_graphic",
   // A PDF download translated into another language: its own feature so
   // the cost log and the margin report can see it apart from the in-editor
   // text actions, and CREDIT_MARGIN_DOCUMENT_TRANSLATE can govern it.

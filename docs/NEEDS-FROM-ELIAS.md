@@ -5,6 +5,23 @@
 Ξαναγράφτηκε 2026-10-04 με τις απαντήσεις σου της ίδιας ημέρας, και
 ξανά με το «ΜΕΡΟΣ Α» της ίδιας ημέρας.
 
+## Η λίστα «Internet… Συνδέσεις» (2026-12-18) — τι περιμένει από εσένα
+
+Όλα τα υπόλοιπα της λίστας χτίζονται χωρίς εσένα. Αυτά όμως **δεν γίνεται να δουλέψουν** χωρίς δικό σου λογαριασμό ή κλειδί:
+
+1. **Συνδέσεις Outlook / Microsoft 365, Notion, Trello, Jira, Salesforce, Shopify, WordPress, βάσεις SQL.**
+   - Για καθεμία πρέπει να φτιάξεις «εφαρμογή» στον developer λογαριασμό της υπηρεσίας: Azure για το Microsoft, notion.so/my-integrations για το Notion κ.λπ.
+   - Από εκεί μου δίνεις το Client ID και το Client Secret.
+   - Πες μου ποια θέλεις πρώτη· τη χτίζω πάνω στο υπάρχον «Connect» (`src/lib/integrations/providers.ts`).
+2. **Οργάνωση inbox στο Gmail** (ετικέτες, αρχειοθέτηση), **και αποστολή από το IONEXA αντί για το Mail του υπολογιστή.**
+   - Θέλει τις άδειες `gmail.modify` / `gmail.send`, που η Google τις χαρακτηρίζει «restricted».
+   - Χρειάζεται έλεγχος της εφαρμογής από τη Google (CASA).
+   - Μέχρι τότε, το IOWork γράφει το email στο Mail του υπολογιστή και την Αποστολή την πατάς εσύ.
+3. **Αυτόματη δημοσίευση σε Instagram/Facebook, TikTok, LinkedIn.** Θέλει developer εφαρμογή και έγκριση από κάθε πλατφόρμα (Meta App Review, TikTok Content Posting API, LinkedIn Marketing).
+4. **Αφαίρεση φόντου εικόνας.** Θέλει κλειδί υπηρεσίας, π.χ. remove.bg ή Photoroom API.
+
+**ΝΕΑ MIGRATIONS ΝΑ ΤΡΕΞΕΙΣ: καμία**
+
 ## Σημειώσεις και Pilot που «βλέπει» βίντεο (2026-12-03) — ένα migration, δύο κλειδιά
 
 1. **Migration**: τρέξε `supabase/migrations/20261203000000_user_notes.sql` στο SQL editor. Χωρίς αυτό η καρτέλα Σημειώσεις δεν φορτώνει και το «Αποθήκευση στις Σημειώσεις» του Pilot λέει ότι δεν αποθηκεύτηκε (`/api/health` το δείχνει).

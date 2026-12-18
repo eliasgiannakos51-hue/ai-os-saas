@@ -180,7 +180,7 @@ for (const [file, ok] of [["Desktop/Προσφορά.docx", true], ["Desktop/Π.
   check(`${file}: ${ok ? "a kind IONEXA makes" : "never — not a document"}`, ok ? made?.kind === "make_file" && made.args.path === file : made === null);
 }
 check("…never without words for what goes in it", c.readCommand("make_file", { task: " ", path: "Desktop/a.docx" }) === null);
-check("the computer refuses the same kinds (wire.rs MAKE_KINDS)", /pub const MAKE_KINDS: &\[&str\] = &\["docx", "pdf", "md", "txt", "xlsx", "csv", "pptx"\];/.test(readFileSync("apps/iowork/agent/src/wire.rs", "utf8")));
+check("the computer refuses the same kinds (wire.rs MAKE_KINDS)", /pub const MAKE_KINDS: &\[&str\] = &\["docx", "pdf", "md", "txt", "xlsx", "csv", "pptx", "svg", "png"\];/.test(readFileSync("apps/iowork/agent/src/wire.rs", "utf8")));
 
 console.log("\n== make_file FROM the person's own files: change, translate, compare, type out a photo (2026-12-18) ==");
 const m = await loadTs("src/lib/iowork/make.ts");
@@ -201,6 +201,50 @@ const route = stripComments(readFileSync("src/app/api/iowork/device/make/route.t
 check("the route takes only the files named when confirmed", /sent\.length !== named\.length/.test(route) && /!named\.includes\(f\.name\)/.test(route));
 check("…and refuses more than 3 MB of them", /> MAX_SOURCE_BYTES/.test(route));
 check("a picture is read with eyes that need vision", /requires: \["vision"\]/.test(route));
+
+console.log("\n== a logo or graphic, drawn as SVG: one plain picture, nothing that runs (2026-12-18) ==");
+const svg = await loadTs("src/lib/iowork/svg.ts");
+const good = '<svg viewBox="0 0 512 512"><defs><linearGradient id="g"/></defs><rect fill="url(#g)" width="512" height="512"/><use href="#g"/><text>Φούρνος</text></svg>';
+const kept = svg.plainSvg("```svg\n" + good + "\n```");
+check("a plain drawing is kept, with its namespace added and the fences gone", kept?.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" viewBox') && kept.includes("Φούρνος"));
+for (const [why, bad] of [
+  ["a script", '<svg viewBox="0 0 1 1"><script>x()</script></svg>'],
+  ["an event attribute", '<svg viewBox="0 0 1 1" onload="x()"></svg>'],
+  ["an event attribute, spaced and upper-case", '<svg viewBox="0 0 1 1"><rect ONCLICK = "x()"/></svg>'],
+  ["a javascript: link", '<svg viewBox="0 0 1 1"><a href="javascript:x()"/></svg>'],
+  ["a picture from another site", '<svg viewBox="0 0 1 1"><image href="https://evil.example/x.png"/></svg>'],
+  ["a style reaching out", '<svg viewBox="0 0 1 1"><rect style="fill:url(https://evil.example/f)"/></svg>'],
+  ["HTML inside", '<svg viewBox="0 0 1 1"><foreignObject><div/></foreignObject></svg>'],
+  ["an entity", '<!DOCTYPE svg [<!ENTITY x "y">]><svg viewBox="0 0 1 1"></svg>'],
+  ["no viewBox (does not scale)", '<svg width="10" height="10"></svg>'],
+  ["two drawings", '<svg viewBox="0 0 1 1"></svg><svg viewBox="0 0 1 1"></svg>'],
+  ["text around it", 'Here it is: <svg viewBox="0 0 1 1"></svg>'],
+]) check(`refused: ${why}`, svg.plainSvg(bad) === null);
+check("a .svg and a .png are made, as a drawing (make.ts)", m.makeKindOf("Desktop/Λογότυπο.svg") === "svg" && m.makeKindOf("Desktop/logo.PNG") === "png" && m.MAKER.svg.maker === "graphic" && m.MAKER.png.feature === "iowork_graphic");
+check("the computer refuses the same markers before it saves (agent.rs svg_is_plain)", /pub fn svg_is_plain/.test(readFileSync("apps/iowork/agent/src/agent.rs", "utf8")) && /!svg_is_plain\(bytes\)/.test(readFileSync("apps/iowork/agent/src/agent.rs", "utf8")));
+check("the drawing prompt forbids copying a brand's logo or a known character", /Never copy or imitate an existing brand's logo/.test(svg.GRAPHIC_SYSTEM_PROMPT));
+
+console.log("\n== many files renamed by one rule, on the computer (2026-12-18) ==");
+const rn = (args) => c.readCommand("rename_many", args);
+const r1 = rn({ folder: "Pictures/Νάξος", match: "*.jpg", template: "Νάξος 2026 - {n:3}", order: "date", start: 1 });
+check("a rule is kept as the computer reads it (start as text)", r1?.args.template === "Νάξος 2026 - {n:3}" && r1.args.order === "date" && r1.args.start === "1" && r1.args.match === "*.jpg");
+check("…a find/replace carries its replacement, even an empty one", rn({ folder: "A", find: "_", template: "{name}" })?.args.replace_with === "");
+for (const [why, args] of [["a path in the new name", { folder: "A", template: "../x {n}" }], ["no folder", { template: "x" }], ["an unknown case", { folder: "A", case: "shout" }], ["an unknown order", { folder: "A", order: "size" }], ["a negative start", { folder: "A", start: -1 }], ["an empty template", { folder: "A", template: "  " }]]) check(`refused: ${why}`, rn(args) === null);
+check("the computer applies it itself, with undo (core rename.rs, ops.rs RenameMany)", /pub fn plan_renames/.test(readFileSync("apps/iowork/core/src/rename.rs", "utf8")) && /Op::RenameMany \{ folder, rule \} =>/.test(readFileSync("apps/iowork/core/src/ops.rs", "utf8")));
+
+console.log("\n== an SEO check of a real page: measured from its HTML, not guessed (2026-12-18) ==");
+const seo = await loadTs("src/lib/iowork/seo.ts");
+const html = `<!doctype html><html lang="el"><head><title>Φούρνος Ελένη – Ψωμί</title><meta name="viewport" content="width=device-width"><meta property="og:title" content="x"><link rel="canonical" href="https://fournos.gr/"></head><body><h1>Ψωμί κάθε πρωί</h1><h1>Δεύτερο</h1><h2>Τιμές</h2><img src="a.jpg" alt="ψωμί"><img src="b.jpg"><img src="c.jpg" alt=""><a href="/menu">Μενού</a><a href="https://www.fournos.gr/x">x</a><a href="https://maps.google.com">χάρτης</a><a href="#top">πάνω</a><script>var a = "<h1>όχι</h1>"</script><p>Ζεστό ψωμί και γλυκά.</p></body></html>`;
+const f = seo.seoFacts("https://fournos.gr/", html);
+check("title and its length, the page's language, canonical, viewport, Open Graph", f.title === "Φούρνος Ελένη – Ψωμί" && f.titleLength === 20 && f.lang === "el" && f.canonical === "https://fournos.gr/" && f.viewport && f.openGraph);
+check("a missing description is reported as missing", f.description === "" && /meta description: MISSING/.test(seo.seoBrief(f)));
+check("two H1 are counted (a script's text is not one)", f.h1.length === 2 && f.h2.length === 1);
+check("images without alt text: an empty alt counts as missing", f.images === 3 && f.imagesWithoutAlt === 2);
+check("internal links include www. and relative ones; # and other sites apart", f.links.internal === 2 && f.links.external === 1);
+check("the page named in the words: https, a bare domain, never a file name", seo.pageInTask("Κάνε SEO στο https://fournos.gr/menu.") === "https://fournos.gr/menu" && seo.pageInTask("έλεγξε το fournos.gr για SEO") === "https://fournos.gr" && seo.pageInTask("γράψε το seo-report.md") === null);
+check("an SEO request is recognised in Greek and English", seo.asksForSeo("λέξεις-κλειδιά για το site") && seo.asksForSeo("SEO audit") && !seo.asksForSeo("τιμές στο Skroutz"));
+const research = readFileSync("src/app/api/iowork/device/research/route.ts", "utf8");
+check("the research step reads the page through the Rebuild tool's guard and hands the model the measurements", /readPublicHtml\(page\)/.test(research) && /seoBrief\(seoFacts\(read\.url, read\.html\)\)/.test(research) && /content: question/.test(research));
 
 console.log("\n== email: written in the computer's mail app, the person presses Send (2026-12-18) ==");
 const mail = (args) => c.readCommand("email", args);

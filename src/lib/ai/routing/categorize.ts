@@ -123,6 +123,8 @@ export const FEATURE_CATEGORIES: Record<string, Category> = {
   pilot_plan: "extraction",
   iowork_step: "extraction",
   iowork_research: "research",
+  // A logo or graphic drawn as SVG for the computer (api/iowork/device/make).
+  iowork_graphic: "code",
   create_precheck: "extraction",
   transition_detect: "extraction",
   clarification_check: "extraction",

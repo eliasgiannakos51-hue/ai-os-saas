@@ -5,6 +5,8 @@ declare module "fast-formula-parser" {
     constructor(config: {
       onCell?: (ref: Pos) => unknown;
       onRange?: (ref: { from: Pos; to: Pos; sheet?: string }) => unknown[][];
+      /** Added or replaced functions; each argument arrives as { value }. */
+      functions?: Record<string, (...args: { value: unknown }[]) => unknown>;
     });
     parse(formula: string, position: { sheet: string; row: number; col: number }): unknown;
   }

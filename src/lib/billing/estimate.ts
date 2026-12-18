@@ -391,6 +391,16 @@ export const ACTION_PROFILES = {
   // written answer saved as a file. The input is sized at the call site
   // for a full set of results; the answer does not grow with them. The
   // searches are priced per query through expectedWebSearches.
+  // A LOGO OR GRAPHIC drawn as SVG for the computer (2026-12-18, the
+  // owner's list «Δημιουργία λογοτύπων / αφισών / διαγραμμάτων»): one
+  // forced-tool call whose answer is the SVG markup — a few thousand
+  // characters for a logo, more for a poster or a diagram.
+  ioworkGraphic: {
+    systemPromptTokens: 900,
+    auxiliaryCalls: [],
+    baseOutputChars: 9000,
+    outputCharsPerInputChar: 0,
+  },
   ioworkResearch: {
     systemPromptTokens: 500,
     auxiliaryCalls: [],

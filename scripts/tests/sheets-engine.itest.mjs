@@ -55,5 +55,19 @@ if (soffice) {
   }
 } else console.log("  (no LibreOffice on this machine: the open-in-Calc check is skipped)");
 
+console.log("\n== a workbook worked out together: across sheets, and SUMIFS/COUNTIFS/AVERAGEIFS (2026-12-18) ==");
+const eng = await loadTsWithDeps("src/lib/sheets/engine.ts");
+const [, sum] = eng.evaluateBook([
+  { name: "Δεδομένα", data: { A1: "Κατηγορία", B1: "Ποσό", A2: "Ενοίκιο", B2: "450", A3: "Ρεύμα", B3: "=B2/5", A4: "Ενοίκιο", B4: "50" } },
+  { name: "Σύνοψη", data: { B1: "=SUMIFS('Δεδομένα'!B:B,'Δεδομένα'!A:A,\"Ενοίκιο\")", B2: "=SUMIFS(Δεδομένα!B:B,Δεδομένα!A:A,\"Εν*\",Δεδομένα!B:B,\">100\")", B3: "=COUNTIFS(Δεδομένα!A2:A4,\"<>Ρεύμα\")", B4: "=AVERAGEIFS(Δεδομένα!B2:B4,Δεδομένα!A2:A4,\"ενοίκιο\")", B5: "=Δεδομένα!B3*2", B6: "=AVERAGEIFS(Δεδομένα!B2:B4,Δεδομένα!A2:A4,\"Κανένα\")" } },
+]);
+check("SUMIFS over another sheet, whole columns", sum.B1 === 500);
+check("…with a wildcard and a number condition together", sum.B2 === 450);
+check("COUNTIFS with «not equal»", sum.B3 === 2);
+check("AVERAGEIFS, case-blind like Excel", sum.B4 === 250);
+check("a formula on another sheet that itself has a formula: its own sheet's cells (90 × 2)", sum.B5 === 180);
+check("AVERAGEIFS of nothing is #DIV/0!, as in Excel", sum.B6 === "#DIV/0!");
+check("one sheet alone works as before", eng.evaluate({ A1: "2", A2: "=A1*3" }).A2 === 6);
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

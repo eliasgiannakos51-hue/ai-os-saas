@@ -18,6 +18,8 @@ import { reserveCredits, settleReservation, releaseReservation } from "@/lib/bil
 import { resolveLanguage } from "@/lib/text/resolve-language";
 import { authenticateDevice } from "@/lib/iowork/device-auth";
 import { RESEARCH_SEARCHES, researchSystemPrompt } from "@/lib/iowork/research";
+import { asksForSeo, pageInTask, seoBrief, seoFacts } from "@/lib/iowork/seo";
+import { readPublicHtml } from "@/lib/rebuild/reference";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300; // @function-limit 300
@@ -91,6 +93,18 @@ export async function POST(request: Request) {
       if (!ceiling.allowed) return NextResponse.json({ ok: false, code: "bypass_ceiling" }, { status: 429 });
     }
 
+    // AN SEO CHECK OF A NAMED PAGE (2026-12-18): the page is read here,
+    // through the Rebuild tool's guard (public https only), and measured
+    // (lib/iowork/seo.ts); the model gets the measurements as facts.
+    let question = task;
+    const page = asksForSeo(task) ? pageInTask(task) : null;
+    if (page) {
+      const read = await readPublicHtml(page).catch(() => ({ ok: false as const, reason: "unreachable" as const }));
+      question = read.ok
+        ? `${task}\n\n${seoBrief(seoFacts(read.url, read.html))}\n\nWrite the SEO report from these measurements: what is right, what to fix (each fix concrete — the new title, the new description, the missing H1 text), then the keywords this page should target (search the web for what people search and who ranks), and the 3–5 competitors that rank for them.`
+        : `${task}\n\n(The page ${page} could not be read by IONEXA: ${read.reason}. Say so in the report, then do what the web search allows.)`;
+    }
+
     const language = resolveLanguage(task, "el");
     const system = researchSystemPrompt(language, new Date().toISOString().slice(0, 10));
     const plan = await resolveEffectivePlan(user);
@@ -99,7 +113,7 @@ export async function POST(request: Request) {
     // sized for a full set of searches, settled on what was really used.
     const estimate = estimateForAction(
       "ioworkResearch",
-      { model: MODEL, inputChars: system.length + task.length + 120_000, expectedWebSearches: 8, planSlug: plan?.slug ?? null },
+      { model: MODEL, inputChars: system.length + question.length + 120_000, expectedWebSearches: 8, planSlug: plan?.slug ?? null },
       pricingConfig,
       plan ? effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricingConfig) : undefined,
     );
@@ -129,7 +143,7 @@ export async function POST(request: Request) {
           model: model,
           maxTokens: 8000,
           system: [{ type: "text", text: system }],
-          messages: [{ role: "user", content: task }],
+          messages: [{ role: "user", content: question }],
           serverWebSearch: { maxUses: searches },
           requires: ["server_web_search"],
         },

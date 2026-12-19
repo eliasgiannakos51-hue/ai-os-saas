@@ -29,7 +29,8 @@ import { WorkController, stopWork } from "@/lib/work/client";
  * a site or a glossary are later pieces of the same build, each its own
  * check before the next starts.
  */
-type ResultTarget = { target: string; paragraphs: string[]; kept: number; sameLanguage: boolean; documentId?: string | null };
+/** `file`: a subtitle file translated as the same file, timings kept (api/translate/text, lib/translate/text-source.ts). */
+type ResultTarget = { target: string; paragraphs: string[]; kept: number; sameLanguage: boolean; documentId?: string | null; file?: { format: "srt" | "vtt"; text: string } };
 type Turn = { id: string; role: "user" | "tool"; text: string; from?: string; results?: ResultTarget[] };
 
 function languageLabel(code: string): string {
@@ -61,6 +62,8 @@ export function TranslateShell() {
   const [choosingStyle, setChoosingStyle] = useState(false);
   const [length, setLength] = useState(0);
   const [running, setRunning] = useState(false);
+  // The name of the subtitle file opened, for the translated file it gives back.
+  const [subtitleName, setSubtitleName] = useState("subtitles");
   const [turns, setTurns] = useState<Turn[]>([]);
   // ONE PARAGRAPH CHOSEN (package 3, ChosenBox — components/shell/tool-
   // shell.tsx, the same box Documents uses for its own paragraph edit):
@@ -245,6 +248,24 @@ export function TranslateShell() {
               <div key={r.target} className="space-y-2" data-testid="translate-tool-target">
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-xs font-semibold text-foreground">{languageLabel(r.target)}</h3>
+                  {r.file && (
+                    <button
+                      type="button"
+                      data-testid="translate-tool-subtitles-download"
+                      className={ACTION}
+                      onClick={() => {
+                        // A Blob, saved under the language's code: «subtitles.el.srt».
+                        const blob = new Blob([r.file!.text], { type: r.file!.format === "vtt" ? "text/vtt" : "application/x-subrip" });
+                        const a = document.createElement("a");
+                        a.href = URL.createObjectURL(blob);
+                        a.download = `${subtitleName}.${r.target}.${r.file!.format}`;
+                        a.click();
+                        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+                      }}
+                    >
+                      {t("subtitles.download", { format: r.file.format.toUpperCase() })}
+                    </button>
+                  )}
                   {!r.sameLanguage && r.documentId && (
                     <div className="flex items-center gap-1" data-testid="translate-tool-saved">
                       <Link href={`/dashboard/documents/${r.documentId}`} data-testid="translate-tool-open-document" className={ACTION} title={t("openDocument")} aria-label={t("openDocument")}>
@@ -315,6 +336,25 @@ export function TranslateShell() {
       onStop={() => stopWork(abortRef.current)}
       onLengthChange={setLength}
       options={[
+        <label key="subtitles" className={`${OPTION} cursor-pointer`} data-testid="translate-tool-subtitles-open">
+          {t("subtitles.open")}
+          <input
+            type="file"
+            accept=".srt,.vtt,text/vtt,application/x-subrip"
+            className="sr-only"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = "";
+              if (!file) return;
+              if (file.size > 200_000) return;
+              setSubtitleName(file.name.replace(/\.(srt|vtt)$/i, "") || "subtitles");
+              void file.text().then((text) => {
+                composerRef.current?.setText(text);
+                composerRef.current?.focus();
+              });
+            }}
+          />
+        </label>,
         <span key="targets" className="relative">
           <button
             type="button"

@@ -23,9 +23,51 @@ export const MAX_TRANSLATE_TEXT_CHARS = 20_000;
  *  that is a batch job, not a paste-and-read screen. */
 export const MAX_TRANSLATE_TARGETS = 5;
 
-export type TextPlan = { paragraphs: string[]; pieces: Piece[]; from: string };
+export type TextPlan = { paragraphs: string[]; pieces: Piece[]; from: string; subtitles: Subtitles | null };
+
+/**
+ * SUBTITLES (2026-12-19, the owner's list of 510: «Μετάφραση υποτίτλων»,
+ * 133 and 354). A pasted or opened .srt or .vtt is read as cues: each cue's
+ * number and timing are kept EXACTLY, and only its words are translated —
+ * so the file that comes back plays in sync with the same video. One
+ * paragraph per cue (its lines kept), in order.
+ */
+export type Subtitles = { format: "srt" | "vtt"; header: string; cues: { head: string[]; lines: string[] }[] };
+
+const TIMING = /^\s*(\d{1,2}:)?\d{2}:\d{2}[,.]\d{3}\s*-->\s*(\d{1,2}:)?\d{2}:\d{2}[,.]\d{3}.*$/;
+
+export function parseSubtitles(text: string): Subtitles | null {
+  const normalised = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n");
+  const blocks = normalised.split(/\n\s*\n/).map((b) => b.split("\n")).filter((b) => b.some((l) => l.trim()));
+  const vtt = /^WEBVTT/.test(normalised.trimStart());
+  const cues: Subtitles["cues"] = [];
+  let header = "";
+  for (const [i, block] of blocks.entries()) {
+    const t = block.findIndex((l) => TIMING.test(l));
+    if (t < 0) {
+      // The WEBVTT line and its notes, before the first cue, stay as they are.
+      if (vtt && cues.length === 0 && i === 0) header = block.join("\n");
+      else if (cues.length > 0) cues[cues.length - 1].lines.push("", ...block);
+      continue;
+    }
+    cues.push({ head: block.slice(0, t + 1), lines: block.slice(t + 1) });
+  }
+  return cues.length >= 2 ? { format: vtt ? "vtt" : "srt", header, cues } : null;
+}
+
+/** The file again, each cue's words replaced by its translation (a missing one keeps the original). */
+export function assembleSubtitles(subs: Subtitles, texts: readonly (string | null | undefined)[]): string {
+  const cues = subs.cues.map((c, i) => {
+    const t = texts[i];
+    const lines = typeof t === "string" && t.trim() ? t.trim().split(/\n+/) : c.lines;
+    return [...c.head, ...lines].join("\n");
+  });
+  return [...(subs.header ? [subs.header] : []), ...cues].join("\n\n") + "\n";
+}
 
 export function splitParagraphs(text: string): string[] {
+  const subs = parseSubtitles(text);
+  if (subs) return subs.cues.map((c) => c.lines.join("\n").trim());
   return text
     .split(/\r?\n\s*\r?\n/)
     .map((p) => p.replace(/\s+/g, " ").trim())
@@ -33,10 +75,11 @@ export function splitParagraphs(text: string): string[] {
 }
 
 export function planText(text: string): TextPlan {
+  const subtitles = parseSubtitles(text);
   const paragraphs = splitParagraphs(text);
   const pieces: Piece[] = paragraphs.map((p) => ({ text: p, kind: "plain" }));
   const from = resolveLanguage(paragraphs.join(" ").slice(0, 6000), "en");
-  return { paragraphs, pieces, from };
+  return { paragraphs, pieces, from, subtitles };
 }
 
 /**

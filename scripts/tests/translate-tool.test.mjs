@@ -129,5 +129,28 @@ console.log("== 7. piece 4: the glossary — one row, read and written whole, in
   ok("adding or removing a term saves it at once (PUT), not only on a later full-text send", /method: "PUT"/.test(shell));
 }
 
+console.log("== 9. subtitles: timings kept, only the words translated (510 list, 133/354) ==");
+{
+  const srt = "1\n00:00:01,000 --> 00:00:03,500\nΓεια σου κόσμε.\nΔεύτερη γραμμή.\n\n2\n00:00:04,000 --> 00:00:06,000\nΤι κάνεις;\n";
+  const plan = TEXT.planText(srt);
+  ok("an .srt is read as cues, one paragraph per cue with its lines", plan.subtitles?.format === "srt" && plan.paragraphs.length === 2 && plan.paragraphs[0] === "Γεια σου κόσμε.\nΔεύτερη γραμμή.", JSON.stringify(plan.paragraphs));
+  ok("only the words are sent to be translated, never a timing", plan.pieces.every((p) => !/-->/.test(p.text)));
+  const out = TEXT.assembleSubtitles(plan.subtitles, ["Hello world.\nSecond line.", null]);
+  ok("the file comes back with every number and timing exactly as it was", out.startsWith("1\n00:00:01,000 --> 00:00:03,500\nHello world.\nSecond line.\n\n2\n00:00:04,000 --> 00:00:06,000\n"), JSON.stringify(out));
+  ok("a cue with no translation keeps its own words", out.includes("Τι κάνεις;"));
+
+  const vtt = "WEBVTT\n\n00:01.000 --> 00:02.000\nOne\n\nintro\n00:02.500 --> 00:04.000 align:start\nTwo\n";
+  const v = TEXT.parseSubtitles(vtt);
+  ok("a .vtt keeps its WEBVTT header, cue ids and cue settings", v?.format === "vtt" && TEXT.assembleSubtitles(v, ["Ένα", "Δύο"]) === "WEBVTT\n\n00:01.000 --> 00:02.000\nΈνα\n\nintro\n00:02.500 --> 00:04.000 align:start\nΔύο\n");
+  ok("ordinary text with an arrow is not mistaken for subtitles", TEXT.parseSubtitles("a --> b\n\nc") === null && TEXT.planText("Πρώτη.\n\nΔεύτερη.").subtitles === null);
+  ok("Windows line endings are read the same", TEXT.parseSubtitles(srt.replace(/\n/g, "\r\n"))?.cues.length === 2);
+
+  const route = read("src/app/api/translate/text/route.ts");
+  ok("the route returns each language as the same subtitle file", /plan\.subtitles \? \{ file: \{ format: plan\.subtitles\.format, text: assembleSubtitles\(plan\.subtitles, rebuilt\.paragraphs\)/.test(route));
+  const shell = read("src/components/translate/translate-shell.tsx");
+  ok("the shell opens .srt/.vtt into the box and downloads the file per language", /accept="\.srt,\.vtt/.test(shell) && /composerRef\.current\?\.setText\(text\)/.test(shell) && /a\.download = `\$\{subtitleName\}\.\$\{r\.target\}\.\$\{r\.file!\.format\}`/.test(shell));
+  ok("both labels exist in every language", LOCALES.every((l) => messages[l].dashboard.translateTool.subtitles?.open && /\{format\}/.test(messages[l].dashboard.translateTool.subtitles?.download ?? "")));
+}
+
 console.log(failures.length ? `\nFAILURES: ${pass} passed, ${failures.length} failed` : `\nALL PASS: ${pass} passed, 0 failed`);
 process.exit(failures.length === 0 ? 0 : 1);

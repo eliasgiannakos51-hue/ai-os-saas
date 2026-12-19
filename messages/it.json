@@ -5096,7 +5096,11 @@
       "glossaryRemove": "Rimuovi «{term}»",
       "glossaryAdd": "Aggiungi termine",
       "glossaryAdding": "Nuovo termine del glossario",
-      "openDocument": "Apri come documento"
+      "openDocument": "Apri come documento",
+      "subtitles": {
+        "open": "Apri sottotitoli (.srt, .vtt)",
+        "download": "Scarica {format}"
+      }
     },
     "iowork": {
       "noAppYet": "L'applicazione per il tuo computer non è ancora uscita. Questa schermata è il lato dell'account: quando l'applicazione esisterà, la collegherai da qui.",

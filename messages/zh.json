@@ -5096,7 +5096,11 @@
       "glossaryRemove": "移除「{term}」",
       "glossaryAdd": "添加词语",
       "glossaryAdding": "新的词汇表词语",
-      "openDocument": "作为文档打开"
+      "openDocument": "作为文档打开",
+      "subtitles": {
+        "open": "打开字幕（.srt、.vtt）",
+        "download": "下载 {format}"
+      }
     },
     "iowork": {
       "noAppYet": "电脑端应用还没有发布。这个页面是账户这一侧：应用出来之后，就从这里连接。",

@@ -5096,7 +5096,11 @@
       "glossaryRemove": "إزالة «{term}»",
       "glossaryAdd": "إضافة مصطلح",
       "glossaryAdding": "مصطلح جديد في المسرد",
-      "openDocument": "فتح كمستند"
+      "openDocument": "فتح كمستند",
+      "subtitles": {
+        "open": "افتح ترجمة نصية (.srt, .vtt)",
+        "download": "تنزيل {format}"
+      }
     },
     "iowork": {
       "noAppYet": "تطبيق الحاسوب لم يصدر بعد. هذه الشاشة هي جانب الحساب: عندما يصدر التطبيق، من هنا تربطه.",

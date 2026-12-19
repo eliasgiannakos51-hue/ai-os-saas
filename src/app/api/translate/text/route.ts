@@ -16,7 +16,7 @@ import { isSupportedTargetLocale } from "@/lib/documents/translation";
 import { LANGUAGES } from "@/lib/languages";
 import { escapeHtml } from "@/lib/html-escape";
 import { isTranslateStyle, translateTextInputChars, type TranslateStyle } from "@/lib/translate/translate-prompt";
-import { MAX_TRANSLATE_TARGETS, MAX_TRANSLATE_TEXT_CHARS, cleanGlossaryTerms, planText, rebuildText } from "@/lib/translate/text-source";
+import { MAX_TRANSLATE_TARGETS, MAX_TRANSLATE_TEXT_CHARS, assembleSubtitles, cleanGlossaryTerms, planText, rebuildText } from "@/lib/translate/text-source";
 import { anyProviderConfigured } from "@/lib/ai/providers/registry";
 import { translateTextPieces } from "@/lib/translate/translate-call";
 import { workSignal } from "@/lib/work/stop";
@@ -93,8 +93,10 @@ export async function POST(request: Request) {
 
   const plan = planText(text);
   if (plan.pieces.length === 0) return NextResponse.json({ ok: false, code: "nothing_to_translate" }, { status: 400 });
-  const chars = text.length;
-  if (chars > MAX_TRANSLATE_TEXT_CHARS) return NextResponse.json({ ok: false, code: "too_long", chars, limit: MAX_TRANSLATE_TEXT_CHARS }, { status: 413 });
+  // A subtitle file is measured (and priced) by its words, not its timings:
+  // a film's .srt is mostly numbers. The file itself stays under 200,000.
+  const chars = plan.subtitles ? plan.paragraphs.join("\n").length : text.length;
+  if (text.length > 200_000 || chars > MAX_TRANSLATE_TEXT_CHARS) return NextResponse.json({ ok: false, code: "too_long", chars, limit: MAX_TRANSLATE_TEXT_CHARS }, { status: 413 });
 
   const liveTargets = targets.filter((t) => t !== plan.from);
   const sameLanguageTargets = targets.filter((t) => t === plan.from);
@@ -155,7 +157,8 @@ export async function POST(request: Request) {
 
     const costs = new CostAccumulator();
     void recordAiCallForDailySpend(estimatedCredits);
-    const results: { target: string; paragraphs: string[]; kept: number; sameLanguage: boolean }[] = [];
+    // A subtitle file comes back as the same file (lib/translate/text-source.ts parseSubtitles).
+    const results: { target: string; paragraphs: string[]; kept: number; sameLanguage: boolean; file?: { format: "srt" | "vtt"; text: string } }[] = [];
     let failure: { code: string } | null = null;
     for (const target of liveTargets) {
       const outcome = await translateTextPieces({ pieces: plan.pieces, target, style, glossary, costs, userId: user.id, signal: work });
@@ -168,7 +171,13 @@ export async function POST(request: Request) {
         break;
       }
       const rebuilt = rebuildText(plan.paragraphs, outcome.value);
-      results.push({ target, paragraphs: rebuilt.paragraphs, kept: rebuilt.kept, sameLanguage: false });
+      results.push({
+        target,
+        paragraphs: rebuilt.paragraphs,
+        kept: rebuilt.kept,
+        sameLanguage: false,
+        ...(plan.subtitles ? { file: { format: plan.subtitles.format, text: assembleSubtitles(plan.subtitles, rebuilt.paragraphs) } } : {}),
+      });
     }
 
     if (failure) {

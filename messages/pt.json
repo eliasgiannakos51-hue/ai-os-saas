@@ -5096,7 +5096,11 @@
       "glossaryRemove": "Remover «{term}»",
       "glossaryAdd": "Adicionar termo",
       "glossaryAdding": "Novo termo do glossário",
-      "openDocument": "Abrir como documento"
+      "openDocument": "Abrir como documento",
+      "subtitles": {
+        "open": "Abrir legendas (.srt, .vtt)",
+        "download": "Descarregar {format}"
+      }
     },
     "iowork": {
       "noAppYet": "A aplicação para o teu computador ainda não saiu. Este ecrã é o lado da conta: quando a aplicação existir, é aqui que a ligas.",

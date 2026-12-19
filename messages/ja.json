@@ -5096,7 +5096,11 @@
       "glossaryRemove": "「{term}」を削除",
       "glossaryAdd": "語句を追加",
       "glossaryAdding": "新しい用語集の語句",
-      "openDocument": "ドキュメントとして開く"
+      "openDocument": "ドキュメントとして開く",
+      "subtitles": {
+        "open": "字幕を開く（.srt、.vtt）",
+        "download": "{format}をダウンロード"
+      }
     },
     "iowork": {
       "noAppYet": "パソコン用のアプリはまだ公開されていません。この画面はアカウント側です。アプリが出たら、ここから接続します。",

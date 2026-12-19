@@ -5096,7 +5096,11 @@
       "glossaryRemove": "„{term}“ entfernen",
       "glossaryAdd": "Begriff hinzufügen",
       "glossaryAdding": "Neuer Glossarbegriff",
-      "openDocument": "Als Dokument öffnen"
+      "openDocument": "Als Dokument öffnen",
+      "subtitles": {
+        "open": "Untertitel öffnen (.srt, .vtt)",
+        "download": "{format} herunterladen"
+      }
     },
     "iowork": {
       "noAppYet": "Die App für Ihren Computer ist noch nicht erschienen. Dieser Bildschirm ist die Kontoseite: sobald es die App gibt, verbinden Sie sie von hier aus.",

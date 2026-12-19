@@ -5218,6 +5218,13 @@
         "credits": "Crediti insufficienti.",
         "stopped": "Fermato; la tabella è rimasta com’era.",
         "busy": "Troppe richieste — riprova tra poco."
+      },
+      "saved": {
+        "new": "Nuovo foglio",
+        "title": "I tuoi fogli",
+        "saving": "Salvataggio…",
+        "saved": "Salvato",
+        "failed": "Non salvato"
       }
     },
     "skills": {

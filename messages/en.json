@@ -5218,6 +5218,13 @@
         "credits": "Not enough credits for this.",
         "stopped": "Stopped; the table is as it was.",
         "busy": "Too many requests at once — try again shortly."
+      },
+      "saved": {
+        "new": "New sheet",
+        "title": "Your sheets",
+        "saving": "Saving…",
+        "saved": "Saved",
+        "failed": "Not saved"
       }
     },
     "skills": {

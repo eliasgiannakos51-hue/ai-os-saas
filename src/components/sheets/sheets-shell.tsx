@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Download, FileText, Plus } from "lucide-react";
 import { evaluate, shown, type SheetData } from "@/lib/sheets/engine";
 import { buildXlsx, sheetRows } from "@/lib/sheets/xlsx";
+import { titleOf, type Books } from "@/lib/sheets/saved";
 import { downloadCSV, toCSV } from "@/lib/download/table-csv";
 import { WorkController, stopWork } from "@/lib/work/client";
 import { useCredits } from "@/components/credits/credits-context";
@@ -275,6 +276,100 @@ export function SheetsShell() {
   // number. An event handler is not replayed, so the counter is safe
   // where the updater is not.
   const nextSheetRef = useRef(2);
+
+  // KEPT AS YOU WORK (2026-12-19; api/sheets, api/sheets/[id],
+  // supabase/migrations/20261221000001_user_sheets.sql). The first cell
+  // typed makes the workbook a row; every change after that is saved a
+  // second and a half after the typing stops. Reopening it from the
+  // landing's list brings back every sheet, formulas as typed.
+  type SavedSheet = { id: string; title: string; updated_at: string };
+  const [saved, setSaved] = useState<SavedSheet[]>([]);
+  const [sheetId, setSheetId] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
+  const creatingRef = useRef(false);
+  const loadedRef = useRef(false);
+  useEffect(() => {
+    void fetch("/api/sheets")
+      .then((r) => r.json())
+      .then((d: { ok?: boolean; sheets?: SavedSheet[] }) => {
+        if (d.ok && d.sheets) setSaved(d.sheets);
+      })
+      .catch(() => undefined);
+  }, []);
+  useEffect(() => {
+    if (!open) return;
+    if (loadedRef.current) {
+      // The books just loaded from a saved row are not a change to save.
+      loadedRef.current = false;
+      return;
+    }
+    const any = Object.values(books).some((sheet) => Object.keys(sheet).length > 0);
+    if (!any) return;
+    const timer = setTimeout(() => {
+      const title = titleOf(books as Books, t("work.title"));
+      setSaveState("saving");
+      if (!sheetId) {
+        if (creatingRef.current) return;
+        creatingRef.current = true;
+        void fetch("/api/sheets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, books }) })
+          .then((r) => r.json())
+          .then((d: { ok?: boolean; sheet?: SavedSheet }) => {
+            if (!d.ok || !d.sheet) throw new Error("not saved");
+            setSheetId(d.sheet.id);
+            setSaved((list) => [d.sheet!, ...list]);
+            setSaveState("saved");
+          })
+          .catch(() => setSaveState("failed"))
+          .finally(() => {
+            creatingRef.current = false;
+          });
+        return;
+      }
+      void fetch(`/api/sheets/${sheetId}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, books }) })
+        .then((r) => r.json())
+        .then((d: { ok?: boolean; sheet?: SavedSheet }) => {
+          if (!d.ok || !d.sheet) throw new Error("not saved");
+          setSaved((list) => [d.sheet!, ...list.filter((x) => x.id !== d.sheet!.id)]);
+          setSaveState("saved");
+        })
+        .catch(() => setSaveState("failed"));
+    }, 1500);
+    return () => clearTimeout(timer);
+    // The books are the change; sheetId and open only say where it goes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [books]);
+
+  async function openSaved(id: string) {
+    const d = (await fetch(`/api/sheets/${id}`).then((r) => r.json()).catch(() => null)) as { ok?: boolean; sheet?: { id: string; books: Books } } | null;
+    if (!d?.ok || !d.sheet) {
+      setSaveState("failed");
+      return;
+    }
+    const numbers = Object.keys(d.sheet.books).map(Number).sort((a, b) => a - b);
+    loadedRef.current = true;
+    setBooks(d.sheet.books);
+    setSheets(numbers);
+    setActiveSheet(numbers[0] ?? 1);
+    nextSheetRef.current = (numbers[numbers.length - 1] ?? 1) + 1;
+    setAnchor({ row: 0, col: 0 });
+    setFocus({ row: 0, col: 0 });
+    setSheetId(d.sheet.id);
+    setSaveState("saved");
+    setTurns([]);
+    setOpen(true);
+  }
+
+  function newBook() {
+    setBooks({ 1: {} });
+    setSheets([1]);
+    setActiveSheet(1);
+    nextSheetRef.current = 2;
+    setSheetId(null);
+    setSaveState("idle");
+    setTurns([]);
+    setOpen(true);
+  }
+
   function addSheet() {
     const next = nextSheetRef.current;
     nextSheetRef.current = next + 1;
@@ -328,6 +423,7 @@ export function SheetsShell() {
   const work = open
     ? {
         title: t("work.title"),
+        status: saveState === "saving" ? t("saved.saving") : saveState === "saved" ? t("saved.saved") : saveState === "failed" ? t("saved.failed") : null,
         actions: !editor && (
           // THE ONE WHITE BUTTON HE ASKED FOR («Ένα λευκό κουμπί
           // «Download»»), drawn and inert. The dot in its corner is this
@@ -588,6 +684,29 @@ export function SheetsShell() {
       empty={{
         heading: t("empty.heading"),
         why: t("empty.why"),
+        // THE WORKBOOKS ALREADY KEPT, and a blank one.
+        extra: (
+          <div className="mt-4 space-y-1" data-testid="sheets-saved">
+            <button type="button" onClick={newBook} data-testid="sheets-new" className="chip-link min-h-[44px] text-sm">
+              <Plus className="h-4 w-4" aria-hidden="true" />
+              {t("saved.new")}
+            </button>
+            {saved.length > 0 ? (
+              <>
+                <p className="pt-2 text-xs font-medium text-muted">{t("saved.title")}</p>
+                <ul className="row-list">
+                  {saved.map((s) => (
+                    <li key={s.id}>
+                      <button type="button" onClick={() => void openSaved(s.id)} data-testid="sheets-saved-open" className="flex min-h-[44px] w-full items-center px-3 text-start text-sm text-foreground hover:bg-panel-hover">
+                        {s.title || t("work.title")}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : null}
+          </div>
+        ),
         examples: [
           { key: "budget", label: t("empty.examples.budget") },
           { key: "stock", label: t("empty.examples.stock") },

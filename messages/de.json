@@ -5218,6 +5218,13 @@
         "credits": "Nicht genug Credits dafür.",
         "stopped": "Gestoppt; die Tabelle ist unverändert.",
         "busy": "Zu viele Anfragen — versuch es gleich noch einmal."
+      },
+      "saved": {
+        "new": "Neue Tabelle",
+        "title": "Deine Tabellen",
+        "saving": "Wird gespeichert…",
+        "saved": "Gespeichert",
+        "failed": "Nicht gespeichert"
       }
     },
     "skills": {

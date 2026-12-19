@@ -5218,6 +5218,13 @@
         "credits": "No hay créditos suficientes.",
         "stopped": "Detenido; la tabla quedó como estaba.",
         "busy": "Demasiadas solicitudes — inténtalo en un momento."
+      },
+      "saved": {
+        "new": "Hoja nueva",
+        "title": "Tus hojas",
+        "saving": "Guardando…",
+        "saved": "Guardado",
+        "failed": "No guardado"
       }
     },
     "skills": {

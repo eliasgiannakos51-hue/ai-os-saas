@@ -465,6 +465,12 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
   },
   {
     kind: "table",
+    table: "user_sheets",
+    migration: "20261221000001_user_sheets.sql",
+    breaks: "Sheets says «Not saved» after every change and the list of your sheets stays empty: a reload loses the sheet, as before",
+  },
+  {
+    kind: "table",
     table: "iowork_devices",
     migration: "20261031000000_iowork_devices.sql",
     breaks: "iowork can connect no computer at all: the person types the code their machine is showing and gets «something went wrong», and /dashboard/iowork lists nothing it could disconnect",

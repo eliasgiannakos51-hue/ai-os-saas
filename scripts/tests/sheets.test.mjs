@@ -162,7 +162,8 @@ const sheetsTile = ALL_TOOLS.find((t) => t.name === "sheets");
 check(`Sheets has its square, in Make, right after Document (${ALL_TOOLS.length} tiles read)`,
   sheetsTile?.href === "/dashboard/sheets" && sheetsTile.group === "make" && ALL_TOOLS[ALL_TOOLS.indexOf(sheetsTile) - 1]?.name === "document",
   ALL_TOOLS.map((t) => t.name).join(", "));
-check("...Σύντομα for everyone the switch is not open to", sheetsTile?.ready === false);
+// Ready since 2026-12-19 (saved as you work), live only for whoever "sheets-tool" is open to.
+check("...Σύντομα for everyone the switch is not open to", sheetsTile?.ready === true && sheetsTile.switch === "sheets-tool");
 const needs = readFileSync("docs/NEEDS-FROM-ELIAS.md", "utf8");
 check("...and the choice between a 26th square and a door from Document is put to him",
   /\/dashboard\/sheets/.test(needs) && /26/.test(needs) && /Document/.test(needs));
@@ -373,6 +374,34 @@ for (const l of LOCALES) {
   check(`${l}: the placeholders are live, not quoted away`,
     /\{n\}/.test(m.sheet.tab) && !/'\{/.test(m.sheet.tab) && /\{count/.test(m.formula.selected) && !/'\{/.test(m.formula.selected));
   check(`${l}: and the count really is a plural, not one form for every number`, /plural,/.test(m.formula.selected));
+}
+
+console.log("\n== KEPT AS YOU WORK (2026-12-19) ==");
+{
+  const saved = await loadTs("src/lib/sheets/saved.ts");
+  const books = saved.readBooks({ 1: { A1: "Budget", B2: "=SUM(B3:B9)", C3: "" }, 2: { A1: "12" } });
+  check("a workbook is kept as typed, formulas included, empty cells dropped", books && books[1].B2 === "=SUM(B3:B9)" && !("C3" in books[1]) && books[2].A1 === "12");
+  check("a cell that is not a cell name is refused", saved.readBooks({ 1: { "A1; drop": "x" } }) === null && saved.readBooks({ 1: { A1: 5 } }) === null);
+  check("a sheet number that is not one is refused", saved.readBooks({ x: { A1: "a" } }) === null && saved.readBooks([]) === null && saved.readBooks({}) === null);
+  check("too many sheets is refused", saved.readBooks(Object.fromEntries(Array.from({ length: saved.MAX_SHEETS_PER_BOOK + 1 }, (_, i) => [i + 1, {}]))) === null);
+  check("a cell longer than the limit is refused", saved.readBooks({ 1: { A1: "x".repeat(saved.MAX_CELL_CHARS + 1) } }) === null);
+  check("the name is the first words of the first sheet, never a number or a formula",
+    saved.titleOf({ 1: { B1: "=1+1", A2: "Τιμοκατάλογος", A1: "2026" } }, "Sheet") === "Τιμοκατάλογος" && saved.titleOf({ 1: { A1: "42" } }, "Sheet") === "Sheet");
+
+  const mig = readFileSync("supabase/migrations/20261221000001_user_sheets.sql", "utf8");
+  check("the table is the person's own, row by row",
+    /revoke all on public\.user_sheets from anon, authenticated;/.test(mig) &&
+      ["select", "insert", "update", "delete"].every((op) => new RegExp(`for ${op} (using|with check) \\(auth\\.uid\\(\\) = user_id\\)`).test(mig)));
+  const list = stripComments(readFileSync("src/app/api/sheets/route.ts", "utf8"));
+  const one = stripComments(readFileSync("src/app/api/sheets/[id]/route.ts", "utf8"));
+  check("both routes ask the switch", /isFeatureOn\("sheets-tool", user\)/.test(list) && /isFeatureOn\("sheets-tool", user\)/.test(one));
+  check("nothing is stored that readBooks did not let through",
+    /const books = readBooks\(body\?\.books\);\s*if \(!books\) return/.test(list) && /const books = readBooks\(body\?\.books\);\s*if \(!books\) return/.test(one) &&
+      /\.insert\(\{ user_id: user\.id, title, books \}\)/.test(list) && /\.update\(\{ title, books, updated_at: /.test(one));
+  check("every query names the user", (one.match(/\.eq\("user_id", o\.user\.id\)/g) ?? []).length === 3 && /\.eq\("user_id", user\.id\)/.test(list) && /insert\(\{ user_id: user\.id, title, books \}\)/.test(list));
+  check("the screen saves a second and a half after typing stops, the first time as a new row", /setTimeout\(\(\) => \{/.test(src) && /\}, 1500\);/.test(src) && /fetch\("\/api\/sheets", \{ method: "POST"/.test(src) && /fetch\(`\/api\/sheets\/\$\{sheetId\}`, \{ method: "PUT"/.test(src));
+  check("a workbook just opened is not saved back for nothing", /if \(loadedRef\.current\) \{\s*loadedRef\.current = false;\s*return;/.test(src));
+  check("the landing lists the kept workbooks and opens one", /data-testid="sheets-saved-open"/.test(src) && /openSaved\(s\.id\)/.test(src));
 }
 
 console.log(`\n${failures.length === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${failures.length} failed`);

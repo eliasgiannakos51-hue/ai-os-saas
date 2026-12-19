@@ -5218,6 +5218,13 @@
         "credits": "Pas assez de crédits pour cela.",
         "stopped": "Arrêté ; le tableau est resté tel quel.",
         "busy": "Trop de demandes — réessaie dans un instant."
+      },
+      "saved": {
+        "new": "Nouvelle feuille",
+        "title": "Tes feuilles",
+        "saving": "Enregistrement…",
+        "saved": "Enregistré",
+        "failed": "Non enregistré"
       }
     },
     "skills": {

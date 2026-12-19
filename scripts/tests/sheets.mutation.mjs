@@ -265,15 +265,15 @@ const MUTANTS = [
   {
     name: "the Sheets square moves out of Make, away from Document where the owner put it",
     file: REGISTRY,
-    from: '    name: "sheets", group: "make", href: "/dashboard/sheets", ready: false,',
-    to: '    name: "sheets", group: "organise", href: "/dashboard/sheets", ready: false,',
+    from: '{ name: "sheets", group: "make", href: "/dashboard/sheets", ready: true, switch: "sheets-tool" },',
+    to: '{ name: "sheets", group: "organise", href: "/dashboard/sheets", ready: true, switch: "sheets-tool" },',
     expect: "Sheets has its square, in Make, right after Document",
   },
   {
-    name: "the Sheets square reads as ready for everyone while it is still behind its switch",
+    name: "the Sheets square reads as live for everyone, whatever its switch says",
     file: REGISTRY,
-    from: '    name: "sheets", group: "make", href: "/dashboard/sheets", ready: false,',
-    to: '    name: "sheets", group: "make", href: "/dashboard/sheets", ready: true,',
+    from: '{ name: "sheets", group: "make", href: "/dashboard/sheets", ready: true, switch: "sheets-tool" },',
+    to: '{ name: "sheets", group: "make", href: "/dashboard/sheets", ready: true },',
     expect: "Σύντομα for everyone the switch is not open to",
   },
   {
@@ -327,11 +327,32 @@ const MUTANTS = [
     to: '"why": "Πίνακες."',
     expect: "is a sentence, not a stub",
   },
+  {
+    name: "a saved workbook keeps whatever was sent",
+    file: "src/lib/sheets/saved.ts",
+    from: "      if (!cellFromName(ref) || typeof value !== \"string\" || value.length > MAX_CELL_CHARS) return null;",
+    to: "      if (typeof value !== \"string\") return null;",
+    expect: "a cell that is not a cell name is refused",
+  },
+  {
+    name: "the save route stores the body unchecked",
+    file: "src/app/api/sheets/[id]/route.ts",
+    from: "    .update({ title, books, updated_at: new Date().toISOString() })",
+    to: "    .update({ title, books: body?.books, updated_at: new Date().toISOString() })",
+    expect: "nothing is stored that readBooks did not let through",
+  },
+  {
+    name: "opening a workbook saves it straight back",
+    file: SHELL,
+    from: "      loadedRef.current = false;\n      return;\n",
+    to: "      loadedRef.current = false;\n",
+    expect: "a workbook just opened is not saved back for nothing",
+  },
 ];
 
 runMutations({
   name: "sheets",
   gate: GATE,
-  targets: [SHELL, PAGE, GRID, REGISTRY, PKG, DOC, PRIMARY, ENTRY_POINTS, EL, ZH],
+  targets: ["src/lib/sheets/saved.ts", "src/app/api/sheets/[id]/route.ts", SHELL, PAGE, GRID, REGISTRY, PKG, DOC, PRIMARY, ENTRY_POINTS, EL, ZH],
   mutants: MUTANTS,
 });

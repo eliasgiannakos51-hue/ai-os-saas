@@ -38,6 +38,10 @@ export type AllToolsNameKey =
 
 /** Something outside the code a tool cannot work without. */
 export type AllToolsNeed = "imageKey";
+/** The switches a tile may follow — each a key of FLAGS in lib/flags/flags.ts,
+ *  spelled out here because this file reaches the browser and flags.ts does
+ *  not (scripts/tests/all-tools.test.mjs checks each is a declared switch). */
+export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool";
 
 export type AllToolsEntry = {
   name: AllToolsNameKey;
@@ -53,6 +57,12 @@ export type AllToolsEntry = {
   ready: boolean;
   /** Drawn only when the server finds this present (Image: the key). */
   needs?: AllToolsNeed;
+  /** Live only while this switch (lib/flags/flags.ts) is open for the
+   *  person looking: the same question the tool's own page asks before it
+   *  draws the tool or the Coming Soon screen, so the tile and the page
+   *  never disagree. The owner opens and closes it on
+   *  /dashboard/system-health, with no deploy (2026-12-19). */
+  switch?: AllToolsSwitch;
   /** True = hide from All Tools entirely. CONTEXT.md §5: "ό,τι δεν είναι
    *  λειτουργικό δεν εμφανίζεται στο All tools μέχρι να γίνει." */
   hidden?: boolean;
@@ -68,10 +78,11 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   // the person's own notes, and where Pilot writes what it was asked to
   // keep. The 27th tile; shaped like Pilot and 3D — its page reads the
   // switch "user-notes", and `ready` flips when the owner opens it to all.
-  {
-    name: "notes", group: "record", href: "/dashboard/notes", ready: false,
-    waitingFor: "works for the owner and the test account behind 'user-notes' once 20261203000000_user_notes.sql is run; flips to ready when the owner opens that switch to everyone",
-  },
+  // NOTES, TRANSLATE, APPS, SHEETS: built (2026-12-19). Each tile is live
+  // for whoever its switch is open to, and its page asks the same switch,
+  // so a customer sees «Σύντομα» on both until the owner opens it
+  // (20261221000000_open_510_switches.sql does it in one paste).
+  { name: "notes", group: "record", href: "/dashboard/notes", ready: true, switch: "user-notes" },
   // CONNECT, built whole 2026-10-26: an app is connected by its address (MCP
   // over HTTPS) with an optional token, needing nothing from the owner; the
   // Google and Slack cards on the same page appear only where their OAuth
@@ -90,15 +101,12 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   // builder, and that is the only place it lives. /dashboard/translate is
   // a new address (nothing existing used it) carrying the Coming Soon
   // screen until a free-standing paste-text-pick-a-language tool is built.
-  {
-    name: "translate", group: "ask", href: "/dashboard/translate", ready: false,
-    waitingFor: "not built as its own tool — today it is only the Translate button inside Documents (src/components/documents/documents-shell.tsx) and the Site builder (src/app/dashboard/website-builder/page.tsx), both behind the `translate` switch",
-  },
+  { name: "translate", group: "ask", href: "/dashboard/translate", ready: true, switch: "translate-tool" },
   // 3. ΦΤΙΑΞΕ
   { name: "rebuild", group: "make", href: "/dashboard/rebuild", ready: true },
   { name: "site", group: "make", href: "/dashboard/website-builder", ready: true },
-  // APPS: "an app that saves data, from a description" is not built — the
-  // owner named it as the expected Coming Soon example. /dashboard/apps
+  // APPS: an app that saves data, from a description — planned, approved,
+  // then run at /dashboard/app-builder/[id] (2026-12-19). /dashboard/apps
   // ALREADY EXISTS as a different, older feature (a hidden sidebar row, a
   // manually-typed tracker of app ideas — src/lib/modules.ts,
   // BuildModulePage) with its own rows in the database; giving this new
@@ -106,10 +114,7 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   // screen with Coming Soon. So this tile's address is new
   // (/dashboard/app-builder) and /dashboard/apps is untouched, still
   // reachable, listed in HIDDEN_FROM_ALL_TOOLS below.
-  {
-    name: "apps", group: "make", href: "/dashboard/app-builder", ready: false,
-    waitingFor: "not built: a real generator (screens, saved data, a working form/list) rather than the manually-typed tracker /dashboard/apps already is",
-  },
+  { name: "apps", group: "make", href: "/dashboard/app-builder", ready: true, switch: "apps-tool" },
   // GAMES: already built (MASTER 16, package 26); only the switch `games`
   // (owner+test-account only) stood between it and everyone, removed
   // 2026-10-24.
@@ -118,13 +123,9 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   // "Documents and sheets" — Slides is its own tile now.
   { name: "document", group: "make", href: "/dashboard/documents", ready: true },
   // SHEETS: its own square (the owner, 2026-12-17: «kane ayto poy leei» to
-  // a new «Φύλλα» tile, after Documents). Works for the owner and the test
-  // account behind "sheets-tool"; Σύντομα for everyone else until he opens
-  // that switch on /dashboard/system-health.
-  {
-    name: "sheets", group: "make", href: "/dashboard/sheets", ready: false,
-    waitingFor: "works for the owner and the test account behind 'sheets-tool'; saving sheets (a table and a migration) is not built yet, so it flips to ready when that lands and the owner opens the switch",
-  },
+  // a new «Φύλλα» tile, after Documents). Behind "sheets-tool"; saved as
+  // you work since 2026-12-19 (api/sheets).
+  { name: "sheets", group: "make", href: "/dashboard/sheets", ready: true, switch: "sheets-tool" },
   // SLIDES: already built (the "presentations" page, MASTER 16 package 13
   // and earlier); only the switch `tool-shell` stood in front of it
   // (removed 2026-10-23 along with the other nine).
@@ -196,14 +197,14 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
 export const ALL_TOOLS_GROUP_ORDER: readonly AllToolsGroupKey[] = ["record", "ask", "make", "runAlone", "organise", "learn"];
 
 /** What the server found present, for availableTools. */
-export type AllToolsPresence = { imageKey: boolean };
+export type AllToolsPresence = { imageKey: boolean; switches?: Partial<Record<AllToolsSwitch, boolean>> };
 
 /** The tools whose tile is the REAL tool: ready, and with whatever they
  *  need present. Everything else in ALL_TOOLS is still drawn — as a
  *  Coming Soon tile — so this is "which tile is live", not "which tile
  *  is shown". */
 export function availableTools(presence: AllToolsPresence): readonly AllToolsEntry[] {
-  return ALL_TOOLS.filter((t) => t.ready && (!t.needs || presence[t.needs]));
+  return ALL_TOOLS.filter((t) => t.ready && (!t.needs || presence[t.needs]) && (!t.switch || presence.switches?.[t.switch] === true));
 }
 
 export const ALL_TOOLS_GROUPS: readonly { key: AllToolsGroupKey; hrefs: readonly string[] }[] = ALL_TOOLS_GROUP_ORDER.map((key) => ({

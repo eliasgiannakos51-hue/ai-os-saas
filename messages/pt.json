@@ -5218,6 +5218,13 @@
         "credits": "Créditos insuficientes.",
         "stopped": "Parado; a tabela ficou como estava.",
         "busy": "Demasiados pedidos — tenta daqui a pouco."
+      },
+      "saved": {
+        "new": "Nova folha",
+        "title": "As tuas folhas",
+        "saving": "A guardar…",
+        "saved": "Guardado",
+        "failed": "Não guardado"
       }
     },
     "skills": {

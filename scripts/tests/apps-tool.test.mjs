@@ -170,7 +170,8 @@ console.log("\n== 3. the switch, and that it is not the tile's `ready` ==");
   // all-tools and reads no `ready`, which is what is asserted now.
   check("...independently of all-tools.ts's own `ready`", !/from "@\/lib\/nav\/all-tools"/.test(page) && !/\bready\b\s*[?:)]/.test(page));
   const allTools = read("src/lib/nav/all-tools.ts");
-  check("the tile still says Σύντομα until every piece is done", /name: "apps".*\n?.*ready: false|href: "\/dashboard\/app-builder", ready: false/.test(allTools));
+  // Ready since 2026-12-19 (the app runs), and still live only for whoever "apps-tool" is open to.
+  check("the tile follows the switch its page asks", /href: "\/dashboard\/app-builder", ready: true, switch: "apps-tool"/.test(allTools));
 
   for (const route of ["src/app/api/apps/route.ts", "src/app/api/apps/[id]/route.ts"]) {
     const src = read(route);

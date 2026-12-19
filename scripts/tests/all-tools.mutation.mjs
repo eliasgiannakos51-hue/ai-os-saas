@@ -112,11 +112,18 @@ const MUTANTS = [
     expect: "hands the grid `live`",
   },
   {
-    name: "the page asks a feature switch again",
+    name: "the page reads the switches' table itself, not through isFeatureOn",
     file: PAGE,
-    from: 'import { availableTools } from "@/lib/nav/all-tools";',
-    to: 'import { availableTools } from "@/lib/nav/all-tools";\nimport { isFeatureOn } from "@/lib/flags/flags";',
-    expect: "does not read a feature switch",
+    from: 'import { isFeatureOn } from "@/lib/flags/flags";',
+    to: 'import { isFeatureOn, readFlagAudiences } from "@/lib/flags/flags";',
+    expect: "the tools page asks switches only through isFeatureOn",
+  },
+  {
+    name: "a tile behind a closed switch reads as the real tool",
+    file: GROUPS,
+    from: " && (!t.switch || presence.switches?.[t.switch] === true));",
+    to: ");",
+    expect: "a tile behind a switch is live only while it is open",
   },
   {
     name: "a tile names a switch again",

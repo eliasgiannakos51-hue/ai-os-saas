@@ -115,7 +115,17 @@ check("...the row is written before the charge, and pictures nobody can reach ar
     generate.indexOf('.from("generated_images")\n      .insert(') < generate.indexOf("settleReservation(") &&
     /await removePictures\(variants\.map\(\(v\) => v\.path\)\);\s*await releaseReservation\(user\.id, reservationId\);\s*return refuse\("save_failed", 500\);/.test(generate));
 check("...a throw before the charge gives the hold back", /if \(!settled\) await releaseReservation\(user\.id, reservationId\);/.test(generate));
+// A change holds `price` since 2026-12-19: a photo's change gate.prices.edit,
+// a design's one design's hold (lib/images/image-design.ts designCredits).
+check("a change: a photo holds the edit price, a design a design's, under its own feature",
+  /const price = design \? await designEditPrice\(gate\) : gate\.prices\.edit;/.test(edit) &&
+    /reserveCredits\(user\.id, price, design \? DESIGN_FEATURE : IMAGE_FEATURE/.test(edit));
+check("...and a design's change is redrawn from its SVG, never sent to the image provider", /if \(design\) return await redesign\(/.test(edit) && edit.indexOf("if (design) return await redesign(") < edit.indexOf("return await remake("));
 for (const [label, src, price] of [["a change", edit, "edit"], ["the largest size", full, "full"]]) {
+  if (price === "edit") {
+    check(`${label}: its price is held before the provider is asked`, src.indexOf("reserveCredits(") > 0 && src.indexOf("reserveCredits(") < src.indexOf("remake(") && src.indexOf("reserveCredits(") < src.indexOf("redesign("));
+    continue;
+  }
   check(`${label}: its price is held before the provider is asked`, new RegExp(`reserveCredits\\(user\\.id, gate\\.prices\\.${price}, IMAGE_FEATURE`).test(src) && src.indexOf("reserveCredits(") < src.indexOf("remake("));
 }
 check("a change or a largest size: a failed call gives the hold back, a stored one is charged once",
@@ -127,7 +137,25 @@ check("the largest size is made once: asked again it is the same file, free, bef
     full.indexOf("if (variant.fullPath) {") < full.indexOf("spendingAllowed("));
 check("...from the picture, by the 4K model, at 4K",
   /model: job\.kind === "full" \? IMAGE_FULL_MODEL : IMAGE_PREVIEW_MODEL/.test(remake) && /size: job\.kind === "full" \? "4K" : undefined/.test(remake) && /\n\s*source,\n/.test(remake));
-check("a change keeps the picture it replaced", /previous: \[\.\.\.v\.previous, v\.path, \.\.\.\(v\.fullPath \? \[v\.fullPath\] : \[\]\)\]/.test(remake));
+// Each function on its own (2026-12-19): redesign() keeps the same line,
+// and a file-wide match let remake() lose it while redesign() kept it.
+const keeps = /previous: \[\.\.\.v\.previous, v\.path, \.\.\.\(v\.fullPath \? \[v\.fullPath\] : \[\]\)\]/;
+const remakeBody = remake.slice(remake.indexOf("export async function remake("), remake.indexOf("export async function redesign("));
+const redesignBody = remake.slice(remake.indexOf("export async function redesign("));
+check("a change keeps the picture it replaced", keeps.test(remakeBody));
+check("...and a design's change keeps the PNG and SVG it replaced", keeps.test(redesignBody));
+
+// ---------------------------------------------------------------------
+console.log("\n== 3b. a DESIGN, without an image key (2026-12-19) ==");
+const designRoute = code("src/app/api/images/design/route.ts");
+const designLib = code("src/lib/images/image-design.ts");
+check("two designs are held before any model call, at the imageDesign estimate", /const hold = \(await designCredits\(plan, packPriceEur, description\.length\)\) \* DESIGN_VARIANTS;/.test(designRoute) && designRoute.indexOf("reserveCredits(") < designRoute.indexOf("drawDesign("));
+check("...the plan's tier and the breaker are the photo tool's own", /const gate = await imageGate\(user\);/.test(designRoute) && /spendingAllowed\(user, gate, "image_design"/.test(designRoute));
+check("...no design back: the stored files go and the hold is released", /if \(variants\.length === 0\) \{\s*await removePictures\(stored\);[\s\S]{0,200}await releaseReservation\(user\.id, reservationId\);/.test(designRoute));
+check("...a design is kept only if it is one plain picture, and rendered to PNG by sharp", /plainSvg\(input\.svg\)/.test(designLib) && /sharp\(new TextEncoder\(\)\.encode\(svg\)/.test(designLib));
+check("...the shown picture is the PNG, the largest size the SVG", /variants\.push\(\{ index, path: paths\.png, mime: "image\/png", fullPath: paths\.svg, previous: \[\] \}\)/.test(designRoute));
+check("...settled as image_design on what the calls recorded", /feature: DESIGN_FEATURE,\s*costs,/.test(designRoute) && /DESIGN_FEATURE = "image_design"/.test(designLib));
+check("an SVG download is named .svg", /mime === "image\/svg\+xml" \? "svg"/.test(code("src/lib/images/image-studio.ts")) && /path\.endsWith\("\.svg"\) \? "image\/svg\+xml" : variant\.mime/.test(code("src/lib/images/image-access.ts")));
 
 // ---------------------------------------------------------------------
 console.log("\n== 4. the owner ==");
@@ -172,7 +200,8 @@ check('"image-studio" is no longer a switch', !/\n  "image-studio": "/.test(code
 const page = code("src/app/dashboard/images/page.tsx");
 check("the page draws the tool for a plan that has it, with no switch, and a wall otherwise",
   !/isFeatureOn/.test(page) && /if \(!included\) \{[\s\S]*<UpgradeRequired[\s\S]*<ImageShell/.test(page) && !/BuildModulePage/.test(page));
-check("...with the prices of this account, and whether pictures can be made at all", /prices=\{imagePrices\(plan, await getPurchasedPackCreditPriceEur\(user\.id\)\)\}/.test(page) && /configured=\{Boolean\(imageApiKey\(\)\)\}/.test(page));
+check("...with the prices of this account, and whether pictures can be made at all", /getPurchasedPackCreditPriceEur\(user\.id\)\]\);/.test(page) && /prices=\{imagePrices\(plan, packPriceEur\)\}/.test(page) && /configured=\{Boolean\(imageApiKey\(\)\)\}/.test(page) &&
+    /const designPrice = \(await designCredits\(plan, packPriceEur\)\) \* DESIGN_VARIANTS;/.test(page) && /designPrice=\{designPrice\}/.test(page));
 const shell = code("src/components/images/image-shell.tsx");
 check("the price is on the screen before it is spent: four, one change, the largest size",
   /t\("priceVariants", \{ count: prices\.variants, n: IMAGE_VARIANTS \}\)/.test(shell) && /t\("priceEdit", \{ count: prices\.edit \}\)/.test(shell) && /t\("price", \{ count: prices\.full \}\)/.test(shell));
@@ -182,7 +211,8 @@ const paneZ = zOf(code("src/components/shell/tool-shell.tsx"), 'data-testid="too
 check(`...and the question is ABOVE the work pane a phone shows full screen (${dialogZ} over ${paneZ})`, paneZ > 0 && dialogZ > paneZ);
 check("...and a large one asks once more", /needsLargeActionConfirmation\(credits, DEFAULTS\)/.test(shell) && /<LargeActionConfirm/.test(shell));
 check("a chosen picture is changed with words, the others are not", /if \(editing && shown && chosen !== null\) \{[\s\S]{0,200}change\(text\.slice\(0, MAX_IMAGE_INSTRUCTION_CHARS\), target, index\)/.test(shell) && /`\/api\/images\/\$\{image\.id\}\/edit`, \{ variant: index, instruction \}/.test(shell));
-check("without the provider's key it says so, sends nothing, charges nothing", /if \(!configured\) \{\s*say\("tool", t\("notConfigured"\)\);\s*return;/.test(shell));
+// Since 2026-12-19 a design needs no key: only a PHOTO is refused without it.
+check("without the provider's key it says so, sends nothing, charges nothing", /if \(!configured && !chosenIsDesign && kind === "photo"\) \{\s*say\("tool", t\("notConfigured"\)\);\s*return;/.test(shell));
 check("every refusal is said in words", ["too_short", "too_long", "insufficient_credits", "rate_limited", "not_configured", "refused", "busy", "not_found", "ai_unavailable"].every((c) => shell.includes(`case "${c}":`)));
 check("the choice outlives the pane: going back to the field on a phone keeps it",
   /const editing = shown !== null && chosen !== null;/.test(shell) && /onCloseWork=\{\(\) => setOpen\(null\)\}/.test(shell));

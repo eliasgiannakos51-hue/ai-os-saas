@@ -3731,6 +3731,16 @@
         "full": "Risoluzione piena",
         "have": "Hai",
         "credits": "{count, plural, one {# credito} other {# crediti}}"
+      },
+      "design": {
+        "kind": "Tipo",
+        "photo": "Foto",
+        "design": "Grafica",
+        "designHint": "Logo, poster, copertina, infografica, pianta, banner — due versioni, in PNG e SVG. Circa {count, plural, one {# credito} other {# crediti}}.",
+        "photoHint": "Immagini realistiche da una descrizione — quattro versioni.",
+        "photoNeedsKey": "Le foto richiedono la chiave immagini; le grafiche funzionano già.",
+        "made": "{made, plural, one {# grafica pronta} other {# grafiche pronte}} — scegline una per scaricarla o cambiarla a parole.",
+        "svgDownload": "Scarica SVG (vettoriale)"
       }
     },
     "automations": {

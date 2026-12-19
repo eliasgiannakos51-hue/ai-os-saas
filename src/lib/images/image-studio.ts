@@ -145,7 +145,7 @@ export function imageFilename(description: string, index: number, full: boolean,
     .slice(0, 6)
     .join("-")
     .slice(0, 60);
-  const ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : "png";
+  const ext = mime === "image/jpeg" ? "jpg" : mime === "image/webp" ? "webp" : mime === "image/svg+xml" ? "svg" : "png";
   return `${words || "image"}-${index + 1}${full ? "-full" : ""}.${ext}`;
 }
 
@@ -155,5 +155,6 @@ export type ShownImage = {
   prompt: string;
   aspect: ImageAspect;
   createdAt: string;
-  variants: { index: number; url: string; full: boolean }[];
+  /** `design`: drawn as SVG (lib/images/image-design.ts) — its largest size is the SVG. */
+  variants: { index: number; url: string; full: boolean; design?: boolean }[];
 };

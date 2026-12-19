@@ -19,6 +19,7 @@ import {
   type ImageRow,
 } from "@/lib/images/image-access";
 import { FULL_SIZE_PROMPT, editPrompt, imagePath, readAspect, readVariants, type ImageVariant } from "@/lib/images/image-studio";
+import { DESIGN_FEATURE, DESIGN_MODEL, designPaths, drawDesign, redrawPrompt } from "@/lib/images/image-design";
 
 export type RemakeJob = { kind: "edit"; instruction: string } | { kind: "full" };
 
@@ -134,6 +135,84 @@ export async function remake(params: {
     return NextResponse.json({ ok: true, image: shown, creditsCharged: settlement.creditsCharged });
   } catch (err) {
     logApiError(route, err);
+    if (!settled) await releaseReservation(user.id, reservationId);
+    return refuse("failed", 500);
+  } finally {
+    await releaseImage(user.id, row.id);
+  }
+}
+
+/**
+ * A DESIGN CHANGED WITH WORDS (2026-12-19): the variant's own SVG, read
+ * back, is redrawn by the model with the person's instruction
+ * (lib/images/image-design.ts) — no image provider is called. The new PNG
+ * and SVG replace the shown pair; the pair it replaces is kept in
+ * `previous`, as a photo's change keeps its earlier picture. Charged what
+ * the call cost, under the design feature; nothing when it fails.
+ */
+export async function redesign(params: {
+  user: User;
+  plan: Plan | null;
+  bypass: boolean;
+  row: ImageRow;
+  variant: ImageVariant;
+  instruction: string;
+  reservationId: string;
+  signal: AbortSignal;
+}): Promise<NextResponse> {
+  const { user, plan, bypass, row, variant, reservationId } = params;
+  const index = variant.index;
+  const route = "/api/images/[id]/edit";
+  let settled = false;
+  try {
+    const previousSvg = variant.fullPath ? await readPicture(variant.fullPath) : null;
+    if (!previousSvg) {
+      await releaseReservation(user.id, reservationId);
+      return refuse("no_such_picture", 404);
+    }
+    const costs = new CostAccumulator();
+    const drawn = await drawDesign(redrawPrompt(previousSvg.data.toString("utf8"), params.instruction), costs, user.id, params.signal);
+    if (!drawn.ok) {
+      await releaseReservation(user.id, reservationId);
+      if (drawn.kind === "aborted") return refuse("stopped", 499);
+      logApiError(route, new Error(drawn.detail), { kind: drawn.kind, design: true });
+      return refuse(drawn.kind === "unusable" ? "unusable" : "ai_unavailable", 503);
+    }
+    const paths = designPaths(user.id, row.id, `v${index}-${Date.now().toString(36)}`);
+    const stored = (await storePicture(paths.png, drawn.png, "image/png")) && (await storePicture(paths.svg, Buffer.from(drawn.svg, "utf8"), "image/svg+xml"));
+    if (!stored) {
+      await removePictures([paths.png, paths.svg]);
+      await releaseReservation(user.id, reservationId);
+      return refuse("store_failed", 502);
+    }
+    const next: ImageVariant[] = readVariants(row.variants, user.id).map((v) =>
+      v.index !== index ? v : { index, path: paths.png, mime: "image/png", fullPath: paths.svg, previous: [...v.previous, v.path, ...(v.fullPath ? [v.fullPath] : [])] }
+    );
+    const admin = createAdminClient();
+    const { error: writeError } = await admin.from("generated_images").update({ variants: next }).eq("id", row.id).eq("user_id", user.id);
+    if (writeError) {
+      logApiError(route, writeError, { stage: "write", design: true });
+      await removePictures([paths.png, paths.svg]);
+      await releaseReservation(user.id, reservationId);
+      return refuse("save_failed", 500);
+    }
+    const settlement = await settleReservation({
+      userId: user.id,
+      reservationId,
+      feature: DESIGN_FEATURE,
+      costs,
+      plan,
+      bypassCharge: bypass,
+      metadata: { kind: "design_edit", image: row.id, variant: index, model: DESIGN_MODEL },
+    });
+    settled = true;
+    const charged = row.credits_charged + settlement.creditsCharged;
+    const { error: receiptError } = await admin.from("generated_images").update({ credits_charged: charged }).eq("id", row.id).eq("user_id", user.id);
+    if (receiptError) logApiError(route, receiptError, { stage: "receipt", design: true });
+    const [shown] = await showImages([{ ...row, variants: next, credits_charged: charged }], user.id);
+    return NextResponse.json({ ok: true, image: shown, creditsCharged: settlement.creditsCharged });
+  } catch (err) {
+    logApiError(route, err, { design: true });
     if (!settled) await releaseReservation(user.id, reservationId);
     return refuse("failed", 500);
   } finally {

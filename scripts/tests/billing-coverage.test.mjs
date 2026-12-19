@@ -194,6 +194,9 @@ const ROUTED = {
   "src/app/api/iowork/device/make/route.ts": {
     note: "IOWork makes a file for the person's computer (2026-12-17, the owner's «Αρχεία, έγγραφα και Office»): Word, PDF and reports through the Documents writer (write-call.ts), Excel and CSV through one forced-tool set_cells call here (lib/sheets/build.ts), PowerPoint through the Slides generator, a logo/poster/diagram (.svg/.png, 2026-12-18) through one forced-tool draw_svg call (lib/iowork/svg.ts) settled as iowork_graphic on the ioworkGraphic estimate. Reserved on THAT maker's own estimate before the model and settled under that maker's own feature (document_generate, sheet_build, presentation_generate) on the DEVICE'S account, with via: iowork_make in the metadata; an unusable answer settles (the tokens were spent), a provider failure releases.",
   },
+  "src/lib/images/image-design.ts": {
+    note: "A design in the Image tool without an image key (2026-12-19, the owner's list of 510: logos, posters, infographics, floor plans): one forced-tool draw_svg call per design. Its callers hold first — api/images/design holds two designs, api/images/[id]/edit one, both on the imageDesign estimate through designCredits() — and settle what the calls recorded on the CostAccumulator as image_design; nothing is charged when no design came back.",
+  },
   "src/app/api/sheets/build/route.ts": {
     note: "Sheets from words (the owner's «28. SHEETS», Κομμάτια 3 and 6, 2026-12-17): one forced-tool call (set_cells) that builds a sheet from a description or changes it; reserved on the sheetBuild estimate before the model, settled as sheet_build on what was used — also when the answer is unusable, since the tokens were spent — and released on a Stop or a provider failure. Behind the sheets-tool switch.",
   },

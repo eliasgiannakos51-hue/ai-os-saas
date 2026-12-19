@@ -107,8 +107,14 @@ check("...and a ready tile's page is never the Coming Soon shell",
   ready.every((t) => !/ComingSoonShell/.test(readFileSync(pageFileFor(t.href), "utf8"))), ready.filter((t) => /ComingSoonShell/.test(readFileSync(pageFileFor(t.href), "utf8"))).map((t) => t.name).join(", "));
 const withKey = availableTools({ imageKey: true }).map((t) => t.name);
 const withoutKey = availableTools({ imageKey: false }).map((t) => t.name);
-check("Image is live with its Gemini key and not without it", withKey.includes("image") && !withoutKey.includes("image"));
-check("...and without the key it is the only tile that drops out of `availableTools`", withKey.filter((n) => !withoutKey.includes(n)).join(",") === "image");
+// Changed 2026-12-19: without the image key the Image tool opens on DESIGN
+// (logos, posters, infographics drawn as SVG — lib/images/image-design.ts),
+// so the key no longer decides whether its tile is live.
+check("Image is live with its Gemini key AND without it (design needs no key)", withKey.includes("image") && withoutKey.includes("image"));
+check("...so the key takes no tile out of `availableTools`", withKey.join(",") === withoutKey.join(","));
+const imageShell = stripComments(readFileSync("src/components/images/image-shell.tsx", "utf8"));
+check("...and inside, without the key, it opens on Design and refuses only a photo",
+  /useState<"photo" \| "design">\(configured \? "photo" : "design"\)/.test(imageShell) && /if \(!configured && !chosenIsDesign && kind === "photo"\)/.test(imageShell));
 check("nothing `availableTools` returns is ever a not-ready tile", availableTools({ imageKey: true }).every((t) => t.ready));
 check("the tools page hands the grid `live` (which addresses are the real tool), not a hidden/shown filter",
   /availableTools\(\{ imageKey: Boolean\(imageApiKey\(\)\) \}\)\.map\(\(tool\) => tool\.href\)/.test(stripComments(readFileSync("src/app/dashboard/tools/page.tsx", "utf8"))) &&

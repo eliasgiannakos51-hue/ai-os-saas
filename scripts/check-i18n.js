@@ -64,6 +64,13 @@ const LOCALE_ALLOWED = new Set([
   // slot in comment-claims' census, whose phrase scan matches the word
   // inside the symbol. It did: the census went 82 -> 83 on the first draft
   // of this very comment.
+  // The Image tool's two kinds (2026-12-19): «Photo» and «Design» are the
+  // words of these languages too (fr «une photo», «le design»; de «das
+  // Design»; pt «o design»), as in each one's own image apps.
+  "fr:dashboard.images.design.photo",
+  "fr:dashboard.images.design.design",
+  "de:dashboard.images.design.design",
+  "pt:dashboard.images.design.design",
   "de:adminDashboard.revenue.status",
   "fr:adminDashboard.revenue.date",
   "fr:adminDashboard.revenue.net",

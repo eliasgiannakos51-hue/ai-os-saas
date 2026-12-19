@@ -131,7 +131,10 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   { name: "slides", group: "make", href: "/dashboard/presentations", ready: true },
   // POSTS: already built, same reason as Slides.
   { name: "posts", group: "make", href: "/dashboard/posts", ready: true },
-  { name: "image", group: "make", href: "/dashboard/images", ready: true, needs: "imageKey" },
+  // No key needed since 2026-12-19: without the image key the tool opens on
+  // DESIGN (logos, posters, infographics drawn as SVG, lib/images/image-design.ts);
+  // photos still need the key and say so inside.
+  { name: "image", group: "make", href: "/dashboard/images", ready: true },
   // 3D: brand new tool (the owner's "23. 3D: ΝΕΟ ΕΡΓΑΛΕΙΟ", 2026-10-31) —
   // the 25th tile, the owner's own piece 8 ("Τετράγωνο «3D» στο All
   // tools, στην ομάδα «Φτιάξε», μετά το Image"), added as a Σύντομα tile

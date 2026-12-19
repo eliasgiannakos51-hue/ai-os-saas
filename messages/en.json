@@ -3731,6 +3731,16 @@
         "full": "Full resolution",
         "have": "You have",
         "credits": "{count, plural, one {# credit} other {# credits}}"
+      },
+      "design": {
+        "kind": "Kind",
+        "photo": "Photo",
+        "design": "Design",
+        "designHint": "Logo, poster, cover, infographic, floor plan, banner — two versions, downloadable as PNG and SVG. About {count, plural, one {# credit} other {# credits}}.",
+        "photoHint": "Realistic pictures from a description — four versions.",
+        "photoNeedsKey": "Photos need the image key; designs already work.",
+        "made": "{made, plural, one {# design ready} other {# designs ready}} — choose one to download it or change it in words.",
+        "svgDownload": "Download SVG (vector)"
       }
     },
     "automations": {

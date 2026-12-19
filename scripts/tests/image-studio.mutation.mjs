@@ -74,6 +74,13 @@ const MUTANTS = [
     expect: "a change keeps the picture it replaced",
   },
   {
+    name: "a design's change loses the PNG and SVG it replaced",
+    file: REMAKE,
+    from: "v.index !== index ? v : { index, path: paths.png, mime: \"image/png\", fullPath: paths.svg, previous: [...v.previous, v.path, ...(v.fullPath ? [v.fullPath] : [])] }",
+    to: "v.index !== index ? v : { index, path: paths.png, mime: \"image/png\", fullPath: paths.svg, previous: v.previous }",
+    expect: "...and a design's change keeps the PNG and SVG it replaced",
+  },
+  {
     name: "the largest size is made, and charged, every time it is asked for",
     file: FULL,
     from: "    if (variant.fullPath) {\n",
@@ -153,7 +160,7 @@ const MUTANTS = [
   {
     name: "without the key the screen sends anyway",
     file: SHELL,
-    from: '    if (!configured) {\n      say("tool", t("notConfigured"));\n      return;\n    }\n',
+    from: '    if (!configured && !chosenIsDesign && kind === "photo") {\n      say("tool", t("notConfigured"));\n      return;\n    }\n',
     to: "",
     expect: "without the provider's key it says so",
   },

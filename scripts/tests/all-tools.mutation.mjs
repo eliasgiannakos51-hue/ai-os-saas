@@ -28,7 +28,8 @@ const COMING_SOON = "src/components/tools/coming-soon-shell.tsx";
 const EN = "messages/en.json";
 const EL = "messages/el.json";
 const DE = "messages/de.json";
-const TARGETS = [GATE, GRID, GROUPS, JOBS, ALIASES, PAGE, AUDIO_PAGE, GAMES_PAGE, COMING_SOON, EN, EL, DE];
+const IMAGE_SHELL = "src/components/images/image-shell.tsx";
+const TARGETS = [GATE, GRID, GROUPS, JOBS, ALIASES, PAGE, AUDIO_PAGE, GAMES_PAGE, COMING_SOON, EN, EL, DE, IMAGE_SHELL];
 
 const MUTANTS = [
   {
@@ -88,11 +89,20 @@ const MUTANTS = [
     expect: "a ready tile's page is never the Coming Soon shell",
   },
   {
-    name: "Image is drawn without its Gemini key",
+    // RE-AIMED 2026-12-19: Image needs no key now (design); the mutant puts
+    // the key back as a condition, which would hide a tool that works.
+    name: "Image is hidden again without its Gemini key, though Design works without it",
     file: GROUPS,
-    from: "t.ready && (!t.needs || presence[t.needs])",
-    to: "t.ready",
-    expect: "Image is live with its Gemini key and not without it",
+    from: '  { name: "image", group: "make", href: "/dashboard/images", ready: true },',
+    to: '  { name: "image", group: "make", href: "/dashboard/images", ready: true, needs: "imageKey" },',
+    expect: "Image is live with its Gemini key AND without it (design needs no key)",
+  },
+  {
+    name: "without the key the Image tool refuses a design too",
+    file: IMAGE_SHELL,
+    from: "if (!configured && !chosenIsDesign && kind === \"photo\")",
+    to: "if (!configured)",
+    expect: "...and inside, without the key, it opens on Design and refuses only a photo",
   },
   {
     name: "the page claims the Gemini key is always there",

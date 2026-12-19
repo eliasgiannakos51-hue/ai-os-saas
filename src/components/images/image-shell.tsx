@@ -69,14 +69,17 @@ export function ImageShell({
   initialOpenId = null,
   prices,
   configured,
+  designPrice,
   initialText,
 }: {
   initialImages: ShownImage[];
   /** An image to open on arrival — `?record=` from the Library. */
   initialOpenId?: string | null;
   prices: ImagePrices;
-  /** Whether the provider's key is set; without it nothing can be made, and nothing is charged. */
+  /** Whether the provider's key is set; without it no PHOTO can be made (a design can, `designPrice`). */
   configured: boolean;
+  /** The credits two designs are held at (api/images/design); a design needs no image key. */
+  designPrice: number;
   /** A quick-job tile's example text, dropped into the field unsent (lib/nav/quick-jobs.ts). */
   initialText?: string;
 }) {
@@ -104,6 +107,10 @@ export function ImageShell({
   const [aspect, setAspect] = useState<ImageAspect>(IMAGE_ASPECTS[0]);
   const [quality, setQuality] = useState<"720p" | "1080p" | "2K" | "4K">("1080p");
   const [imgStyle, setImgStyle] = useState<"Natural" | "Vivid" | "Artistic">("Natural");
+  // PHOTO OR DESIGN (2026-12-19): a design — logo, poster, cover,
+  // infographic, floor plan — is drawn as SVG and needs no image key, so
+  // without one the tool opens on it.
+  const [kind, setKind] = useState<"photo" | "design">(configured ? "photo" : "design");
   const [choosingAspect, setChoosingAspect] = useState(false);
   const [running, setRunning] = useState<Running>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -256,6 +263,16 @@ export function ImageShell({
     }
   }
 
+  async function makeDesign(description: string) {
+    const data = await call("/api/images/design", { description, aspect }, "variants");
+    if (!data) return;
+    const image = data.image as ShownImage;
+    place(image);
+    setChosen(null);
+    say("tool", t("design.made", { made: Number(data.made ?? 0) }), image.id);
+    router.refresh();
+  }
+
   async function make(description: string) {
     const data = await call("/api/images/generate", { description, aspect }, "variants");
     if (!data) return;
@@ -310,11 +327,19 @@ export function ImageShell({
   function send(text: string) {
     if (running) return;
     say("user", text);
-    if (!configured) {
+    // A design's change and a new design need no image key; a photo does.
+    const chosenIsDesign = !!(shown && chosen !== null && shown.variants.find((v) => v.index === chosen)?.design);
+    if (!configured && !chosenIsDesign && kind === "photo") {
       say("tool", t("notConfigured"));
       return;
     }
-    if (editing && shown && chosen !== null) {
+    if (editing && shown && chosen !== null && chosenIsDesign) {
+      const target = shown;
+      const index = chosen;
+      withConfirm(Math.ceil(designPrice / 2), () => void change(text.slice(0, MAX_IMAGE_INSTRUCTION_CHARS), target, index));
+    } else if (!editing && kind === "design") {
+      withConfirm(designPrice, () => void makeDesign(text.slice(0, MAX_IMAGE_DESCRIPTION_CHARS)));
+    } else if (editing && shown && chosen !== null) {
       const target = shown;
       const index = chosen;
       withConfirm(prices.edit, () => void change(text.slice(0, MAX_IMAGE_INSTRUCTION_CHARS), target, index));
@@ -354,6 +379,27 @@ export function ImageShell({
   // under the new one.
   const imageSettings = (
     <>
+      <div role="group" aria-label={t("design.kind")} data-testid="image-kind">
+        <p className="mb-1.5 text-xs font-semibold text-foreground">{t("design.kind")}</p>
+        <div className="flex flex-wrap gap-1.5">
+          {(["photo", "design"] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              aria-pressed={kind === k}
+              onClick={() => setKind(k)}
+              data-testid="image-kind-option"
+              data-value={k}
+              className={`inline-flex min-h-[44px] items-center rounded-item px-3 text-xs ${kind === k ? "bg-foreground text-background" : "bg-panel text-foreground hover:bg-panel-hover"}`}
+            >
+              {k === "photo" ? t("design.photo") : t("design.design")}
+            </button>
+          ))}
+        </div>
+        <p className="mt-1.5 text-[11px] text-muted">
+          {kind === "design" ? t("design.designHint", { count: designPrice }) : configured ? t("design.photoHint") : t("design.photoNeedsKey")}
+        </p>
+      </div>
       <div>
         <p className="mb-1.5 text-xs font-semibold text-foreground">
           {t("tools.sameProduct")} <span className="font-normal text-muted">({sameProductImages.length}/{MAX_SAME_PRODUCT_IMAGES})</span>
@@ -437,7 +483,7 @@ export function ImageShell({
           primary: chosenVariant
             ? chosenVariant.full
               ? {
-                  label: t("fullDownload"),
+                  label: chosenVariant.design ? t("design.svgDownload") : t("fullDownload"),
                   icon: <Maximize2 className="h-4 w-4" aria-hidden="true" />,
                   onClick: () => window.location.assign(`/api/images/${shown.id}/download?variant=${chosenVariant.index}&size=full`),
                 }
@@ -565,7 +611,7 @@ export function ImageShell({
                         className="inline-flex min-h-[44px] items-center gap-1.5 rounded-item bg-panel px-3 text-xs text-foreground hover:bg-panel-hover"
                       >
                         <Maximize2 className="h-3.5 w-3.5" aria-hidden="true" />
-                        {t("fullDownload")}
+                        {chosenVariant.design ? t("design.svgDownload") : t("fullDownload")}
                       </a>
                     ) : (
                       <button
@@ -658,7 +704,14 @@ export function ImageShell({
           <>
             {editing && chosen !== null && <ChosenBox label={t("chosen", { n: chosen + 1 })} onClear={() => setChosen(null)} />}
             {turns.length === 0 && !editing && <p className="mt-1.5 text-[11px] text-muted">{t("help")}</p>}
-            {configured ? (
+            {kind === "design" && !editing ? (
+              <FieldCost text={tEstimate("approx", { count: designPrice })}>
+                <p data-testid="image-price" className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted">
+                  <Zap className="h-3 w-3 text-foreground/70" aria-hidden="true" />
+                  {t("design.designHint", { count: designPrice })}
+                </p>
+              </FieldCost>
+            ) : configured ? (
               <FieldCost text={tEstimate("approx", { count: editing ? prices.edit : prices.variants })}>
                 <p data-testid="image-price" className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted">
                   <Zap className="h-3 w-3 text-foreground/70" aria-hidden="true" />

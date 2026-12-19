@@ -11,6 +11,7 @@ import { getPurchasedPackCreditPriceEur, resolveEffectivePlan } from "@/lib/bill
 import { getPlan, planMeetsMinimum } from "@/lib/billing/plans";
 import { imageApiKey } from "@/lib/images/gemini-image";
 import { imagePrices } from "@/lib/images/image-pricing";
+import { DESIGN_VARIANTS, designCredits } from "@/lib/images/image-design";
 import { IMAGE_MIN_PLAN, IMAGE_ROW_COLUMNS, showImages, type ImageRow } from "@/lib/images/image-access";
 import { readRequestedId } from "@/lib/library/requested";
 import { TOOL_NAMES } from "@/lib/nav/tool-names";
@@ -70,15 +71,18 @@ export default async function ImagesPage(props: { searchParams: Promise<{ record
     .eq("status", "done")
     .order("created_at", { ascending: false })
     .limit(RECENT_IMAGES);
-  const images = await showImages((data ?? []) as ImageRow[], user.id);
+  // The pictures and the account's prices, side by side (navigation-cost.test.mjs: at most four waits in a row).
+  const [images, packPriceEur] = await Promise.all([showImages((data ?? []) as ImageRow[], user.id), getPurchasedPackCreditPriceEur(user.id)]);
+  const designPrice = (await designCredits(plan, packPriceEur)) * DESIGN_VARIANTS;
   const searchParams = await props.searchParams;
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
       <ImageShell
         initialImages={images}
         initialOpenId={readRequestedId(searchParams.record)}
-        prices={imagePrices(plan, await getPurchasedPackCreditPriceEur(user.id))}
+        prices={imagePrices(plan, packPriceEur)}
         configured={Boolean(imageApiKey())}
+        designPrice={designPrice}
         initialText={readExampleParam(searchParams.ask)}
       />
     </div>

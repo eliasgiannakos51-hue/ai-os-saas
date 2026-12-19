@@ -3731,6 +3731,16 @@
         "full": "Resolução total",
         "have": "Tens",
         "credits": "{count, plural, one {# crédito} other {# créditos}}"
+      },
+      "design": {
+        "kind": "Tipo",
+        "photo": "Fotografia",
+        "design": "Design",
+        "designHint": "Logótipo, cartaz, capa, infografia, planta, banner — duas versões, em PNG e SVG. Cerca de {count, plural, one {# crédito} other {# créditos}}.",
+        "photoHint": "Imagens realistas a partir de uma descrição — quatro versões.",
+        "photoNeedsKey": "As fotografias precisam da chave de imagem; os designs já funcionam.",
+        "made": "{made, plural, one {# design pronto} other {# designs prontos}} — escolhe um para o descarregar ou mudar com palavras.",
+        "svgDownload": "Descarregar SVG (vetorial)"
       }
     },
     "automations": {

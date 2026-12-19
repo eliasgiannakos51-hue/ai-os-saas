@@ -3731,6 +3731,16 @@
         "full": "Πλήρης ανάλυση",
         "have": "Έχεις",
         "credits": "{count, plural, one {# credit} other {# credits}}"
+      },
+      "design": {
+        "kind": "Είδος",
+        "photo": "Φωτογραφία",
+        "design": "Σχέδιο",
+        "designHint": "Λογότυπο, αφίσα, εξώφυλλο, infographic, κάτοψη, banner — δύο εκδοχές, με λήψη PNG και SVG. Περίπου {count, plural, one {# credit} other {# credits}}.",
+        "photoHint": "Ρεαλιστικές εικόνες από περιγραφή — τέσσερις εκδοχές.",
+        "photoNeedsKey": "Οι φωτογραφίες θέλουν το κλειδί εικόνας· τα σχέδια δουλεύουν ήδη.",
+        "made": "{made, plural, one {Έτοιμο # σχέδιο} other {Έτοιμα # σχέδια}} — διάλεξε ένα για να το κατεβάσεις ή να το αλλάξεις με λόγια.",
+        "svgDownload": "Λήψη SVG (διανυσματικό)"
       }
     },
     "automations": {

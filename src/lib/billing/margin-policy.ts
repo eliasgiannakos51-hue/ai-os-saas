@@ -277,6 +277,8 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   ioworkResearch: "iowork_research",
   // A logo or graphic IOWork draws as SVG (and PNG) for the computer.
   ioworkGraphic: "iowork_graphic",
+  // A design drawn as SVG in the Image tool, without an image provider.
+  imageDesign: "image_design",
   // Personal emails to a list IOWork opens in the computer's mail app.
   ioworkEmails: "iowork_emails",
   // A PDF download translated into another language: its own feature so

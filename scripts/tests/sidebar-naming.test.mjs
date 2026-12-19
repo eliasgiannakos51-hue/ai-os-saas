@@ -590,7 +590,21 @@ console.log("\n== 3b. BUILD IS PROVEN FROM THE CODE, NOT FROM A LIST ==");
 
   // THE OTHER DIRECTION. A tracker with a producing route behind it is a
   // feature filed under the heading that says it does nothing.
-  const secretlyProducing = trackingSlugs.filter((slug) => producesFor(slug));
+  //
+  // A SLUG WHOSE ADDRESS A REAL TOOL ANSWERS is not the tracker any more:
+  // src/app/dashboard/<slug>/page.tsx wins over [module]/page.tsx, so the
+  // build-modules.ts entry can never be drawn there. Found 2026-12-19, when
+  // the Image tool's design mode (api/images/design) became the first route
+  // of that page the model scan can see — its photo calls (Gemini) never
+  // were. Listed with the reason and checked both ways: each named address
+  // has its own page, and no other tracker is let off.
+  const ANSWERED_BY_A_TOOL = {
+    images: "the Image tool (src/app/dashboard/images/page.tsx, MASTER 16 package 19) answers /dashboard/images; the ai_images tracker in build-modules.ts is unreachable there",
+  };
+  for (const [slug, why] of Object.entries(ANSWERED_BY_A_TOOL)) {
+    check(`/dashboard/${slug} is answered by a real tool, not the tracker: ${why.split(";")[0]}`, trackingSlugs.includes(slug) && existsSync(`src/app/dashboard/${slug}/page.tsx`));
+  }
+  const secretlyProducing = trackingSlugs.filter((slug) => !(slug in ANSWERED_BY_A_TOOL) && producesFor(slug));
   check(
     "no tracking module has quietly grown a generator",
     secretlyProducing.length === 0,

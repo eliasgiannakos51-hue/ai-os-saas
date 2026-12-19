@@ -3731,6 +3731,16 @@
         "full": "Resolución completa",
         "have": "Tienes",
         "credits": "{count, plural, one {# crédito} other {# créditos}}"
+      },
+      "design": {
+        "kind": "Tipo",
+        "photo": "Foto",
+        "design": "Diseño",
+        "designHint": "Logo, póster, portada, infografía, plano, banner — dos versiones, en PNG y SVG. Unos {count, plural, one {# crédito} other {# créditos}}.",
+        "photoHint": "Imágenes realistas a partir de una descripción — cuatro versiones.",
+        "photoNeedsKey": "Las fotos necesitan la clave de imagen; los diseños ya funcionan.",
+        "made": "{made, plural, one {# diseño listo} other {# diseños listos}} — elige uno para descargarlo o cambiarlo con palabras.",
+        "svgDownload": "Descargar SVG (vectorial)"
       }
     },
     "automations": {

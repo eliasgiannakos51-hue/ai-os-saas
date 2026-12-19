@@ -3731,6 +3731,16 @@
         "full": "全分辨率",
         "have": "你有",
         "credits": "{count, plural, other {# 积分}}"
+      },
+      "design": {
+        "kind": "类型",
+        "photo": "照片",
+        "design": "设计",
+        "designHint": "标志、海报、封面、信息图、平面图、横幅 — 两个版本，可下载 PNG 和 SVG。约 {count, plural, other {# 积分}}。",
+        "photoHint": "根据描述生成逼真图片 — 四个版本。",
+        "photoNeedsKey": "照片需要图像密钥；设计已经可以用。",
+        "made": "{made, plural, other {# 个设计已完成}} — 选一个下载，或用文字修改。",
+        "svgDownload": "下载 SVG（矢量）"
       }
     },
     "automations": {

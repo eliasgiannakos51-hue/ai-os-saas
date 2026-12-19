@@ -3731,6 +3731,16 @@
         "full": "Volle Auflösung",
         "have": "Du hast",
         "credits": "{count, plural, one {# Credit} other {# Credits}}"
+      },
+      "design": {
+        "kind": "Art",
+        "photo": "Foto",
+        "design": "Design",
+        "designHint": "Logo, Plakat, Cover, Infografik, Grundriss, Banner — zwei Versionen, als PNG und SVG. Etwa {count, plural, one {# Credit} other {# Credits}}.",
+        "photoHint": "Realistische Bilder aus einer Beschreibung — vier Versionen.",
+        "photoNeedsKey": "Fotos brauchen den Bild-Schlüssel; Designs funktionieren schon.",
+        "made": "{made, plural, one {# Design fertig} other {# Designs fertig}} — wähle eines zum Herunterladen oder ändere es mit Worten.",
+        "svgDownload": "SVG herunterladen (Vektor)"
       }
     },
     "automations": {

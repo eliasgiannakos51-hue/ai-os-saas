@@ -3731,6 +3731,16 @@
         "full": "フル解像度",
         "have": "残り",
         "credits": "{count, plural, other {# クレジット}}"
+      },
+      "design": {
+        "kind": "種類",
+        "photo": "写真",
+        "design": "デザイン",
+        "designHint": "ロゴ、ポスター、表紙、インフォグラフィック、間取り図、バナー — 2案、PNGとSVGでダウンロード。約{count, plural, other {#クレジット}}。",
+        "photoHint": "説明からリアルな画像 — 4案。",
+        "photoNeedsKey": "写真には画像キーが必要です。デザインはすでに使えます。",
+        "made": "{made, plural, other {デザイン#件ができました}} — 1つ選んでダウンロードするか、言葉で変更できます。",
+        "svgDownload": "SVGをダウンロード（ベクター）"
       }
     },
     "automations": {

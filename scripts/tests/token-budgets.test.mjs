@@ -165,6 +165,10 @@ const CLASSIFIED = {
     // IOWork's Excel/CSV maker (2026-12-17): the same 12000-token set_cells
     // call as Sheets, for a file saved on the person's computer.
     "src/app/api/iowork/device/make/route.ts",
+    // The Image tool's design (2026-12-19): 16000 tokens of SVG. A cut
+    // answer does not parse as one plain picture; plainSvg returns null and
+    // nothing is stored or charged.
+    "src/lib/images/image-design.ts",
     "src/lib/agents/template-fill.ts",
     "src/lib/agents/agent-builder.ts",
     // Package 30: one forced tool call returning a row of at most eight

@@ -395,6 +395,14 @@ export const ACTION_PROFILES = {
   // owner's list «Δημιουργία λογοτύπων / αφισών / διαγραμμάτων»): one
   // forced-tool call whose answer is the SVG markup — a few thousand
   // characters for a logo, more for a poster or a diagram.
+  // ONE DESIGN IN THE IMAGE TOOL (2026-12-19): the same forced draw_svg
+  // call as ioworkGraphic, on a canvas sized for the chosen aspect.
+  imageDesign: {
+    systemPromptTokens: 900,
+    auxiliaryCalls: [],
+    baseOutputChars: 9000,
+    outputCharsPerInputChar: 0,
+  },
   ioworkGraphic: {
     systemPromptTokens: 900,
     auxiliaryCalls: [],

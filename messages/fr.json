@@ -3731,6 +3731,16 @@
         "full": "Pleine résolution",
         "have": "Tu as",
         "credits": "{count, plural, one {# crédit} other {# crédits}}"
+      },
+      "design": {
+        "kind": "Type",
+        "photo": "Photo",
+        "design": "Design",
+        "designHint": "Logo, affiche, couverture, infographie, plan, bannière — deux versions, en PNG et SVG. Environ {count, plural, one {# crédit} other {# crédits}}.",
+        "photoHint": "Des images réalistes à partir d’une description — quatre versions.",
+        "photoNeedsKey": "Les photos ont besoin de la clé image ; les designs marchent déjà.",
+        "made": "{made, plural, one {# design prêt} other {# designs prêts}} — choisis-en un pour le télécharger ou le changer avec des mots.",
+        "svgDownload": "Télécharger le SVG (vectoriel)"
       }
     },
     "automations": {

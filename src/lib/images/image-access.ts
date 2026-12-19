@@ -143,7 +143,7 @@ export async function showImages(rows: ImageRow[], userId: string): Promise<Show
     createdAt: row.created_at,
     variants: variants
       .filter((v) => signed.has(v.path))
-      .map((v) => ({ index: v.index, url: signed.get(v.path)!, full: Boolean(v.fullPath) })),
+      .map((v) => ({ index: v.index, url: signed.get(v.path)!, full: Boolean(v.fullPath), design: Boolean(v.fullPath?.endsWith(".svg")) })),
   }));
 }
 
@@ -153,6 +153,7 @@ export async function downloadUrl(row: ImageRow, variant: ImageVariant, full: bo
   if (!path) return null;
   const { data } = await createAdminClient()
     .storage.from(IMAGE_BUCKET)
-    .createSignedUrl(path, IMAGE_URL_TTL_SECONDS, { download: imageFilename(row.prompt, variant.index, full, variant.mime) });
+    // A design's largest size is its SVG (lib/images/image-design.ts): named .svg.
+    .createSignedUrl(path, IMAGE_URL_TTL_SECONDS, { download: imageFilename(row.prompt, variant.index, full, path.endsWith(".svg") ? "image/svg+xml" : variant.mime) });
   return data?.signedUrl ?? null;
 }

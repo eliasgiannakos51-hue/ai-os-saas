@@ -7,7 +7,12 @@ import { releaseReservation, reserveCredits } from "@/lib/billing/reservations";
 import { imageApiKey } from "@/lib/images/gemini-image";
 import { IMAGE_FEATURE } from "@/lib/images/image-pricing";
 import { IMAGE_ROW_COLUMNS, UUID, claimImage, imageGate, refuse, releaseImage, spendingAllowed, type ImageRow } from "@/lib/images/image-access";
-import { remake } from "@/lib/images/image-remake";
+import { redesign, remake } from "@/lib/images/image-remake";
+import { DESIGN_FEATURE, designCredits, isDesign } from "@/lib/images/image-design";
+import type { ImageGate } from "@/lib/images/image-access";
+
+/** A design's change: one design's hold for this account. */
+const designEditPrice = (gate: ImageGate) => designCredits(gate.plan, gate.packPriceEur);
 import { IMAGE_VARIANTS, MAX_IMAGE_INSTRUCTION_CHARS, checkImageText, readVariants } from "@/lib/images/image-studio";
 import { workSignal } from "@/lib/work/stop";
 
@@ -36,8 +41,9 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   const verdict = checkImageText(body.instruction, MAX_IMAGE_INSTRUCTION_CHARS);
   if (!verdict.ok) return refuse(verdict.reason, 400, { limit: verdict.limit });
 
+  // A design needs no image key (lib/images/image-design.ts); a photo does,
+  // and is refused below once the row says which it is.
   const apiKey = imageApiKey();
-  if (!apiKey) return refuse("not_configured", 503);
   const supabase = await createClient();
   const {
     data: { user },
@@ -67,26 +73,31 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     const variant = readVariants(row.variants, user.id).find((v) => v.index === index);
     if (!variant) return refuse("no_such_picture", 404);
 
+    const design = isDesign(variant);
+    if (!design && !apiKey) return refuse("not_configured", 503);
     const spend = await spendingAllowed(user, gate, "image_edit", fingerprintRequest(verdict.text, `${id}:${index}`));
     if (spend instanceof NextResponse) return spend;
     if (!(await claimImage(user.id, id))) return refuse("busy", 409);
     claimed = true;
+    // A design's change holds a design's price, a photo's a photo's.
+    const price = design ? await designEditPrice(gate) : gate.prices.edit;
     if (!spend.bypass && gate.plan) {
-      const enough = await hasEnoughCredits(user.id, gate.prices.edit, gate.plan);
+      const enough = await hasEnoughCredits(user.id, price, gate.plan);
       if (!enough.ok) {
         await releaseImage(user.id, id);
         return refuse("insufficient_credits", 402);
       }
-      const reservation = await reserveCredits(user.id, gate.prices.edit, IMAGE_FEATURE, { kind: "edit", image: id, variant: index });
+      const reservation = await reserveCredits(user.id, price, design ? DESIGN_FEATURE : IMAGE_FEATURE, { kind: design ? "design_edit" : "edit", image: id, variant: index });
       if (!reservation.ok) {
         await releaseImage(user.id, id);
         return refuse("reserve_failed", 402);
       }
       reservationId = reservation.reservationId;
     }
-    void recordAiCallForDailySpend(gate.prices.edit);
+    void recordAiCallForDailySpend(price);
     claimed = false;
-    return await remake({ user, plan: gate.plan, bypass: spend.bypass, apiKey, row, variant, job: { kind: "edit", instruction: verdict.text }, reservationId, signal: work });
+    if (design) return await redesign({ user, plan: gate.plan, bypass: spend.bypass, row, variant, instruction: verdict.text, reservationId, signal: work });
+    return await remake({ user, plan: gate.plan, bypass: spend.bypass, apiKey: apiKey!, row, variant, job: { kind: "edit", instruction: verdict.text }, reservationId, signal: work });
   } catch (err) {
     logApiError("/api/images/[id]/edit", err);
     if (claimed) {

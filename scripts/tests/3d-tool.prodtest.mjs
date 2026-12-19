@@ -128,7 +128,12 @@ async function open(origin, device) {
     // it before the next tap — found 2026-10-31: without this wait, the
     // very next press() on a touch device landed on nothing, zoom
     // buttons included, right after a drag and nowhere else.
-    await page.waitForTimeout(150);
+    // 150 → 450 ms on 2026-12-19: every nightly run from 2026-12-15 on lost
+    // the reset tap after the phone drag (desktop always passed), the same
+    // symptom with a newer runner Chrome. A finger lifting and tapping a
+    // button takes longer than half a second; this is not hiding a lag a
+    // person could meet.
+    await page.waitForTimeout(450);
   }
   return { context, page, press, drag };
 }
@@ -205,7 +210,9 @@ try {
 
     // ---- reset restores both rotation and zoom to the same defaults
     await press(page.locator('[data-testid="threeD-reset"]'));
-    await page.waitForTimeout(100);
+    // Waited for, not slept on: the reset is one render, and a slow runner
+    // should not read the box before it (gives up after 2 s).
+    await page.waitForFunction(() => document.querySelector('[data-testid="threeD-model-placeholder"]')?.getAttribute("data-zoom") === "1.00", null, { timeout: 2000 }).catch(() => {});
     check("reset restores the default zoom", (await placeholder.getAttribute("data-zoom")) === "1.00");
     check("...and the default rotation", (await placeholder.getAttribute("data-rotation-x")) === beforeDrag.x && (await placeholder.getAttribute("data-rotation-y")) === beforeDrag.y);
 

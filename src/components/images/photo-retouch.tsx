@@ -135,7 +135,7 @@ export const PhotoRetouch = forwardRef<PhotoRetouchHandle, { file: File; onSay: 
     pop: t("style.pop"), sketch: t("style.sketch"), cool: t("style.cool"), warm: t("style.warm"),
   };
   const sliderName = { brightness: t("adjust.brightness"), contrast: t("adjust.contrast"), saturation: t("adjust.saturation"), warmth: t("adjust.warmth") };
-  const chip = "chip-link min-h-[44px] text-xs disabled:opacity-50";
+  const chip = "chip-link min-h-[44px] gap-1.5 text-xs disabled:opacity-50";
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 lg:flex-row" data-testid="photo-retouch">

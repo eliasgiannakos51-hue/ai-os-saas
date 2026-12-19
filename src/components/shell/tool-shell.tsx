@@ -118,7 +118,9 @@ type Props = {
    *  Agents' was the one sentence explaining what a scheduled agent is.
    *  A landing with only a heading had nowhere to put it. Optional, so
    *  every tool already on this landing draws exactly what it drew. */
-  empty?: { heading: string; why?: string; examples?: ShellExample[]; extra?: ReactNode };
+  /** `below` sits under the default globe, heading and examples (a list of
+   *  saved work, say); `extra` replaces all three. */
+  empty?: { heading: string; why?: string; examples?: ShellExample[]; extra?: ReactNode; below?: ReactNode };
   /** The [◧] history column: its open state, what toggles and opens it,
    *  and its own content (a `ShellHistoryColumn`, typically). Omit to
    *  keep the tool's own history UI (an option under the field). */
@@ -286,6 +288,7 @@ export const ToolShell = forwardRef<ChatComposerHandle, Props>(function ToolShel
                   ))}
                 </div>
               )}
+              {empty!.below}
             </div>
             )
           ) : (

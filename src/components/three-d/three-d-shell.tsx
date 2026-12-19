@@ -355,6 +355,7 @@ export function ThreeDShell() {
       attach={{ accept: "image/*", label: t("attachPhotos"), onFiles: addPhotos }}
       empty={{
         heading: t("empty.heading"),
+        why: t("model.why"),
         examples: [
           { key: "a", label: tExamples("a") },
           { key: "b", label: tExamples("b") },

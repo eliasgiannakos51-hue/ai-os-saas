@@ -4553,6 +4553,15 @@
         "tooLong": "La descripción es demasiado larga.",
         "stopped": "Detenido. No se cobró nada.",
         "failed": "Algo salió mal. Inténtalo de nuevo."
+      },
+      "empty": {
+        "heading": "¿Qué juego hacemos?",
+        "why": "Juegos, cuestionarios con puntuación, tarjetas y simulaciones que se juegan en el navegador y compartes con un enlace.",
+        "examples": {
+          "quiz": "Un cuestionario de 10 preguntas sobre historia griega, con puntuación",
+          "arcade": "Un arcade en el que una serpiente recoge fruta, con récord",
+          "sim": "Una simulación de lanzamiento en la que cambio el ángulo y la velocidad"
+        }
       }
     },
     "editing": {
@@ -4665,7 +4674,8 @@
         },
         "reset": "Restablecer",
         "size": "{w} × {h} × {d} cm · {parts} piezas",
-        "note": "Arrastra para girarlo, pellizca o desplaza para hacer zoom. GLB para cualquier app 3D y la web, USDZ para RA en iPhone, STL para impresora 3D. Es un modelo hecho de formas, no un escaneo de fotos."
+        "note": "Arrastra para girarlo, pellizca o desplaza para hacer zoom. GLB para cualquier app 3D y la web, USDZ para RA en iPhone, STL para impresora 3D. Es un modelo hecho de formas, no un escaneo de fotos.",
+        "why": "Describe un objeto y obtén un modelo 3D que puedes girar, para descargar como GLB, USDZ (RA en iPhone) o STL para impresora 3D."
       }
     },
     "films": {

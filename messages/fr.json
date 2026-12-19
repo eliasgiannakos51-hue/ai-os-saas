@@ -4553,6 +4553,15 @@
         "tooLong": "La description est trop longue.",
         "stopped": "Arrêté. Rien n'a été débité.",
         "failed": "Un problème est survenu. Réessayez."
+      },
+      "empty": {
+        "heading": "Quel jeu fait-on ?",
+        "why": "Des jeux, des quiz notés, des cartes mémoire et des simulations qui se jouent dans le navigateur et que tu partages avec un lien.",
+        "examples": {
+          "quiz": "Un quiz de 10 questions sur l’histoire grecque, avec un score",
+          "arcade": "Un jeu d’arcade où un serpent ramasse des fruits, avec un record",
+          "sim": "Une simulation de tir où je change l’angle et la vitesse"
+        }
       }
     },
     "editing": {
@@ -4665,7 +4674,8 @@
         },
         "reset": "Réinitialiser",
         "size": "{w} × {h} × {d} cm · {parts} pièces",
-        "note": "Fais glisser pour tourner, pince ou fais défiler pour zoomer. GLB pour toute app 3D et le web, USDZ pour la RA sur iPhone, STL pour une imprimante 3D. C’est un modèle fait de formes, pas un scan à partir de photos."
+        "note": "Fais glisser pour tourner, pince ou fais défiler pour zoomer. GLB pour toute app 3D et le web, USDZ pour la RA sur iPhone, STL pour une imprimante 3D. C’est un modèle fait de formes, pas un scan à partir de photos.",
+        "why": "Décris un objet et obtiens un modèle 3D à faire tourner, à télécharger en GLB, USDZ (RA sur iPhone) ou STL pour une imprimante 3D."
       }
     },
     "films": {

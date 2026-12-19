@@ -684,8 +684,8 @@ export function SheetsShell() {
       empty={{
         heading: t("empty.heading"),
         why: t("empty.why"),
-        // THE WORKBOOKS ALREADY KEPT, and a blank one.
-        extra: (
+        // THE WORKBOOKS ALREADY KEPT, and a blank one — under the heading and examples, not instead of them.
+        below: (
           <div className="mt-4 space-y-1" data-testid="sheets-saved">
             <button type="button" onClick={newBook} data-testid="sheets-new" className="chip-link min-h-[44px] text-sm">
               <Plus className="h-4 w-4" aria-hidden="true" />

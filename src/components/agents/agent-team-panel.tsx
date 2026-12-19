@@ -58,7 +58,7 @@ export function AgentTeamPanel({
             key={id}
             type="button"
             data-testid="agents-team-preset"
-            className="chip-link min-h-[44px] text-xs"
+            className="chip-link min-h-[44px] gap-1.5 text-xs"
             onClick={() => {
               setRoles(TEAM_PRESETS[id].roles.map((r) => ({ ...r })));
               setReview(TEAM_PRESETS[id].review);
@@ -100,11 +100,11 @@ export function AgentTeamPanel({
         {team ? t("calls", { count: teamWriteCalls(team) }) : t("single")}
       </p>
       <div className="mt-2 flex flex-wrap gap-1">
-        <button type="button" disabled={busy || !team} onClick={() => team && onSave(team)} data-testid="agents-team-save" className="chip-link min-h-[44px] text-xs">
+        <button type="button" disabled={busy || !team} onClick={() => team && onSave(team)} data-testid="agents-team-save" className="chip-link min-h-[44px] gap-1.5 text-xs">
           {t("save")}
         </button>
         {initial ? (
-          <button type="button" disabled={busy} onClick={() => { setRoles([]); onSave(null); }} data-testid="agents-team-clear" className="chip-link min-h-[44px] text-xs">
+          <button type="button" disabled={busy} onClick={() => { setRoles([]); onSave(null); }} data-testid="agents-team-clear" className="chip-link min-h-[44px] gap-1.5 text-xs">
             {t("clear")}
           </button>
         ) : null}

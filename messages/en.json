@@ -4553,6 +4553,15 @@
         "tooLong": "The description is too long.",
         "stopped": "Stopped. Nothing was charged.",
         "failed": "Something went wrong. Try again."
+      },
+      "empty": {
+        "heading": "What game are we making?",
+        "why": "Games, scored quizzes, flashcards and simulations that play in the browser and you share with a link.",
+        "examples": {
+          "quiz": "A 10-question quiz on Greek history, with a score",
+          "arcade": "An arcade game where a snake collects fruit, with a high score",
+          "sim": "A projectile simulation where I change the angle and speed"
+        }
       }
     },
     "editing": {
@@ -4665,7 +4674,8 @@
         },
         "reset": "Reset",
         "size": "{w} × {h} × {d} cm · {parts} parts",
-        "note": "Drag to turn, pinch or scroll to zoom. GLB for any 3D app and the web, USDZ for AR on an iPhone, STL for a 3D printer. It is a model built from shapes, not a scan from photos."
+        "note": "Drag to turn, pinch or scroll to zoom. GLB for any 3D app and the web, USDZ for AR on an iPhone, STL for a 3D printer. It is a model built from shapes, not a scan from photos.",
+        "why": "Describe an object and get a 3D model you can turn, to download as GLB, USDZ (AR on an iPhone) or STL for a 3D printer."
       }
     },
     "films": {

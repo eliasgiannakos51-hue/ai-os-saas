@@ -4553,6 +4553,15 @@
         "tooLong": "La descrizione è troppo lunga.",
         "stopped": "Fermato. Non è stato addebitato nulla.",
         "failed": "Qualcosa è andato storto. Riprova."
+      },
+      "empty": {
+        "heading": "Che gioco facciamo?",
+        "why": "Giochi, quiz con punteggio, flashcard e simulazioni che si giocano nel browser e condividi con un link.",
+        "examples": {
+          "quiz": "Un quiz di 10 domande sulla storia greca, con punteggio",
+          "arcade": "Un arcade in cui un serpente raccoglie frutta, con record",
+          "sim": "Una simulazione di lancio in cui cambio angolo e velocità"
+        }
       }
     },
     "editing": {
@@ -4665,7 +4674,8 @@
         },
         "reset": "Reimposta",
         "size": "{w} × {h} × {d} cm · {parts} parti",
-        "note": "Trascina per ruotarlo, pizzica o scorri per lo zoom. GLB per qualsiasi app 3D e il web, USDZ per la realtà aumentata su iPhone, STL per una stampante 3D. È un modello fatto di forme, non una scansione da foto."
+        "note": "Trascina per ruotarlo, pizzica o scorri per lo zoom. GLB per qualsiasi app 3D e il web, USDZ per la realtà aumentata su iPhone, STL per una stampante 3D. È un modello fatto di forme, non una scansione da foto.",
+        "why": "Descrivi un oggetto e ottieni un modello 3D da ruotare, da scaricare come GLB, USDZ (realtà aumentata su iPhone) o STL per una stampante 3D."
       }
     },
     "films": {

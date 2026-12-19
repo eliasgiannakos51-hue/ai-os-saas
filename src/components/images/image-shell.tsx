@@ -775,7 +775,7 @@ export function ImageShell({
             <div className="flex w-full max-w-md flex-col items-center gap-6">
               {/* Preview area — changes shape with aspect, premium frame */}
               <div
-                className={`relative w-full max-w-[280px] overflow-hidden ${ASPECT_CLASS[aspect]}`}
+                className={`relative w-full max-w-[150px] overflow-hidden sm:max-w-[200px] ${ASPECT_CLASS[aspect]}`}
                 style={{ background: "rgb(var(--panel) / 0.6)", borderRadius: "var(--radius-card)", border: "1px solid rgb(var(--border) / 0.5)" }}
               >
                 <div className="flex h-full flex-col items-center justify-center gap-2">
@@ -791,13 +791,13 @@ export function ImageShell({
               {/* Shape — aspect ratio */}
               <div className="flex flex-col items-center gap-2">
                 <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">{t("aspect")}</span>
-                <div className="flex items-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
                   {IMAGE_ASPECTS.map((a) => (
                     <button
                       key={a}
                       type="button"
                       onClick={() => setAspect(a)}
-                      className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${aspect === a ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}
+                      className={`min-h-[44px] rounded-full px-4 text-xs font-medium transition-all duration-200 ${aspect === a ? "bg-foreground text-background" : "bg-panel text-muted hover:text-foreground"}`}
                     >
                       {aspectLabel[a]}
                     </button>
@@ -810,22 +810,20 @@ export function ImageShell({
                   and two pills here («Quality», «Style») changed nothing. */}
               <div className="flex flex-col items-center gap-2" data-testid="image-kind-landing">
                 <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">{t("design.kind")}</span>
-                <div className="flex flex-wrap items-center justify-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
                   {(["photo", "design", "retouch"] as const).map((k) => (
                     <button
                       key={k}
                       type="button"
                       aria-pressed={kind === k}
                       onClick={() => setKind(k)}
-                      className={`min-h-[44px] rounded-full px-4 text-xs font-medium transition-all duration-200 ${kind === k ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}
+                      className={`min-h-[44px] rounded-full px-4 text-xs font-medium transition-all duration-200 ${kind === k ? "bg-foreground text-background" : "bg-panel text-muted hover:text-foreground"}`}
                     >
                       {k === "photo" ? t("design.photo") : k === "design" ? t("design.design") : t("retouch.kind")}
                     </button>
                   ))}
                 </div>
-                <p className="max-w-xs text-center text-[11px] text-muted">
-                  {kind === "retouch" ? t("retouch.hint") : kind === "design" ? t("design.designHint", { count: designPrice }) : configured ? t("design.photoHint") : t("design.photoNeedsKey")}
-                </p>
+                {kind === "retouch" ? <p className="max-w-xs text-center text-[11px] text-muted">{t("retouch.hint")}</p> : null}
               </div>
             </div>
           ),

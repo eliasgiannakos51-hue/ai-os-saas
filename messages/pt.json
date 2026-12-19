@@ -4553,6 +4553,15 @@
         "tooLong": "A descrição é demasiado longa.",
         "stopped": "Parado. Nada foi cobrado.",
         "failed": "Algo correu mal. Tente novamente."
+      },
+      "empty": {
+        "heading": "Que jogo fazemos?",
+        "why": "Jogos, quizzes com pontuação, flashcards e simulações que se jogam no navegador e partilhas com um link.",
+        "examples": {
+          "quiz": "Um quiz de 10 perguntas sobre história grega, com pontuação",
+          "arcade": "Um jogo arcade em que uma cobra apanha fruta, com recorde",
+          "sim": "Uma simulação de lançamento em que mudo o ângulo e a velocidade"
+        }
       }
     },
     "editing": {
@@ -4665,7 +4674,8 @@
         },
         "reset": "Repor",
         "size": "{w} × {h} × {d} cm · {parts} peças",
-        "note": "Arrasta para rodar, aperta ou desliza para fazer zoom. GLB para qualquer app 3D e a web, USDZ para RA no iPhone, STL para impressora 3D. É um modelo feito de formas, não uma digitalização a partir de fotos."
+        "note": "Arrasta para rodar, aperta ou desliza para fazer zoom. GLB para qualquer app 3D e a web, USDZ para RA no iPhone, STL para impressora 3D. É um modelo feito de formas, não uma digitalização a partir de fotos.",
+        "why": "Descreve um objeto e obtém um modelo 3D que podes rodar, para descarregar como GLB, USDZ (RA no iPhone) ou STL para impressora 3D."
       }
     },
     "films": {

@@ -278,6 +278,15 @@ export function GamesShell({
       onSend={(text) => void send(text)}
       onStop={() => stopWork(abortRef.current)}
       onLengthChange={setLength}
+      empty={{
+        heading: t("empty.heading"),
+        why: t("empty.why"),
+        examples: [
+          { key: "quiz", label: t("empty.examples.quiz") },
+          { key: "arcade", label: t("empty.examples.arcade") },
+          { key: "sim", label: t("empty.examples.sim") },
+        ],
+      }}
       options={options}
       footer={
         <>

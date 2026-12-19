@@ -73,8 +73,11 @@ check("with no turns and no work open, the empty landing is the small globe, one
 // saying what a scheduled agent is for). Optional, and drawn only when
 // given, so every landing already shipped is byte-identical.
 check("...and one optional sentence under it, for a surface whose empty screen owes the reader a why",
-  /empty\?: \{ heading: string; why\?: string; examples\?: ShellExample\[\]; extra\?: ReactNode \};/.test(shell) &&
+  /empty\?: \{ heading: string; why\?: string; examples\?: ShellExample\[\]; extra\?: ReactNode; below\?: ReactNode \};/.test(shell) &&
     /\{empty!\.why && <p className="max-w-sm text-sm leading-relaxed text-muted">\{empty!\.why\}<\/p>\}/.test(shell));
+// `below` (2026-12-19): a list of saved work under the heading and examples,
+// not instead of them — Sheets' «Τα φύλλα σου». Drawn after the examples.
+check("...and saved work can sit under the default landing without replacing it", /\{empty!\.below\}\s*<\/div>/.test(shell));
 check("the [◧] history column slides over the whole shell, same shape as Chat's and Coding's own, with New beside it",
   /data-testid="tool-shell-history"/.test(shell) && /data-testid="tool-shell-history-toggle"/.test(shell) &&
     /data-testid="tool-shell-new"/.test(shell) && /onClick=\{history\.onToggle\}/.test(shell) && /onClick=\{history\.onNew\}/.test(shell));

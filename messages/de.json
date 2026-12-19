@@ -4553,6 +4553,15 @@
         "tooLong": "Die Beschreibung ist zu lang.",
         "stopped": "Gestoppt. Nichts wurde berechnet.",
         "failed": "Etwas ist schiefgelaufen. Versuche es erneut."
+      },
+      "empty": {
+        "heading": "Welches Spiel bauen wir?",
+        "why": "Spiele, Quizze mit Punkten, Lernkarten und Simulationen, die im Browser laufen und die du per Link teilst.",
+        "examples": {
+          "quiz": "Ein Quiz mit 10 Fragen zur griechischen Geschichte, mit Punkten",
+          "arcade": "Ein Arcade-Spiel, in dem eine Schlange Früchte sammelt, mit Highscore",
+          "sim": "Eine Wurfsimulation, bei der ich Winkel und Tempo ändere"
+        }
       }
     },
     "editing": {
@@ -4665,7 +4674,8 @@
         },
         "reset": "Zurücksetzen",
         "size": "{w} × {h} × {d} cm · {parts} Teile",
-        "note": "Ziehen zum Drehen, Zoomen mit zwei Fingern oder dem Mausrad. GLB für jede 3D-App und das Web, USDZ für AR auf dem iPhone, STL für den 3D-Drucker. Ein Modell aus Formen, kein Scan aus Fotos."
+        "note": "Ziehen zum Drehen, Zoomen mit zwei Fingern oder dem Mausrad. GLB für jede 3D-App und das Web, USDZ für AR auf dem iPhone, STL für den 3D-Drucker. Ein Modell aus Formen, kein Scan aus Fotos.",
+        "why": "Beschreibe ein Objekt und erhalte ein drehbares 3D-Modell zum Herunterladen als GLB, USDZ (AR auf dem iPhone) oder STL für den 3D-Drucker."
       }
     },
     "films": {

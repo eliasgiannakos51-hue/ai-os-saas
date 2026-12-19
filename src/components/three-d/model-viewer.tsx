@@ -135,12 +135,12 @@ export function ModelViewer({ model }: { model: Model3D }) {
     <div className="flex h-full min-h-0 flex-col gap-3" data-testid="threeD-model">
       <div ref={hostRef} className="min-h-[320px] flex-1 touch-none rounded-item bg-panel-hover" data-testid="threeD-canvas" aria-label={model.title} />
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => resetRef.current()} className="chip-link min-h-[44px] text-xs" aria-label={t("reset")}>
+        <button type="button" onClick={() => resetRef.current()} className="chip-link min-h-[44px] gap-1.5 text-xs" aria-label={t("reset")}>
           <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
           {t("reset")}
         </button>
         {(["glb", "usdz", "stl"] as const).map((f) => (
-          <button key={f} type="button" disabled={busy} onClick={() => void download(f)} className="chip-link min-h-[44px] text-xs" data-testid={`threeD-export-${f}`}>
+          <button key={f} type="button" disabled={busy} onClick={() => void download(f)} className="chip-link min-h-[44px] gap-1.5 text-xs" data-testid={`threeD-export-${f}`}>
             <Download className="h-3.5 w-3.5" aria-hidden="true" />
             {f.toUpperCase()}
           </button>

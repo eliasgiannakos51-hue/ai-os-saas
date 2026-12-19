@@ -30,7 +30,7 @@ export function AppRunner({ appId, definition }: { appId: string; definition: Ap
     <div className="mx-auto max-w-3xl space-y-4 px-4 py-6 sm:px-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-lg font-semibold text-foreground">{definition.title}</h1>
-        <Link href="/dashboard/app-builder" className="chip-link min-h-[44px] text-xs" data-testid="app-run-back">
+        <Link href="/dashboard/app-builder" className="chip-link min-h-[44px] gap-1.5 text-xs" data-testid="app-run-back">
           <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
           {t("back")}
         </Link>
@@ -207,7 +207,7 @@ function RecordList({ appId, collection, onError }: { appId: string; collection:
         <p className="text-sm font-semibold text-foreground">
           {collection.label} {rows ? <span className="text-xs font-normal text-muted">({t("count", { count: rows.length })})</span> : null}
         </p>
-        <a href={`/api/apps/${appId}/records?collection=${encodeURIComponent(collection.key)}&format=csv`} className="chip-link min-h-[44px] text-xs" data-testid="app-run-csv">
+        <a href={`/api/apps/${appId}/records?collection=${encodeURIComponent(collection.key)}&format=csv`} className="chip-link min-h-[44px] gap-1.5 text-xs" data-testid="app-run-csv">
           <Download className="h-3.5 w-3.5" aria-hidden="true" />
           CSV
         </a>
@@ -238,7 +238,7 @@ function RecordList({ appId, collection, onError }: { appId: string; collection:
                     </td>
                   ))}
                   <td className="px-2 py-1 text-end">
-                    <button type="button" onClick={() => void remove(r.id)} aria-label={t("delete")} title={t("delete")} className="chip-link min-h-[44px]" data-testid="app-run-delete">
+                    <button type="button" onClick={() => void remove(r.id)} aria-label={t("delete")} title={t("delete")} className="chip-link min-h-[44px] gap-1.5" data-testid="app-run-delete">
                       <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       {armed === r.id ? t("confirmDelete") : null}
                     </button>

@@ -95,7 +95,7 @@ export const ClipEditor = forwardRef<ClipEditorHandle, { file: File; onSay: (tex
   }
 
   const filterName: Record<ClipFilter, string> = { none: t("filter.none"), bw: t("filter.bw"), vivid: t("filter.vivid"), bright: t("filter.bright"), warm: t("filter.warm"), cool: t("filter.cool") };
-  const chip = "chip-link min-h-[44px] text-xs disabled:opacity-50";
+  const chip = "chip-link min-h-[44px] gap-1.5 text-xs disabled:opacity-50";
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 lg:flex-row" data-testid="clip-editor">

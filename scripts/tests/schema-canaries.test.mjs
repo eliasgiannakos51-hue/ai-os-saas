@@ -181,6 +181,8 @@ console.log("\n== 3. every migration in the window has a canary, or says why it 
 // object exist"; a file that only revokes, grants, or replaces the body of
 // a function that already existed cannot be seen that way, by anybody.
 const NOT_PROBEABLE = {
+  "20261219000000_revoke_unargued_grants.sql":
+    "only REVOKES: execute on two billing functions from anon/authenticated, and update/delete on work_stops and delete on agent_approvals. It creates nothing, and a grant is invisible to the database API the probe reads through (the probe runs as the service role, which keeps every grant). Held by grants-and-policies.dbtest.mjs, which fails on the very grants this removes, and by the system-health exposure report (db_exposure_report: grant_without_policy).",
   "20261204000001_iowork_commands_running.sql":
     "only widens the CHECK constraint on iowork_commands.status to allow 'running'. Canaries probe tables, columns and functions; a constraint is invisible to the database API the probe reads through. Its absence shows as a screen task whose Pilot status stays «περιμένει έγκριση» (the result route's update is refused), never as lost data. Held by npm run db:pending.",
   "20261130000000_automation_runs_waiting_idx.sql":

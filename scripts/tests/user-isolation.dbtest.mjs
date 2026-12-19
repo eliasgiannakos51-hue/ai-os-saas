@@ -208,6 +208,25 @@ const SEALED_ON_PURPOSE = [
   "iowork_pairings",
   "telegram_pairings",
   "pending_deletions",
+  // 2026-12-19, ten more, each SERVER-ONLY by its own migration's header and
+  // found here only when this suite next ran to the end (the mutation step
+  // ahead of it in CI had been red since 2026-12-17). Discord builds and
+  // guilds: «WRITTEN AND READ BY THE SERVER ONLY» (20261119000000_discord_bot.sql).
+  // Ionexa Payments: «DENY-ALL to the browser», every table written under the
+  // service role so a client cannot forge a product, a sale or a payout
+  // (20261125000000_ionexa_payments.sql, 20261127000000_payments_subscriptions.sql,
+  // 20261128000000_payments_coupons.sql). Live voice calls: «SERVER-ONLY»,
+  // one row per call for minutes and cost (20261124000000_voice_live_sessions.sql).
+  "discord_build_items",
+  "discord_builds",
+  "discord_guilds",
+  "payments_accounts",
+  "payments_coupons",
+  "payments_payouts",
+  "payments_products",
+  "payments_subscriptions",
+  "payments_transactions",
+  "voice_live_sessions",
 ];
 const sealed = owned.filter(([t]) => !readable.has(t)).map(([t]) => t).sort();
 check(

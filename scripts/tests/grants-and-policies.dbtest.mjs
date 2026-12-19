@@ -121,6 +121,12 @@ const EXPECTED = {
   immutable_join: "index support",
   match_agent_templates: "the ready-made agent library, which is public content",
   voice_usage_this_month: "the caller's own voice minutes — SECURITY INVOKER, so RLS answers (proved below)",
+  // business_contact_record (20261121, the people in a business's
+  // conversations) is the same shape as memory_record: called with the
+  // person's OWN client from lib/chat/memory.ts, takes no user id, writes
+  // only for auth.uid() (v_user uuid := auth.uid()). Argued for 2026-12-19,
+  // when this list was first read by a CI run that got this far.
+  business_contact_record: "records or bumps one person a business talks to, for the signed-in user (20261121)",
 };
 const authCan = fns.filter((r) => r[1] === "t").map((r) => r[0]).sort();
 const unexpected = authCan.filter((n) => !(n in EXPECTED));

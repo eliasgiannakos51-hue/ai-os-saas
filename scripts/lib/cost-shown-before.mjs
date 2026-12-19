@@ -36,6 +36,12 @@ export const SHOWN_BEFORE = {
     file: "src/components/agents/depth-picker.tsx",
     renders: "formatNumber(fact.credits, locale)",
   },
+  // A video's storyboard (2026-12-19): the price under the field, from the
+  // same estimateForAction call the route holds by.
+  videoCompose: {
+    file: "src/components/video/video-shell.tsx",
+    renders: "<CostEstimateHint credits={estimate.estimatedCredits} />",
+  },
   agentRunSimple: {
     file: "src/components/agents/depth-picker.tsx",
     renders: "formatNumber(fact.credits, locale)",

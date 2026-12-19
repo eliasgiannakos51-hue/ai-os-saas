@@ -73,6 +73,11 @@ const LOCALE_ALLOWED = new Set([
   "pt:dashboard.images.design.design",
   // "Team" is the German word for a team (2026-12-19, the Agents team panel).
   "de:dashboard.agents.team.title",
+  // Video (2026-12-19): «Pause» is the word in French and German, «Video» in German and Italian.
+  "fr:dashboard.video.pause",
+  "de:dashboard.video.pause",
+  "de:dashboard.video.empty.heading",
+  "it:dashboard.video.empty.heading",
   // Photo retouching (2026-12-19): the style names these languages use as
   // written — «Vintage», «Pop art», «Sepia», fr «Style» — as every photo
   // editor sold in them does.

@@ -77,8 +77,8 @@ const MUTANTS = [
   {
     name: "a not-ready tile is declared ready though its page is still Coming Soon",
     file: GROUPS,
-    from: '    name: "video", group: "make", href: "/dashboard/video-studio", ready: false,',
-    to: '    name: "video", group: "make", href: "/dashboard/video-studio", ready: true,',
+    from: '    name: "avatars", group: "make", href: "/dashboard/avatars", ready: false,',
+    to: '    name: "avatars", group: "make", href: "/dashboard/avatars", ready: true,',
     expect: "a ready tile's page is never the Coming Soon shell",
   },
   {

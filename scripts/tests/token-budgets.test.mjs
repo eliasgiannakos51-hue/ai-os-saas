@@ -172,6 +172,9 @@ const CLASSIFIED = {
     // Audio (2026-12-19): 16000 tokens of score JSON. A cut answer carries
     // no complete tool_use block; readScore returns null and the route says unusable.
     "src/app/api/audio/compose/route.ts",
+    // Video (2026-12-19): 24000 tokens of storyboard JSON; a cut answer has
+    // no complete tool_use block, readStoryboard returns null, unusable.
+    "src/app/api/video/compose/route.ts",
     "src/lib/agents/template-fill.ts",
     "src/lib/agents/agent-builder.ts",
     // Package 30: one forced tool call returning a row of at most eight

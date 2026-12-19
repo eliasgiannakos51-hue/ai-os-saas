@@ -5713,6 +5713,48 @@
         "hat": "hi-hat",
         "clap": "palmas"
       }
+    },
+    "video": {
+      "errors": {
+        "credits": "No hay créditos suficientes.",
+        "stopped": "Detenido.",
+        "busy": "Demasiadas solicitudes a la vez. Inténtalo en un momento.",
+        "failed": "No funcionó. Inténtalo de nuevo."
+      },
+      "done": "Listo: {scenes} escenas, {seconds} segundos.",
+      "record": {
+        "unsupported": "Este navegador no puede grabar vídeo. Prueba Chrome, Edge o Safari.",
+        "done": "El archivo {format} está listo.",
+        "failed": "No se grabó el archivo. Inténtalo de nuevo.",
+        "download": "Descargar vídeo",
+        "make": "Crear el archivo",
+        "working": "Grabando… {percent} % — deja esta pestaña abierta"
+      },
+      "pause": "Pausa",
+      "play": "Reproducir",
+      "facts": "{scenes} escenas · {seconds} s",
+      "withMusic": "con música",
+      "note": "Gráficos animados, texto, ilustraciones y tus fotos. La música está en el archivo. Las imágenes filmadas de personas y lugares necesitan un proveedor de vídeo.",
+      "placeholder": "Describe el vídeo…",
+      "placeholderChange": "Escribe qué cambiar…",
+      "aspect": {
+        "wide": "Horizontal 16:9",
+        "tall": "Vertical 9:16",
+        "square": "Cuadrado 1:1"
+      },
+      "photos": {
+        "attach": "Añadir fotos",
+        "added": "{count} fotos listas. Se quedan en tu dispositivo."
+      },
+      "empty": {
+        "heading": "Vídeo",
+        "why": "Anuncios, reels, vídeos explicativos y presentaciones a partir de palabras y tus fotos, con música. Descargas el archivo.",
+        "examples": {
+          "ad": "Un anuncio de 15 segundos para una cafetería, vertical para Instagram, con música",
+          "explain": "Un vídeo de 30 segundos que explica cómo pedir cita en línea",
+          "reel": "Un reel con mis fotos de viaje, con subtítulos"
+        }
+      }
     }
   },
   "module": {

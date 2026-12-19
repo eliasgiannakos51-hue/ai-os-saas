@@ -5713,6 +5713,48 @@
         "hat": "prato de choque",
         "clap": "palmas"
       }
+    },
+    "video": {
+      "errors": {
+        "credits": "Créditos insuficientes.",
+        "stopped": "Parado.",
+        "busy": "Demasiados pedidos ao mesmo tempo. Tenta daqui a pouco.",
+        "failed": "Não funcionou. Tenta de novo."
+      },
+      "done": "Pronto: {scenes} cenas, {seconds} segundos.",
+      "record": {
+        "unsupported": "Este navegador não consegue gravar vídeo. Experimenta Chrome, Edge ou Safari.",
+        "done": "O ficheiro {format} está pronto.",
+        "failed": "O ficheiro não foi gravado. Tenta de novo.",
+        "download": "Descarregar vídeo",
+        "make": "Criar o ficheiro",
+        "working": "A gravar… {percent}% — mantém este separador aberto"
+      },
+      "pause": "Pausa",
+      "play": "Reproduzir",
+      "facts": "{scenes} cenas · {seconds} s",
+      "withMusic": "com música",
+      "note": "Gráficos animados, texto, ilustrações e as tuas fotos. A música está no ficheiro. Imagens filmadas de pessoas e lugares precisam de um fornecedor de vídeo.",
+      "placeholder": "Descreve o vídeo…",
+      "placeholderChange": "Escreve o que mudar…",
+      "aspect": {
+        "wide": "Horizontal 16:9",
+        "tall": "Vertical 9:16",
+        "square": "Quadrado 1:1"
+      },
+      "photos": {
+        "attach": "Adicionar fotos",
+        "added": "{count} fotos prontas. Ficam no teu dispositivo."
+      },
+      "empty": {
+        "heading": "Vídeo",
+        "why": "Anúncios, reels, vídeos explicativos e apresentações a partir de palavras e das tuas fotos, com música. Descarregas o ficheiro.",
+        "examples": {
+          "ad": "Um anúncio de 15 segundos para um café, vertical para o Instagram, com música",
+          "explain": "Um vídeo de 30 segundos que explica como marcar uma consulta online",
+          "reel": "Um reel com as minhas fotos de viagem, com legendas"
+        }
+      }
     }
   },
   "module": {

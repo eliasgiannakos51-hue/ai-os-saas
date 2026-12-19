@@ -5713,6 +5713,48 @@
         "hat": "hi-hat",
         "clap": "clap"
       }
+    },
+    "video": {
+      "errors": {
+        "credits": "Not enough credits.",
+        "stopped": "Stopped.",
+        "busy": "Too many requests at once. Try again shortly.",
+        "failed": "That did not work. Try again."
+      },
+      "done": "Ready: {scenes} scenes, {seconds} seconds.",
+      "record": {
+        "unsupported": "This browser cannot record video. Try Chrome, Edge or Safari.",
+        "done": "The {format} file is ready.",
+        "failed": "The file was not recorded. Try again.",
+        "download": "Download video",
+        "make": "Make the file",
+        "working": "Recording… {percent}% — keep this tab open"
+      },
+      "pause": "Pause",
+      "play": "Play",
+      "facts": "{scenes} scenes · {seconds} s",
+      "withMusic": "with music",
+      "note": "Motion graphics, text, illustrations and your photos. The music is in the file. Filmed footage of people and places needs a video provider.",
+      "placeholder": "Describe the video…",
+      "placeholderChange": "Write what to change…",
+      "aspect": {
+        "wide": "Wide 16:9",
+        "tall": "Tall 9:16",
+        "square": "Square 1:1"
+      },
+      "photos": {
+        "attach": "Add photos",
+        "added": "{count} photos ready. They stay on your device."
+      },
+      "empty": {
+        "heading": "Video",
+        "why": "Ads, reels, explainers and slideshows from words and your photos, with music. You download the file.",
+        "examples": {
+          "ad": "A 15-second ad for a café, vertical for Instagram, with music",
+          "explain": "A 30-second video explaining how to book an appointment online",
+          "reel": "A reel from travel photos, with captions"
+        }
+      }
     }
   },
   "module": {

@@ -400,6 +400,15 @@ export const ACTION_PROFILES = {
   // MUSIC OR AN EFFECT AS A SCORE (api/audio/compose, 2026-12-19): one
   // forced write_score call; a minute of four tracks is about 800 notes,
   // some 40,000 characters of JSON.
+  // A VIDEO AS A STORYBOARD (api/video/compose, 2026-12-19): one forced
+  // write_storyboard call — scenes, SVG illustrations and optional music,
+  // up to about 60,000 characters of JSON.
+  videoCompose: {
+    systemPromptTokens: 700,
+    auxiliaryCalls: [],
+    baseOutputChars: 60000,
+    outputCharsPerInputChar: 0,
+  },
   audioCompose: {
     systemPromptTokens: 600,
     auxiliaryCalls: [],

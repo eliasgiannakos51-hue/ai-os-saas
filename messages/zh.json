@@ -5713,6 +5713,48 @@
         "hat": "踩镲",
         "clap": "拍手"
       }
+    },
+    "video": {
+      "errors": {
+        "credits": "积分不足。",
+        "stopped": "已停止。",
+        "busy": "同时请求太多，请稍后再试。",
+        "failed": "没有成功，请重试。"
+      },
+      "done": "完成：{scenes} 个场景，{seconds} 秒。",
+      "record": {
+        "unsupported": "此浏览器无法录制视频。请试试 Chrome、Edge 或 Safari。",
+        "done": "{format} 文件已就绪。",
+        "failed": "文件没有录制成功，请重试。",
+        "download": "下载视频",
+        "make": "生成文件",
+        "working": "正在录制… {percent}% — 请保持此标签页打开"
+      },
+      "pause": "暂停",
+      "play": "播放",
+      "facts": "{scenes} 个场景 · {seconds} 秒",
+      "withMusic": "带音乐",
+      "note": "动态图形、文字、插图和你的照片。音乐包含在文件中。真人和实景拍摄的画面需要视频服务商。",
+      "placeholder": "描述视频…",
+      "placeholderChange": "写下要改什么…",
+      "aspect": {
+        "wide": "横屏 16:9",
+        "tall": "竖屏 9:16",
+        "square": "方形 1:1"
+      },
+      "photos": {
+        "attach": "添加照片",
+        "added": "{count} 张照片已就绪，保留在你的设备上。"
+      },
+      "empty": {
+        "heading": "视频",
+        "why": "用文字和你的照片制作广告、短视频、讲解视频和幻灯片，配有音乐。可下载文件。",
+        "examples": {
+          "ad": "一则 15 秒的咖啡馆广告，Instagram 竖屏，配音乐",
+          "explain": "一段 30 秒的视频，讲解如何在线预约",
+          "reel": "用我的旅行照片做一个短视频，加字幕"
+        }
+      }
     }
   },
   "module": {

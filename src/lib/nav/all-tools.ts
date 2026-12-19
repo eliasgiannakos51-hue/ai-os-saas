@@ -41,7 +41,7 @@ export type AllToolsNeed = "imageKey";
 /** The switches a tile may follow — each a key of FLAGS in lib/flags/flags.ts,
  *  spelled out here because this file reaches the browser and flags.ts does
  *  not (scripts/tests/all-tools.test.mjs checks each is a declared switch). */
-export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool";
+export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool" | "video-tool";
 
 export type AllToolsEntry = {
   name: AllToolsNameKey;
@@ -149,10 +149,9 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   // VIDEO: same reasoning as Apps — /dashboard/videos already exists as
   // the older manually-typed tracker (hidden sidebar row), so this tile's
   // address is new (/dashboard/video-studio) rather than overwriting it.
-  {
-    name: "video", group: "make", href: "/dashboard/video-studio", ready: false,
-    waitingFor: "needs a video provider key from the owner (Veo, NEEDS-FROM-ELIAS) and the real build",
-  },
+  // VIDEO (2026-12-19): motion graphics drawn and recorded in the browser,
+  // without a video provider; filmed footage still needs one.
+  { name: "video", group: "make", href: "/dashboard/video-studio", ready: true, switch: "video-tool" },
   {
     name: "films", group: "make", href: "/dashboard/films", ready: false,
     waitingFor: "the screen is built behind the 'films-tool' switch (Κομμάτι 2, docs/FILMS-HONESTY.md) but stays Σύντομα here until every piece passes — pieces 5-9 still need Video/Audio/Editing's own generators, not just their provider keys",

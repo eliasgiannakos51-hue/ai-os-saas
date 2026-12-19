@@ -5713,6 +5713,48 @@
         "hat": "hi-hat",
         "clap": "battito di mani"
       }
+    },
+    "video": {
+      "errors": {
+        "credits": "Crediti insufficienti.",
+        "stopped": "Interrotto.",
+        "busy": "Troppe richieste insieme. Riprova tra poco.",
+        "failed": "Non ha funzionato. Riprova."
+      },
+      "done": "Pronto: {scenes} scene, {seconds} secondi.",
+      "record": {
+        "unsupported": "Questo browser non può registrare video. Prova Chrome, Edge o Safari.",
+        "done": "Il file {format} è pronto.",
+        "failed": "Il file non è stato registrato. Riprova.",
+        "download": "Scarica il video",
+        "make": "Crea il file",
+        "working": "Registrazione… {percent}% — lascia aperta questa scheda"
+      },
+      "pause": "Pausa",
+      "play": "Riproduci",
+      "facts": "{scenes} scene · {seconds} s",
+      "withMusic": "con musica",
+      "note": "Grafica animata, testo, illustrazioni e le tue foto. La musica è nel file. Le riprese di persone e luoghi richiedono un fornitore video.",
+      "placeholder": "Descrivi il video…",
+      "placeholderChange": "Scrivi cosa cambiare…",
+      "aspect": {
+        "wide": "Orizzontale 16:9",
+        "tall": "Verticale 9:16",
+        "square": "Quadrato 1:1"
+      },
+      "photos": {
+        "attach": "Aggiungi foto",
+        "added": "{count} foto pronte. Restano sul tuo dispositivo."
+      },
+      "empty": {
+        "heading": "Video",
+        "why": "Pubblicità, reel, video esplicativi e presentazioni da parole e dalle tue foto, con musica. Scarichi il file.",
+        "examples": {
+          "ad": "Una pubblicità di 15 secondi per un bar, verticale per Instagram, con musica",
+          "explain": "Un video di 30 secondi che spiega come prenotare un appuntamento online",
+          "reel": "Un reel con le mie foto di viaggio, con didascalie"
+        }
+      }
     }
   },
   "module": {

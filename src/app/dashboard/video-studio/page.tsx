@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { ComingSoonShell } from "@/components/tools/coming-soon-shell";
+import { VideoShell } from "@/components/video/video-shell";
+import { isFeatureOn } from "@/lib/flags/flags";
 
 export const dynamic = "force-dynamic";
 
@@ -12,16 +14,22 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * VIDEO — not built yet (src/lib/nav/all-tools.ts, `ready: false`): the
- * final All tools grid shows its tile anyway, with a «Σύντομα» mark, and
- * this is the screen pressing it opens (components/tools/coming-soon-shell.tsx).
- * No field, no provider call, no charge. Delete this file's body and
- * render the real tool here the day it works end to end — nothing else
- * reads `ready`, so that one change is what makes the tile live.
+ * VIDEO (2026-12-19): motion-graphics videos from words and the person's
+ * photos, drawn and recorded in the browser, without a video provider
+ * (components/video/video-shell.tsx). Behind the switch "video-tool";
+ * anyone it is not open to gets the Coming Soon screen, and the All tools
+ * tile follows the same switch (src/lib/nav/all-tools.ts).
  */
 export default async function VideoStudioPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (await isFeatureOn("video-tool", user)) {
+    return (
+      <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
+        <VideoShell />
+      </div>
+    );
+  }
   const t = await getTranslations();
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">

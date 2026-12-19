@@ -5713,6 +5713,48 @@
         "hat": "Hi-Hat",
         "clap": "Klatschen"
       }
+    },
+    "video": {
+      "errors": {
+        "credits": "Nicht genug Credits.",
+        "stopped": "Gestoppt.",
+        "busy": "Zu viele Anfragen gleichzeitig. Bitte gleich erneut versuchen.",
+        "failed": "Das hat nicht geklappt. Bitte erneut versuchen."
+      },
+      "done": "Fertig: {scenes} Szenen, {seconds} Sekunden.",
+      "record": {
+        "unsupported": "Dieser Browser kann kein Video aufnehmen. Versuch Chrome, Edge oder Safari.",
+        "done": "Die {format}-Datei ist fertig.",
+        "failed": "Die Datei wurde nicht aufgenommen. Bitte erneut versuchen.",
+        "download": "Video herunterladen",
+        "make": "Datei erstellen",
+        "working": "Wird aufgenommen… {percent} % – lass diesen Tab offen"
+      },
+      "pause": "Pause",
+      "play": "Abspielen",
+      "facts": "{scenes} Szenen · {seconds} s",
+      "withMusic": "mit Musik",
+      "note": "Motion Graphics, Text, Illustrationen und deine Fotos. Die Musik ist in der Datei. Gefilmtes Material von Menschen und Orten braucht einen Videoanbieter.",
+      "placeholder": "Beschreibe das Video…",
+      "placeholderChange": "Schreib, was sich ändern soll…",
+      "aspect": {
+        "wide": "Quer 16:9",
+        "tall": "Hochkant 9:16",
+        "square": "Quadrat 1:1"
+      },
+      "photos": {
+        "attach": "Fotos hinzufügen",
+        "added": "{count} Fotos bereit. Sie bleiben auf deinem Gerät."
+      },
+      "empty": {
+        "heading": "Video",
+        "why": "Werbung, Reels, Erklärvideos und Diashows aus Worten und deinen Fotos, mit Musik. Du lädst die Datei herunter.",
+        "examples": {
+          "ad": "Eine 15-Sekunden-Werbung für ein Café, hochkant für Instagram, mit Musik",
+          "explain": "Ein 30-Sekunden-Video, das erklärt, wie man online einen Termin bucht",
+          "reel": "Ein Reel mit meinen Reisefotos, mit Bildunterschriften"
+        }
+      }
     }
   },
   "module": {

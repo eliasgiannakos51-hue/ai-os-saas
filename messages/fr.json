@@ -5713,6 +5713,48 @@
         "hat": "charleston",
         "clap": "clap"
       }
+    },
+    "video": {
+      "errors": {
+        "credits": "Pas assez de crédits.",
+        "stopped": "Arrêté.",
+        "busy": "Trop de demandes à la fois. Réessaie dans un instant.",
+        "failed": "Cela n’a pas fonctionné. Réessaie."
+      },
+      "done": "Prêt : {scenes} scènes, {seconds} secondes.",
+      "record": {
+        "unsupported": "Ce navigateur ne peut pas enregistrer de vidéo. Essaie Chrome, Edge ou Safari.",
+        "done": "Le fichier {format} est prêt.",
+        "failed": "Le fichier n’a pas été enregistré. Réessaie.",
+        "download": "Télécharger la vidéo",
+        "make": "Créer le fichier",
+        "working": "Enregistrement… {percent} % — garde cet onglet ouvert"
+      },
+      "pause": "Pause",
+      "play": "Lire",
+      "facts": "{scenes} scènes · {seconds} s",
+      "withMusic": "avec musique",
+      "note": "Animations, texte, illustrations et tes photos. La musique est dans le fichier. Les images filmées de personnes et de lieux demandent un fournisseur vidéo.",
+      "placeholder": "Décris la vidéo…",
+      "placeholderChange": "Écris ce qu’il faut changer…",
+      "aspect": {
+        "wide": "Paysage 16:9",
+        "tall": "Portrait 9:16",
+        "square": "Carré 1:1"
+      },
+      "photos": {
+        "attach": "Ajouter des photos",
+        "added": "{count} photos prêtes. Elles restent sur ton appareil."
+      },
+      "empty": {
+        "heading": "Vidéo",
+        "why": "Publicités, reels, vidéos explicatives et diaporamas à partir de mots et de tes photos, avec musique. Tu télécharges le fichier.",
+        "examples": {
+          "ad": "Une publicité de 15 secondes pour un café, verticale pour Instagram, avec musique",
+          "explain": "Une vidéo de 30 secondes qui explique comment prendre rendez-vous en ligne",
+          "reel": "Un reel avec mes photos de voyage, avec des légendes"
+        }
+      }
     }
   },
   "module": {

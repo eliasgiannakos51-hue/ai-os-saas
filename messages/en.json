@@ -4573,7 +4573,7 @@
         "heading": "What do you want to become 3D?"
       },
       "notBuilt": "Not built yet. Nothing was charged.",
-      "placeholder": "Describe what should become 3D, in your own words…",
+      "placeholder": "Describe the object, e.g. “a wooden chair”…",
       "attachPhotos": "Add photos (1 to 4)",
       "workspaceTitle": "3D model",
       "photos": {
@@ -4617,6 +4617,19 @@
         "viewInAr": "View in AR",
         "download": "Download",
         "makeFinal": "Make final"
+      },
+      "model": {
+        "photosNeedProvider": "A model from photos needs a 3D provider. I am building it from your words.",
+        "done": "Ready: {parts} parts.",
+        "errors": {
+          "credits": "Not enough credits.",
+          "stopped": "Stopped.",
+          "busy": "Too many requests at once. Try again shortly.",
+          "failed": "That did not work. Try again."
+        },
+        "reset": "Reset",
+        "size": "{w} × {h} × {d} cm · {parts} parts",
+        "note": "Drag to turn, pinch or scroll to zoom. GLB for any 3D app and the web, USDZ for AR on an iPhone, STL for a 3D printer. It is a model built from shapes, not a scan from photos."
       }
     },
     "films": {

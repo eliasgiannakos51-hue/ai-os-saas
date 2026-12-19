@@ -49,8 +49,10 @@ check("the real shell is behind that same check, not a separate one", /<ThreeDSh
 
 console.log("\n== 2. the registry entry — this tool did not exist before this directive ==");
 check("threeD is a member of the closed AllToolsNameKey union", /"image" \| "threeD" \| "video"/.test(allTools));
-check("the registry entry itself: group 'make', right address, ready:false", /name: "threeD", group: "make", href: "\/dashboard\/3d", ready: false/.test(allTools));
-check("waitingFor names the real blocker (no provider key yet), not a vague placeholder", /waitingFor: "the screen is built behind the '3d-tool' switch[\s\S]{0,200}no photo-to-3D provider key from the owner yet"/.test(allTools));
+// Ready since 2026-12-19 (a model from words works without a provider), live
+// for whoever "3d-tool" is open to; a model from photos still needs one.
+check("the registry entry itself: group 'make', right address, ready, following its switch", /name: "threeD", group: "make", href: "\/dashboard\/3d", ready: true, switch: "3d-tool"/.test(allTools));
+check("the entry says what still needs a provider", /models from words, built from shapes[\s\S]{0,200}a model from photos still needs a provider/.test(allTools));
 
 console.log("\n== 3. the empty landing: globe, question, 3 examples, the shared '+' for photos ==");
 check("the empty landing uses the directive's own heading key", /heading: t\("empty\.heading"\)/.test(shell));
@@ -95,11 +97,13 @@ console.log("\n== 8. there is nothing to type into but the shell's own field =="
 check("no second typable field — Real size stays a button, never a numeric <input>", !/<textarea\b|<input\b(?![^>]*type="(?:checkbox|radio|file)")/.test(shell));
 
 console.log("\n== 9. the work screen only opens once photos exist, and closes cleanly ==");
-check("empty until a photo is attached — matching Image's own paradigm, not Films/Editing's always-open workspace", /const work =\s*\n\s*photos\.length > 0/.test(shell));
-check("onCloseWork is wired to the real cleanup function", /onCloseWork=\{closeWork\}/.test(shell));
+// Since 2026-12-19 a model built from words (api/3d/compose) opens the work
+// screen too; without one, it still opens only once photos exist.
+check("empty until a model or a photo exists — matching Image's own paradigm, not Films/Editing's always-open workspace", /const work = modelWork \?\?\s*\(photos\.length > 0/.test(shell));
+check("onCloseWork closes the model first, else runs the photo cleanup", /if \(model\) setModel\(null\);\s*else closeWork\(\);/.test(shell));
 
-console.log("\n== 10. no fetch( anywhere — nothing is wired to a real provider yet ==");
-check("the component makes no network call of its own", !/fetch\(/.test(shell));
+console.log("\n== 10. one network call: the model from words (2026-12-19) — photos are never sent ==");
+check("the component's only call is api/3d/compose", (shell.match(/fetch\(/g) ?? []).length === 1 && /fetch\("\/api\/3d\/compose"/.test(shell) && !/photos[^\n]*JSON\.stringify|JSON\.stringify\(\{[^}]*photos/.test(shell));
 
 console.log("\n== 11. every new string is translated, never hardcoded ==");
 const NEW_KEYS_OK = (m) =>

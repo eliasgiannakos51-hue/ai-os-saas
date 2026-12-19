@@ -1,6 +1,17 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useLocale } from "next-intl";
+import { CostEstimateHint } from "@/components/credits/cost-estimate";
+import { useCredits } from "@/components/credits/credits-context";
+import { WorkController, stopWork } from "@/lib/work/client";
+import { estimateForAction } from "@/lib/billing/estimate";
+import { DEFAULTS } from "@/lib/billing/pricing-config";
+import { MODEL_3D, modelMessage, modelSystemPrompt, type Model3D } from "@/lib/three-d/parts";
+
+// three.js is loaded only when a model is on screen.
+const ModelViewer = dynamic(() => import("@/components/three-d/model-viewer").then((m) => m.ModelViewer), { ssr: false });
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { useTranslations } from "next-intl";
 import { Download, Ruler, RotateCcw, Smartphone, X, ZoomIn, ZoomOut, type LucideIcon } from "lucide-react";
@@ -123,10 +134,53 @@ export function ThreeDShell() {
   const dragRef = useRef<{ x: number; y: number; rotX: number; rotY: number } | null>(null);
 
   const say = (role: Turn["role"], text: string) => setTurns((prev) => [...prev, { id: `${role}${prev.length}`, role, text }]);
-  function send(text: string) {
-    say("user", text);
-    say("tool", t("notBuilt"));
+
+  // A MODEL FROM WORDS (2026-12-19, «δρόμος χωρίς κλειδί»): the words go
+  // to api/3d/compose, parts come back (lib/three-d/parts.ts), and
+  // components/three-d/model-viewer.tsx builds, turns and exports them.
+  // A model from PHOTOS still needs a photo-to-3D provider; the photo
+  // screen below stays as it was and says so.
+  const locale = useLocale();
+  const { accountCreditPriceEur, planSlug, refresh: refreshCredits } = useCredits();
+  const [model, setModel] = useState<Model3D | null>(null);
+  const [running, setRunning] = useState(false);
+  const [length, setLength] = useState(0);
+  const abortRef = useRef<AbortController | null>(null);
+  async function send(text: string) {
+    const said = text.trim();
+    if (!said || running) return;
+    say("user", said);
+    if (photos.length > 0 && !model) say("tool", t("model.photosNeedProvider"));
+    setRunning(true);
+    const controller = new WorkController();
+    abortRef.current = controller;
+    try {
+      const response = await fetch("/api/3d/compose", {
+        method: "POST",
+        headers: controller.headers({ "Content-Type": "application/json" }),
+        signal: controller.signal,
+        body: JSON.stringify({ said, model, locale }),
+      });
+      const data = (await response.json().catch(() => null)) as { ok?: boolean; code?: string; model?: Model3D } | null;
+      if (!response.ok || !data?.ok || !data.model) {
+        const code = data?.code ?? "";
+        say("tool", code === "insufficient_credits" ? t("model.errors.credits") : code === "stopped" ? t("model.errors.stopped") : response.status === 429 ? t("model.errors.busy") : t("model.errors.failed"));
+        return;
+      }
+      setModel(data.model);
+      say("tool", data.model.reply || t("model.done", { parts: data.model.parts.length }));
+    } catch {
+      say("tool", controller.signal.aborted ? t("model.errors.stopped") : t("model.errors.failed"));
+    } finally {
+      setRunning(false);
+      abortRef.current = null;
+      void refreshCredits();
+    }
   }
+  const estimate = useMemo(
+    () => estimateForAction("model3d", { model: MODEL_3D, inputChars: modelSystemPrompt("en").length + modelMessage("x".repeat(length), model).length, planSlug }, DEFAULTS, accountCreditPriceEur ?? undefined),
+    [length, model, planSlug, accountCreditPriceEur]
+  );
   const shellTurns: ShellTurn[] = turns.map((turn) => ({ id: turn.id, role: turn.role, text: turn.text }));
 
   function addPhotos(files: File[]) {
@@ -180,8 +234,9 @@ export function ThreeDShell() {
     { testId: "threeD-download", icon: Download, label: t("bar.download") },
   ];
 
-  const work =
-    photos.length > 0
+  const modelWork = model ? { title: model.title, body: <ModelViewer model={model} /> } : null;
+  const work = modelWork ??
+    (photos.length > 0
       ? {
           title: t("workspaceTitle"),
           body: (
@@ -285,15 +340,18 @@ export function ThreeDShell() {
             </div>
           ),
         }
-      : null;
+      : null);
 
   return (
     <ToolShell
       name={tNames("threeD")}
       turns={shellTurns}
       placeholder={t("placeholder")}
-      sending={false}
-      onSend={send}
+      sending={running}
+      onSend={(text) => void send(text)}
+      onStop={() => stopWork(abortRef.current)}
+      onLengthChange={setLength}
+      footer={!running && length > 0 ? <CostEstimateHint credits={estimate.estimatedCredits} /> : null}
       attach={{ accept: "image/*", label: t("attachPhotos"), onFiles: addPhotos }}
       empty={{
         heading: t("empty.heading"),
@@ -304,7 +362,10 @@ export function ThreeDShell() {
         ],
       }}
       work={work}
-      onCloseWork={closeWork}
+      onCloseWork={() => {
+        if (model) setModel(null);
+        else closeWork();
+      }}
     />
   );
 }

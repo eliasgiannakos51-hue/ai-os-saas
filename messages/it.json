@@ -4573,7 +4573,7 @@
         "heading": "Cosa vuoi trasformare in 3D?"
       },
       "notBuilt": "Non ancora disponibile. Non è stato addebitato nulla.",
-      "placeholder": "Descrivi cosa deve diventare 3D, con le tue parole…",
+      "placeholder": "Descrivi l’oggetto, ad es. «una sedia di legno»…",
       "attachPhotos": "Aggiungi foto (da 1 a 4)",
       "workspaceTitle": "Modello 3D",
       "photos": {
@@ -4617,6 +4617,19 @@
         "viewInAr": "Visualizza in AR",
         "download": "Scarica",
         "makeFinal": "Finalizza"
+      },
+      "model": {
+        "photosNeedProvider": "Un modello da foto richiede un fornitore 3D. Lo costruisco dalle tue parole.",
+        "done": "Pronto: {parts} parti.",
+        "errors": {
+          "credits": "Crediti insufficienti.",
+          "stopped": "Interrotto.",
+          "busy": "Troppe richieste insieme. Riprova tra poco.",
+          "failed": "Non ha funzionato. Riprova."
+        },
+        "reset": "Reimposta",
+        "size": "{w} × {h} × {d} cm · {parts} parti",
+        "note": "Trascina per ruotarlo, pizzica o scorri per lo zoom. GLB per qualsiasi app 3D e il web, USDZ per la realtà aumentata su iPhone, STL per una stampante 3D. È un modello fatto di forme, non una scansione da foto."
       }
     },
     "films": {

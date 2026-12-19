@@ -4573,7 +4573,7 @@
         "heading": "Was soll 3D werden?"
       },
       "notBuilt": "Noch nicht umgesetzt. Es wurde nichts berechnet.",
-      "placeholder": "Beschreibe, was 3D werden soll, in deinen eigenen Worten…",
+      "placeholder": "Beschreibe das Objekt, z. B. „ein Holzstuhl“…",
       "attachPhotos": "Fotos hinzufügen (1 bis 4)",
       "workspaceTitle": "3D-Modell",
       "photos": {
@@ -4617,6 +4617,19 @@
         "viewInAr": "In AR ansehen",
         "download": "Herunterladen",
         "makeFinal": "Final erstellen"
+      },
+      "model": {
+        "photosNeedProvider": "Ein Modell aus Fotos braucht einen 3D-Anbieter. Ich baue es aus deinen Worten.",
+        "done": "Fertig: {parts} Teile.",
+        "errors": {
+          "credits": "Nicht genug Credits.",
+          "stopped": "Gestoppt.",
+          "busy": "Zu viele Anfragen gleichzeitig. Bitte gleich erneut versuchen.",
+          "failed": "Das hat nicht geklappt. Bitte erneut versuchen."
+        },
+        "reset": "Zurücksetzen",
+        "size": "{w} × {h} × {d} cm · {parts} Teile",
+        "note": "Ziehen zum Drehen, Zoomen mit zwei Fingern oder dem Mausrad. GLB für jede 3D-App und das Web, USDZ für AR auf dem iPhone, STL für den 3D-Drucker. Ein Modell aus Formen, kein Scan aus Fotos."
       }
     },
     "films": {

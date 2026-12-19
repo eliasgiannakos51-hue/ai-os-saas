@@ -200,6 +200,9 @@ const ROUTED = {
   "src/app/api/video/compose/route.ts": {
     note: "A video from words, without a video provider (2026-12-19, the owner's list of 510): one forced-tool write_storyboard call; reserved on the videoCompose estimate before the model, settled as video_compose on what was used — also when the answer is unusable. The browser draws and records the video; nothing else is spent.",
   },
+  "src/app/api/3d/compose/route.ts": {
+    note: "A 3D model from words, without a 3D provider (2026-12-19, the owner's list of 510): one forced-tool build_model call; reserved on the model3d estimate before the model, settled as model_3d on what was used — also when the answer is unusable. The browser builds and exports the model; nothing else is spent.",
+  },
   "src/app/api/audio/compose/route.ts": {
     note: "Music or a sound effect from words, without an audio provider (2026-12-19, the owner's list of 510): one forced-tool write_score call; reserved on the audioCompose estimate before the model, settled as audio_compose on what was used — also when the answer is unusable, since the call was made. The browser renders the WAV; nothing else is spent.",
   },

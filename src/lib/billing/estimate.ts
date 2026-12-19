@@ -409,6 +409,14 @@ export const ACTION_PROFILES = {
     baseOutputChars: 60000,
     outputCharsPerInputChar: 0,
   },
+  // A 3D MODEL AS PARTS (api/3d/compose, 2026-12-19): one forced
+  // build_model call; up to 300 parts, some 40,000 characters of JSON.
+  model3d: {
+    systemPromptTokens: 600,
+    auxiliaryCalls: [],
+    baseOutputChars: 40000,
+    outputCharsPerInputChar: 0,
+  },
   audioCompose: {
     systemPromptTokens: 600,
     auxiliaryCalls: [],

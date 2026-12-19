@@ -41,7 +41,7 @@ export type AllToolsNeed = "imageKey";
 /** The switches a tile may follow — each a key of FLAGS in lib/flags/flags.ts,
  *  spelled out here because this file reaches the browser and flags.ts does
  *  not (scripts/tests/all-tools.test.mjs checks each is a declared switch). */
-export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool" | "video-tool";
+export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool" | "video-tool" | "3d-tool";
 
 export type AllToolsEntry = {
   name: AllToolsNameKey;
@@ -142,10 +142,9 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   // now (same bootstrap every other half-built tool on this list gets)
   // so it is registered and reachable at all; it flips to `ready: true`
   // only once every piece of the directive passes.
-  {
-    name: "threeD", group: "make", href: "/dashboard/3d", ready: false,
-    waitingFor: "the screen is built behind the '3d-tool' switch (Κομμάτι 2, docs/3D-PROVIDERS.md) but stays Σύντομα here until every piece passes — no photo-to-3D provider key from the owner yet",
-  },
+  // 3D (2026-12-19): models from words, built from shapes and exported as
+  // GLB / USDZ / STL in the browser; a model from photos still needs a provider.
+  { name: "threeD", group: "make", href: "/dashboard/3d", ready: true, switch: "3d-tool" },
   // VIDEO: same reasoning as Apps — /dashboard/videos already exists as
   // the older manually-typed tracker (hidden sidebar row), so this tile's
   // address is new (/dashboard/video-studio) rather than overwriting it.

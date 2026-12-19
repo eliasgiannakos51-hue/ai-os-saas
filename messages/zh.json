@@ -4573,7 +4573,7 @@
         "heading": "您想将什么变成3D？"
       },
       "notBuilt": "尚未构建。未产生任何费用。",
-      "placeholder": "用您自己的话描述想要变成3D的物品…",
+      "placeholder": "描述物体，例如“一把木椅”…",
       "attachPhotos": "添加照片（1至4张）",
       "workspaceTitle": "3D模型",
       "photos": {
@@ -4617,6 +4617,19 @@
         "viewInAr": "在AR中查看",
         "download": "下载",
         "makeFinal": "生成最终版"
+      },
+      "model": {
+        "photosNeedProvider": "用照片生成模型需要 3D 服务商。我根据你的文字来构建。",
+        "done": "完成：{parts} 个部件。",
+        "errors": {
+          "credits": "积分不足。",
+          "stopped": "已停止。",
+          "busy": "同时请求太多，请稍后再试。",
+          "failed": "没有成功，请重试。"
+        },
+        "reset": "重置",
+        "size": "{w} × {h} × {d} 厘米 · {parts} 个部件",
+        "note": "拖动旋转，捏合或滚动缩放。GLB 适用于任何 3D 应用和网页，USDZ 用于 iPhone 上的 AR，STL 用于 3D 打印机。这是用形状搭建的模型，不是照片扫描。"
       }
     },
     "films": {

@@ -2343,6 +2343,29 @@
         "creditCapHint": "Créditos máximos que este agente puede gastar en todas las ejecuciones",
         "noCap": "Sin límite",
         "capReached": "Límite de créditos alcanzado"
+      },
+      "team": {
+        "title": "Equipo",
+        "hint": "En lugar de uno, escriben por turnos hasta cuatro miembros con su propio rol. Un revisor puede leer el resultado y pedir una corrección.",
+        "presets": {
+          "research": "Análisis + texto",
+          "marketing": "Equipo de marketing",
+          "analysis": "Cifras + asesor"
+        },
+        "namePlaceholder": "Rol (p. ej. Investigador)",
+        "briefPlaceholder": "Qué hace este miembro",
+        "modelLabel": "Modelo",
+        "model": {
+          "strong": "cuidadoso (el del agente)",
+          "fast": "rápido, más barato"
+        },
+        "remove": "Quitar miembro",
+        "add": "Añadir miembro",
+        "review": "Revisor: lee el resultado y pide una corrección si hace falta",
+        "calls": "Hasta {count} llamadas de escritura por ejecución; la reserva crece en proporción y solo se cobra lo que costó de verdad.",
+        "single": "Sin equipo: escribe uno.",
+        "save": "Guardar equipo",
+        "clear": "Sin equipo"
       }
     },
     "publishing": {

@@ -2343,6 +2343,29 @@
         "creditCapHint": "Maximum credits this agent may spend across all runs",
         "noCap": "No limit",
         "capReached": "Credit cap reached"
+      },
+      "team": {
+        "title": "Team",
+        "hint": "Instead of one writer, up to four members with their own roles write in turn. A reviewer can read the result and ask for one correction.",
+        "presets": {
+          "research": "Analysis + writing",
+          "marketing": "Marketing team",
+          "analysis": "Figures + advisor"
+        },
+        "namePlaceholder": "Role (e.g. Researcher)",
+        "briefPlaceholder": "What this member does",
+        "modelLabel": "Model",
+        "model": {
+          "strong": "careful (the agent's own)",
+          "fast": "quick, cheaper"
+        },
+        "remove": "Remove member",
+        "add": "Add member",
+        "review": "Reviewer: reads the result and asks for one correction if needed",
+        "calls": "Up to {count} writing calls per run; the hold grows to match, and only what it really cost is charged.",
+        "single": "No team: one writer.",
+        "save": "Save team",
+        "clear": "No team"
       }
     },
     "publishing": {

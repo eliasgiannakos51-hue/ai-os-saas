@@ -2343,6 +2343,29 @@
         "creditCapHint": "Crédits maximum que cet agent peut dépenser sur toutes les exécutions",
         "noCap": "Sans limite",
         "capReached": "Plafond de crédits atteint"
+      },
+      "team": {
+        "title": "Équipe",
+        "hint": "Au lieu d’un seul, jusqu’à quatre membres avec leur propre rôle écrivent à tour de rôle. Un relecteur peut lire le résultat et demander une correction.",
+        "presets": {
+          "research": "Analyse + rédaction",
+          "marketing": "Équipe marketing",
+          "analysis": "Chiffres + conseiller"
+        },
+        "namePlaceholder": "Rôle (ex. Chercheur)",
+        "briefPlaceholder": "Ce que fait ce membre",
+        "modelLabel": "Modèle",
+        "model": {
+          "strong": "soigné (celui de l’agent)",
+          "fast": "rapide, moins cher"
+        },
+        "remove": "Retirer le membre",
+        "add": "Ajouter un membre",
+        "review": "Relecteur : lit le résultat et demande une correction si besoin",
+        "calls": "Jusqu’à {count} appels d’écriture par exécution ; la réserve augmente d’autant, seul le coût réel est facturé.",
+        "single": "Sans équipe : un seul rédacteur.",
+        "save": "Enregistrer l’équipe",
+        "clear": "Sans équipe"
       }
     },
     "publishing": {

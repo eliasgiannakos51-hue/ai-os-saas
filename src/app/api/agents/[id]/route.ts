@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { normaliseTeam } from "@/lib/agents/agent-team";
+import { isFeatureOn } from "@/lib/flags/flags";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logApiError } from "@/lib/log-error";
@@ -43,6 +45,8 @@ type PatchBody = {
   creditCap?: unknown;
   approvalSettings?: unknown;
   enabledToolIds?: unknown;
+  /** A team (lib/agents/agent-team.ts), or null to go back to one writer. */
+  team?: unknown;
 };
 
 export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
@@ -233,6 +237,24 @@ export async function PATCH(request: Request, props: { params: Promise<{ id: str
         ...(isAgentOutputFormat(body.outputFormat) ? { outputFormat: body.outputFormat } : {}),
         ...(Array.isArray(body.enabledToolIds) ? { enabledToolIds: body.enabledToolIds.filter((id: unknown): id is string => typeof id === "string").slice(0, 50) } : {}),
       };
+    }
+
+    // A TEAM, behind its switch, re-read by normaliseTeam: whatever the
+    // browser sent, what is stored is at most four named members with a
+    // brief each. null takes the team away.
+    if (body.team !== undefined) {
+      if (!(await isFeatureOn("agent-teams", user))) {
+        return NextResponse.json({ ok: false, code: "not_enabled" }, { status: 403 });
+      }
+      const team = body.team === null ? null : normaliseTeam(body.team);
+      if (body.team !== null && !team) {
+        // The panel never sends this (its Save is disabled until a member has both).
+        return NextResponse.json({ ok: false, code: "invalid_team" }, { status: 400 });
+      }
+      const base = { ...((updates.config as Record<string, unknown> | undefined) ?? agent.config ?? {}) };
+      if (team) base.team = team;
+      else delete base.team;
+      updates.config = base;
     }
 
     // AG1 Κ3: credit cap — integer ≥ 0, or null to remove.

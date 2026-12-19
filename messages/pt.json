@@ -2343,6 +2343,29 @@
         "creditCapHint": "Créditos máximos que este agente pode gastar em todas as execuções",
         "noCap": "Sem limite",
         "capReached": "Limite de créditos atingido"
+      },
+      "team": {
+        "title": "Equipa",
+        "hint": "Em vez de um, escrevem à vez até quatro membros com o seu próprio papel. Um revisor pode ler o resultado e pedir uma correção.",
+        "presets": {
+          "research": "Análise + texto",
+          "marketing": "Equipa de marketing",
+          "analysis": "Números + consultor"
+        },
+        "namePlaceholder": "Papel (ex.: Investigador)",
+        "briefPlaceholder": "O que este membro faz",
+        "modelLabel": "Modelo",
+        "model": {
+          "strong": "cuidadoso (o do agente)",
+          "fast": "rápido, mais barato"
+        },
+        "remove": "Remover membro",
+        "add": "Adicionar membro",
+        "review": "Revisor: lê o resultado e pede uma correção se for preciso",
+        "calls": "Até {count} chamadas de escrita por execução; a reserva cresce em proporção e só se cobra o custo real.",
+        "single": "Sem equipa: escreve um.",
+        "save": "Guardar equipa",
+        "clear": "Sem equipa"
       }
     },
     "publishing": {

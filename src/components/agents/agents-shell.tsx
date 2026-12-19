@@ -1,5 +1,7 @@
 "use client";
 
+import { AgentTeamPanel } from "@/components/agents/agent-team-panel";
+import { normaliseTeam } from "@/lib/agents/agent-team";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -233,6 +235,7 @@ export function AgentsShell({
   capped,
   cap,
   initialAgent,
+  canTeam = false,
 }: {
   agents: UserAgent[];
   runs: AgentRun[];
@@ -271,6 +274,8 @@ export function AgentsShell({
    * cheap route has to be offered BEFORE the expensive builder runs.
    */
   initialAgent?: string;
+  /** The switch "agent-teams" (lib/flags/flags.ts): the team panel below. */
+  canTeam?: boolean;
 }) {
   const t = useTranslations("dashboard.agents");
   // A limit the route named, with the time it opens again, in the reader's
@@ -1671,6 +1676,15 @@ export function AgentsShell({
                   </div>
                   <p className="mt-1.5 text-[11px] leading-relaxed text-muted">{t("shell.toolsNone")}</p>
                 </div>
+
+                {canTeam ? (
+                  <AgentTeamPanel
+                    key={selected.id}
+                    initial={normaliseTeam(selected.config?.team)}
+                    busy={busyId === selected.id}
+                    onSave={(team) => void patchAgent(selected, { team }, t("updateSuccess"))}
+                  />
+                ) : null}
 
                 <div data-testid="agents-panel-caps">
                   <p className="mb-1.5 text-xs font-medium text-foreground">{t("shell.capsTitle")}</p>

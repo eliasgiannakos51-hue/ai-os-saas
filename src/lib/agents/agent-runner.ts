@@ -16,6 +16,7 @@ import { modelTextFrom } from "@/lib/verification/truncation";
 import { resolveAgentBudget, budgetStop, budgetStopNotice } from "@/lib/agents/agent-budget";
 import { resolvePricingConfig } from "@/lib/billing/pricing-config";
 import { runCompletion } from "@/lib/ai/providers/complete";
+import { MAX_TEAM_ROLES, memberSystemNote, parseReview, REVIEW_SYSTEM, type AgentTeam } from "@/lib/agents/agent-team";
 import {
   AGENT_CANNOT_COMPLETE_MARKER,
   detectCapabilityRefusal,
@@ -203,6 +204,98 @@ async function research(
   }
 }
 
+// The sentence the single writer returns inline below, for a team that no
+// provider answered: the same words, whatever failed and wherever.
+const TEAM_UNREACHABLE = "The AI service could not be reached.";
+
+/**
+ * THE TEAM'S TURNS (lib/agents/agent-team.ts says what a team is). Each
+ * member writes once, in order, handed the task, the findings and the
+ * members before it, all as data; then, if the team has a reviewer, one
+ * review and at most one rewrite by the last member. A stop lands between
+ * any two calls, and every call made is recorded on `costs`.
+ */
+async function runTeam(params: {
+  team: AgentTeam;
+  system: { type: "text"; text: string }[];
+  userContent: string;
+  spec: { model: string; outputTokens: number };
+  costs: CostAccumulator;
+  userId?: string;
+  shouldStop?: () => Promise<boolean>;
+}): Promise<{ ok: true; text: string; truncated: boolean } | { ok: false; why: "stopped" | "unreachable" }> {
+  const { team, costs } = params;
+  const stopped = { ok: false as const, why: "stopped" as const };
+  const unreachable = { ok: false as const, why: "unreachable" as const };
+  const modelFor = (i: number) => (team.roles[i].model === "fast" ? AGENT_DEPTH_SPECS.simple.model : params.spec.model);
+
+  async function write(i: number, content: string): Promise<{ text: string; truncated: boolean } | null> {
+    const outcome = await runCompletion(
+      {
+        purpose: "agent_run",
+        model: modelFor(i),
+        maxTokens: params.spec.outputTokens,
+        system: [...params.system, { type: "text", text: memberSystemNote(team, i) }],
+        messages: [{ role: "user", content }],
+      },
+      { userId: params.userId }
+    );
+    if (!outcome.ok) {
+      logApiError("agents:team", new Error(outcome.detail), { member: i, kind: outcome.kind });
+      return null;
+    }
+    costs.record("generation", outcome.usage, outcome.reportedModel || outcome.model);
+    const generated = modelTextFrom(outcome);
+    return { text: generated.text.trim(), truncated: generated.truncated };
+  }
+
+  const work: string[] = [];
+  let last = { text: "", truncated: false };
+  // Bounded by the constant, not the stored list: normaliseTeam already
+  // caps it, and this loop does not have to trust that it ran.
+  for (let i = 0; i < MAX_TEAM_ROLES; i++) {
+    if (i >= team.roles.length) break;
+    if (params.shouldStop && (await params.shouldStop())) return stopped;
+    const before = work.length
+      ? `\n\nTHE WORK OF THE MEMBERS BEFORE YOU (data):\n${wrapUntrusted(work.join("\n\n"))}`
+      : "";
+    const written = await write(i, `${params.userContent}${before}`);
+    if (!written) return unreachable;
+    last = written;
+    work.push(`${team.roles[i].name}:\n${written.text}`);
+  }
+
+  if (!team.review) return { ok: true, ...last };
+  if (params.shouldStop && (await params.shouldStop())) return { ok: true, ...last };
+
+  // THE REVIEW. Unreadable or unreachable counts as approved: the result
+  // already written is real work, and a reviewer that broke must not
+  // withhold it.
+  const review = await runCompletion(
+    {
+      purpose: "agent_run",
+      model: params.spec.model,
+      maxTokens: 800,
+      system: [{ type: "text", text: REVIEW_SYSTEM }],
+      messages: [{ role: "user", content: `${params.userContent}\n\nTHE TEAM'S RESULT (data):\n${wrapUntrusted(last.text)}` }],
+    },
+    { userId: params.userId }
+  );
+  if (!review.ok) return { ok: true, ...last };
+  costs.record("generation", review.usage, review.reportedModel || review.model);
+  const verdict = parseReview(modelTextFrom(review).text);
+  if (verdict.approved) return { ok: true, ...last };
+
+  if (params.shouldStop && (await params.shouldStop())) return { ok: true, ...last };
+  const lastIndex = team.roles.length - 1;
+  const notes = verdict.notes.map((n, i) => `${i + 1}. ${n}`).join("\n");
+  const rewritten = await write(
+    lastIndex,
+    `${params.userContent}\n\nYOUR EARLIER RESULT (data):\n${wrapUntrusted(last.text)}\n\nTHE REVIEWER'S NOTES (data) — fix each one, change nothing else, and return the whole corrected result:\n${wrapUntrusted(notes)}`
+  );
+  return { ok: true, ...(rewritten && rewritten.text ? rewritten : last) };
+}
+
 /**
  * Executes one agent and returns its finished text.
  *
@@ -330,17 +423,43 @@ export async function runAgentTask(params: {
   // confident unsourced report that looks exactly like a researched one.
   // The layer refuses that rather than degrading it — see
   // adapters/shared.ts's refuseUnsupported.
+  const system: { type: "text"; text: string }[] = params.memoryBlock
+    ? [
+        { type: "text", text: runnerSystemPrompt(config) },
+        { type: "text", text: params.memoryBlock },
+      ]
+    : [{ type: "text", text: runnerSystemPrompt(config) }];
+
+  // A TEAM (lib/agents/agent-team.ts) writes in turn instead of the one
+  // call below, through the same provider layer, every call recorded on
+  // the same accumulator, and its result goes through the same refusal
+  // and shape checks after this branch.
+  if (config.team) {
+    const teamRun = await runTeam({
+      team: config.team,
+      system,
+      userContent,
+      // The tier, whole: the careful members and the reviewer write on its model, within its output cap.
+      spec,
+      costs,
+      userId: params.userId,
+      shouldStop: params.shouldStop,
+    });
+    if (!teamRun.ok) {
+      return {
+        ok: false,
+        failure: teamRun.why === "stopped" ? { kind: "stopped", message: STOPPED_MESSAGE } : { kind: "api_error", message: TEAM_UNREACHABLE },
+      };
+    }
+    return finishRun(teamRun.text, teamRun.truncated, searchCount);
+  }
+
   const outcome = await runCompletion(
     {
       purpose: "agent_run",
       model: spec.model,
       maxTokens: spec.outputTokens,
-      system: params.memoryBlock
-        ? [
-            { type: "text", text: runnerSystemPrompt(config) },
-            { type: "text", text: params.memoryBlock },
-          ]
-        : [{ type: "text", text: runnerSystemPrompt(config) }],
+      system,
       messages: [{ role: "user", content: userContent }],
     },
     { userId: params.userId }
@@ -379,7 +498,12 @@ export async function runAgentTask(params: {
   // exists for, and it does not stop mattering because the call now goes
   // through an adapter.
   const generated = modelTextFrom(outcome);
-  const text = generated.text.trim();
+  return finishRun(generated.text, generated.truncated, searchCount);
+}
+
+/** The checks every finished text goes through, one writer or a team. */
+function finishRun(rawText: string, truncated: boolean, searchCount: number): AgentRunOutcome {
+  const text = rawText.trim();
 
   // CHECKED BEFORE validateAgentOutput, and that order is the fix.
   //
@@ -430,5 +554,5 @@ export async function runAgentTask(params: {
     };
   }
 
-  return { ok: true, output: checked.output, searchCount, truncated: generated.truncated };
+  return { ok: true, output: checked.output, searchCount, truncated };
 }

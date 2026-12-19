@@ -2343,6 +2343,29 @@
         "creditCapHint": "Crediti massimi che questo agente può spendere in tutte le esecuzioni",
         "noCap": "Senza limite",
         "capReached": "Limite crediti raggiunto"
+      },
+      "team": {
+        "title": "Squadra",
+        "hint": "Invece di uno, scrivono a turno fino a quattro membri con un proprio ruolo. Un revisore può leggere il risultato e chiedere una correzione.",
+        "presets": {
+          "research": "Analisi + testo",
+          "marketing": "Squadra marketing",
+          "analysis": "Numeri + consulente"
+        },
+        "namePlaceholder": "Ruolo (es. Ricercatore)",
+        "briefPlaceholder": "Cosa fa questo membro",
+        "modelLabel": "Modello",
+        "model": {
+          "strong": "accurato (quello dell’agente)",
+          "fast": "veloce, più economico"
+        },
+        "remove": "Rimuovi membro",
+        "add": "Aggiungi membro",
+        "review": "Revisore: legge il risultato e chiede una correzione se serve",
+        "calls": "Fino a {count} chiamate di scrittura per esecuzione; la prenotazione cresce di conseguenza, si addebita solo il costo reale.",
+        "single": "Senza squadra: scrive uno.",
+        "save": "Salva squadra",
+        "clear": "Senza squadra"
       }
     },
     "publishing": {

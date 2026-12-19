@@ -2343,6 +2343,29 @@
         "creditCapHint": "Maximale Credits, die dieser Agent über alle Ausführungen ausgeben darf",
         "noCap": "Kein Limit",
         "capReached": "Credit-Limit erreicht"
+      },
+      "team": {
+        "title": "Team",
+        "hint": "Statt eines Schreibers schreiben bis zu vier Mitglieder mit eigener Rolle nacheinander. Ein Prüfer kann das Ergebnis lesen und eine Korrektur verlangen.",
+        "presets": {
+          "research": "Analyse + Text",
+          "marketing": "Marketing-Team",
+          "analysis": "Zahlen + Berater"
+        },
+        "namePlaceholder": "Rolle (z. B. Rechercheur)",
+        "briefPlaceholder": "Was dieses Mitglied tut",
+        "modelLabel": "Modell",
+        "model": {
+          "strong": "sorgfältig (das des Agenten)",
+          "fast": "schnell, günstiger"
+        },
+        "remove": "Mitglied entfernen",
+        "add": "Mitglied hinzufügen",
+        "review": "Prüfer: liest das Ergebnis und verlangt bei Bedarf eine Korrektur",
+        "calls": "Bis zu {count} Schreibaufrufe pro Lauf; die Reservierung wächst entsprechend, berechnet wird nur, was es wirklich gekostet hat.",
+        "single": "Kein Team: ein Schreiber.",
+        "save": "Team speichern",
+        "clear": "Kein Team"
       }
     },
     "publishing": {

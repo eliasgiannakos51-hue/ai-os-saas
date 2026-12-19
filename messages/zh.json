@@ -2343,6 +2343,29 @@
         "creditCapHint": "此代理在所有运行中可使用的最大积分",
         "noCap": "无限制",
         "capReached": "已达积分上限"
+      },
+      "team": {
+        "title": "团队",
+        "hint": "不再由一人撰写，而是最多四名各有角色的成员轮流撰写。审阅者可以阅读结果并要求修改一次。",
+        "presets": {
+          "research": "分析＋写作",
+          "marketing": "营销团队",
+          "analysis": "数据＋顾问"
+        },
+        "namePlaceholder": "角色（如：研究员）",
+        "briefPlaceholder": "该成员负责什么",
+        "modelLabel": "模型",
+        "model": {
+          "strong": "细致（代理自身的模型）",
+          "fast": "快速、更便宜"
+        },
+        "remove": "移除成员",
+        "add": "添加成员",
+        "review": "审阅者：阅读结果，必要时要求修改一次",
+        "calls": "每次运行最多 {count} 次写作调用；预留额度相应增加，只按实际成本收费。",
+        "single": "无团队：由一人撰写。",
+        "save": "保存团队",
+        "clear": "无团队"
       }
     },
     "publishing": {

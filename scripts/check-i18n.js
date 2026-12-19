@@ -71,6 +71,8 @@ const LOCALE_ALLOWED = new Set([
   "fr:dashboard.images.design.design",
   "de:dashboard.images.design.design",
   "pt:dashboard.images.design.design",
+  // "Team" is the German word for a team (2026-12-19, the Agents team panel).
+  "de:dashboard.agents.team.title",
   "de:adminDashboard.revenue.status",
   "fr:adminDashboard.revenue.date",
   "fr:adminDashboard.revenue.net",

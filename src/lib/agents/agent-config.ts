@@ -1,3 +1,4 @@
+import { normaliseTeam, type AgentTeam } from "@/lib/agents/agent-team";
 import { validateAgentCron, isValidTimeZone } from "@/lib/agents/cron-expression";
 import {
   DELIVERY_CHANNELS,
@@ -97,6 +98,9 @@ export type AgentConfigJson = {
   /** IDs of the tools this agent is allowed to use (from AGENT_TOOLS).
    *  Absent means no tools; the UI saves the selection. */
   enabledToolIds?: string[];
+  /** Members who write in turn, and an optional reviewer (lib/agents/agent-team.ts).
+   *  Absent is a single writer, which is every agent made before it. */
+  team?: AgentTeam;
 };
 
 export type AgentDraft = {
@@ -191,6 +195,8 @@ export function normaliseAgentConfig(raw: Partial<AgentConfigJson> | null | unde
         ? source.language.trim().slice(0, 20)
         : "en",
     ...(typeof source.builderSummary === "string" ? { builderSummary: source.builderSummary } : {}),
+    // Re-read, never trusted: a jsonb column can hold any shape.
+    ...(normaliseTeam(source.team) ? { team: normaliseTeam(source.team)! } : {}),
   };
 }
 

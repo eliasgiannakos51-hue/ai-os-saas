@@ -105,7 +105,8 @@ export async function trySubmitAsBatch(params: {
     {
       triggerSource: "schedule",
       intervalMinutes: agentIntervalMinutes(agent, now),
-      batchOptOut: normaliseAgentConfig(agent.config).batchOptOut === true,
+      // A team (lib/agents/agent-team.ts) is several calls in turn, which one batch request cannot be.
+      batchOptOut: normaliseAgentConfig(agent.config).batchOptOut === true || Boolean(normaliseAgentConfig(agent.config).team),
       needsWebSearch: normaliseAgentConfig(agent.config).needsWebSearch,
       hasOutstandingBatch: (outstanding?.length ?? 0) > 0,
     },

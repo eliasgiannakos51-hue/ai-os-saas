@@ -119,11 +119,22 @@ console.log("\n== 4. stopping is not failing ==");
   // property was untouched — the same failure mode the comment above
   // describes, one layer along. The write call is the one that asks for
   // `purpose: "agent_run"`; the research pass asks for "research".
-  const writeCalls = (runner.match(/purpose: "agent_run"/g) ?? []).length;
-  ok(`there is exactly one write call in the runner (${writeCalls})`, writeCalls === 1);
+  // A TEAM (2026-12-19, lib/agents/agent-team.ts) writes in runTeam, which
+  // is DEFINED above runAgentTask and CALLED below the budget check. So the
+  // claim is held per function: runAgentTask has exactly one write of its
+  // own, the only other writes live inside runTeam, and both the write and
+  // the call to runTeam come after budgetStop.
+  const taskBody = runner.slice(runner.indexOf("export async function runAgentTask("), runner.indexOf("function finishRun("));
+  const teamBody = runner.slice(runner.indexOf("async function runTeam("), runner.indexOf("export async function runAgentTask("));
+  const writeCalls = (taskBody.match(/purpose: "agent_run"/g) ?? []).length;
+  const allWrites = (runner.match(/purpose: "agent_run"/g) ?? []).length;
+  ok(`there is exactly one write call in runAgentTask (${writeCalls}), and every other is the team's (${allWrites - writeCalls})`,
+    writeCalls === 1 && allWrites - writeCalls === (teamBody.match(/purpose: "agent_run"/g) ?? []).length);
   ok(
-    "the budget is checked BEFORE it, not after both calls",
-    runner.indexOf("budgetStop(") > 0 && runner.indexOf("budgetStop(") < runner.indexOf('purpose: "agent_run"')
+    "the budget is checked BEFORE it, not after both calls — and before the team is asked to write",
+    taskBody.indexOf("budgetStop(") > 0 &&
+      taskBody.indexOf("budgetStop(") < taskBody.indexOf('purpose: "agent_run"') &&
+      taskBody.indexOf("budgetStop(") < taskBody.indexOf("await runTeam(")
   );
   // The research call is the CHEAP half and comes first by design; the
   // ordering above is only meaningful if the research call is genuinely

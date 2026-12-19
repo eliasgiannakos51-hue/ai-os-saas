@@ -689,9 +689,17 @@ ok("flattenSystem joins the blocks in order, losing nothing",
       stripTs(src("src/lib/agents/agent-runner.ts"))
     ),
     stripTs(src("src/lib/agents/agent-runner.ts")).split("\n").filter((l) => l.includes("costs.record")).join(" | "));
+  // PER CALL SITE since 2026-12-19: a team (lib/agents/agent-team.ts)
+  // added a second writer and a second copy of the sentence, and a check
+  // that counted "at least one" could no longer see the first one change.
+  const recordLines = stripTs(runner).split("\n").filter((l) => l.includes('costs.record("generation"'));
+  ok("...and so does every other writing call in it (a team member, the reviewer)",
+    recordLines.length >= 2 && recordLines.every((l) => /costs\.record\("generation", (\w+)\.usage, \1\.reportedModel \|\| \1\.model\)/.test(l)),
+    recordLines.join(" | "));
   ok("the agent runner returns the SAME user-facing sentence whatever failed",
-    (runner.match(/The AI service could not be reached\./g) ?? []).length >= 1 &&
-    !/outcome\.detail/.test(runner.split("failure: {")[1] ?? ""),
+    /failure: \{ kind: "api_error", message: "The AI service could not be reached\." \}/.test(runner) &&
+    /const TEAM_UNREACHABLE = "The AI service could not be reached\.";/.test(runner) &&
+    !/message:[^\n]*outcome\.detail/.test(runner),
     "the provider detail must not reach the failure message");
 }
 

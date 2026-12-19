@@ -1,3 +1,5 @@
+import { teamWriteCalls } from "@/lib/agents/agent-team";
+import { isFeatureOn } from "@/lib/flags/flags";
 import "server-only";
 import { sendPushToUser } from "@/lib/push/web-push";
 import { memoryPromptFor } from "@/lib/memory/store";
@@ -127,8 +129,11 @@ export function estimateAgentRun(params: {
   /** Omitted, this prices the standard tier — which is what an agent
    *  with no depth recorded actually runs as. */
   depth?: AgentDepth;
+  /** Writing calls one run can make (lib/agents/agent-team.ts teamWriteCalls); 1 for a single writer. */
+  teamCalls?: number;
 }) {
   const config = resolvePricingConfig();
+  const calls = Math.max(1, Math.floor(params.teamCalls ?? 1));
   const depth = parseAgentDepth(params.depth);
   const spec = AGENT_DEPTH_SPECS[depth];
   const single = estimateForAction(
@@ -146,9 +151,12 @@ export function estimateAgentRun(params: {
     config,
     params.accountCreditPriceEur
   );
+  // A TEAM is priced as that many whole runs: an over-estimate (the
+  // research is paid once), which is the safe direction for a hold. The
+  // charge is the real cost, settled afterwards.
   return {
-    estimatedCredits: single.estimatedCredits,
-    reserveCredits: single.reserveCredits * AGENT_MAX_ATTEMPTS,
+    estimatedCredits: single.estimatedCredits * calls,
+    reserveCredits: single.reserveCredits * AGENT_MAX_ATTEMPTS * calls,
   };
 }
 
@@ -269,7 +277,12 @@ export async function executeAgent(params: {
         await getPurchasedPackCreditPriceEur(userId),
         pricingConfig
       );
-  const agentConfig = normaliseAgentConfig(agent.config);
+  const storedConfig = normaliseAgentConfig(agent.config);
+  // A team runs only while its switch is open for this account
+  // (lib/flags/flags.ts "agent-teams"); closed, the same agent runs as one
+  // writer, which is how the owner takes it back without touching a row.
+  const agentConfig =
+    storedConfig.team && !(await isFeatureOn("agent-teams", user)) ? { ...storedConfig, team: undefined } : storedConfig;
   // ONE depth for the whole execution — the hold, the run and the
   // receipt. Reading the override in one place and passing it down is
   // what stops a run being HELD at standard and EXECUTED at deep.
@@ -279,6 +292,7 @@ export async function executeAgent(params: {
     needsWebSearch: agentConfig.needsWebSearch,
     accountCreditPriceEur,
     planSlug: plan?.slug ?? null,
+    teamCalls: teamWriteCalls(agentConfig.team),
     depth: runDepth,
   });
 

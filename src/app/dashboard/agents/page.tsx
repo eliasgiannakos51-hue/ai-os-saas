@@ -1,3 +1,4 @@
+import { isFeatureOn } from "@/lib/flags/flags";
 import { pageTitle } from "@/lib/page-title";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -94,7 +95,7 @@ export default async function AgentsPage(
   // RLS scopes both reads to this user's own rows; the explicit user_id
   // filter is belt-and-braces, and it is also what makes the composite
   // indexes on (user_id, ...) usable.
-  const [{ data: agents, error: agentsError }, { data: runs, error: runsError }] = await Promise.all([
+  const [{ data: agents, error: agentsError }, { data: runs, error: runsError }, canTeam] = await Promise.all([
     supabase
       .from("user_agents")
       .select("*")
@@ -109,6 +110,8 @@ export default async function AgentsPage(
       .eq("user_id", user.id)
       .order("started_at", { ascending: false })
       .limit(RUN_HISTORY_LIMIT),
+    // The team panel (components/agents/agent-team-panel.tsx), behind its switch.
+    isFeatureOn("agent-teams", user),
   ]);
 
   // THE SLACK CHANNELS THE AGENT MAY BE POINTED AT, resolved server-side
@@ -233,6 +236,7 @@ export default async function AgentsPage(
         // STARTED ON ARRIVAL. Clamped rather than trusted: this comes out
         // of a URL anyone can edit.
         initialAgent={readExampleParam(searchParams.agent)}
+        canTeam={canTeam}
       />
     </div>
   );

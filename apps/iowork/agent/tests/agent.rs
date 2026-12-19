@@ -590,3 +590,23 @@ fn emails_to_a_list_read_one_to_three_text_files_inside_the_folders() {
         assert_eq!(a.receive(cmd(id, "email_many", args)).status, "refused", "{id}");
     }
 }
+
+#[test]
+fn one_list_with_every_new_kind_as_ionexa_sends_it_is_read_whole() {
+    // 2026-12-19: the shapes src/lib/iowork/commands.ts stores (email «to»
+    // as a list, rename_many «start» as text), all in ONE confirmed list.
+    let (_docs, mut a) = setup();
+    let steps = json!([
+        { "kind": "create_dir", "args": { "path": "Documents/Τεστ" } },
+        { "kind": "make_file", "args": { "task": "λογότυπο", "path": "Documents/Τεστ/Λογότυπο.svg" } },
+        { "kind": "make_file", "args": { "task": "μετάφρασε", "path": "Documents/Τεστ/en.docx", "sources": ["Documents/reports/q3.txt"] } },
+        { "kind": "email", "args": { "to": ["maria@example.gr"], "subject": "Γεια", "body": "Κείμενο" } },
+        { "kind": "email_many", "args": { "task": "ευχαριστήριο", "sources": ["Documents/reports/q3.txt"] } },
+        { "kind": "rename_many", "args": { "folder": "Documents/reports", "match": "*.txt", "template": "Αναφορά {n:3}", "order": "date", "start": "1" } },
+        { "kind": "download", "args": { "url": "https://x.gr/a.pdf", "folder": "Documents" } },
+        { "kind": "research", "args": { "task": "SEO στο fournos.gr", "path": "Documents/Τεστ/seo.md" } },
+        { "kind": "open_folder", "args": { "path": "Documents" } }
+    ]);
+    let r = a.receive(cmd("all1", "batch", json!({ "steps": steps })));
+    assert_eq!(r.status, "awaiting_approval", "{:?}", r);
+}

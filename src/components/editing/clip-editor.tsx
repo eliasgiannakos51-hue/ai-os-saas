@@ -123,7 +123,7 @@ export const ClipEditor = forwardRef<ClipEditorHandle, { file: File; onSay: (tex
         <section className="space-y-2">
           <p className="text-xs font-semibold text-foreground">{t("look")}</p>
           <label className="flex min-h-[44px] items-center gap-2 text-xs text-foreground">
-            <input type="checkbox" checked={vertical} onChange={(e) => { setVertical(e.target.checked); setMade({}); }} data-testid="clip-vertical" />
+            <input type="checkbox" checked={vertical} onChange={(e) => { setVertical(e.target.checked); setMade({}); }} data-testid="clip-vertical" className="accent-foreground" />
             {t("vertical")}
           </label>
           <div className="flex flex-wrap gap-1">

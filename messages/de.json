@@ -3815,7 +3815,8 @@
           "note": "Funktioniert bei einem schlichten, gleichmäßigen Hintergrund (z. B. ein Produkt auf Weiß). Eine Person vor unruhigem Hintergrund braucht einen Bild-Schlüssel.",
           "notFound": "Ich habe keinen gleichmäßigen Hintergrund gefunden. Erhöhe die Toleranz oder nimm ein Foto mit schlichtem Hintergrund.",
           "done": "{share} % des Bildes wurden als Hintergrund entfernt."
-        }
+        },
+        "placeholder": "Sag, was passieren soll, z. B. „schwarz-weiß“, „Hintergrund entfernen“…"
       }
     },
     "automations": {
@@ -4302,7 +4303,18 @@
           "aiClassify": "Wenn eine neue E-Mail eintrifft, klassifiziere sie als dringend oder nicht, und benachrichtige mich bei Dringend",
           "socialPost": "Jeden Tag um 12, lese die neuesten RSS-Nachrichten und erstelle einen Social-Media-Post"
         },
-        "paste": "Alles einfügen"
+        "paste": "Alles einfügen",
+        "simple": "Einfach",
+        "premium": "Erweitert",
+        "links": "Link",
+        "short": {
+          "leadEmail": "E-Mails → Leads",
+          "formSheet": "Formular → Sheets",
+          "orderSlack": "Bestellungen → Slack",
+          "scheduleReport": "Finanzen → Telegram",
+          "aiClassify": "E-Mail → sortieren",
+          "socialPost": "RSS → Beitrag"
+        }
       },
       "nodeEdit": {
         "settings": "Einstellungen",

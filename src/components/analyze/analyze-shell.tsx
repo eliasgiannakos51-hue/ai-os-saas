@@ -173,9 +173,12 @@ export function AnalyzeShell({
     } else if (requestedFile) {
       setMode("files");
       setPane("work");
-    } else if (!mode) {
+    } else if (!mode && files.length > 0) {
       // Files always opened its manager on a computer with nothing
-      // specific requested; that default survives the merge.
+      // specific requested; that default survives the merge — but only
+      // when there is a file to manage. With none, the open panel said
+      // "no files yet" across two thirds of the screen and hid the
+      // landing's question and examples (seen 2026-12-19, 1440 wide).
       setMode("files");
       setPane("work");
     }

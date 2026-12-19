@@ -3815,7 +3815,8 @@
           "note": "Funziona su uno sfondo semplice e uniforme (ad es. un prodotto su bianco). Una persona su uno sfondo complesso richiede una chiave immagine.",
           "notFound": "Non ho trovato uno sfondo uniforme. Alza la tolleranza o prova una foto con sfondo semplice.",
           "done": "Il {share}% dell’immagine è stato tolto come sfondo."
-        }
+        },
+        "placeholder": "Di’ cosa fare, ad es. «bianco e nero», «togli lo sfondo»…"
       }
     },
     "automations": {
@@ -4302,7 +4303,18 @@
           "aiClassify": "Quando arriva una nuova email, classificala come urgente o no, e avvisami se urgente",
           "socialPost": "Ogni giorno alle 12, leggi le ultime notizie RSS e crea un post per i social media"
         },
-        "paste": "Incolla qualsiasi cosa"
+        "paste": "Incolla qualsiasi cosa",
+        "simple": "Semplice",
+        "premium": "Avanzata",
+        "links": "Link",
+        "short": {
+          "leadEmail": "Email → contatti",
+          "formSheet": "Modulo → Sheets",
+          "orderSlack": "Ordini → Slack",
+          "scheduleReport": "Finanze → Telegram",
+          "aiClassify": "Email → ordina",
+          "socialPost": "RSS → pubblicazione"
+        }
       },
       "nodeEdit": {
         "settings": "Impostazioni",

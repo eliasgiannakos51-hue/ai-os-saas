@@ -46,6 +46,14 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // «Simple» is the French word too (Automations' landing tier toggle,
+  // 2026-12-19) — the others have their own (Απλός, Einfach, Sencilla…).
+  "fr:dashboard.automations.landing.simple",
+  // «Link» is the German, Italian and Portuguese word in everyday use (the
+  // Automations landing's link tile, 2026-12-19) — el, es, fr, ar, ja, zh differ.
+  "de:dashboard.automations.landing.links",
+  "it:dashboard.automations.landing.links",
+  "pt:dashboard.automations.landing.links",
   // «minutes» is the French word too (Automations' «Σου γλίτωσε», the unit
   // beside the minutes field, 2026-11-05) — every other locale has its own
   // (λεπτά, Minuten, minutos, minuti, 分, 分钟, دقيقة), so it is this one.

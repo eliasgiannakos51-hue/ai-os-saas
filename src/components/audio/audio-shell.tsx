@@ -10,10 +10,11 @@ import { WorkController, stopWork } from "@/lib/work/client";
 import { estimateForAction } from "@/lib/billing/estimate";
 import { DEFAULTS } from "@/lib/billing/pricing-config";
 import { AUDIO_MODEL, MELODIC, composeMessage, composeSystemPrompt, scoreSeconds, type Score } from "@/lib/audio/score";
-import { SAMPLE_RATE, cleanRecording, renderScore, wavBytes, withoutCentre } from "@/lib/audio/render";
+import { SAMPLE_RATE, cleanRecording, peaksOf, renderScore, wavBytes, withoutCentre } from "@/lib/audio/render";
 
 type Mode = "music" | "effect" | "speech" | "clean";
-type Result = { title: string; url: string; seconds: number; note: string; name: string };
+type Result = { title: string; url: string; seconds: number; note: string; name: string; peaks: number[] };
+
 
 /**
  * AUDIO (2026-12-19, the owner's list of 510 and «δρόμος χωρίς κλειδί»).
@@ -68,7 +69,7 @@ export function AudioShell() {
 
   function keep(channels: Float32Array[], sampleRate: number, title: string, note: string) {
     const blob = new Blob([wavBytes(channels, sampleRate)], { type: "audio/wav" });
-    setResult({ title, url: URL.createObjectURL(blob), seconds: channels[0].length / sampleRate, note, name: `${title.replace(/[^\p{L}\p{N} _-]+/gu, "").trim() || "audio"}.wav` });
+    setResult({ title, url: URL.createObjectURL(blob), seconds: channels[0].length / sampleRate, note, name: `${title.replace(/[^\p{L}\p{N} _-]+/gu, "").trim() || "audio"}.wav`, peaks: peaksOf(channels) });
   }
 
   async function compose(text: string) {
@@ -180,7 +181,13 @@ export function AudioShell() {
           <div className="space-y-4" data-testid="audio-work">
             {result ? (
               <div className="space-y-2">
-                <audio controls src={result.url} className="w-full" data-testid="audio-player" />
+                <svg viewBox="0 0 96 40" preserveAspectRatio="none" className="h-24 w-full text-foreground" aria-hidden="true" data-testid="audio-shape">
+                  {result.peaks.map((p, i) => {
+                    const h = Math.max(0.6, p * 38);
+                    return <rect key={i} x={i + 0.15} y={20 - h / 2} width={0.7} height={h} rx={0.3} fill="currentColor" opacity={0.35 + p * 0.65} />;
+                  })}
+                </svg>
+                <audio controls src={result.url} className="w-full [color-scheme:dark]" data-testid="audio-player" />
                 <p className="text-xs text-muted">
                   {t("length", { seconds: Math.round(result.seconds) })} · {result.note}
                 </p>

@@ -3815,7 +3815,8 @@
           "note": "無地で均一な背景（白い背景の商品など）で使えます。複雑な背景の人物には画像キーが必要です。",
           "notFound": "均一な背景が見つかりませんでした。許容度を上げるか、無地の背景の写真をお試しください。",
           "done": "画像の{share}%を背景として消しました。"
-        }
+        },
+        "placeholder": "やりたいことを書いてください（例：「白黒」「背景を消す」）…"
       }
     },
     "automations": {
@@ -4302,7 +4303,18 @@
           "aiClassify": "新しいメールが届いたら、緊急か否か分類し、緊急なら通知して",
           "socialPost": "毎日12時にRSSの最新ニュースを読み、SNS投稿を作成して"
         },
-        "paste": "何でも貼り付け"
+        "paste": "何でも貼り付け",
+        "simple": "シンプル",
+        "premium": "高度",
+        "links": "リンク",
+        "short": {
+          "leadEmail": "メール → 見込み客",
+          "formSheet": "フォーム → Sheets",
+          "orderSlack": "注文 → Slack",
+          "scheduleReport": "財務 → Telegram",
+          "aiClassify": "メール → 仕分け",
+          "socialPost": "RSS → 投稿"
+        }
       },
       "nodeEdit": {
         "settings": "設定",

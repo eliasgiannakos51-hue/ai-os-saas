@@ -1220,15 +1220,10 @@ export function AutomationShell({
               </div>
 
               {/* Context inputs — files, links, paste */}
-              <div className="flex w-full max-w-sm justify-center gap-2">
-                <label className="flex flex-1 cursor-pointer flex-col items-center gap-1.5 rounded-card py-3.5 text-muted transition-colors hover:bg-panel-hover hover:text-foreground" style={{ background: "rgb(var(--panel) / 0.5)", border: "1px solid rgb(var(--border) / 0.3)" }}>
-                  <FileUp className="h-4 w-4" aria-hidden="true" />
-                  <span className="text-[10px] font-medium">Files</span>
-                  <input type="file" multiple className="hidden" onChange={(e) => { if (e.target.files?.length) composerRef.current?.focus(); e.target.value = ""; }} />
-                </label>
+              <div className="flex w-full max-w-[16rem] justify-center gap-2">
                 <button type="button" onClick={() => { composerRef.current?.setText?.("https://"); composerRef.current?.focus(); }} className="flex flex-1 flex-col items-center gap-1.5 rounded-card py-3.5 text-muted transition-colors hover:bg-panel-hover hover:text-foreground" style={{ background: "rgb(var(--panel) / 0.5)", border: "1px solid rgb(var(--border) / 0.3)" }}>
                   <Link2 className="h-4 w-4" aria-hidden="true" />
-                  <span className="text-[10px] font-medium">Links</span>
+                  <span className="text-[10px] font-medium">{t("landing.links")}</span>
                 </button>
                 <button type="button" onClick={() => composerRef.current?.focus()} className="flex flex-1 flex-col items-center gap-1.5 rounded-card py-3.5 text-muted transition-colors hover:bg-panel-hover hover:text-foreground" style={{ background: "rgb(var(--panel) / 0.5)", border: "1px solid rgb(var(--border) / 0.3)" }}>
                   <ClipboardPaste className="h-4 w-4" aria-hidden="true" />
@@ -1239,8 +1234,8 @@ export function AutomationShell({
               {/* Simple | Premium toggle */}
               <div className="flex flex-col items-center gap-2">
                 <div className="flex items-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
-                  <button type="button" onClick={() => setLandingTier("simple")} className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${landingTier === "simple" ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>Simple</button>
-                  <button type="button" onClick={() => setLandingTier("premium")} className={`inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${landingTier === "premium" ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}><Crown className="h-3 w-3" aria-hidden="true" /> Premium</button>
+                  <button type="button" onClick={() => setLandingTier("simple")} className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${landingTier === "simple" ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{t("landing.simple")}</button>
+                  <button type="button" onClick={() => setLandingTier("premium")} className={`inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${landingTier === "premium" ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}><Crown className="h-3 w-3" aria-hidden="true" /> {t("landing.premium")}</button>
                 </div>
                 <span className="text-[10px] text-muted">{landingTier === "simple" ? t("landing.simpleHint") : t("landing.premiumHint")}</span>
               </div>
@@ -1250,15 +1245,15 @@ export function AutomationShell({
                 <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">{t("landing.templates")}</span>
                 <div className="flex flex-wrap justify-center gap-1.5">
                   {[
-                    { emoji: "📧", short: "Emails → Leads", key: "leadEmail" as const },
-                    { emoji: "📋", short: "Form → Sheets", key: "formSheet" as const },
-                    { emoji: "🔔", short: "Orders → Slack", key: "orderSlack" as const },
-                    { emoji: "📅", short: "Finance → Telegram", key: "scheduleReport" as const },
-                    { emoji: "🤖", short: "Email → Classify", key: "aiClassify" as const },
-                    { emoji: "📱", short: "RSS → Social", key: "socialPost" as const },
-                  ].map(({ emoji, short, key }) => (
+                    { emoji: "📧", key: "leadEmail" as const },
+                    { emoji: "📋", key: "formSheet" as const },
+                    { emoji: "🔔", key: "orderSlack" as const },
+                    { emoji: "📅", key: "scheduleReport" as const },
+                    { emoji: "🤖", key: "aiClassify" as const },
+                    { emoji: "📱", key: "socialPost" as const },
+                  ].map(({ emoji, key }) => (
                     <button key={key} type="button" disabled={running !== null} onClick={() => send(t(`landing.tpl.${key}`))} className="rounded-full px-3.5 py-2 text-[11px] font-medium text-muted transition-colors hover:bg-panel-hover hover:text-foreground disabled:opacity-60" style={{ border: "1px solid rgb(var(--border) / 0.3)" }}>
-                      {emoji} {short}
+                      {emoji} {t(`landing.short.${key}`)}
                     </button>
                   ))}
                 </div>

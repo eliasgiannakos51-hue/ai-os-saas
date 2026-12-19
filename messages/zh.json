@@ -3815,7 +3815,8 @@
           "note": "适用于简单、均匀的背景（例如白底上的商品）。复杂背景中的人物需要图片密钥。",
           "notFound": "没有找到均匀的背景。调高容差，或换一张背景简单的照片。",
           "done": "已将图片的 {share}% 作为背景去掉。"
-        }
+        },
+        "placeholder": "说出要做什么，例如“黑白”“去掉背景”…"
       }
     },
     "automations": {
@@ -4302,7 +4303,18 @@
           "aiClassify": "当新邮件到达时，分类为紧急或非紧急，如果紧急则通知我",
           "socialPost": "每天12点阅读RSS最新新闻并创建社交媒体帖子"
         },
-        "paste": "粘贴任何内容"
+        "paste": "粘贴任何内容",
+        "simple": "简单",
+        "premium": "高级",
+        "links": "链接",
+        "short": {
+          "leadEmail": "邮件 → 潜在客户",
+          "formSheet": "表单 → Sheets",
+          "orderSlack": "订单 → Slack",
+          "scheduleReport": "财务 → Telegram",
+          "aiClassify": "邮件 → 分类",
+          "socialPost": "RSS → 帖子"
+        }
       },
       "nodeEdit": {
         "settings": "设置",

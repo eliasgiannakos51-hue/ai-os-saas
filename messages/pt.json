@@ -3815,7 +3815,8 @@
           "note": "Funciona com um fundo simples e uniforme (p. ex. um produto sobre branco). Uma pessoa sobre um fundo complexo precisa de uma chave de imagem.",
           "notFound": "Não encontrei um fundo uniforme. Sobe a tolerância ou experimenta uma foto com fundo simples.",
           "done": "{share}% da imagem foi retirado como fundo."
-        }
+        },
+        "placeholder": "Diz o que fazer, p. ex. «preto e branco», «tirar o fundo»…"
       }
     },
     "automations": {
@@ -4302,7 +4303,18 @@
           "aiClassify": "Quando um novo email chegar, classifique como urgente ou não, e me notifique se urgente",
           "socialPost": "Todos os dias às 12, leia as últimas notícias RSS e crie um post para redes sociais"
         },
-        "paste": "Cole qualquer coisa"
+        "paste": "Cole qualquer coisa",
+        "simple": "Simples",
+        "premium": "Avançada",
+        "links": "Link",
+        "short": {
+          "leadEmail": "E-mails → contactos",
+          "formSheet": "Formulário → Sheets",
+          "orderSlack": "Encomendas → Slack",
+          "scheduleReport": "Finanças → Telegram",
+          "aiClassify": "E-mail → classificar",
+          "socialPost": "RSS → publicação"
+        }
       },
       "nodeEdit": {
         "settings": "Configurações",

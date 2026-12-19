@@ -3815,7 +3815,8 @@
           "note": "Works on a plain, even background (e.g. a product on white). A person on a busy background needs an image key.",
           "notFound": "I found no even background. Raise the tolerance or try a photo with a plain background.",
           "done": "{share}% of the picture was removed as background."
-        }
+        },
+        "placeholder": "Say what to do, e.g. “black and white”, “remove the background”…"
       }
     },
     "automations": {
@@ -4302,7 +4303,18 @@
           "aiClassify": "When a new email arrives, classify it as urgent or not, and notify me if urgent",
           "socialPost": "Every day at 12:00, read the latest news from RSS and create a social media post"
         },
-        "paste": "Paste anything"
+        "paste": "Paste anything",
+        "simple": "Simple",
+        "premium": "Advanced",
+        "links": "Link",
+        "short": {
+          "leadEmail": "Emails → leads",
+          "formSheet": "Form → Sheets",
+          "orderSlack": "Orders → Slack",
+          "scheduleReport": "Finance → Telegram",
+          "aiClassify": "Email → sort",
+          "socialPost": "RSS → post"
+        }
       },
       "nodeEdit": {
         "settings": "Settings",

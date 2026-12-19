@@ -87,13 +87,13 @@ export function AgentTeamPanel({
         ))}
       </ol>
       {roles.length < MAX_TEAM_ROLES ? (
-        <button type="button" data-testid="agents-team-add" onClick={() => setRoles([...roles, { name: "", brief: "", model: "strong" }])} className="chip-link mt-2 min-h-[44px] text-xs">
+        <button type="button" data-testid="agents-team-add" onClick={() => setRoles([...roles, { name: "", brief: "", model: "strong" }])} className="chip-link mt-2 min-h-[44px] gap-1.5 text-xs">
           <Plus className="h-3.5 w-3.5" aria-hidden="true" />
           {t("add")}
         </button>
       ) : null}
       <label className="mt-2 flex items-center gap-2 text-xs text-muted">
-        <input type="checkbox" checked={review} onChange={(e) => setReview(e.target.checked)} data-testid="agents-team-review" />
+        <input type="checkbox" checked={review} onChange={(e) => setReview(e.target.checked)} data-testid="agents-team-review" className="accent-foreground" />
         {t("review")}
       </label>
       <p className="mt-1 text-[11px] text-muted" data-testid="agents-team-calls">

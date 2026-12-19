@@ -683,7 +683,7 @@ export function ImageShell({
             </span>
           ) : null
         }
-        placeholder={editing && chosen !== null ? t("placeholderEdit", { n: chosen + 1 }) : t("placeholder")}
+        placeholder={kind === "retouch" ? t("retouch.placeholder") : editing && chosen !== null ? t("placeholderEdit", { n: chosen + 1 }) : t("placeholder")}
         sending={running !== null}
         onSend={send}
         onStop={() => stopWork(abortRef.current)}

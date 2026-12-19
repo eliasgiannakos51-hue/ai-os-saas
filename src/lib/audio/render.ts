@@ -284,3 +284,16 @@ export async function withoutCentre(file: ArrayBuffer): Promise<{ channels: Floa
   for (let i = 0; i < l.length; i++) side[i] = (l[i] - r[i]) / 2;
   return { channels: normalise([side, side]), sampleRate: input.sampleRate };
 }
+
+/** The sound's shape, 96 bars: the loudest sample in each slice. Drawn above the player. */
+export function peaksOf(channels: Float32Array[], bars = 96): number[] {
+  const n = channels[0]?.length ?? 0;
+  const step = Math.max(1, Math.floor(n / bars));
+  const out: number[] = [];
+  for (let b = 0; b < bars; b++) {
+    let peak = 0;
+    for (const c of channels) for (let i = b * step; i < Math.min(n, (b + 1) * step); i += 8) peak = Math.max(peak, Math.abs(c[i]));
+    out.push(peak);
+  }
+  return out;
+}

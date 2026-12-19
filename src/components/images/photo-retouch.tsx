@@ -154,7 +154,7 @@ export const PhotoRetouch = forwardRef<PhotoRetouchHandle, { file: File; onSay: 
                 max={100}
                 value={sliders[k]}
                 onChange={(e) => setSliders({ ...sliders, [k]: Number(e.target.value) })}
-                className="block w-full"
+                className="block w-full accent-foreground"
                 data-testid={`photo-adjust-${k}`}
               />
             </label>
@@ -186,7 +186,7 @@ export const PhotoRetouch = forwardRef<PhotoRetouchHandle, { file: File; onSay: 
           <p className="text-xs font-semibold text-foreground">{t("background.title")}</p>
           <label className="block text-[11px] text-muted">
             {t("background.tolerance")} <span className="tabular-nums">{tolerance}</span>
-            <input type="range" min={5} max={80} value={tolerance} onChange={(e) => setTolerance(Number(e.target.value))} className="block w-full" />
+            <input type="range" min={5} max={80} value={tolerance} onChange={(e) => setTolerance(Number(e.target.value))} className="block w-full accent-foreground" />
           </label>
           <div className="flex flex-wrap gap-1">
             <button type="button" disabled={busy || !current} onClick={cutBackground} className={chip} data-testid="photo-background-remove">{t("background.remove")}</button>

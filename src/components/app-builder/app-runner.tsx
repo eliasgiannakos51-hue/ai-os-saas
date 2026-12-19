@@ -2,11 +2,19 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, Download, Trash2 } from "lucide-react";
 import type { AppCollection, AppDefinition, AppScreen } from "@/lib/apps/app-plan";
 import { readRecord, recordCells, type RecordData } from "@/lib/apps/app-records";
 import { useToast } from "@/components/toast/toast-context";
+
+/** A stored day ("2026-12-22") as the reader says it ("22 Δεκ 2026"). The
+ *  CSV keeps the stored form; recordCells in lib/apps/app-records.ts feeds both. */
+function dayLabel(cell: string, locale: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(cell);
+  if (!m) return cell;
+  return new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+}
 
 type Row = { id: string; data: RecordData; created_at: string };
 
@@ -169,6 +177,7 @@ function RecordForm({
 
 function RecordList({ appId, collection, onError }: { appId: string; collection: AppCollection; onError: (message: string) => void }) {
   const t = useTranslations("dashboard.appBuilder.run");
+  const locale = useLocale();
   const [rows, setRows] = useState<Row[] | null>(null);
   // A delete is two presses: the first arms it, the second removes the row for good.
   const [armed, setArmed] = useState<string | null>(null);
@@ -222,7 +231,7 @@ function RecordList({ appId, collection, onError }: { appId: string; collection:
             <thead>
               <tr className="text-muted">
                 {collection.fields.map((f) => (
-                  <th key={f.key} className="px-2 py-1 text-start font-medium">
+                  <th key={f.key} className="whitespace-nowrap px-2 py-1 text-start font-medium">
                     {f.label}
                   </th>
                 ))}
@@ -233,8 +242,8 @@ function RecordList({ appId, collection, onError }: { appId: string; collection:
               {rows.map((r) => (
                 <tr key={r.id} className="odd:bg-panel" data-testid="app-run-row">
                   {recordCells(collection, r.data).map((cell, i) => (
-                    <td key={i} className="px-2 py-1 text-foreground">
-                      {cell}
+                    <td key={i} className="whitespace-nowrap px-2 py-1 text-foreground">
+                      {collection.fields[i]?.type === "date" ? dayLabel(cell, locale) : cell}
                     </td>
                   ))}
                   <td className="px-2 py-1 text-end">

@@ -3815,7 +3815,8 @@
           "note": "Fonctionne sur un fond simple et uniforme (p. ex. un produit sur blanc). Une personne sur un fond chargé demande une clé d’image.",
           "notFound": "Je n’ai pas trouvé de fond uniforme. Augmente la tolérance ou essaie une photo au fond simple.",
           "done": "{share} % de l’image a été retiré comme arrière-plan."
-        }
+        },
+        "placeholder": "Dis quoi faire, p. ex. « noir et blanc », « enlever l’arrière-plan »…"
       }
     },
     "automations": {
@@ -4302,7 +4303,18 @@
           "aiClassify": "Quand un nouvel email arrive, classe-le comme urgent ou non, et notifie-moi si urgent",
           "socialPost": "Chaque jour à 12h, lis les dernières actualités RSS et crée un post pour les réseaux sociaux"
         },
-        "paste": "Collez n'importe quoi"
+        "paste": "Collez n'importe quoi",
+        "simple": "Simple",
+        "premium": "Avancée",
+        "links": "Lien",
+        "short": {
+          "leadEmail": "E-mails → prospects",
+          "formSheet": "Formulaire → Sheets",
+          "orderSlack": "Commandes → Slack",
+          "scheduleReport": "Finances → Telegram",
+          "aiClassify": "E-mail → trier",
+          "socialPost": "RSS → publication"
+        }
       },
       "nodeEdit": {
         "settings": "Réglages",

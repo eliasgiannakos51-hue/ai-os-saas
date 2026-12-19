@@ -3764,6 +3764,58 @@
         "photoNeedsKey": "Photos need the image key; designs already work.",
         "made": "{made, plural, one {# design ready} other {# designs ready}} — choose one to download it or change it in words.",
         "svgDownload": "Download SVG (vector)"
+      },
+      "retouch": {
+        "kind": "Edit a photo",
+        "hint": "Free, on your device: colour, light, styles, restoring, enlarging, background. The photo is never uploaded.",
+        "attach": "Add a photo",
+        "attachFirst": "Add a photo first.",
+        "loaded": "Ready. Use the tools on the right, or type e.g. “black and white”, “brighter”, “remove the background”.",
+        "done": "Done.",
+        "unknown": "I did not understand that. Try “black and white”, “sepia”, “brighter”, “more vivid colours”, “old photo”, “make it bigger”, “remove the background”.",
+        "free": "Free: it runs on your device.",
+        "scaled": "I scaled it to {side} pixels on the long side, so it stays quick.",
+        "unreadable": "I could not open this image.",
+        "working": "Working…",
+        "undo": "Undo",
+        "reset": "Start over",
+        "adjust": {
+          "title": "Light and colour",
+          "brightness": "Brightness",
+          "contrast": "Contrast",
+          "saturation": "Colour strength",
+          "warmth": "Warmth",
+          "apply": "Apply"
+        },
+        "style": {
+          "title": "Style",
+          "bw": "Black and white",
+          "noir": "Dramatic",
+          "sepia": "Sepia",
+          "vintage": "Vintage",
+          "pop": "Pop art",
+          "sketch": "Sketch",
+          "cool": "Cool",
+          "warm": "Warm"
+        },
+        "fix": {
+          "title": "Fix",
+          "restore": "Old photo",
+          "sharpen": "Sharpen",
+          "upscale": "Enlarge 2×",
+          "upscaleNote": "Enlarging makes the picture bigger, not more detailed."
+        },
+        "background": {
+          "title": "Background",
+          "tolerance": "Tolerance",
+          "remove": "Remove the background",
+          "white": "White",
+          "black": "Black",
+          "blur": "Blurred",
+          "note": "Works on a plain, even background (e.g. a product on white). A person on a busy background needs an image key.",
+          "notFound": "I found no even background. Raise the tolerance or try a photo with a plain background.",
+          "done": "{share}% of the picture was removed as background."
+        }
       }
     },
     "automations": {

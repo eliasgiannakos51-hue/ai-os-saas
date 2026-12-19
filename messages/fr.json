@@ -3764,6 +3764,58 @@
         "photoNeedsKey": "Les photos ont besoin de la clé image ; les designs marchent déjà.",
         "made": "{made, plural, one {# design prêt} other {# designs prêts}} — choisis-en un pour le télécharger ou le changer avec des mots.",
         "svgDownload": "Télécharger le SVG (vectoriel)"
+      },
+      "retouch": {
+        "kind": "Retoucher une photo",
+        "hint": "Gratuit, sur ton appareil : couleur, lumière, styles, restauration, agrandissement, arrière-plan. La photo n’est jamais envoyée.",
+        "attach": "Ajouter une photo",
+        "attachFirst": "Ajoute d’abord une photo.",
+        "loaded": "Prête. Utilise les outils à droite ou écris p. ex. « noir et blanc », « plus lumineux », « enlever l’arrière-plan ».",
+        "done": "C’est fait.",
+        "unknown": "Je n’ai pas compris. Essaie « noir et blanc », « sépia », « plus lumineux », « couleurs plus vives », « vieille photo », « plus grande », « enlever l’arrière-plan ».",
+        "free": "Gratuit : cela se fait sur ton appareil.",
+        "scaled": "Je l’ai réduite à {side} pixels sur le grand côté pour que cela reste rapide.",
+        "unreadable": "Je n’ai pas pu ouvrir cette image.",
+        "working": "En cours…",
+        "undo": "Annuler",
+        "reset": "Recommencer",
+        "adjust": {
+          "title": "Lumière et couleur",
+          "brightness": "Luminosité",
+          "contrast": "Contraste",
+          "saturation": "Intensité des couleurs",
+          "warmth": "Chaleur",
+          "apply": "Appliquer"
+        },
+        "style": {
+          "title": "Style",
+          "bw": "Noir et blanc",
+          "noir": "Dramatique",
+          "sepia": "Sépia",
+          "vintage": "Vintage",
+          "pop": "Pop art",
+          "sketch": "Croquis",
+          "cool": "Froid",
+          "warm": "Chaud"
+        },
+        "fix": {
+          "title": "Corriger",
+          "restore": "Vieille photo",
+          "sharpen": "Netteté",
+          "upscale": "Agrandir 2×",
+          "upscaleNote": "Agrandir rend l’image plus grande, pas plus détaillée."
+        },
+        "background": {
+          "title": "Arrière-plan",
+          "tolerance": "Tolérance",
+          "remove": "Enlever l’arrière-plan",
+          "white": "Blanc",
+          "black": "Noir",
+          "blur": "Flou",
+          "note": "Fonctionne sur un fond simple et uniforme (p. ex. un produit sur blanc). Une personne sur un fond chargé demande une clé d’image.",
+          "notFound": "Je n’ai pas trouvé de fond uniforme. Augmente la tolérance ou essaie une photo au fond simple.",
+          "done": "{share} % de l’image a été retiré comme arrière-plan."
+        }
       }
     },
     "automations": {

@@ -3764,6 +3764,58 @@
         "photoNeedsKey": "Fotos brauchen den Bild-Schlüssel; Designs funktionieren schon.",
         "made": "{made, plural, one {# Design fertig} other {# Designs fertig}} — wähle eines zum Herunterladen oder ändere es mit Worten.",
         "svgDownload": "SVG herunterladen (Vektor)"
+      },
+      "retouch": {
+        "kind": "Foto bearbeiten",
+        "hint": "Kostenlos, auf deinem Gerät: Farbe, Licht, Stile, Restaurieren, Vergrößern, Hintergrund. Das Foto wird nie hochgeladen.",
+        "attach": "Foto hinzufügen",
+        "attachFirst": "Füge zuerst ein Foto hinzu.",
+        "loaded": "Bereit. Nutze die Werkzeuge rechts oder schreib z. B. „schwarz-weiß“, „heller“, „Hintergrund entfernen“.",
+        "done": "Erledigt.",
+        "unknown": "Das habe ich nicht verstanden. Versuch „schwarz-weiß“, „Sepia“, „heller“, „kräftigere Farben“, „altes Foto“, „größer“, „Hintergrund entfernen“.",
+        "free": "Kostenlos: läuft auf deinem Gerät.",
+        "scaled": "Ich habe es auf {side} Pixel an der langen Seite verkleinert, damit es schnell bleibt.",
+        "unreadable": "Ich konnte dieses Bild nicht öffnen.",
+        "working": "Arbeite…",
+        "undo": "Rückgängig",
+        "reset": "Von vorn",
+        "adjust": {
+          "title": "Licht und Farbe",
+          "brightness": "Helligkeit",
+          "contrast": "Kontrast",
+          "saturation": "Farbstärke",
+          "warmth": "Wärme",
+          "apply": "Anwenden"
+        },
+        "style": {
+          "title": "Stil",
+          "bw": "Schwarz-weiß",
+          "noir": "Dramatisch",
+          "sepia": "Sepia",
+          "vintage": "Vintage",
+          "pop": "Pop-Art",
+          "sketch": "Skizze",
+          "cool": "Kühl",
+          "warm": "Warm"
+        },
+        "fix": {
+          "title": "Korrigieren",
+          "restore": "Altes Foto",
+          "sharpen": "Schärfen",
+          "upscale": "2× vergrößern",
+          "upscaleNote": "Vergrößern macht das Bild größer, nicht detailreicher."
+        },
+        "background": {
+          "title": "Hintergrund",
+          "tolerance": "Toleranz",
+          "remove": "Hintergrund entfernen",
+          "white": "Weiß",
+          "black": "Schwarz",
+          "blur": "Unscharf",
+          "note": "Funktioniert bei einem schlichten, gleichmäßigen Hintergrund (z. B. ein Produkt auf Weiß). Eine Person vor unruhigem Hintergrund braucht einen Bild-Schlüssel.",
+          "notFound": "Ich habe keinen gleichmäßigen Hintergrund gefunden. Erhöhe die Toleranz oder nimm ein Foto mit schlichtem Hintergrund.",
+          "done": "{share} % des Bildes wurden als Hintergrund entfernt."
+        }
       }
     },
     "automations": {

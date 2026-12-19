@@ -3764,6 +3764,58 @@
         "photoNeedsKey": "照片需要图像密钥；设计已经可以用。",
         "made": "{made, plural, other {# 个设计已完成}} — 选一个下载，或用文字修改。",
         "svgDownload": "下载 SVG（矢量）"
+      },
+      "retouch": {
+        "kind": "编辑照片",
+        "hint": "免费，在你的设备上：颜色、光线、风格、修复、放大、背景。照片不会上传。",
+        "attach": "添加照片",
+        "attachFirst": "请先添加照片。",
+        "loaded": "已就绪。使用右侧工具，或输入例如“黑白”“更亮”“去掉背景”。",
+        "done": "完成。",
+        "unknown": "我没明白。试试“黑白”“复古棕”“更亮”“颜色更鲜艳”“老照片”“放大”“去掉背景”。",
+        "free": "免费：在你的设备上完成。",
+        "scaled": "为保持流畅，我把长边缩小到 {side} 像素。",
+        "unreadable": "无法打开这张图片。",
+        "working": "处理中…",
+        "undo": "撤销",
+        "reset": "重新开始",
+        "adjust": {
+          "title": "光线与颜色",
+          "brightness": "亮度",
+          "contrast": "对比度",
+          "saturation": "色彩强度",
+          "warmth": "色温",
+          "apply": "应用"
+        },
+        "style": {
+          "title": "风格",
+          "bw": "黑白",
+          "noir": "戏剧化",
+          "sepia": "复古棕",
+          "vintage": "怀旧",
+          "pop": "波普艺术",
+          "sketch": "素描",
+          "cool": "冷色",
+          "warm": "暖色"
+        },
+        "fix": {
+          "title": "修正",
+          "restore": "老照片",
+          "sharpen": "锐化",
+          "upscale": "放大 2 倍",
+          "upscaleNote": "放大会让图片变大，但不会增加细节。"
+        },
+        "background": {
+          "title": "背景",
+          "tolerance": "容差",
+          "remove": "去掉背景",
+          "white": "白色",
+          "black": "黑色",
+          "blur": "模糊",
+          "note": "适用于简单、均匀的背景（例如白底上的商品）。复杂背景中的人物需要图片密钥。",
+          "notFound": "没有找到均匀的背景。调高容差，或换一张背景简单的照片。",
+          "done": "已将图片的 {share}% 作为背景去掉。"
+        }
       }
     },
     "automations": {

@@ -3764,6 +3764,58 @@
         "photoNeedsKey": "As fotografias precisam da chave de imagem; os designs já funcionam.",
         "made": "{made, plural, one {# design pronto} other {# designs prontos}} — escolhe um para o descarregar ou mudar com palavras.",
         "svgDownload": "Descarregar SVG (vetorial)"
+      },
+      "retouch": {
+        "kind": "Editar uma foto",
+        "hint": "Grátis, no teu dispositivo: cor, luz, estilos, restauro, ampliação, fundo. A foto nunca é carregada.",
+        "attach": "Adicionar foto",
+        "attachFirst": "Adiciona primeiro uma foto.",
+        "loaded": "Pronta. Usa as ferramentas à direita ou escreve p. ex. «preto e branco», «mais clara», «tirar o fundo».",
+        "done": "Feito.",
+        "unknown": "Não percebi. Experimenta «preto e branco», «sépia», «mais clara», «cores mais vivas», «foto antiga», «maior», «tirar o fundo».",
+        "free": "Grátis: acontece no teu dispositivo.",
+        "scaled": "Reduzi-a para {side} píxeis no lado maior, para ficar rápida.",
+        "unreadable": "Não consegui abrir esta imagem.",
+        "working": "A trabalhar…",
+        "undo": "Desfazer",
+        "reset": "Recomeçar",
+        "adjust": {
+          "title": "Luz e cor",
+          "brightness": "Brilho",
+          "contrast": "Contraste",
+          "saturation": "Intensidade da cor",
+          "warmth": "Temperatura",
+          "apply": "Aplicar"
+        },
+        "style": {
+          "title": "Estilo",
+          "bw": "Preto e branco",
+          "noir": "Dramático",
+          "sepia": "Sépia",
+          "vintage": "Vintage",
+          "pop": "Pop art",
+          "sketch": "Esboço",
+          "cool": "Frio",
+          "warm": "Quente"
+        },
+        "fix": {
+          "title": "Corrigir",
+          "restore": "Foto antiga",
+          "sharpen": "Nitidez",
+          "upscale": "Ampliar 2×",
+          "upscaleNote": "Ampliar torna a imagem maior, não mais detalhada."
+        },
+        "background": {
+          "title": "Fundo",
+          "tolerance": "Tolerância",
+          "remove": "Tirar o fundo",
+          "white": "Branco",
+          "black": "Preto",
+          "blur": "Desfocado",
+          "note": "Funciona com um fundo simples e uniforme (p. ex. um produto sobre branco). Uma pessoa sobre um fundo complexo precisa de uma chave de imagem.",
+          "notFound": "Não encontrei um fundo uniforme. Sobe a tolerância ou experimenta uma foto com fundo simples.",
+          "done": "{share}% da imagem foi retirado como fundo."
+        }
       }
     },
     "automations": {

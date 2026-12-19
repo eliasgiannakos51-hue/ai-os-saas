@@ -1,5 +1,6 @@
 "use client";
 
+import { PhotoRetouch, type PhotoRetouchHandle } from "@/components/images/photo-retouch";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -102,15 +103,17 @@ export function ImageShell({
   const [images, setImages] = useState<ShownImage[]>(initialImages);
   const asked = initialOpenId ? initialImages.find((image) => image.id === initialOpenId) : undefined;
   const [shownId, setShownId] = useState<string | null>(asked?.id ?? null);
-  const [open, setOpen] = useState<"image" | null>(asked ? "image" : null);
+  const [open, setOpen] = useState<"image" | "retouch" | null>(asked ? "image" : null);
+  // A PHOTO RETOUCHED ON THE DEVICE (2026-12-19; components/images/photo-retouch.tsx):
+  // free, no key, the photo never uploaded.
+  const [retouchFile, setRetouchFile] = useState<File | null>(null);
+  const retouchRef = useRef<PhotoRetouchHandle | null>(null);
   const [chosen, setChosen] = useState<number | null>(null);
   const [aspect, setAspect] = useState<ImageAspect>(IMAGE_ASPECTS[0]);
-  const [quality, setQuality] = useState<"720p" | "1080p" | "2K" | "4K">("1080p");
-  const [imgStyle, setImgStyle] = useState<"Natural" | "Vivid" | "Artistic">("Natural");
   // PHOTO OR DESIGN (2026-12-19): a design — logo, poster, cover,
   // infographic, floor plan — is drawn as SVG and needs no image key, so
   // without one the tool opens on it.
-  const [kind, setKind] = useState<"photo" | "design">(configured ? "photo" : "design");
+  const [kind, setKind] = useState<"photo" | "design" | "retouch">(configured ? "photo" : "design");
   const [choosingAspect, setChoosingAspect] = useState(false);
   const [running, setRunning] = useState<Running>(null);
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -327,6 +330,15 @@ export function ImageShell({
   function send(text: string) {
     if (running) return;
     say("user", text);
+    if (kind === "retouch") {
+      if (!retouchFile) {
+        say("tool", t("retouch.attachFirst"));
+        return;
+      }
+      setOpen("retouch");
+      say("tool", retouchRef.current?.applyWords(text) === "done" ? t("retouch.done") : t("retouch.unknown"));
+      return;
+    }
     // A design's change and a new design need no image key; a photo does.
     const chosenIsDesign = !!(shown && chosen !== null && shown.variants.find((v) => v.index === chosen)?.design);
     if (!configured && !chosenIsDesign && kind === "photo") {
@@ -382,7 +394,7 @@ export function ImageShell({
       <div role="group" aria-label={t("design.kind")} data-testid="image-kind">
         <p className="mb-1.5 text-xs font-semibold text-foreground">{t("design.kind")}</p>
         <div className="flex flex-wrap gap-1.5">
-          {(["photo", "design"] as const).map((k) => (
+          {(["photo", "design", "retouch"] as const).map((k) => (
             <button
               key={k}
               type="button"
@@ -392,12 +404,12 @@ export function ImageShell({
               data-value={k}
               className={`inline-flex min-h-[44px] items-center rounded-item px-3 text-xs ${kind === k ? "bg-foreground text-background" : "bg-panel text-foreground hover:bg-panel-hover"}`}
             >
-              {k === "photo" ? t("design.photo") : t("design.design")}
+              {k === "photo" ? t("design.photo") : k === "design" ? t("design.design") : t("retouch.kind")}
             </button>
           ))}
         </div>
         <p className="mt-1.5 text-[11px] text-muted">
-          {kind === "design" ? t("design.designHint", { count: designPrice }) : configured ? t("design.photoHint") : t("design.photoNeedsKey")}
+          {kind === "retouch" ? t("retouch.hint") : kind === "design" ? t("design.designHint", { count: designPrice }) : configured ? t("design.photoHint") : t("design.photoNeedsKey")}
         </p>
       </div>
       <div>
@@ -471,8 +483,15 @@ export function ImageShell({
   );
 
 
-  const work =
-    open === "image" && shown
+  const retouchWork =
+    open === "retouch" && retouchFile
+      ? {
+          title: retouchFile.name,
+          body: <PhotoRetouch ref={retouchRef} file={retouchFile} onSay={(text) => say("tool", text)} />,
+        }
+      : null;
+  const work = retouchWork ??
+    (open === "image" && shown
       ? {
           title: shown.prompt,
           // The editor layout's bar (ignored by the old shell): how many
@@ -643,7 +662,7 @@ export function ImageShell({
             </div>
           ),
         }
-      : null;
+      : null);
 
   const working =
     running === "variants" ? t("working.variants") : running === "edit" ? t("working.edit", { n: (chosen ?? 0) + 1 }) : running === "full" ? t("working.full") : null;
@@ -668,6 +687,22 @@ export function ImageShell({
         sending={running !== null}
         onSend={send}
         onStop={() => stopWork(abortRef.current)}
+        attach={
+          kind === "retouch"
+            ? {
+                accept: "image/png,image/jpeg,image/webp",
+                label: t("retouch.attach"),
+                onFiles: (files) => {
+                  const file = files[0];
+                  if (!file) return;
+                  setRetouchFile(file);
+                  setOpen("retouch");
+                  say("user", file.name);
+                  say("tool", t("retouch.loaded"));
+                },
+              }
+            : undefined
+        }
         options={[
           <span key="aspect" className={`relative ${turns.length === 0 && !open ? "hidden" : ""}`}>
             <button type="button" onClick={() => setChoosingAspect((v) => !v)} aria-expanded={choosingAspect} data-testid="image-aspect" className={OPTION}>
@@ -704,7 +739,11 @@ export function ImageShell({
           <>
             {editing && chosen !== null && <ChosenBox label={t("chosen", { n: chosen + 1 })} onClear={() => setChosen(null)} />}
             {turns.length === 0 && !editing && <p className="mt-1.5 text-[11px] text-muted">{t("help")}</p>}
-            {kind === "design" && !editing ? (
+            {kind === "retouch" ? (
+              <p data-testid="image-retouch-free" className="mt-1.5 text-[11px] text-muted">
+                {t("retouch.free")}
+              </p>
+            ) : kind === "design" && !editing ? (
               <FieldCost text={tEstimate("approx", { count: designPrice })}>
                 <p data-testid="image-price" className="mt-1.5 flex items-center gap-1.5 text-[11px] text-muted">
                   <Zap className="h-3 w-3 text-foreground/70" aria-hidden="true" />
@@ -766,38 +805,27 @@ export function ImageShell({
                 </div>
               </div>
 
-              {/* Quality */}
-              <div className="flex flex-col items-center gap-2">
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">Quality</span>
-                <div className="flex items-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
-                  {(["720p", "1080p", "2K", "4K"] as const).map((q) => (
+              {/* WHAT TO MAKE (2026-12-19): the three kinds, on the landing
+                  too — before, the chooser was only inside an open picture,
+                  and two pills here («Quality», «Style») changed nothing. */}
+              <div className="flex flex-col items-center gap-2" data-testid="image-kind-landing">
+                <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">{t("design.kind")}</span>
+                <div className="flex flex-wrap items-center justify-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
+                  {(["photo", "design", "retouch"] as const).map((k) => (
                     <button
-                      key={q}
+                      key={k}
                       type="button"
-                      onClick={() => setQuality(q)}
-                      className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${quality === q ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}
+                      aria-pressed={kind === k}
+                      onClick={() => setKind(k)}
+                      className={`min-h-[44px] rounded-full px-4 text-xs font-medium transition-all duration-200 ${kind === k ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}
                     >
-                      {q}
+                      {k === "photo" ? t("design.photo") : k === "design" ? t("design.design") : t("retouch.kind")}
                     </button>
                   ))}
                 </div>
-              </div>
-
-              {/* Style */}
-              <div className="flex flex-col items-center gap-2">
-                <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">Style</span>
-                <div className="flex items-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
-                  {(["Natural", "Vivid", "Artistic"] as const).map((s) => (
-                    <button
-                      key={s}
-                      type="button"
-                      onClick={() => setImgStyle(s)}
-                      className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${imgStyle === s ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}
-                    >
-                      {s}
-                    </button>
-                  ))}
-                </div>
+                <p className="max-w-xs text-center text-[11px] text-muted">
+                  {kind === "retouch" ? t("retouch.hint") : kind === "design" ? t("design.designHint", { count: designPrice }) : configured ? t("design.photoHint") : t("design.photoNeedsKey")}
+                </p>
               </div>
             </div>
           ),

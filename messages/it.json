@@ -3764,6 +3764,58 @@
         "photoNeedsKey": "Le foto richiedono la chiave immagini; le grafiche funzionano già.",
         "made": "{made, plural, one {# grafica pronta} other {# grafiche pronte}} — scegline una per scaricarla o cambiarla a parole.",
         "svgDownload": "Scarica SVG (vettoriale)"
+      },
+      "retouch": {
+        "kind": "Modifica una foto",
+        "hint": "Gratis, sul tuo dispositivo: colore, luce, stili, restauro, ingrandimento, sfondo. La foto non viene mai caricata.",
+        "attach": "Aggiungi foto",
+        "attachFirst": "Aggiungi prima una foto.",
+        "loaded": "Pronta. Usa gli strumenti a destra o scrivi ad es. «bianco e nero», «più luminosa», «togli lo sfondo».",
+        "done": "Fatto.",
+        "unknown": "Non ho capito. Prova «bianco e nero», «seppia», «più luminosa», «colori più vivi», «foto vecchia», «più grande», «togli lo sfondo».",
+        "free": "Gratis: avviene sul tuo dispositivo.",
+        "scaled": "L’ho ridotta a {side} pixel sul lato lungo, per restare veloce.",
+        "unreadable": "Non sono riuscito ad aprire questa immagine.",
+        "working": "Al lavoro…",
+        "undo": "Annulla",
+        "reset": "Ricomincia",
+        "adjust": {
+          "title": "Luce e colore",
+          "brightness": "Luminosità",
+          "contrast": "Contrasto",
+          "saturation": "Intensità del colore",
+          "warmth": "Calore",
+          "apply": "Applica"
+        },
+        "style": {
+          "title": "Stile",
+          "bw": "Bianco e nero",
+          "noir": "Drammatico",
+          "sepia": "Seppia",
+          "vintage": "Vintage",
+          "pop": "Pop art",
+          "sketch": "Schizzo",
+          "cool": "Freddo",
+          "warm": "Caldo"
+        },
+        "fix": {
+          "title": "Correggi",
+          "restore": "Foto vecchia",
+          "sharpen": "Nitidezza",
+          "upscale": "Ingrandisci 2×",
+          "upscaleNote": "Ingrandire rende l’immagine più grande, non più dettagliata."
+        },
+        "background": {
+          "title": "Sfondo",
+          "tolerance": "Tolleranza",
+          "remove": "Togli lo sfondo",
+          "white": "Bianco",
+          "black": "Nero",
+          "blur": "Sfocato",
+          "note": "Funziona su uno sfondo semplice e uniforme (ad es. un prodotto su bianco). Una persona su uno sfondo complesso richiede una chiave immagine.",
+          "notFound": "Non ho trovato uno sfondo uniforme. Alza la tolleranza o prova una foto con sfondo semplice.",
+          "done": "Il {share}% dell’immagine è stato tolto come sfondo."
+        }
       }
     },
     "automations": {

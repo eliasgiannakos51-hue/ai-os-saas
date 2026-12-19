@@ -73,6 +73,24 @@ const LOCALE_ALLOWED = new Set([
   "pt:dashboard.images.design.design",
   // "Team" is the German word for a team (2026-12-19, the Agents team panel).
   "de:dashboard.agents.team.title",
+  // Photo retouching (2026-12-19): the style names these languages use as
+  // written — «Vintage», «Pop art», «Sepia», fr «Style» — as every photo
+  // editor sold in them does.
+  "el:dashboard.images.retouch.style.vintage",
+  "el:dashboard.images.retouch.style.pop",
+  "es:dashboard.images.retouch.style.sepia",
+  "es:dashboard.images.retouch.style.vintage",
+  "es:dashboard.images.retouch.style.pop",
+  "fr:dashboard.images.retouch.style.title",
+  "fr:dashboard.images.retouch.style.vintage",
+  "fr:dashboard.images.retouch.style.pop",
+  "de:dashboard.images.retouch.style.sepia",
+  "de:dashboard.images.retouch.style.vintage",
+  "de:dashboard.images.retouch.style.warm",
+  "it:dashboard.images.retouch.style.vintage",
+  "it:dashboard.images.retouch.style.pop",
+  "pt:dashboard.images.retouch.style.vintage",
+  "pt:dashboard.images.retouch.style.pop",
   // Audio (2026-12-19): instrument names the music world uses untranslated
   // in these languages (pad, pluck, lead, kick, hi-hat; piano in es/fr/pt;
   // «clap» in fr), as on every synthesiser and DAW sold there.

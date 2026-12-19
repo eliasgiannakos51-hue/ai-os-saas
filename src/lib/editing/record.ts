@@ -1,0 +1,93 @@
+import { FILTER_CSS, cropFor, type Clip, type ClipFilter } from "@/lib/editing/clips";
+import { recordingType } from "@/lib/video/render";
+
+/**
+ * ONE CLIP, RECORDED AGAIN IN THE BROWSER (2026-12-19). The person's video
+ * plays from the clip's start in a hidden element, each frame is drawn
+ * onto a canvas (cut to 9:16 when asked, with the chosen look and
+ * caption), its sound is taken through Web Audio, and MediaRecorder
+ * writes the result — MP4 where the browser offers it, else WebM
+ * (lib/video/render.ts recordingType). Real time: a 30-second clip takes
+ * 30 seconds. Nothing leaves the device.
+ */
+
+export async function recordClip(
+  src: string,
+  clip: Clip,
+  opts: { vertical: boolean; filter: ClipFilter; caption: string },
+  onProgress: (p: number) => void,
+  signal?: AbortSignal
+): Promise<{ blob: Blob; ext: "mp4" | "webm" }> {
+  const type = recordingType();
+  if (!type) throw new Error("no_recorder");
+  // Its own element, never the one on screen: once Web Audio takes an
+  // element's sound it no longer reaches the speakers, and the preview
+  // must keep its sound. This one is heard by the recorder only.
+  const video = document.createElement("video");
+  video.src = src;
+  video.playsInline = true;
+  video.preload = "auto";
+  await new Promise<void>((resolve, reject) => {
+    video.addEventListener("loadedmetadata", () => resolve(), { once: true });
+    video.addEventListener("error", () => reject(new Error("unreadable")), { once: true });
+  });
+  const crop = cropFor(video.videoWidth, video.videoHeight, opts.vertical);
+  const canvas = document.createElement("canvas");
+  canvas.width = crop.outW;
+  canvas.height = crop.outH;
+  const ctx = canvas.getContext("2d")!;
+  const stream = canvas.captureStream(30);
+
+  const actx = new AudioContext();
+  await actx.resume();
+  const node = actx.createMediaElementSource(video);
+  const dest = actx.createMediaStreamDestination();
+  node.connect(dest);
+  dest.stream.getAudioTracks().forEach((track) => stream.addTrack(track));
+
+  const recorder = new MediaRecorder(stream, { mimeType: type.mime, videoBitsPerSecond: 8_000_000 });
+  const chunks: Blob[] = [];
+  recorder.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+  const stopped = new Promise<void>((resolve) => (recorder.onstop = () => resolve()));
+
+  video.currentTime = clip.start;
+  await new Promise<void>((resolve) => video.addEventListener("seeked", () => resolve(), { once: true }));
+  const draw = () => {
+    ctx.filter = FILTER_CSS[opts.filter];
+    ctx.drawImage(video, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, crop.outW, crop.outH);
+    ctx.filter = "none";
+    if (opts.caption) {
+      const size = Math.round(crop.outW * (opts.vertical ? 0.06 : 0.04));
+      ctx.font = `700 ${size}px Inter, "Helvetica Neue", Arial, sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = size / 6;
+      ctx.strokeStyle = "rgba(0,0,0,0.75)";
+      ctx.fillStyle = "#ffffff";
+      const y = crop.outH * (opts.vertical ? 0.78 : 0.86);
+      ctx.strokeText(opts.caption, crop.outW / 2, y, crop.outW * 0.9);
+      ctx.fillText(opts.caption, crop.outW / 2, y, crop.outW * 0.9);
+    }
+  };
+  draw();
+  recorder.start(500);
+  await video.play();
+  await new Promise<void>((resolve) => {
+    const tick = () => {
+      if (signal?.aborted || video.ended || video.currentTime >= clip.end) return resolve();
+      draw();
+      onProgress((video.currentTime - clip.start) / (clip.end - clip.start));
+      requestAnimationFrame(tick);
+    };
+    tick();
+  });
+  video.pause();
+  recorder.stop();
+  await stopped;
+  stream.getTracks().forEach((track) => track.stop());
+  await actx.close();
+  video.removeAttribute("src");
+  video.load();
+  if (signal?.aborted) throw new Error("stopped");
+  return { blob: new Blob(chunks, { type: type.mime.split(";")[0] }), ext: type.ext };
+}

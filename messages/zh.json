@@ -4566,7 +4566,43 @@
         "zoom": "缩放",
         "graphics": "图形"
       },
-      "noMaterial": "暂无素材。"
+      "noMaterial": "暂无素材。",
+      "clips": {
+        "attach": "添加视频",
+        "attachFirst": "请先用“+”添加视频。",
+        "loaded": "已就绪。播放时按“开始”和“结束”，或输入例如“0:30-1:10”“分成 4 段”“每 60 秒”“竖屏用于 Shorts”“字幕：…”。",
+        "done": "完成。",
+        "unknown": "我没明白。试试“0:30-1:10”“分成 4 段”“每 60 秒”“竖屏”“黑白”“字幕：你好”。",
+        "markStart": "从这里开始",
+        "markEnd": "到这里结束（从 {from}）",
+        "markedStart": "从 {at} 开始。在结束的位置按“到这里结束”。",
+        "tooShort": "这一段太短了（不到 1 秒）。",
+        "added": "已添加 {from}–{to} 这一段。",
+        "length": "时长 {length}",
+        "how": "视频不会上传。每个片段都在你的设备上实时录制：30 秒的片段需要 30 秒。请保持此标签页打开。",
+        "look": "外观",
+        "vertical": "竖屏 9:16（Shorts、Reels、TikTok）",
+        "caption": "字幕",
+        "list": "片段（{count}）",
+        "none": "还没有片段。",
+        "download": "下载",
+        "make": "生成",
+        "working": "{percent}%…",
+        "remove": "移除",
+        "stop": "停止",
+        "made": "片段 {n} 已就绪（{format}）。",
+        "stopped": "已停止。",
+        "unsupported": "此浏览器无法录制视频。请试试 Chrome、Edge 或 Safari。",
+        "failed": "片段没有录制成功，请重试。",
+        "filter": {
+          "none": "原始",
+          "bw": "黑白",
+          "vivid": "鲜艳",
+          "bright": "明亮",
+          "warm": "暖色",
+          "cool": "冷色"
+        }
+      }
     },
     "threeD": {
       "empty": {

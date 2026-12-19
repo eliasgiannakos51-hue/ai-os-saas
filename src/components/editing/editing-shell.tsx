@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { ClipEditor, type ClipEditorHandle } from "@/components/editing/clip-editor";
 import { useTranslations } from "next-intl";
 import { LayoutGrid, Shapes, ZoomIn } from "lucide-react";
 import { Earth } from "@/components/brand/earth";
@@ -35,9 +36,20 @@ export function EditingShell() {
   const [pane, setPane] = useState<"workspace" | null>("workspace");
   const say = (role: Turn["role"], text: string) => setTurns((prev) => [...prev, { id: `${role}${prev.length}`, role, text }]);
 
+  // THE PERSON'S OWN VIDEO, CUT ON THE DEVICE (2026-12-19; components/
+  // editing/clip-editor.tsx): attached with the field's «+», never uploaded.
+  // Words in the field are read as an edit there («0:30-1:10», «4
+  // κομμάτια», «κάθετο»), free; with no video yet, the field says to add one.
+  const [file, setFile] = useState<File | null>(null);
+  const clipsRef = useRef<ClipEditorHandle | null>(null);
   function send(text: string) {
     say("user", text);
-    say("tool", t("notBuilt"));
+    if (!file) {
+      say("tool", t("clips.attachFirst"));
+      return;
+    }
+    setPane("workspace");
+    say("tool", clipsRef.current?.applyWords(text) === "done" ? t("clips.done") : t("clips.unknown"));
   }
 
   const shellTurns: ShellTurn[] = turns.map((turn) => ({ id: turn.id, role: turn.role, text: turn.text }));
@@ -59,10 +71,16 @@ export function EditingShell() {
                 </button>
               </div>
 
-              <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 text-center" data-testid="editing-no-material">
-                <Earth variant="small" px={72} />
-                <p className="max-w-xs text-sm text-muted">{t("noMaterial")}</p>
-              </div>
+              {file ? (
+                <div className="min-w-0 flex-1">
+                  <ClipEditor ref={clipsRef} file={file} onSay={(text) => say("tool", text)} />
+                </div>
+              ) : (
+                <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 text-center" data-testid="editing-no-material">
+                  <Earth variant="small" px={72} />
+                  <p className="max-w-xs text-sm text-muted">{t("noMaterial")}</p>
+                </div>
+              )}
             </div>
           ),
         }
@@ -75,6 +93,18 @@ export function EditingShell() {
       placeholder={t("placeholder")}
       sending={false}
       onSend={send}
+      attach={{
+        accept: "video/*,audio/*",
+        label: t("clips.attach"),
+        onFiles: (files) => {
+          const chosen = files[0];
+          if (!chosen) return;
+          setFile(chosen);
+          setPane("workspace");
+          say("user", chosen.name);
+          say("tool", t("clips.loaded"));
+        },
+      }}
       options={[
         <button key="workspace" type="button" onClick={() => setPane("workspace")} data-testid="editing-workspace-open" className={OPTION}>
           <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />

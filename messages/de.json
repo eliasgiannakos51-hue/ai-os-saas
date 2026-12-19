@@ -4566,7 +4566,43 @@
         "zoom": "Zoom",
         "graphics": "Grafiken"
       },
-      "noMaterial": "Noch kein Material vorhanden."
+      "noMaterial": "Noch kein Material vorhanden.",
+      "clips": {
+        "attach": "Video hinzufügen",
+        "attachFirst": "Füge zuerst mit dem „+“ ein Video hinzu.",
+        "loaded": "Bereit. Drück „Anfang“ und „Ende“, während es läuft, oder schreib z. B. „0:30-1:10“, „4 Teile“, „alle 60 Sekunden“, „hochkant für Shorts“, „Untertitel: …“.",
+        "done": "Erledigt.",
+        "unknown": "Das habe ich nicht verstanden. Versuch „0:30-1:10“, „4 Teile“, „alle 60 Sekunden“, „hochkant“, „schwarz-weiß“, „Untertitel: Hallo“.",
+        "markStart": "Anfang hier",
+        "markEnd": "Ende hier (ab {from})",
+        "markedStart": "Anfang bei {at}. Drück „Ende hier“, wo es endet.",
+        "tooShort": "Der Teil ist zu kurz (unter 1 Sekunde).",
+        "added": "Teil {from}–{to} hinzugefügt.",
+        "length": "Länge {length}",
+        "how": "Das Video wird nie hochgeladen. Jeder Clip wird in Echtzeit auf deinem Gerät aufgenommen: Ein 30-Sekunden-Clip braucht 30 Sekunden. Lass diesen Tab offen.",
+        "look": "Aussehen",
+        "vertical": "Hochkant 9:16 (Shorts, Reels, TikTok)",
+        "caption": "Untertitel",
+        "list": "Clips ({count})",
+        "none": "Noch keine Clips.",
+        "download": "Herunterladen",
+        "make": "Erstellen",
+        "working": "{percent} %…",
+        "remove": "Entfernen",
+        "stop": "Stopp",
+        "made": "Clip {n} ist fertig ({format}).",
+        "stopped": "Gestoppt.",
+        "unsupported": "Dieser Browser kann kein Video aufnehmen. Versuch Chrome, Edge oder Safari.",
+        "failed": "Der Clip wurde nicht aufgenommen. Bitte erneut versuchen.",
+        "filter": {
+          "none": "Normal",
+          "bw": "Schwarz-weiß",
+          "vivid": "Kräftig",
+          "bright": "Hell",
+          "warm": "Warm",
+          "cool": "Kühl"
+        }
+      }
     },
     "threeD": {
       "empty": {

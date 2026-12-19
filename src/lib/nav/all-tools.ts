@@ -41,7 +41,7 @@ export type AllToolsNeed = "imageKey";
 /** The switches a tile may follow — each a key of FLAGS in lib/flags/flags.ts,
  *  spelled out here because this file reaches the browser and flags.ts does
  *  not (scripts/tests/all-tools.test.mjs checks each is a declared switch). */
-export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool" | "video-tool" | "3d-tool";
+export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool" | "video-tool" | "3d-tool" | "editing-tool";
 
 export type AllToolsEntry = {
   name: AllToolsNameKey;
@@ -155,10 +155,9 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
     name: "films", group: "make", href: "/dashboard/films", ready: false,
     waitingFor: "the screen is built behind the 'films-tool' switch (Κομμάτι 2, docs/FILMS-HONESTY.md) but stays Σύντομα here until every piece passes — pieces 5-9 still need Video/Audio/Editing's own generators, not just their provider keys",
   },
-  {
-    name: "editing", group: "make", href: "/dashboard/editing", ready: false,
-    waitingFor: "the Remotion-engine screen is built behind the 'editing-tool' switch (Κομμάτι 2, docs/EDITING-REMOTION.md) but stays Σύντομα here until every piece of the owner's directive passes, same as every other half-built tool on this tile",
-  },
+  // EDITING (2026-12-19): the person's video cut into clips on the device —
+  // vertical for Shorts, a look, a caption; the AI edit plan is not built.
+  { name: "editing", group: "make", href: "/dashboard/editing", ready: true, switch: "editing-tool" },
   {
     name: "avatars", group: "make", href: "/dashboard/avatars", ready: false,
     waitingFor: "needs an avatar provider key from the owner (HeyGen, NEEDS-FROM-ELIAS)",

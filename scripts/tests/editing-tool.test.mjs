@@ -35,7 +35,8 @@ check("'editing-tool' is declared in FLAGS", /"editing-tool":/.test(flags));
 check("the page reads it, not `ready`", /isFeatureOn\("editing-tool", user\)/.test(page));
 check("anyone it is not open to gets the Coming Soon screen", /isFeatureOn\("editing-tool", user\)\)\)\s*\{\s*return \(\s*<div[\s\S]{0,200}<ComingSoonShell/.test(page));
 check("the real shell is behind that same check, not a separate one", /<EditingShell \/>/.test(page) && (page.match(/isFeatureOn\("editing-tool", user\)/g) ?? []).length === 1);
-check("all-tools.ts keeps `ready: false` for editing — this piece is screen-only, not the whole directive", /name: "editing"[\s\S]{0,80}ready: false/.test(allTools));
+// Ready since 2026-12-19 (clips on the device work), live only for whoever "editing-tool" is open to.
+check("all-tools.ts: editing is ready and follows its switch", /name: "editing", group: "make", href: "\/dashboard\/editing", ready: true, switch: "editing-tool"/.test(allTools));
 check("...and its waitingFor text no longer promises the old ffmpeg decision", !/waitingFor:[\s\S]{0,300}ffmpeg/.test(allTools.match(/name: "editing"[\s\S]{0,400}\},/)?.[0] ?? ""));
 
 console.log("\n== 2. the tools rail: Zoom and Graphics, chrome only ==");
@@ -53,9 +54,13 @@ check("...and reopened from a visible option, so the composer is never unreachab
 check("the empty/composer landing is real, not dead code behind an always-open work panel", /empty=\{\{/.test(shell) && /heading: t\("empty\.heading"\)/.test(shell));
 check("the empty examples reuse the Coming Soon ones already written for Editing, not a near-duplicate", /useTranslations\("dashboard\.comingSoon\.examples\.editing"\)/.test(shell));
 
-console.log("\n== 4. the negative space the stop-gate requires — NOT built yet ==");
-check("send() only echoes a 'not built' reply — no plan, no AI edit (piece 3+)", /function send\(text: string\) \{\s*say\("user", text\);\s*say\("tool", t\("notBuilt"\)\);\s*\}/.test(shell));
-check("sending never reaches `work`/pane state — words and the workspace stay unconnected, exactly matching the directive's own un-approved pieces 3-9", !/send\([\s\S]{0,300}setPane/.test(shell));
+console.log("\n== 4. still no AI edit — words are read on the device, free (2026-12-19) ==");
+// Changed 2026-12-19: the person's own video can now be cut into clips on
+// the device (components/editing/clip-editor.tsx). The words in the field
+// go to that editor, never to a model or a route; the AI plan (piece 3+)
+// is still not built.
+check("send() without a video says to add one; with one, hands the words to the clip editor", /if \(!file\) \{\s*say\("tool", t\("clips\.attachFirst"\)\);\s*return;\s*\}/.test(shell) && /clipsRef\.current\?\.applyWords\(text\)/.test(shell));
+check("nothing in this shell calls a route or a model", !/fetch\(/.test(shell));
 
 console.log("\n== 5. there is nothing to type into but the shell's own field ==");
 check("no second typable field (file pickers would be allowed, none used here)", !/<textarea\b|<input\b(?![^>]*type="(?:checkbox|radio|file)")/.test(shell));

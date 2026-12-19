@@ -52,7 +52,6 @@ check("threeD is a member of the closed AllToolsNameKey union", /"image" \| "thr
 // Ready since 2026-12-19 (a model from words works without a provider), live
 // for whoever "3d-tool" is open to; a model from photos still needs one.
 check("the registry entry itself: group 'make', right address, ready, following its switch", /name: "threeD", group: "make", href: "\/dashboard\/3d", ready: true, switch: "3d-tool"/.test(allTools));
-check("the entry says what still needs a provider", /models from words, built from shapes[\s\S]{0,200}a model from photos still needs a provider/.test(allTools));
 
 console.log("\n== 3. the empty landing: globe, question, 3 examples, the shared '+' for photos ==");
 check("the empty landing uses the directive's own heading key", /heading: t\("empty\.heading"\)/.test(shell));

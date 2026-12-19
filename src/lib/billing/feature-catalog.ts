@@ -1448,9 +1448,9 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     minPlan: "starter",
     pages: ["editing"],
     charges: false,
-    notSold: "Coming Soon (src/lib/nav/all-tools.ts, ready: false): not built yet; needs a decision on where ffmpeg runs (docs/v6-ffmpeg-and-limits-2026-10-04.md). Published when ready flips to true.",
-    enforcedIn: "src/lib/nav/all-tools.ts",
-    enforcedSymbol: 'href: "/dashboard/editing", ready: false',
+    notSold: "Clips cut on the device built 2026-12-19 (free, nothing uploaded), behind the switch 'editing-tool'. Kept out of the price table until the AI edit plan is built and the owner decides what the row says; server-side work still needs a decision on where ffmpeg runs (docs/v6-ffmpeg-and-limits-2026-10-04.md).",
+    enforcedIn: "src/app/dashboard/editing/page.tsx",
+    enforcedSymbol: 'isFeatureOn("editing-tool", user)',
     cell: () => ({ type: "cross" }),
   },
   {

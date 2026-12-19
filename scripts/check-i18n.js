@@ -73,6 +73,20 @@ const LOCALE_ALLOWED = new Set([
   "pt:dashboard.images.design.design",
   // "Team" is the German word for a team (2026-12-19, the Agents team panel).
   "de:dashboard.agents.team.title",
+  // Clips in Editing (2026-12-19): «Clips», «Normal», «Vertical», «Warm» are
+  // these languages' own words (and «Shorts, Reels, TikTok» are names).
+  "es:dashboard.editing.clips.vertical",
+  "es:dashboard.editing.clips.list",
+  "es:dashboard.editing.clips.filter.none",
+  "fr:dashboard.editing.clips.vertical",
+  "fr:dashboard.editing.clips.list",
+  "fr:dashboard.editing.clips.filter.none",
+  "de:dashboard.editing.clips.list",
+  "de:dashboard.editing.clips.filter.none",
+  "de:dashboard.editing.clips.filter.warm",
+  "pt:dashboard.editing.clips.vertical",
+  "pt:dashboard.editing.clips.list",
+  "pt:dashboard.editing.clips.filter.none",
   // Video (2026-12-19): «Pause» is the word in French and German, «Video» in German and Italian.
   "fr:dashboard.video.pause",
   "de:dashboard.video.pause",
@@ -975,6 +989,8 @@ const LOCALE_ALLOWED = new Set([
 ]);
 
 const INTENTIONALLY_IDENTICAL = new Set([
+  // «{percent}%…» is a number and a sign, the same in every language that writes it this way.
+  "dashboard.editing.clips.working",
   // Audio (2026-12-19): «{instruments} · {bpm} BPM» and «{seconds} s» are
   // placeholders and units, the same in every language that writes them.
   "dashboard.audio.made.music",

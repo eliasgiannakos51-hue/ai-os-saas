@@ -320,6 +320,6 @@ export function editFromWords(text: string): { kind: "style"; style: Style } | {
   const sign = less ? -1 : 1;
   if (/φωτειν|φως|bright|light|dark|σκοτειν/.test(t)) return { kind: "adjust", adjust: { brightness: (/dark|σκοτειν/.test(t) ? -1 : sign) * 25 } };
   if (/αντίθεση|contrast/.test(t)) return { kind: "adjust", adjust: { contrast: sign * 25 } };
-  if (/χρώμα|χρώματα|ζωντάν|colou?r|vivid|saturat/.test(t)) return { kind: "adjust", adjust: { saturation: sign * 30 } };
+  if (/χρώμα|χρώματα|ζωντ[αά]ν|colou?r|vivid|saturat/.test(t)) return { kind: "adjust", adjust: { saturation: sign * 30 } };
   return more ? { kind: "adjust", adjust: { brightness: 15 } } : null;
 }

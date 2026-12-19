@@ -4566,7 +4566,43 @@
         "zoom": "Zoom",
         "graphics": "Graphics"
       },
-      "noMaterial": "No material yet."
+      "noMaterial": "No material yet.",
+      "clips": {
+        "attach": "Add a video",
+        "attachFirst": "Add a video first with the “+”.",
+        "loaded": "Ready. Press “Start” and “End” while it plays, or type e.g. “0:30-1:10”, “4 parts”, “every 60 seconds”, “vertical for Shorts”, “caption: …”.",
+        "done": "Done.",
+        "unknown": "I did not understand that. Try “0:30-1:10”, “4 parts”, “every 60 seconds”, “vertical”, “black and white”, “caption: Hello”.",
+        "markStart": "Start here",
+        "markEnd": "End here (from {from})",
+        "markedStart": "Start at {at}. Press “End here” where it ends.",
+        "tooShort": "That part is too short (under 1 second).",
+        "added": "Added the part {from}–{to}.",
+        "length": "Length {length}",
+        "how": "The video is never uploaded. Each clip is recorded on your device in real time: a 30-second clip takes 30 seconds. Keep this tab open.",
+        "look": "Look",
+        "vertical": "Vertical 9:16 (Shorts, Reels, TikTok)",
+        "caption": "Caption",
+        "list": "Clips ({count})",
+        "none": "No clips yet.",
+        "download": "Download",
+        "make": "Make",
+        "working": "{percent}%…",
+        "remove": "Remove",
+        "stop": "Stop",
+        "made": "Clip {n} is ready ({format}).",
+        "stopped": "Stopped.",
+        "unsupported": "This browser cannot record video. Try Chrome, Edge or Safari.",
+        "failed": "The clip was not recorded. Try again.",
+        "filter": {
+          "none": "Normal",
+          "bw": "Black and white",
+          "vivid": "Vivid",
+          "bright": "Bright",
+          "warm": "Warm",
+          "cool": "Cool"
+        }
+      }
     },
     "threeD": {
       "empty": {

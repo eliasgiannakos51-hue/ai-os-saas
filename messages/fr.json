@@ -4566,7 +4566,43 @@
         "zoom": "Zoom",
         "graphics": "Graphiques"
       },
-      "noMaterial": "Aucun contenu pour le moment."
+      "noMaterial": "Aucun contenu pour le moment.",
+      "clips": {
+        "attach": "Ajouter une vidéo",
+        "attachFirst": "Ajoute d’abord une vidéo avec le « + ».",
+        "loaded": "Prête. Appuie sur « Début » et « Fin » pendant la lecture, ou écris p. ex. « 0:30-1:10 », « 4 parties », « toutes les 60 secondes », « vertical pour Shorts », « légende : … ».",
+        "done": "C’est fait.",
+        "unknown": "Je n’ai pas compris. Essaie « 0:30-1:10 », « 4 parties », « toutes les 60 secondes », « vertical », « noir et blanc », « légende : Bonjour ».",
+        "markStart": "Début ici",
+        "markEnd": "Fin ici (depuis {from})",
+        "markedStart": "Début à {at}. Appuie sur « Fin ici » à l’endroit où ça se termine.",
+        "tooShort": "Ce passage est trop court (moins d’1 seconde).",
+        "added": "Passage {from}–{to} ajouté.",
+        "length": "Durée {length}",
+        "how": "La vidéo n’est jamais envoyée. Chaque clip est enregistré sur ton appareil en temps réel : un clip de 30 secondes prend 30 secondes. Garde cet onglet ouvert.",
+        "look": "Aspect",
+        "vertical": "Vertical 9:16 (Shorts, Reels, TikTok)",
+        "caption": "Légende",
+        "list": "Clips ({count})",
+        "none": "Pas encore de clip.",
+        "download": "Télécharger",
+        "make": "Créer",
+        "working": "{percent} %…",
+        "remove": "Retirer",
+        "stop": "Arrêter",
+        "made": "Le clip {n} est prêt ({format}).",
+        "stopped": "Arrêté.",
+        "unsupported": "Ce navigateur ne peut pas enregistrer de vidéo. Essaie Chrome, Edge ou Safari.",
+        "failed": "Le clip n’a pas été enregistré. Réessaie.",
+        "filter": {
+          "none": "Normal",
+          "bw": "Noir et blanc",
+          "vivid": "Éclatant",
+          "bright": "Lumineux",
+          "warm": "Chaud",
+          "cool": "Froid"
+        }
+      }
     },
     "threeD": {
       "empty": {

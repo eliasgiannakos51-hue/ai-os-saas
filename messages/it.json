@@ -4566,7 +4566,43 @@
         "zoom": "Zoom",
         "graphics": "Grafica"
       },
-      "noMaterial": "Ancora nessun materiale."
+      "noMaterial": "Ancora nessun materiale.",
+      "clips": {
+        "attach": "Aggiungi video",
+        "attachFirst": "Aggiungi prima un video con il «+».",
+        "loaded": "Pronto. Premi «Inizio» e «Fine» mentre va, o scrivi ad es. «0:30-1:10», «4 parti», «ogni 60 secondi», «verticale per Shorts», «didascalia: …».",
+        "done": "Fatto.",
+        "unknown": "Non ho capito. Prova «0:30-1:10», «4 parti», «ogni 60 secondi», «verticale», «bianco e nero», «didascalia: Ciao».",
+        "markStart": "Inizio qui",
+        "markEnd": "Fine qui (da {from})",
+        "markedStart": "Inizio a {at}. Premi «Fine qui» dove finisce.",
+        "tooShort": "La parte è troppo corta (meno di 1 secondo).",
+        "added": "Aggiunta la parte {from}–{to}.",
+        "length": "Durata {length}",
+        "how": "Il video non viene mai caricato. Ogni clip viene registrata sul tuo dispositivo in tempo reale: una clip di 30 secondi richiede 30 secondi. Lascia aperta questa scheda.",
+        "look": "Aspetto",
+        "vertical": "Verticale 9:16 (Shorts, Reels, TikTok)",
+        "caption": "Didascalia",
+        "list": "Clip ({count})",
+        "none": "Ancora nessuna clip.",
+        "download": "Scarica",
+        "make": "Crea",
+        "working": "{percent}%…",
+        "remove": "Rimuovi",
+        "stop": "Ferma",
+        "made": "La clip {n} è pronta ({format}).",
+        "stopped": "Interrotto.",
+        "unsupported": "Questo browser non può registrare video. Prova Chrome, Edge o Safari.",
+        "failed": "La clip non è stata registrata. Riprova.",
+        "filter": {
+          "none": "Normale",
+          "bw": "Bianco e nero",
+          "vivid": "Vivace",
+          "bright": "Luminoso",
+          "warm": "Caldo",
+          "cool": "Freddo"
+        }
+      }
     },
     "threeD": {
       "empty": {

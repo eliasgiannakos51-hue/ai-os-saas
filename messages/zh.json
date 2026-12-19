@@ -6723,6 +6723,37 @@
       "prompt": "写下或粘贴你想要分析的文本。",
       "placeholder": "写下或粘贴文本…",
       "autoQuestion": "给出这段文本的摘要、要点和任何数字。"
+    },
+    "clean": {
+      "title": "清理后的副本",
+      "hint": "一个新的 CSV 文件：修正多余空格，统一数字和日期的写法，删除重复行。原文件不变。",
+      "missingLabel": "缺失值：",
+      "outliersLabel": "异常值：",
+      "missing": {
+        "keep": "保留为空",
+        "median": "中位数（数字列）",
+        "drop": "删除这些行"
+      },
+      "outliers": {
+        "mark": "标记",
+        "drop": "删除",
+        "keep": "保留"
+      },
+      "run": "准备",
+      "working": "正在清理…",
+      "failed": "没有成功，请重试。",
+      "download": "下载清理后的 CSV",
+      "report": {
+        "rows": "行数：{before} → {after}",
+        "trimmed": "含多余空格的单元格：{count}",
+        "standardised": "统一写法的单元格（数字、日期、“N/A”）：{count}",
+        "duplicates": "删除的重复行：{count}",
+        "missing": "“{column}”：缺失 {count}，填补 {filled}",
+        "droppedMissing": "因缺失值删除的行：{count}",
+        "outliers": "“{column}”：异常值 {count}（超过 3 个标准差）",
+        "marked": "在 outlier_in 列中标记的行：{count}",
+        "droppedOutliers": "删除的含异常值的行：{count}"
+      }
     }
   },
   "coding": {

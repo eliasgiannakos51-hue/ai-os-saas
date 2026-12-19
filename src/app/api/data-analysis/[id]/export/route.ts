@@ -3,6 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 import { logApiError } from "@/lib/log-error";
 import { allowExport } from "@/lib/export-guard";
 import { toCSV } from "@/lib/download/table-csv";
+import { cleanTable, parseCleanOptions } from "@/lib/data-analysis/clean";
+import { profileTable } from "@/lib/data-analysis/profile";
+import { isFeatureOn } from "@/lib/flags/flags";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +43,12 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
   }
 
   try {
-    const format = new URL(request.url).searchParams.get("format") === "json" ? "json" : "csv";
+    const params2 = new URL(request.url).searchParams;
+    const asked = params2.get("format");
+    const format = asked === "json" ? "json" : asked === "clean" ? "clean" : "csv";
+    if (format === "clean" && !(await isFeatureOn("data-clean", user))) {
+      return NextResponse.json({ error: "not_enabled" }, { status: 403 });
+    }
 
     const { data: analysis, error } = await supabase
       .from("data_analyses")
@@ -72,6 +80,23 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
         headers: {
           "Content-Type": "application/json; charset=utf-8",
           "Content-Disposition": `attachment; filename="${safeName}.json"`,
+        },
+      });
+    }
+
+    // A CLEANED COPY (lib/data-analysis/clean.ts): the same defused CSV
+    // writer below, and what changed, counted, in a header the screen
+    // shows before the person keeps the file. The profile is recomputed
+    // from the stored rows rather than trusted from the stored column.
+    if (format === "clean") {
+      const headers = (analysis.headers ?? []) as string[];
+      const rows = (analysis.rows ?? []) as string[][];
+      const cleaned = cleanTable(headers, rows, profileTable(headers, rows), parseCleanOptions(params2));
+      return new NextResponse(toCSV(cleaned.headers, cleaned.rows), {
+        headers: {
+          "Content-Type": "text/csv; charset=utf-8",
+          "Content-Disposition": `attachment; filename="${safeName}-clean.csv"`,
+          "X-Clean-Report": encodeURIComponent(JSON.stringify(cleaned.report)),
         },
       });
     }

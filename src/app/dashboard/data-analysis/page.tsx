@@ -13,6 +13,7 @@ import { FILE_LIST_COLUMNS } from "@/lib/files/store";
 import type { WorkspaceCollection, WorkspaceFile } from "@/lib/files/answer";
 import { readRequestedId } from "@/lib/library/requested";
 import { readExampleParam } from "@/lib/overview/first-screen-examples";
+import { isFeatureOn } from "@/lib/flags/flags";
 
 export const dynamic = "force-dynamic";
 
@@ -134,7 +135,7 @@ export default async function DataAnalysisPage(
   // documents and collections, drawn as one conversation and one work pane
   // (components/analyze/analyze-shell.tsx). /dashboard/files redirects
   // here; this is now the one address for both.
-  const [{ data: fileRows }, { data: collectionRows }, { data: itemRows }] = await Promise.all([
+  const [{ data: fileRows }, { data: collectionRows }, { data: itemRows }, canClean] = await Promise.all([
     supabase
       .from("user_files")
       .select(FILE_LIST_COLUMNS)
@@ -152,6 +153,8 @@ export default async function DataAnalysisPage(
       .select("collection_id, file_id")
       .eq("user_id", user.id)
       .limit(5000),
+    // A cleaned copy of the table (components/analyze/clean-copy.tsx), behind its switch.
+    isFeatureOn("data-clean", user),
   ]);
   const byCollection = new Map<string, string[]>();
   for (const item of itemRows ?? []) {
@@ -176,6 +179,7 @@ export default async function DataAnalysisPage(
         initialOpenId={readRequestedId(searchParams.record)}
         pages
         initialText={readExampleParam(searchParams.ask)}
+        canClean={canClean}
       />
     </div>
   );

@@ -6723,6 +6723,37 @@
       "prompt": "Écris ou colle le texte que tu veux analyser.",
       "placeholder": "Écris ou colle le texte…",
       "autoQuestion": "Donne un résumé, les points clés et les chiffres de ce texte."
+    },
+    "clean": {
+      "title": "Copie nettoyée",
+      "hint": "Un nouveau fichier CSV : espaces superflus corrigés, nombres et dates écrits d’une seule façon, doublons supprimés. L’original ne change pas.",
+      "missingLabel": "Valeurs manquantes :",
+      "outliersLabel": "Valeurs aberrantes :",
+      "missing": {
+        "keep": "les laisser vides",
+        "median": "médiane (colonnes numériques)",
+        "drop": "supprimer ces lignes"
+      },
+      "outliers": {
+        "mark": "les signaler",
+        "drop": "les supprimer",
+        "keep": "les laisser"
+      },
+      "run": "La préparer",
+      "working": "Nettoyage…",
+      "failed": "Cela n’a pas fonctionné. Réessaie.",
+      "download": "Télécharger le CSV nettoyé",
+      "report": {
+        "rows": "Lignes : {before} → {after}",
+        "trimmed": "Cellules avec espaces superflus : {count}",
+        "standardised": "Cellules écrites de façon uniforme (nombres, dates, « N/A ») : {count}",
+        "duplicates": "Lignes en double supprimées : {count}",
+        "missing": "« {column} » : {count} manquantes, {filled} complétées",
+        "droppedMissing": "Lignes supprimées pour valeurs manquantes : {count}",
+        "outliers": "« {column} » : {count} valeurs aberrantes (plus de 3 écarts types)",
+        "marked": "Lignes signalées dans la colonne outlier_in : {count}",
+        "droppedOutliers": "Lignes avec valeurs aberrantes supprimées : {count}"
+      }
     }
   },
   "coding": {

@@ -6723,6 +6723,37 @@
       "prompt": "Escreve ou cola o texto que queres analisar.",
       "placeholder": "Escreve ou cola o texto…",
       "autoQuestion": "Dá um resumo, os pontos principais e quaisquer números deste texto."
+    },
+    "clean": {
+      "title": "Cópia limpa",
+      "hint": "Um novo ficheiro CSV: espaços a mais corrigidos, números e datas escritos de uma só forma, duplicados removidos. O original não muda.",
+      "missingLabel": "Valores em falta:",
+      "outliersLabel": "Valores atípicos:",
+      "missing": {
+        "keep": "deixar vazios",
+        "median": "mediana (colunas numéricas)",
+        "drop": "remover essas linhas"
+      },
+      "outliers": {
+        "mark": "marcá-los",
+        "drop": "removê-los",
+        "keep": "deixá-los"
+      },
+      "run": "Prepará-la",
+      "working": "A limpar…",
+      "failed": "Não funcionou. Tenta de novo.",
+      "download": "Descarregar CSV limpo",
+      "report": {
+        "rows": "Linhas: {before} → {after}",
+        "trimmed": "Células com espaços a mais: {count}",
+        "standardised": "Células escritas de forma uniforme (números, datas, «N/A»): {count}",
+        "duplicates": "Linhas duplicadas removidas: {count}",
+        "missing": "«{column}»: {count} em falta, {filled} preenchidos",
+        "droppedMissing": "Linhas removidas por valores em falta: {count}",
+        "outliers": "«{column}»: {count} valores atípicos (mais de 3 desvios-padrão)",
+        "marked": "Linhas marcadas na coluna outlier_in: {count}",
+        "droppedOutliers": "Linhas com valores atípicos removidas: {count}"
+      }
     }
   },
   "coding": {

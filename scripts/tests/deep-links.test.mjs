@@ -319,7 +319,7 @@ for (const l of favLinks) {
 // page.tsx) back on return from Discord's OAuth redirect.
 // 77 -> 78 ON 2026-11-11: payments subscriptions API route adds a deep link.
 // 80 -> 81 (2026-12-18): /api/iowork/schedules?id= — deleting a scheduled IOWork list (components/pilot/iowork-schedules.tsx).
-const DEEP_LINK_FLOOR = 81;
+const DEEP_LINK_FLOOR = 82;
 reportBaseline("DEEP_LINK_FLOOR", DEEP_LINK_FLOOR, emitted.size);
 check(
   `the app was scanned for deep links (${emitted.size} distinct, over ${files.length} files)`,

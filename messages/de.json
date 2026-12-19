@@ -6723,6 +6723,37 @@
       "prompt": "Schreib oder füge den Text ein, den ich analysieren soll.",
       "placeholder": "Text schreiben oder einfügen…",
       "autoQuestion": "Gib eine Zusammenfassung, die wichtigsten Punkte und alle Zahlen aus diesem Text."
+    },
+    "clean": {
+      "title": "Bereinigte Kopie",
+      "hint": "Eine neue CSV-Datei: überflüssige Leerzeichen entfernt, Zahlen und Daten einheitlich, Duplikate entfernt. Das Original bleibt unverändert.",
+      "missingLabel": "Fehlende Werte:",
+      "outliersLabel": "Ausreißer:",
+      "missing": {
+        "keep": "leer lassen",
+        "median": "Median (Zahlenspalten)",
+        "drop": "diese Zeilen entfernen"
+      },
+      "outliers": {
+        "mark": "markieren",
+        "drop": "entfernen",
+        "keep": "belassen"
+      },
+      "run": "Vorbereiten",
+      "working": "Bereinige…",
+      "failed": "Das hat nicht geklappt. Bitte erneut versuchen.",
+      "download": "Bereinigte CSV herunterladen",
+      "report": {
+        "rows": "Zeilen: {before} → {after}",
+        "trimmed": "Zellen mit überflüssigen Leerzeichen: {count}",
+        "standardised": "Einheitlich geschriebene Zellen (Zahlen, Daten, „N/A“): {count}",
+        "duplicates": "Entfernte doppelte Zeilen: {count}",
+        "missing": "„{column}“: {count} fehlend, {filled} ergänzt",
+        "droppedMissing": "Wegen fehlender Werte entfernte Zeilen: {count}",
+        "outliers": "„{column}“: {count} Ausreißer (mehr als 3 Standardabweichungen)",
+        "marked": "In der Spalte outlier_in markierte Zeilen: {count}",
+        "droppedOutliers": "Entfernte Zeilen mit Ausreißern: {count}"
+      }
     }
   },
   "coding": {

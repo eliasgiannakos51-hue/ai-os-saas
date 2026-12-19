@@ -6723,6 +6723,37 @@
       "prompt": "分析したいテキストを書くか貼り付けてください。",
       "placeholder": "テキストを書くか貼り付け…",
       "autoQuestion": "このテキストの要約、要点、数字を教えてください。"
+    },
+    "clean": {
+      "title": "クリーンなコピー",
+      "hint": "新しいCSVファイル：余分な空白を修正し、数値と日付の書き方を統一し、重複を削除します。元のファイルは変わりません。",
+      "missingLabel": "欠損値：",
+      "outliersLabel": "外れ値：",
+      "missing": {
+        "keep": "空のまま",
+        "median": "中央値（数値列）",
+        "drop": "その行を削除"
+      },
+      "outliers": {
+        "mark": "印を付ける",
+        "drop": "削除する",
+        "keep": "そのまま"
+      },
+      "run": "準備する",
+      "working": "クリーニング中…",
+      "failed": "うまくいきませんでした。もう一度お試しください。",
+      "download": "クリーンなCSVをダウンロード",
+      "report": {
+        "rows": "行：{before} → {after}",
+        "trimmed": "余分な空白のあるセル：{count}",
+        "standardised": "統一した書き方にしたセル（数値、日付、「N/A」）：{count}",
+        "duplicates": "削除した重複行：{count}",
+        "missing": "「{column}」：欠損 {count}、補完 {filled}",
+        "droppedMissing": "欠損値のため削除した行：{count}",
+        "outliers": "「{column}」：外れ値 {count}（標準偏差の3倍超）",
+        "marked": "outlier_in 列で印を付けた行：{count}",
+        "droppedOutliers": "削除した外れ値のある行：{count}"
+      }
     }
   },
   "coding": {

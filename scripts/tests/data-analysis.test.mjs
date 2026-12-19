@@ -673,5 +673,50 @@ console.log("\n== 11. asking the data: the arithmetic is ours ==");
   );
 }
 
+// =====================================================================
+console.log("\n== 9. a cleaned copy: every change counted (510 list, 189-191, 203) ==");
+// =====================================================================
+{
+  const { readFileSync } = await import("node:fs");
+  const { stripComments } = await import("../check-mutation-markers.mjs");
+  const clean = await loadTs("src/lib/data-analysis/clean.ts");
+  const headers = ["city", "sales", "day"];
+  const rows = [
+    [" Athens ", "1.234,50", " 2024-01-03"],
+    ["Athens", "1234,5", "2024-01-03"],
+    ["Patra", "N/A", "2024-01-04"],
+    ["Volos", "1.000,00", ""],
+  ];
+  for (let i = 0; i < 20; i++) rows.push([`Town ${i}`, `${1000 + i},00`, "2024-02-01"]);
+  rows.push(["Big", "999.999,00", "2024-03-01"]);
+  const prof = profile.profileTable(headers, rows);
+  const keep = clean.cleanTable(headers, rows, prof, { missing: "keep", outliers: "mark" });
+  ok("spaces are trimmed and counted", keep.rows[0][0] === "Athens" && keep.report.cellsTrimmed >= 1);
+  ok("a European number is written plainly, one way for the column", keep.rows[0][1] === "1234.5", JSON.stringify(keep.rows[0]));
+  ok("rows that were the same once tidied are one row, counted", keep.report.duplicatesRemoved === 1 && keep.report.rowsBefore === rows.length);
+  ok("'N/A' becomes empty and is counted as missing, never invented", keep.rows.find((r) => r[0] === "Patra")[1] === "" && keep.report.missing.some((m) => m.column === "sales" && m.count === 1 && m.filled === 0));
+  ok("an outlier is marked in its own column, not deleted", keep.headers.at(-1) === clean.OUTLIER_COLUMN && keep.rows.find((r) => r[0] === "Big").at(-1) === "sales" && keep.report.outlierRowsMarked === 1 && keep.report.rowsAfter === rows.length - 1);
+
+  const median = clean.cleanTable(headers, rows, prof, { missing: "median", outliers: "keep" });
+  const patra = median.rows.find((r) => r[0] === "Patra");
+  ok("the median fills a missing NUMBER only, and says how many", patra[1] !== "" && Number.isFinite(Number(patra[1])) && median.rows.find((r) => r[0] === "Volos")[2] === "" && median.report.missing.find((m) => m.column === "sales").filled === 1);
+  ok("'keep' leaves outliers and adds no column", median.headers.length === 3 && median.report.outliers.length === 1 && median.report.outlierRowsMarked === 0);
+
+  const dropped = clean.cleanTable(headers, rows, prof, { missing: "drop", outliers: "drop" });
+  ok("'drop' removes rows with a missing value, counted", dropped.report.rowsDroppedForMissing === 2 && !dropped.rows.some((r) => r[0] === "Patra" || r[0] === "Volos"));
+  ok("'drop' removes the outlier rows, counted", dropped.report.outlierRowsDropped === 1 && !dropped.rows.some((r) => r[0] === "Big") && dropped.report.rowsAfter === dropped.rows.length);
+  const allEmpty = clean.cleanTable(["a", "b"], [["1", ""], ["2", ""], ["3", ""]], profile.profileTable(["a", "b"], [["1", ""], ["2", ""], ["3", ""]]), { missing: "drop", outliers: "keep" });
+  ok("a column empty everywhere does not drop every row", allEmpty.rows.length === 3);
+  ok("unknown options fall back to the safe pair (keep, mark)", JSON.stringify(clean.parseCleanOptions(new URLSearchParams("missing=fill&outliers=x"))) === JSON.stringify({ missing: "keep", outliers: "mark" }));
+
+  const route = stripComments(readFileSync("src/app/api/data-analysis/[id]/export/route.ts", "utf8"));
+  ok("the export route serves format=clean behind its switch, through the defused CSV writer, with the report", /format === "clean" && !\(await isFeatureOn\("data-clean", user\)\)/.test(route) && /toCSV\(cleaned\.headers, cleaned\.rows\)/.test(route) && /"X-Clean-Report": encodeURIComponent\(JSON\.stringify\(cleaned\.report\)\)/.test(route));
+  const shell = stripComments(readFileSync("src/components/analyze/analyze-shell.tsx", "utf8"));
+  const page = stripComments(readFileSync("src/app/dashboard/data-analysis/page.tsx", "utf8"));
+  ok("the screen shows the clean copy only when the switch is open", /isFeatureOn\("data-clean", user\)/.test(page) && /canClean=\{canClean\}/.test(page) && /\{canClean \? <CleanCopy analysisId=\{current\.id\} \/> : null\}/.test(shell));
+  const copy = stripComments(readFileSync("src/components/analyze/clean-copy.tsx", "utf8"));
+  ok("the report is shown before the download, read from the response", /X-Clean-Report/.test(copy) && /data-testid="analysis-clean-report"/.test(copy) && /data-testid="analysis-clean-download"/.test(copy));
+}
+
 console.log(`\n${failures.length === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${failures.length} failed`);
 if (failures.length) { console.log(failures.map((f) => "  - " + f).join("\n")); process.exit(1); }

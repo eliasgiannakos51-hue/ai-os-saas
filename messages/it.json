@@ -6723,6 +6723,37 @@
       "prompt": "Scrivi o incolla il testo che vuoi analizzare.",
       "placeholder": "Scrivi o incolla il testo…",
       "autoQuestion": "Fornisci un riassunto, i punti principali e i numeri presenti in questo testo."
+    },
+    "clean": {
+      "title": "Copia pulita",
+      "hint": "Un nuovo file CSV: spazi superflui corretti, numeri e date scritti in un solo modo, duplicati rimossi. L’originale non cambia.",
+      "missingLabel": "Valori mancanti:",
+      "outliersLabel": "Valori anomali:",
+      "missing": {
+        "keep": "lasciarli vuoti",
+        "median": "mediana (colonne numeriche)",
+        "drop": "rimuovere quelle righe"
+      },
+      "outliers": {
+        "mark": "segnalarli",
+        "drop": "rimuoverli",
+        "keep": "lasciarli"
+      },
+      "run": "Preparala",
+      "working": "Pulizia…",
+      "failed": "Non ha funzionato. Riprova.",
+      "download": "Scarica CSV pulito",
+      "report": {
+        "rows": "Righe: {before} → {after}",
+        "trimmed": "Celle con spazi superflui: {count}",
+        "standardised": "Celle scritte in modo uniforme (numeri, date, «N/A»): {count}",
+        "duplicates": "Righe duplicate rimosse: {count}",
+        "missing": "«{column}»: {count} mancanti, {filled} compilati",
+        "droppedMissing": "Righe rimosse per valori mancanti: {count}",
+        "outliers": "«{column}»: {count} valori anomali (oltre 3 deviazioni standard)",
+        "marked": "Righe segnalate nella colonna outlier_in: {count}",
+        "droppedOutliers": "Righe con valori anomali rimosse: {count}"
+      }
     }
   },
   "coding": {

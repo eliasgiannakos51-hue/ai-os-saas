@@ -6723,6 +6723,37 @@
       "prompt": "Write or paste the text you want analysed.",
       "placeholder": "Write or paste the text…",
       "autoQuestion": "Give a summary, key points and any numbers in this text."
+    },
+    "clean": {
+      "title": "Clean copy",
+      "hint": "A new CSV file: stray spaces fixed, numbers and dates written one way, duplicates removed. The original is not changed.",
+      "missingLabel": "Missing values:",
+      "outliersLabel": "Outliers:",
+      "missing": {
+        "keep": "leave empty",
+        "median": "median (number columns)",
+        "drop": "remove those rows"
+      },
+      "outliers": {
+        "mark": "mark them",
+        "drop": "remove them",
+        "keep": "leave them"
+      },
+      "run": "Prepare it",
+      "working": "Cleaning…",
+      "failed": "That did not work. Try again.",
+      "download": "Download clean CSV",
+      "report": {
+        "rows": "Rows: {before} → {after}",
+        "trimmed": "Cells with stray spaces: {count}",
+        "standardised": "Cells written consistently (numbers, dates, \"N/A\"): {count}",
+        "duplicates": "Duplicate rows removed: {count}",
+        "missing": "“{column}”: {count} missing, {filled} filled",
+        "droppedMissing": "Rows removed for missing values: {count}",
+        "outliers": "“{column}”: {count} outliers (more than 3 standard deviations)",
+        "marked": "Rows marked in the outlier_in column: {count}",
+        "droppedOutliers": "Rows with outliers removed: {count}"
+      }
     }
   },
   "coding": {

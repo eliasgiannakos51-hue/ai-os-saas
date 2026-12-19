@@ -6723,6 +6723,37 @@
       "prompt": "Escribe o pega el texto que quieres analizar.",
       "placeholder": "Escribe o pega el texto…",
       "autoQuestion": "Da un resumen, los puntos clave y cualquier número de este texto."
+    },
+    "clean": {
+      "title": "Copia limpia",
+      "hint": "Un nuevo archivo CSV: espacios sobrantes corregidos, números y fechas escritos de una sola forma, duplicados eliminados. El original no cambia.",
+      "missingLabel": "Valores vacíos:",
+      "outliersLabel": "Valores atípicos:",
+      "missing": {
+        "keep": "dejarlos vacíos",
+        "median": "mediana (columnas numéricas)",
+        "drop": "eliminar esas filas"
+      },
+      "outliers": {
+        "mark": "marcarlos",
+        "drop": "eliminarlos",
+        "keep": "dejarlos"
+      },
+      "run": "Prepararla",
+      "working": "Limpiando…",
+      "failed": "No funcionó. Inténtalo de nuevo.",
+      "download": "Descargar CSV limpio",
+      "report": {
+        "rows": "Filas: {before} → {after}",
+        "trimmed": "Celdas con espacios sobrantes: {count}",
+        "standardised": "Celdas escritas de forma uniforme (números, fechas, «N/A»): {count}",
+        "duplicates": "Filas duplicadas eliminadas: {count}",
+        "missing": "«{column}»: {count} vacíos, {filled} rellenados",
+        "droppedMissing": "Filas eliminadas por valores vacíos: {count}",
+        "outliers": "«{column}»: {count} valores atípicos (más de 3 desviaciones estándar)",
+        "marked": "Filas marcadas en la columna outlier_in: {count}",
+        "droppedOutliers": "Filas con valores atípicos eliminadas: {count}"
+      }
     }
   },
   "coding": {

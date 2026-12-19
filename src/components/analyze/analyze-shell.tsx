@@ -1,5 +1,6 @@
 "use client";
 
+import { CleanCopy } from "@/components/analyze/clean-copy";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -86,6 +87,7 @@ export function AnalyzeShell({
   initialOpenId = null,
   pages = false,
   initialText,
+  canClean = false,
 }: {
   analyses: AnalysisSummary[];
   current: AnalysisView | null;
@@ -95,6 +97,8 @@ export function AnalyzeShell({
   pages?: boolean;
   /** A quick-job tile's example text, dropped into the field unsent (lib/nav/quick-jobs.ts). */
   initialText?: string;
+  /** The switch "data-clean" (lib/flags/flags.ts): a cleaned copy of the table. */
+  canClean?: boolean;
 }) {
   const t = useTranslations("dataAnalysis");
   const tFiles = useTranslations("dashboard.files");
@@ -684,6 +688,7 @@ export function AnalyzeShell({
                 {current.truncated ? <p className="mt-1 text-xs text-warning">{t("summary.truncated")}</p> : null}
                 {current.raggedRows > 0 ? <p className="mt-1 text-xs text-warning">{t("summary.ragged", { count: current.raggedRows })}</p> : null}
               </div>
+              {canClean ? <CleanCopy analysisId={current.id} /> : null}
               {current.findings ? (
                 <div>
                   <h3 className="text-sm font-semibold text-foreground">{t("findings.title")}</h3>

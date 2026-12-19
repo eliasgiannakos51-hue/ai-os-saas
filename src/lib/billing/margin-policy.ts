@@ -279,6 +279,8 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   ioworkGraphic: "iowork_graphic",
   // A design drawn as SVG in the Image tool, without an image provider.
   imageDesign: "image_design",
+  // Music or a sound effect written as a score, played in the browser.
+  audioCompose: "audio_compose",
   // Personal emails to a list IOWork opens in the computer's mail app.
   ioworkEmails: "iowork_emails",
   // A PDF download translated into another language: its own feature so

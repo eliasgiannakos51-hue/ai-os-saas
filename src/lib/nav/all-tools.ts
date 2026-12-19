@@ -41,7 +41,7 @@ export type AllToolsNeed = "imageKey";
 /** The switches a tile may follow — each a key of FLAGS in lib/flags/flags.ts,
  *  spelled out here because this file reaches the browser and flags.ts does
  *  not (scripts/tests/all-tools.test.mjs checks each is a declared switch). */
-export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool";
+export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool";
 
 export type AllToolsEntry = {
   name: AllToolsNameKey;
@@ -165,10 +165,9 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
     name: "avatars", group: "make", href: "/dashboard/avatars", ready: false,
     waitingFor: "needs an avatar provider key from the owner (HeyGen, NEEDS-FROM-ELIAS)",
   },
-  {
-    name: "audio", group: "make", href: "/dashboard/audio", ready: false,
-    waitingFor: "voice-over alone could reuse /dashboard/voice's engine, but podcasts and music are not built, so the combined tool is not ready end to end",
-  },
+  // AUDIO (2026-12-19): music, effects, reading aloud and clean-up without
+  // an audio provider; songs with a voice still need one.
+  { name: "audio", group: "make", href: "/dashboard/audio", ready: true, switch: "audio-tool" },
   // CODING: its line stays "Write and fix code" rather than naming GitHub
   // (the owner's explicit instruction) until the GitHub App is set up
   // (NEEDS 11) and the connect/repository picker is visible to everyone.

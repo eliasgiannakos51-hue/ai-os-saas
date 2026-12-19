@@ -183,6 +183,7 @@ const FAILOVER_NAMES = {
   "src/app/api/sheets/build/route.ts": "τα Φύλλα από περιγραφή",
   "src/app/api/iowork/device/make/route.ts": "τα αρχεία που φτιάχνει το IOWork",
   "src/lib/images/image-design.ts": "τα σχέδια της Εικόνας (λογότυπα, αφίσες)",
+  "src/app/api/audio/compose/route.ts": "η μουσική και τα ηχητικά εφέ του Ήχου",
   "src/app/api/documents/[id]/pdf/route.ts": "η μετάφραση του PDF",
   "src/lib/mission-agents.ts": "το Mission Control",
   "src/lib/jobs/handlers/file-ask.ts": "οι ερωτήσεις στα αρχεία",

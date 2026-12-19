@@ -5586,6 +5586,81 @@
       "byPilot": "Von IOWork geschrieben",
       "sourceLink": "was er gelesen hat",
       "loadFailed": "Die Notizen konnten nicht geladen werden. Lade die Seite neu."
+    },
+    "audio": {
+      "effectPrefix": "Soundeffekt:",
+      "errors": {
+        "credits": "Nicht genug Credits.",
+        "stopped": "Gestoppt.",
+        "busy": "Zu viele Anfragen gleichzeitig. Bitte gleich erneut versuchen.",
+        "failed": "Das hat nicht geklappt. Bitte erneut versuchen."
+      },
+      "made": {
+        "music": "{instruments} · {bpm} BPM",
+        "effect": "Soundeffekt"
+      },
+      "done": "Fertig, {seconds} Sekunden.",
+      "speech": {
+        "unsupported": "Dieser Browser kann keinen Text vorlesen.",
+        "reading": "Ich lese es jetzt vor.",
+        "voice": "Stimme:",
+        "auto": "Automatisch",
+        "stop": "Stopp",
+        "noFile": "Die Stimmen sind die deines Geräts, kostenlos. Der Browser gibt die Sprache nicht als Datei zurück."
+      },
+      "clean": {
+        "suffix": "(sauber)",
+        "note": "die {share}% Rauschen dazwischen wurden leiser gemacht",
+        "done": "Sauber: {seconds} Sekunden, ohne Brummen und Rauschen.",
+        "mono": "Die Datei ist mono: Es gibt nichts zu trennen.",
+        "karaokeSuffix": "(ohne Stimme)",
+        "karaokeNote": "was in der Mitte liegt, meist die Stimme, wurde entfernt",
+        "karaokeDone": "Das Karaoke ist fertig.",
+        "unreadable": "Ich konnte diese Audiodatei nicht lesen.",
+        "attachFirst": "Füge zuerst eine Aufnahme hinzu.",
+        "run": "Säubern",
+        "karaoke": "Ohne Stimme (Karaoke)",
+        "how": "Die Datei verlässt dein Gerät nie. Das ist Signalverarbeitung, kein Trennmodell.",
+        "attach": "Aufnahme hinzufügen"
+      },
+      "mode": {
+        "music": "Musik",
+        "effect": "Effekt",
+        "speech": "Vorlesen",
+        "clean": "Säubern"
+      },
+      "length": "{seconds} s",
+      "changeHint": "Schreib, was sich ändern soll, z. B. „langsamer, ohne Schlagzeug“.",
+      "placeholder": {
+        "music": "Beschreibe die Musik…",
+        "effect": "Beschreibe den Klang…",
+        "speech": "Gib den Text zum Vorlesen ein…",
+        "clean": "Füge eine Aufnahme hinzu oder schreib „Karaoke“…"
+      },
+      "empty": {
+        "heading": "Musik und Klang",
+        "why": "Eigene Musik mit {instruments} Instrumenten, Soundeffekte, Vorlesen und Säubern von Aufnahmen. Du lädst eine WAV-Datei herunter.",
+        "examples": {
+          "calm": "Ruhiges Klavier mit Streichern für ein Video, 60 Sekunden",
+          "door": "Soundeffekt: Jemand klopft zweimal an die Tür",
+          "game": "Fröhliche 8-Bit-Spielmusik als Schleife"
+        }
+      },
+      "free": "Kostenlos: läuft auf deinem Gerät.",
+      "instrument": {
+        "piano": "Klavier",
+        "strings": "Streicher",
+        "pad": "Pad",
+        "bass": "Bass",
+        "pluck": "Pluck",
+        "lead": "Lead",
+        "bell": "Glocke",
+        "organ": "Orgel",
+        "kick": "Kick",
+        "snare": "Snare",
+        "hat": "Hi-Hat",
+        "clap": "Klatschen"
+      }
     }
   },
   "module": {

@@ -77,9 +77,16 @@ const MUTANTS = [
   {
     name: "a not-ready tile is declared ready though its page is still Coming Soon",
     file: GROUPS,
-    from: '    name: "audio", group: "make", href: "/dashboard/audio", ready: false,',
-    to: '    name: "audio", group: "make", href: "/dashboard/audio", ready: true,',
+    from: '    name: "video", group: "make", href: "/dashboard/video-studio", ready: false,',
+    to: '    name: "video", group: "make", href: "/dashboard/video-studio", ready: true,',
     expect: "a ready tile's page is never the Coming Soon shell",
+  },
+  {
+    name: "a tile drops the switch its page still asks",
+    file: GROUPS,
+    from: '{ name: "audio", group: "make", href: "/dashboard/audio", ready: true, switch: "audio-tool" },',
+    to: '{ name: "audio", group: "make", href: "/dashboard/audio", ready: true },',
+    expect: "unless the tile follows the switch the page asks",
   },
   {
     name: "a ready tool's page is swapped for the Coming Soon shell",

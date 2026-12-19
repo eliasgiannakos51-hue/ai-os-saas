@@ -73,6 +73,32 @@ const LOCALE_ALLOWED = new Set([
   "pt:dashboard.images.design.design",
   // "Team" is the German word for a team (2026-12-19, the Agents team panel).
   "de:dashboard.agents.team.title",
+  // Audio (2026-12-19): instrument names the music world uses untranslated
+  // in these languages (pad, pluck, lead, kick, hi-hat; piano in es/fr/pt;
+  // «clap» in fr), as on every synthesiser and DAW sold there.
+  "el:dashboard.audio.instrument.pad",
+  "el:dashboard.audio.instrument.pluck",
+  "el:dashboard.audio.instrument.lead",
+  "el:dashboard.audio.instrument.kick",
+  "el:dashboard.audio.instrument.hat",
+  "es:dashboard.audio.instrument.piano",
+  "es:dashboard.audio.instrument.pad",
+  "es:dashboard.audio.instrument.pluck",
+  "es:dashboard.audio.instrument.lead",
+  "es:dashboard.audio.instrument.hat",
+  "fr:dashboard.audio.instrument.piano",
+  "fr:dashboard.audio.instrument.pluck",
+  "fr:dashboard.audio.instrument.lead",
+  "fr:dashboard.audio.instrument.clap",
+  "it:dashboard.audio.instrument.pad",
+  "it:dashboard.audio.instrument.pluck",
+  "it:dashboard.audio.instrument.lead",
+  "it:dashboard.audio.instrument.hat",
+  "pt:dashboard.audio.instrument.piano",
+  "pt:dashboard.audio.instrument.pad",
+  "pt:dashboard.audio.instrument.pluck",
+  "pt:dashboard.audio.instrument.lead",
+
   "de:adminDashboard.revenue.status",
   "fr:adminDashboard.revenue.date",
   "fr:adminDashboard.revenue.net",
@@ -926,6 +952,10 @@ const LOCALE_ALLOWED = new Set([
 ]);
 
 const INTENTIONALLY_IDENTICAL = new Set([
+  // Audio (2026-12-19): «{instruments} · {bpm} BPM» and «{seconds} s» are
+  // placeholders and units, the same in every language that writes them.
+  "dashboard.audio.made.music",
+  "dashboard.audio.length",
   // A ready-made automation's group in Automations (2026-11-05): two brand
   // names and an arrow, the same in every language that writes left to
   // right. Arabic says it in words («من Instagram إلى Telegram») rather

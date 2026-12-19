@@ -197,6 +197,9 @@ const ROUTED = {
   "src/lib/images/image-design.ts": {
     note: "A design in the Image tool without an image key (2026-12-19, the owner's list of 510: logos, posters, infographics, floor plans): one forced-tool draw_svg call per design. Its callers hold first — api/images/design holds two designs, api/images/[id]/edit one, both on the imageDesign estimate through designCredits() — and settle what the calls recorded on the CostAccumulator as image_design; nothing is charged when no design came back.",
   },
+  "src/app/api/audio/compose/route.ts": {
+    note: "Music or a sound effect from words, without an audio provider (2026-12-19, the owner's list of 510): one forced-tool write_score call; reserved on the audioCompose estimate before the model, settled as audio_compose on what was used — also when the answer is unusable, since the call was made. The browser renders the WAV; nothing else is spent.",
+  },
   "src/app/api/sheets/build/route.ts": {
     note: "Sheets from words (the owner's «28. SHEETS», Κομμάτια 3 and 6, 2026-12-17): one forced-tool call (set_cells) that builds a sheet from a description or changes it; reserved on the sheetBuild estimate before the model, settled as sheet_build on what was used — also when the answer is unusable, since the tokens were spent — and released on a Stop or a provider failure. Behind the sheets-tool switch.",
   },

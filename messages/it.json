@@ -5586,6 +5586,81 @@
       "byPilot": "Scritto da IOWork",
       "sourceLink": "cosa ha letto",
       "loadFailed": "Gli appunti non si sono caricati. Ricarica la pagina."
+    },
+    "audio": {
+      "effectPrefix": "Effetto sonoro:",
+      "errors": {
+        "credits": "Crediti insufficienti.",
+        "stopped": "Interrotto.",
+        "busy": "Troppe richieste insieme. Riprova tra poco.",
+        "failed": "Non ha funzionato. Riprova."
+      },
+      "made": {
+        "music": "{instruments} · {bpm} BPM",
+        "effect": "Effetto sonoro"
+      },
+      "done": "Pronto, {seconds} secondi.",
+      "speech": {
+        "unsupported": "Questo browser non sa leggere il testo ad alta voce.",
+        "reading": "Lo leggo ora.",
+        "voice": "Voce:",
+        "auto": "Automatica",
+        "stop": "Ferma",
+        "noFile": "Le voci sono quelle del tuo dispositivo, gratis. Il browser non restituisce la voce come file."
+      },
+      "clean": {
+        "suffix": "(pulito)",
+        "note": "abbassato il {share}% che era rumore tra le parti",
+        "done": "Pulito: {seconds} secondi, senza ronzio né fruscio.",
+        "mono": "Il file è mono: non c’è niente da separare.",
+        "karaokeSuffix": "(senza voce)",
+        "karaokeNote": "ciò che sta al centro, di solito la voce, è stato tolto",
+        "karaokeDone": "Il karaoke è pronto.",
+        "unreadable": "Non sono riuscito a leggere questo file audio.",
+        "attachFirst": "Aggiungi prima una registrazione.",
+        "run": "Pulisci",
+        "karaoke": "Senza voce (karaoke)",
+        "how": "Il file non lascia mai il tuo dispositivo. È elaborazione del segnale, non un modello di separazione.",
+        "attach": "Aggiungi registrazione"
+      },
+      "mode": {
+        "music": "Musica",
+        "effect": "Effetto",
+        "speech": "Leggi ad alta voce",
+        "clean": "Pulisci"
+      },
+      "length": "{seconds} s",
+      "changeHint": "Scrivi cosa cambiare, ad es. «più lento, senza batteria».",
+      "placeholder": {
+        "music": "Descrivi la musica…",
+        "effect": "Descrivi il suono…",
+        "speech": "Scrivi il testo da leggere…",
+        "clean": "Aggiungi una registrazione o scrivi «karaoke»…"
+      },
+      "empty": {
+        "heading": "Musica e suoni",
+        "why": "Musica originale con {instruments} strumenti, effetti sonori, lettura ad alta voce e pulizia delle registrazioni. Scarichi un WAV.",
+        "examples": {
+          "calm": "Pianoforte tranquillo con archi per un video, 60 secondi",
+          "door": "Effetto sonoro: qualcuno bussa due volte alla porta",
+          "game": "Musica allegra da gioco a 8 bit, in loop"
+        }
+      },
+      "free": "Gratis: avviene sul tuo dispositivo.",
+      "instrument": {
+        "piano": "pianoforte",
+        "strings": "archi",
+        "pad": "pad",
+        "bass": "basso",
+        "pluck": "pluck",
+        "lead": "lead",
+        "bell": "campana",
+        "organ": "organo",
+        "kick": "cassa",
+        "snare": "rullante",
+        "hat": "hi-hat",
+        "clap": "battito di mani"
+      }
     }
   },
   "module": {

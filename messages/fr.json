@@ -5586,6 +5586,81 @@
       "byPilot": "Écrite par IOWork",
       "sourceLink": "ce qu'il a lu",
       "loadFailed": "Les notes n'ont pas pu être chargées. Recharge la page."
+    },
+    "audio": {
+      "effectPrefix": "Effet sonore :",
+      "errors": {
+        "credits": "Pas assez de crédits.",
+        "stopped": "Arrêté.",
+        "busy": "Trop de demandes à la fois. Réessaie dans un instant.",
+        "failed": "Cela n’a pas fonctionné. Réessaie."
+      },
+      "made": {
+        "music": "{instruments} · {bpm} BPM",
+        "effect": "Effet sonore"
+      },
+      "done": "Prêt, {seconds} secondes.",
+      "speech": {
+        "unsupported": "Ce navigateur ne sait pas lire un texte à voix haute.",
+        "reading": "Je le lis maintenant.",
+        "voice": "Voix :",
+        "auto": "Automatique",
+        "stop": "Arrêter",
+        "noFile": "Les voix sont celles de ton appareil, gratuites. Le navigateur ne rend pas la lecture sous forme de fichier."
+      },
+      "clean": {
+        "suffix": "(propre)",
+        "note": "les {share} % de bruit entre les passages ont été baissés",
+        "done": "Propre : {seconds} secondes, sans ronflement ni souffle.",
+        "mono": "Le fichier est mono : il n’y a rien à séparer.",
+        "karaokeSuffix": "(sans voix)",
+        "karaokeNote": "ce qui est au centre, en général la voix, a été retiré",
+        "karaokeDone": "Le karaoké est prêt.",
+        "unreadable": "Je n’ai pas pu lire ce fichier audio.",
+        "attachFirst": "Ajoute d’abord un enregistrement.",
+        "run": "Nettoyer",
+        "karaoke": "Sans voix (karaoké)",
+        "how": "Le fichier ne quitte jamais ton appareil. C’est du traitement du signal, pas un modèle de séparation.",
+        "attach": "Ajouter un enregistrement"
+      },
+      "mode": {
+        "music": "Musique",
+        "effect": "Effet",
+        "speech": "Lire à voix haute",
+        "clean": "Nettoyer"
+      },
+      "length": "{seconds} s",
+      "changeHint": "Écris ce qu’il faut changer, p. ex. « plus lent, sans batterie ».",
+      "placeholder": {
+        "music": "Décris la musique…",
+        "effect": "Décris le son…",
+        "speech": "Tape le texte à lire…",
+        "clean": "Ajoute un enregistrement ou écris « karaoké »…"
+      },
+      "empty": {
+        "heading": "Musique et sons",
+        "why": "Musique originale avec {instruments} instruments, effets sonores, lecture à voix haute et nettoyage d’enregistrements. Tu télécharges un WAV.",
+        "examples": {
+          "calm": "Piano calme avec cordes pour une vidéo, 60 secondes",
+          "door": "Effet sonore : quelqu’un frappe deux fois à la porte",
+          "game": "Musique de jeu 8 bits joyeuse, en boucle"
+        }
+      },
+      "free": "Gratuit : cela se fait sur ton appareil.",
+      "instrument": {
+        "piano": "piano",
+        "strings": "cordes",
+        "pad": "nappe",
+        "bass": "basse",
+        "pluck": "pluck",
+        "lead": "lead",
+        "bell": "cloche",
+        "organ": "orgue",
+        "kick": "grosse caisse",
+        "snare": "caisse claire",
+        "hat": "charleston",
+        "clap": "clap"
+      }
     }
   },
   "module": {

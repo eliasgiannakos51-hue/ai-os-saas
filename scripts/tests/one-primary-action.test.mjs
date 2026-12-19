@@ -432,6 +432,9 @@ const BASELINE = {
   // Soon screen, baseline 0 — 2026-10-24, piece 1 of the standalone
   // Translate tool.
   "dashboard/translate/page.tsx": 1,
+  // ONE: the field's send. The Audio shell (2026-12-19) renders for the
+  // switch "audio-tool"; its WAV download is an outlined chip, not a second white button.
+  "dashboard/audio/page.tsx": 1,
   // ZERO: since 2026-12-03 only a redirect to /dashboard/iowork, where
   // Pilot now lives.
   "dashboard/pilot/page.tsx": 0,

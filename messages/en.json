@@ -5586,6 +5586,81 @@
       "byPilot": "Written by IOWork",
       "sourceLink": "what it read",
       "loadFailed": "Notes could not be loaded. Refresh the page to try again."
+    },
+    "audio": {
+      "effectPrefix": "Sound effect:",
+      "errors": {
+        "credits": "Not enough credits.",
+        "stopped": "Stopped.",
+        "busy": "Too many requests at once. Try again shortly.",
+        "failed": "That did not work. Try again."
+      },
+      "made": {
+        "music": "{instruments} · {bpm} BPM",
+        "effect": "Sound effect"
+      },
+      "done": "Ready, {seconds} seconds.",
+      "speech": {
+        "unsupported": "This browser cannot read text aloud.",
+        "reading": "Reading it now.",
+        "voice": "Voice:",
+        "auto": "Automatic",
+        "stop": "Stop",
+        "noFile": "The voices are your device's own, free. The browser does not give the speech back as a file."
+      },
+      "clean": {
+        "suffix": "(clean)",
+        "note": "turned down the {share}% that was noise in between",
+        "done": "Clean: {seconds} seconds, without hum or hiss.",
+        "mono": "The file is mono: there is nothing to separate.",
+        "karaokeSuffix": "(no voice)",
+        "karaokeNote": "what sits in the middle, usually the voice, was removed",
+        "karaokeDone": "The karaoke is ready.",
+        "unreadable": "I could not read this audio file.",
+        "attachFirst": "Add a recording first.",
+        "run": "Clean",
+        "karaoke": "No voice (karaoke)",
+        "how": "The file never leaves your device. This is signal processing, not a separation model.",
+        "attach": "Add a recording"
+      },
+      "mode": {
+        "music": "Music",
+        "effect": "Effect",
+        "speech": "Read aloud",
+        "clean": "Clean up"
+      },
+      "length": "{seconds} s",
+      "changeHint": "Write what to change, e.g. “slower, no drums”.",
+      "placeholder": {
+        "music": "Describe the music…",
+        "effect": "Describe the sound…",
+        "speech": "Type the text to read aloud…",
+        "clean": "Add a recording or type “karaoke”…"
+      },
+      "empty": {
+        "heading": "Music and sound",
+        "why": "Original music with {instruments} instruments, sound effects, reading aloud and cleaning recordings. You download a WAV.",
+        "examples": {
+          "calm": "Calm piano with strings for a video, 60 seconds",
+          "door": "Sound effect: someone knocks on the door twice",
+          "game": "Happy 8-bit game music that loops"
+        }
+      },
+      "free": "Free: it runs on your device.",
+      "instrument": {
+        "piano": "piano",
+        "strings": "strings",
+        "pad": "pad",
+        "bass": "bass",
+        "pluck": "pluck",
+        "lead": "lead",
+        "bell": "bell",
+        "organ": "organ",
+        "kick": "kick",
+        "snare": "snare",
+        "hat": "hi-hat",
+        "clap": "clap"
+      }
     }
   },
   "module": {

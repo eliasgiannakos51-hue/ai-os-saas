@@ -397,6 +397,15 @@ export const ACTION_PROFILES = {
   // characters for a logo, more for a poster or a diagram.
   // ONE DESIGN IN THE IMAGE TOOL (2026-12-19): the same forced draw_svg
   // call as ioworkGraphic, on a canvas sized for the chosen aspect.
+  // MUSIC OR AN EFFECT AS A SCORE (api/audio/compose, 2026-12-19): one
+  // forced write_score call; a minute of four tracks is about 800 notes,
+  // some 40,000 characters of JSON.
+  audioCompose: {
+    systemPromptTokens: 600,
+    auxiliaryCalls: [],
+    baseOutputChars: 40000,
+    outputCharsPerInputChar: 0,
+  },
   imageDesign: {
     systemPromptTokens: 900,
     auxiliaryCalls: [],

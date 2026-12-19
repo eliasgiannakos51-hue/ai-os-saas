@@ -127,6 +127,7 @@ export const FEATURE_CATEGORIES: Record<string, Category> = {
   iowork_graphic: "code",
   // A design (logo, poster, infographic) drawn as SVG in the Image tool (api/images/design).
   image_design: "code",
+  audio_compose: "code",
   // Personal emails to a list, from the person's file (api/iowork/device/make).
   iowork_emails: "writing",
   create_precheck: "extraction",

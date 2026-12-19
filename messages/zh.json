@@ -5586,6 +5586,81 @@
       "byPilot": "由 IOWork 撰写",
       "sourceLink": "它读取的内容",
       "loadFailed": "无法加载笔记。请刷新页面重试。"
+    },
+    "audio": {
+      "effectPrefix": "音效：",
+      "errors": {
+        "credits": "积分不足。",
+        "stopped": "已停止。",
+        "busy": "同时请求太多，请稍后再试。",
+        "failed": "没有成功，请重试。"
+      },
+      "made": {
+        "music": "{instruments} · {bpm} BPM",
+        "effect": "音效"
+      },
+      "done": "完成，{seconds} 秒。",
+      "speech": {
+        "unsupported": "此浏览器无法朗读文字。",
+        "reading": "正在朗读。",
+        "voice": "声音：",
+        "auto": "自动",
+        "stop": "停止",
+        "noFile": "声音来自你的设备，免费。浏览器不会把朗读返回为文件。"
+      },
+      "clean": {
+        "suffix": "（干净）",
+        "note": "压低了中间 {share}% 的噪声",
+        "done": "已清理：{seconds} 秒，没有嗡嗡声和嘶嘶声。",
+        "mono": "这是单声道文件，没有可分离的内容。",
+        "karaokeSuffix": "（无人声）",
+        "karaokeNote": "去掉了居中的声音，通常是人声",
+        "karaokeDone": "卡拉OK 已完成。",
+        "unreadable": "无法读取此音频文件。",
+        "attachFirst": "请先添加录音。",
+        "run": "清理",
+        "karaoke": "无人声（卡拉OK）",
+        "how": "文件不会离开你的设备。这是信号处理，不是分离模型。",
+        "attach": "添加录音"
+      },
+      "mode": {
+        "music": "音乐",
+        "effect": "音效",
+        "speech": "朗读",
+        "clean": "清理"
+      },
+      "length": "{seconds} 秒",
+      "changeHint": "写下要改什么，例如“更慢，不要鼓”。",
+      "placeholder": {
+        "music": "描述音乐…",
+        "effect": "描述声音…",
+        "speech": "输入要朗读的文字…",
+        "clean": "添加录音或输入“卡拉OK”…"
+      },
+      "empty": {
+        "heading": "音乐与声音",
+        "why": "用 {instruments} 种乐器创作原创音乐、音效、朗读和清理录音。下载 WAV 文件。",
+        "examples": {
+          "calm": "适合视频的平静钢琴与弦乐，60 秒",
+          "door": "音效：有人敲门两次",
+          "game": "欢快的 8 位游戏音乐，循环播放"
+        }
+      },
+      "free": "免费：在你的设备上完成。",
+      "instrument": {
+        "piano": "钢琴",
+        "strings": "弦乐",
+        "pad": "铺底",
+        "bass": "贝斯",
+        "pluck": "拨弦",
+        "lead": "主音",
+        "bell": "钟",
+        "organ": "风琴",
+        "kick": "底鼓",
+        "snare": "军鼓",
+        "hat": "踩镲",
+        "clap": "拍手"
+      }
     }
   },
   "module": {

@@ -169,6 +169,9 @@ const CLASSIFIED = {
     // answer does not parse as one plain picture; plainSvg returns null and
     // nothing is stored or charged.
     "src/lib/images/image-design.ts",
+    // Audio (2026-12-19): 16000 tokens of score JSON. A cut answer carries
+    // no complete tool_use block; readScore returns null and the route says unusable.
+    "src/app/api/audio/compose/route.ts",
     "src/lib/agents/template-fill.ts",
     "src/lib/agents/agent-builder.ts",
     // Package 30: one forced tool call returning a row of at most eight

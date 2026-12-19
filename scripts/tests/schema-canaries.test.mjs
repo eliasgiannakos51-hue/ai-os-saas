@@ -182,7 +182,7 @@ console.log("\n== 3. every migration in the window has a canary, or says why it 
 // a function that already existed cannot be seen that way, by anybody.
 const NOT_PROBEABLE = {
   "20261221000000_open_510_switches.sql":
-    "only writes seven rows into feature_flags (the owner's «Ναι, για όλους», 2026-12-19). It creates nothing a probe could find; whether it ran is on /dashboard/system-health itself, where each of the seven switches reads «everyone» once it has.",
+    "only writes rows into feature_flags, one per switch it opens (the owner's «Ναι, για όλους», 2026-12-19). It creates nothing a probe could find; whether it ran is on /dashboard/system-health itself, where each of those switches reads «everyone» once it has.",
   "20261219000000_revoke_unargued_grants.sql":
     "only REVOKES: execute on two billing functions from anon/authenticated, and update/delete on work_stops and delete on agent_approvals. It creates nothing, and a grant is invisible to the database API the probe reads through (the probe runs as the service role, which keeps every grant). Held by grants-and-policies.dbtest.mjs, which fails on the very grants this removes, and by the system-health exposure report (db_exposure_report: grant_without_policy).",
   "20261204000001_iowork_commands_running.sql":

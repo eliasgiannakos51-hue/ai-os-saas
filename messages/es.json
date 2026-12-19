@@ -5586,6 +5586,81 @@
       "byPilot": "Escrita por IOWork",
       "sourceLink": "lo que leyó",
       "loadFailed": "No se pudieron cargar las notas. Recarga la página."
+    },
+    "audio": {
+      "effectPrefix": "Efecto de sonido:",
+      "errors": {
+        "credits": "No hay créditos suficientes.",
+        "stopped": "Detenido.",
+        "busy": "Demasiadas solicitudes a la vez. Inténtalo en un momento.",
+        "failed": "No funcionó. Inténtalo de nuevo."
+      },
+      "made": {
+        "music": "{instruments} · {bpm} BPM",
+        "effect": "Efecto de sonido"
+      },
+      "done": "Listo, {seconds} segundos.",
+      "speech": {
+        "unsupported": "Este navegador no puede leer texto en voz alta.",
+        "reading": "Lo leo ahora.",
+        "voice": "Voz:",
+        "auto": "Automática",
+        "stop": "Parar",
+        "noFile": "Las voces son las de tu dispositivo, gratis. El navegador no devuelve la voz como archivo."
+      },
+      "clean": {
+        "suffix": "(limpio)",
+        "note": "se bajó el {share}% que era ruido entre medias",
+        "done": "Limpio: {seconds} segundos, sin zumbido ni siseo.",
+        "mono": "El archivo es mono: no hay nada que separar.",
+        "karaokeSuffix": "(sin voz)",
+        "karaokeNote": "lo que está en el centro, normalmente la voz, se quitó",
+        "karaokeDone": "El karaoke está listo.",
+        "unreadable": "No pude leer este archivo de audio.",
+        "attachFirst": "Añade primero una grabación.",
+        "run": "Limpiar",
+        "karaoke": "Sin voz (karaoke)",
+        "how": "El archivo nunca sale de tu dispositivo. Es procesamiento de señal, no un modelo de separación.",
+        "attach": "Añadir grabación"
+      },
+      "mode": {
+        "music": "Música",
+        "effect": "Efecto",
+        "speech": "Leer en voz alta",
+        "clean": "Limpiar"
+      },
+      "length": "{seconds} s",
+      "changeHint": "Escribe qué cambiar, p. ej. «más lento, sin batería».",
+      "placeholder": {
+        "music": "Describe la música…",
+        "effect": "Describe el sonido…",
+        "speech": "Escribe el texto que se leerá…",
+        "clean": "Añade una grabación o escribe «karaoke»…"
+      },
+      "empty": {
+        "heading": "Música y sonido",
+        "why": "Música original con {instruments} instrumentos, efectos de sonido, lectura en voz alta y limpieza de grabaciones. Descargas un WAV.",
+        "examples": {
+          "calm": "Piano tranquilo con cuerdas para un vídeo, 60 segundos",
+          "door": "Efecto de sonido: alguien llama dos veces a la puerta",
+          "game": "Música alegre de juego en 8 bits, en bucle"
+        }
+      },
+      "free": "Gratis: se hace en tu dispositivo.",
+      "instrument": {
+        "piano": "piano",
+        "strings": "cuerdas",
+        "pad": "pad",
+        "bass": "bajo",
+        "pluck": "pluck",
+        "lead": "lead",
+        "bell": "campana",
+        "organ": "órgano",
+        "kick": "bombo",
+        "snare": "caja",
+        "hat": "hi-hat",
+        "clap": "palmas"
+      }
     }
   },
   "module": {

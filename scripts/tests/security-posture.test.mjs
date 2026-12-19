@@ -563,6 +563,10 @@ for (const name of ["sitemap.ts", "robots.ts", "manifest.ts", "opengraph-image.t
 const NO_SESSION_BY_DESIGN = {
   "src/app/api/auth/login/route.ts": "creates the session; rate-limited per IP",
   "src/app/api/signup/route.ts": "creates the account; rate-limited",
+  "src/app/api/app/[slug]/records/route.ts":
+    "an app's public address (numbers 169 and 172, 2026-12-20): the caller is the app owner's customer and has no session by design. " +
+    "The app is found by its public_slug and re-checked on every call (lib/apps/app-public-server.ts); rows are written only into a collection a customer FORM points at, " +
+    "read and deleted only by the visitor key that wrote them (stored as SHA-256), 20/hour per address, 300/hour per app, honeypot-filtered.",
   "src/app/api/contact/route.ts":
     "the public contact form: somebody who cannot sign in is exactly who needs it. " +
     "Rate-limited to 5/hour per IP through consume_rate_limit, honeypot-filtered, and " +

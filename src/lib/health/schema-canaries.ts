@@ -465,6 +465,12 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
   },
   {
     kind: "table",
+    table: "app_visitors",
+    migration: "20261222000000_app_public.sql",
+    breaks: "«Give it an address» says «that didn't work» on every press, and no app has a public address: there is no column for the address and no table for its visitors",
+  },
+  {
+    kind: "table",
     table: "user_sheets",
     migration: "20261221000001_user_sheets.sql",
     breaks: "Sheets says «Not saved» after every change and the list of your sheets stays empty: a reload loses the sheet, as before",

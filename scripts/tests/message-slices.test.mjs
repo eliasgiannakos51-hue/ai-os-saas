@@ -162,9 +162,12 @@ check(
   "the dashboard is not trimmable, and that is a fact about its code",
   !canTrim(ROUTE_GROUPS.find((g) => g.name === "dashboard")),
 );
+// "app" joined on 2026-12-20: an app's public address (/app/<slug>) draws
+// four literal-keyed components and nothing else, measured above as 0
+// unbounded — trimmable for the same reason marketing is.
 check(
-  "marketing is the only trimmable group",
-  ROUTE_GROUPS.filter(canTrim).map((g) => g.name).join(",") === "marketing",
+  "marketing and the public app address are the only trimmable groups",
+  ROUTE_GROUPS.filter(canTrim).map((g) => g.name).join(",") === "app,marketing",
 );
 
 console.log("\n== 4. routing a path to a group, fail-safe in every direction ==");

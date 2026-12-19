@@ -7,6 +7,7 @@ import { pageTitle } from "@/lib/page-title";
 import { appGate } from "@/lib/apps/app-access";
 import { readDefinition } from "@/lib/apps/app-plan";
 import { AppRunner } from "@/components/app-builder/app-runner";
+import { AppPublicPanel } from "@/components/app-builder/app-public-panel";
 
 export const dynamic = "force-dynamic";
 
@@ -36,5 +37,17 @@ export default async function AppRunPage(props: { params: Promise<{ id: string }
   if (!app) notFound();
   const definition = readDefinition(app.definition);
   if (!definition || app.status !== "approved") redirect("/dashboard/app-builder");
-  return <AppRunner appId={app.id} definition={definition} />;
+  // The public address and its visitors (numbers 169 and 172), only while
+  // "apps-public" is open to this reader; without it the runner is exactly
+  // what it was.
+  // public_slug is read on its own, and a failed read is "no address yet":
+  // until 20261222000000_app_public.sql is run the runner must still open
+  // (the 2026-09-04 lesson in CLAUDE.md — a column nobody pasted broke a
+  // whole screen at its last step).
+  let publicPanel: React.ReactNode = null;
+  if (await isFeatureOn("apps-public", user)) {
+    const { data: published } = await supabase.from("user_apps").select("public_slug").eq("id", app.id).eq("user_id", user.id).maybeSingle();
+    publicPanel = <AppPublicPanel appId={app.id} definition={definition} initialSlug={(published?.public_slug as string | null | undefined) ?? null} />;
+  }
+  return <AppRunner appId={app.id} definition={definition} publicPanel={publicPanel} />;
 }

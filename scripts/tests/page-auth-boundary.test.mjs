@@ -119,6 +119,7 @@ function ancestorLayouts(page) {
 const PUBLIC_ON_PURPOSE = {
   "src/app/page.tsx": "the landing page. A product whose front door requires a session has no front door.",
   "src/app/pricing/page.tsx": "the prices, which are the main thing somebody who has not signed up came to read.",
+  "src/app/app/[slug]/page.tsx": "an app's public address (numbers 169 and 172 of the owner's list, 2026-12-20): its owner's customers come with no Ionexa account by design. lib/apps/app-public-server.ts decides on every request whether it answers at all, and lib/apps/app-public.ts which screens a stranger sees.",
   "src/app/help/page.tsx": "half the questions it answers are asked before anyone signs up; app/help/page.tsx says so in its own header.",
   "src/app/contact/page.tsx": "the contact form: somebody who cannot sign in is exactly who needs it.",
   "src/app/terms/page.tsx": "a legal page that must be readable before agreeing to it.",

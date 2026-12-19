@@ -4835,6 +4835,30 @@
         "empty": "Ancora nessuna voce.",
         "delete": "Elimina la voce",
         "confirmDelete": "Premi di nuovo per eliminare"
+      },
+      "public": {
+        "title": "Indirizzo pubblico",
+        "turnOn": "Dagli un indirizzo",
+        "turnOff": "Chiudi l’indirizzo",
+        "opened": "L’app ora ha un indirizzo pubblico.",
+        "closed": "L’indirizzo è chiuso. Chi lo apre vede «non trovato».",
+        "failed": "Non è andato. Riprova.",
+        "copied": "Copiato.",
+        "copy": "Copia",
+        "noCustomerScreens": "Questa app non ha schermate per i clienti, quindi da fuori non c’è niente da vedere. Chiedi al piano un modulo per i clienti.",
+        "shows": "Chi ha il link vede solo: {screens}. Nessun account.",
+        "visitors": "{count, plural, =0 {Ancora nessun visitatore} one {# visitatore} other {# visitatori}}",
+        "visitor": "Visitatore {n}",
+        "visitorFacts": "{rows, plural, one {# voce} other {# voci}} · prima volta {first} · ultima {last}",
+        "remove": "Rimuovi questo visitatore",
+        "confirmRemove": "Premi di nuovo",
+        "removeNote": "Rimuovendo un visitatore il suo link smette subito di funzionare. Le sue voci restano a te.",
+        "offNote": "Nessuno da fuori vede l’app. Con un indirizzo, i tuoi clienti compilano i moduli dal telefono, senza account.",
+        "yourLink": "Il tuo link",
+        "yourLinkNote": "Ti apre le tue voci su un altro dispositivo. Conservalo: nessun altro ce l’ha.",
+        "copyYourLink": "Copia il link",
+        "madeWith": "Fatto con Ionexa",
+        "confirmTurnOff": "Premi di nuovo: i link condivisi smetteranno di funzionare"
       }
     },
     "chats": {

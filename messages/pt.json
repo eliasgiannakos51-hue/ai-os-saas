@@ -4835,6 +4835,30 @@
         "empty": "Ainda não há entradas.",
         "delete": "Apagar a entrada",
         "confirmDelete": "Carrega outra vez para apagar"
+      },
+      "public": {
+        "title": "Endereço público",
+        "turnOn": "Dar-lhe um endereço",
+        "turnOff": "Fechar o endereço",
+        "opened": "A app tem agora um endereço público.",
+        "closed": "O endereço está fechado. Quem o abrir vê «não encontrado».",
+        "failed": "Não resultou. Tenta outra vez.",
+        "copied": "Copiado.",
+        "copy": "Copiar",
+        "noCustomerScreens": "Esta app não tem ecrã para clientes, por isso não há nada para ver de fora. Pede ao plano um formulário para clientes.",
+        "shows": "Quem tiver o link vê apenas: {screens}. Sem conta.",
+        "visitors": "{count, plural, =0 {Ainda sem visitantes} one {# visitante} other {# visitantes}}",
+        "visitor": "Visitante {n}",
+        "visitorFacts": "{rows, plural, one {# entrada} other {# entradas}} · primeira vez {first} · última {last}",
+        "remove": "Remover este visitante",
+        "confirmRemove": "Carrega outra vez",
+        "removeNote": "Ao remover um visitante, o link dele deixa de funcionar de imediato. Os registos ficam contigo.",
+        "offNote": "Ninguém de fora vê a app. Com um endereço, os teus clientes preenchem os formulários no telemóvel, sem conta.",
+        "yourLink": "O teu próprio link",
+        "yourLinkNote": "Abre os teus registos noutro dispositivo. Guarda-o: mais ninguém o tem.",
+        "copyYourLink": "Copiar o link",
+        "madeWith": "Feito com Ionexa",
+        "confirmTurnOff": "Carrega outra vez: os links partilhados deixam de funcionar"
       }
     },
     "chats": {

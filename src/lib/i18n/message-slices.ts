@@ -230,6 +230,16 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
     unbounded: 4,
   },
   {
+    // An app at its public address (numbers 169 and 172 of the owner's
+    // list, 2026-12-20): app/app/[slug]/page.tsx draws the owner's own
+    // form and list components (components/app-builder/app-runner.tsx) for
+    // a stranger, and their words live under dashboard.appBuilder.
+    name: "app",
+    prefixes: ["/app"],
+    namespaces: ["dashboard"],
+    unbounded: 0,
+  },
+  {
     name: "marketing",
     prefixes: [],
     // "contact" is the public contact form (V3 Task 15, landed 2026-09-02).

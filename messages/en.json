@@ -4835,6 +4835,30 @@
         "empty": "No entries yet.",
         "delete": "Delete the entry",
         "confirmDelete": "Press again to delete"
+      },
+      "public": {
+        "title": "Public address",
+        "turnOn": "Give it an address",
+        "turnOff": "Close the address",
+        "opened": "The app now has a public address.",
+        "closed": "The address is closed. Anyone who opens it sees “not found”.",
+        "failed": "That didn't work. Try again.",
+        "copied": "Copied.",
+        "copy": "Copy",
+        "noCustomerScreens": "This app has no screen for customers, so there is nothing for anyone outside to see. Ask the plan for a customer form.",
+        "shows": "Anyone with the link sees only: {screens}. No account needed.",
+        "visitors": "{count, plural, =0 {No visitors yet} one {# visitor} other {# visitors}}",
+        "visitor": "Visitor {n}",
+        "visitorFacts": "{rows, plural, one {# entry} other {# entries}} · first {first} · last {last}",
+        "remove": "Remove this visitor",
+        "confirmRemove": "Press again",
+        "removeNote": "Removing a visitor stops their link at once. Their entries stay with you.",
+        "offNote": "Nobody outside can see the app. With an address, your customers fill in their forms from their phone, with no account.",
+        "yourLink": "Your own link",
+        "yourLinkNote": "Use it to open your entries on another device. Keep it: nobody else has it.",
+        "copyYourLink": "Copy the link",
+        "madeWith": "Made with Ionexa",
+        "confirmTurnOff": "Press again: the links you shared will stop working"
       }
     },
     "chats": {

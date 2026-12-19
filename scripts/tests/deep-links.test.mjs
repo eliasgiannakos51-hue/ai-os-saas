@@ -319,7 +319,11 @@ for (const l of favLinks) {
 // page.tsx) back on return from Discord's OAuth redirect.
 // 77 -> 78 ON 2026-11-11: payments subscriptions API route adds a deep link.
 // 80 -> 81 (2026-12-18): /api/iowork/schedules?id= — deleting a scheduled IOWork list (components/pilot/iowork-schedules.tsx).
-const DEEP_LINK_FLOOR = 84;
+// 84 -> 83 (2026-12-20): the app runner's three /api/apps/<id>/records?…
+// links now start from a variable (RecordsApi.base, components/app-builder/
+// app-runner.tsx), because the same form and list also talk to an app's
+// public address; the links themselves are all still there.
+const DEEP_LINK_FLOOR = 83;
 reportBaseline("DEEP_LINK_FLOOR", DEEP_LINK_FLOOR, emitted.size);
 check(
   `the app was scanned for deep links (${emitted.size} distinct, over ${files.length} files)`,

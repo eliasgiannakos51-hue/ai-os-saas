@@ -309,6 +309,8 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   { table: "user_apps", label: "user_apps", scope: "user_content" },
   // The rows each app keeps (bookings, orders, tasks), typed in by the account itself on its own app's screens.
   { table: "app_records", label: "app_records", scope: "user_content" },
+  // The visitors of an app at its public address: a SHA-256 of a key and two dates, per visitor. No name, no email.
+  { table: "app_visitors", label: "app_visitors", scope: "user_content" },
   // Workbooks made in Sheets: the cells the person typed.
   { table: "user_sheets", label: "user_sheets", scope: "user_content" },
   // iowork (Φάση 1, 2026-10-25): which computers this account connected,

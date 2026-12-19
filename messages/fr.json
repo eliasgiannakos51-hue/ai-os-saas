@@ -4835,6 +4835,30 @@
         "empty": "Aucune entrée pour l’instant.",
         "delete": "Supprimer l’entrée",
         "confirmDelete": "Appuie encore pour supprimer"
+      },
+      "public": {
+        "title": "Adresse publique",
+        "turnOn": "Lui donner une adresse",
+        "turnOff": "Fermer l’adresse",
+        "opened": "L’app a maintenant une adresse publique.",
+        "closed": "L’adresse est fermée. Qui l’ouvre voit « introuvable ».",
+        "failed": "Ça n’a pas marché. Réessaie.",
+        "copied": "Copié.",
+        "copy": "Copier",
+        "noCustomerScreens": "Cette app n’a pas d’écran pour les clients : il n’y a rien à voir de l’extérieur. Demande au plan un formulaire client.",
+        "shows": "Avec le lien, on ne voit que : {screens}. Sans compte.",
+        "visitors": "{count, plural, =0 {Aucun visiteur pour l’instant} one {# visiteur} other {# visiteurs}}",
+        "visitor": "Visiteur {n}",
+        "visitorFacts": "{rows, plural, one {# entrée} other {# entrées}} · première fois {first} · dernière {last}",
+        "remove": "Retirer ce visiteur",
+        "confirmRemove": "Appuie encore",
+        "removeNote": "Retirer un visiteur coupe son lien tout de suite. Ses entrées restent chez toi.",
+        "offNote": "Personne de l’extérieur ne voit l’app. Avec une adresse, tes clients remplissent leurs formulaires depuis leur téléphone, sans compte.",
+        "yourLink": "Ton lien à toi",
+        "yourLinkNote": "Il ouvre tes entrées sur un autre appareil. Garde-le : personne d’autre ne l’a.",
+        "copyYourLink": "Copier le lien",
+        "madeWith": "Fait avec Ionexa",
+        "confirmTurnOff": "Appuie encore : les liens partagés ne marcheront plus"
       }
     },
     "chats": {

@@ -4835,6 +4835,30 @@
         "empty": "还没有记录。",
         "delete": "删除记录",
         "confirmDelete": "再按一次删除"
+      },
+      "public": {
+        "title": "公开地址",
+        "turnOn": "给它一个地址",
+        "turnOff": "关闭地址",
+        "opened": "应用现在有了公开地址。",
+        "closed": "地址已关闭。打开它的人会看到“未找到”。",
+        "failed": "没有成功，请再试一次。",
+        "copied": "已复制。",
+        "copy": "复制",
+        "noCustomerScreens": "此应用没有面向客户的页面，外部的人看不到任何内容。请在方案中加入客户表单。",
+        "shows": "拿到链接的人只能看到：{screens}。无需账号。",
+        "visitors": "{count, plural, =0 {还没有访客} other {# 位访客}}",
+        "visitor": "访客 {n}",
+        "visitorFacts": "{rows, plural, other {# 条}} · 首次 {first} · 最近 {last}",
+        "remove": "移除此访客",
+        "confirmRemove": "再按一次",
+        "removeNote": "移除访客后，其链接立即失效。其提交的内容仍归你所有。",
+        "offNote": "外部的人看不到此应用。有了地址，你的客户无需账号即可用手机填写表单。",
+        "yourLink": "你的专属链接",
+        "yourLinkNote": "用它在其他设备上打开你的记录。请妥善保存：别人没有这个链接。",
+        "copyYourLink": "复制链接",
+        "madeWith": "由 Ionexa 制作",
+        "confirmTurnOff": "再按一次：你分享过的链接将失效"
       }
     },
     "chats": {

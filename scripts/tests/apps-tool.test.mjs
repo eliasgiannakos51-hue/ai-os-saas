@@ -222,7 +222,7 @@ console.log("\n== 5. the table, and everything that must know about it ==");
   check("and cannot write the table at all", /revoke insert, update on public\.user_apps from anon, authenticated/.test(sql));
   check("a canary names this migration", read("src/lib/health/schema-canaries.ts").includes("20261030000000_user_apps.sql"));
   check("the GDPR registry carries the table", /table: "user_apps"/.test(read("src/lib/gdpr/user-data-registry.ts")));
-  check("the catalogue claims the three routes", /routes: \["apps", "apps\/\[id\]", "apps\/\[id\]\/records"\]/.test(read("src/lib/billing/feature-catalog.ts")));
+  check("the catalogue claims the apps routes, the public address's three included", /routes: \["apps", "apps\/\[id\]", "apps\/\[id\]\/records", "apps\/\[id\]\/publish", "apps\/\[id\]\/visitors", "app\/\[slug\]\/records"\]/.test(read("src/lib/billing/feature-catalog.ts")));
 }
 
 console.log("\n== 6. the screen: four boxes, one field, and the plan approved before anything is built ==");

@@ -269,7 +269,15 @@ const justifiedRoutes = routes.filter((f) => SERVICE_ROLE_DECLARED.test(readFile
 // 14 -> 15 on 2026-12-17, for api/iowork/device/make: the same desktop app
 // and device token, the step matched by command id AND device, the account
 // charged the device's own. token-auth, like research.
-check(`exemptions are few and declared (${justifiedRoutes.length})`, justifiedRoutes.length <= 15);
+// 15 -> 16 on 2026-12-20, for api/app/[slug]/records and no other: an
+// app's public address (numbers 169 and 172 of the owner's list). Its
+// caller is the app owner's customer, who has no Ionexa account and needs none
+// (docs/APPS-ISOLATION.md §4). public, like api/pay/[productId]; every
+// query is bound to the one app found by its slug, and a row is read or
+// deleted only with the visitor key that wrote it (SHA-256 lookup, like
+// the iowork device token). api/apps/[id]/publish and api/apps/[id]/visitors
+// are NOT in this count: they read the session and are scoped to its user.
+check(`exemptions are few and declared (${justifiedRoutes.length})`, justifiedRoutes.length <= 16);
 for (const file of justifiedRoutes) {
   const src = readFileSync(file, "utf8");
   const reason = src.match(SERVICE_ROLE_DECLARED)?.[1];

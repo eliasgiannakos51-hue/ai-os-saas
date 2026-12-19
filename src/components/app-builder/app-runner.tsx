@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowLeft, Download, Trash2 } from "lucide-react";
@@ -27,12 +27,18 @@ type Row = { id: string; data: RecordData; created_at: string };
  * collection as CSV. Nothing a model wrote is executed: every control on
  * this page is ours, chosen by the field's declared type.
  */
-export function AppRunner({ appId, definition }: { appId: string; definition: AppDefinition }) {
+/** Where a screen reads and writes. The owner's runner talks to api/apps/<id>/records
+ *  with the session; the public page (public-app.tsx) to api/app/<slug>/records with
+ *  the visitor's key, and never offers the owner's CSV. */
+export type RecordsApi = { base: string; headers: () => Record<string, string>; csv: boolean; onKey?: (key: string) => void };
+
+export function AppRunner({ appId, definition, publicPanel }: { appId: string; definition: AppDefinition; publicPanel?: React.ReactNode }) {
   const t = useTranslations("dashboard.appBuilder.run");
   const { addToast } = useToast();
   const [screenKey, setScreenKey] = useState(definition.screens[0]?.key ?? "");
   const screen = definition.screens.find((s) => s.key === screenKey) ?? null;
   const collection = screen ? definition.collections.find((c) => c.key === screen.collection) ?? null : null;
+  const api = useMemo<RecordsApi>(() => ({ base: `/api/apps/${appId}/records`, headers: () => ({}), csv: true }), [appId]);
 
   return (
     <div className="mx-auto max-w-3xl space-y-4 px-4 py-6 sm:px-6">
@@ -57,11 +63,12 @@ export function AppRunner({ appId, definition }: { appId: string; definition: Ap
           </button>
         ))}
       </nav>
+      {publicPanel}
       {screen && collection ? (
         screen.kind === "form" ? (
-          <RecordForm key={screen.key} appId={appId} screen={screen} collection={collection} onSaved={() => addToast(t("saved"))} onError={(m) => addToast(m, "error")} />
+          <RecordForm key={screen.key} api={api} screen={screen} collection={collection} onSaved={() => addToast(t("saved"))} onError={(m) => addToast(m, "error")} />
         ) : (
-          <RecordList key={screen.key} appId={appId} collection={collection} onError={(m) => addToast(m, "error")} />
+          <RecordList key={screen.key} api={api} collection={collection} onError={(m) => addToast(m, "error")} />
         )
       ) : (
         <p className="text-sm text-muted">{t("noScreens")}</p>
@@ -70,14 +77,14 @@ export function AppRunner({ appId, definition }: { appId: string; definition: Ap
   );
 }
 
-function RecordForm({
-  appId,
+export function RecordForm({
+  api,
   screen,
   collection,
   onSaved,
   onError,
 }: {
-  appId: string;
+  api: RecordsApi;
   screen: AppScreen;
   collection: AppCollection;
   onSaved: () => void;
@@ -87,6 +94,8 @@ function RecordForm({
   const [values, setValues] = useState<Record<string, string | boolean>>({});
   const [problem, setProblem] = useState<{ field: string; reason: string } | null>(null);
   const [saving, setSaving] = useState(false);
+  // Never seen by a person (off-screen, out of the tab order); a script that fills every input fills it too.
+  const [trap, setTrap] = useState("");
   const input = "input w-full min-h-[44px]";
 
   async function save(e: React.FormEvent) {
@@ -99,10 +108,10 @@ function RecordForm({
     setProblem(null);
     setSaving(true);
     try {
-      const response = await fetch(`/api/apps/${appId}/records`, {
+      const response = await fetch(api.base, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ collection: collection.key, data: checked.data }),
+        headers: { "Content-Type": "application/json", ...api.headers() },
+        body: JSON.stringify({ collection: collection.key, data: checked.data, _hp: trap }),
       });
       const data = await response.json();
       if (!data.ok) {
@@ -110,6 +119,7 @@ function RecordForm({
         onError(data.code === "full" ? t("full", { limit: data.limit ?? 0 }) : t("notSaved"));
         return;
       }
+      if (typeof data.visitorKey === "string") api.onKey?.(data.visitorKey);
       setValues({});
       onSaved();
     } catch {
@@ -120,8 +130,9 @@ function RecordForm({
   }
 
   return (
-    <form onSubmit={save} className="panel-frame space-y-3 p-4" data-testid="app-run-form" noValidate>
+    <form onSubmit={save} className="panel-frame relative space-y-3 p-4" data-testid="app-run-form" noValidate>
       <p className="text-sm font-semibold text-foreground">{screen.label}</p>
+      <input type="text" name="website" value={trap} onChange={(e) => setTrap(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0" />
       {collection.fields.map((f) => {
         const id = `app-field-${f.key}`;
         const wrong = problem?.field === f.key;
@@ -175,7 +186,7 @@ function RecordForm({
   );
 }
 
-function RecordList({ appId, collection, onError }: { appId: string; collection: AppCollection; onError: (message: string) => void }) {
+export function RecordList({ api, collection, onError }: { api: RecordsApi; collection: AppCollection; onError: (message: string) => void }) {
   const t = useTranslations("dashboard.appBuilder.run");
   const locale = useLocale();
   const [rows, setRows] = useState<Row[] | null>(null);
@@ -184,7 +195,7 @@ function RecordList({ appId, collection, onError }: { appId: string; collection:
 
   const load = useCallback(async () => {
     try {
-      const response = await fetch(`/api/apps/${appId}/records?collection=${encodeURIComponent(collection.key)}`);
+      const response = await fetch(`${api.base}?collection=${encodeURIComponent(collection.key)}`, { headers: api.headers() });
       const data = await response.json();
       if (!data.ok) throw new Error(String(data.code));
       setRows(data.records as Row[]);
@@ -192,7 +203,7 @@ function RecordList({ appId, collection, onError }: { appId: string; collection:
       setRows([]);
       onError(t("notLoaded"));
     }
-  }, [appId, collection.key, onError, t]);
+  }, [api, collection.key, onError, t]);
 
   useEffect(() => {
     void load();
@@ -204,7 +215,7 @@ function RecordList({ appId, collection, onError }: { appId: string; collection:
       return;
     }
     setArmed(null);
-    const response = await fetch(`/api/apps/${appId}/records?record=${id}`, { method: "DELETE" });
+    const response = await fetch(`${api.base}?record=${id}`, { method: "DELETE", headers: api.headers() });
     const data = await response.json().catch(() => ({ ok: false }));
     if (!data.ok) onError(t("notDeleted"));
     else setRows((r) => (r ?? []).filter((x) => x.id !== id));
@@ -216,10 +227,12 @@ function RecordList({ appId, collection, onError }: { appId: string; collection:
         <p className="text-sm font-semibold text-foreground">
           {collection.label} {rows ? <span className="text-xs font-normal text-muted">({t("count", { count: rows.length })})</span> : null}
         </p>
-        <a href={`/api/apps/${appId}/records?collection=${encodeURIComponent(collection.key)}&format=csv`} className="chip-link min-h-[44px] gap-1.5 text-xs" data-testid="app-run-csv">
-          <Download className="h-3.5 w-3.5" aria-hidden="true" />
-          CSV
-        </a>
+        {api.csv ? (
+          <a href={`${api.base}?collection=${encodeURIComponent(collection.key)}&format=csv`} className="chip-link min-h-[44px] gap-1.5 text-xs" data-testid="app-run-csv">
+            <Download className="h-3.5 w-3.5" aria-hidden="true" />
+            CSV
+          </a>
+        ) : null}
       </div>
       {rows === null ? (
         <p className="text-xs text-muted">{t("loading")}</p>

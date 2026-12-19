@@ -4692,6 +4692,26 @@
         "unusable": "The answer was not usable. Only what was spent is charged.",
         "notSaved": "The plan was made but could not be saved.",
         "failed": "The plan could not be made. No credits were charged."
+      },
+      "run": {
+        "open": "Open the app",
+        "back": "Back to the plan",
+        "screens": "Screens",
+        "noScreens": "This app has no screens yet.",
+        "submit": "Save",
+        "saving": "Saving…",
+        "saved": "Saved.",
+        "notSaved": "It was not saved. Try again.",
+        "full": "This app has reached {limit} entries.",
+        "required": "Required.",
+        "invalid": "That is not a valid value for this field.",
+        "notLoaded": "The entries did not load.",
+        "notDeleted": "It was not deleted.",
+        "count": "{count} entries",
+        "loading": "Loading…",
+        "empty": "No entries yet.",
+        "delete": "Delete the entry",
+        "confirmDelete": "Press again to delete"
       }
     },
     "chats": {

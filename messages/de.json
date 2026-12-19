@@ -4692,6 +4692,26 @@
         "unusable": "Die Antwort war nicht brauchbar. Berechnet wird nur, was ausgegeben wurde.",
         "notSaved": "Der Plan entstand, konnte aber nicht gespeichert werden.",
         "failed": "Der Plan entstand nicht. Es wurden keine Credits berechnet."
+      },
+      "run": {
+        "open": "App öffnen",
+        "back": "Zurück zum Plan",
+        "screens": "Bildschirme",
+        "noScreens": "Diese App hat noch keine Bildschirme.",
+        "submit": "Speichern",
+        "saving": "Speichere…",
+        "saved": "Gespeichert.",
+        "notSaved": "Nicht gespeichert. Bitte erneut versuchen.",
+        "full": "Diese App hat {limit} Einträge erreicht.",
+        "required": "Pflichtfeld.",
+        "invalid": "Das ist kein gültiger Wert für dieses Feld.",
+        "notLoaded": "Die Einträge wurden nicht geladen.",
+        "notDeleted": "Nicht gelöscht.",
+        "count": "{count} Einträge",
+        "loading": "Lädt…",
+        "empty": "Noch keine Einträge.",
+        "delete": "Eintrag löschen",
+        "confirmDelete": "Zum Löschen erneut drücken"
       }
     },
     "chats": {

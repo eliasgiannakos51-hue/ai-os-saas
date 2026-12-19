@@ -459,6 +459,12 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
   },
   {
     kind: "table",
+    table: "app_records",
+    migration: "20261220000000_app_records.sql",
+    breaks: "«Open the app» shows its screens, but a form says «it was not saved» on every press and every list is empty: there is nowhere for an app's rows to go",
+  },
+  {
+    kind: "table",
     table: "iowork_devices",
     migration: "20261031000000_iowork_devices.sql",
     breaks: "iowork can connect no computer at all: the person types the code their machine is showing and gets «something went wrong», and /dashboard/iowork lists nothing it could disconnect",

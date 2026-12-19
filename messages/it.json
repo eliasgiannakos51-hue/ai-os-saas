@@ -4692,6 +4692,26 @@
         "unusable": "La risposta non era utilizzabile. Si addebita solo quanto speso.",
         "notSaved": "Il piano è stato fatto ma non è stato salvato.",
         "failed": "Il piano non è stato fatto. Non sono stati addebitati crediti."
+      },
+      "run": {
+        "open": "Apri l’app",
+        "back": "Torna al piano",
+        "screens": "Schermate",
+        "noScreens": "Questa app non ha ancora schermate.",
+        "submit": "Salva",
+        "saving": "Salvataggio…",
+        "saved": "Salvato.",
+        "notSaved": "Non salvato. Riprova.",
+        "full": "Questa app ha raggiunto {limit} voci.",
+        "required": "Obbligatorio.",
+        "invalid": "Non è un valore valido per questo campo.",
+        "notLoaded": "Le voci non sono state caricate.",
+        "notDeleted": "Non eliminato.",
+        "count": "{count} voci",
+        "loading": "Caricamento…",
+        "empty": "Ancora nessuna voce.",
+        "delete": "Elimina la voce",
+        "confirmDelete": "Premi di nuovo per eliminare"
       }
     },
     "chats": {

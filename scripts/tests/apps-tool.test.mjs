@@ -221,7 +221,7 @@ console.log("\n== 5. the table, and everything that must know about it ==");
   check("and cannot write the table at all", /revoke insert, update on public\.user_apps from anon, authenticated/.test(sql));
   check("a canary names this migration", read("src/lib/health/schema-canaries.ts").includes("20261030000000_user_apps.sql"));
   check("the GDPR registry carries the table", /table: "user_apps"/.test(read("src/lib/gdpr/user-data-registry.ts")));
-  check("the catalogue claims both routes", /routes: \["apps", "apps\/\[id\]"\]/.test(read("src/lib/billing/feature-catalog.ts")));
+  check("the catalogue claims the three routes", /routes: \["apps", "apps\/\[id\]", "apps\/\[id\]\/records"\]/.test(read("src/lib/billing/feature-catalog.ts")));
 }
 
 console.log("\n== 6. the screen: four boxes, one field, and the plan approved before anything is built ==");
@@ -246,6 +246,66 @@ console.log("\n== 6. the screen: four boxes, one field, and the plan approved be
     check(`${locale}: all four boxes are named`, ["data", "screens", "access", "notifications"].every((k) => typeof boxes?.[k] === "string" && boxes[k].length > 0));
   }
   check("the help tip says what it does NOT do", /payment|πληρωμ|Zahlung|pago|paiement|pagament|pagamento|款|支払|مدفوعات/i.test(messages.help.apps.doesNot));
+}
+
+console.log("\n== 9. the app RUNS: its screens save and read rows (510 list, 163-165, 170, 171) ==");
+{
+  const { stripComments } = await import("../check-mutation-markers.mjs");
+  const code = (p) => stripComments(read(p));
+  const rec = await loadTs("src/lib/apps/app-records.ts");
+  const col = {
+    key: "bookings", label: "Bookings", visibility: "own",
+    fields: [
+      { key: "name", label: "Name", type: "text", required: true },
+      { key: "day", label: "Day", type: "date", required: true },
+      { key: "at", label: "Time", type: "time", required: false },
+      { key: "people", label: "People", type: "number", required: false },
+      { key: "service", label: "Service", type: "choice", required: false, options: ["Cut", "Colour"] },
+      { key: "email", label: "Email", type: "email", required: false },
+      { key: "agree", label: "Agree", type: "checkbox", required: true },
+    ],
+  };
+  const good = rec.readRecord(col, { name: " Maria ", day: "2026-12-24", at: "10:30", people: "2", service: "Cut", email: "M@X.GR", agree: true, extra: "<script>", password: "x" });
+  check("a good row is kept, trimmed and typed", good.ok && good.data.name === "Maria" && good.data.people === 2 && good.data.email === "m@x.gr" && good.data.agree === true, JSON.stringify(good));
+  check("a key the collection does not declare is dropped", good.ok && !("extra" in good.data) && !("password" in good.data));
+  check("a required field left empty is refused, naming the field", JSON.stringify(rec.readRecord(col, { day: "2026-12-24", agree: true })) === JSON.stringify({ ok: false, field: "name", reason: "required" }));
+  check("a required checkbox must be ticked", rec.readRecord(col, { name: "a", day: "2026-12-24", agree: false }).field === "agree");
+  check("an impossible date is refused", rec.readRecord(col, { name: "a", day: "2026-02-30", agree: true }).reason === "invalid");
+  check("a choice outside its options is refused", rec.readRecord(col, { name: "a", day: "2026-12-24", agree: true, service: "Shave" }).field === "service");
+  check("a time, an email and a number are each checked", ["at", "email", "people"].every((k) => rec.readRecord(col, { name: "a", day: "2026-12-24", agree: true, [k]: "nope" }).field === k));
+  check("text has a ceiling", rec.readRecord(col, { name: "x".repeat(rec.MAX_TEXT + 1), day: "2026-12-24", agree: true }).reason === "invalid");
+  check("the CSV and the list show one cell per declared field, in order", JSON.stringify(rec.recordCells(col, { day: "2026-12-24", name: "M", agree: true })) === JSON.stringify(["M", "2026-12-24", "", "", "", "", "✓"]));
+
+  const mig = read("supabase/migrations/20261220000000_app_records.sql");
+  check("the migration says how to undo it, keys rows by app and account, and leaves writing to the server",
+    /-- How to undo: drop table if exists public\.app_records;/.test(mig) && /app_id uuid not null references public\.user_apps\(id\) on delete cascade/.test(mig) &&
+    /user_id uuid not null references auth\.users\(id\) on delete cascade/.test(mig) && /revoke insert, update on public\.app_records from anon, authenticated;/.test(mig) &&
+    /for select using \(auth\.uid\(\) = user_id\)/.test(mig) && /for delete using \(auth\.uid\(\) = user_id\)/.test(mig));
+
+  const route = code("src/app/api/apps/[id]/records/route.ts");
+  check("the route opens only the caller's own APPROVED app, behind the switch and the plan",
+    /isFeatureOn\("apps-tool", user\)/.test(route) && /appGate\(user\)/.test(route) && /\.from\("user_apps"\)[^;]*\.eq\("id", id\)\.eq\("user_id", user\.id\)/.test(route) && /app\.status !== "approved"/.test(route));
+  // Statement by statement: every query on app_records but the insert
+  // (which writes both from the server) carries BOTH filters.
+  const statements = route.split('.from("app_records")').slice(1).map((st) => st.slice(0, st.indexOf(";")));
+  const reads = statements.filter((st) => !/\.insert\(/.test(st));
+  check(`every read and delete is filtered by the app AND the account (${reads.length} statements)`,
+    reads.length === 4 && reads.every((st) => /\.eq\("app_id", app\.id\)/.test(st) && /\.eq\("user_id", user\.id\)/.test(st)),
+    reads.map((st) => st.replace(/\s+/g, " ").slice(0, 90)).join(" | "));
+  check("a row is checked against the definition before it is written, and the owner and app come from the server",
+    /const checked = readRecord\(collection, body\.data\);/.test(route) && /\.insert\(\{ app_id: app\.id, user_id: user\.id, collection: collection\.key, data: checked\.data \}\)/.test(route) &&
+    route.indexOf("readRecord(") < route.indexOf(".insert("));
+  check("an app keeps at most MAX_RECORDS_PER_APP rows, counted before the insert",
+    /\(count \?\? 0\) >= MAX_RECORDS_PER_APP/.test(route) && route.indexOf("MAX_RECORDS_PER_APP) return") < route.indexOf(".insert("));
+  check("the CSV goes through the defused writer and the export guard", /toCSV\(/.test(route) && /allowExport\(user\.id\)/.test(route));
+
+  const page = code("src/app/dashboard/app-builder/[id]/page.tsx");
+  check("the running page draws only an approved app of the caller's", /app\.status !== "approved"/.test(page) && /\.eq\("user_id", user\.id\)/.test(page) && /isFeatureOn\("apps-tool", user\)/.test(page));
+  const runner = code("src/components/app-builder/app-runner.tsx");
+  check("the form checks with the same function before it sends", /const checked = readRecord\(collection, values\);/.test(runner) && /data: checked\.data/.test(runner));
+  check("a delete takes two presses", /if \(armed !== id\) \{\s*setArmed\(id\);\s*return;/.test(runner));
+  check("the builder opens the running app from an approved plan", /approved && open \? \(\s*<Link href=\{`\/dashboard\/app-builder\/\$\{open\.id\}`\}/.test(code("src/components/app-builder/app-builder-shell.tsx")));
+  check("a canary and the GDPR registry carry the table", read("src/lib/health/schema-canaries.ts").includes("20261220000000_app_records.sql") && /table: "app_records"/.test(read("src/lib/gdpr/user-data-registry.ts")));
 }
 
 console.log(failures.length ? `\nFAILURES: ${pass} passed, ${failures.length} failed` : `\nALL PASS: ${pass} passed, 0 failed`);

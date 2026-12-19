@@ -4692,6 +4692,26 @@
         "unusable": "La réponse n'était pas utilisable. Seul ce qui a été dépensé est facturé.",
         "notSaved": "Le plan a été fait mais n'a pas pu être enregistré.",
         "failed": "Le plan n'a pas pu être fait. Aucun crédit n'a été facturé."
+      },
+      "run": {
+        "open": "Ouvrir l’app",
+        "back": "Retour au plan",
+        "screens": "Écrans",
+        "noScreens": "Cette app n’a pas encore d’écrans.",
+        "submit": "Enregistrer",
+        "saving": "Enregistrement…",
+        "saved": "Enregistré.",
+        "notSaved": "Non enregistré. Réessaie.",
+        "full": "Cette app a atteint {limit} entrées.",
+        "required": "Obligatoire.",
+        "invalid": "Ce n’est pas une valeur valide pour ce champ.",
+        "notLoaded": "Les entrées n’ont pas chargé.",
+        "notDeleted": "Non supprimé.",
+        "count": "{count} entrées",
+        "loading": "Chargement…",
+        "empty": "Aucune entrée pour l’instant.",
+        "delete": "Supprimer l’entrée",
+        "confirmDelete": "Appuie encore pour supprimer"
       }
     },
     "chats": {

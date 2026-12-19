@@ -155,6 +155,10 @@ const NO_HEADER_EXEMPT = new Map([
     "Ionexa Payments renders its own full-screen onboarding/dashboard (PaymentsDashboard) behind the \"ionexa-payments\" switch — the page is notFound() for anyone the switch is not open to, so a header on it would render only for the owner, and the component carries its own title and description",
   ],
   [
+    "src/app/dashboard/app-builder/[id]/page.tsx",
+    "one app running (2026-12-19): its title is the app's own and its screens are the ones the person planned; the App builder that got them here carries the tip",
+  ],
+  [
     "src/app/dashboard/documents/[id]/page.tsx",
     "one open document, not a feature: its name is whatever the person typed, and the Documents list that got them here carries the tip",
   ],

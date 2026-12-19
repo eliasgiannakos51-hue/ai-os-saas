@@ -162,6 +162,8 @@ export const NAV_NESTED_DYNAMIC: readonly string[] = [
   "documents",
   // /dashboard/projects/[id] — the project itself (redesign phase 2).
   "projects",
+  // /dashboard/app-builder/[id] — one app, running (2026-12-19).
+  "app-builder",
 ];
 
 /** The twelve records modules, read from the config the app itself uses. */

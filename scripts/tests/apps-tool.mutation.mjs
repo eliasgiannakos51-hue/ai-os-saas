@@ -19,6 +19,10 @@ const CHARGE = "src/lib/apps/charge.ts";
 const ROUTE = "src/app/api/apps/route.ts";
 const ONE = "src/app/api/apps/[id]/route.ts";
 const SQL = "supabase/migrations/20261030000000_user_apps.sql";
+const RECORDS = "src/lib/apps/app-records.ts";
+const RECORDS_ROUTE = "src/app/api/apps/[id]/records/route.ts";
+const RECORDS_SQL = "supabase/migrations/20261220000000_app_records.sql";
+const RUNNER = "src/components/app-builder/app-runner.tsx";
 
 const MUTANTS = [
   {
@@ -102,6 +106,69 @@ const MUTANTS = [
     to: "",
     expect: "and cannot write the table at all",
   },
+  {
+    name: "a row keeps keys its collection never declared",
+    file: RECORDS,
+    from: "  const data: RecordData = {};\n  for (const field of collection.fields) {",
+    to: "  const data: RecordData = { ...(source as RecordData) };\n  for (const field of collection.fields) {",
+    expect: "a key the collection does not declare is dropped",
+  },
+  {
+    name: "a choice outside its options is kept",
+    file: RECORDS,
+    from: "      return field.options?.includes(s) ? s : null;",
+    to: "      return s;",
+    expect: "a choice outside its options is refused",
+  },
+  {
+    name: "an impossible date is kept",
+    file: RECORDS,
+    from: "      return validDate(s) ? s : null;",
+    to: "      return /^\\d{4}-\\d{2}-\\d{2}$/.test(s) ? s : null;",
+    expect: "an impossible date is refused",
+  },
+  {
+    name: "a plan nobody approved keeps rows",
+    file: RECORDS_ROUTE,
+    from: '  if (app.status !== "approved") return { error: NextResponse.json({ ok: false, code: "not_approved" }, { status: 409 }) } as const;\n',
+    to: "",
+    expect: "the route opens only the caller's own APPROVED app",
+  },
+  {
+    name: "the list reads another account's rows",
+    file: RECORDS_ROUTE,
+    from: '    .eq("app_id", app.id)\n    .eq("user_id", user.id)\n    .eq("collection", collection.key)\n    .order("created_at", { ascending: false })',
+    to: '    .eq("app_id", app.id)\n    .eq("collection", collection.key)\n    .order("created_at", { ascending: false })',
+    expect: "every read and delete is filtered by the app AND the account",
+  },
+  {
+    name: "the body is written unchecked",
+    file: RECORDS_ROUTE,
+    from: "data: checked.data })",
+    to: "data: body.data })",
+    expect: "a row is checked against the definition before it is written",
+  },
+  {
+    name: "an app keeps rows without a ceiling",
+    file: RECORDS_ROUTE,
+    from: "  if ((count ?? 0) >= MAX_RECORDS_PER_APP) return",
+    to: "  if (false) return",
+    expect: "an app keeps at most MAX_RECORDS_PER_APP rows",
+  },
+  {
+    name: "the account may write rows itself",
+    file: RECORDS_SQL,
+    from: "revoke insert, update on public.app_records from anon, authenticated;",
+    to: "",
+    expect: "leaves writing to the server",
+  },
+  {
+    name: "a delete takes one press",
+    file: RUNNER,
+    from: "    if (armed !== id) {\n      setArmed(id);\n      return;\n    }\n",
+    to: "",
+    expect: "a delete takes two presses",
+  },
 ];
 
-runMutations({ name: "apps-tool", gate: GATE, targets: [PLAN, CHARGE, ROUTE, ONE, SQL], mutants: MUTANTS });
+runMutations({ name: "apps-tool", gate: GATE, targets: [PLAN, CHARGE, ROUTE, ONE, SQL, RECORDS, RECORDS_ROUTE, RECORDS_SQL, RUNNER], mutants: MUTANTS });

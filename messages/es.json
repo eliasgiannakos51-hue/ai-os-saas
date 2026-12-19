@@ -4692,6 +4692,26 @@
         "unusable": "La respuesta no servía. Solo se cobra lo que se gastó.",
         "notSaved": "El plan se hizo pero no se pudo guardar.",
         "failed": "El plan no se pudo hacer. No se cobraron créditos."
+      },
+      "run": {
+        "open": "Abrir la app",
+        "back": "Volver al plan",
+        "screens": "Pantallas",
+        "noScreens": "Esta app aún no tiene pantallas.",
+        "submit": "Guardar",
+        "saving": "Guardando…",
+        "saved": "Guardado.",
+        "notSaved": "No se guardó. Inténtalo de nuevo.",
+        "full": "Esta app llegó a {limit} entradas.",
+        "required": "Obligatorio.",
+        "invalid": "No es un valor válido para este campo.",
+        "notLoaded": "Las entradas no se cargaron.",
+        "notDeleted": "No se eliminó.",
+        "count": "{count} entradas",
+        "loading": "Cargando…",
+        "empty": "Aún no hay entradas.",
+        "delete": "Eliminar la entrada",
+        "confirmDelete": "Pulsa otra vez para eliminar"
       }
     },
     "chats": {

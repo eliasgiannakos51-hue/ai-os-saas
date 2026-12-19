@@ -92,6 +92,10 @@ const EXEMPT = {
   // A detail page reached from the document it belongs to. Its parent
   // (/dashboard/documents) is in the nav; a document id cannot be.
   "/dashboard/documents/[id]": "a document's own page, opened from the documents list",
+  // «Άνοιξε την εφαρμογή» under an approved plan in the App builder
+  // (components/app-builder/app-builder-shell.tsx) — a template literal
+  // with the app's id, which this scan cannot read.
+  "/dashboard/app-builder/[id]": "one app running, opened from its approved plan in the App builder",
 
   // Directive 42's admin dashboard. src/app/dashboard/admin/page.tsx is
   // notFound() for anyone isAdminEmail() does not allow, same as Sheets

@@ -112,6 +112,9 @@ const HANDLED = {
   // cheaply. Checked against src/app/suspended/page.tsx existing as the
   // landing spot.
   "src/app/dashboard/layout.tsx": "the layout itself: suspended accounts (user_metadata.suspended) redirect to /suspended",
+  // A running app (2026-12-19) sends anyone it is not for back to the
+  // builder, which says why: the switch, the plan, or a plan not yet approved.
+  "src/app/dashboard/app-builder/[id]/page.tsx": "the page itself: back to /dashboard/app-builder when the switch, the plan or the approval is missing",
 };
 const UNREACHABLE = {
   // getModule("products") is the static module table; it cannot be absent

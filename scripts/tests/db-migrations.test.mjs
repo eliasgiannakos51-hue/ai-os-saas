@@ -654,6 +654,18 @@ if (!DB) {
   // createAdminClient(), and production_errors is additionally behind an
   // isAdminEmail() gate on the page that shows it.
   const DENY_ALL_BY_DESIGN = {
+    // Added 2026-12-19, the same tables and reasons as user-isolation.dbtest.mjs
+    // SEALED_ON_PURPOSE, which this copy had not caught up with.
+    discord_guilds: "Discord servers connected to an account: «server-written and server-read only» (20261119000000_discord_bot.sql)",
+    discord_builds: "what /ionexa built in a Discord server: server-only (20261119000000_discord_bot.sql)",
+    discord_build_items: "the pieces of a Discord build: server-only (20261119000000_discord_bot.sql)",
+    payments_accounts: "Ionexa Payments: money state, written and read by the server only (20261125000000_ionexa_payments.sql)",
+    payments_products: "Ionexa Payments products: server-only (20261125000000_ionexa_payments.sql)",
+    payments_transactions: "Ionexa Payments transactions: server-only (20261125000000_ionexa_payments.sql)",
+    payments_payouts: "Ionexa Payments payouts: server-only (20261125000000_ionexa_payments.sql)",
+    payments_subscriptions: "Ionexa Payments subscriptions: server-only (20261127000000_payments_subscriptions.sql)",
+    payments_coupons: "Ionexa Payments coupons: server-only (20261128000000_payments_coupons.sql)",
+    voice_live_sessions: "one row per live voice call, for minutes and cost: «SERVER-ONLY» (20261124000000_voice_live_sessions.sql)",
     routing_decisions:
       "which model served which request, what it cost and what the failed cheap attempt cost US — the platform's own routing ledger, not the customer's; the owner-only page reads it via service role",
     rate_limit_log: "login and cron throttling — a user who could read it could time their retries",
@@ -813,6 +825,10 @@ if (!DB) {
     "chat_memory_prunable",
     "prune_chat_memory",
     "memory_record",
+    // Same shape as memory_record: the person's own client, no user id
+    // argument, writes only for auth.uid() (20261121; argued in
+    // grants-and-policies.dbtest.mjs EXPECTED, 2026-12-19).
+    "business_contact_record",
   ];
   const unexpected = leaky
     ? leaky.split(", ").filter((s) => !ALLOWED.some((a) => s.startsWith(`${a}(`)))

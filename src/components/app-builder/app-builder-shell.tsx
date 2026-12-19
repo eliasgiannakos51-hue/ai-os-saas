@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Clock, LayoutGrid } from "lucide-react";
@@ -438,7 +439,14 @@ export function AppBuilderShell({ initialApps, systemChars, initialText }: { ini
                             <Check className="h-4 w-4 shrink-0" aria-hidden="true" />
                             {t("approvedNote")}
                           </p>
-                        ) : (
+                        ) : null}
+                        {approved && open ? (
+                          // The app, running: its screens save and read rows (app/dashboard/app-builder/[id]).
+                          <Link href={`/dashboard/app-builder/${open.id}`} data-testid="app-open-run" className="btn-outline mt-2 font-semibold">
+                            {t("run.open")}
+                          </Link>
+                        ) : null}
+                        {approved ? null : (
                           <button type="button" onClick={() => void approve()} disabled={running !== null} data-testid="app-approve" className="btn-outline font-semibold">
                             {running === "approve" ? <ThinkingIndicator size="sm" /> : <Check className="h-4 w-4" aria-hidden="true" />}
                             {t("approve")}

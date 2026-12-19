@@ -246,6 +246,7 @@ check("an SEO request is recognised in Greek and English", seo.asksForSeo("λέ�
 const research = readFileSync("src/app/api/iowork/device/research/route.ts", "utf8");
 check("a page's words, without its scripts, with table cells apart", seo.pageText(html).includes("Ζεστό ψωμί και γλυκά") && !seo.pageText(html).includes("var a"));
 check("…and any page the person names is read whole for a research step", /if \(page && !seo\)/.test(research) && /pageText\(read\.html\)/.test(research));
+check("…but only an address written as one (a bare «node.js» is not fetched unless it is an SEO check)", /const page = seo \|\| \/https\?:\\\/\\\/\|www\\\.\/i\.test\(task\) \? pageInTask\(task\) : null;/.test(research));
 check("the research step reads the page through the Rebuild tool's guard and hands the model the measurements", /readPublicHtml\(page\)/.test(research) && /seoBrief\(seoFacts\(read\.url, read\.html\)\)/.test(research) && /content: question/.test(research));
 
 console.log("\n== a file from the web saved in a folder: https, documents and media only (2026-12-18) ==");

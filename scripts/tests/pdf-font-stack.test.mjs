@@ -175,8 +175,18 @@ console.log("\n== 2. every PDF route goes through the shared renderer ==");
   );
   // And pdfResponse is what registers them, so a refactor that moved the
   // call out would leave every route shipping without fonts.
+  // Each renderer on its own (2026-12-19): pdfBytes (IOWork's made PDFs,
+  // api/iowork/device/make) calls it too, and a file-wide match let
+  // pdfResponse lose its call while pdfBytes kept the gate green.
   const renderSrc = stripTs(readFileSync(RENDER_TS, "utf8"));
-  ok("pdfResponse registers the fonts", /registerPdfFonts\s*\(\s*\)/.test(renderSrc));
+  const bodyOf = (name) => {
+    const at = renderSrc.indexOf(`export async function ${name}(`);
+    if (at < 0) return "";
+    const next = renderSrc.indexOf("export ", at + 10);
+    return renderSrc.slice(at, next < 0 ? undefined : next);
+  };
+  ok("pdfResponse registers the fonts", /registerPdfFonts\s*\(\s*\)/.test(bodyOf("pdfResponse")));
+  ok("pdfBytes registers the fonts", /registerPdfFonts\s*\(\s*\)/.test(bodyOf("pdfBytes")));
 }
 
 // ---------------------------------------------------------------------

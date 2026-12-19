@@ -89,7 +89,8 @@ const MUTANTS = [
     file: CHAT,
     from: "voiceAvailability.loaded && voiceAvailability.transcribeAvailable && voiceAvailability.speakAvailable && voiceAvailability.hasMinutes;",
     to: "voiceAvailability.loaded && voiceAvailability.transcribeAvailable && voiceAvailability.hasMinutes;",
-    expect: "«Μίλα» is drawn only when both providers are set up",
+    // RE-NAMED 2026-12-19 with the gate: «Μίλα» opens the loop OR the live call now.
+    expect: "«Μίλα» is drawn when loop OR live is available",
   },
 ];
 

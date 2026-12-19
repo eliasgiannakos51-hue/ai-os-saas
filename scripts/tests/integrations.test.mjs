@@ -686,10 +686,21 @@ console.log("\n== the copy offers only what can be connected (2026-10-05) ==");
   // provider is behind a switch, so Google Calendar is in the population.
   const providerIds = providers.PROVIDERS.map((p) => p.id);
   checkTrue(`providers open to everyone were read (${providerIds.length})`, providerIds.length >= 3, providerIds.join(", "));
-  if (!providerIds.some((id) => /calendar/.test(id))) {
-    for (const [locale, word] of [["en", /calendar/i], ["el", /ημερολόγιο/i]]) {
+  // Widened 2026-12-19: Google Calendar shipped, so «calendar» alone had
+  // stopped being a question and the check could never fire again. Every
+  // service the empty state could name is asked the same way now: named
+  // only if a provider for it is in the registry.
+  const offerable = [
+    ["calendar", /calendar/, { en: /calendar/i, el: /ημερολόγιο/i }],
+    ["notion", /notion/, { en: /notion/i, el: /notion/i }],
+    ["outlook", /outlook|microsoft/, { en: /outlook/i, el: /outlook/i }],
+    ["slack", /slack/, { en: /slack/i, el: /slack/i }],
+  ];
+  for (const [service, providerId, words] of offerable) {
+    if (providerIds.some((id) => providerId.test(id))) continue;
+    for (const locale of ["en", "el"]) {
       const body = JSON.parse(read(`messages/${locale}.json`)).dashboard.integrations.emptyBody;
-      checkTrue(`${locale}: the empty state does not offer a calendar`, !word.test(body), body);
+      checkTrue(`${locale}: the empty state does not offer ${service}`, !words[locale].test(body), body);
     }
   }
   // The onboarding card "Connect Gmail or Drive" led to a page with

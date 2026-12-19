@@ -279,7 +279,7 @@ check("changing a site: both credit refusals carry the code",
 check("...a site already being changed says so", /edited: false,\s*busy: true,/.test(editRoute));
 check("a brief that is not a website is said in the reader's words, not the classifier's",
   /say\(\{ role: "tool", text: outcome\.offTopic \? tShell\("site\.offTopic"\) : t\("generateFailed"\) \}\);/.test(shell) &&
-    /offTopic: data\.offTopic === true/.test(requests) && /generated: false, offTopic: true, message: classification\.message/.test(generateRoute));
+    /if \(data\.offTopic === true\) return \{ kind: "notMade", offTopic: true \};/.test(requests) && /generated: false, offTopic: true, message: classification\.message/.test(generateRoute));
 check("...a provider failure is named, and says the hold went back", /code: "upstreamUnavailable",\s*\.\.\.\(reservationId \? \{ creditsRefunded: true \} : \{\}\),/.test(editRoute));
 const publishControl = code("src/components/publishing/publish-control.tsx");
 const liveList = code("src/components/publishing/published-sites-list.tsx");

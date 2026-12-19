@@ -9,6 +9,20 @@
 // Run: node scripts/tests/ionexa-payments.test.mjs
 import { readFileSync, existsSync } from "node:fs";
 
+// Comments stripped before a check reads code (2026-12-19): six of this
+// gate's checks matched a word that also stood in a comment or in a second
+// handler, and ionexa-payments.mutation.mjs found every one green with the
+// protection removed.
+const code = (src) => src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1");
+/** Each exported handler's own body (GET, POST, …), from its line to the next export. */
+const handlers = (src) => {
+  const out = [];
+  const re = /export\s+async\s+function\s+(GET|POST|PUT|PATCH|DELETE)\b/g;
+  const marks = [...src.matchAll(re)].map((m) => ({ name: m[1], at: m.index }));
+  marks.forEach((m, i) => out.push({ name: m.name, body: src.slice(m.at, marks[i + 1]?.at ?? src.length) }));
+  return out;
+};
+
 let pass = 0;
 const failures = [];
 function check(name, cond, detail) {
@@ -65,7 +79,9 @@ const routes = [
 for (const f of routes) {
   check(`${f.replace("src/app/api/", "")} exists`, existsSync(f));
   const src = read(f);
-  check(`  ...checks "ionexa-payments" switch`, /isFeatureOn\("ionexa-payments"/.test(src));
+  const each = handlers(code(src));
+  check(`  ...checks "ionexa-payments" switch`, each.length > 0 && each.every((h) => /isFeatureOn\("ionexa-payments"/.test(h.body)),
+    each.filter((h) => !/isFeatureOn\("ionexa-payments"/.test(h.body)).map((h) => h.name).join(", ") || "no handler found");
   check(`  ...authenticates`, /auth\.getUser\(\)/.test(src));
 }
 
@@ -88,8 +104,8 @@ check("  ...redirects to Stripe", /redirect/.test(payApiSrc));
 
 // --- 5. Webhook ---
 console.log("\n== 5. the webhook handles payments ==");
-const webhook = read("src/app/api/webhooks/stripe/route.ts");
-check("the webhook handles ionexa_payments metadata", /ionexa_payments/.test(webhook));
+const webhook = code(read("src/app/api/webhooks/stripe/route.ts"));
+check("the webhook handles ionexa_payments metadata", /session\.metadata\?\.platform === "ionexa_payments"/.test(webhook) && /subscription\.metadata\?\.platform === "ionexa_payments"/.test(webhook));
 check("  ...calls recordPayment", /recordPayment/.test(webhook));
 check("  ...reads ionexa_user_id", /ionexa_user_id/.test(webhook));
 check("  ...reads ionexa_product_id", /ionexa_product_id/.test(webhook));
@@ -102,23 +118,23 @@ check("the 'ionexa-payments' flag exists", /\"ionexa-payments\"/.test(flags));
 
 // --- 7. Schema canary ---
 console.log("\n== 7. the schema canary ==");
-const canaries = read("src/lib/health/schema-canaries.ts");
-check("payments_accounts has a canary", /payments_accounts/.test(canaries));
+const canaries = code(read("src/lib/health/schema-canaries.ts"));
+check("payments_accounts has a canary", /kind:\s*"table",\s*table:\s*"payments_accounts",\s*migration:\s*"20261125000000_ionexa_payments\.sql"/.test(canaries));
 
 // --- 8. GDPR registry ---
 console.log("\n== 8. GDPR registry ==");
-const gdpr = read("src/lib/gdpr/user-data-registry.ts");
-check("payments_accounts is registered", /payments_accounts/.test(gdpr));
-check("payments_products is registered", /payments_products/.test(gdpr));
-check("payments_transactions is registered", /payments_transactions/.test(gdpr));
+const gdpr = code(read("src/lib/gdpr/user-data-registry.ts"));
+check("payments_accounts is registered", /table:\s*"payments_accounts"/.test(gdpr));
+check("payments_products is registered", /table:\s*"payments_products"/.test(gdpr));
+check("payments_transactions is registered", /table:\s*"payments_transactions"/.test(gdpr));
 check("payments_payouts is registered", /payments_payouts/.test(gdpr));
 
 // --- 9. Security ---
 console.log("\n== 9. security posture ==");
 const connect = read("src/lib/payments/connect.ts");
 check("the platform fee is declared as a constant", /PLATFORM_FEE_PERCENT/.test(read("src/lib/payments/products.ts")));
-check("destination charges, not direct", /transfer_data/.test(read("src/lib/payments/checkout.ts")));
-check("application_fee_amount on the checkout", /application_fee_amount/.test(read("src/lib/payments/checkout.ts")));
+check("destination charges, not direct", /transfer_data\s*:/.test(code(read("src/lib/payments/checkout.ts"))));
+check("application_fee_amount on the checkout", /application_fee_amount:\s*platformFee/.test(code(read("src/lib/payments/checkout.ts"))) && /application_fee_percent:\s*PLATFORM_FEE_PERCENT/.test(code(read("src/lib/payments/checkout.ts"))));
 check("payouts_enabled is Stripe's flag, never ours", /payouts_enabled.*Stripe/i.test(connect) || /PAYOUTS_ENABLED IS STRIPE/i.test(connect));
 
 // --- 10. i18n ---

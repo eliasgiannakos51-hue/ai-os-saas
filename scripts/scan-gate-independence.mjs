@@ -267,7 +267,14 @@ export function kindWideClaims() {
       if (used.length !== 1) continue;
       const target = used[0][1];
       const siblings = byBase.get(target.split("/").pop()) ?? 1;
-      if (siblings >= 20) out.push({ file, name, target, siblings });
+      // A claim about every TABLE or MIGRATION ranges over the migrations,
+      // never over files of one name, so ONE source file read as its
+      // evidence is the shape whatever that file is called (2026-12-19:
+      // user-photos' sweep moved from a route.ts to lib/websites/
+      // storage-cleanup.ts, a name with no siblings, and SHAPE 35 restored
+      // stopped being seen).
+      const dbKind = /\b(table|migration)\b/i.test(KINDWIDE.exec(name)?.[0] ?? "");
+      if (siblings >= 20 || dbKind) out.push({ file, name, target, siblings });
     }
   }
   return out;

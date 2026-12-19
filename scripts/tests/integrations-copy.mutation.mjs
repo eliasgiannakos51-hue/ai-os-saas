@@ -19,11 +19,13 @@ const PAGE = "src/app/onboarding/page.tsx";
 
 const MUTANTS = [
   {
-    name: "the empty state offers a calendar again",
+    // RE-AIMED 2026-12-19: Google Calendar shipped, so a calendar is a
+    // connection that CAN be made; Notion has no provider yet.
+    name: "the empty state offers a Notion connection that cannot be made",
     file: EN,
     from: "your mail, your files",
-    to: "your mail, your calendar, your files",
-    expect: "en: the empty state does not offer a calendar",
+    to: "your mail, your Notion pages, your files",
+    expect: "en: the empty state does not offer notion",
   },
   {
     name: "onboarding shows the Gmail card unconditionally",

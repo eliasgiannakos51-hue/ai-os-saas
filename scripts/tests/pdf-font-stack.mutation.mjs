@@ -85,6 +85,12 @@ const MUTANTS = [
     from: "  registerPdfFonts();",
     to: "  void registerPdfFonts;",
   },
+  {
+    name: "pdfBytes stops registering the fonts (IOWork's made PDFs ship without Greek)",
+    file: RENDER,
+    from: "export async function pdfBytes(element: ReactElement): Promise<Uint8Array> {\n  registerPdfFonts();",
+    to: "export async function pdfBytes(element: ReactElement): Promise<Uint8Array> {\n  void registerPdfFonts;",
+  },
   // ---- the gate's own clauses ---------------------------------------
   {
     name: "the round trip never compares what came back",

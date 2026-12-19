@@ -98,7 +98,10 @@ export async function POST(request: Request) {
     // (lib/iowork/seo.ts); the model gets the measurements as facts.
     let question = task;
     const seo = asksForSeo(task);
-    const page = pageInTask(task);
+    // A page to read is one written as an address («https://…», «www.…»);
+    // a bare «name.tld» counts only for an SEO check, where a site is the
+    // point («node.js» in a question is not a page to fetch).
+    const page = seo || /https?:\/\/|www\./i.test(task) ? pageInTask(task) : null;
     if (page && !seo) {
       // A PAGE THE PERSON NAMED, READ WHOLE (2026-12-18, «Ανάγνωση
       // ιστοσελίδων — εξαγωγή πληροφοριών»): its words go to the model with

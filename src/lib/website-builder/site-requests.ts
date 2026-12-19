@@ -137,7 +137,11 @@ export async function startSiteGeneration(input: {
   if (data.needsClarification) return { kind: "questions", questions: (data.questions as string[]) ?? [] };
   if (!data.generated) {
     if (data.rateLimited) return { kind: "refused", error: refusedBeforeWork(data), ...routeSaid(data) };
-    return { kind: "notMade", offTopic: data.offTopic === true, serverMessage: typeof data.message === "string" ? data.message : `server: ${JSON.stringify(data).slice(0, 200)}` };
+    // An off-topic brief carries no sentence: both screens say it from
+    // `offTopic` in the reader's language (chat-opens-tools.itest.mjs);
+    // any other failure keeps the server's words for the diagnostics.
+    if (data.offTopic === true) return { kind: "notMade", offTopic: true };
+    return { kind: "notMade", offTopic: false, serverMessage: typeof data.message === "string" ? data.message : `server: ${JSON.stringify(data).slice(0, 200)}` };
   }
   const record = data.record as UserWebsite;
   // THE WORKER, fired and not awaited: it runs for minutes, and the

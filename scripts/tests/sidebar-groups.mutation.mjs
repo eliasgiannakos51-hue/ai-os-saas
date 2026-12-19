@@ -147,8 +147,10 @@ const MUTANTS = [
     // in a group must empty it.
     // RE-ANCHORED AGAIN 2026-10-04: AI Agents was retired, so Automation
     // is the one row left drawn in Run, and hiding it is what empties it.
-    from: '      { href: \"/dashboard/automation\", label: \"Automation\", icon: MODULE_ICONS.automation, hintKey: \"automation\" },',
-    to: '      { href: \"/dashboard/automation\", label: \"Automation\", icon: MODULE_ICONS.automation, hintKey: \"automation\" , hidden: true },',
+    // RE-ANCHORED AGAIN 2026-12-19: IOWork joined Run on 2026-12-03, so
+    // hiding Automation alone left a row drawn — both are hidden now.
+    from: '      { href: \"/dashboard/automation\", label: \"Automation\", icon: MODULE_ICONS.automation, hintKey: \"automation\" },\n      // IOWork, with Pilot inside it (2026-12-03). Was \"/dashboard/pilot\", which now redirects here.\n      { href: \"/dashboard/iowork\", label: \"Pilot\", icon: PILOT_ICON, hintKey: \"pilot\" },',
+    to: '      { href: \"/dashboard/automation\", label: \"Automation\", icon: MODULE_ICONS.automation, hintKey: \"automation\" , hidden: true },\n      // IOWork, with Pilot inside it (2026-12-03). Was \"/dashboard/pilot\", which now redirects here.\n      { href: \"/dashboard/iowork\", label: \"Pilot\", icon: PILOT_ICON, hintKey: \"pilot\", hidden: true },',
     // RE-NAMED 2026-10-01, not relaxed. The check this trips was
     // rewritten when the five all-notBuilt groups arrived: "every
     // declared group still draws rows" stopped being the rule, because

@@ -4442,7 +4442,7 @@
       "failed": "翻译未能完成。没有扣除积分。"
     },
     "games": {
-      "placeholder": "描述一个游戏：玩家做什么，什么在阻挡他，怎样获胜……",
+      "placeholder": "描述一个游戏、带评分的测验、记忆卡片或一个会动的模拟…",
       "placeholderBox": "说说这个方框里要改什么……",
       "placeholderChange": "说说游戏里要改什么，例如“敌人更快”……",
       "boxes": {

@@ -4442,7 +4442,7 @@
       "failed": "La traduction n'a pas pu être faite. Aucun crédit n'a été débité."
     },
     "games": {
-      "placeholder": "Décrivez un jeu : ce que fait le joueur, ce qui l'en empêche, comment il gagne…",
+      "placeholder": "Décris un jeu, un quiz noté, des cartes mémoire ou une simulation qui tourne…",
       "placeholderBox": "Dites ce qu'il faut changer dans ce bloc…",
       "placeholderChange": "Dites ce qu'il faut changer dans le jeu, p. ex. « un ennemi plus rapide »…",
       "boxes": {

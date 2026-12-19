@@ -109,6 +109,11 @@ export function planMessage(description: string, locale: string): string {
   return [
     `Plan this game. Write the title and every box in ${languageNameFor(locale)}.`,
     "Boxes: rules (what happens), levels (how many and how they differ), characters (who is in it and what each does), controls (keyboard keys AND on-screen touch buttons), win (how you win and how you lose).",
+    // LEARNING AND SIMULATIONS (2026-12-19, the owner's list of 510: διαγωνίσματα,
+    // ασκήσεις, flashcards, προσομοιώσεις εξετάσεων, εκπαιδευτικές και επιστημονικές
+    // προσομοιώσεις — 216–222, 224, 231, 431–438): the same five boxes, read for what they are.
+    "If it is a QUIZ, TEST, EXAM, EXERCISES or FLASHCARDS: rules = the subject, level and question types; levels = the sections or rounds and how hard each is; characters = the question bank (how many questions, which topics, all factually correct); controls = how an answer is given (tap a choice, type, flip a card); win = the score, the pass mark, the review of mistakes at the end (and the time limit for an exam).",
+    "If it is a SIMULATION (physics, chemistry, biology, economics, a city, a factory, a lab): rules = the model and the formulas it follows; levels = the scenarios or presets; characters = the objects or agents and their properties; controls = the sliders and buttons that change the parameters live; win = what the person should see or reach (a goal, a balance) — or none, if it is an exploration.",
     `Each box at most ${MAX_BOX_CHARS} characters, concrete enough to build from.`,
     "",
     fence(description),
@@ -133,6 +138,8 @@ const BUILD_RULES = [
   "No network of any kind (no fetch, XMLHttpRequest, WebSocket, EventSource, sendBeacon), no storage (no localStorage, sessionStorage, IndexedDB, cookies), no window.open, no forms, no iframes, no navigation. It runs sealed off from everything else.",
   "It fills the space it is given and resizes with it. It works with the keyboard AND with large on-screen touch buttons on a phone. It shows the score or progress, says when you win or lose, and has a restart.",
   "Put the numbers that tune the game (speeds, counts, sizes, time) together at the top of the script as named constants, so a change asked in words changes them in one place.",
+  "A QUIZ, TEST, EXAM or EXERCISES: every question has exactly ONE correct answer, and it is factually correct; after each answer say right or wrong with a one-line explanation; at the end the score, the pass or fail, and every mistake with its right answer; a restart that shuffles. An EXAM adds a visible countdown and no feedback until the end. FLASHCARDS: a card turns over on tap or Space, the person marks known or not yet, and the not-yet cards come back until all are known.",
+  "A SIMULATION: it starts running at once with sensible values; every parameter the plan names is a labelled slider or input with its unit and current value; the picture and the numbers it shows change live; there is pause, step and reset. The formulas are the real ones of the subject, and the numbers shown are rounded sensibly.",
   "Under 30,000 characters. The visible words in the language you are told.",
 ];
 

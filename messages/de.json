@@ -4442,7 +4442,7 @@
       "failed": "Die Übersetzung konnte nicht erstellt werden. Es wurden keine Credits berechnet."
     },
     "games": {
-      "placeholder": "Beschreibe ein Spiel: was der Spieler tut, was ihn aufhält, wie er gewinnt…",
+      "placeholder": "Beschreibe ein Spiel, ein Quiz mit Punkten, Karteikarten oder eine laufende Simulation…",
       "placeholderBox": "Sag, was sich in diesem Kasten ändern soll…",
       "placeholderChange": "Sag, was sich im Spiel ändern soll, z. B. „ein schnellerer Gegner“…",
       "boxes": {

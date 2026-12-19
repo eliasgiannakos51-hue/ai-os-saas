@@ -4442,7 +4442,7 @@
       "failed": "No se pudo hacer la traducción. No se cobraron créditos."
     },
     "games": {
-      "placeholder": "Describe un juego: qué hace el jugador, qué se lo impide, cómo gana…",
+      "placeholder": "Describe un juego, un examen con puntuación, tarjetas de estudio o una simulación que se mueva…",
       "placeholderBox": "Di qué cambiar en esta caja…",
       "placeholderChange": "Di qué cambiar en el juego, p. ej. «un enemigo más rápido»…",
       "boxes": {

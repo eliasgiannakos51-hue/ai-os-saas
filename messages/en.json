@@ -4442,7 +4442,7 @@
       "failed": "The translation could not be made. No credits were charged."
     },
     "games": {
-      "placeholder": "Describe a game: what the player does, what stands in the way, how they win…",
+      "placeholder": "Describe a game, a scored quiz, flashcards or a simulation that runs…",
       "placeholderBox": "Say what to change in this box…",
       "placeholderChange": "Say what to change in the game, e.g. “a faster enemy”…",
       "boxes": {

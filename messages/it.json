@@ -4442,7 +4442,7 @@
       "failed": "Non è stato possibile fare la traduzione. Nessun credito addebitato."
     },
     "games": {
-      "placeholder": "Descrivi un gioco: cosa fa il giocatore, cosa lo ostacola, come vince…",
+      "placeholder": "Descrivi un gioco, un quiz con punteggio, delle flashcard o una simulazione che gira…",
       "placeholderBox": "Di' cosa cambiare in questo riquadro…",
       "placeholderChange": "Di' cosa cambiare nel gioco, ad es. «un nemico più veloce»…",
       "boxes": {

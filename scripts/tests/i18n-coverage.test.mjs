@@ -1130,9 +1130,9 @@ const PUBLIC_PAY_BASELINE = {
 // user; translating them is a polish step, not a missing translation.
 const TOOL_PREVIEW_BASELINE = {
   "src/components/tools/tool-preview-content.tsx": 42,
-  // "Upload images" and "Your website preview" label in the Website Builder's
-  // empty-landing — labels inside the tool preview, same category as above.
-  "src/components/website-builder/website-shell.tsx": 2,
+  // website-shell.tsx left this list on 2026-12-20: «Upload images» is
+  // translated (dashboard.websiteBuilder.landing.upload) and the «Your
+  // website preview» frame is gone from the landing.
 };
 // AUTOMATION CANVAS (2026-11-30). The n8n-style dark-themed automation editor
 // renders its own self-contained UI with IONEXA palette colours and inline

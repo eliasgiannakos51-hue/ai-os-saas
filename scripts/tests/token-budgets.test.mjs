@@ -172,6 +172,12 @@ const CLASSIFIED = {
     // Audio (2026-12-19): 16000 tokens of score JSON. A cut answer carries
     // no complete tool_use block; readScore returns null and the route says unusable.
     "src/app/api/audio/compose/route.ts",
+    // Learn (2026-12-20): 16000 tokens of lesson JSON; a cut answer has no
+    // complete tool_use block, readLesson returns null, unusable.
+    "src/app/api/learn/route.ts",
+    // Contracts (2026-12-20): 16000 tokens of review JSON; the same — a cut
+    // answer is no tool call, readReview returns null, unusable.
+    "src/app/api/contracts/review/route.ts",
     // 3D (2026-12-19): 16000 tokens of parts JSON; a cut answer has no
     // complete tool_use block, readModel returns null, unusable.
     "src/app/api/3d/compose/route.ts",

@@ -1907,7 +1907,36 @@
       },
       "regeneratePaid": "Neu erstellen · etwa {count} Credits",
       "regenerateNoCredits": "Nicht genug Credits für eine weitere Neugenerierung: Sie braucht etwa {needed}, Sie haben {available}. Es wurde nichts gestartet.",
-      "imageUploadFailed": "Die Referenzbilder wurden nicht hochgeladen. Es wurde nichts berechnet – versuch es noch einmal."
+      "imageUploadFailed": "Die Referenzbilder wurden nicht hochgeladen. Es wurde nichts berechnet – versuch es noch einmal.",
+      "landing": {
+        "design": "Design",
+        "pages": "Seiten",
+        "auto": "Automatisch",
+        "other": "Andere",
+        "background": "Hintergrund",
+        "photos": "Fotos",
+        "ownPhotos": "Eigene",
+        "noPhotos": "Keine",
+        "stock": "Archivbilder",
+        "upload": "Bilder hochladen",
+        "style": {
+          "modern": "Modern",
+          "minimal": "Schlicht",
+          "premium3d": "3D",
+          "glass": "Glas",
+          "darkLuxury": "Dunkel-edel",
+          "neon": "Neon",
+          "animated": "Animiert"
+        },
+        "bg": {
+          "solid": "Einfarbig",
+          "gradient": "Verlauf",
+          "photo": "Foto",
+          "pattern": "Muster",
+          "ownPhoto": "Eigenes Foto"
+        }
+      },
+      "shortPlaceholder": "Beschreib die Website, die du willst…"
     },
     "marketplace": {
       "title": "Fertige Helfer",
@@ -3397,7 +3426,9 @@
         "audio": "Audio",
         "sheets": "Tabellen",
         "skills": "Fähigkeiten",
-        "discord": "Discord"
+        "discord": "Discord",
+        "learn": "Lernen",
+        "contracts": "Verträge"
       },
       "lines": {
         "site": "Eine Website aus einer Beschreibung",
@@ -3434,7 +3465,9 @@
         "translate": "Text, Dokumente und Websites, in jeder Sprache",
         "apps": "Eine App, die Daten speichert, aus einer Beschreibung",
         "audio": "Voice-over, Podcasts und Musik",
-        "sheets": "Tabellen mit echten Formeln, als Excel"
+        "sheets": "Tabellen mit echten Formeln, als Excel",
+        "learn": "Lektionen, Tests, Karteikarten und Lernpläne",
+        "contracts": "Prüfen, vergleichen und gegen eine Liste abgleichen"
       },
       "comingSoonBadge": "Demnächst"
     },
@@ -5026,6 +5059,16 @@
           "a": "Ein Monatsbudget mit Summen und MwSt.",
           "b": "Eine Kundenliste mit Beträgen und Daten",
           "c": "Füge eine Spalte mit dem Gewinn jeder Zeile hinzu"
+        },
+        "learn": {
+          "a": "Eine Lektion über Brüche",
+          "b": "Ein Geschichtstest mit 20 Fragen",
+          "c": "Ein Lernplan für Prüfungen"
+        },
+        "contracts": {
+          "a": "Einen Mietvertrag prüfen",
+          "b": "Zwei Fassungen eines Vertrags vergleichen",
+          "c": "Eine DSGVO-Checkliste für einen Vertrag"
         }
       }
     },
@@ -5850,6 +5893,131 @@
           "reel": "Ein Reel mit meinen Reisefotos, mit Bildunterschriften"
         }
       }
+    },
+    "learn": {
+      "kind": {
+        "lesson": "Lektion",
+        "test": "Test",
+        "cards": "Karteikarten",
+        "plan": "Lernplan"
+      },
+      "placeholder": {
+        "lesson": "Was möchtest du lernen? z. B. „Brüche, 5. Klasse“",
+        "test": "Thema, Niveau und wie viele Fragen",
+        "cards": "Worum es auf den Karten geht, z. B. „200 häufige englische Wörter“",
+        "plan": "Was du lernen willst, bis wann und wie viel Zeit du hast"
+      },
+      "empty": {
+        "heading": "Was möchtest du lernen?",
+        "why": "Schreib ein Thema. Du bekommst eine Lektion mit Übungen, einen Test, Karteikarten oder einen Lernplan. Die Antworten werden hier sofort geprüft.",
+        "examples": {
+          "fractions": "Erklär mir Brüche mit Beispielen",
+          "history": "Ein Test mit 15 Fragen zur Französischen Revolution",
+          "english": "Ein 4-Wochen-Plan für Englisch B2, 30 Minuten am Tag"
+        }
+      },
+      "errors": {
+        "credits": "Nicht genug Credits.",
+        "stopped": "Gestoppt.",
+        "busy": "Zu viele Anfragen auf einmal. Versuch es gleich noch einmal.",
+        "failed": "Das hat nicht geklappt. Versuch es noch einmal."
+      },
+      "done": "Fertig.",
+      "changeHint": "Sag, was sich ändern soll, z. B. „schwieriger“ oder „10 Fragen mehr“.",
+      "answers": "Lösungen",
+      "yourAnswer": "Deine Antwort auf Frage {n}",
+      "right": "Richtig.",
+      "wrong": "Falsch. Richtig ist: {answer}.",
+      "unanswered": "Nicht beantwortet. Richtig ist: {answer}.",
+      "score": "{right} von {total} richtig",
+      "again": "Von vorn",
+      "check": "Antworten prüfen",
+      "cardOf": "Karte {n} von {total}",
+      "showFront": "Frage zeigen",
+      "showBack": "Antwort zeigen",
+      "knew": "Wusste ich",
+      "missed": "Wusste ich nicht",
+      "tapToFlip": "Tipp auf die Karte, um sie umzudrehen.",
+      "cardsDone": "Fertig: {known} von {total} gewusst.",
+      "missedAgain": "{count, plural, one {Die # nicht gewusste wiederholen} other {Die # nicht gewussten wiederholen}}",
+      "planTotal": "{weeks, plural, one {# Woche} other {# Wochen}}, insgesamt etwa {hours} Stunden",
+      "day": "Tag {n}",
+      "minutes": "{n} Min.",
+      "startOn": "Beginn am",
+      "atHour": "Uhrzeit",
+      "calendar": "In den Kalender (.ics)"
+    },
+    "contracts": {
+      "mode": {
+        "review": "Prüfen",
+        "compare": "Vergleichen",
+        "checklist": "Checkliste"
+      },
+      "placeholder": {
+        "review": "Öffne oder füge einen Vertrag ein und sag, was dich beschäftigt",
+        "compare": "Öffne zwei Fassungen, um sie zu vergleichen",
+        "checklist": "Wogegen prüfen? z. B. „DSGVO“"
+      },
+      "empty": {
+        "heading": "Welchen Vertrag soll ich lesen?",
+        "why": "Öffne eine PDF- oder Word-Datei oder füge den Text ein. Du siehst Beträge, Termine, Pflichten, riskante und unklare Klauseln, jede wörtlich aus dem Dokument zitiert.",
+        "examples": {
+          "rent": "Prüf diesen Mietvertrag auf Fallen",
+          "job": "Was unterschreibe ich in diesem Arbeitsvertrag?",
+          "gdpr": "Erfüllt dieser Vertrag die DSGVO?"
+        }
+      },
+      "errors": {
+        "credits": "Nicht genug Credits.",
+        "stopped": "Gestoppt.",
+        "busy": "Zu viele Anfragen auf einmal. Versuch es gleich noch einmal.",
+        "failed": "Das hat nicht geklappt. Versuch es noch einmal."
+      },
+      "read": {
+        "done": "„{name}“ gelesen ({words} Wörter).",
+        "truncated": "Den Anfang von „{name}“ gelesen; es ist zu lang für ganz.",
+        "unsupported": "Öffnet PDF, Word (.docx) oder Text.",
+        "scanned": "Es ist ein gescanntes PDF ohne Text. Füge den Text ein oder öffne die Word-Datei.",
+        "tooLarge": "Die Datei ist größer als 15 MB.",
+        "noText": "Die Datei enthält keinen Text.",
+        "failed": "Sie konnte nicht gelesen werden. Versuch es noch einmal."
+      },
+      "attach": "Vertrag öffnen",
+      "pasted": "Eingefügter Text",
+      "pastedSaid": "(Vertrag eingefügt, {chars} Zeichen)",
+      "needDocument": "Öffne oder füge zuerst den Vertrag ein.",
+      "needTwo": "Zum Vergleichen öffne zwei Fassungen.",
+      "done": "{risks, plural, =0 {Keine riskanten Klauseln} one {# riskante Klausel} other {# riskante Klauseln}} ({high} schwer), {unclear, plural, =0 {keine unklar} one {# unklar} other {# unklar}}.",
+      "calendar": "{count, plural, one {# Termin in den Kalender} other {# Termine in den Kalender}}",
+      "removeDoc": "„{name}“ entfernen",
+      "readyHint": "Sag, was du willst, und sende für „{mode}“.",
+      "notAdvice": "Das ist keine Rechtsberatung. Bei einer folgenreichen Entscheidung zeig es einem Anwalt.",
+      "severity": {
+        "high": "Schwer",
+        "medium": "Mittel",
+        "low": "Gering"
+      },
+      "status": {
+        "yes": "Ja",
+        "no": "Nein",
+        "unclear": "Unklar"
+      },
+      "notFound": "nicht wörtlich im Dokument gefunden",
+      "suggest": "Vorschlag: {text}",
+      "parties": "Parteien",
+      "money": "Beträge",
+      "dates": "Termine",
+      "risks": "Riskante Klauseln ({count})",
+      "unclear": "Unklare Klauseln ({count})",
+      "differences": "Unterschiede ({count})",
+      "topic": "Thema",
+      "first": "Erste",
+      "second": "Zweite",
+      "matters": "Warum es zählt",
+      "checklist": "Checkliste",
+      "obligations": "Pflichten",
+      "missing": "Fehlt",
+      "questions": "Vor der Unterschrift fragen"
     }
   },
   "module": {
@@ -7200,7 +7368,8 @@
       "photosSelected": "{count} von {max}",
       "remove": "Entfernen",
       "generate": "Folien schreiben",
-      "generating": "Präsentation wird geschrieben…"
+      "generating": "Präsentation wird geschrieben…",
+      "shortPlaceholder": "Beschreib die Präsentation…"
     },
     "result": {
       "title": "Deine Präsentation",
@@ -7287,6 +7456,13 @@
         "quarterly": "Eine Zusammenfassung der Quartalsergebnisse",
         "training": "Eine Schulungspräsentation für neue Mitarbeitende"
       }
+    },
+    "landing": {
+      "slides": "Folien",
+      "images": "Bilder",
+      "stock": "Archivbilder",
+      "ownPhotos": "Eigene",
+      "noImages": "Ohne"
     }
   },
   "posts": {
@@ -7305,7 +7481,8 @@
       "platforms": "Plattformen",
       "upTo": "bis zu {max} Zeichen",
       "generate": "Beiträge schreiben",
-      "generating": "Wird geschrieben…"
+      "generating": "Wird geschrieben…",
+      "shortPlaceholder": "Schreib deine Neuigkeit…"
     },
     "result": {
       "title": "Deine Beiträge",
@@ -7343,6 +7520,15 @@
       "download": "Bild für {platform} herunterladen",
       "credit": "Foto von <author>{name}</author> auf <unsplash>Unsplash</unsplash>",
       "noneFound": "Kein Foto passte zu diesen Beiträgen, daher haben sie kein Bild."
+    },
+    "empty": {
+      "heading": "Was möchtest du sagen?",
+      "why": "Schreib deine Neuigkeit in ein, zwei Sätzen. Du bekommst einen Beitrag pro Plattform, in ihrer Länge und ihrem Ton, bereit zum Kopieren.",
+      "examples": {
+        "offer": "20 % auf Kaffee jeden Morgen bis 10 Uhr",
+        "hire": "Wir suchen eine Aushilfe fürs Wochenende",
+        "event": "Jazzabend am Freitag um 21 Uhr"
+      }
     }
   },
   "projects": {

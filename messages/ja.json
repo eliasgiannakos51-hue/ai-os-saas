@@ -1907,7 +1907,36 @@
       },
       "regeneratePaid": "再生成 · 約 {count} クレジット",
       "regenerateNoCredits": "再生成に必要なクレジットが足りません。約 {needed} 必要で、残りは {available} です。何も開始されていません。",
-      "imageUploadFailed": "参考画像をアップロードできませんでした。料金は発生していません。もう一度お試しください。"
+      "imageUploadFailed": "参考画像をアップロードできませんでした。料金は発生していません。もう一度お試しください。",
+      "landing": {
+        "design": "デザイン",
+        "pages": "ページ数",
+        "auto": "自動",
+        "other": "その他",
+        "background": "背景",
+        "photos": "写真",
+        "ownPhotos": "自分の写真",
+        "noPhotos": "なし",
+        "stock": "素材写真",
+        "upload": "画像をアップロード",
+        "style": {
+          "modern": "モダン",
+          "minimal": "ミニマル",
+          "premium3d": "3D",
+          "glass": "ガラス",
+          "darkLuxury": "ダーク高級",
+          "neon": "ネオン",
+          "animated": "アニメーション"
+        },
+        "bg": {
+          "solid": "単色",
+          "gradient": "グラデーション",
+          "photo": "写真",
+          "pattern": "パターン",
+          "ownPhoto": "自分の写真"
+        }
+      },
+      "shortPlaceholder": "作りたいサイトを説明してください…"
     },
     "marketplace": {
       "title": "すぐ使える助っ人",
@@ -3397,7 +3426,9 @@
         "audio": "オーディオ",
         "sheets": "シート",
         "skills": "スキル",
-        "discord": "Discord"
+        "discord": "Discord",
+        "learn": "学習",
+        "contracts": "契約書"
       },
       "lines": {
         "site": "説明からウェブサイトを作成",
@@ -3434,7 +3465,9 @@
         "translate": "テキスト、文書、サイトをあらゆる言語に",
         "apps": "説明からデータを保存するアプリを作成",
         "audio": "ナレーション、ポッドキャスト、音楽",
-        "sheets": "本物の数式の表、Excelへ"
+        "sheets": "本物の数式の表、Excelへ",
+        "learn": "レッスン、テスト、単語カード、学習計画",
+        "contracts": "チェック、比較、チェックリスト"
       },
       "comingSoonBadge": "近日公開"
     },
@@ -5026,6 +5059,16 @@
           "a": "合計と消費税入りの月次予算",
           "b": "金額と日付入りの顧客リスト",
           "c": "各行の利益の列を追加"
+        },
+        "learn": {
+          "a": "分数のレッスン",
+          "b": "歴史の20問テスト",
+          "c": "試験に向けた学習計画"
+        },
+        "contracts": {
+          "a": "賃貸契約書をチェック",
+          "b": "契約書の2つの版を比較",
+          "c": "契約書のGDPRチェックリスト"
         }
       }
     },
@@ -5850,6 +5893,131 @@
           "reel": "旅行写真のリール、キャプションつき"
         }
       }
+    },
+    "learn": {
+      "kind": {
+        "lesson": "レッスン",
+        "test": "テスト",
+        "cards": "単語カード",
+        "plan": "学習計画"
+      },
+      "placeholder": {
+        "lesson": "何を学びたいですか？例：「分数、小学5年生」",
+        "test": "テーマ、レベル、問題数",
+        "cards": "カードのテーマ。例：「よく使う英単語200」",
+        "plan": "学びたいこと、期限、使える時間"
+      },
+      "empty": {
+        "heading": "何を学びたいですか？",
+        "why": "テーマを書いてください。演習付きのレッスン、テスト、単語カード、学習計画を作ります。答えはここですぐ採点されます。",
+        "examples": {
+          "fractions": "分数を例を使って説明して",
+          "history": "フランス革命についての15問テスト",
+          "english": "英語B2の4週間計画、1日30分"
+        }
+      },
+      "errors": {
+        "credits": "クレジットが足りません。",
+        "stopped": "停止しました。",
+        "busy": "リクエストが多すぎます。少し待ってからお試しください。",
+        "failed": "うまくいきませんでした。もう一度お試しください。"
+      },
+      "done": "できました。",
+      "changeHint": "変えたいことを書いてください。例：「もっと難しく」「あと10問」",
+      "answers": "解答",
+      "yourAnswer": "問{n}へのあなたの答え",
+      "right": "正解。",
+      "wrong": "不正解。正解：{answer}。",
+      "unanswered": "未回答。正解：{answer}。",
+      "score": "{total}問中{right}問正解",
+      "again": "最初から",
+      "check": "答え合わせ",
+      "cardOf": "{total}枚中{n}枚目",
+      "showFront": "問題を表示",
+      "showBack": "答えを表示",
+      "knew": "知っていた",
+      "missed": "知らなかった",
+      "tapToFlip": "カードをタップして裏返します。",
+      "cardsDone": "終了：{total}枚中{known}枚を知っていました。",
+      "missedAgain": "{count, plural, other {知らなかった#枚をもう一度}}",
+      "planTotal": "{weeks, plural, other {#週間}}、合計約{hours}時間",
+      "day": "{n}日目",
+      "minutes": "{n}分",
+      "startOn": "開始日",
+      "atHour": "時刻",
+      "calendar": "カレンダーに追加 (.ics)"
+    },
+    "contracts": {
+      "mode": {
+        "review": "チェック",
+        "compare": "比較",
+        "checklist": "チェックリスト"
+      },
+      "placeholder": {
+        "review": "契約書を開くか貼り付けて、気になる点を書いてください",
+        "compare": "比較する2つの版を開いてください",
+        "checklist": "何に照らしてチェックしますか？例：「GDPR」"
+      },
+      "empty": {
+        "heading": "どの契約書を読みますか？",
+        "why": "PDFかWordを開くか、本文を貼り付けてください。金額、日付、義務、リスクのある条項や曖昧な条項を、文書からそのまま引用して示します。",
+        "examples": {
+          "rent": "この賃貸契約書の落とし穴をチェックして",
+          "job": "この雇用契約で何に署名するの？",
+          "gdpr": "この契約はGDPRを満たしている？"
+        }
+      },
+      "errors": {
+        "credits": "クレジットが足りません。",
+        "stopped": "停止しました。",
+        "busy": "リクエストが多すぎます。少し待ってからお試しください。",
+        "failed": "うまくいきませんでした。もう一度お試しください。"
+      },
+      "read": {
+        "done": "「{name}」を読みました（{words}語）。",
+        "truncated": "「{name}」の冒頭を読みました。長すぎて全体は読めません。",
+        "unsupported": "PDF、Word (.docx)、テキストを開けます。",
+        "scanned": "テキストのないスキャンPDFです。本文を貼り付けるかWordを開いてください。",
+        "tooLarge": "ファイルが15MBを超えています。",
+        "noText": "ファイルにテキストがありません。",
+        "failed": "読み込めませんでした。もう一度お試しください。"
+      },
+      "attach": "契約書を開く",
+      "pasted": "貼り付けたテキスト",
+      "pastedSaid": "（契約書を貼り付けました、{chars}文字）",
+      "needDocument": "まず契約書を開くか貼り付けてください。",
+      "needTwo": "比較するには2つの版を開いてください。",
+      "done": "{risks, plural, =0 {リスクのある条項なし} other {リスクのある条項#件}}（うち重大{high}件）、{unclear, plural, =0 {曖昧な条項なし} other {曖昧な条項#件}}。",
+      "calendar": "{count, plural, other {日付#件をカレンダーへ}}",
+      "removeDoc": "「{name}」を外す",
+      "readyHint": "内容を書いて送信すると「{mode}」を行います。",
+      "notAdvice": "法的助言ではありません。重大な判断の前には弁護士に見せてください。",
+      "severity": {
+        "high": "重大",
+        "medium": "中",
+        "low": "軽微"
+      },
+      "status": {
+        "yes": "はい",
+        "no": "いいえ",
+        "unclear": "不明確"
+      },
+      "notFound": "文書内にそのままの文言が見つかりません",
+      "suggest": "提案：{text}",
+      "parties": "当事者",
+      "money": "金額",
+      "dates": "日付",
+      "risks": "リスクのある条項（{count}）",
+      "unclear": "曖昧な条項（{count}）",
+      "differences": "相違点（{count}）",
+      "topic": "項目",
+      "first": "1つ目",
+      "second": "2つ目",
+      "matters": "重要な理由",
+      "checklist": "チェックリスト",
+      "obligations": "義務",
+      "missing": "欠けているもの",
+      "questions": "署名前に確認すること"
     }
   },
   "module": {
@@ -7200,7 +7368,8 @@
       "photosSelected": "{count} / {max}",
       "remove": "取り除く",
       "generate": "スライドを書く",
-      "generating": "プレゼンを作成中…"
+      "generating": "プレゼンを作成中…",
+      "shortPlaceholder": "プレゼンの内容を説明してください…"
     },
     "result": {
       "title": "あなたのプレゼン",
@@ -7287,6 +7456,13 @@
         "quarterly": "四半期業績のまとめ",
         "training": "新入社員向けの研修プレゼン"
       }
+    },
+    "landing": {
+      "slides": "スライド数",
+      "images": "画像",
+      "stock": "素材写真",
+      "ownPhotos": "自分の写真",
+      "noImages": "なし"
     }
   },
   "posts": {
@@ -7305,7 +7481,8 @@
       "platforms": "プラットフォーム",
       "upTo": "最大 {max} 文字",
       "generate": "投稿文を書く",
-      "generating": "作成中…"
+      "generating": "作成中…",
+      "shortPlaceholder": "お知らせを書いてください…"
     },
     "result": {
       "title": "あなたの投稿",
@@ -7343,6 +7520,15 @@
       "download": "{platform} 用の画像をダウンロード",
       "credit": "写真：<author>{name}</author>（<unsplash>Unsplash</unsplash>）",
       "noneFound": "これらの投稿に合う写真がなかったため、画像はありません。"
+    },
+    "empty": {
+      "heading": "何を伝えたいですか？",
+      "why": "お知らせを1〜2文で書いてください。各プラットフォームに合った長さと口調の投稿を作り、そのままコピーできます。",
+      "examples": {
+        "offer": "毎朝10時までコーヒー20%オフ",
+        "hire": "週末のホールスタッフ募集",
+        "event": "金曜21時からジャズナイト"
+      }
     }
   },
   "projects": {

@@ -203,6 +203,12 @@ const ROUTED = {
   "src/app/api/3d/compose/route.ts": {
     note: "A 3D model from words, without a 3D provider (2026-12-19, the owner's list of 510): one forced-tool build_model call; reserved on the model3d estimate before the model, settled as model_3d on what was used — also when the answer is unusable. The browser builds and exports the model; nothing else is spent.",
   },
+  "src/app/api/learn/route.ts": {
+    note: "A lesson, a test, flashcards or a study plan (2026-12-20, the owner's list of 510, the new Learn tile): one forced-tool write_lesson call; reserved on the learnLesson estimate before the model, settled as learn_lesson on what was used — also when the answer is unusable, since the call was made. The page grades the answers and writes the calendar file itself; nothing else is spent.",
+  },
+  "src/app/api/contracts/review/route.ts": {
+    note: "A contract read, compared or checked (2026-12-20, the owner's list of 510, the new Contracts tile): one forced-tool write_review call over one or two documents; reserved on the contractReview estimate before the model (the documents' characters are the input), settled as contract_review on what was used — also when the answer is unusable. Reading the file (api/contracts/read) is free and calls no model.",
+  },
   "src/app/api/audio/compose/route.ts": {
     note: "Music or a sound effect from words, without an audio provider (2026-12-19, the owner's list of 510): one forced-tool write_score call; reserved on the audioCompose estimate before the model, settled as audio_compose on what was used — also when the answer is unusable, since the call was made. The browser renders the WAV; nothing else is spent.",
   },

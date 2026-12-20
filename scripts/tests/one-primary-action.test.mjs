@@ -435,6 +435,10 @@ const BASELINE = {
   // ONE: the field's send. The Audio shell (2026-12-19) renders for the
   // switch "audio-tool"; its WAV download is an outlined chip, not a second white button.
   "dashboard/audio/page.tsx": 1,
+  // ONE: the field's send. Learn and Contracts (2026-12-20), behind their
+  // switches; «Check my answers», the calendar file and the TXT are outlined.
+  "dashboard/learn/page.tsx": 1,
+  "dashboard/contracts/page.tsx": 1,
   // ONE: the field's send. The Video shell (2026-12-19), behind "video-tool";
   // «Make the file» and the download are outlined chips.
   "dashboard/video-studio/page.tsx": 1,

@@ -175,7 +175,10 @@ if (suites.length === 0) {
 // the run.
 // 308 since 2026-11-11: FS1 live voice (+1), FD2 locale-allowed-staleness
 // (+1), and nine more from the prior rounds. Read off the run.
-const FLOOR = 308;
+// 308 -> 319 on 2026-12-20: the suites of the 510-list rounds (audio-tool,
+// video-tool, model-3d, clip-editor, photo-retouch, app-public,
+// learn-contracts and the rest). Counted with `ls scripts/tests/*.mutation.mjs | wc -l`.
+const FLOOR = 319;
 
 function trackedDirty() {
   const out = spawnSync("git", ["status", "--porcelain", "--untracked-files=no"], {

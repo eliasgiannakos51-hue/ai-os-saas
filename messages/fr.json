@@ -1907,7 +1907,36 @@
       },
       "regeneratePaid": "Régénérer · environ {count} crédits",
       "regenerateNoCredits": "Pas assez de crédits pour une nouvelle régénération : il en faut environ {needed}, vous en avez {available}. Rien n’a été lancé.",
-      "imageUploadFailed": "Les images de référence n'ont pas été envoyées. Rien n'a été débité — réessayez."
+      "imageUploadFailed": "Les images de référence n'ont pas été envoyées. Rien n'a été débité — réessayez.",
+      "landing": {
+        "design": "Style",
+        "pages": "Pages",
+        "auto": "Automatique",
+        "other": "Autre",
+        "background": "Fond",
+        "photos": "Photos",
+        "ownPhotos": "Les miennes",
+        "noPhotos": "Aucune",
+        "stock": "Banque d’images",
+        "upload": "Importer des images",
+        "style": {
+          "modern": "Moderne",
+          "minimal": "Épuré",
+          "premium3d": "3D",
+          "glass": "Verre",
+          "darkLuxury": "Sombre luxe",
+          "neon": "Néon",
+          "animated": "Animé"
+        },
+        "bg": {
+          "solid": "Uni",
+          "gradient": "Dégradé",
+          "photo": "Photo",
+          "pattern": "Motif",
+          "ownPhoto": "Ma photo"
+        }
+      },
+      "shortPlaceholder": "Décris le site que tu veux…"
     },
     "marketplace": {
       "title": "Assistants prêts à l’emploi",
@@ -3397,7 +3426,9 @@
         "audio": "Audio",
         "sheets": "Feuilles",
         "skills": "Compétences",
-        "discord": "Discord"
+        "discord": "Discord",
+        "learn": "Apprendre",
+        "contracts": "Contrats"
       },
       "lines": {
         "site": "Un site web à partir d'une description",
@@ -3434,7 +3465,9 @@
         "translate": "Texte, documents et sites, dans toutes les langues",
         "apps": "Une appli qui garde des données, depuis un texte",
         "audio": "Voix off, podcasts et musique",
-        "sheets": "Des tableaux à vraies formules, en Excel"
+        "sheets": "Des tableaux à vraies formules, en Excel",
+        "learn": "Leçons, contrôles, fiches et plans de révision",
+        "contracts": "Relire, comparer et vérifier point par point"
       },
       "comingSoonBadge": "Bientôt"
     },
@@ -5026,6 +5059,16 @@
           "a": "Un budget mensuel avec totaux et TVA",
           "b": "Une liste de clients avec montants et dates",
           "c": "Ajoute une colonne avec le bénéfice de chaque ligne"
+        },
+        "learn": {
+          "a": "Une leçon sur les fractions",
+          "b": "Un contrôle d’histoire de 20 questions",
+          "c": "Un plan de révision pour les examens"
+        },
+        "contracts": {
+          "a": "Relire un bail",
+          "b": "Comparer deux versions d’un contrat",
+          "c": "Une liste RGPD pour un contrat"
         }
       }
     },
@@ -5850,6 +5893,131 @@
           "reel": "Un reel avec mes photos de voyage, avec des légendes"
         }
       }
+    },
+    "learn": {
+      "kind": {
+        "lesson": "Leçon",
+        "test": "Contrôle",
+        "cards": "Fiches",
+        "plan": "Planning"
+      },
+      "placeholder": {
+        "lesson": "Qu’as-tu envie d’apprendre ? p. ex. « les fractions, CM2 »",
+        "test": "Sujet, niveau et nombre de questions",
+        "cards": "Le sujet des fiches, p. ex. « 200 mots anglais courants »",
+        "plan": "Ce que tu veux apprendre, pour quand, et le temps dont tu disposes"
+      },
+      "empty": {
+        "heading": "Qu’as-tu envie d’apprendre ?",
+        "why": "Écris un sujet. Tu obtiens une leçon avec exercices, un contrôle, des fiches ou un planning de révision. Les réponses sont corrigées ici, tout de suite.",
+        "examples": {
+          "fractions": "Explique-moi les fractions avec des exemples",
+          "history": "Un contrôle de 15 questions sur la Révolution française",
+          "english": "Un planning de 4 semaines pour l’anglais B2, 30 minutes par jour"
+        }
+      },
+      "errors": {
+        "credits": "Pas assez de crédits.",
+        "stopped": "Arrêté.",
+        "busy": "Trop de demandes en même temps. Réessaie dans un instant.",
+        "failed": "Ça n’a pas marché. Réessaie."
+      },
+      "done": "Prêt.",
+      "changeHint": "Dis ce qu’il faut changer, p. ex. « plus difficile » ou « 10 questions de plus ».",
+      "answers": "Corrigé",
+      "yourAnswer": "Ta réponse à la question {n}",
+      "right": "Juste.",
+      "wrong": "Faux. La réponse : {answer}.",
+      "unanswered": "Sans réponse. La réponse : {answer}.",
+      "score": "{right} justes sur {total}",
+      "again": "Recommencer",
+      "check": "Corriger mes réponses",
+      "cardOf": "Fiche {n} sur {total}",
+      "showFront": "Voir la question",
+      "showBack": "Voir la réponse",
+      "knew": "Je savais",
+      "missed": "Je ne savais pas",
+      "tapToFlip": "Touche la fiche pour la retourner.",
+      "cardsDone": "Terminé : tu en savais {known} sur {total}.",
+      "missedAgain": "{count, plural, one {Revoir la # ratée} other {Revoir les # ratées}}",
+      "planTotal": "{weeks, plural, one {# semaine} other {# semaines}}, environ {hours} heures en tout",
+      "day": "Jour {n}",
+      "minutes": "{n} minutes",
+      "startOn": "Début le",
+      "atHour": "Heure",
+      "calendar": "Dans l’agenda (.ics)"
+    },
+    "contracts": {
+      "mode": {
+        "review": "Relire",
+        "compare": "Comparer",
+        "checklist": "Liste de conformité"
+      },
+      "placeholder": {
+        "review": "Ouvre ou colle un contrat, et dis ce qui t’inquiète",
+        "compare": "Ouvre deux versions pour les comparer",
+        "checklist": "Vérifier par rapport à quoi ? p. ex. « RGPD »"
+      },
+      "empty": {
+        "heading": "Quel contrat dois-je lire ?",
+        "why": "Ouvre un PDF ou un Word, ou colle le texte. Tu vois les montants, les dates, les obligations, les clauses risquées et floues, chacune citée mot pour mot.",
+        "examples": {
+          "rent": "Relis ce bail pour repérer les pièges",
+          "job": "Qu’est-ce que je signe dans ce contrat de travail ?",
+          "gdpr": "Ce contrat respecte-t-il le RGPD ?"
+        }
+      },
+      "errors": {
+        "credits": "Pas assez de crédits.",
+        "stopped": "Arrêté.",
+        "busy": "Trop de demandes en même temps. Réessaie dans un instant.",
+        "failed": "Ça n’a pas marché. Réessaie."
+      },
+      "read": {
+        "done": "J’ai lu « {name} » ({words} mots).",
+        "truncated": "J’ai lu le début de « {name} » ; il est trop long pour être lu en entier.",
+        "unsupported": "Ouvre un PDF, un Word (.docx) ou du texte.",
+        "scanned": "C’est un PDF scanné sans texte. Colle le texte ou ouvre le Word.",
+        "tooLarge": "Le fichier dépasse 15 Mo.",
+        "noText": "Le fichier ne contient pas de texte.",
+        "failed": "Impossible de le lire. Réessaie."
+      },
+      "attach": "Ouvrir un contrat",
+      "pasted": "Texte collé",
+      "pastedSaid": "(contrat collé, {chars} caractères)",
+      "needDocument": "Ouvre ou colle d’abord le contrat.",
+      "needTwo": "Pour comparer, ouvre deux versions.",
+      "done": "{risks, plural, =0 {Aucune clause risquée} one {# clause risquée} other {# clauses risquées}} ({high} graves), {unclear, plural, =0 {aucune floue} one {# floue} other {# floues}}.",
+      "calendar": "{count, plural, one {# date dans l’agenda} other {# dates dans l’agenda}}",
+      "removeDoc": "Retirer « {name} »",
+      "readyHint": "Dis ce que tu veux et envoie pour « {mode} ».",
+      "notAdvice": "Ce n’est pas un conseil juridique. Pour une décision lourde de conséquences, montre-le à un avocat.",
+      "severity": {
+        "high": "Grave",
+        "medium": "Moyen",
+        "low": "Faible"
+      },
+      "status": {
+        "yes": "Oui",
+        "no": "Non",
+        "unclear": "Flou"
+      },
+      "notFound": "introuvable mot pour mot dans le document",
+      "suggest": "Proposition : {text}",
+      "parties": "Parties",
+      "money": "Montants",
+      "dates": "Dates",
+      "risks": "Clauses risquées ({count})",
+      "unclear": "Clauses floues ({count})",
+      "differences": "Différences ({count})",
+      "topic": "Sujet",
+      "first": "Première",
+      "second": "Seconde",
+      "matters": "Pourquoi c’est important",
+      "checklist": "Liste",
+      "obligations": "Obligations",
+      "missing": "Manquant",
+      "questions": "À demander avant de signer"
     }
   },
   "module": {
@@ -7200,7 +7368,8 @@
       "photosSelected": "{count} sur {max}",
       "remove": "Retirer",
       "generate": "Écrire les diapositives",
-      "generating": "Rédaction de la présentation…"
+      "generating": "Rédaction de la présentation…",
+      "shortPlaceholder": "Décris la présentation…"
     },
     "result": {
       "title": "Votre présentation",
@@ -7287,6 +7456,13 @@
         "quarterly": "Un résumé des résultats trimestriels",
         "training": "Une présentation de formation pour les nouvelles recrues"
       }
+    },
+    "landing": {
+      "slides": "Diapositives",
+      "images": "Images",
+      "stock": "Banque d’images",
+      "ownPhotos": "Les miennes",
+      "noImages": "Sans"
     }
   },
   "posts": {
@@ -7305,7 +7481,8 @@
       "platforms": "Plateformes",
       "upTo": "jusqu'à {max} caractères",
       "generate": "Rédiger les publications",
-      "generating": "Rédaction…"
+      "generating": "Rédaction…",
+      "shortPlaceholder": "Écris ta nouvelle…"
     },
     "result": {
       "title": "Vos publications",
@@ -7343,6 +7520,15 @@
       "download": "Télécharger l’image pour {platform}",
       "credit": "Photo de <author>{name}</author> sur <unsplash>Unsplash</unsplash>",
       "noneFound": "Aucune photo ne correspondait à ces publications, elles n’ont donc pas d’image."
+    },
+    "empty": {
+      "heading": "Qu’as-tu à annoncer ?",
+      "why": "Écris ta nouvelle en une ou deux phrases. Tu obtiens une publication par plateforme, à sa longueur et dans son ton, prête à copier.",
+      "examples": {
+        "offer": "-20 % sur le café chaque matin jusqu’à 10 h",
+        "hire": "On recrute un serveur pour le week-end",
+        "event": "Soirée jazz ce vendredi à 21 h"
+      }
     }
   },
   "projects": {

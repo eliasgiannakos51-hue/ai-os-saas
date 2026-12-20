@@ -31,6 +31,7 @@ export type AllToolsNameKey =
   | "rebuild" | "site" | "apps" | "games" | "document" | "slides" | "posts"
   | "image" | "threeD" | "video" | "films" | "editing" | "avatars" | "audio" | "coding"
   | "agents" | "automations" | "notes" | "iowork" | "projects" | "sheets"
+  | "learn" | "contracts"
   // Kept so other screens can still read a name/line that is no longer a
   // tile of its own (components/analyze/analyze-shell.tsx reads
   // names.files for its work pane's title).
@@ -41,7 +42,7 @@ export type AllToolsNeed = "imageKey";
 /** The switches a tile may follow — each a key of FLAGS in lib/flags/flags.ts,
  *  spelled out here because this file reaches the browser and flags.ts does
  *  not (scripts/tests/all-tools.test.mjs checks each is a declared switch). */
-export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool" | "video-tool" | "3d-tool" | "editing-tool";
+export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool" | "video-tool" | "3d-tool" | "editing-tool" | "learn-tool" | "contracts-tool";
 
 export type AllToolsEntry = {
   name: AllToolsNameKey;
@@ -102,6 +103,10 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   // a new address (nothing existing used it) carrying the Coming Soon
   // screen until a free-standing paste-text-pick-a-language tool is built.
   { name: "translate", group: "ask", href: "/dashboard/translate", ready: true, switch: "translate-tool" },
+  // CONTRACTS (2026-12-20, the owner's list of 510, 301-310): reading,
+  // comparing and checking contracts sat half in Document and half in
+  // Chat; a tile of its own, behind "contracts-tool".
+  { name: "contracts", group: "ask", href: "/dashboard/contracts", ready: true, switch: "contracts-tool" },
   // 3. ΦΤΙΑΞΕ
   { name: "rebuild", group: "make", href: "/dashboard/rebuild", ready: true },
   { name: "site", group: "make", href: "/dashboard/website-builder", ready: true },
@@ -185,11 +190,16 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   },
   // 5. ΟΡΓΑΝΩΣΕ
   { name: "projects", group: "organise", href: "/dashboard/projects", ready: true },
+  // 6. ΜΑΘΕ
+  // LEARN (2026-12-20, the owner's list of 510, 206-225, 390, 501): the
+  // personal teacher, tests, flashcards and study plans fitted neither
+  // Chat nor Games; the first big tile of this heading, behind "learn-tool".
+  { name: "learn", group: "learn", href: "/dashboard/learn", ready: true, switch: "learn-tool" },
 ];
 
-/** The six headings, in the order they are drawn. "learn" carries no big
- *  tile of its own — only small ready-made jobs (lib/nav/quick-jobs.ts),
- *  every one of them opening Chat. */
+/** The six headings, in the order they are drawn. "learn" carries one big
+ *  tile, Learn (2026-12-20), and the small ready-made jobs
+ *  (lib/nav/quick-jobs.ts) that open Chat. */
 export const ALL_TOOLS_GROUP_ORDER: readonly AllToolsGroupKey[] = ["record", "ask", "make", "runAlone", "organise", "learn"];
 
 /** What the server found present, for availableTools. */

@@ -131,7 +131,12 @@ for (const f of users) {
   // (the owner's «28. SHEETS» Κομμάτι 5, «γράφεις όπως στο Excel»,
   // 2026-12-17). Exactly one input there, and only there.
   const formulaBar = f.endsWith("sheets/sheets-shell.tsx") ? /<input\s+ref=\{formulaRef\}[^>]*data-testid="sheets-formula-value"[\s\S]*?\/>/ : null;
-  const typed = formulaBar ? src.replace(formulaBar, "") : src;
+  // A SECOND, NAMED THE SAME WAY (2026-12-20): Learn's test is answered by
+  // typing — a number or a word per question, inside the work panel, never
+  // on the landing — and its plan starts on a day picked from a calendar.
+  // Exactly those two inputs, and only in that file.
+  const learnFields = f.endsWith("learn/learn-shell.tsx") ? /<input\s+data-testid="learn-answer"[\s\S]*?\/>|<input type="date" data-testid="learn-start"[\s\S]*?\/>/g : null;
+  const typed = formulaBar ? src.replace(formulaBar, "") : learnFields ? src.replace(learnFields, "") : src;
   check(`${f}: nothing to type into but the shell's field`, !/<textarea\b|<input\b(?![^>]*type="(?:checkbox|radio|file|number)")/.test(typed));
   check(`${f}: no steps on top, no box of limits`, !/<StepFlow\b|_LIMITS\.map\(/.test(src));
   check(`${f}: imports no page component, so the old page is not drawn behind it`, !/from "@\/components\/[^"]+-workspace"/.test(src));

@@ -81,7 +81,8 @@ const MUTANTS = [
     // 67 -> 68 on 2026-12-01: /dashboard/pilot landed.
     // 68 -> 69 on 2026-12-03: /dashboard/notes landed.
     // 69 -> 70 on 2026-12-19: /dashboard/app-builder/[id] (an app, running) landed.
-    from: "                    70 pages instead of 8, and the four components below",
+    // 70 -> 72 on 2026-12-20: /dashboard/learn and /dashboard/contracts landed.
+    from: "                    72 pages instead of 8, and the four components below",
     to: "                    45 pages instead of 8, and the four components below",
     expect: "every marker's number is also written in the sentence it vouches for",
   },

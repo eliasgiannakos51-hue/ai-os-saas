@@ -188,6 +188,14 @@ export function WebsiteShell({
   const [pageCount, setPageCount] = useState<number | null>(null);
   const [choosingPages, setChoosingPages] = useState(false);
   const [siteStyle, setSiteStyle] = useState<"Modern" | "Minimal" | "3D Premium" | "Glassmorphism" | "Dark Luxury" | "Neon" | "Animated">("Modern");
+  // The style's value is what the generator reads; only its NAME is translated. Every key written out for the message slicer.
+  const styleName: Record<string, string> = {
+    Modern: t("landing.style.modern"), Minimal: t("landing.style.minimal"), "3D Premium": t("landing.style.premium3d"), Glassmorphism: t("landing.style.glass"),
+    "Dark Luxury": t("landing.style.darkLuxury"), Neon: t("landing.style.neon"), Animated: t("landing.style.animated"),
+  };
+  const bgName: Record<string, string> = {
+    auto: t("landing.auto"), solid: t("landing.bg.solid"), gradient: t("landing.bg.gradient"), photo: t("landing.bg.photo"), pattern: t("landing.bg.pattern"), "own-photo": t("landing.bg.ownPhoto"),
+  };
   const [customPages, setCustomPages] = useState(false);
   // THE BROWSER FRAME (package 5, Κομμάτι 1): which simulated width the
   // preview shows at. Remembered only for this visit — a real address
@@ -850,7 +858,7 @@ export function WebsiteShell({
             : chosen === null
               ? t("editPlaceholder")
               : tShell("box.placeholder", { name: chosenLabel })
-          : t("descriptionPlaceholder")
+          : t("shortPlaceholder")
       }
       sending={busy}
       onSend={send}
@@ -950,40 +958,26 @@ export function WebsiteShell({
           { key: "portfolio", label: t("empty.examples.portfolio") },
           { key: "restaurant", label: t("empty.examples.restaurant") },
         ],
-        extra: (
+        below: (
           <div className="flex w-full max-w-md flex-col items-center gap-6">
-            {/* Browser frame preview — premium */}
-            <div className="w-full max-w-[340px] overflow-hidden" style={{ borderRadius: "var(--radius-card)", border: "1px solid rgb(var(--border) / 0.5)" }}>
-              <div className="flex items-center gap-1.5 px-3 py-2.5" style={{ background: "rgb(var(--panel) / 0.8)" }}>
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: "rgb(var(--muted) / 0.25)" }} />
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: "rgb(var(--muted) / 0.25)" }} />
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: "rgb(var(--muted) / 0.25)" }} />
-                <span className="ms-2 flex-1 rounded-full px-3 py-1 text-[10px] text-muted" style={{ background: "rgb(var(--foreground) / 0.04)" }}>yoursite.com</span>
-              </div>
-              <div className="flex aspect-video flex-col items-center justify-center gap-3" style={{ background: "rgb(var(--panel) / 0.3)" }}>
-                <Monitor className="h-10 w-10 text-foreground/15" aria-hidden="true" />
-                <span className="text-[10px] text-muted">Your website preview</span>
-              </div>
-            </div>
-
             {/* Design style */}
             <div className="flex flex-col items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">Design</span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">{t("landing.design")}</span>
               <div className="flex flex-wrap items-center justify-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
                 {(["Modern", "Minimal", "3D Premium", "Glassmorphism", "Dark Luxury", "Neon", "Animated"] as const).map((s) => (
-                  <button key={s} type="button" onClick={() => setSiteStyle(s)} className={`rounded-full px-3.5 py-2 text-xs font-medium transition-all duration-200 ${siteStyle === s ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{s}</button>
+                  <button key={s} type="button" onClick={() => setSiteStyle(s)} className={`rounded-full px-3.5 py-2 text-xs font-medium transition-all duration-200 ${siteStyle === s ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{styleName[s]}</button>
                 ))}
               </div>
             </div>
 
             {/* Pages */}
             <div className="flex flex-col items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">Pages</span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">{t("landing.pages")}</span>
               <div className="flex items-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
                 {[null, ...PAGE_COUNT_CHOICES].map((n) => (
-                  <button key={n ?? "auto"} type="button" onClick={() => { setPageCount(n); setCustomPages(false); }} className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${!customPages && pageCount === n ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{n === null ? "Auto" : n}</button>
+                  <button key={n ?? "auto"} type="button" onClick={() => { setPageCount(n); setCustomPages(false); }} className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${!customPages && pageCount === n ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{n === null ? t("landing.auto") : n}</button>
                 ))}
-                <button type="button" onClick={() => setCustomPages(true)} className={`rounded-full px-3.5 py-2 text-xs font-medium transition-all duration-200 ${customPages ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>Other</button>
+                <button type="button" onClick={() => setCustomPages(true)} className={`rounded-full px-3.5 py-2 text-xs font-medium transition-all duration-200 ${customPages ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{t("landing.other")}</button>
               </div>
               {customPages && (
                 <input type="number" min={1} max={5} defaultValue={pageCount ?? 2} onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 5) setPageCount(v); }} className="mt-1 w-16 rounded-field bg-panel px-2 py-1.5 text-center text-xs text-foreground" style={{ border: "1px solid rgb(var(--border) / 0.3)" }} placeholder="1-5" />
@@ -992,26 +986,26 @@ export function WebsiteShell({
 
             {/* Background */}
             <div className="flex flex-col items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">Background</span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">{t("landing.background")}</span>
               <div className="flex flex-wrap items-center justify-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
                 {(["auto", "solid", "gradient", "photo", "pattern", "own-photo"] as const).map((bg) => (
-                  <button key={bg} type="button" onClick={() => setDesign((d) => ({ ...d, background: bg }))} className={`rounded-full px-3.5 py-2 text-xs font-medium transition-all duration-200 ${design.background === bg ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{bg === "own-photo" ? "My photo" : bg.charAt(0).toUpperCase() + bg.slice(1)}</button>
+                  <button key={bg} type="button" onClick={() => setDesign((d) => ({ ...d, background: bg }))} className={`rounded-full px-3.5 py-2 text-xs font-medium transition-all duration-200 ${design.background === bg ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{bgName[bg]}</button>
                 ))}
               </div>
             </div>
 
             {/* Photos */}
             <div className="flex flex-col items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">Photos</span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">{t("landing.photos")}</span>
               <div className="flex items-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
                 {(["stock", "own", "none"] as const).map((ps) => (
-                  <button key={ps} type="button" onClick={() => setDesign((d) => ({ ...d, photoSource: ps }))} className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${design.photoSource === ps ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{ps === "own" ? "My photos" : ps === "none" ? "None" : "Stock"}</button>
+                  <button key={ps} type="button" onClick={() => setDesign((d) => ({ ...d, photoSource: ps }))} className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${design.photoSource === ps ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{ps === "own" ? t("landing.ownPhotos") : ps === "none" ? t("landing.noPhotos") : t("landing.stock")}</button>
                 ))}
               </div>
               {design.photoSource === "own" && (
                 <label className="mt-1 flex cursor-pointer items-center gap-2 rounded-card px-4 py-2.5 text-xs text-muted transition-colors hover:bg-panel-hover hover:text-foreground" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
                   <Square className="h-4 w-4" aria-hidden="true" />
-                  Upload images
+                  {t("landing.upload")}
                   <input type="file" accept={ACCEPTED_REFERENCE_IMAGE_TYPES.join(",")} multiple className="hidden" onChange={(e) => { if (e.target.files) addPhotos(Array.from(e.target.files)); e.target.value = ""; }} />
                 </label>
               )}

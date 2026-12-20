@@ -483,7 +483,7 @@ export function PresentationsShell({
           ? tShell("box.placeholder", { name: tShell("box.slide", { n: box + 1 }) })
           : editing
             ? t("edit.placeholder")
-            : t("form.descriptionPlaceholder")
+            : t("form.shortPlaceholder")
       }
       sending={running}
       attach={chartsFromFile && !editing ? { accept: DATA_ACCEPT, label: t("chart.attach"), onFiles: (files) => void addDataFile(files) } : undefined}
@@ -587,24 +587,11 @@ export function PresentationsShell({
           { key: "quarterly", label: t("empty.examples.quarterly") },
           { key: "training", label: t("empty.examples.training") },
         ],
-        extra: (
+        below: (
           <div className="flex w-full max-w-md flex-col items-center gap-6">
-            {/* Slide preview — premium deck frame */}
-            <div className="w-full max-w-[340px] overflow-hidden" style={{ borderRadius: "var(--radius-card)", border: "1px solid rgb(var(--border) / 0.5)" }}>
-              <div className="flex aspect-video flex-col items-center justify-center gap-3" style={{ background: "rgb(var(--panel) / 0.5)" }}>
-                <BarChart3 className="h-10 w-10 text-foreground/15" aria-hidden="true" />
-                <span className="text-[10px] text-muted">Slide 1</span>
-              </div>
-              <div className="flex gap-1.5 px-3 py-2" style={{ background: "rgb(var(--panel) / 0.8)" }}>
-                {Array.from({ length: 4 }).map((_, i) => (
-                  <div key={i} className="h-7 flex-1 rounded-item" style={{ background: i === 0 ? "rgb(var(--foreground) / 0.12)" : "rgb(var(--foreground) / 0.04)" }} />
-                ))}
-              </div>
-            </div>
-
             {/* Slides count */}
             <div className="flex flex-col items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">Slides</span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">{t("landing.slides")}</span>
               <div className="flex items-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
                 {[5, 8, 10, 15, 20].map((n) => (
                   <button key={n} type="button" onClick={() => setSlideCount(n)} className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${slideCount === n ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{n}</button>
@@ -614,23 +601,14 @@ export function PresentationsShell({
 
             {/* Images */}
             <div className="flex flex-col items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">Images</span>
+              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">{t("landing.images")}</span>
               <div className="flex items-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
                 {(["unsplash", "own", "none"] as const).map((src) => (
-                  <button key={src} type="button" onClick={() => setImageSource(src)} className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${imageSource === src ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{src === "unsplash" ? "Stock" : src === "own" ? "My photos" : "None"}</button>
+                  <button key={src} type="button" onClick={() => setImageSource(src)} className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${imageSource === src ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{src === "unsplash" ? t("landing.stock") : src === "own" ? t("landing.ownPhotos") : t("landing.noImages")}</button>
                 ))}
               </div>
             </div>
 
-            {/* Style */}
-            <div className="flex flex-col items-center gap-2">
-              <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">Style</span>
-              <div className="flex flex-wrap items-center justify-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
-                {(["Professional", "Creative", "Minimal", "Bold"] as const).map((s) => (
-                  <button key={s} type="button" className="rounded-full px-4 py-2 text-xs font-medium text-muted hover:text-foreground">{s}</button>
-                ))}
-              </div>
-            </div>
           </div>
         ),
       }}

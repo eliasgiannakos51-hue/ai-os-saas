@@ -1,0 +1,481 @@
+-- ============================================================================
+-- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (9, από 20261208000000).
+-- Επικόλλησέ το όλο στο Supabase SQL editor και πάτα Run, μία φορά.
+-- Τρέχει όλο ή τίποτα (begin … commit). Στο τέλος βγαίνει ένας πίνακας:
+-- μία γραμμή ανά migration, με «ok» δίπλα σε όσα είναι πια στη βάση.
+-- Αν κάποιο είχε τρέξει ήδη, δεν πειράζει: κάθε αρχείο τρέχει και δεύτερη φορά.
+--
+-- Φτιάχνεται από το scripts/db/bundle-pending.mjs· μην το διορθώνεις με το χέρι.
+-- ============================================================================
+
+begin;
+
+-- ───────────────────────────── 20261208000000_iowork_chats.sql ─────────────────────────────
+-- ============================================================================
+-- IOWORK CHATS — the IOWork conversations, kept with their history.
+-- (owner, 2026-12-08: «μετά να είναι σαν chat αυτό, με το history».)
+-- ============================================================================
+--
+-- One row per conversation on the IOWork page (src/components/pilot/
+-- pilot-shell.tsx): its title and its messages as the page shows them,
+-- including what each computer job answered. Read and written by
+-- api/iowork/chats (src/app/api/iowork/chats/route.ts and [id]/route.ts),
+-- with the person's own session, so the policies below are the whole
+-- boundary: a person reads and writes their own rows and nothing else.
+--
+-- The messages carry what the jobs answered, so a job's result outlives
+-- its iowork_commands row (the poll route clears those after 7 days).
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop table if exists public.iowork_chats;
+--              (only the IOWork conversation history is lost; the page
+--              keeps working on the conversation open in this browser)
+-- ============================================================================
+
+create table if not exists public.iowork_chats (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null default 'IOWork' check (char_length(title) <= 200),
+  messages jsonb not null default '[]'::jsonb check (pg_column_size(messages) <= 2000000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists iowork_chats_user_idx on public.iowork_chats (user_id, updated_at desc);
+
+alter table public.iowork_chats enable row level security;
+
+drop policy if exists "select_own_iowork_chats" on public.iowork_chats;
+create policy "select_own_iowork_chats" on public.iowork_chats
+  for select using (auth.uid() = user_id);
+
+drop policy if exists "insert_own_iowork_chats" on public.iowork_chats;
+create policy "insert_own_iowork_chats" on public.iowork_chats
+  for insert with check (auth.uid() = user_id);
+
+drop policy if exists "update_own_iowork_chats" on public.iowork_chats;
+create policy "update_own_iowork_chats" on public.iowork_chats
+  for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists "delete_own_iowork_chats" on public.iowork_chats;
+create policy "delete_own_iowork_chats" on public.iowork_chats
+  for delete using (auth.uid() = user_id);
+
+comment on table public.iowork_chats is
+  'IOWork conversations with their history (src/components/pilot/pilot-shell.tsx), owner-only. Written by api/iowork/chats with the person''s own session.';
+
+-- ───────────────────────────── 20261217000000_work_stops.sql ─────────────────────────────
+-- ============================================================================
+-- WORK STOPS — «Stop» pressed, told apart from a page that was closed.
+-- (owner, 2026-12-17: «χτίσε ό,τι δεν έχεις κάνει» — the open question of
+-- 2026-12-08: the other tools should go on with their work after a refresh,
+-- as IOWork does.)
+-- ============================================================================
+--
+-- Twenty-six routes stop their model call when the request is aborted
+-- (src/lib/work/stop.ts). A refresh aborts the request exactly as the Stop
+-- button does, so a refresh used to throw the work away. The browser now
+-- writes a row here when the person presses Stop (api/work/stop), and only
+-- then; a route whose request is aborted looks for the row, and when there
+-- is none — the page was closed or refreshed — it carries on and saves its
+-- result where the tool already saves it.
+--
+-- A row is one press: the id the browser made for that one request, and
+-- whose press it was. Read by the server with the service role; written by
+-- the person's own session, so the policies below are the boundary.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop table if exists public.work_stops;
+--              (every tool goes back to stopping when its page is closed —
+--              the behaviour before this file; nothing else is lost)
+-- ============================================================================
+
+create table if not exists public.work_stops (
+  work_id uuid primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists work_stops_user_idx on public.work_stops (user_id, created_at desc);
+
+alter table public.work_stops enable row level security;
+
+drop policy if exists "select_own_work_stops" on public.work_stops;
+create policy "select_own_work_stops" on public.work_stops
+  for select using (auth.uid() = user_id);
+
+drop policy if exists "insert_own_work_stops" on public.work_stops;
+create policy "insert_own_work_stops" on public.work_stops
+  for insert with check (auth.uid() = user_id);
+
+comment on table public.work_stops is
+  'One row per Stop press (api/work/stop), so a route can tell a Stop from a closed page (src/lib/work/stop.ts). Owner-only.';
+
+-- ───────────────────────────── 20261218000000_iowork_schedules.sql ─────────────────────────────
+-- ============================================================================
+-- IOWORK WORK ON A SCHEDULE (2026-12-18, the owner's list «Αυτοματισμοί»:
+-- «Να δημιουργεί προγραμματισμένες εργασίες», «Να κάνει καθημερινές
+-- αναφορές»). A list of steps the person already confirmed once in IOWork
+-- runs again on the days and at the time they chose — «κάθε Δευτέρα 09:00».
+--
+-- Written by src/app/api/iowork/schedules/route.ts (the person's own
+-- schedules, copied from a command of theirs) and read by
+-- src/app/api/cron/iowork-schedules/route.ts, which stores a new
+-- iowork_commands row for the same computer when next_run_at has come.
+-- The steps are checked again (src/lib/iowork/commands.ts readCommand) at
+-- every run, and the computer checks them once more, as always.
+--
+-- How to undo: drop table if exists public.iowork_schedules;
+--              (only the schedules are lost; past runs stay in iowork_commands)
+-- ============================================================================
+
+create table if not exists public.iowork_schedules (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  device_id uuid not null references public.iowork_devices(id) on delete cascade,
+  kind text not null check (char_length(kind) <= 40),
+  args jsonb not null default '{}'::jsonb check (pg_column_size(args) <= 1100000),
+  summary text not null default '' check (char_length(summary) <= 500),
+  -- 0 = Sunday … 6 = Saturday, as JavaScript's getDay().
+  days smallint[] not null check (cardinality(days) between 1 and 7),
+  at_minute smallint not null check (at_minute between 0 and 1439),
+  time_zone text not null default 'Europe/Athens' check (char_length(time_zone) <= 64),
+  next_run_at timestamptz not null,
+  last_run_at timestamptz,
+  enabled boolean not null default true,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists iowork_schedules_due_idx on public.iowork_schedules (enabled, next_run_at);
+create index if not exists iowork_schedules_user_idx on public.iowork_schedules (user_id, created_at desc);
+
+alter table public.iowork_schedules enable row level security;
+
+drop policy if exists "select_own_iowork_schedules" on public.iowork_schedules;
+create policy "select_own_iowork_schedules" on public.iowork_schedules
+  for select using (auth.uid() = user_id);
+
+drop policy if exists "delete_own_iowork_schedules" on public.iowork_schedules;
+create policy "delete_own_iowork_schedules" on public.iowork_schedules
+  for delete using (auth.uid() = user_id);
+
+revoke insert, update on public.iowork_schedules from anon, authenticated;
+
+comment on table public.iowork_schedules is
+  'IOWork steps the person confirmed once, run again on chosen days at a chosen time (api/iowork/schedules, api/cron/iowork-schedules). Each run is a new iowork_commands row the computer checks as always.';
+
+-- ───────────────────────────── 20261219000000_revoke_unargued_grants.sql ─────────────────────────────
+-- ============================================================================
+-- WHAT A SIGNED-IN USER COULD STILL CALL OR CHANGE, AND SHOULD NOT
+-- (2026-12-19, found by scripts/tests/grants-and-policies.dbtest.mjs once
+-- the mutation suites ahead of it in CI were green again and it ran).
+--
+-- 1. TWO BILLING FUNCTIONS WERE CALLABLE BY ANY SIGNED-IN USER.
+--    20261117000000_billing_reversals.sql revoked them from PUBLIC and
+--    granted them to service_role — but Supabase's default privileges hand
+--    EXECUTE on every new function in `public` to anon and authenticated
+--    BY NAME, and a revoke from PUBLIC does not touch a grant by name.
+--    Both take a user id as an argument and are SECURITY DEFINER:
+--      reverse_purchased_credits(p_user_id, p_amount, …) takes credits away,
+--      clamp_credits_to_plan(p_user_id, p_monthly, …) cuts a balance down,
+--    so a signed-in user could have called either on ANOTHER account.
+--    Only the server calls them (src/lib/billing/credits.ts, admin client).
+--
+-- 2. THREE TABLE VERBS WITH A GRANT AND NO POLICY.
+--    Row level security already refuses each (no policy = no row), so no
+--    request worked through them; the grant goes so that a later
+--    `disable row level security` finds nothing loaded — the rule of
+--    20260926000000_revoke_authenticated_grants_without_policy.sql.
+--      work_stops: update, delete   (only insert/select are the person's,
+--                                    src/app/api/work/stop/route.ts)
+--      agent_approvals: delete      (no screen deletes an approval)
+--
+-- business_contact_record stays callable by a signed-in user ON PURPOSE:
+-- src/lib/chat/memory.ts calls it with the person's own session, it takes
+-- no user id and writes only for auth.uid() — it is on the argued list in
+-- grants-and-policies.dbtest.mjs now, with that reason.
+--
+-- How to undo:
+--   grant execute on function public.reverse_purchased_credits(uuid, integer, text, text) to authenticated;
+--   grant execute on function public.clamp_credits_to_plan(uuid, integer, text, text) to authenticated;
+--   grant update, delete on public.work_stops to authenticated;
+--   grant delete on public.agent_approvals to authenticated;
+--   (each would only put the hole back; nothing in the app needs them)
+-- ============================================================================
+
+revoke execute on function public.reverse_purchased_credits(uuid, integer, text, text) from anon, authenticated, public;
+revoke execute on function public.clamp_credits_to_plan(uuid, integer, text, text) from anon, authenticated, public;
+grant execute on function public.reverse_purchased_credits(uuid, integer, text, text) to service_role;
+grant execute on function public.clamp_credits_to_plan(uuid, integer, text, text) to service_role;
+
+revoke update, delete on table public.work_stops from anon, authenticated;
+revoke delete on table public.agent_approvals from anon, authenticated;
+
+-- ───────────────────────────── 20261220000000_app_records.sql ─────────────────────────────
+-- ============================================================================
+-- THE ROWS AN APP KEEPS (2026-12-19, the owner's list of 510: «Δημιουργία
+-- εφαρμογών», «συστημάτων κρατήσεων», «εφαρμογών διαχείρισης έργων» —
+-- numbers 163-165, 170, 171). docs/APPS-ISOLATION.md §3 layer 1: every row
+-- of every app in one table, keyed by app, the content in jsonb.
+--
+-- Written by src/app/api/apps/[id]/records/route.ts only, which checks the
+-- row against the app's own definition first (src/lib/apps/app-records.ts
+-- readRecord): only fields the collection declares, each of its own type,
+-- required ones present. Read and deleted by the account that owns the app.
+--
+-- Erased with the app (app_id cascades from user_apps) and with the account
+-- (user_id cascades from auth.users).
+--
+-- How to undo: drop table if exists public.app_records;
+--              (every row every app saved is lost; the apps themselves stay)
+-- ============================================================================
+
+create table if not exists public.app_records (
+  id uuid primary key default gen_random_uuid(),
+  app_id uuid not null references public.user_apps(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  collection text not null check (char_length(collection) <= 40),
+  data jsonb not null check (pg_column_size(data) <= 20000),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists app_records_app_collection_idx on public.app_records (app_id, collection, created_at desc);
+create index if not exists app_records_user_idx on public.app_records (user_id);
+
+alter table public.app_records enable row level security;
+
+drop policy if exists "select_own_app_records" on public.app_records;
+create policy "select_own_app_records" on public.app_records
+  for select using (auth.uid() = user_id);
+
+drop policy if exists "delete_own_app_records" on public.app_records;
+create policy "delete_own_app_records" on public.app_records
+  for delete using (auth.uid() = user_id);
+
+revoke insert, update on public.app_records from anon, authenticated;
+
+comment on table public.app_records is
+  'The rows each app keeps (bookings, orders, tasks), one row per record, checked against the app definition before it is written (api/apps/[id]/records). Read and deleted by the app owner.';
+
+-- ───────────────────────────── 20261221000000_open_510_switches.sql ─────────────────────────────
+-- ============================================================================
+-- THE 510 LIST'S SWITCHES, OPEN TO EVERYONE (the owner, 2026-12-19: «Τα 51
+-- που είναι χτισμένα αλλά ανοιχτά μόνο για σένα: να ανοίξουν για όλους;» —
+-- «Ναι, για όλους»).
+--
+-- The same thing as pressing «everyone» on /dashboard/system-health for
+-- each of these, done in one paste. The list of switches lives in
+-- src/lib/flags/flags.ts; this only writes the owner's choice for them into
+-- public.feature_flags (20261017000000_feature_flags.sql).
+--
+-- NOT HERE, ON PURPOSE: 'iowork-tool'. The IOWork desktop app is not yet
+-- signed (Apple notarisation, Windows code signing), and an unsigned app
+-- that controls a customer's computer is not something to hand to
+-- customers. It opens on /dashboard/system-health the day it is signed.
+--
+-- How to undo: update public.feature_flags set audience = 'staff', updated_at = now()
+--   where key in ('translate', 'translate-tool', 'sheets-tool', 'user-notes',
+--                 'agent-teams', 'apps-tool', 'data-clean', 'audio-tool', 'video-tool', '3d-tool', 'editing-tool');
+--   (each tool goes back to you and the test account; nothing anyone saved is lost)
+-- ============================================================================
+
+insert into public.feature_flags (key, audience, updated_at, updated_by)
+values
+  ('translate', 'everyone', now(), 'migration 20261221000000'),
+  ('translate-tool', 'everyone', now(), 'migration 20261221000000'),
+  ('sheets-tool', 'everyone', now(), 'migration 20261221000000'),
+  ('user-notes', 'everyone', now(), 'migration 20261221000000'),
+  ('agent-teams', 'everyone', now(), 'migration 20261221000000'),
+  ('apps-tool', 'everyone', now(), 'migration 20261221000000'),
+  ('data-clean', 'everyone', now(), 'migration 20261221000000'),
+  ('audio-tool', 'everyone', now(), 'migration 20261221000000'),
+  ('video-tool', 'everyone', now(), 'migration 20261221000000'),
+  ('3d-tool', 'everyone', now(), 'migration 20261221000000'),
+  ('editing-tool', 'everyone', now(), 'migration 20261221000000')
+on conflict (key) do update
+  set audience = excluded.audience,
+      updated_at = excluded.updated_at,
+      updated_by = excluded.updated_by;
+
+-- ───────────────────────────── 20261221000001_user_sheets.sql ─────────────────────────────
+-- ============================================================================
+-- SHEETS, KEPT (2026-12-19, the owner: «να λειτουργούν», the 510 list's
+-- Φύλλα items). Until now a sheet lived only in the open page: a reload
+-- lost it. One row per workbook — every sheet's typed cells, exactly as
+-- typed («=SUM(B2:B9)», never the shown value), so reopening works every
+-- formula out again (src/lib/sheets/engine.ts).
+--
+-- Written and read by src/app/api/sheets/route.ts and
+-- src/app/api/sheets/[id]/route.ts with the person's own client; the books
+-- are checked first (src/lib/sheets/saved.ts readBooks).
+--
+-- The person owns every row: select, insert, update and delete are their
+-- own, scoped by auth.uid() — the same shape as user_notes
+-- (20261203000000_user_notes.sql).
+--
+-- How to undo: drop table if exists public.user_sheets;
+--              (saved sheets are lost; the tool goes back to forgetting on reload)
+-- ============================================================================
+
+create table if not exists public.user_sheets (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  title text not null default '' check (char_length(title) <= 120),
+  books jsonb not null default '{}'::jsonb check (pg_column_size(books) <= 2000000),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists user_sheets_user_updated_idx on public.user_sheets (user_id, updated_at desc);
+
+alter table public.user_sheets enable row level security;
+
+revoke all on public.user_sheets from anon, authenticated;
+grant select, insert, update, delete on public.user_sheets to authenticated;
+
+drop policy if exists "select_own_user_sheets" on public.user_sheets;
+create policy "select_own_user_sheets" on public.user_sheets
+  for select using (auth.uid() = user_id);
+
+drop policy if exists "insert_own_user_sheets" on public.user_sheets;
+create policy "insert_own_user_sheets" on public.user_sheets
+  for insert with check (auth.uid() = user_id);
+
+drop policy if exists "update_own_user_sheets" on public.user_sheets;
+create policy "update_own_user_sheets" on public.user_sheets
+  for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+drop policy if exists "delete_own_user_sheets" on public.user_sheets;
+create policy "delete_own_user_sheets" on public.user_sheets
+  for delete using (auth.uid() = user_id);
+
+comment on table public.user_sheets is
+  'Workbooks made in /dashboard/sheets: each sheet''s typed cells (formulas as typed), saved as the person works (api/sheets, api/sheets/[id]).';
+
+-- ───────────────────────────── 20261222000000_app_public.sql ─────────────────────────────
+-- ============================================================================
+-- AN APP AT A PUBLIC ADDRESS, WITH ITS OWN VISITORS (2026-12-20, the owner's
+-- list of 510: «Δημιουργία συστημάτων διαχείρισης χρηστών» and «Δημιουργία
+-- εφαρμογών SaaS», numbers 169 and 172).
+--
+-- Three things:
+--
+--   1. user_apps.public_slug — the app's address, /app/<slug>. NULL means
+--      the app is not public, which is every app until its owner presses
+--      «Δημόσια διεύθυνση» (api/apps/[id]/publish). Turning it off sets it
+--      back to NULL and the address answers 404 from that moment.
+--
+--   2. app_visitors — the people who use a public app. NOT auth.users, for
+--      the four reasons docs/APPS-ISOLATION.md §4 lists (a row there is an
+--      Ionexa account, gets the weekly email, counts in the revenue
+--      window, and has only one RLS axis). A visitor is a random key the
+--      visitor's own browser keeps; only its SHA-256 is stored here, so a
+--      copy of this table opens nobody's entries. Written by
+--      api/app/[slug]/records only, with the service role; read and
+--      removed by the app's owner (api/apps/[id]/visitors).
+--
+--   3. app_records.visitor_id — which visitor wrote a row. NULL for rows
+--      the owner typed in. Removing a visitor keeps their rows for the
+--      owner (on delete set null): a booking stays a booking.
+--
+-- Erased with the app (app_id cascades from user_apps) and with the
+-- account (user_id cascades from auth.users).
+--
+-- How to undo:
+--   alter table public.app_records drop column if exists visitor_id;
+--   drop table if exists public.app_visitors;
+--   alter table public.user_apps drop column if exists public_slug;
+--   (every public address stops answering and every visitor key stops
+--   working; the apps and every row they kept stay)
+-- ============================================================================
+
+alter table public.user_apps
+  add column if not exists public_slug text unique
+    check (public_slug is null or public_slug ~ '^[a-z0-9]{12}$');
+
+create table if not exists public.app_visitors (
+  id uuid primary key default gen_random_uuid(),
+  app_id uuid not null references public.user_apps(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  key_hash text not null unique check (key_hash ~ '^[0-9a-f]{64}$'),
+  created_at timestamptz not null default now(),
+  last_seen timestamptz not null default now()
+);
+
+create index if not exists app_visitors_app_idx on public.app_visitors (app_id, created_at desc);
+create index if not exists app_visitors_user_idx on public.app_visitors (user_id);
+
+alter table public.app_visitors enable row level security;
+
+drop policy if exists "select_own_app_visitors" on public.app_visitors;
+create policy "select_own_app_visitors" on public.app_visitors
+  for select using (auth.uid() = user_id);
+
+drop policy if exists "delete_own_app_visitors" on public.app_visitors;
+create policy "delete_own_app_visitors" on public.app_visitors
+  for delete using (auth.uid() = user_id);
+
+revoke insert, update on public.app_visitors from anon, authenticated;
+
+alter table public.app_records
+  add column if not exists visitor_id uuid references public.app_visitors(id) on delete set null;
+
+create index if not exists app_records_visitor_idx on public.app_records (visitor_id) where visitor_id is not null;
+
+comment on table public.app_visitors is
+  'People who use an app at its public address (/app/<slug>): a random key kept by their browser, stored only as its SHA-256. Written by api/app/[slug]/records; read and removed by the app owner.';
+comment on column public.user_apps.public_slug is
+  'The app''s public address, /app/<slug>; NULL while the app is private. Set and cleared by api/apps/[id]/publish only.';
+comment on column public.app_records.visitor_id is
+  'The visitor who wrote the row at the app''s public address; NULL for rows the owner typed in.';
+
+-- ───────────────────────────── 20261223000000_open_new_tools.sql ─────────────────────────────
+-- ============================================================================
+-- THREE MORE SWITCHES, OPEN TO EVERYONE (the owner, 2026-12-20: «Να ανοίξω
+-- για όλους και τις δημόσιες διευθύνσεις εφαρμογών;» — «Ναι, για όλους»;
+-- and the two new tiles of the same day, Learn and Contracts, for which
+-- his answer of 2026-12-19 already stands: «Ναι, για όλους»).
+--
+-- The same thing as pressing «everyone» on /dashboard/system-health for
+-- each of these, done in one paste. The switches are declared in
+-- src/lib/flags/flags.ts; this writes the owner's choice for them into
+-- public.feature_flags (20261017000000_feature_flags.sql).
+--
+--   apps-public     an approved app at its public address, with visitors
+--                   (needs 20261222000000_app_public.sql run first)
+--   learn-tool      Learn: lessons, tests, flashcards, study plans
+--   contracts-tool  Contracts: review, compare, checklist
+--
+-- How to undo: update public.feature_flags set audience = 'staff', updated_at = now()
+--   where key in ('apps-public', 'learn-tool', 'contracts-tool');
+--   (each goes back to you and the test account; every public address
+--   answers «not found» again at once; nothing anyone saved is lost)
+-- ============================================================================
+
+insert into public.feature_flags (key, audience, updated_at, updated_by)
+values
+  ('apps-public', 'everyone', now(), 'migration 20261223000000'),
+  ('learn-tool', 'everyone', now(), 'migration 20261223000000'),
+  ('contracts-tool', 'everyone', now(), 'migration 20261223000000')
+on conflict (key) do update
+  set audience = excluded.audience,
+      updated_at = excluded.updated_at,
+      updated_by = excluded.updated_by;
+
+commit;
+
+-- Ο ΕΛΕΓΧΟΣ: μία γραμμή ανά migration.
+select 1 as n, '20261208000000_iowork_chats.sql' as migration, case when to_regclass('public.iowork_chats') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 2 as n, '20261217000000_work_stops.sql' as migration, case when to_regclass('public.work_stops') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 3 as n, '20261218000000_iowork_schedules.sql' as migration, case when to_regclass('public.iowork_schedules') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 4 as n, '20261219000000_revoke_unargued_grants.sql' as migration, case when not has_function_privilege('authenticated', 'public.reverse_purchased_credits(uuid, integer, text, text)', 'execute') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 5 as n, '20261220000000_app_records.sql' as migration, case when to_regclass('public.app_records') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 6 as n, '20261221000000_open_510_switches.sql' as migration, case when (select audience from public.feature_flags where key = 'sheets-tool') = 'everyone' then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 7 as n, '20261221000001_user_sheets.sql' as migration, case when to_regclass('public.user_sheets') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 8 as n, '20261222000000_app_public.sql' as migration, case when to_regclass('public.app_visitors') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 9 as n, '20261223000000_open_new_tools.sql' as migration, case when (select audience from public.feature_flags where key = 'apps-public') = 'everyone' then 'ok' else 'ΛΕΙΠΕΙ' end as status
+order by n;

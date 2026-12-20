@@ -58,13 +58,13 @@ const allDrawn = drawnFor(false).flatMap((g) => g.items);
 console.log("== 0. the population ==");
 check(`the sidebar's tools were read (${allDrawn.length} in ${drawn.length} groups and Settings)`, allDrawn.length >= 20 && drawn.length >= 4);
 
-console.log("\n== 0b. the registry: 27 tiles, 6 groups, in the owner's order ==");
+console.log("\n== 0b. the registry: 29 tiles, 6 groups, in the owner's order ==");
 const { ALL_TOOLS, ALL_TOOLS_GROUP_ORDER, ALL_TOOLS_GROUPS, ALL_TOOLS_NAMES, HIDDEN_FROM_ALL_TOOLS, availableTools } = await loadTs("src/lib/nav/all-tools.ts");
 const registryHrefs = ALL_TOOLS.map((t) => t.href);
 const hidden = Object.keys(HIDDEN_FROM_ALL_TOOLS);
 const OWNER_LIST = [
   ["record", "myStuff"], ["record", "notes"], ["record", "connect"], ["record", "meetings"],
-  ["ask", "analyze"], ["ask", "research"], ["ask", "translate"],
+  ["ask", "analyze"], ["ask", "research"], ["ask", "translate"], ["ask", "contracts"],
   ["make", "rebuild"], ["make", "site"], ["make", "apps"], ["make", "games"],
   ["make", "document"], ["make", "sheets"], ["make", "slides"], ["make", "posts"], ["make", "image"],
   ["make", "threeD"],
@@ -72,18 +72,22 @@ const OWNER_LIST = [
   ["make", "audio"], ["make", "coding"],
   ["runAlone", "agents"], ["runAlone", "automations"], ["runAlone", "iowork"],
   ["organise", "projects"],
+  ["learn", "learn"],
 ];
 // 27 -> 26 on 2026-12-03: the owner merged Pilot into IOWork («βγάλε το
 // τετραγωνάκι του pilot, κράτα του iowork»).
 // 26 -> 27 on 2026-12-18: Sheets got its own square after Documents (the
 // owner, 2026-12-17: «kane ayto poy leei»).
-check("the registry is exactly the owner's 27 (24 plus 3D, 2026-10-31, Notes, 2026-12-03, and Sheets, 2026-12-18; Pilot, added 2026-12-02, merged into IOWork 2026-12-03), in his order, each in his group",
-  ALL_TOOLS.length === 27 && OWNER_LIST.every(([g, k], i) => ALL_TOOLS[i].name === k && ALL_TOOLS[i].group === g),
+// 27 -> 29 on 2026-12-20: Contracts (after Translate) and Learn (the first
+// big tile of its heading), for the parts of the owner's list of 510 that
+// fitted no other square — his answer, «όσα δεν ταιριάζουν σε άλλα».
+check("the registry is exactly the owner's 29 (24 plus 3D, 2026-10-31, Notes, 2026-12-03, Sheets, 2026-12-18, Contracts and Learn, 2026-12-20; Pilot, added 2026-12-02, merged into IOWork 2026-12-03), in his order, each in his group",
+  ALL_TOOLS.length === 29 && OWNER_LIST.every(([g, k], i) => ALL_TOOLS[i].name === k && ALL_TOOLS[i].group === g),
   ALL_TOOLS.map((t) => `${t.group}/${t.name}`).join(", "));
-check("...six groups, in the owner's order, Learn last and carrying no big tile",
+check("...six groups, in the owner's order, Learn last and carrying exactly its one big tile, Learn",
   ALL_TOOLS_GROUP_ORDER.join(",") === "record,ask,make,runAlone,organise,learn" &&
     ALL_TOOLS_GROUPS.map((g) => g.key).join(",") === "record,ask,make,runAlone,organise,learn" &&
-    ALL_TOOLS_GROUPS.find((g) => g.key === "learn").hrefs.length === 0);
+    ALL_TOOLS_GROUPS.find((g) => g.key === "learn").hrefs.join(",") === "/dashboard/learn");
 check("...each address once", new Set(registryHrefs).size === ALL_TOOLS.length);
 const enNames = messages.en.dashboard.tools.names;
 const enLines = messages.en.dashboard.tools.lines;

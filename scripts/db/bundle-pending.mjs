@@ -1,0 +1,96 @@
+#!/usr/bin/env node
+/*
+ * EVERY MIGRATION NOT YET PASTED, IN ONE FILE (the owner, 2026-12-20:
+ * «τα merge»). Migrations are pasted by hand (CLAUDE.md); nine waiting at
+ * once is nine chances to miss one. This writes them, unchanged and in
+ * filename order, into supabase/run-once/all-pending.sql, inside one
+ * transaction — all or nothing — and ends with a query that answers,
+ * object by object, whether each one is now there.
+ *
+ * FROM is the first migration the owner had not run when this was
+ * written (measured 2026-12-20 from his own list, not from the database:
+ * nothing here can reach it). Every file from FROM on goes in, so a
+ * migration added later joins the bundle by being regenerated:
+ *
+ *   node scripts/db/bundle-pending.mjs          writes the file
+ *   node scripts/db/bundle-pending.mjs --check  exits 1 if it is stale
+ *
+ * scripts/tests/db-bundle.test.mjs runs --check, so a new migration with
+ * a stale bundle does not pass the gates. Each file is safe to paste
+ * twice (if not exists, drop policy if exists, on conflict), so a file
+ * that did run already does no harm inside the bundle.
+ *
+ * When the owner reports the bundle run, move FROM past it.
+ */
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
+
+export const FROM = "20261208000000";
+const DIR = "supabase/migrations";
+const OUT = "supabase/run-once/all-pending.sql";
+
+export function pendingFiles() {
+  return readdirSync(DIR)
+    .filter((f) => f.endsWith(".sql") && f.slice(0, 14) >= FROM)
+    .sort();
+}
+
+/** What each file leaves behind that a query can see, for the closing report. */
+const PROOF = {
+  "20261208000000_iowork_chats.sql": "to_regclass('public.iowork_chats') is not null",
+  "20261217000000_work_stops.sql": "to_regclass('public.work_stops') is not null",
+  "20261218000000_iowork_schedules.sql": "to_regclass('public.iowork_schedules') is not null",
+  "20261219000000_revoke_unargued_grants.sql": "not has_function_privilege('authenticated', 'public.reverse_purchased_credits(uuid, integer, text, text)', 'execute')",
+  "20261220000000_app_records.sql": "to_regclass('public.app_records') is not null",
+  "20261221000000_open_510_switches.sql": "(select audience from public.feature_flags where key = 'sheets-tool') = 'everyone'",
+  "20261221000001_user_sheets.sql": "to_regclass('public.user_sheets') is not null",
+  "20261222000000_app_public.sql": "to_regclass('public.app_visitors') is not null",
+  "20261223000000_open_new_tools.sql": "(select audience from public.feature_flags where key = 'apps-public') = 'everyone'",
+};
+
+export function bundle() {
+  const files = pendingFiles();
+  const parts = [
+    "-- ============================================================================",
+    `-- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (${files.length}, από ${FROM}).`,
+    "-- Επικόλλησέ το όλο στο Supabase SQL editor και πάτα Run, μία φορά.",
+    "-- Τρέχει όλο ή τίποτα (begin … commit). Στο τέλος βγαίνει ένας πίνακας:",
+    "-- μία γραμμή ανά migration, με «ok» δίπλα σε όσα είναι πια στη βάση.",
+    "-- Αν κάποιο είχε τρέξει ήδη, δεν πειράζει: κάθε αρχείο τρέχει και δεύτερη φορά.",
+    "--",
+    "-- Φτιάχνεται από το scripts/db/bundle-pending.mjs· μην το διορθώνεις με το χέρι.",
+    "-- ============================================================================",
+    "",
+    "begin;",
+    "",
+  ];
+  for (const f of files) {
+    parts.push(`-- ───────────────────────────── ${f} ─────────────────────────────`, readFileSync(`${DIR}/${f}`, "utf8").trimEnd(), "");
+  }
+  parts.push("commit;", "", "-- Ο ΕΛΕΓΧΟΣ: μία γραμμή ανά migration.");
+  parts.push(
+    files
+      .map((f, i) => `${i ? "union all " : ""}select ${i + 1} as n, '${f}' as migration, case when ${PROOF[f] ?? "null"} then 'ok' else 'ΛΕΙΠΕΙ' end as status`)
+      .join("\n") + "\norder by n;",
+    "",
+  );
+  return parts.join("\n");
+}
+
+const isMain = process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href;
+if (isMain) {
+  const text = bundle();
+  if (process.argv.includes("--check")) {
+    let current = "";
+    try {
+      current = readFileSync(OUT, "utf8");
+    } catch {}
+    if (current !== text) {
+      console.log(`${OUT} is stale: run node scripts/db/bundle-pending.mjs`);
+      process.exit(1);
+    }
+    console.log(`${OUT} is current (${pendingFiles().length} migrations).`);
+  } else {
+    writeFileSync(OUT, text);
+    console.log(`wrote ${OUT}: ${pendingFiles().length} migrations`);
+  }
+}

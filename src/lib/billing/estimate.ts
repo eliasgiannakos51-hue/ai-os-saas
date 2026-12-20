@@ -417,6 +417,24 @@ export const ACTION_PROFILES = {
     baseOutputChars: 40000,
     outputCharsPerInputChar: 0,
   },
+  // A LESSON, TEST, FLASHCARDS OR STUDY PLAN (api/learn, 2026-12-20): one
+  // forced write_lesson call; a 40-question test or a 26-week plan is
+  // some 30,000 characters of JSON.
+  learnLesson: {
+    systemPromptTokens: 700,
+    auxiliaryCalls: [],
+    baseOutputChars: 30000,
+    outputCharsPerInputChar: 0,
+  },
+  // A CONTRACT REVIEW, COMPARISON OR CHECKLIST (api/contracts/review,
+  // 2026-12-20): one forced write_review call over up to two documents;
+  // the documents are the input, the findings some 20,000 characters.
+  contractReview: {
+    systemPromptTokens: 800,
+    auxiliaryCalls: [],
+    baseOutputChars: 20000,
+    outputCharsPerInputChar: 0,
+  },
   audioCompose: {
     systemPromptTokens: 600,
     auxiliaryCalls: [],

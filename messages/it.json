@@ -1907,7 +1907,36 @@
       },
       "regeneratePaid": "Rigenera · circa {count} crediti",
       "regenerateNoCredits": "Crediti insufficienti per un'altra rigenerazione: ne servono circa {needed}, ne hai {available}. Non è stato avviato nulla.",
-      "imageUploadFailed": "Le immagini di riferimento non sono state caricate. Non è stato addebitato nulla: riprova."
+      "imageUploadFailed": "Le immagini di riferimento non sono state caricate. Non è stato addebitato nulla: riprova.",
+      "landing": {
+        "design": "Stile",
+        "pages": "Pagine",
+        "auto": "Automatico",
+        "other": "Altro",
+        "background": "Sfondo",
+        "photos": "Foto",
+        "ownPhotos": "Mie",
+        "noPhotos": "Nessuna",
+        "stock": "Archivio",
+        "upload": "Carica immagini",
+        "style": {
+          "modern": "Moderno",
+          "minimal": "Essenziale",
+          "premium3d": "3D",
+          "glass": "Vetro",
+          "darkLuxury": "Scuro di lusso",
+          "neon": "Neon",
+          "animated": "Animato"
+        },
+        "bg": {
+          "solid": "Tinta unita",
+          "gradient": "Sfumato",
+          "photo": "Foto",
+          "pattern": "Motivo",
+          "ownPhoto": "Mia foto"
+        }
+      },
+      "shortPlaceholder": "Descrivi il sito che vuoi…"
     },
     "marketplace": {
       "title": "Aiutanti pronti",
@@ -3397,7 +3426,9 @@
         "audio": "Audio",
         "sheets": "Fogli",
         "skills": "Competenze",
-        "discord": "Discord"
+        "discord": "Discord",
+        "learn": "Impara",
+        "contracts": "Contratti"
       },
       "lines": {
         "site": "Un sito da una descrizione",
@@ -3434,7 +3465,9 @@
         "translate": "Testo, documenti e siti, in qualsiasi lingua",
         "apps": "Un'app che salva dati, da una descrizione",
         "audio": "Voce fuori campo, podcast e musica",
-        "sheets": "Tabelle con formule vere, in Excel"
+        "sheets": "Tabelle con formule vere, in Excel",
+        "learn": "Lezioni, verifiche, flashcard e piani di studio",
+        "contracts": "Rivedi, confronta e verifica con una lista"
       },
       "comingSoonBadge": "Presto"
     },
@@ -5026,6 +5059,16 @@
           "a": "Un budget mensile con totali e IVA",
           "b": "Un elenco clienti con importi e date",
           "c": "Aggiungi una colonna con il profitto di ogni riga"
+        },
+        "learn": {
+          "a": "Una lezione sulle frazioni",
+          "b": "Una verifica di storia da 20 domande",
+          "c": "Un piano di studio per gli esami"
+        },
+        "contracts": {
+          "a": "Rivedi un contratto d’affitto",
+          "b": "Confronta due versioni di un contratto",
+          "c": "Una lista GDPR per un contratto"
         }
       }
     },
@@ -5850,6 +5893,131 @@
           "reel": "Un reel con le mie foto di viaggio, con didascalie"
         }
       }
+    },
+    "learn": {
+      "kind": {
+        "lesson": "Lezione",
+        "test": "Verifica",
+        "cards": "Flashcard",
+        "plan": "Piano"
+      },
+      "placeholder": {
+        "lesson": "Cosa vuoi imparare? ad es. «le frazioni, quinta elementare»",
+        "test": "Argomento, livello e quante domande",
+        "cards": "L’argomento delle flashcard, ad es. «200 parole inglesi comuni»",
+        "plan": "Cosa vuoi imparare, entro quando e quanto tempo hai"
+      },
+      "empty": {
+        "heading": "Cosa vuoi imparare?",
+        "why": "Scrivi un argomento. Ricevi una lezione con esercizi, una verifica, flashcard o un piano di studio. Le risposte si correggono qui, subito.",
+        "examples": {
+          "fractions": "Spiegami le frazioni con esempi",
+          "history": "Una verifica di 15 domande sulla Rivoluzione francese",
+          "english": "Un piano di 4 settimane per l’inglese B2, 30 minuti al giorno"
+        }
+      },
+      "errors": {
+        "credits": "Crediti insufficienti.",
+        "stopped": "Interrotto.",
+        "busy": "Troppe richieste insieme. Riprova tra poco.",
+        "failed": "Non è andato. Riprova."
+      },
+      "done": "Pronto.",
+      "changeHint": "Di’ cosa cambiare, ad es. «più difficile» o «altre 10 domande».",
+      "answers": "Soluzioni",
+      "yourAnswer": "La tua risposta alla domanda {n}",
+      "right": "Giusto.",
+      "wrong": "Sbagliato. La risposta: {answer}.",
+      "unanswered": "Senza risposta. La risposta: {answer}.",
+      "score": "{right} giuste su {total}",
+      "again": "Ricomincia",
+      "check": "Correggi le risposte",
+      "cardOf": "Carta {n} di {total}",
+      "showFront": "Mostra la domanda",
+      "showBack": "Mostra la risposta",
+      "knew": "Lo sapevo",
+      "missed": "Non lo sapevo",
+      "tapToFlip": "Tocca la carta per girarla.",
+      "cardsDone": "Fine: ne sapevi {known} su {total}.",
+      "missedAgain": "{count, plural, one {Ripassa la # che non sapevi} other {Ripassa le # che non sapevi}}",
+      "planTotal": "{weeks, plural, one {# settimana} other {# settimane}}, circa {hours} ore in tutto",
+      "day": "Giorno {n}",
+      "minutes": "{n} minuti",
+      "startOn": "Inizio il",
+      "atHour": "Ora",
+      "calendar": "Nel calendario (.ics)"
+    },
+    "contracts": {
+      "mode": {
+        "review": "Rivedi",
+        "compare": "Confronta",
+        "checklist": "Lista di conformità"
+      },
+      "placeholder": {
+        "review": "Apri o incolla un contratto e di’ cosa ti preoccupa",
+        "compare": "Apri due versioni per confrontarle",
+        "checklist": "Verificarlo rispetto a cosa? ad es. «GDPR»"
+      },
+      "empty": {
+        "heading": "Quale contratto leggo?",
+        "why": "Apri un PDF o un Word, o incolla il testo. Vedi importi, date, obblighi, clausole rischiose e poco chiare, ognuna citata parola per parola.",
+        "examples": {
+          "rent": "Controlla questo contratto d’affitto in cerca di trappole",
+          "job": "Cosa firmo in questo contratto di lavoro?",
+          "gdpr": "Questo contratto rispetta il GDPR?"
+        }
+      },
+      "errors": {
+        "credits": "Crediti insufficienti.",
+        "stopped": "Interrotto.",
+        "busy": "Troppe richieste insieme. Riprova tra poco.",
+        "failed": "Non è andato. Riprova."
+      },
+      "read": {
+        "done": "Ho letto «{name}» ({words} parole).",
+        "truncated": "Ho letto l’inizio di «{name}»; è troppo lungo per leggerlo tutto.",
+        "unsupported": "Apre PDF, Word (.docx) o testo.",
+        "scanned": "È un PDF scansionato senza testo. Incolla il testo o apri il Word.",
+        "tooLarge": "Il file supera i 15 MB.",
+        "noText": "Il file non contiene testo.",
+        "failed": "Non si è potuto leggere. Riprova."
+      },
+      "attach": "Apri un contratto",
+      "pasted": "Testo incollato",
+      "pastedSaid": "(ho incollato un contratto, {chars} caratteri)",
+      "needDocument": "Apri o incolla prima il contratto.",
+      "needTwo": "Per confrontare, apri due versioni.",
+      "done": "{risks, plural, =0 {Nessuna clausola rischiosa} one {# clausola rischiosa} other {# clausole rischiose}} ({high} gravi), {unclear, plural, =0 {nessuna poco chiara} one {# poco chiara} other {# poco chiare}}.",
+      "calendar": "{count, plural, one {# data nel calendario} other {# date nel calendario}}",
+      "removeDoc": "Togli «{name}»",
+      "readyHint": "Di’ cosa vuoi e invia per «{mode}».",
+      "notAdvice": "Non è una consulenza legale. Per una decisione con conseguenze, mostralo a un avvocato.",
+      "severity": {
+        "high": "Grave",
+        "medium": "Media",
+        "low": "Lieve"
+      },
+      "status": {
+        "yes": "Sì",
+        "no": "No",
+        "unclear": "Poco chiaro"
+      },
+      "notFound": "non trovato parola per parola nel documento",
+      "suggest": "Proposta: {text}",
+      "parties": "Parti",
+      "money": "Importi",
+      "dates": "Date",
+      "risks": "Clausole rischiose ({count})",
+      "unclear": "Clausole poco chiare ({count})",
+      "differences": "Differenze ({count})",
+      "topic": "Argomento",
+      "first": "Prima",
+      "second": "Seconda",
+      "matters": "Perché conta",
+      "checklist": "Lista",
+      "obligations": "Obblighi",
+      "missing": "Mancano",
+      "questions": "Da chiedere prima di firmare"
     }
   },
   "module": {
@@ -7200,7 +7368,8 @@
       "photosSelected": "{count} di {max}",
       "remove": "Rimuovi",
       "generate": "Scrivi le slide",
-      "generating": "Sto scrivendo la presentazione…"
+      "generating": "Sto scrivendo la presentazione…",
+      "shortPlaceholder": "Descrivi la presentazione…"
     },
     "result": {
       "title": "La tua presentazione",
@@ -7287,6 +7456,13 @@
         "quarterly": "Un riepilogo dei risultati trimestrali",
         "training": "Una presentazione di formazione per i nuovi assunti"
       }
+    },
+    "landing": {
+      "slides": "Diapositive",
+      "images": "Immagini",
+      "stock": "Archivio",
+      "ownPhotos": "Mie",
+      "noImages": "Senza"
     }
   },
   "posts": {
@@ -7305,7 +7481,8 @@
       "platforms": "Piattaforme",
       "upTo": "fino a {max} caratteri",
       "generate": "Scrivi i post",
-      "generating": "Sto scrivendo…"
+      "generating": "Sto scrivendo…",
+      "shortPlaceholder": "Scrivi la tua novità…"
     },
     "result": {
       "title": "I tuoi post",
@@ -7343,6 +7520,15 @@
       "download": "Scarica l’immagine per {platform}",
       "credit": "Foto di <author>{name}</author> su <unsplash>Unsplash</unsplash>",
       "noneFound": "Nessuna foto corrispondeva a questi post, quindi non hanno un’immagine."
+    },
+    "empty": {
+      "heading": "Cosa vuoi dire?",
+      "why": "Scrivi la tua novità in una o due frasi. Ricevi un post per ogni piattaforma, nella sua lunghezza e nel suo tono, pronto da copiare.",
+      "examples": {
+        "offer": "Caffè scontato del 20% ogni mattina fino alle 10",
+        "hire": "Cerchiamo un cameriere per il weekend",
+        "event": "Serata jazz venerdì alle 21"
+      }
     }
   },
   "projects": {

@@ -181,6 +181,8 @@ console.log("\n== 3. every migration in the window has a canary, or says why it 
 // object exist"; a file that only revokes, grants, or replaces the body of
 // a function that already existed cannot be seen that way, by anybody.
 const NOT_PROBEABLE = {
+  "20261223000000_open_new_tools.sql":
+    "only writes three rows into feature_flags (apps-public, learn-tool, contracts-tool; the owner's «Ναι, για όλους», 2026-12-20). It creates nothing a probe could find; whether it ran is on /dashboard/system-health itself, where each of those switches reads «everyone» once it has.",
   "20261221000000_open_510_switches.sql":
     "only writes rows into feature_flags, one per switch it opens (the owner's «Ναι, για όλους», 2026-12-19). It creates nothing a probe could find; whether it ran is on /dashboard/system-health itself, where each of those switches reads «everyone» once it has.",
   "20261219000000_revoke_unargued_grants.sql":

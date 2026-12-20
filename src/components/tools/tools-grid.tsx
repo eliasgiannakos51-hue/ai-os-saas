@@ -15,7 +15,7 @@ import { armSendOnArrival } from "@/lib/nav/send-on-arrival";
 import { NEVER_RECENT } from "@/lib/nav/recent-tools";
 import { useToast } from "@/components/toast/toast-context";
 import { MY_STUFF_ICON, CHAT_ICON } from "@/lib/module-icons";
-import { Hammer, Languages, LayoutTemplate, Clapperboard, Scissors, UserRound, Music, Laptop, Box, Sheet } from "lucide-react";
+import { Hammer, Languages, LayoutTemplate, Clapperboard, Scissors, UserRound, Music, Laptop, Box, Sheet, GraduationCap, FileSignature } from "lucide-react";
 
 /** The icon of a tool that has no sidebar row of its own — every new
  *  address this round (and the chat row, which quick jobs point to but
@@ -33,6 +33,8 @@ const ROWLESS_ICONS: Record<string, LucideIcon> = {
   "/dashboard/audio": Music,
   "/dashboard/iowork": Laptop,
   "/dashboard/sheets": Sheet,
+  "/dashboard/learn": GraduationCap,
+  "/dashboard/contracts": FileSignature,
   "/dashboard/chat": CHAT_ICON,
 };
 
@@ -52,6 +54,7 @@ const TOOL_ACCENT: Partial<Record<string, [string, string]>> = {
   "/dashboard/data-analysis":  ["6 182 212",   "34 211 238"],   // cyan
   "/dashboard/deep-research":  ["59 130 246",  "96 165 250"],   // blue
   "/dashboard/translate":      ["14 165 233",  "56 189 248"],   // sky
+  "/dashboard/contracts":      ["100 116 139", "148 163 184"],  // slate (paper and ink)
   // ΦΤΙΑΞΕ — each tool distinct
   "/dashboard/rebuild":        ["139 92 246",  "167 139 250"],  // violet
   "/dashboard/website-builder":["16 185 129",  "52 211 153"],   // emerald
@@ -73,6 +76,8 @@ const TOOL_ACCENT: Partial<Record<string, [string, string]>> = {
   "/dashboard/agents":         ["59 130 246",  "96 165 250"],   // blue
   "/dashboard/automation":     ["139 92 246",  "167 139 250"],  // violet
   "/dashboard/iowork":         ["99 102 241",  "129 140 248"],  // indigo
+  // ΜΑΘΕ
+  "/dashboard/learn":          ["245 158 11",  "252 211 77"],   // amber (a lamp)
   // ΟΡΓΑΝΩΣΕ
   "/dashboard/projects":       ["20 184 166",  "45 212 191"],   // teal
 };
@@ -146,6 +151,8 @@ export function ToolsGrid({ isOwner, pinned = [], live = [] }: { isOwner: boolea
     games: t("names.games"),
     document: t("names.document"),
     sheets: t("names.sheets"),
+    learn: t("names.learn"),
+    contracts: t("names.contracts"),
     slides: t("names.slides"),
     posts: t("names.posts"),
     image: t("names.image"),
@@ -184,6 +191,8 @@ export function ToolsGrid({ isOwner, pinned = [], live = [] }: { isOwner: boolea
     games: t("lines.games"),
     document: t("lines.document"),
     sheets: t("lines.sheets"),
+    learn: t("lines.learn"),
+    contracts: t("lines.contracts"),
     slides: t("lines.slides"),
     posts: t("lines.posts"),
     image: t("lines.image"),

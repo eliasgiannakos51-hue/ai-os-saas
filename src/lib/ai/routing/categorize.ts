@@ -128,6 +128,8 @@ export const FEATURE_CATEGORIES: Record<string, Category> = {
   // A design (logo, poster, infographic) drawn as SVG in the Image tool (api/images/design).
   image_design: "code",
   audio_compose: "code",
+  learn_lesson: "writing",
+  contract_review: "analysis",
   model_3d: "code",
   video_compose: "code",
   // Personal emails to a list, from the person's file (api/iowork/device/make).

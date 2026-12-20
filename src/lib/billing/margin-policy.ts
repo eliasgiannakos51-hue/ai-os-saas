@@ -281,6 +281,10 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   imageDesign: "image_design",
   // Music or a sound effect written as a score, played in the browser.
   audioCompose: "audio_compose",
+  // A lesson, test, flashcards or study plan written as data in Learn.
+  learnLesson: "learn_lesson",
+  // A contract read, compared or checked in Contracts.
+  contractReview: "contract_review",
   // A 3D model built from shapes, shown and exported in the browser.
   model3d: "model_3d",
   // A video written as a storyboard, drawn and recorded in the browser.

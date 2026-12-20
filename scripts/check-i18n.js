@@ -46,6 +46,27 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // The Website and Slides landings, translated 2026-12-20: these are the
+  // words those languages use themselves — French «Pages», «Photos»,
+  // «Photo», «Images»; German «Design», «Modern», «Neon»; Italian «Neon».
+  "fr:dashboard.websiteBuilder.landing.pages",
+  "fr:dashboard.websiteBuilder.landing.photos",
+  "fr:dashboard.websiteBuilder.landing.bg.photo",
+  "fr:presentations.landing.images",
+  "de:dashboard.websiteBuilder.landing.design",
+  "de:dashboard.websiteBuilder.landing.style.modern",
+  "de:dashboard.websiteBuilder.landing.style.neon",
+  "it:dashboard.websiteBuilder.landing.style.neon",
+  // Contracts (2026-12-20): «No» is the Spanish and Italian answer too;
+  // «Parties», «Dates» and «Obligations» are the French words too; the
+  // other locales have their own (Όχι, Nein…; Μέρη, Parteien…).
+  "es:dashboard.contracts.status.no",
+  "it:dashboard.contracts.status.no",
+  "fr:dashboard.contracts.parties",
+  "fr:dashboard.contracts.dates",
+  "fr:dashboard.contracts.obligations",
+  // Learn (2026-12-20): «Test» is the German word too (Τεστ is not; el says Διαγώνισμα).
+  "de:dashboard.learn.kind.test",
   // «Simple» is the French word too (Automations' landing tier toggle,
   // 2026-12-19) — the others have their own (Απλός, Einfach, Sencilla…).
   "fr:dashboard.automations.landing.simple",

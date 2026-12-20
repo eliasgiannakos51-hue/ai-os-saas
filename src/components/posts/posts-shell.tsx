@@ -353,6 +353,15 @@ export function PostsShell({
       ref={composerRef}
       name={tNames("posts")}
       turns={shellTurns}
+      empty={{
+        heading: t("empty.heading"),
+        why: t("empty.why"),
+        examples: [
+          { key: "offer", label: t("empty.examples.offer") },
+          { key: "hire", label: t("empty.examples.hire") },
+          { key: "event", label: t("empty.examples.event") },
+        ],
+      }}
       working={
         running ? (
           <span className="inline-flex items-center gap-2 text-xs text-muted">
@@ -361,7 +370,7 @@ export function PostsShell({
           </span>
         ) : null
       }
-      placeholder={t("form.descriptionPlaceholder")}
+      placeholder={t("form.shortPlaceholder")}
       sending={running}
       onSend={(text) => void write(text)}
       onStop={() => stopWork(abortRef.current)}

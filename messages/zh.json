@@ -1907,7 +1907,36 @@
       },
       "regeneratePaid": "重新生成 · 约 {count} 积分",
       "regenerateNoCredits": "积分不足,无法再次重新生成:大约需要 {needed},你有 {available}。未开始任何操作。",
-      "imageUploadFailed": "参考图片没有上传成功。没有扣除任何费用——请再试一次。"
+      "imageUploadFailed": "参考图片没有上传成功。没有扣除任何费用——请再试一次。",
+      "landing": {
+        "design": "设计",
+        "pages": "页数",
+        "auto": "自动",
+        "other": "其他",
+        "background": "背景",
+        "photos": "图片",
+        "ownPhotos": "我的图片",
+        "noPhotos": "无",
+        "stock": "图库",
+        "upload": "上传图片",
+        "style": {
+          "modern": "现代",
+          "minimal": "简约",
+          "premium3d": "3D",
+          "glass": "玻璃",
+          "darkLuxury": "深色奢华",
+          "neon": "霓虹",
+          "animated": "动态"
+        },
+        "bg": {
+          "solid": "纯色",
+          "gradient": "渐变",
+          "photo": "照片",
+          "pattern": "图案",
+          "ownPhoto": "我的照片"
+        }
+      },
+      "shortPlaceholder": "描述你想要的网站…"
     },
     "marketplace": {
       "title": "现成的助手",
@@ -3397,7 +3426,9 @@
         "audio": "音频",
         "sheets": "表格",
         "skills": "技能",
-        "discord": "Discord"
+        "discord": "Discord",
+        "learn": "学习",
+        "contracts": "合同"
       },
       "lines": {
         "site": "根据描述生成网站",
@@ -3434,7 +3465,9 @@
         "translate": "文本、文档和网站，支持任何语言",
         "apps": "根据描述生成可保存数据的应用",
         "audio": "配音、播客与音乐",
-        "sheets": "带真实公式的表格，可导出 Excel"
+        "sheets": "带真实公式的表格，可导出 Excel",
+        "learn": "课程、测验、记忆卡和学习计划",
+        "contracts": "审阅、比较和合规清单"
       },
       "comingSoonBadge": "即将推出"
     },
@@ -5026,6 +5059,16 @@
           "a": "含合计和增值税的月度预算",
           "b": "含金额和日期的客户名单",
           "c": "添加一列显示每行的利润"
+        },
+        "learn": {
+          "a": "关于分数的一课",
+          "b": "20道题的历史测验",
+          "c": "备考学习计划"
+        },
+        "contracts": {
+          "a": "审阅租赁合同",
+          "b": "比较合同的两个版本",
+          "c": "合同的GDPR清单"
         }
       }
     },
@@ -5850,6 +5893,131 @@
           "reel": "用我的旅行照片做一个短视频，加字幕"
         }
       }
+    },
+    "learn": {
+      "kind": {
+        "lesson": "课程",
+        "test": "测验",
+        "cards": "记忆卡",
+        "plan": "计划"
+      },
+      "placeholder": {
+        "lesson": "想学什么？例如“分数，五年级”",
+        "test": "主题、难度和题目数量",
+        "cards": "记忆卡的主题，例如“200个常用英语单词”",
+        "plan": "想学什么、截止时间、你有多少时间"
+      },
+      "empty": {
+        "heading": "想学什么？",
+        "why": "写下一个主题，即可得到带练习的课程、测验、记忆卡或学习计划。答案在这里立即批改。",
+        "examples": {
+          "fractions": "用例子给我讲讲分数",
+          "history": "关于法国大革命的15道题测验",
+          "english": "英语B2四周计划，每天30分钟"
+        }
+      },
+      "errors": {
+        "credits": "额度不足。",
+        "stopped": "已停止。",
+        "busy": "同时请求太多，请稍后再试。",
+        "failed": "没有成功，请再试一次。"
+      },
+      "done": "完成了。",
+      "changeHint": "说出要修改的地方，例如“更难一些”或“再来10道题”。",
+      "answers": "答案",
+      "yourAnswer": "你对第{n}题的回答",
+      "right": "正确。",
+      "wrong": "错误。正确答案：{answer}。",
+      "unanswered": "未作答。正确答案：{answer}。",
+      "score": "{total}题中答对{right}题",
+      "again": "重新开始",
+      "check": "批改答案",
+      "cardOf": "第{n}张，共{total}张",
+      "showFront": "显示问题",
+      "showBack": "显示答案",
+      "knew": "我知道",
+      "missed": "我不知道",
+      "tapToFlip": "点击卡片翻面。",
+      "cardsDone": "完成：{total}张中你知道{known}张。",
+      "missedAgain": "{count, plural, other {再复习不会的#张}}",
+      "planTotal": "{weeks, plural, other {#周}}，共约{hours}小时",
+      "day": "第{n}天",
+      "minutes": "{n}分钟",
+      "startOn": "开始日期",
+      "atHour": "时间",
+      "calendar": "加入日历 (.ics)"
+    },
+    "contracts": {
+      "mode": {
+        "review": "审阅",
+        "compare": "比较",
+        "checklist": "合规清单"
+      },
+      "placeholder": {
+        "review": "打开或粘贴合同，并说明你担心什么",
+        "compare": "打开两个版本进行比较",
+        "checklist": "对照什么检查？例如“GDPR”"
+      },
+      "empty": {
+        "heading": "要我读哪份合同？",
+        "why": "打开PDF或Word，或粘贴文本。你会看到金额、日期、义务、有风险和不明确的条款，每条都逐字引用原文。",
+        "examples": {
+          "rent": "检查这份租赁合同里的陷阱",
+          "job": "这份劳动合同我签的是什么？",
+          "gdpr": "这份合同符合GDPR吗？"
+        }
+      },
+      "errors": {
+        "credits": "额度不足。",
+        "stopped": "已停止。",
+        "busy": "同时请求太多，请稍后再试。",
+        "failed": "没有成功，请再试一次。"
+      },
+      "read": {
+        "done": "已读取“{name}”（{words}词）。",
+        "truncated": "已读取“{name}”的开头部分；文件太长，无法全部读取。",
+        "unsupported": "可打开PDF、Word (.docx) 或文本。",
+        "scanned": "这是没有文字层的扫描PDF。请粘贴文本或打开Word文件。",
+        "tooLarge": "文件超过15 MB。",
+        "noText": "文件中没有文字。",
+        "failed": "无法读取，请再试一次。"
+      },
+      "attach": "打开合同",
+      "pasted": "粘贴的文本",
+      "pastedSaid": "（粘贴了一份合同，{chars}个字符）",
+      "needDocument": "请先打开或粘贴合同。",
+      "needTwo": "比较需要打开两个版本。",
+      "done": "{risks, plural, =0 {没有风险条款} other {#条风险条款}}（其中{high}条严重），{unclear, plural, =0 {没有不明确条款} other {#条不明确}}。",
+      "calendar": "{count, plural, other {#个日期加入日历}}",
+      "removeDoc": "移除“{name}”",
+      "readyHint": "写下需求并发送，即可进行“{mode}”。",
+      "notAdvice": "这不是法律意见。重大决定前请交给律师审阅。",
+      "severity": {
+        "high": "严重",
+        "medium": "中等",
+        "low": "轻微"
+      },
+      "status": {
+        "yes": "是",
+        "no": "否",
+        "unclear": "不明确"
+      },
+      "notFound": "文件中未找到原文",
+      "suggest": "建议：{text}",
+      "parties": "各方",
+      "money": "金额",
+      "dates": "日期",
+      "risks": "风险条款（{count}）",
+      "unclear": "不明确条款（{count}）",
+      "differences": "差异（{count}）",
+      "topic": "事项",
+      "first": "第一版",
+      "second": "第二版",
+      "matters": "为何重要",
+      "checklist": "清单",
+      "obligations": "义务",
+      "missing": "缺少",
+      "questions": "签字前要问"
     }
   },
   "module": {
@@ -7200,7 +7368,8 @@
       "photosSelected": "{count} / {max}",
       "remove": "移除",
       "generate": "生成幻灯片",
-      "generating": "正在撰写演示……"
+      "generating": "正在撰写演示……",
+      "shortPlaceholder": "描述这份演示文稿…"
     },
     "result": {
       "title": "你的演示",
@@ -7287,6 +7456,13 @@
         "quarterly": "一份季度业绩总结",
         "training": "一份新员工培训演示文稿"
       }
+    },
+    "landing": {
+      "slides": "幻灯片数",
+      "images": "图片",
+      "stock": "图库",
+      "ownPhotos": "我的图片",
+      "noImages": "无"
     }
   },
   "posts": {
@@ -7305,7 +7481,8 @@
       "platforms": "平台",
       "upTo": "最多 {max} 个字符",
       "generate": "生成帖子",
-      "generating": "撰写中……"
+      "generating": "撰写中……",
+      "shortPlaceholder": "写下你的消息…"
     },
     "result": {
       "title": "你的帖子",
@@ -7343,6 +7520,15 @@
       "download": "下载 {platform} 的图片",
       "credit": "照片作者：<author>{name}</author>，来自 <unsplash>Unsplash</unsplash>",
       "noneFound": "没有与这些帖子匹配的照片，因此它们没有图片。"
+    },
+    "empty": {
+      "heading": "想说什么？",
+      "why": "用一两句话写下你的消息。你会得到每个平台各一条帖子，长度和语气都合适，可直接复制。",
+      "examples": {
+        "offer": "每天上午10点前咖啡八折",
+        "hire": "招聘周末服务员",
+        "event": "本周五晚9点爵士之夜"
+      }
     }
   },
   "projects": {

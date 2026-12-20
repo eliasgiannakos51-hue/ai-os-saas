@@ -69,6 +69,10 @@ export const NAV_STATIC_SEGMENTS: readonly string[] = [
   // /dashboard/videos (see src/lib/nav/all-tools.ts HIDDEN_FROM_ALL_TOOLS).
   "app-builder",
   "audio",
+  // Learn and Contracts (2026-12-20): two new tiles for the parts of the
+  // owner's list of 510 that fitted no other square.
+  "contracts",
+  "learn",
   "avatars",
   // 3D (the owner's "23. 3D: ΝΕΟ ΕΡΓΑΛΕΙΟ", 2026-10-31): the 25th tile's
   // own address, new in that round — a brand new tool, not a rename of

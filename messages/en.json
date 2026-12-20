@@ -1907,7 +1907,36 @@
       },
       "regeneratePaid": "Regenerate · about {count} credits",
       "regenerateNoCredits": "Not enough credits for another regeneration: it needs about {needed}, you have {available}. Nothing was started.",
-      "imageUploadFailed": "The reference images did not upload. Nothing was charged — try again."
+      "imageUploadFailed": "The reference images did not upload. Nothing was charged — try again.",
+      "landing": {
+        "design": "Design",
+        "pages": "Pages",
+        "auto": "Auto",
+        "other": "Other",
+        "background": "Background",
+        "photos": "Photos",
+        "ownPhotos": "My photos",
+        "noPhotos": "None",
+        "stock": "Stock",
+        "upload": "Upload images",
+        "style": {
+          "modern": "Modern",
+          "minimal": "Minimal",
+          "premium3d": "3D Premium",
+          "glass": "Glass",
+          "darkLuxury": "Dark luxury",
+          "neon": "Neon",
+          "animated": "Animated"
+        },
+        "bg": {
+          "solid": "Solid",
+          "gradient": "Gradient",
+          "photo": "Photo",
+          "pattern": "Pattern",
+          "ownPhoto": "My photo"
+        }
+      },
+      "shortPlaceholder": "Describe the website you want…"
     },
     "marketplace": {
       "title": "Ready-made helpers",
@@ -3397,7 +3426,9 @@
         "audio": "Audio",
         "sheets": "Sheets",
         "skills": "Skills",
-        "discord": "Discord"
+        "discord": "Discord",
+        "learn": "Learn",
+        "contracts": "Contracts"
       },
       "lines": {
         "site": "A website from a description",
@@ -3434,7 +3465,9 @@
         "translate": "Text, documents and sites, in any language",
         "apps": "An app that saves data, from a description",
         "audio": "Voice-over, podcasts and music",
-        "sheets": "Tables with real formulas, to Excel"
+        "sheets": "Tables with real formulas, to Excel",
+        "learn": "Lessons, tests, flashcards and study plans",
+        "contracts": "Review, compare and check against a list"
       },
       "comingSoonBadge": "Coming soon"
     },
@@ -5026,6 +5059,16 @@
           "a": "A monthly budget with totals and VAT",
           "b": "A client list with amounts and dates",
           "c": "Add a column with each row's profit"
+        },
+        "learn": {
+          "a": "A lesson on fractions",
+          "b": "A 20-question history test",
+          "c": "A study plan for exams"
+        },
+        "contracts": {
+          "a": "Review a lease",
+          "b": "Compare two versions of a contract",
+          "c": "A GDPR checklist for a contract"
         }
       }
     },
@@ -5850,6 +5893,131 @@
           "reel": "A reel from travel photos, with captions"
         }
       }
+    },
+    "learn": {
+      "kind": {
+        "lesson": "Lesson",
+        "test": "Test",
+        "cards": "Flashcards",
+        "plan": "Plan"
+      },
+      "placeholder": {
+        "lesson": "What do you want to learn? e.g. “fractions, year 5”",
+        "test": "Subject, level and how many questions",
+        "cards": "What the cards are about, e.g. “200 common Spanish words”",
+        "plan": "What you want to learn, by when, and how much time you have"
+      },
+      "empty": {
+        "heading": "What do you want to learn?",
+        "why": "Write a subject. You get a lesson with exercises, a test, flashcards or a study plan. Answers are checked here, straight away.",
+        "examples": {
+          "fractions": "Explain fractions to me with examples",
+          "history": "A 15-question test on the French Revolution",
+          "english": "A 4-week plan for B2 Spanish, 30 minutes a day"
+        }
+      },
+      "errors": {
+        "credits": "Not enough credits.",
+        "stopped": "Stopped.",
+        "busy": "Too many requests at once. Try again shortly.",
+        "failed": "That didn't work. Try again."
+      },
+      "done": "Ready.",
+      "changeHint": "Say what to change, e.g. “harder” or “10 more questions”.",
+      "answers": "Answers",
+      "yourAnswer": "Your answer to question {n}",
+      "right": "Right.",
+      "wrong": "Wrong. The answer: {answer}.",
+      "unanswered": "Not answered. The answer: {answer}.",
+      "score": "{right} right out of {total}",
+      "again": "Start again",
+      "check": "Check the answers",
+      "cardOf": "Card {n} of {total}",
+      "showFront": "Show the question",
+      "showBack": "Show the answer",
+      "knew": "I knew it",
+      "missed": "I didn't know it",
+      "tapToFlip": "Tap the card to turn it over.",
+      "cardsDone": "Done: you knew {known} of {total}.",
+      "missedAgain": "{count, plural, one {Go over the # you missed} other {Go over the # you missed}}",
+      "planTotal": "{weeks, plural, one {# week} other {# weeks}}, about {hours} hours in all",
+      "day": "Day {n}",
+      "minutes": "{n} min",
+      "startOn": "Start on",
+      "atHour": "Hour",
+      "calendar": "Add to calendar (.ics)"
+    },
+    "contracts": {
+      "mode": {
+        "review": "Review",
+        "compare": "Compare",
+        "checklist": "Checklist"
+      },
+      "placeholder": {
+        "review": "Open or paste a contract, and say what worries you",
+        "compare": "Open two versions to compare them",
+        "checklist": "Check it against what? e.g. “GDPR”"
+      },
+      "empty": {
+        "heading": "Which contract should I read?",
+        "why": "Open a PDF or Word file, or paste the text. You see amounts, dates, obligations, risky and unclear terms, each quoted word for word from the document.",
+        "examples": {
+          "rent": "Check this lease for traps",
+          "job": "What am I signing in this employment contract?",
+          "gdpr": "Does this contract do what the GDPR requires?"
+        }
+      },
+      "errors": {
+        "credits": "Not enough credits.",
+        "stopped": "Stopped.",
+        "busy": "Too many requests at once. Try again shortly.",
+        "failed": "That didn't work. Try again."
+      },
+      "read": {
+        "done": "Read “{name}” ({words} words).",
+        "truncated": "Read the start of “{name}”; it is too long to read in full.",
+        "unsupported": "Opens PDF, Word (.docx) or text.",
+        "scanned": "It is a scanned PDF with no text. Paste the text or open the Word file.",
+        "tooLarge": "The file is over 15 MB.",
+        "noText": "The file has no text.",
+        "failed": "It could not be read. Try again."
+      },
+      "attach": "Open a contract",
+      "pasted": "Pasted text",
+      "pastedSaid": "(pasted a contract, {chars} characters)",
+      "needDocument": "Open or paste the contract first.",
+      "needTwo": "To compare, open two versions.",
+      "done": "{risks, plural, =0 {No risky terms} one {# risky term} other {# risky terms}} ({high} serious), {unclear, plural, =0 {none unclear} one {# unclear} other {# unclear}}.",
+      "calendar": "{count, plural, one {# date to calendar} other {# dates to calendar}}",
+      "removeDoc": "Remove “{name}”",
+      "readyHint": "Say what you want and press send for “{mode}”.",
+      "notAdvice": "This is not legal advice. For a decision with consequences, show it to a lawyer.",
+      "severity": {
+        "high": "Serious",
+        "medium": "Medium",
+        "low": "Minor"
+      },
+      "status": {
+        "yes": "Yes",
+        "no": "No",
+        "unclear": "Unclear"
+      },
+      "notFound": "not found word for word in the document",
+      "suggest": "Suggestion: {text}",
+      "parties": "Parties",
+      "money": "Amounts",
+      "dates": "Dates",
+      "risks": "Risky terms ({count})",
+      "unclear": "Unclear terms ({count})",
+      "differences": "Differences ({count})",
+      "topic": "Topic",
+      "first": "First",
+      "second": "Second",
+      "matters": "Why it matters",
+      "checklist": "Checklist",
+      "obligations": "Obligations",
+      "missing": "Missing",
+      "questions": "Ask before you sign"
     }
   },
   "module": {
@@ -7200,7 +7368,8 @@
       "photosSelected": "{count} of {max}",
       "remove": "Remove",
       "generate": "Write the slides",
-      "generating": "Writing the deck…"
+      "generating": "Writing the deck…",
+      "shortPlaceholder": "Describe the presentation…"
     },
     "result": {
       "title": "Your deck",
@@ -7287,6 +7456,13 @@
         "quarterly": "A quarterly results summary",
         "training": "A training deck for new hires"
       }
+    },
+    "landing": {
+      "slides": "Slides",
+      "images": "Images",
+      "stock": "Stock",
+      "ownPhotos": "My photos",
+      "noImages": "None"
     }
   },
   "posts": {
@@ -7305,7 +7481,8 @@
       "platforms": "Platforms",
       "upTo": "up to {max} characters",
       "generate": "Write the posts",
-      "generating": "Writing…"
+      "generating": "Writing…",
+      "shortPlaceholder": "Write your news…"
     },
     "result": {
       "title": "Your posts",
@@ -7343,6 +7520,15 @@
       "download": "Download the picture for {platform}",
       "credit": "Photo by <author>{name}</author> on <unsplash>Unsplash</unsplash>",
       "noneFound": "No photo matched these posts, so they have no picture."
+    },
+    "empty": {
+      "heading": "What do you want to say?",
+      "why": "Write your news in a line or two. You get a post for each platform, in its length and tone, ready to copy.",
+      "examples": {
+        "offer": "20% off coffee every morning until 10",
+        "hire": "We're hiring a weekend waiter",
+        "event": "Jazz night this Friday at 9"
+      }
     }
   },
   "projects": {

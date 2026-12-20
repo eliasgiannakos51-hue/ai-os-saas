@@ -137,6 +137,8 @@ const client = code(read("src/components/app-builder/public-app.tsx"));
 check("the key travels in a header, never in the address", /"x-visitor-key": key/.test(client) && !/\?k=|&k=/.test(client));
 check("the key leaves the address bar once it is kept", /history\.replaceState\(null, "", window\.location\.pathname\)/.test(client));
 check("the visitor never gets the owner's CSV", /csv: false/.test(client));
+const runner = code(read("src/components/app-builder/app-runner.tsx"));
+check("the bot trap is named like no field a browser autofills", /name="ionexa-trap"/.test(runner) && !/name="(website|url|email|name|phone)"/.test(runner));
 check("a list is redrawn when the key arrives", /key=\{`\$\{screen\.key\}:\$\{key \?\? ""\}`\}/.test(client));
 const publicPage = code(read("src/app/app/[slug]/page.tsx"));
 check("the public page is kept out of search results", /robots: \{ index: false, follow: false \}/.test(publicPage));

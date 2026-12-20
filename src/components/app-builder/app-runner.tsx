@@ -132,7 +132,7 @@ export function RecordForm({
   return (
     <form onSubmit={save} className="panel-frame relative space-y-3 p-4" data-testid="app-run-form" noValidate>
       <p className="text-sm font-semibold text-foreground">{screen.label}</p>
-      <input type="text" name="website" value={trap} onChange={(e) => setTrap(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0" />
+      <input type="text" name="ionexa-trap" value={trap} onChange={(e) => setTrap(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true" className="pointer-events-none absolute h-px w-px overflow-hidden opacity-0" />
       {collection.fields.map((f) => {
         const id = `app-field-${f.key}`;
         const wrong = problem?.field === f.key;

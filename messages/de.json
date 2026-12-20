@@ -4655,7 +4655,8 @@
           "bright": "Hell",
           "warm": "Warm",
           "cool": "Kühl"
-        }
+        },
+        "what": "Schneide Clips, mach es hochkant für Shorts und Reels, füg eine Bildunterschrift oder einen Filter hinzu. Alles passiert auf deinem Gerät, kostenlos, und das Video wird nie hochgeladen."
       }
     },
     "threeD": {
@@ -5978,7 +5979,7 @@
         "truncated": "Den Anfang von „{name}“ gelesen; es ist zu lang für ganz.",
         "unsupported": "Öffnet PDF, Word (.docx) oder Text.",
         "scanned": "Es ist ein gescanntes PDF ohne Text. Füge den Text ein oder öffne die Word-Datei.",
-        "tooLarge": "Die Datei ist größer als 15 MB.",
+        "tooLarge": "Die Datei ist größer als 4 MB. Füge den Text ein oder öffne die Word-Datei.",
         "noText": "Die Datei enthält keinen Text.",
         "failed": "Sie konnte nicht gelesen werden. Versuch es noch einmal."
       },

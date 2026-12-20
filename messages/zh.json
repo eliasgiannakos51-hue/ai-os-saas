@@ -4655,7 +4655,8 @@
           "bright": "明亮",
           "warm": "暖色",
           "cool": "冷色"
-        }
+        },
+        "what": "剪出片段，转为适合 Shorts 和 Reels 的竖屏，添加字幕或滤镜。一切都在你的设备上免费完成，视频不会上传到任何地方。"
       }
     },
     "threeD": {
@@ -5978,7 +5979,7 @@
         "truncated": "已读取“{name}”的开头部分；文件太长，无法全部读取。",
         "unsupported": "可打开PDF、Word (.docx) 或文本。",
         "scanned": "这是没有文字层的扫描PDF。请粘贴文本或打开Word文件。",
-        "tooLarge": "文件超过15 MB。",
+        "tooLarge": "文件超过4 MB。请粘贴文本或打开Word文件。",
         "noText": "文件中没有文字。",
         "failed": "无法读取，请再试一次。"
       },

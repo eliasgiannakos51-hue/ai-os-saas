@@ -70,6 +70,13 @@ const MUTANTS = [
     to: "  return s.trim();",
     expect: "a real day is a day; a 30th of February is not",
   },
+  {
+    name: "a unit after a right number makes it wrong",
+    file: LESSON,
+    from: "    const n = typeof given === \"number\" ? given : parseNumber(String(given), q.unit);",
+    to: "    const n = typeof given === \"number\" ? given : parseNumber(String(given));",
+    expect: "the unit or a percent sign after a right number is still right",
+  },
 ];
 
 runMutations({ name: "learn-contracts", gate: GATE, targets: [LESSON, REVIEW, REVIEW_ROUTE], mutants: MUTANTS });

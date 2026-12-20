@@ -4655,7 +4655,8 @@
           "bright": "Luminoso",
           "warm": "Cálido",
           "cool": "Frío"
-        }
+        },
+        "what": "Corta fragmentos, ponlo en vertical para Shorts y Reels, añade un rótulo o un filtro. Todo ocurre en tu dispositivo, gratis, y el vídeo nunca se sube."
       }
     },
     "threeD": {
@@ -5978,7 +5979,7 @@
         "truncated": "He leído el principio de «{name}»; es demasiado largo para leerlo entero.",
         "unsupported": "Abre PDF, Word (.docx) o texto.",
         "scanned": "Es un PDF escaneado sin texto. Pega el texto o abre el Word.",
-        "tooLarge": "El archivo supera los 15 MB.",
+        "tooLarge": "El archivo supera los 4 MB. Pega el texto o abre el Word.",
         "noText": "El archivo no tiene texto.",
         "failed": "No se pudo leer. Inténtalo de nuevo."
       },

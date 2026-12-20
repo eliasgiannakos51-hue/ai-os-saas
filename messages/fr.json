@@ -4655,7 +4655,8 @@
           "bright": "Lumineux",
           "warm": "Chaud",
           "cool": "Froid"
-        }
+        },
+        "what": "Coupe des extraits, passe-le à la verticale pour Shorts et Reels, ajoute une légende ou un filtre. Tout se fait sur ton appareil, gratuitement, et la vidéo n’est jamais envoyée."
       }
     },
     "threeD": {
@@ -5978,7 +5979,7 @@
         "truncated": "J’ai lu le début de « {name} » ; il est trop long pour être lu en entier.",
         "unsupported": "Ouvre un PDF, un Word (.docx) ou du texte.",
         "scanned": "C’est un PDF scanné sans texte. Colle le texte ou ouvre le Word.",
-        "tooLarge": "Le fichier dépasse 15 Mo.",
+        "tooLarge": "Le fichier dépasse 4 Mo. Colle le texte ou ouvre le Word.",
         "noText": "Le fichier ne contient pas de texte.",
         "failed": "Impossible de le lire. Réessaie."
       },

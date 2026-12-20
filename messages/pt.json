@@ -4655,7 +4655,8 @@
           "bright": "Claro",
           "warm": "Quente",
           "cool": "Frio"
-        }
+        },
+        "what": "Corta excertos, põe-no na vertical para Shorts e Reels, junta uma legenda ou um filtro. Tudo acontece no teu dispositivo, de graça, e o vídeo nunca é enviado."
       }
     },
     "threeD": {
@@ -5978,7 +5979,7 @@
         "truncated": "Li o início de «{name}»; é demasiado longo para ler todo.",
         "unsupported": "Abre PDF, Word (.docx) ou texto.",
         "scanned": "É um PDF digitalizado sem texto. Cola o texto ou abre o Word.",
-        "tooLarge": "O ficheiro tem mais de 15 MB.",
+        "tooLarge": "O ficheiro tem mais de 4 MB. Cola o texto ou abre o Word.",
         "noText": "O ficheiro não tem texto.",
         "failed": "Não foi possível ler. Tenta outra vez."
       },

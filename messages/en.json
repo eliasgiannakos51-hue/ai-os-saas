@@ -4655,7 +4655,8 @@
           "bright": "Bright",
           "warm": "Warm",
           "cool": "Cool"
-        }
+        },
+        "what": "Cut clips, make it vertical for Shorts and Reels, add a caption or a filter. It all happens on your device, free, and the video is never uploaded."
       }
     },
     "threeD": {
@@ -5978,7 +5979,7 @@
         "truncated": "Read the start of “{name}”; it is too long to read in full.",
         "unsupported": "Opens PDF, Word (.docx) or text.",
         "scanned": "It is a scanned PDF with no text. Paste the text or open the Word file.",
-        "tooLarge": "The file is over 15 MB.",
+        "tooLarge": "The file is over 4 MB. Paste the text or open the Word file.",
         "noText": "The file has no text.",
         "failed": "It could not be read. Try again."
       },

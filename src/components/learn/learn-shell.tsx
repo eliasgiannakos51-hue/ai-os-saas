@@ -30,6 +30,8 @@ export function LearnShell() {
   const [running, setRunning] = useState(false);
   const [length, setLength] = useState(0);
   const [lesson, setLesson] = useState<Lesson | null>(null);
+  // Each answer from the model is a new set of questions: answers typed into the last one must not carry over.
+  const [version, setVersion] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
   // Every key written out, so the message slicer can see which ones this screen needs.
   const kindName: Record<LearnKind, string> = { lesson: t("kind.lesson"), test: t("kind.test"), cards: t("kind.cards"), plan: t("kind.plan") };
@@ -65,6 +67,7 @@ export function LearnShell() {
         return;
       }
       setLesson(data.lesson);
+      setVersion((v) => v + 1);
       say("tool", data.lesson.reply || t("done"));
     } catch {
       say("tool", controller.signal.aborted ? t("errors.stopped") : t("errors.failed"));
@@ -90,7 +93,7 @@ export function LearnShell() {
           </button>
         ) : null,
         body: (
-          <div className="space-y-5" data-testid="learn-work" data-kind={lesson.kind}>
+          <div className="space-y-5" data-testid="learn-work" data-kind={lesson.kind} dir="auto">
             {lesson.steps.length > 0 ? (
               <ol className="space-y-4">
                 {lesson.steps.map((s, i) => (
@@ -101,8 +104,8 @@ export function LearnShell() {
                 ))}
               </ol>
             ) : null}
-            {lesson.questions.length > 0 ? <QuestionSet key={lesson.title + lesson.questions.length} questions={lesson.questions} /> : null}
-            {lesson.cards.length > 0 ? <CardDeck key={lesson.title + lesson.cards.length} cards={lesson.cards} /> : null}
+            {lesson.questions.length > 0 ? <QuestionSet key={`q${version}`} questions={lesson.questions} /> : null}
+            {lesson.cards.length > 0 ? <CardDeck key={`c${version}`} cards={lesson.cards} /> : null}
             {lesson.weeks.length > 0 ? <PlanView lesson={lesson} /> : null}
             <p className="text-xs text-muted">{t("changeHint")}</p>
           </div>

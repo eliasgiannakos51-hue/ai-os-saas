@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { ClipEditor, type ClipEditorHandle } from "@/components/editing/clip-editor";
 import { useTranslations } from "next-intl";
-import { LayoutGrid, Shapes, ZoomIn } from "lucide-react";
+import { LayoutGrid, Shapes, ZoomIn, Film } from "lucide-react";
 import { Earth } from "@/components/brand/earth";
 import { ACTION, OPTION, ToolShell, type ShellTurn } from "@/components/shell/tool-shell";
 
@@ -42,6 +42,12 @@ export function EditingShell() {
   // κομμάτια», «κάθετο»), free; with no video yet, the field says to add one.
   const [file, setFile] = useState<File | null>(null);
   const clipsRef = useRef<ClipEditorHandle | null>(null);
+  function take(chosen: File) {
+    setFile(chosen);
+    setPane("workspace");
+    say("user", chosen.name);
+    say("tool", t("clips.loaded"));
+  }
   function send(text: string) {
     say("user", text);
     if (!file) {
@@ -79,6 +85,15 @@ export function EditingShell() {
                 <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 text-center" data-testid="editing-no-material">
                   <Earth variant="small" px={72} />
                   <p className="max-w-xs text-sm text-muted">{t("noMaterial")}</p>
+                  {/* THE FIRST THING TO DO, ON THE FIRST SCREEN (2026-12-20): the
+                      workspace opens straight in (the owner's directive), so it
+                      carries the way to fill it instead of only saying it is empty. */}
+                  <p className="max-w-sm text-xs text-muted">{t("clips.what")}</p>
+                  <label className={`${OPTION} cursor-pointer`} data-testid="editing-add-video">
+                    <Film className="h-3.5 w-3.5" aria-hidden="true" />
+                    {t("clips.attach")}
+                    <input type="file" accept="video/*,audio/*" className="sr-only" onChange={(e) => { const chosen = e.target.files?.[0]; if (chosen) take(chosen); e.target.value = ""; }} />
+                  </label>
                 </div>
               )}
             </div>
@@ -97,12 +112,7 @@ export function EditingShell() {
         accept: "video/*,audio/*",
         label: t("clips.attach"),
         onFiles: (files) => {
-          const chosen = files[0];
-          if (!chosen) return;
-          setFile(chosen);
-          setPane("workspace");
-          say("user", chosen.name);
-          say("tool", t("clips.loaded"));
+          if (files[0]) take(files[0]);
         },
       }}
       options={[

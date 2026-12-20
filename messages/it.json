@@ -4655,7 +4655,8 @@
           "bright": "Luminoso",
           "warm": "Caldo",
           "cool": "Freddo"
-        }
+        },
+        "what": "Taglia clip, rendilo verticale per Shorts e Reels, aggiungi una didascalia o un filtro. Tutto avviene sul tuo dispositivo, gratis, e il video non viene mai caricato."
       }
     },
     "threeD": {
@@ -5978,7 +5979,7 @@
         "truncated": "Ho letto l’inizio di «{name}»; è troppo lungo per leggerlo tutto.",
         "unsupported": "Apre PDF, Word (.docx) o testo.",
         "scanned": "È un PDF scansionato senza testo. Incolla il testo o apri il Word.",
-        "tooLarge": "Il file supera i 15 MB.",
+        "tooLarge": "Il file supera i 4 MB. Incolla il testo o apri il Word.",
         "noText": "Il file non contiene testo.",
         "failed": "Non si è potuto leggere. Riprova."
       },

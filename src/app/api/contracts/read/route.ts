@@ -10,7 +10,10 @@ import { MAX_CONTRACT_CHARS } from "@/lib/contracts/review";
 export const dynamic = "force-dynamic";
 export const maxDuration = 60; // @function-limit 60
 
-const MAX_BYTES = 15 * 1024 * 1024;
+// The host refuses a request body over about 4.5MB before this route runs
+// (the same ceiling lib/files/upload-file.ts names), so the limit said to
+// the person is the one that is real.
+const MAX_BYTES = 4 * 1024 * 1024;
 
 /**
  * A CONTRACT'S TEXT, FROM ITS FILE (2026-12-20, the Contracts tile, behind

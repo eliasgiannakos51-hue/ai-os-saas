@@ -20,7 +20,7 @@ import { workSignal } from "@/lib/work/stop";
 import { LEARN_KINDS, LEARN_MAX_TOKENS, LEARN_MODEL, LESSON_TOOL, MAX_LEARN_SAID, lessonMessage, lessonSystemPrompt, readLesson, type LearnKind } from "@/lib/learn/lesson";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 180; // @function-limit 180
+export const maxDuration = 300; // @function-limit 300
 
 /**
  * A LESSON, A TEST, FLASHCARDS OR A STUDY PLAN (2026-12-20, the owner's

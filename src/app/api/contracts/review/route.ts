@@ -20,7 +20,7 @@ import { workSignal } from "@/lib/work/stop";
 import { CONTRACT_MAX_TOKENS, CONTRACT_MODEL, CONTRACT_MODES, MAX_CONTRACT_CHARS, MAX_CONTRACT_SAID, REVIEW_TOOL, checkQuotes, readReview, reviewMessage, reviewSystemPrompt, type ContractMode } from "@/lib/contracts/review";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 180; // @function-limit 180
+export const maxDuration = 300; // @function-limit 300
 
 /**
  * A CONTRACT READ, TWO VERSIONS COMPARED, OR A CHECKLIST (2026-12-20, the

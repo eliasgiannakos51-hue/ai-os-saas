@@ -57,6 +57,11 @@ export function ContractsShell() {
   async function readFiles(files: File[]) {
     for (const file of files.slice(0, 2)) {
       say("user", file.name);
+      // Said here, before the upload: the host would refuse it with no words of ours.
+      if (file.size > 4 * 1024 * 1024) {
+        say("tool", t("read.tooLarge"));
+        continue;
+      }
       try {
         const form = new FormData();
         form.append("file", file);
@@ -238,7 +243,7 @@ function ReviewView({ review }: { review: Review }) {
     ));
 
   return (
-    <div className="space-y-6" data-testid="contracts-review" data-mode={review.mode}>
+    <div className="space-y-6" data-testid="contracts-review" data-mode={review.mode} dir="auto">
       <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">{review.summary}</p>
       {review.parties.length ? (
         <Section title={t("parties")} testid="contracts-parties">
@@ -271,7 +276,7 @@ function ReviewView({ review }: { review: Review }) {
                 {review.dates.map((d, i) => (
                   <li key={i} className="flex justify-between gap-3">
                     <span className="text-muted">{d.what}</span>
-                    <span className="shrink-0 font-medium text-foreground">{isoDay(d.date) ? new Date(`${d.date}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : d.date}</span>
+                    <span className="shrink-0 font-medium text-foreground" dir="auto">{isoDay(d.date) ? new Date(`${d.date}T12:00:00Z`).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : d.date}</span>
                   </li>
                 ))}
               </ul>

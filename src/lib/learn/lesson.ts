@@ -115,8 +115,12 @@ export function fold(s: string): string {
     .trim();
 }
 
-export function parseNumber(s: string): number | null {
-  const t = s.trim().replace(/\s+/g, "");
+export function parseNumber(s: string, unit = ""): number | null {
+  // «75 %», «12 cm», «3,5€»: the unit the question asked in, or a percent
+  // sign, is part of a right answer, not a reason to call it wrong.
+  let t = s.trim();
+  if (unit && t.toLocaleLowerCase().endsWith(unit.toLocaleLowerCase())) t = t.slice(0, -unit.length);
+  t = t.replace(/%$/, "").replace(/\s+/g, "");
   if (!/^[-+]?\d+(?:[.,]\d+)?$/.test(t)) return null;
   return Number(t.replace(",", "."));
 }
@@ -126,7 +130,7 @@ export function grade(q: Question, given: string | number | null): boolean | nul
   if (given === null || given === "") return null;
   if (q.kind === "choice") return typeof given === "number" && given === q.answer;
   if (q.kind === "number") {
-    const n = typeof given === "number" ? given : parseNumber(String(given));
+    const n = typeof given === "number" ? given : parseNumber(String(given), q.unit);
     if (n === null) return false;
     return Math.abs(n - q.answer) <= q.tolerance + 1e-9;
   }

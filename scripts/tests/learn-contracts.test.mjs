@@ -68,6 +68,8 @@ check("an empty answer is neither", L.grade(choice, null) === null && L.grade(sh
 check("a number with a comma is read", L.grade(number, "75") === true && L.grade({ ...number, answer: 0.5 }, "0,5") === true);
 check("a number outside its tolerance is wrong", L.grade(number, "74") === false && L.grade({ ...number, tolerance: 1 }, "74") === true);
 check("words where a number belongs are wrong, not an error", L.grade(number, "πολλά") === false);
+check("the unit or a percent sign after a right number is still right", L.grade(number, "75 %") === true && L.grade(number, "75%") === true && L.grade({ ...number, unit: "cm", answer: 12 }, "12 cm") === true);
+check("...but another unit is not read as the number", L.grade({ ...number, unit: "cm", answer: 12 }, "12 kg") === false);
 check("a short answer is folded: case, accents, punctuation", L.grade(short, "  ΑΘΗΝΑ. ") === true && L.grade(short, "athens") === true);
 check("...but a different word is still wrong", L.grade(short, "Αθήναι") === false);
 
@@ -131,7 +133,9 @@ const review_ = code(read("src/app/api/contracts/review/route.ts"));
 check("the review checks every quote before it answers", /const review = read \? checkQuotes\(read, texts\) : null;/.test(review_));
 check("a comparison needs two documents", /mode === "compare" && texts\.length !== 2\) return/.test(review_));
 const reader = code(read("src/app/api/contracts/read/route.ts"));
+const cshell_raw = code(read("src/components/contracts/contracts-shell.tsx"));
 check("reading a file is behind the switch and calls no model", /isFeatureOn\("contracts-tool", user\)/.test(reader) && !/runCompletion|reserveCredits/.test(reader));
+check("the file limit said is the one the host enforces (4 MB), on the page and on the server", /const MAX_BYTES = 4 \* 1024 \* 1024;/.test(reader) && /file\.size > 4 \* 1024 \* 1024/.test(cshell_raw));
 check("reading a file stores nothing", !/supabase\.from\(|createAdminClient|storage/.test(reader));
 
 console.log("\n== 6. the tiles ==");
@@ -139,10 +143,12 @@ const tiles = read("src/lib/nav/all-tools.ts");
 check("Learn is the big tile of the Learn heading, behind its switch", /\{ name: "learn", group: "learn", href: "\/dashboard\/learn", ready: true, switch: "learn-tool" \}/.test(tiles));
 check("Contracts sits with Ask, behind its switch", /\{ name: "contracts", group: "ask", href: "\/dashboard\/contracts", ready: true, switch: "contracts-tool" \}/.test(tiles));
 const shell = code(read("src/components/learn/learn-shell.tsx"));
+check("a new answer from the model starts a fresh set of answers", /key=\{`q\$\{version\}`\}/.test(shell) && /setVersion\(\(v\) => v \+ 1\)/.test(shell));
 check("the test page grades with grade(), not with the model", /grade\(q, given\[i\]\)/.test(shell) && !/fetch\([^)]*grade/.test(shell));
 const cshell = code(read("src/components/contracts/contracts-shell.tsx"));
 check("a quote that was not found says so on the page", /!f\.found \? <span[^>]*>\(\{t\("notFound"\)\}\)<\/span>/.test(cshell));
 check("the page says it is not legal advice", /t\("notAdvice"\)/.test(cshell));
+check("what the model wrote takes its own direction, so Greek in an Arabic interface reads right", /data-testid="contracts-review" data-mode=\{review\.mode\} dir="auto"/.test(cshell) && /data-testid="learn-work" data-kind=\{lesson\.kind\} dir="auto"/.test(shell));
 
 console.log(`\n${failed ? "FAILURES" : "ALL PASS"}: ${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

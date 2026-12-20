@@ -116,9 +116,13 @@ const MUTANTS = [
     // WHERE can see this class at all.
     name: "user_files gains an unscoped UPDATE policy — B's documents are editable",
     table: "user_files",
+    // BOTH HALVES OF THE DEFECT (2026-12-20). Since 20261014000000 the
+    // account has no UPDATE right on user_files at all, so a policy alone
+    // re-introduced nothing and the gate was right to stay green. The
+    // defect is the grant coming back WITH an unscoped policy.
     apply: () =>
-      `create policy "leak_update" on public.user_files for update to authenticated using (true) with check (true);`,
-    restore: () => `drop policy if exists "leak_update" on public.user_files;`,
+      `grant update on public.user_files to authenticated; create policy "leak_update" on public.user_files for update to authenticated using (true) with check (true);`,
+    restore: () => `drop policy if exists "leak_update" on public.user_files; revoke update on public.user_files from authenticated;`,
     expect: ["an UPDATE with no WHERE never reaches B's row", "touches exactly the rows A may touch"],
   },
   {
@@ -164,7 +168,11 @@ const MUTANTS = [
     apply: () =>
       `create policy "leak_read" on public.production_errors for select to authenticated using (true);`,
     restore: () => `drop policy if exists "leak_read" on public.production_errors;`,
-    expect: ["the sealed set is exactly the 5 tables"],
+    // The count grew from 5 to 20 as tables sealed on purpose were added; the
+    // check is the same one, so the anchor names it without the number
+    // (found 2026-12-20, the first run of this suite against a real Postgres
+    // in months — every sweep before had skipped it).
+    expect: ["the sealed set is exactly the"],
   },
   {
     // 7. AND THE SAME BOUNDARY CROSSED THE OTHER WAY, which is the bug
@@ -177,7 +185,11 @@ const MUTANTS = [
     table: "ideas",
     apply: (defs) => defs.map((d) => d.drop).join("\n"),
     restore: (defs) => defs.map((d) => d.create).join("\n"),
-    expect: ["the sealed set is exactly the 5 tables"],
+    // The count grew from 5 to 20 as tables sealed on purpose were added; the
+    // check is the same one, so the anchor names it without the number
+    // (found 2026-12-20, the first run of this suite against a real Postgres
+    // in months — every sweep before had skipped it).
+    expect: ["the sealed set is exactly the"],
   },
   {
     // 8. THE FILE, NOT THE ROW ABOUT IT. storage.objects carries ten

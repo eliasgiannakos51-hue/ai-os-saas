@@ -404,5 +404,11 @@ console.log("\n== KEPT AS YOU WORK (2026-12-19) ==");
   check("the landing lists the kept workbooks and opens one", /data-testid="sheets-saved-open"/.test(src) && /openSaved\(s\.id\)/.test(src));
 }
 
+console.log("\n== the first save and the edits made during it (2026-12-20) ==");
+check("an edit made while the first save is in flight is remembered, not dropped", /if \(creatingRef\.current\) \{\s*pendingRef\.current = true;\s*return;\s*\}/.test(src));
+check("...and sent with the LATEST cells as soon as the row has an id", /pendingRef\.current = false;\s*const latest = booksRef\.current;\s*return fetch\(`\/api\/sheets\/\$\{d\.sheet\.id\}`, \{ method: "PUT"/.test(src));
+check("«saved» is not said while an edit is still waiting", /if \(!pendingRef\.current\) \{\s*setSaveState\("saved"\);/.test(src));
+check("the save state is shown in the layout the page really uses", /data-testid="sheets-save-state"/.test(src));
+
 console.log(`\n${failures.length === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${failures.length} failed`);
 process.exit(failures.length === 0 ? 0 : 1);

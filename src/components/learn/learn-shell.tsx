@@ -104,8 +104,8 @@ export function LearnShell() {
                 ))}
               </ol>
             ) : null}
-            {lesson.questions.length > 0 ? <QuestionSet key={`q${version}`} questions={lesson.questions} /> : null}
-            {lesson.cards.length > 0 ? <CardDeck key={`c${version}`} cards={lesson.cards} /> : null}
+            {lesson.questions.length > 0 ? <QuestionSet key={version} questions={lesson.questions} /> : null}
+            {lesson.cards.length > 0 ? <CardDeck key={version} cards={lesson.cards} /> : null}
             {lesson.weeks.length > 0 ? <PlanView lesson={lesson} /> : null}
             <p className="text-xs text-muted">{t("changeHint")}</p>
           </div>

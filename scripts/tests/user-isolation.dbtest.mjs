@@ -1130,4 +1130,8 @@ console.log(
 );
 
 console.log(`\n${failures.length === 0 ? "ALL PASS" : "FAILED"}: ${pass} passed, ${failures.length} failed`);
-process.exit(failures.length === 0 ? 0 : 1);
+// exitCode, NOT process.exit (2026-12-20): read through a pipe by
+// user-isolation.mutation.mjs, process.exit() can drop the output still
+// queued for it, FAIL lines included — the same loss found in
+// schema-canaries.test.mjs the same day. exitCode lets the queue drain.
+process.exitCode = failures.length === 0 ? 0 : 1;

@@ -143,7 +143,7 @@ const tiles = read("src/lib/nav/all-tools.ts");
 check("Learn is the big tile of the Learn heading, behind its switch", /\{ name: "learn", group: "learn", href: "\/dashboard\/learn", ready: true, switch: "learn-tool" \}/.test(tiles));
 check("Contracts sits with Ask, behind its switch", /\{ name: "contracts", group: "ask", href: "\/dashboard\/contracts", ready: true, switch: "contracts-tool" \}/.test(tiles));
 const shell = code(read("src/components/learn/learn-shell.tsx"));
-check("a new answer from the model starts a fresh set of answers", /key=\{`q\$\{version\}`\}/.test(shell) && /setVersion\(\(v\) => v \+ 1\)/.test(shell));
+check("a new answer from the model starts a fresh set of answers", /<QuestionSet key=\{version\}/.test(shell) && /setVersion\(\(v\) => v \+ 1\)/.test(shell));
 check("the test page grades with grade(), not with the model", /grade\(q, given\[i\]\)/.test(shell) && !/fetch\([^)]*grade/.test(shell));
 const cshell = code(read("src/components/contracts/contracts-shell.tsx"));
 check("a quote that was not found says so on the page", /!f\.found \? <span[^>]*>\(\{t\("notFound"\)\}\)<\/span>/.test(cshell));

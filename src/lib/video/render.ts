@@ -153,17 +153,39 @@ export async function recordVideo(board: Storyboard, assets: Assets, aspect: Vid
   const done = new Promise<void>((resolve) => (recorder.onstop = () => resolve()));
   const total = boardSeconds(board);
   recorder.start(500);
-  const start = performance.now();
+  // A HIDDEN TAB STOPS DRAWING (2026-12-20): the browser pauses
+  // requestAnimationFrame there while the clock and the recorder go on, so
+  // a person who switched tabs got a frozen stretch and a video that ended
+  // early. Now the recorder and the video's own clock pause with the tab
+  // and carry on where they were when it comes back.
+  let start = performance.now();
+  let hiddenAt: number | null = null;
+  const onVisibility = () => {
+    if (document.hidden) {
+      hiddenAt = performance.now();
+      if (recorder.state === "recording") recorder.pause();
+      void audioCtx?.suspend();
+    } else if (hiddenAt !== null) {
+      start += performance.now() - hiddenAt;
+      hiddenAt = null;
+      if (recorder.state === "paused") recorder.resume();
+      void audioCtx?.resume();
+    }
+  };
+  document.addEventListener("visibilitychange", onVisibility);
   await new Promise<void>((resolve) => {
     const tick = () => {
+      if (signal?.aborted) return resolve();
+      if (hiddenAt !== null) return void requestAnimationFrame(tick);
       const t = (performance.now() - start) / 1000;
-      if (signal?.aborted || t >= total) return resolve();
+      if (t >= total) return resolve();
       drawFrame(ctx, board, t, assets, w, h);
       onProgress(t / total);
       requestAnimationFrame(tick);
     };
     tick();
   });
+  document.removeEventListener("visibilitychange", onVisibility);
   recorder.stop();
   await done;
   stream.getTracks().forEach((track) => track.stop());

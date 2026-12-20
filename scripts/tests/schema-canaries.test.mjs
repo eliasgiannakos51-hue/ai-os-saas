@@ -264,4 +264,8 @@ console.log("\n== 4. the function check asks the API for its list, and says so w
 }
 
 console.log(`\n${failures.length === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${failures.length} failed`);
-process.exit(failures.length === 0 ? 0 : 1);
+// exitCode, NOT process.exit (2026-12-20): through a pipe — which is how
+// schema-canaries.mutation.mjs reads this gate — process.exit() dropped the
+// output still queued for the pipe, FAIL lines included, so a caught mutant
+// read as «red on nothing» 3 times in 4 sweeps. exitCode lets the queue drain.
+process.exitCode = failures.length === 0 ? 0 : 1;

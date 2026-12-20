@@ -24,6 +24,13 @@ const MUTANTS = [
   { name: "the file prefers WebM over MP4", file: RENDER, from: '    ["video/mp4;codecs=avc1,mp4a.40.2", "mp4"],\n    ["video/mp4", "mp4"],\n', to: "", expect: "MP4 where the browser offers it" },
   { name: "the route runs without its switch", file: ROUTE, from: '  if (!(await isFeatureOn("video-tool", user))) return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });\n', to: "", expect: "the switch is asked" },
   { name: "the page draws the tool for everyone", file: PAGE, from: '  if (await isFeatureOn("video-tool", user)) {', to: "  if (true) {", expect: "the page draws the tool only for whoever the switch is open to" },
+  {
+    name: "a hidden tab keeps recording a frozen picture",
+    file: "src/lib/video/render.ts",
+    from: "      if (recorder.state === \"recording\") recorder.pause();",
+    to: "",
+    expect: "a hidden tab pauses the recorder and the music",
+  },
 ];
 
 runMutations({ name: "video-tool", gate: GATE, targets: [BOARD, RENDER, ROUTE, PAGE], mutants: MUTANTS });

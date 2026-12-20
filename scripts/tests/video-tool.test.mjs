@@ -80,6 +80,11 @@ console.log("== 4. the screen ==");
   const shell = code("src/components/video/video-shell.tsx");
   const page = code("src/app/dashboard/video-studio/page.tsx");
   const render = code("src/lib/video/render.ts");
+  // A hidden tab stops drawing (2026-12-20, measured in Chrome: 6 s of wall
+  // time with 2 hidden gave a 4.0 s, 120-frame video): the recorder, the
+  // music and the clock pause with the tab instead of recording a freeze.
+  ok("a hidden tab pauses the recorder and the music", /if \(recorder\.state === "recording"\) recorder\.pause\(\);\s*void audioCtx\?\.suspend\(\);/.test(render));
+  ok("...and the clock skips the hidden time when it comes back", /start \+= performance\.now\(\) - hiddenAt;/.test(render) && /if \(hiddenAt !== null\) return void requestAnimationFrame\(tick\);/.test(render));
   ok("the page draws the tool only for whoever the switch is open to", /if \(await isFeatureOn\("video-tool", user\)\) \{[\s\S]*?<VideoShell \/>/.test(page));
   ok("the tile follows the same switch", /name: "video", group: "make", href: "\/dashboard\/video-studio", ready: true, switch: "video-tool"/.test(readFileSync("src/lib/nav/all-tools.ts", "utf8")));
   ok("the photos stay on the device: only their count is sent", /photos: photos\.length/.test(shell) && /createImageBitmap\(f\)/.test(shell));

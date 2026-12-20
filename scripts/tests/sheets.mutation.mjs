@@ -348,6 +348,13 @@ const MUTANTS = [
     to: "      loadedRef.current = false;\n",
     expect: "a workbook just opened is not saved back for nothing",
   },
+  {
+    name: "an edit during the first save is dropped again",
+    file: "src/components/sheets/sheets-shell.tsx",
+    from: "        if (creatingRef.current) {\n          pendingRef.current = true;\n          return;\n        }",
+    to: "        if (creatingRef.current) return;",
+    expect: "an edit made while the first save is in flight is remembered, not dropped",
+  },
 ];
 
 runMutations({

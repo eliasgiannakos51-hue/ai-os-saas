@@ -287,6 +287,13 @@ export function SheetsShell() {
   const [sheetId, setSheetId] = useState<string | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "failed">("idle");
   const creatingRef = useRef(false);
+  // EDITS MADE WHILE THE FIRST SAVE IS IN FLIGHT (2026-12-20). Before, the
+  // timer returned early, the POST then said «saved», and those last edits
+  // were never sent. Now they are remembered and sent the moment the new
+  // row has an id — the latest cells, read from booksRef, not the old ones.
+  const pendingRef = useRef(false);
+  const booksRef = useRef(books);
+  booksRef.current = books;
   const loadedRef = useRef(false);
   useEffect(() => {
     void fetch("/api/sheets")
@@ -309,7 +316,10 @@ export function SheetsShell() {
       const title = titleOf(books as Books, t("work.title"));
       setSaveState("saving");
       if (!sheetId) {
-        if (creatingRef.current) return;
+        if (creatingRef.current) {
+          pendingRef.current = true;
+          return;
+        }
         creatingRef.current = true;
         void fetch("/api/sheets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title, books }) })
           .then((r) => r.json())
@@ -317,7 +327,19 @@ export function SheetsShell() {
             if (!d.ok || !d.sheet) throw new Error("not saved");
             setSheetId(d.sheet.id);
             setSaved((list) => [d.sheet!, ...list]);
-            setSaveState("saved");
+            if (!pendingRef.current) {
+              setSaveState("saved");
+              return;
+            }
+            pendingRef.current = false;
+            const latest = booksRef.current;
+            return fetch(`/api/sheets/${d.sheet.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: titleOf(latest as Books, t("work.title")), books: latest }) })
+              .then((r) => r.json())
+              .then((u: { ok?: boolean; sheet?: SavedSheet }) => {
+                if (!u.ok || !u.sheet) throw new Error("not saved");
+                setSaved((list) => [u.sheet!, ...list.filter((x) => x.id !== u.sheet!.id)]);
+                setSaveState("saved");
+              });
           })
           .catch(() => setSaveState("failed"))
           .finally(() => {
@@ -437,6 +459,14 @@ export function SheetsShell() {
           // only, components/shell/editor-shell.tsx) — the «soon» tooltip
           // still says why it does nothing.
           <span className="flex shrink-0 items-center gap-2">
+            {/* THE SAVE, SAID WHERE IT CAN BE SEEN (2026-12-20): `status` above
+                is drawn by the editor layout only, so in this one «Αποθηκεύτηκε»
+                was set and never shown. */}
+            {saveState !== "idle" ? (
+              <span className={`hidden text-xs sm:inline ${saveState === "failed" ? "text-warning" : "text-muted"}`} role="status" data-testid="sheets-save-state">
+                {saveState === "saving" ? t("saved.saving") : saveState === "saved" ? t("saved.saved") : t("saved.failed")}
+              </span>
+            ) : null}
             <button
               type="button"
               disabled={!hasContent}

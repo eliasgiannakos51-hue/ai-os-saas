@@ -1,5 +1,6 @@
 import { FILTER_CSS, cropFor, type Clip, type ClipFilter } from "@/lib/editing/clips";
 import { recordingType } from "@/lib/video/render";
+import { composeFrame, loadSegmenter, type Background } from "@/lib/editing/background";
 
 /**
  * ONE CLIP, RECORDED AGAIN IN THE BROWSER (2026-12-19). The person's video
@@ -14,10 +15,10 @@ import { recordingType } from "@/lib/video/render";
 export async function recordClip(
   src: string,
   clip: Clip,
-  opts: { vertical: boolean; filter: ClipFilter; caption: string },
+  opts: { vertical: boolean; filter: ClipFilter; caption: string; background?: Background; upscale?: boolean },
   onProgress: (p: number) => void,
   signal?: AbortSignal
-): Promise<{ blob: Blob; ext: "mp4" | "webm" }> {
+): Promise<{ blob: Blob; ext: "mp4" | "webm"; noPerson: boolean }> {
   const type = recordingType();
   if (!type) throw new Error("no_recorder");
   // Its own element, never the one on screen: once Web Audio takes an
@@ -31,11 +32,19 @@ export async function recordClip(
     video.addEventListener("loadedmetadata", () => resolve(), { once: true });
     video.addEventListener("error", () => reject(new Error("unreadable")), { once: true });
   });
-  const crop = cropFor(video.videoWidth, video.videoHeight, opts.vertical);
+  const crop = cropFor(video.videoWidth, video.videoHeight, opts.vertical, opts.upscale);
+  // A replaced background loads the segmenter first (lib/editing/background.ts); a frame with no one in it is drawn as it is.
+  const replacing = opts.background && opts.background.kind !== "none" ? opts.background : null;
+  const segmenter = replacing ? await loadSegmenter() : null;
+  const scratch = { mask: document.createElement("canvas"), person: document.createElement("canvas") };
+  let last: { alpha: Uint8ClampedArray | null; ms: number } = { alpha: null, ms: -1 };
+  let framesWithPerson = 0, framesSeen = 0;
   const canvas = document.createElement("canvas");
   canvas.width = crop.outW;
   canvas.height = crop.outH;
   const ctx = canvas.getContext("2d")!;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   const stream = canvas.captureStream(30);
 
   const actx = new AudioContext();
@@ -53,9 +62,16 @@ export async function recordClip(
   video.currentTime = clip.start;
   await new Promise<void>((resolve) => video.addEventListener("seeked", () => resolve(), { once: true }));
   const draw = () => {
-    ctx.filter = FILTER_CSS[opts.filter];
-    ctx.drawImage(video, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, crop.outW, crop.outH);
-    ctx.filter = "none";
+    if (replacing && segmenter) {
+      const out = composeFrame(ctx, video, crop, replacing, segmenter, FILTER_CSS[opts.filter], last, scratch);
+      last = { alpha: out.alpha, ms: out.ms };
+      framesSeen++;
+      if (out.share >= 0.02) framesWithPerson++;
+    } else {
+      ctx.filter = FILTER_CSS[opts.filter];
+      ctx.drawImage(video, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, crop.outW, crop.outH);
+      ctx.filter = "none";
+    }
     if (opts.caption) {
       const size = Math.round(crop.outW * (opts.vertical ? 0.06 : 0.04));
       ctx.font = `700 ${size}px Inter, "Helvetica Neue", Arial, sans-serif`;
@@ -86,8 +102,11 @@ export async function recordClip(
   await stopped;
   stream.getTracks().forEach((track) => track.stop());
   await actx.close();
+  segmenter?.close();
   video.removeAttribute("src");
   video.load();
   if (signal?.aborted) throw new Error("stopped");
-  return { blob: new Blob(chunks, { type: type.mime.split(";")[0] }), ext: type.ext };
+  // Under a fifth of the frames showed a person: the clip is made, and the page says the background stayed mostly whole.
+  const noPerson = replacing !== null && framesSeen > 0 && framesWithPerson / framesSeen < 0.2;
+  return { blob: new Blob(chunks, { type: type.mime.split(";")[0] }), ext: type.ext, noPerson };
 }

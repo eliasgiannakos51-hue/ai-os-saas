@@ -302,7 +302,7 @@ export function boxBlur(p: Pixels, radius: number): Pixels {
 }
 
 /** Words typed in the field, read as an edit — free, no model (Greek and English). */
-export function editFromWords(text: string): { kind: "style"; style: Style } | { kind: "adjust"; adjust: Adjust } | { kind: "restore" } | { kind: "upscale" } | { kind: "sharpen" } | { kind: "removeBackground" } | null {
+export function editFromWords(text: string): { kind: "style"; style: Style } | { kind: "adjust"; adjust: Adjust } | { kind: "restore" } | { kind: "upscale" } | { kind: "sharpen" } | { kind: "removeBackground" } | { kind: "erase" } | null {
   const t = text.toLowerCase();
   if (/ασπρόμαυρ|black and white|b&w|grayscale|greyscale/.test(t)) return { kind: "style", style: /δραματικ|noir|dramatic/.test(t) ? "noir" : "bw" };
   if (/σέπια|sepia/.test(t)) return { kind: "style", style: "sepia" };
@@ -310,6 +310,9 @@ export function editFromWords(text: string): { kind: "style"; style: Style } | {
   if (/σκίτσο|μολύβι|sketch|pencil/.test(t)) return { kind: "style", style: "sketch" };
   if (/pop|κόμικ|comic|αφίσα/.test(t)) return { kind: "style", style: "pop" };
   if (/φόντο|background/.test(t)) return { kind: "removeBackground" };
+  // After «φόντο»: «σβήσε το φόντο» is the background. Anything else to take away opens the brush
+  // (lib/images/objects.ts), because words cannot say WHERE in the photo.
+  if (/σβήσ|σβησ|αφαίρεσ|βγάλ|εξαφάνισ|erase|remove|get rid/.test(t)) return { kind: "erase" };
   if (/παλι[άα] φωτογραφ|επαναφορ|αποκατάστα|restore|old photo/.test(t)) return { kind: "restore" };
   if (/μεγάλωσ|ανάλυση|upscale|bigger|larger|2x/.test(t)) return { kind: "upscale" };
   if (/όξυνσ|πιο καθαρ|sharp/.test(t)) return { kind: "sharpen" };

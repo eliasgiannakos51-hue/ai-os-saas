@@ -420,6 +420,15 @@ export const ACTION_PROFILES = {
   // A LESSON, TEST, FLASHCARDS OR STUDY PLAN (api/learn, 2026-12-20): one
   // forced write_lesson call; a 40-question test or a 26-week plan is
   // some 30,000 characters of JSON.
+  // WHAT A VIDEO SHOWS (api/editing/watch, 2026-12-21): one forced
+  // describe_video call over up to twelve frames; the route counts each
+  // frame as 1,800 characters of input, the answer is short.
+  videoWatch: {
+    systemPromptTokens: 300,
+    auxiliaryCalls: [],
+    baseOutputChars: 6000,
+    outputCharsPerInputChar: 0,
+  },
   learnLesson: {
     systemPromptTokens: 700,
     auxiliaryCalls: [],

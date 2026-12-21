@@ -3849,7 +3849,27 @@
           "notFound": "Je n’ai pas trouvé de fond uniforme. Augmente la tolérance ou essaie une photo au fond simple.",
           "done": "{share} % de l’image a été retiré comme arrière-plan."
         },
-        "placeholder": "Dis quoi faire, p. ex. « noir et blanc », « enlever l’arrière-plan »…"
+        "placeholder": "Dis quoi faire, p. ex. « noir et blanc », « enlever l’arrière-plan »…",
+        "objects": {
+          "title": "Objets",
+          "erase": "Effacer quelque chose",
+          "add": "Ajouter un objet",
+          "eraseHint": "Peins du doigt ou à la souris sur ce qui doit partir. Le rouge montre ce qui sera effacé.",
+          "brush": "Taille du pinceau",
+          "eraseNow": "Effacer",
+          "clear": "Effacer le trait",
+          "cancel": "Annuler",
+          "placeHint": "Fais glisser l'objet où tu veux et choisis sa taille.",
+          "size": "Taille",
+          "placeNow": "Coller",
+          "paintFirst": "Peins d'abord sur ce que tu veux effacer.",
+          "tooLarge": "Le trait est trop grand. Efface un morceau à la fois.",
+          "erased": "C'est fait. Si ça ne te plaît pas, appuie sur Annuler.",
+          "keptWhole": "Je n'ai pas pu séparer l'objet de son fond, il est ajouté en entier.",
+          "placed": "L'objet est dans la photo.",
+          "note": "Fonctionne sur ton appareil, gratuitement. Le vide est rempli avec des morceaux de l'image autour : net sur le ciel, le sable, l'herbe et les murs ; une couture peut se voir sur les visages et les lignes droites.",
+          "filling": "Effacement… {share} %"
+        }
       }
     },
     "automations": {
@@ -4656,7 +4676,35 @@
           "warm": "Chaud",
           "cool": "Froid"
         },
-        "what": "Coupe des extraits, passe-le à la verticale pour Shorts et Reels, ajoute une légende ou un filtre. Tout se fait sur ton appareil, gratuitement, et la vidéo n’est jamais envoyée."
+        "what": "Coupe des extraits, passe-le à la verticale pour Shorts et Reels, ajoute une légende ou un filtre. Tout se fait sur ton appareil, gratuitement, et la vidéo n’est jamais envoyée.",
+        "upscale": "Agrandir 2×",
+        "upscaleNote": "Deux fois plus de pixels de chaque côté, lissés (jusqu'à 4K) : net sur un grand écran, mais sans ajouter de détail qui n'a pas été filmé. Cela demande un fournisseur vidéo.",
+        "background": {
+          "title": "Arrière-plan",
+          "none": "Tel quel",
+          "blur": "Flou",
+          "image": "Ta propre image",
+          "colour": "Couleur {colour}",
+          "pick": "Choisir une couleur",
+          "look": "Voir sur cette image",
+          "looking": "Je regarde…",
+          "still": "Voici le rendu. « Créer » enregistre le clip.",
+          "stillAlt": "L'image avec le nouvel arrière-plan",
+          "note": "Trouve la personne dans chaque image et change ce qui est derrière, sur ton appareil, gratuitement. C'est fait pour les personnes : une voiture, un animal ou un produit n'est pas détouré.",
+          "noPerson": "Je n'ai trouvé personne dans la plupart des images, l'arrière-plan est donc presque inchangé. Cela marche quand une personne est à l'image.",
+          "failed": "L'outil d'arrière-plan ne s'est pas chargé. Réessaie.",
+          "unreadable": "Cette image est illisible."
+        }
+      },
+      "watch": {
+        "looking": "Je regarde la vidéo : je prends des images sur ton appareil et je les lis…",
+        "moments": "Moments :",
+        "onScreen": "Texte à l’écran :",
+        "noSound": "J’ai lu l’image, pas le son : je ne peux pas dire ce qui est dit ou entendu.",
+        "notVideo": "Cela marche avec une vidéo. Ajoute une vidéo.",
+        "failed": "Ça n’a pas marché. Réessaie.",
+        "stopped": "Arrêté.",
+        "credits": "Pas assez de crédits."
       }
     },
     "threeD": {
@@ -4721,7 +4769,16 @@
         "reset": "Réinitialiser",
         "size": "{w} × {h} × {d} cm · {parts} pièces",
         "note": "Fais glisser pour tourner, pince ou fais défiler pour zoomer. GLB pour toute app 3D et le web, USDZ pour la RA sur iPhone, STL pour une imprimante 3D. C’est un modèle fait de formes, pas un scan à partir de photos.",
-        "why": "Décris un objet et obtiens un modèle 3D à faire tourner, à télécharger en GLB, USDZ (RA sur iPhone) ou STL pour une imprimante 3D."
+        "why": "Décris un objet et obtiens un modèle 3D à faire tourner, à télécharger en GLB, USDZ (RA sur iPhone) ou STL pour une imprimante 3D.",
+        "play": "Lecture",
+        "pause": "Pause",
+        "video": "Vidéo",
+        "filming": "Tournage… {share} %",
+        "vr": "Voir en VR",
+        "videoUnsupported": "Ce navigateur ne peut pas enregistrer de vidéo depuis la page. Essaie Chrome, Edge ou Safari.",
+        "vrReady": "« Voir en VR » te place dedans : un petit objet se tient devant toi à hauteur de table, une pièce ou un bâtiment autour de toi.",
+        "vrNote": "Sur un casque VR (Quest, Vision Pro, Pico), un bouton « Voir en VR » apparaît.",
+        "motionNote": "Demande qu'il « tourne », « oscille » ou du « bois », de la « brique », du « marbre » et les pièces le montrent. « Vidéo » enregistre un tour autour du modèle. Des pièces entières bougent ; un personnage qui marche demande un fournisseur 3D."
       }
     },
     "films": {

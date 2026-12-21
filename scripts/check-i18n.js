@@ -46,6 +46,11 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // The 3D viewer's video button, 2026-12-21: Italian and German say «Video».
+  "it:dashboard.threeD.model.video",
+  "de:dashboard.threeD.model.video",
+  // French says «Pause» for pausing a playback.
+  "fr:dashboard.threeD.model.pause",
   // The Website and Slides landings, translated 2026-12-20: these are the
   // words those languages use themselves — French «Pages», «Photos»,
   // «Photo», «Images»; German «Design», «Modern», «Neon»; Italian «Neon».

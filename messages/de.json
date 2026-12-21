@@ -3849,7 +3849,27 @@
           "notFound": "Ich habe keinen gleichmäßigen Hintergrund gefunden. Erhöhe die Toleranz oder nimm ein Foto mit schlichtem Hintergrund.",
           "done": "{share} % des Bildes wurden als Hintergrund entfernt."
         },
-        "placeholder": "Sag, was passieren soll, z. B. „schwarz-weiß“, „Hintergrund entfernen“…"
+        "placeholder": "Sag, was passieren soll, z. B. „schwarz-weiß“, „Hintergrund entfernen“…",
+        "objects": {
+          "title": "Objekte",
+          "erase": "Etwas entfernen",
+          "add": "Objekt hinzufügen",
+          "eraseHint": "Male mit Finger oder Maus über das, was weg soll. Rot zeigt, was entfernt wird.",
+          "brush": "Pinselgröße",
+          "eraseNow": "Entfernen",
+          "clear": "Strich löschen",
+          "cancel": "Abbrechen",
+          "placeHint": "Zieh das Objekt an die gewünschte Stelle und wähle die Größe.",
+          "size": "Größe",
+          "placeNow": "Einfügen",
+          "paintFirst": "Male zuerst über das, was entfernt werden soll.",
+          "tooLarge": "Der Strich ist zu groß. Entferne ein Stück nach dem anderen.",
+          "erased": "Fertig. Gefällt es dir nicht, drück auf Rückgängig.",
+          "keptWhole": "Ich konnte das Objekt nicht vom Hintergrund trennen, es kommt ganz hinein.",
+          "placed": "Das Objekt ist im Foto.",
+          "note": "Läuft auf deinem Gerät, kostenlos. Die Lücke wird mit Stücken aus der Umgebung gefüllt: sauber bei Himmel, Sand, Gras und Wänden; bei Gesichtern und geraden Linien kann eine Naht sichtbar sein.",
+          "filling": "Entferne… {share}%"
+        }
       }
     },
     "automations": {
@@ -4656,7 +4676,35 @@
           "warm": "Warm",
           "cool": "Kühl"
         },
-        "what": "Schneide Clips, mach es hochkant für Shorts und Reels, füg eine Bildunterschrift oder einen Filter hinzu. Alles passiert auf deinem Gerät, kostenlos, und das Video wird nie hochgeladen."
+        "what": "Schneide Clips, mach es hochkant für Shorts und Reels, füg eine Bildunterschrift oder einen Filter hinzu. Alles passiert auf deinem Gerät, kostenlos, und das Video wird nie hochgeladen.",
+        "upscale": "2× vergrößern",
+        "upscaleNote": "Doppelt so viele Pixel je Seite, geglättet (bis 4K): wirkt scharf auf großen Bildschirmen, fügt aber keine Details hinzu, die nicht gefilmt wurden. Dafür braucht es einen Videoanbieter.",
+        "background": {
+          "title": "Hintergrund",
+          "none": "Wie er ist",
+          "blur": "Unscharf",
+          "image": "Eigenes Bild",
+          "colour": "Farbe {colour}",
+          "pick": "Farbe wählen",
+          "look": "Auf diesem Bild ansehen",
+          "looking": "Ich schaue…",
+          "still": "So wird es aussehen. «Erstellen» nimmt den Clip auf.",
+          "stillAlt": "Das Bild mit dem neuen Hintergrund",
+          "note": "Findet die Person in jedem Bild und ändert, was hinter ihr ist, auf deinem Gerät, kostenlos. Gemacht für Menschen: ein Auto, ein Tier oder ein Produkt wird nicht erkannt.",
+          "noPerson": "In den meisten Bildern war keine Person zu finden, darum blieb der Hintergrund fast gleich. Es funktioniert, wenn eine Person im Bild ist.",
+          "failed": "Das Hintergrund-Werkzeug wurde nicht geladen. Versuch es noch einmal.",
+          "unreadable": "Dieses Bild lässt sich nicht lesen."
+        }
+      },
+      "watch": {
+        "looking": "Ich sehe mir das Video an: Einzelbilder auf deinem Gerät, dann lese ich sie…",
+        "moments": "Momente:",
+        "onScreen": "Text im Bild:",
+        "noSound": "Ich habe das Bild gelesen, nicht den Ton: Was gesagt oder gehört wird, kann ich nicht sagen.",
+        "notVideo": "Das geht mit einem Video. Füg ein Video hinzu.",
+        "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+        "stopped": "Gestoppt.",
+        "credits": "Nicht genug Credits."
       }
     },
     "threeD": {
@@ -4721,7 +4769,16 @@
         "reset": "Zurücksetzen",
         "size": "{w} × {h} × {d} cm · {parts} Teile",
         "note": "Ziehen zum Drehen, Zoomen mit zwei Fingern oder dem Mausrad. GLB für jede 3D-App und das Web, USDZ für AR auf dem iPhone, STL für den 3D-Drucker. Ein Modell aus Formen, kein Scan aus Fotos.",
-        "why": "Beschreibe ein Objekt und erhalte ein drehbares 3D-Modell zum Herunterladen als GLB, USDZ (AR auf dem iPhone) oder STL für den 3D-Drucker."
+        "why": "Beschreibe ein Objekt und erhalte ein drehbares 3D-Modell zum Herunterladen als GLB, USDZ (AR auf dem iPhone) oder STL für den 3D-Drucker.",
+        "play": "Abspielen",
+        "pause": "Anhalten",
+        "video": "Video",
+        "filming": "Filme… {share}%",
+        "vr": "In VR ansehen",
+        "videoUnsupported": "Dieser Browser kann kein Video von der Seite aufnehmen. Versuch es mit Chrome, Edge oder Safari.",
+        "vrReady": "Mit «In VR ansehen» bist du mittendrin: ein kleines Objekt steht in Tischhöhe vor dir, ein Raum oder Gebäude um dich herum.",
+        "vrNote": "Auf einer VR-Brille (Quest, Vision Pro, Pico) erscheint ein Knopf «In VR ansehen».",
+        "motionNote": "Bitte um «drehen», «schwingen» oder um «Holz», «Ziegel», «Marmor», und die Teile zeigen es. «Video» nimmt eine Runde um das Modell auf. Ganze Teile bewegen sich; eine laufende Figur braucht einen 3D-Anbieter."
       }
     },
     "films": {

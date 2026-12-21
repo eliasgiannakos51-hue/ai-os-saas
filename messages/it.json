@@ -3849,7 +3849,27 @@
           "notFound": "Non ho trovato uno sfondo uniforme. Alza la tolleranza o prova una foto con sfondo semplice.",
           "done": "Il {share}% dell’immagine è stato tolto come sfondo."
         },
-        "placeholder": "Di’ cosa fare, ad es. «bianco e nero», «togli lo sfondo»…"
+        "placeholder": "Di’ cosa fare, ad es. «bianco e nero», «togli lo sfondo»…",
+        "objects": {
+          "title": "Oggetti",
+          "erase": "Cancella qualcosa",
+          "add": "Aggiungi un oggetto",
+          "eraseHint": "Dipingi con il dito o il mouse su ciò che deve sparire. Il rosso mostra cosa verrà cancellato.",
+          "brush": "Dimensione pennello",
+          "eraseNow": "Cancellalo",
+          "clear": "Pulisci il tratto",
+          "cancel": "Annulla",
+          "placeHint": "Trascina l'oggetto dove vuoi e scegli la dimensione.",
+          "size": "Dimensione",
+          "placeNow": "Incollalo",
+          "paintFirst": "Prima dipingi su ciò che vuoi cancellare.",
+          "tooLarge": "Il tratto è troppo grande. Cancella un pezzo alla volta.",
+          "erased": "Fatto. Se non ti piace, premi Annulla.",
+          "keptWhole": "Non sono riuscito a separare l'oggetto dallo sfondo, quindi entra intero.",
+          "placed": "L'oggetto è nella foto.",
+          "note": "Funziona sul tuo dispositivo, gratis. Il vuoto si riempie con pezzi dell'immagine intorno: pulito su cielo, sabbia, erba e muri; su volti e linee dritte può vedersi una cucitura.",
+          "filling": "Cancello… {share}%"
+        }
       }
     },
     "automations": {
@@ -4656,7 +4676,35 @@
           "warm": "Caldo",
           "cool": "Freddo"
         },
-        "what": "Taglia clip, rendilo verticale per Shorts e Reels, aggiungi una didascalia o un filtro. Tutto avviene sul tuo dispositivo, gratis, e il video non viene mai caricato."
+        "what": "Taglia clip, rendilo verticale per Shorts e Reels, aggiungi una didascalia o un filtro. Tutto avviene sul tuo dispositivo, gratis, e il video non viene mai caricato.",
+        "upscale": "Ingrandisci 2×",
+        "upscaleNote": "Il doppio dei pixel per lato, levigati (fino a 4K): si vede nitido su uno schermo grande, ma non aggiunge dettagli che non sono stati ripresi. Per quello serve un fornitore video.",
+        "background": {
+          "title": "Sfondo",
+          "none": "Così com'è",
+          "blur": "Sfoca",
+          "image": "Una tua immagine",
+          "colour": "Colore {colour}",
+          "pick": "Scegli un colore",
+          "look": "Guardalo su questo fotogramma",
+          "looking": "Guardo…",
+          "still": "Ecco come apparirà. «Crea» registra la clip.",
+          "stillAlt": "Il fotogramma con il nuovo sfondo",
+          "note": "Trova la persona in ogni fotogramma e cambia ciò che c'è dietro, sul tuo dispositivo, gratis. È fatto per le persone: un'auto, un animale o un prodotto non viene scontornato.",
+          "noPerson": "Non ho trovato nessuno nella maggior parte dei fotogrammi, quindi lo sfondo è rimasto quasi uguale. Funziona quando c'è una persona in scena.",
+          "failed": "Lo strumento sfondo non si è caricato. Riprova.",
+          "unreadable": "Questa immagine non si legge."
+        }
+      },
+      "watch": {
+        "looking": "Guardo il video: prendo dei fotogrammi sul tuo dispositivo e li leggo…",
+        "moments": "Momenti:",
+        "onScreen": "Testo sullo schermo:",
+        "noSound": "Ho letto l’immagine, non l’audio: non posso dire cosa si dice o si sente.",
+        "notVideo": "Funziona con un video. Aggiungi un video.",
+        "failed": "Non è andato. Riprova.",
+        "stopped": "Interrotto.",
+        "credits": "Crediti insufficienti."
       }
     },
     "threeD": {
@@ -4721,7 +4769,16 @@
         "reset": "Reimposta",
         "size": "{w} × {h} × {d} cm · {parts} parti",
         "note": "Trascina per ruotarlo, pizzica o scorri per lo zoom. GLB per qualsiasi app 3D e il web, USDZ per la realtà aumentata su iPhone, STL per una stampante 3D. È un modello fatto di forme, non una scansione da foto.",
-        "why": "Descrivi un oggetto e ottieni un modello 3D da ruotare, da scaricare come GLB, USDZ (realtà aumentata su iPhone) o STL per una stampante 3D."
+        "why": "Descrivi un oggetto e ottieni un modello 3D da ruotare, da scaricare come GLB, USDZ (realtà aumentata su iPhone) o STL per una stampante 3D.",
+        "play": "Riproduci",
+        "pause": "Pausa",
+        "video": "Video",
+        "filming": "Registro… {share}%",
+        "vr": "Guarda in VR",
+        "videoUnsupported": "Questo browser non può registrare video dalla pagina. Prova Chrome, Edge o Safari.",
+        "vrReady": "«Guarda in VR» ti porta dentro: un oggetto piccolo sta davanti a te all'altezza di un tavolo, una stanza o un edificio intorno a te.",
+        "vrNote": "Su un visore VR (Quest, Vision Pro, Pico) compare un pulsante «Guarda in VR».",
+        "motionNote": "Chiedi che «giri», «oscilli» o «legno», «mattoni», «marmo» e i pezzi lo mostrano. «Video» registra un giro intorno al modello. Si muovono pezzi interi; un personaggio che cammina richiede un fornitore 3D."
       }
     },
     "films": {

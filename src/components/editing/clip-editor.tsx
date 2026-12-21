@@ -2,9 +2,10 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Download, Flag, Scissors, Trash2 } from "lucide-react";
+import { Download, Eye, Flag, ImagePlus, Scissors, Trash2 } from "lucide-react";
 import { FILTERS, FILTER_CSS, MAX_CLIPS, clampClip, editFromWords, formatTime, type Clip, type ClipFilter } from "@/lib/editing/clips";
 import { recordClip } from "@/lib/editing/record";
+import { BACKGROUND_COLOURS, backgroundFromWords, composeFrame, loadSegmenter, type Background } from "@/lib/editing/background";
 
 export type ClipEditorHandle = { applyWords: (text: string) => "done" | "unknown" };
 type Made = { url: string; name: string };
@@ -31,6 +32,12 @@ export const ClipEditor = forwardRef<ClipEditorHandle, { file: File; onSay: (tex
   const [progress, setProgress] = useState(0);
   const [made, setMade] = useState<Record<number, Made>>({});
   const abortRef = useRef<AbortController | null>(null);
+  // THE BACKGROUND AND THE SIZE (2026-12-21, the owner's list: 135 and 137; lib/editing/background.ts).
+  const [background, setBackground] = useState<Background>({ kind: "none" });
+  const [colour, setColour] = useState<string>(BACKGROUND_COLOURS[2]);
+  const [upscale, setUpscale] = useState(false);
+  const [still, setStill] = useState("");
+  const [looking, setLooking] = useState(false);
 
   useEffect(() => {
     const url = URL.createObjectURL(file);
@@ -62,12 +69,21 @@ export const ClipEditor = forwardRef<ClipEditorHandle, { file: File; onSay: (tex
 
   useImperativeHandle(ref, () => ({
     applyWords(text: string) {
+      const bg = backgroundFromWords(text);
+      if (bg) {
+        setBackground(bg);
+        if (bg.kind === "colour") setColour(bg.colour);
+        setMade({});
+        setStill("");
+        return "done";
+      }
       const edit = editFromWords(text, duration);
       if (!edit) return "unknown";
       if (edit.kind === "cut") add([edit.clip]);
       else if (edit.kind === "parts") add(edit.clips);
       else if (edit.kind === "vertical") setVertical(edit.on);
       else if (edit.kind === "filter") setFilter(edit.filter);
+      else if (edit.kind === "upscale") setUpscale(edit.on);
       else setCaption(edit.text);
       setMade({});
       return "done";
@@ -82,15 +98,63 @@ export const ClipEditor = forwardRef<ClipEditorHandle, { file: File; onSay: (tex
     const controller = new AbortController();
     abortRef.current = controller;
     try {
-      const out = await recordClip(src, clip, { vertical, filter, caption }, setProgress, controller.signal);
+      const out = await recordClip(src, clip, { vertical, filter, caption, background, upscale }, setProgress, controller.signal);
       const base = file.name.replace(/\.[^.]+$/, "") || "video";
-      setMade((m) => ({ ...m, [index]: { url: URL.createObjectURL(out.blob), name: `${base}-${index + 1}${vertical ? "-9x16" : ""}.${out.ext}` } }));
+      setMade((m) => ({ ...m, [index]: { url: URL.createObjectURL(out.blob), name: `${base}-${index + 1}${vertical ? "-9x16" : ""}${upscale ? "-2x" : ""}.${out.ext}` } }));
       onSay(t("made", { n: index + 1, format: out.ext.toUpperCase() }));
+      if (out.noPerson) onSay(t("background.noPerson"));
     } catch (err) {
       onSay(controller.signal.aborted ? t("stopped") : (err as Error).message === "no_recorder" ? t("unsupported") : t("failed"));
     } finally {
       setBusy(null);
       abortRef.current = null;
+    }
+  }
+
+  function chooseBackground(next: Background) {
+    setBackground(next);
+    setMade({});
+    setStill("");
+  }
+
+  /** The frame on screen with the chosen background, so the person sees it before a clip is made. */
+  async function lookAtFrame() {
+    const video = videoRef.current;
+    if (!video || background.kind === "none" || looking) return;
+    setLooking(true);
+    try {
+      const segmenter = await loadSegmenter();
+      const canvas = document.createElement("canvas");
+      const w = video.videoWidth, h = video.videoHeight;
+      const scale = Math.min(1, 960 / Math.max(w, h));
+      canvas.width = Math.round(w * scale);
+      canvas.height = Math.round(h * scale);
+      const out = composeFrame(
+        canvas.getContext("2d")!,
+        video,
+        { sx: 0, sy: 0, sw: w, sh: h, outW: canvas.width, outH: canvas.height },
+        background,
+        segmenter,
+        FILTER_CSS[filter],
+        { alpha: null, ms: -1 },
+        { mask: document.createElement("canvas"), person: document.createElement("canvas") }
+      );
+      segmenter.close();
+      setStill(canvas.toDataURL("image/jpeg", 0.85));
+      if (out.share < 0.02) onSay(t("background.noPerson"));
+    } catch {
+      onSay(t("background.failed"));
+    } finally {
+      setLooking(false);
+    }
+  }
+
+  async function chooseImage(f: File) {
+    try {
+      const image = await createImageBitmap(f);
+      chooseBackground({ kind: "image", image });
+    } catch {
+      onSay(t("background.unreadable"));
     }
   }
 
@@ -118,6 +182,13 @@ export const ClipEditor = forwardRef<ClipEditorHandle, { file: File; onSay: (tex
           <span className="text-xs text-muted">{t("length", { length: formatTime(duration) })}</span>
         </div>
         <p className="text-[11px] text-muted">{t("how")}</p>
+        {still ? (
+          <figure className="space-y-1" data-testid="clip-background-still">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a data: URL drawn on the device, not an asset to optimise */}
+            <img src={still} alt={t("background.stillAlt")} className="max-h-[30vh] rounded-item" />
+            <figcaption className="text-[11px] text-muted">{t("background.still")}</figcaption>
+          </figure>
+        ) : null}
       </div>
       <div className="w-full shrink-0 space-y-4 overflow-y-auto lg:w-72">
         <section className="space-y-2">
@@ -133,10 +204,59 @@ export const ClipEditor = forwardRef<ClipEditorHandle, { file: File; onSay: (tex
               </button>
             ))}
           </div>
+          <label className="flex min-h-[44px] items-center gap-2 text-xs text-foreground">
+            <input type="checkbox" checked={upscale} onChange={(e) => { setUpscale(e.target.checked); setMade({}); }} data-testid="clip-upscale" className="accent-foreground" />
+            {t("upscale")}
+          </label>
+          {upscale ? <p className="text-[11px] text-muted">{t("upscaleNote")}</p> : null}
           <label className="block text-xs text-muted">
             {t("caption")}
             <input value={caption} maxLength={120} onChange={(e) => { setCaption(e.target.value); setMade({}); }} className="input mt-1 min-h-[44px] w-full" data-testid="clip-caption" />
           </label>
+        </section>
+        <section className="space-y-2" data-testid="clip-background">
+          <p className="text-xs font-semibold text-foreground">{t("background.title")}</p>
+          <div className="flex flex-wrap gap-1">
+            <button type="button" aria-pressed={background.kind === "none"} onClick={() => chooseBackground({ kind: "none" })} className={`${chip} ${background.kind === "none" ? "ring-1 ring-foreground" : ""}`}>
+              {t("background.none")}
+            </button>
+            <button type="button" aria-pressed={background.kind === "blur"} onClick={() => chooseBackground({ kind: "blur" })} className={`${chip} ${background.kind === "blur" ? "ring-1 ring-foreground" : ""}`} data-testid="clip-background-blur">
+              {t("background.blur")}
+            </button>
+            <label className={`${chip} cursor-pointer ${background.kind === "image" ? "ring-1 ring-foreground" : ""}`} data-testid="clip-background-image">
+              <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+              {t("background.image")}
+              <input type="file" accept="image/png,image/jpeg,image/webp" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void chooseImage(f); e.target.value = ""; }} />
+            </label>
+          </div>
+          <div className="flex flex-wrap items-center gap-1">
+            {BACKGROUND_COLOURS.map((c) => (
+              <button
+                key={c}
+                type="button"
+                aria-label={t("background.colour", { colour: c })}
+                aria-pressed={background.kind === "colour" && background.colour === c}
+                onClick={() => { setColour(c); chooseBackground({ kind: "colour", colour: c }); }}
+                className={`h-11 w-11 rounded-full border border-border ${background.kind === "colour" && background.colour === c ? "ring-2 ring-foreground" : ""}`}
+                style={{ background: c }}
+              />
+            ))}
+            <input
+              type="color"
+              value={colour}
+              aria-label={t("background.pick")}
+              onChange={(e) => { setColour(e.target.value); chooseBackground({ kind: "colour", colour: e.target.value }); }}
+              className="h-11 w-11 cursor-pointer rounded-full border border-border bg-transparent"
+              data-testid="clip-background-colour"
+            />
+          </div>
+          {background.kind !== "none" ? (
+            <button type="button" disabled={looking} onClick={() => void lookAtFrame()} className={chip} data-testid="clip-background-look">
+              <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+              {looking ? t("background.looking") : t("background.look")}
+            </button>
+          ) : null}
+          <p className="text-[11px] text-muted">{t("background.note")}</p>
         </section>
         <section className="space-y-2">
           <p className="text-xs font-semibold text-foreground">{t("list", { count: clips.length })}</p>

@@ -92,3 +92,6 @@ prod-audit/
 #
 # Read them where they are written. Re-run the bot to get current ones.
 bot-report/
+
+# The MediaPipe runtime, copied from node_modules on install (scripts/copy-vision-wasm.mjs)
+/public/vendor/mediapipe/

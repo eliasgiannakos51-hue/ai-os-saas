@@ -3849,7 +3849,27 @@
           "notFound": "Não encontrei um fundo uniforme. Sobe a tolerância ou experimenta uma foto com fundo simples.",
           "done": "{share}% da imagem foi retirado como fundo."
         },
-        "placeholder": "Diz o que fazer, p. ex. «preto e branco», «tirar o fundo»…"
+        "placeholder": "Diz o que fazer, p. ex. «preto e branco», «tirar o fundo»…",
+        "objects": {
+          "title": "Objetos",
+          "erase": "Apagar algo",
+          "add": "Adicionar um objeto",
+          "eraseHint": "Pinte com o dedo ou o rato sobre o que deve sair. O vermelho mostra o que será apagado.",
+          "brush": "Tamanho do pincel",
+          "eraseNow": "Apagar",
+          "clear": "Limpar o traço",
+          "cancel": "Cancelar",
+          "placeHint": "Arraste o objeto para onde quiser e escolha o tamanho.",
+          "size": "Tamanho",
+          "placeNow": "Colar",
+          "paintFirst": "Primeiro pinte sobre o que quer apagar.",
+          "tooLarge": "O traço é grande demais. Apague uma parte de cada vez.",
+          "erased": "Feito. Se não gostar, carregue em Anular.",
+          "keptWhole": "Não consegui separar o objeto do fundo, por isso entra inteiro.",
+          "placed": "O objeto está na foto.",
+          "note": "Funciona no seu dispositivo, grátis. O espaço é preenchido com partes da imagem à volta: limpo em céu, areia, relva e paredes; em rostos e linhas retas pode notar-se uma costura.",
+          "filling": "A apagar… {share}%"
+        }
       }
     },
     "automations": {
@@ -4656,7 +4676,35 @@
           "warm": "Quente",
           "cool": "Frio"
         },
-        "what": "Corta excertos, põe-no na vertical para Shorts e Reels, junta uma legenda ou um filtro. Tudo acontece no teu dispositivo, de graça, e o vídeo nunca é enviado."
+        "what": "Corta excertos, põe-no na vertical para Shorts e Reels, junta uma legenda ou um filtro. Tudo acontece no teu dispositivo, de graça, e o vídeo nunca é enviado.",
+        "upscale": "Ampliar 2×",
+        "upscaleNote": "O dobro dos píxeis de cada lado, suavizados (até 4K): fica nítido num ecrã grande, mas não acrescenta detalhes que não foram filmados. Isso precisa de um fornecedor de vídeo.",
+        "background": {
+          "title": "Fundo",
+          "none": "Como está",
+          "blur": "Desfocar",
+          "image": "Uma imagem sua",
+          "colour": "Cor {colour}",
+          "pick": "Escolher cor",
+          "look": "Ver neste fotograma",
+          "looking": "A ver…",
+          "still": "É assim que vai ficar. «Criar» grava o clipe.",
+          "stillAlt": "O fotograma com o novo fundo",
+          "note": "Encontra a pessoa em cada fotograma e muda o que está atrás dela, no seu dispositivo, grátis. É feito para pessoas: um carro, um animal ou um produto não é recortado.",
+          "noPerson": "Não encontrei ninguém na maioria dos fotogramas, por isso o fundo ficou quase igual. Funciona quando aparece uma pessoa.",
+          "failed": "A ferramenta de fundo não carregou. Tente outra vez.",
+          "unreadable": "Essa imagem não pode ser lida."
+        }
+      },
+      "watch": {
+        "looking": "A ver o vídeo: tiro fotogramas no teu dispositivo e leio-os…",
+        "moments": "Momentos:",
+        "onScreen": "Texto no ecrã:",
+        "noSound": "Li a imagem, não o som: não posso dizer o que se diz ou ouve.",
+        "notVideo": "Isto funciona com um vídeo. Junta um vídeo.",
+        "failed": "Não resultou. Tenta outra vez.",
+        "stopped": "Parado.",
+        "credits": "Não há créditos suficientes."
       }
     },
     "threeD": {
@@ -4721,7 +4769,16 @@
         "reset": "Repor",
         "size": "{w} × {h} × {d} cm · {parts} peças",
         "note": "Arrasta para rodar, aperta ou desliza para fazer zoom. GLB para qualquer app 3D e a web, USDZ para RA no iPhone, STL para impressora 3D. É um modelo feito de formas, não uma digitalização a partir de fotos.",
-        "why": "Descreve um objeto e obtém um modelo 3D que podes rodar, para descarregar como GLB, USDZ (RA no iPhone) ou STL para impressora 3D."
+        "why": "Descreve um objeto e obtém um modelo 3D que podes rodar, para descarregar como GLB, USDZ (RA no iPhone) ou STL para impressora 3D.",
+        "play": "Reproduzir",
+        "pause": "Pausa",
+        "video": "Vídeo",
+        "filming": "A gravar… {share}%",
+        "vr": "Ver em VR",
+        "videoUnsupported": "Este navegador não consegue gravar vídeo da página. Experimente o Chrome, o Edge ou o Safari.",
+        "vrReady": "«Ver em VR» põe-no lá dentro: um objeto pequeno fica à sua frente à altura de uma mesa, uma sala ou um edifício à sua volta.",
+        "vrNote": "Num óculos VR (Quest, Vision Pro, Pico) aparece um botão «Ver em VR».",
+        "motionNote": "Peça que «gire», «balance» ou «madeira», «tijolo», «mármore» e as peças mostram-no. «Vídeo» grava uma volta à volta do modelo. Movem-se peças inteiras; uma personagem que anda precisa de um fornecedor 3D."
       }
     },
     "films": {

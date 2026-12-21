@@ -55,7 +55,8 @@ const editor = code("src/components/editing/clip-editor.tsx");
 const shell = code("src/components/editing/editing-shell.tsx");
 ok("recorded from its own element, so the preview keeps its sound", /const video = document\.createElement\("video"\);/.test(rec) && /createMediaElementSource\(video\)/.test(rec));
 ok("the clip stops at its end", /video\.currentTime >= clip\.end\) return resolve\(\)/.test(rec));
-ok("nothing is fetched or uploaded", !/fetch\(/.test(rec) && !/fetch\(/.test(editor) && !/fetch\(/.test(shell));
+// The shell's one request (2026-12-21) is «τι δείχνει»: a few frames to api/editing/watch, asked for in words. A clip never leaves.
+ok("a clip is never fetched or uploaded; the shell's only request is the frames for «τι δείχνει»", !/fetch\(/.test(rec) && !/fetch\(/.test(editor) && (shell.match(/fetch\(/g) ?? []).length === 1 && /fetch\("\/api\/editing\/watch"/.test(shell));
 ok("a video is attached with the field's «+»", /attach=\{\{\s*accept: "video\/\*,audio\/\*"/.test(shell));
 ok("a change to the look or the clips throws away files made the old way", (editor.match(/setMade\(\{\}\)/g) ?? []).length >= 5);
 

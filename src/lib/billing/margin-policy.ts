@@ -283,6 +283,8 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   audioCompose: "audio_compose",
   // A lesson, test, flashcards or study plan written as data in Learn.
   learnLesson: "learn_lesson",
+  // What a person's own video shows, read from its frames in Editing.
+  videoWatch: "video_watch",
   // A contract read, compared or checked in Contracts.
   contractReview: "contract_review",
   // A 3D model built from shapes, shown and exported in the browser.

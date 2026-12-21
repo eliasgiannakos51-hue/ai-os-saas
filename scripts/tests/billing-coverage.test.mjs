@@ -203,6 +203,9 @@ const ROUTED = {
   "src/app/api/3d/compose/route.ts": {
     note: "A 3D model from words, without a 3D provider (2026-12-19, the owner's list of 510): one forced-tool build_model call; reserved on the model3d estimate before the model, settled as model_3d on what was used — also when the answer is unusable. The browser builds and exports the model; nothing else is spent.",
   },
+  "src/app/api/editing/watch/route.ts": {
+    note: "What a person's own video shows (2026-12-21, the owner's list of 510, number 366): one forced-tool describe_video call over up to twelve frames the page took; reserved on the videoWatch estimate before the model, settled as video_watch on what was used — also when the answer is unusable. The video never leaves the device; nothing else is spent.",
+  },
   "src/app/api/learn/route.ts": {
     note: "A lesson, a test, flashcards or a study plan (2026-12-20, the owner's list of 510, the new Learn tile): one forced-tool write_lesson call; reserved on the learnLesson estimate before the model, settled as learn_lesson on what was used — also when the answer is unusable, since the call was made. The page grades the answers and writes the calendar file itself; nothing else is spent.",
   },

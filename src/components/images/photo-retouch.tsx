@@ -2,7 +2,8 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Download, RotateCcw, Undo2 } from "lucide-react";
+import { Brush, Download, ImagePlus, RotateCcw, Undo2 } from "lucide-react";
+import { MAX_FILL_PIXELS, PLACE_OUTLINE, fillRegion, paint, placeObject } from "@/lib/images/objects";
 import {
   STYLES,
   adjust,
@@ -39,6 +40,18 @@ export const PhotoRetouch = forwardRef<PhotoRetouchHandle, { file: File; onSay: 
   const [tolerance, setTolerance] = useState(30);
   const [cut, setCut] = useState<Pixels | null>(null);
   const current = steps[steps.length - 1] ?? null;
+  // OBJECTS (2026-12-21, numbers 108 and 109 of the owner's list; lib/images/objects.ts).
+  // «erase»: the person paints over what should go, the overlay shows the stroke, «Σβήσ' το» fills it.
+  // «place»: a second photo, cut from its background, dragged and sized over this one, then pasted.
+  const [mode, setMode] = useState<"erase" | "place" | null>(null);
+  const [brush, setBrush] = useState(24);
+  const [painted, setPainted] = useState(0);
+  const [progress, setProgress] = useState<number | null>(null);
+  const [piece, setPiece] = useState<Pixels | null>(null);
+  const [place, setPlace] = useState({ x: 0, y: 0, width: 200 });
+  const overlayRef = useRef<HTMLCanvasElement | null>(null);
+  const maskRef = useRef<Uint8Array | null>(null);
+  const drawingRef = useRef(false);
 
   useEffect(() => {
     let alive = true;
@@ -88,6 +101,138 @@ export const PhotoRetouch = forwardRef<PhotoRetouchHandle, { file: File; onSay: 
     }, 30);
   }
 
+  /** Where on the photo a pointer is, in the photo's own pixels. */
+  function toPhoto(e: React.PointerEvent<HTMLCanvasElement>) {
+    const c = e.currentTarget;
+    const rect = c.getBoundingClientRect();
+    return { x: ((e.clientX - rect.left) * c.width) / rect.width, y: ((e.clientY - rect.top) * c.height) / rect.height };
+  }
+
+  function drawOverlay(next?: { x: number; y: number; width: number }) {
+    const o = overlayRef.current;
+    if (!o || !current) return;
+    o.width = current.width;
+    o.height = current.height;
+    const ctx = o.getContext("2d")!;
+    ctx.clearRect(0, 0, o.width, o.height);
+    if (mode === "erase" && maskRef.current) {
+      const img = ctx.createImageData(o.width, o.height);
+      const m = maskRef.current;
+      for (let i = 0; i < m.length; i++)
+        if (m[i]) {
+          img.data[i * 4] = 239;
+          img.data[i * 4 + 1] = 68;
+          img.data[i * 4 + 2] = 68;
+          img.data[i * 4 + 3] = 140;
+        }
+      ctx.putImageData(img, 0, 0);
+    }
+    if (mode === "place" && piece) {
+      const at = next ?? place;
+      const c = document.createElement("canvas");
+      c.width = piece.width;
+      c.height = piece.height;
+      c.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(piece.data), piece.width, piece.height), 0, 0);
+      const h = (at.width * piece.height) / piece.width;
+      ctx.drawImage(c, at.x - at.width / 2, at.y - h / 2, at.width, h);
+      ctx.strokeStyle = PLACE_OUTLINE;
+      ctx.setLineDash([8, 6]);
+      ctx.lineWidth = Math.max(2, o.width / 400);
+      ctx.strokeRect(at.x - at.width / 2, at.y - h / 2, at.width, h);
+    }
+  }
+
+  useEffect(() => {
+    drawOverlay();
+    // The overlay follows the photo, the mode and the piece; drawOverlay reads them.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [current, mode, piece]);
+
+  function startErase() {
+    if (!current) return;
+    maskRef.current = new Uint8Array(current.width * current.height);
+    setPainted(0);
+    setMode("erase");
+  }
+
+  function onPointer(e: React.PointerEvent<HTMLCanvasElement>, kind: "down" | "move" | "up") {
+    if (!current || !mode) return;
+    if (kind === "down") {
+      drawingRef.current = true;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    }
+    if (kind === "up") {
+      drawingRef.current = false;
+      return;
+    }
+    if (!drawingRef.current) return;
+    const at = toPhoto(e);
+    if (mode === "erase" && maskRef.current) {
+      paint(maskRef.current, current.width, current.height, at.x, at.y, Math.round((brush * current.width) / 1000));
+      let n = 0;
+      for (const v of maskRef.current) n += v;
+      setPainted(n);
+      drawOverlay();
+    } else if (mode === "place") {
+      const next = { ...place, x: at.x, y: at.y };
+      setPlace(next);
+      drawOverlay(next);
+    }
+  }
+
+  async function eraseNow() {
+    if (!current || !maskRef.current || busy) return;
+    if (painted === 0) return onSay(t("objects.paintFirst"));
+    if (painted > MAX_FILL_PIXELS) return onSay(t("objects.tooLarge"));
+    setBusy(true);
+    setProgress(0);
+    try {
+      const out = await fillRegion(current, maskRef.current, 7, (share) => setProgress(share));
+      if (out) {
+        setSteps((s) => [...s, out.pixels]);
+        onSay(t("objects.erased"));
+      }
+    } finally {
+      setBusy(false);
+      setProgress(null);
+      setMode(null);
+      maskRef.current = null;
+      setPainted(0);
+    }
+  }
+
+  async function choosePiece(f: File) {
+    if (!current) return;
+    try {
+      const bitmap = await createImageBitmap(f);
+      const scale = Math.min(1, (current.width * 0.6) / bitmap.width, (current.height * 0.6) / bitmap.height, 1200 / Math.max(bitmap.width, bitmap.height));
+      const w = Math.max(1, Math.round(bitmap.width * scale)), h = Math.max(1, Math.round(bitmap.height * scale));
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const ctx = c.getContext("2d")!;
+      ctx.drawImage(bitmap, 0, 0, w, h);
+      const px: Pixels = { data: ctx.getImageData(0, 0, w, h).data, width: w, height: h };
+      const { pixels, cleared } = removeBackground(px, tolerance);
+      // A photo whose background could not be told apart goes in whole, and the page says so.
+      setPiece(cleared >= 0.03 ? pixels : px);
+      if (cleared < 0.03) onSay(t("objects.keptWhole"));
+      const start = { x: current.width / 2, y: current.height / 2, width: Math.round(Math.min(w, current.width * 0.35)) };
+      setPlace(start);
+      setMode("place");
+    } catch {
+      onSay(t("unreadable"));
+    }
+  }
+
+  function pasteNow() {
+    if (!piece) return;
+    run((p) => placeObject(p, piece, place.x, place.y, place.width));
+    setMode(null);
+    setPiece(null);
+    onSay(t("objects.placed"));
+  }
+
   function cutBackground() {
     run((p) => {
       const { pixels, cleared } = removeBackground(p, tolerance);
@@ -110,6 +255,11 @@ export const PhotoRetouch = forwardRef<PhotoRetouchHandle, { file: File; onSay: 
       else if (edit.kind === "restore") run(restore);
       else if (edit.kind === "upscale") run(upscale2x);
       else if (edit.kind === "sharpen") run((p) => sharpen(p, 0.8));
+      else if (edit.kind === "erase") {
+        // Words cannot say WHERE: the brush opens, and the page asks for a stroke over it.
+        startErase();
+        onSay(t("objects.paintFirst"));
+      }
       else cutBackground();
       return "done";
     },
@@ -140,7 +290,19 @@ export const PhotoRetouch = forwardRef<PhotoRetouchHandle, { file: File; onSay: 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3 lg:flex-row" data-testid="photo-retouch">
       <div className="flex min-h-0 flex-1 items-center justify-center rounded-card bg-panel p-2">
-        <canvas ref={canvasRef} className="max-h-full max-w-full object-contain" aria-label={file.name} data-testid="photo-retouch-canvas" />
+        <div className="relative inline-flex max-h-full max-w-full">
+          <canvas ref={canvasRef} className="max-h-full max-w-full object-contain" aria-label={file.name} data-testid="photo-retouch-canvas" />
+          {mode ? (
+            <canvas
+              ref={overlayRef}
+              className={`absolute inset-0 h-full w-full touch-none ${mode === "erase" ? "cursor-crosshair" : "cursor-move"}`}
+              onPointerDown={(e) => onPointer(e, "down")}
+              onPointerMove={(e) => onPointer(e, "move")}
+              onPointerUp={(e) => onPointer(e, "up")}
+              data-testid="photo-objects-overlay"
+            />
+          ) : null}
+        </div>
       </div>
       <div className="w-full shrink-0 space-y-4 overflow-y-auto lg:w-64">
         <section className="space-y-2">
@@ -200,6 +362,56 @@ export const PhotoRetouch = forwardRef<PhotoRetouchHandle, { file: File; onSay: 
           </div>
           <p className="text-[11px] text-muted">{t("background.note")}</p>
         </section>
+        <section className="space-y-2" data-testid="photo-objects">
+          <p className="text-xs font-semibold text-foreground">{t("objects.title")}</p>
+          {mode === "erase" ? (
+            <>
+              <p className="text-[11px] text-muted">{t("objects.eraseHint")}</p>
+              <label className="block text-[11px] text-muted">
+                {t("objects.brush")}
+                <input type="range" min={6} max={80} value={brush} onChange={(e) => setBrush(Number(e.target.value))} className="block w-full accent-foreground" />
+              </label>
+              <div className="flex flex-wrap gap-1">
+                <button type="button" disabled={busy || painted === 0} onClick={() => void eraseNow()} className={chip} data-testid="photo-erase-now">{t("objects.eraseNow")}</button>
+                <button type="button" disabled={busy} onClick={() => { maskRef.current = current ? new Uint8Array(current.width * current.height) : null; setPainted(0); drawOverlay(); }} className={chip}>{t("objects.clear")}</button>
+                <button type="button" disabled={busy} onClick={() => { setMode(null); maskRef.current = null; setPainted(0); }} className={chip}>{t("objects.cancel")}</button>
+              </div>
+            </>
+          ) : mode === "place" ? (
+            <>
+              <p className="text-[11px] text-muted">{t("objects.placeHint")}</p>
+              <label className="block text-[11px] text-muted">
+                {t("objects.size")}
+                <input
+                  type="range"
+                  min={Math.max(20, Math.round((current?.width ?? 400) * 0.05))}
+                  max={Math.round((current?.width ?? 400) * 0.9)}
+                  value={place.width}
+                  onChange={(e) => { const next = { ...place, width: Number(e.target.value) }; setPlace(next); drawOverlay(next); }}
+                  className="block w-full accent-foreground"
+                  data-testid="photo-place-size"
+                />
+              </label>
+              <div className="flex flex-wrap gap-1">
+                <button type="button" disabled={busy} onClick={pasteNow} className={chip} data-testid="photo-place-now">{t("objects.placeNow")}</button>
+                <button type="button" disabled={busy} onClick={() => { setMode(null); setPiece(null); }} className={chip}>{t("objects.cancel")}</button>
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-wrap gap-1">
+              <button type="button" disabled={busy || !current} onClick={startErase} className={chip} data-testid="photo-erase">
+                <Brush className="h-3.5 w-3.5" aria-hidden="true" />
+                {t("objects.erase")}
+              </button>
+              <label className={`${chip} cursor-pointer`} data-testid="photo-add">
+                <ImagePlus className="h-3.5 w-3.5" aria-hidden="true" />
+                {t("objects.add")}
+                <input type="file" accept="image/*" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) void choosePiece(f); e.target.value = ""; }} />
+              </label>
+            </div>
+          )}
+          <p className="text-[11px] text-muted">{t("objects.note")}</p>
+        </section>
         <section className="flex flex-wrap gap-1 pt-3">
           <button type="button" disabled={busy || steps.length < 2} onClick={() => setSteps((s) => s.slice(0, -1))} className={chip} data-testid="photo-undo">
             <Undo2 className="h-3.5 w-3.5" aria-hidden="true" />
@@ -216,7 +428,7 @@ export const PhotoRetouch = forwardRef<PhotoRetouchHandle, { file: File; onSay: 
           <button type="button" disabled={busy || !current} onClick={() => download("image/jpeg")} className={chip}>
             JPG
           </button>
-          {busy ? <p className="w-full text-[11px] text-muted">{t("working")}</p> : null}
+          {busy ? <p className="w-full text-[11px] text-muted">{progress !== null ? t("objects.filling", { share: Math.round(progress * 100) }) : t("working")}</p> : null}
         </section>
       </div>
     </div>

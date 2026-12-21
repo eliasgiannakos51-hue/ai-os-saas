@@ -66,6 +66,7 @@ export function partsOf(duration: number, seconds: number): Clip[] {
 }
 
 export type EditWords =
+  | { kind: "upscale"; on: boolean }
   | { kind: "cut"; clip: Clip }
   | { kind: "parts"; clips: Clip[] }
   | { kind: "vertical"; on: boolean }
@@ -83,6 +84,7 @@ export function editFromWords(raw: string, duration: number): EditWords | null {
     const clip = a !== null && b !== null ? clampClip({ start: a, end: b }, duration) : null;
     if (clip) return { kind: "cut", clip };
   }
+  if (/μεγάλωσ|μεγέθυν|2x|2×|upscale|bigger|higher resolution|μεγαλύτερη ανάλυση/.test(t)) return { kind: "upscale", on: !/χωρίς|όχι|no |off/.test(t) };
   const pieces = /(\d+)\s*(?:κομμάτια|μέρη|κλιπ|clips|parts|pieces)/.exec(t);
   if (pieces) return { kind: "parts", clips: equalParts(duration, Number(pieces[1])) };
   const each = /(?:ανά|κάθε|every|of)\s*(\d+)\s*(?:δευτ|sec|s(?![a-z]))|(\d+)\s*(?:άρια|second clips|-second)/.exec(t);
@@ -101,14 +103,22 @@ export function editFromWords(raw: string, duration: number): EditWords | null {
 /**
  * WHERE THE PICTURE GOES in the clip's frame: the whole video for a
  * landscape clip; the centre, cut to 9:16, for a vertical one.
+ *
+ * `upscale` (2026-12-21, the owner's list: 137 «αναβάθμιση ανάλυσης
+ * βίντεο»): twice the pixels each way, smoothed, up to 3840 on the long
+ * side. What that honestly is: a bigger file that plays sharp on a large
+ * screen, NOT detail that was not filmed; inventing detail needs a
+ * provider, and the screen says so (dashboard.editing.clips.upscaleNote).
  */
-export function cropFor(videoW: number, videoH: number, vertical: boolean): { sx: number; sy: number; sw: number; sh: number; outW: number; outH: number } {
+export const MAX_UPSCALED_SIDE = 3840;
+export function cropFor(videoW: number, videoH: number, vertical: boolean, upscale = false): { sx: number; sy: number; sw: number; sh: number; outW: number; outH: number } {
   if (!vertical) {
-    const scale = Math.min(1, 1920 / Math.max(videoW, videoH));
-    return { sx: 0, sy: 0, sw: videoW, sh: videoH, outW: Math.round(videoW * scale / 2) * 2, outH: Math.round(videoH * scale / 2) * 2 };
+    const scale = upscale ? Math.min(2, MAX_UPSCALED_SIDE / Math.max(videoW, videoH)) : Math.min(1, 1920 / Math.max(videoW, videoH));
+    return { sx: 0, sy: 0, sw: videoW, sh: videoH, outW: Math.round((videoW * scale) / 2) * 2, outH: Math.round((videoH * scale) / 2) * 2 };
   }
   const want = 9 / 16;
   const sw = videoW / videoH > want ? videoH * want : videoW;
   const sh = videoW / videoH > want ? videoH : videoW / want;
-  return { sx: (videoW - sw) / 2, sy: (videoH - sh) / 2, sw, sh, outW: 1080, outH: 1920 };
+  // 1080×1920 is what Shorts, Reels and TikTok take; 2× of that is 2160×3840.
+  return { sx: (videoW - sw) / 2, sy: (videoH - sh) / 2, sw, sh, outW: upscale ? 2160 : 1080, outH: upscale ? 3840 : 1920 };
 }

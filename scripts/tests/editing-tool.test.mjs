@@ -44,7 +44,9 @@ check("the rail is there", /data-testid="editing-tools-rail"/.test(shell));
 check("Zoom is inert — disabled, no route behind it", /disabled data-testid="editing-tool-zoom"/.test(shell));
 check("Graphics is inert too", /disabled data-testid="editing-tool-graphics"/.test(shell));
 check("no model/provider call wired to either yet", !/data-testid="editing-tool-(?:zoom|graphics)"[\s\S]{0,400}fetch\(/.test(shell));
-check("in fact there is no fetch( anywhere in this piece — nothing is wired yet", !/fetch\(/.test(shell));
+// Since 2026-12-21 the shell has ONE request: «τι δείχνει» sends a few frames to api/editing/watch
+// (lib/editing/watch.ts). Zoom and Graphics are still wired to nothing.
+check("the shell's only request is the frames for «τι δείχνει», sent from watch()", (shell.match(/fetch\(/g) ?? []).length === 1 && /async function watch\([\s\S]{0,1500}fetch\("\/api\/editing\/watch"/.test(shell));
 check("no third tool beyond the two the directive names (pieces 5-9 are not drawn here)", (shell.match(/data-testid="editing-tool-/g) ?? []).length === 2);
 
 console.log("\n== 3. the workspace opens by default, but is never a dead end ==");
@@ -57,10 +59,12 @@ check("the empty examples reuse the Coming Soon ones already written for Editing
 console.log("\n== 4. still no AI edit — words are read on the device, free (2026-12-19) ==");
 // Changed 2026-12-19: the person's own video can now be cut into clips on
 // the device (components/editing/clip-editor.tsx). The words in the field
-// go to that editor, never to a model or a route; the AI plan (piece 3+)
-// is still not built.
+// go to that editor; the AI plan (piece 3+) is still not built.
+// Changed 2026-12-21: a question about what the video shows («τι δείχνει»,
+// lib/editing/watch.ts isWatchAsk) goes to the paid watch route instead,
+// and only that.
 check("send() without a video says to add one; with one, hands the words to the clip editor", /if \(!file\) \{\s*say\("tool", t\("clips\.attachFirst"\)\);\s*return;\s*\}/.test(shell) && /clipsRef\.current\?\.applyWords\(text\)/.test(shell));
-check("nothing in this shell calls a route or a model", !/fetch\(/.test(shell));
+check("an edit in words never reaches a route: only a question about what it shows does", /if \(isWatchAsk\(text\)\) return void watch\(text\);/.test(shell));
 
 console.log("\n== 5. there is nothing to type into but the shell's own field ==");
 check("no second typable field (file pickers would be allowed, none used here)", !/<textarea\b|<input\b(?![^>]*type="(?:checkbox|radio|file)")/.test(shell));

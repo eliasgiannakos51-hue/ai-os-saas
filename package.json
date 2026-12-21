@@ -7,6 +7,7 @@
     "build": "node scripts/apply-function-limits.mjs && next build",
     "gates": "node scripts/apply-function-limits.mjs --check && node scripts/build-identity.mjs && node scripts/check-mutation-markers.mjs && node scripts/check-mutation-tree.mjs && node scripts/check-i18n.js && npm run test:unit",
     "start": "next start",
+    "postinstall": "node scripts/copy-vision-wasm.mjs",
     "lint": "eslint",
     "i18n:first-run": "node scripts/first-run-strings.mjs --out docs/first-run",
     "i18n:emails": "node scripts/email-strings.mjs --out docs/first-run",

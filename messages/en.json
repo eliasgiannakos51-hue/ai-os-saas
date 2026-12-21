@@ -3849,7 +3849,27 @@
           "notFound": "I found no even background. Raise the tolerance or try a photo with a plain background.",
           "done": "{share}% of the picture was removed as background."
         },
-        "placeholder": "Say what to do, e.g. “black and white”, “remove the background”…"
+        "placeholder": "Say what to do, e.g. “black and white”, “remove the background”…",
+        "objects": {
+          "title": "Objects",
+          "erase": "Erase something",
+          "add": "Add an object",
+          "eraseHint": "Paint with your finger or mouse over whatever should go. Red shows what will be erased.",
+          "brush": "Brush size",
+          "eraseNow": "Erase it",
+          "clear": "Clear the stroke",
+          "cancel": "Cancel",
+          "placeHint": "Drag the object where you want it and choose its size.",
+          "size": "Size",
+          "placeNow": "Paste it",
+          "paintFirst": "First paint over what you want erased.",
+          "tooLarge": "That stroke is too large. Erase one piece at a time.",
+          "erased": "Done. If you don't like it, press Undo.",
+          "keptWhole": "I couldn't tell the object from its background, so it goes in whole.",
+          "placed": "The object is in the photo.",
+          "note": "Runs on your device, free. The gap is filled with pieces of the picture around it: clean on sky, sand, grass and walls; faces and straight lines may show a seam.",
+          "filling": "Erasing… {share}%"
+        }
       }
     },
     "automations": {
@@ -4656,7 +4676,35 @@
           "warm": "Warm",
           "cool": "Cool"
         },
-        "what": "Cut clips, make it vertical for Shorts and Reels, add a caption or a filter. It all happens on your device, free, and the video is never uploaded."
+        "what": "Cut clips, make it vertical for Shorts and Reels, add a caption or a filter. It all happens on your device, free, and the video is never uploaded.",
+        "upscale": "Upscale 2×",
+        "upscaleNote": "Twice the pixels each way, smoothed (up to 4K): it plays sharp on a large screen, but adds no detail that was not filmed. That needs a video provider.",
+        "background": {
+          "title": "Background",
+          "none": "As it is",
+          "blur": "Blur",
+          "image": "Your own picture",
+          "colour": "Colour {colour}",
+          "pick": "Choose a colour",
+          "look": "See it on this frame",
+          "looking": "Looking…",
+          "still": "This is how it will look. «Make» records the clip.",
+          "stillAlt": "The frame with the new background",
+          "note": "Finds the person in every frame and changes what is behind them, on your device, free. It is made for people: a car, an animal or a product is not picked out.",
+          "noPerson": "I found no person in most frames, so the background stayed mostly the same. It works when a person is in shot.",
+          "failed": "The background tool did not load. Try again.",
+          "unreadable": "That picture cannot be read."
+        }
+      },
+      "watch": {
+        "looking": "Looking at the video: taking frames on your device and reading them…",
+        "moments": "Moments:",
+        "onScreen": "Text on screen:",
+        "noSound": "I read the picture, not the sound: I can't say what is said or heard.",
+        "notVideo": "This works on a video. Add a video.",
+        "failed": "That didn't work. Try again.",
+        "stopped": "Stopped.",
+        "credits": "Not enough credits."
       }
     },
     "threeD": {
@@ -4721,7 +4769,16 @@
         "reset": "Reset",
         "size": "{w} × {h} × {d} cm · {parts} parts",
         "note": "Drag to turn, pinch or scroll to zoom. GLB for any 3D app and the web, USDZ for AR on an iPhone, STL for a 3D printer. It is a model built from shapes, not a scan from photos.",
-        "why": "Describe an object and get a 3D model you can turn, to download as GLB, USDZ (AR on an iPhone) or STL for a 3D printer."
+        "why": "Describe an object and get a 3D model you can turn, to download as GLB, USDZ (AR on an iPhone) or STL for a 3D printer.",
+        "play": "Play",
+        "pause": "Pause",
+        "video": "Video",
+        "filming": "Filming… {share}%",
+        "vr": "View in VR",
+        "videoUnsupported": "This browser cannot record video from the page. Try Chrome, Edge or Safari.",
+        "vrReady": "«View in VR» puts you inside: a small object stands in front of you at table height, a room or a building around you.",
+        "vrNote": "On a VR headset (Quest, Vision Pro, Pico) a «View in VR» button appears.",
+        "motionNote": "Ask for it to «spin», «swing» or for «wood», «brick», «marble» and the parts show it. «Video» records one turn around the model. Whole parts move; a character that walks needs a 3D provider."
       }
     },
     "films": {

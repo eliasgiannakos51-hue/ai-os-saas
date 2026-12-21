@@ -2,7 +2,11 @@
 
 import { useRef, useState } from "react";
 import { ClipEditor, type ClipEditorHandle } from "@/components/editing/clip-editor";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useCredits } from "@/components/credits/credits-context";
+import { WorkController, stopWork } from "@/lib/work/client";
+import { sampleFrames } from "@/lib/editing/frames";
+import { isWatchAsk, watchText, type Watch } from "@/lib/editing/watch";
 import { LayoutGrid, Shapes, ZoomIn, Film } from "lucide-react";
 import { Earth } from "@/components/brand/earth";
 import { ACTION, OPTION, ToolShell, type ShellTurn } from "@/components/shell/tool-shell";
@@ -41,6 +45,10 @@ export function EditingShell() {
   // Words in the field are read as an edit there («0:30-1:10», «4
   // κομμάτια», «κάθετο»), free; with no video yet, the field says to add one.
   const [file, setFile] = useState<File | null>(null);
+  const locale = useLocale();
+  const { refresh: refreshCredits } = useCredits();
+  const [watching, setWatching] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
   const clipsRef = useRef<ClipEditorHandle | null>(null);
   function take(chosen: File) {
     setFile(chosen);
@@ -55,7 +63,43 @@ export function EditingShell() {
       return;
     }
     setPane("workspace");
+    // WHAT THE VIDEO SHOWS (2026-12-21, number 366 of the owner's list):
+    // a question about the video goes to watch(), before the edit words.
+    if (isWatchAsk(text)) return void watch(text);
     say("tool", clipsRef.current?.applyWords(text) === "done" ? t("clips.done") : t("clips.unknown"));
+  }
+
+  async function watch(question: string) {
+    if (!file || watching) return;
+    if (!file.type.startsWith("video/")) return say("tool", t("watch.notVideo"));
+    setWatching(true);
+    say("tool", t("watch.looking"));
+    const controller = new WorkController();
+    abortRef.current = controller;
+    const url = URL.createObjectURL(file);
+    try {
+      const { frames, duration } = await sampleFrames(url);
+      const response = await fetch("/api/editing/watch", {
+        method: "POST",
+        headers: controller.headers({ "Content-Type": "application/json" }),
+        signal: controller.signal,
+        body: JSON.stringify({ said: question, frames, duration, locale }),
+      });
+      const data = (await response.json().catch(() => null)) as { ok?: boolean; code?: string; watch?: Watch } | null;
+      if (!response.ok || !data?.ok || !data.watch) {
+        const code = data?.code ?? "";
+        say("tool", code === "insufficient_credits" ? t("watch.credits") : code === "stopped" ? t("watch.stopped") : t("watch.failed"));
+        return;
+      }
+      say("tool", watchText(data.watch, { moments: t("watch.moments"), onScreen: t("watch.onScreen"), noSound: t("watch.noSound") }));
+    } catch {
+      say("tool", controller.signal.aborted ? t("watch.stopped") : t("watch.failed"));
+    } finally {
+      URL.revokeObjectURL(url);
+      setWatching(false);
+      abortRef.current = null;
+      void refreshCredits();
+    }
   }
 
   const shellTurns: ShellTurn[] = turns.map((turn) => ({ id: turn.id, role: turn.role, text: turn.text }));
@@ -106,8 +150,9 @@ export function EditingShell() {
       name={tNames("editing")}
       turns={shellTurns}
       placeholder={t("placeholder")}
-      sending={false}
+      sending={watching}
       onSend={send}
+      onStop={() => stopWork(abortRef.current)}
       attach={{
         accept: "video/*,audio/*",
         label: t("clips.attach"),

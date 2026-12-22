@@ -38,6 +38,7 @@ import { MEMORY_ICON } from "@/lib/module-icons";
 import { MEMORY_SURFACES, isMemorySurface, isMemoryKind } from "@/lib/memory/surfaces";
 import { disabledSurfaces } from "@/lib/memory/memory-policy";
 import { AiMemoryList, type RememberedRow } from "@/components/memory/ai-memory-list";
+import { MemoryImport } from "@/components/memory/memory-import";
 import { EmptyState } from "@/components/empty-state";
 import { getPlan } from "@/lib/billing/plans";
 import { resolveEffectivePlanSlug } from "@/lib/billing/credits";
@@ -101,7 +102,8 @@ export default async function AiMemoryPage() {
   // docs/QUEUE.md «ΤΟ MOAT»), behind "business-contact-memory" — read
   // here the same way the chat_memory rows above are, scoped by RLS and
   // filtered explicitly for the same reason.
-  const businessContactsOn = await isFeatureOn("business-contact-memory", user);
+  // Both switches at once: the memory import box (2026-12-22) is one more question, not one more wait.
+  const [businessContactsOn, importOn] = await Promise.all([isFeatureOn("business-contact-memory", user), isFeatureOn("memory-import", user)]);
   const locale = await getLocale();
   type RawContactRow = { id: string; name: string; role: ContactRole; detail: string | null; mentionCount: number; firstSeenAt: string };
   let rawBusinessContacts: RawContactRow[] = [];
@@ -148,6 +150,8 @@ export default async function AiMemoryPage() {
   // The owner reads the most any plan keeps (lib/memory/memory-window.ts).
   const planLimit = memoryWindowFor(getPlan(planSlug)?.capabilities.chatMemoryLimit ?? 0, isAdmin);
   const active = chatMemoryActive({ userEnabled: isChatMemoryEnabled(user), planLimit });
+  // Bringing a memory from another assistant (2026-12-22), drawn only where its switch (read above) is open.
+  const importActive = active && !disabledSurfaces(user).includes("chat");
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
@@ -158,6 +162,7 @@ export default async function AiMemoryPage() {
         helpKey="help.aiMemory"
         helpArticle="chat-memory"
       />
+      {importOn ? <MemoryImport active={importActive} /> : null}
       {rows.length === 0 ? (
         <EmptyState icon={MEMORY_ICON} title={t("emptyTitle")}>
           {active ? t("emptyActive") : t("emptyInactive")}

@@ -2,7 +2,8 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { BookOpen, CalendarDays, Check, ClipboardList, Download, Layers, RotateCcw, X } from "lucide-react";
+import { BookOpen, CalendarDays, Check, ClipboardList, Download, Layers, Network, RotateCcw, X } from "lucide-react";
+import { MindMap } from "@/components/learn/mind-map";
 import { ToolShell, OPTION, type ShellTurn } from "@/components/shell/tool-shell";
 import { CostEstimateHint } from "@/components/credits/cost-estimate";
 import { useCredits } from "@/components/credits/credits-context";
@@ -34,13 +35,14 @@ export function LearnShell() {
   const [version, setVersion] = useState(0);
   const abortRef = useRef<AbortController | null>(null);
   // Every key written out, so the message slicer can see which ones this screen needs.
-  const kindName: Record<LearnKind, string> = { lesson: t("kind.lesson"), test: t("kind.test"), cards: t("kind.cards"), plan: t("kind.plan") };
-  const placeholder: Record<LearnKind, string> = { lesson: t("placeholder.lesson"), test: t("placeholder.test"), cards: t("placeholder.cards"), plan: t("placeholder.plan") };
+  const kindName: Record<LearnKind, string> = { lesson: t("kind.lesson"), test: t("kind.test"), cards: t("kind.cards"), plan: t("kind.plan"), map: t("kind.map") };
+  const placeholder: Record<LearnKind, string> = { lesson: t("placeholder.lesson"), test: t("placeholder.test"), cards: t("placeholder.cards"), plan: t("placeholder.plan"), map: t("placeholder.map") };
   const icons: Record<LearnKind, React.ReactNode> = {
     lesson: <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />,
     test: <ClipboardList className="h-3.5 w-3.5" aria-hidden="true" />,
     cards: <Layers className="h-3.5 w-3.5" aria-hidden="true" />,
     plan: <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />,
+    map: <Network className="h-3.5 w-3.5" aria-hidden="true" />,
   };
 
   const say = (role: "user" | "tool", text: string) => setTurns((list) => [...list, { id: `${role}${list.length}`, role, text }]);
@@ -107,6 +109,7 @@ export function LearnShell() {
             {lesson.questions.length > 0 ? <QuestionSet key={version} questions={lesson.questions} /> : null}
             {lesson.cards.length > 0 ? <CardDeck key={version} cards={lesson.cards} /> : null}
             {lesson.weeks.length > 0 ? <PlanView lesson={lesson} /> : null}
+            {lesson.map.length > 0 ? <MindMap key={version} title={lesson.title} nodes={lesson.map} /> : null}
             <p className="text-xs text-muted">{t("changeHint")}</p>
           </div>
         ),
@@ -122,7 +125,7 @@ export function LearnShell() {
       onSend={(text) => void send(text)}
       onStop={() => stopWork(abortRef.current)}
       onLengthChange={setLength}
-      options={(["lesson", "test", "cards", "plan"] as const).map((k) => (
+      options={(["lesson", "test", "cards", "plan", "map"] as const).map((k) => (
         <button key={k} type="button" aria-pressed={kind === k} onClick={() => setKind(k)} data-testid="learn-kind" data-kind={k} className={`${OPTION} ${kind === k ? "ring-1 ring-foreground" : ""}`}>
           {icons[k]}
           {kindName[k]}

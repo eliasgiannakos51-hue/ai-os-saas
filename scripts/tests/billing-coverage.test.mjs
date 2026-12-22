@@ -206,6 +206,9 @@ const ROUTED = {
   "src/app/api/editing/watch/route.ts": {
     note: "What a person's own video shows (2026-12-21, the owner's list of 510, number 366): one forced-tool describe_video call over up to twelve frames the page took; reserved on the videoWatch estimate before the model, settled as video_watch on what was used — also when the answer is unusable. The video never leaves the device; nothing else is spent.",
   },
+  "src/app/api/memory/import/route.ts": {
+    note: "A memory brought from another assistant (2026-12-22): mode read is one forced-tool memory_lines call, reserved on the memoryImport estimate before the model and settled as memory_import on what was used; mode save writes the ticked lines through memory_record() and spends nothing.",
+  },
   "src/app/api/learn/route.ts": {
     note: "A lesson, a test, flashcards or a study plan (2026-12-20, the owner's list of 510, the new Learn tile): one forced-tool write_lesson call; reserved on the learnLesson estimate before the model, settled as learn_lesson on what was used — also when the answer is unusable, since the call was made. The page grades the answers and writes the calendar file itself; nothing else is spent.",
   },

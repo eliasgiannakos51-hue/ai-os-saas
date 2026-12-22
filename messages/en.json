@@ -3845,9 +3845,13 @@
           "white": "White",
           "black": "Black",
           "blur": "Blurred",
-          "note": "Works on a plain, even background (e.g. a product on white). A person on a busy background needs an image key.",
+          "note": "«Remove background» works on a plain, even background (a product on white). «Cut out the person» finds a person on any background, on your device.",
           "notFound": "I found no even background. Raise the tolerance or try a photo with a plain background.",
-          "done": "{share}% of the picture was removed as background."
+          "done": "{share}% of the picture was removed as background.",
+          "person": "Cut out the person",
+          "personDone": "The background around the person is gone. Choose white, black or blurred, or download it as a PNG with a transparent background.",
+          "noPerson": "I found no person in the photo. For a product on a plain background, press «Remove background».",
+          "personFailed": "The tool did not load. Try again."
         },
         "placeholder": "Say what to do, e.g. “black and white”, “remove the background”…",
         "objects": {
@@ -3869,7 +3873,64 @@
           "placed": "The object is in the photo.",
           "note": "Runs on your device, free. The gap is filled with pieces of the picture around it: clean on sky, sand, grass and walls; faces and straight lines may show a seam.",
           "filling": "Erasing… {share}%"
+        },
+        "provenance": {
+          "title": "Where it came from",
+          "ai": "The picture says it was made with AI.",
+          "aiEdited": "The picture says it was edited with AI.",
+          "camera": "The picture says it was taken with a camera.",
+          "unknown": "No origin label was found inside the file.",
+          "tools": "Tools it names: {tools}",
+          "credentials": "It carries Content Credentials (C2PA). This shows what they say; their signature is not verified here.",
+          "evidence": "Found: {list}",
+          "limit": "A label proves where a picture came from only when it is there. A screenshot or a social app strips it, so «no label» does not mean a person made it. Invisible watermarks (such as Google's SynthID) need their maker's own detector."
         }
+      },
+      "qr": {
+        "kindName": "QR",
+        "title": "QR code",
+        "hint": "A link, text, Wi-Fi or a contact as a QR code, on your device, free.",
+        "placeholder": "Type the link or text for the QR code…",
+        "made": "Your QR code is ready. Change its colours, or choose Wi-Fi or a contact on the right.",
+        "aria": "QR code",
+        "empty": "Type something to make the QR code.",
+        "tooLong": "Too long for a QR code: {bytes} bytes, the limit is {max}. Shorten the text or choose lower error correction.",
+        "kind": "What it holds",
+        "kinds": {
+          "text": "Link or text",
+          "wifi": "Wi-Fi",
+          "contact": "Contact"
+        },
+        "text": "Link or text",
+        "wifi": {
+          "ssid": "Network name",
+          "password": "Password",
+          "security": "Security",
+          "open": "Open, no password",
+          "hidden": "Hidden network",
+          "note": "Anyone who scans it joins without typing. The password stays inside the picture; nothing is sent anywhere.",
+          "wpa": "WPA / WPA2 / WPA3",
+          "wep": "WEP"
+        },
+        "contact": {
+          "name": "Name",
+          "phone": "Phone",
+          "email": "Email",
+          "org": "Company",
+          "url": "Website"
+        },
+        "fg": "Colour",
+        "bg": "Background",
+        "level": "Error correction",
+        "levels": {
+          "L": "Low (7%)",
+          "M": "Medium (15%)",
+          "Q": "High (25%)",
+          "H": "Highest (30%)"
+        },
+        "lowContrast": "The two colours are too alike: a phone may not read the code. Use dark on light.",
+        "inverted": "A light code on a dark ground: many phones cannot read it. Dark on light reads everywhere.",
+        "note": "For print, take the SVG: it stays sharp at any size. High error correction survives smudges and creases."
       }
     },
     "automations": {
@@ -4694,6 +4755,12 @@
           "noPerson": "I found no person in most frames, so the background stayed mostly the same. It works when a person is in shot.",
           "failed": "The background tool did not load. Try again.",
           "unreadable": "That picture cannot be read."
+        },
+        "gif": {
+          "make": "GIF",
+          "made": "The GIF of clip {n} is ready. No sound, like every GIF.",
+          "cut": "The clip is longer than {seconds} seconds; the GIF keeps the first {seconds}.",
+          "failed": "The GIF did not come out. Try a shorter clip."
         }
       },
       "watch": {
@@ -5391,6 +5458,12 @@
       "subtitles": {
         "open": "Open subtitles (.srt, .vtt)",
         "download": "Download {format}"
+      },
+      "speak": {
+        "listen": "Listen",
+        "slow": "Slowly",
+        "words": "Word by word",
+        "noVoice": "This device has no voice for this language. It will speak on a phone or computer with the language installed."
       }
     },
     "iowork": {
@@ -5957,13 +6030,15 @@
         "lesson": "Lesson",
         "test": "Test",
         "cards": "Flashcards",
-        "plan": "Plan"
+        "plan": "Plan",
+        "map": "Map"
       },
       "placeholder": {
         "lesson": "What do you want to learn? e.g. “fractions, year 5”",
         "test": "Subject, level and how many questions",
         "cards": "What the cards are about, e.g. “200 common Spanish words”",
-        "plan": "What you want to learn, by when, and how much time you have"
+        "plan": "What you want to learn, by when, and how much time you have",
+        "map": "A subject or text to map, e.g. «Photosynthesis», or paste your notes"
       },
       "empty": {
         "heading": "What do you want to learn?",
@@ -6003,7 +6078,13 @@
       "minutes": "{n} min",
       "startOn": "Start on",
       "atHour": "Hour",
-      "calendar": "Add to calendar (.ics)"
+      "calendar": "Add to calendar (.ics)",
+      "map": {
+        "zoomOut": "Zoom out",
+        "zoomIn": "Zoom in",
+        "aria": "Mind map: {title}, {count} ideas",
+        "hint": "Hover an idea marked «·» for its note. SVG keeps the text; PNG is double size for a slide or a print."
+      }
     },
     "contracts": {
       "mode": {
@@ -7885,7 +7966,7 @@
     "pruneConfirm": "Delete {count} lines that were said once and have not come up in six months? Anything repeated is kept.",
     "pruned": "{count} removed.",
     "surfacesTitle": "Which features remember",
-    "surfacesHelp": "On, a feature reads what the chat has remembered about you; only the chat adds to it. Off, it does neither. Nothing already saved is deleted.",
+    "surfacesHelp": "On, a feature reads what IONEXA remembers about you; only the chat adds to it, and the lines you bring from another AI and approve yourself (filed under Chat). Off, it does neither. Nothing already saved is deleted.",
     "surfaceOn": "Remembers",
     "surfaceOff": "Off",
     "surfaceSaveFailed": "Could not save that switch.",
@@ -7907,6 +7988,28 @@
       "roleOther": "Contact",
       "mentions": "mentioned {count} times",
       "knownSince": "known since {date}"
+    },
+    "import": {
+      "title": "Bring a memory from another AI",
+      "why": "Paste what ChatGPT or Gemini remembers about you, or notes about yourself. It comes back as lines; you choose which to keep, and only those are saved.",
+      "howTitle": "How do I get it from the other AI?",
+      "howChatgpt": "ChatGPT: write «List everything you remember about me» and copy the answer here.",
+      "howGemini": "Gemini: ask the same, «Write down everything you know about me», and copy the answer here.",
+      "placeholder": "Paste the memory or your notes here…",
+      "read": "Read it",
+      "reading": "Reading…",
+      "found": "I found {count} lines. Untick any you don't want and press save.",
+      "nothing": "I found nothing lasting to keep in this text.",
+      "kindPreference": "preference",
+      "kindFact": "fact",
+      "save": "Save {count}",
+      "back": "Back to the text",
+      "saved": "{count} lines saved. They are in the list below, and you can delete any of them.",
+      "memoryOff": "Memory is off in your settings, so nothing can be kept. Turn it on first.",
+      "credits": "Not enough credits to read it.",
+      "tooLong": "Text too long: up to {max} characters.",
+      "failed": "That did not finish. Try again.",
+      "privacy": "Passwords, card and account numbers, ID numbers, phone numbers and emails are never kept, even if they are in the text."
     }
   },
   "email": {

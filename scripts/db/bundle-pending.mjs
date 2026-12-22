@@ -45,6 +45,7 @@ const PROOF = {
   "20261221000001_user_sheets.sql": "to_regclass('public.user_sheets') is not null",
   "20261222000000_app_public.sql": "to_regclass('public.app_visitors') is not null",
   "20261223000000_open_new_tools.sql": "(select audience from public.feature_flags where key = 'apps-public') = 'everyone'",
+  "20261224000000_open_memory_import.sql": "(select audience from public.feature_flags where key = 'memory-import') = 'everyone'",
 };
 
 export function bundle() {

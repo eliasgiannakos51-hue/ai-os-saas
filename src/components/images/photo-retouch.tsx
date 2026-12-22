@@ -4,6 +4,8 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "re
 import { useTranslations } from "next-intl";
 import { Brush, Download, ImagePlus, RotateCcw, Undo2 } from "lucide-react";
 import { MAX_FILL_PIXELS, PLACE_OUTLINE, fillRegion, paint, placeObject } from "@/lib/images/objects";
+import { readProvenance, type Provenance } from "@/lib/images/provenance";
+import { loadSegmenter, maskAlpha, personShare } from "@/lib/editing/background";
 import {
   STYLES,
   adjust,
@@ -44,6 +46,16 @@ export const PhotoRetouch = forwardRef<PhotoRetouchHandle, { file: File; onSay: 
   // «erase»: the person paints over what should go, the overlay shows the stroke, «Σβήσ' το» fills it.
   // «place»: a second photo, cut from its background, dragged and sized over this one, then pasted.
   const [mode, setMode] = useState<"erase" | "place" | null>(null);
+  // WHERE IT CAME FROM (2026-12-22, lib/images/provenance.ts): the labels inside the ORIGINAL file, read once.
+  const [origin, setOrigin] = useState<Provenance | null>(null);
+  useEffect(() => {
+    let alive = true;
+    setOrigin(null);
+    void file.arrayBuffer().then((b) => alive && setOrigin(readProvenance(new Uint8Array(b)))).catch(() => undefined);
+    return () => {
+      alive = false;
+    };
+  }, [file]);
   const [brush, setBrush] = useState(24);
   const [painted, setPainted] = useState(0);
   const [progress, setProgress] = useState<number | null>(null);
@@ -246,6 +258,50 @@ export const PhotoRetouch = forwardRef<PhotoRetouchHandle, { file: File; onSay: 
     });
   }
 
+  /**
+   * A PERSON cut from any background (2026-12-22): the same selfie model the
+   * video background uses (lib/editing/background.ts), on the device. The
+   * colour-based cut above stays for a product on a plain ground.
+   */
+  async function cutPerson() {
+    if (!current || busy) return;
+    setBusy(true);
+    try {
+      const segmenter = await loadSegmenter();
+      const c = document.createElement("canvas");
+      c.width = current.width;
+      c.height = current.height;
+      c.getContext("2d")!.putImageData(new ImageData(new Uint8ClampedArray(current.data), current.width, current.height), 0, 0);
+      const result = segmenter.segmentForVideo(c, 1);
+      const mask = result.confidenceMasks?.[0];
+      const alpha = mask ? maskAlpha(mask.getAsFloat32Array()) : null;
+      const mw = mask?.width ?? 0, mh = mask?.height ?? 0;
+      result.close();
+      segmenter.close();
+      if (!alpha || personShare(alpha) < 0.02) {
+        onSay(t("background.noPerson"));
+        return;
+      }
+      // The mask is the model's size; each photo pixel takes the nearest mask value, smoothed by the soft edge maskAlpha already drew.
+      const out = new Uint8ClampedArray(current.data);
+      for (let y = 0; y < current.height; y++) {
+        const my = Math.min(mh - 1, Math.floor((y * mh) / current.height));
+        for (let x = 0; x < current.width; x++) {
+          const mx = Math.min(mw - 1, Math.floor((x * mw) / current.width));
+          out[(y * current.width + x) * 4 + 3] = Math.min(out[(y * current.width + x) * 4 + 3], alpha[my * mw + mx]);
+        }
+      }
+      const pixels = { data: out, width: current.width, height: current.height };
+      setCut(pixels);
+      setSteps((s) => [...s, pixels]);
+      onSay(t("background.personDone"));
+    } catch {
+      onSay(t("background.personFailed"));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   useImperativeHandle(ref, () => ({
     applyWords(text: string) {
       const edit = editFromWords(text);
@@ -352,6 +408,7 @@ export const PhotoRetouch = forwardRef<PhotoRetouchHandle, { file: File; onSay: 
           </label>
           <div className="flex flex-wrap gap-1">
             <button type="button" disabled={busy || !current} onClick={cutBackground} className={chip} data-testid="photo-background-remove">{t("background.remove")}</button>
+            <button type="button" disabled={busy || !current} onClick={() => void cutPerson()} className={chip} data-testid="photo-background-person">{t("background.person")}</button>
             {cut && original && cut.width === original.width ? (
               <>
                 <button type="button" disabled={busy} onClick={() => run(() => replaceBackground(cut, original, { colour: [255, 255, 255] }))} className={chip}>{t("background.white")}</button>
@@ -362,6 +419,18 @@ export const PhotoRetouch = forwardRef<PhotoRetouchHandle, { file: File; onSay: 
           </div>
           <p className="text-[11px] text-muted">{t("background.note")}</p>
         </section>
+        {origin ? (
+          <section className="space-y-1" data-testid="photo-provenance" data-verdict={origin.verdict}>
+            <p className="text-xs font-semibold text-foreground">{t("provenance.title")}</p>
+            <p className="text-xs text-foreground">
+              {origin.verdict === "ai" ? t("provenance.ai") : origin.verdict === "ai-edited" ? t("provenance.aiEdited") : origin.verdict === "camera" ? t("provenance.camera") : t("provenance.unknown")}
+            </p>
+            {origin.tools.length ? <p className="text-[11px] text-muted">{t("provenance.tools", { tools: origin.tools.join(", ") })}</p> : null}
+            {origin.credentials ? <p className="text-[11px] text-muted">{t("provenance.credentials")}</p> : null}
+            {origin.evidence.length ? <p className="break-words text-[11px] text-muted">{t("provenance.evidence", { list: origin.evidence.join(" · ") })}</p> : null}
+            <p className="text-[11px] text-muted">{t("provenance.limit")}</p>
+          </section>
+        ) : null}
         <section className="space-y-2" data-testid="photo-objects">
           <p className="text-xs font-semibold text-foreground">{t("objects.title")}</p>
           {mode === "erase" ? (

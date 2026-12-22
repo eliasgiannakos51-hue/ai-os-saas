@@ -120,6 +120,7 @@ export const FEATURE_TIERS: Record<string, Tier> = {
   audio_compose: "complex",
   learn_lesson: "complex",
   video_watch: "complex",
+  memory_import: "complex",
   contract_review: "complex",
   model_3d: "complex",
   video_compose: "complex",

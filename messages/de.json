@@ -3845,9 +3845,13 @@
           "white": "Weiß",
           "black": "Schwarz",
           "blur": "Unscharf",
-          "note": "Funktioniert bei einem schlichten, gleichmäßigen Hintergrund (z. B. ein Produkt auf Weiß). Eine Person vor unruhigem Hintergrund braucht einen Bild-Schlüssel.",
+          "note": "«Hintergrund entfernen» funktioniert bei schlichtem, gleichmäßigem Hintergrund (Produkt auf Weiß). «Person ausschneiden» findet eine Person vor jedem Hintergrund, auf deinem Gerät.",
           "notFound": "Ich habe keinen gleichmäßigen Hintergrund gefunden. Erhöhe die Toleranz oder nimm ein Foto mit schlichtem Hintergrund.",
-          "done": "{share} % des Bildes wurden als Hintergrund entfernt."
+          "done": "{share} % des Bildes wurden als Hintergrund entfernt.",
+          "person": "Person ausschneiden",
+          "personDone": "Der Hintergrund um die Person ist weg. Wähle Weiß, Schwarz oder unscharf, oder lade es als PNG mit transparentem Hintergrund.",
+          "noPerson": "Ich habe keine Person im Foto gefunden. Für ein Produkt vor schlichtem Hintergrund drück «Hintergrund entfernen».",
+          "personFailed": "Das Werkzeug wurde nicht geladen. Versuch es noch einmal."
         },
         "placeholder": "Sag, was passieren soll, z. B. „schwarz-weiß“, „Hintergrund entfernen“…",
         "objects": {
@@ -3869,7 +3873,64 @@
           "placed": "Das Objekt ist im Foto.",
           "note": "Läuft auf deinem Gerät, kostenlos. Die Lücke wird mit Stücken aus der Umgebung gefüllt: sauber bei Himmel, Sand, Gras und Wänden; bei Gesichtern und geraden Linien kann eine Naht sichtbar sein.",
           "filling": "Entferne… {share}%"
+        },
+        "provenance": {
+          "title": "Herkunft",
+          "ai": "Das Bild gibt an, mit KI erstellt worden zu sein.",
+          "aiEdited": "Das Bild gibt an, mit KI bearbeitet worden zu sein.",
+          "camera": "Das Bild gibt an, mit einer Kamera aufgenommen worden zu sein.",
+          "unknown": "In der Datei wurde keine Herkunftsangabe gefunden.",
+          "tools": "Genannte Werkzeuge: {tools}",
+          "credentials": "Es enthält Content Credentials (C2PA). Hier steht, was sie angeben; die Signatur wird hier nicht geprüft.",
+          "evidence": "Gefunden: {list}",
+          "limit": "Eine Angabe beweist die Herkunft nur, wenn sie vorhanden ist. Ein Screenshot oder eine soziale App entfernt sie, «keine Angabe» heißt also nicht, dass ein Mensch es gemacht hat. Unsichtbare Wasserzeichen (wie Googles SynthID) brauchen den Detektor ihres Herstellers."
         }
+      },
+      "qr": {
+        "kindName": "QR",
+        "title": "QR-Code",
+        "hint": "Ein Link, Text, WLAN oder Kontakt als QR-Code, auf deinem Gerät, kostenlos.",
+        "placeholder": "Gib den Link oder Text für den QR-Code ein…",
+        "made": "Dein QR-Code ist fertig. Ändere die Farben oder wähle rechts WLAN oder Kontakt.",
+        "aria": "QR-Code",
+        "empty": "Gib etwas ein, um den QR-Code zu erstellen.",
+        "tooLong": "Zu lang für einen QR-Code: {bytes} Bytes, das Limit ist {max}. Kürze den Text oder wähle eine niedrigere Fehlerkorrektur.",
+        "kind": "Inhalt",
+        "kinds": {
+          "text": "Link oder Text",
+          "wifi": "WLAN",
+          "contact": "Kontakt"
+        },
+        "text": "Link oder Text",
+        "wifi": {
+          "ssid": "Netzwerkname",
+          "password": "Passwort",
+          "security": "Sicherheit",
+          "open": "Offen, ohne Passwort",
+          "hidden": "Verstecktes Netzwerk",
+          "note": "Wer scannt, verbindet sich ohne Tippen. Das Passwort bleibt im Bild; nichts wird gesendet.",
+          "wpa": "WPA / WPA2 / WPA3",
+          "wep": "WEP"
+        },
+        "contact": {
+          "name": "Name",
+          "phone": "Telefon",
+          "email": "E-Mail",
+          "org": "Firma",
+          "url": "Webseite"
+        },
+        "fg": "Farbe",
+        "bg": "Hintergrund",
+        "level": "Fehlerkorrektur",
+        "levels": {
+          "L": "Niedrig (7 %)",
+          "M": "Mittel (15 %)",
+          "Q": "Hoch (25 %)",
+          "H": "Höchste (30 %)"
+        },
+        "lowContrast": "Die beiden Farben sind zu ähnlich: ein Handy liest den Code vielleicht nicht. Nimm dunkel auf hell.",
+        "inverted": "Heller Code auf dunklem Grund: viele Handys lesen das nicht. Dunkel auf hell geht überall.",
+        "note": "Für den Druck nimm das SVG: es bleibt in jeder Größe scharf. Hohe Fehlerkorrektur übersteht Flecken und Knicke."
       }
     },
     "automations": {
@@ -4694,6 +4755,12 @@
           "noPerson": "In den meisten Bildern war keine Person zu finden, darum blieb der Hintergrund fast gleich. Es funktioniert, wenn eine Person im Bild ist.",
           "failed": "Das Hintergrund-Werkzeug wurde nicht geladen. Versuch es noch einmal.",
           "unreadable": "Dieses Bild lässt sich nicht lesen."
+        },
+        "gif": {
+          "make": "GIF",
+          "made": "Das GIF von Clip {n} ist fertig. Ohne Ton, wie jedes GIF.",
+          "cut": "Der Clip ist länger als {seconds} Sekunden; das GIF behält die ersten {seconds}.",
+          "failed": "Das GIF hat nicht geklappt. Versuch einen kürzeren Clip."
         }
       },
       "watch": {
@@ -5391,6 +5458,12 @@
       "subtitles": {
         "open": "Untertitel öffnen (.srt, .vtt)",
         "download": "{format} herunterladen"
+      },
+      "speak": {
+        "listen": "Anhören",
+        "slow": "Langsam",
+        "words": "Wort für Wort",
+        "noVoice": "Dieses Gerät hat keine Stimme für diese Sprache. Auf einem Handy oder Computer mit installierter Sprache wird sie gesprochen."
       }
     },
     "iowork": {
@@ -5957,13 +6030,15 @@
         "lesson": "Lektion",
         "test": "Test",
         "cards": "Karteikarten",
-        "plan": "Lernplan"
+        "plan": "Lernplan",
+        "map": "Karte"
       },
       "placeholder": {
         "lesson": "Was möchtest du lernen? z. B. „Brüche, 5. Klasse“",
         "test": "Thema, Niveau und wie viele Fragen",
         "cards": "Worum es auf den Karten geht, z. B. „200 häufige englische Wörter“",
-        "plan": "Was du lernen willst, bis wann und wie viel Zeit du hast"
+        "plan": "Was du lernen willst, bis wann und wie viel Zeit du hast",
+        "map": "Ein Thema oder Text für die Karte, z. B. «Photosynthese», oder füge Notizen ein"
       },
       "empty": {
         "heading": "Was möchtest du lernen?",
@@ -6003,7 +6078,13 @@
       "minutes": "{n} Min.",
       "startOn": "Beginn am",
       "atHour": "Uhrzeit",
-      "calendar": "In den Kalender (.ics)"
+      "calendar": "In den Kalender (.ics)",
+      "map": {
+        "zoomOut": "Verkleinern",
+        "zoomIn": "Vergrößern",
+        "aria": "Mindmap: {title}, {count} Ideen",
+        "hint": "Fahre über eine Idee mit «·», um ihre Notiz zu sehen. SVG behält den Text, PNG ist doppelt so groß für Folie oder Druck."
+      }
     },
     "contracts": {
       "mode": {
@@ -7885,7 +7966,7 @@
     "pruneConfirm": "{count} Zeilen löschen, die einmal gesagt und seit sechs Monaten nicht wieder aufgetaucht sind? Alles Wiederholte bleibt.",
     "pruned": "{count} entfernt.",
     "surfacesTitle": "Welche Funktionen sich erinnern",
-    "surfacesHelp": "Eingeschaltet liest eine Funktion, was der Chat über dich weiß; nur der Chat fügt etwas hinzu. Ausgeschaltet tut sie beides nicht. Bereits Gespeichertes wird nicht gelöscht.",
+    "surfacesHelp": "An: Eine Funktion liest, was IONEXA über dich weiß; hinzu kommt nur, was der Chat lernt, und die Zeilen, die du aus einer anderen KI holst und selbst bestätigst (unter «Chat»). Aus: Sie tut keins von beiden. Nichts bereits Gespeichertes wird gelöscht.",
     "surfaceOn": "Merkt sich",
     "surfaceOff": "Aus",
     "surfaceSaveFailed": "Der Schalter konnte nicht gespeichert werden.",
@@ -7907,6 +7988,28 @@
       "roleOther": "Kontakt",
       "mentions": "{count} Mal erwähnt",
       "knownSince": "bekannt seit {date}"
+    },
+    "import": {
+      "title": "Erinnerungen aus einer anderen KI holen",
+      "why": "Füge ein, was ChatGPT oder Gemini über dich weiß, oder Notizen über dich. Es kommt als Zeilen zurück; du wählst, welche bleiben, und nur die werden gespeichert.",
+      "howTitle": "Wie bekomme ich sie aus der anderen KI?",
+      "howChatgpt": "ChatGPT: schreib «Liste alles auf, was du dir über mich gemerkt hast» und kopiere die Antwort hierher.",
+      "howGemini": "Gemini: bitte genauso: «Schreib alles auf, was du über mich weißt», und kopiere die Antwort hierher.",
+      "placeholder": "Füge hier die Erinnerungen oder deine Notizen ein…",
+      "read": "Lesen",
+      "reading": "Lese…",
+      "found": "{count} Zeilen gefunden. Entferne den Haken bei allem, was du nicht willst, und speichere.",
+      "nothing": "In diesem Text war nichts Dauerhaftes zum Merken.",
+      "kindPreference": "Vorliebe",
+      "kindFact": "Angabe",
+      "save": "{count} speichern",
+      "back": "Zurück zum Text",
+      "saved": "{count} Zeilen gespeichert. Sie stehen in der Liste unten, und du kannst jede löschen.",
+      "memoryOff": "Das Gedächtnis ist in deinen Einstellungen aus, also kann nichts gespeichert werden. Schalte es zuerst ein.",
+      "credits": "Nicht genug Credits zum Lesen.",
+      "tooLong": "Text zu lang: höchstens {max} Zeichen.",
+      "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+      "privacy": "Passwörter, Karten- und Kontonummern, Ausweisnummern, Telefonnummern und E-Mails werden nie gespeichert, auch wenn sie im Text stehen."
     }
   },
   "email": {

@@ -309,18 +309,21 @@ console.log("\n== 7. every feature that reads is wired to the switch ==");
     "the chat route asks about its own switch",
     /memoryActiveFor\(\{\s*surface:\s*"chat"/.test(stripComments(readFileSync("src/app/api/chat/route.ts", "utf8")))
   );
-  // THE HELP TEXT SAYS ONLY THE CHAT ADDS, which is true while
-  // recordMemory() has no caller: the chat writes through its own
-  // extractor (lib/chat/memory.ts). The day a second feature records, the
-  // sentence is stale, and this says so.
+  // THE HELP TEXT SAYS WHO ADDS: the chat, through its own extractor
+  // (lib/chat/memory.ts), and since 2026-12-22 the lines a person brings
+  // from another assistant and approves (api/memory/import, the one caller
+  // of recordMemory). A third recorder makes the sentence stale, and this
+  // says so.
   const recorders = srcFiles.filter(
     (f) => !f.endsWith("lib/memory/store.ts") && /\brecordMemory\(/.test(stripComments(readFileSync(f, "utf8")))
   );
   const help = JSON.parse(readFileSync("messages/en.json", "utf8")).aiMemory.surfacesHelp;
   check(
-    "the switches' help says only the chat adds — and nothing else records",
-    /only the chat adds/.test(help) && recorders.length === 0,
-    recorders.length ? `recordMemory is called by ${recorders.join(", ")}: rewrite the help in all ten` : help
+    "the switches' help names who adds — the chat and an approved import — and nothing else records",
+    /only the chat adds to it, and the lines you bring from another AI and approve/.test(help) &&
+      recorders.length === 1 &&
+      recorders[0].endsWith("src/app/api/memory/import/route.ts"),
+    recorders.length !== 1 ? `recordMemory is called by ${recorders.join(", ") || "nothing"}: rewrite the help in all ten` : help
   );
 }
 const WIRED = [

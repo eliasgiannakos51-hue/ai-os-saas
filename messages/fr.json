@@ -3845,9 +3845,13 @@
           "white": "Blanc",
           "black": "Noir",
           "blur": "Flou",
-          "note": "Fonctionne sur un fond simple et uniforme (p. ex. un produit sur blanc). Une personne sur un fond chargé demande une clé d’image.",
+          "note": "« Retirer le fond » fonctionne sur un fond uni (un produit sur blanc). « Détourer la personne » trouve une personne sur n'importe quel fond, sur ton appareil.",
           "notFound": "Je n’ai pas trouvé de fond uniforme. Augmente la tolérance ou essaie une photo au fond simple.",
-          "done": "{share} % de l’image a été retiré comme arrière-plan."
+          "done": "{share} % de l’image a été retiré comme arrière-plan.",
+          "person": "Détourer la personne",
+          "personDone": "L'arrière-plan autour de la personne a disparu. Choisis blanc, noir ou flou, ou télécharge-la en PNG à fond transparent.",
+          "noPerson": "Je n'ai trouvé personne sur la photo. Pour un produit sur fond uni, appuie sur « Retirer le fond ».",
+          "personFailed": "L'outil ne s'est pas chargé. Réessaie."
         },
         "placeholder": "Dis quoi faire, p. ex. « noir et blanc », « enlever l’arrière-plan »…",
         "objects": {
@@ -3869,7 +3873,64 @@
           "placed": "L'objet est dans la photo.",
           "note": "Fonctionne sur ton appareil, gratuitement. Le vide est rempli avec des morceaux de l'image autour : net sur le ciel, le sable, l'herbe et les murs ; une couture peut se voir sur les visages et les lignes droites.",
           "filling": "Effacement… {share} %"
+        },
+        "provenance": {
+          "title": "Origine",
+          "ai": "L'image indique avoir été créée avec l'IA.",
+          "aiEdited": "L'image indique avoir été retouchée avec l'IA.",
+          "camera": "L'image indique avoir été prise avec un appareil photo.",
+          "unknown": "Aucune mention d'origine n'a été trouvée dans le fichier.",
+          "tools": "Outils mentionnés : {tools}",
+          "credentials": "Elle contient des Content Credentials (C2PA). On montre ce qu'ils disent ; leur signature n'est pas vérifiée ici.",
+          "evidence": "Trouvé : {list}",
+          "limit": "Une mention ne prouve l'origine que si elle est présente. Une capture d'écran ou un réseau social l'efface, donc « aucune mention » ne veut pas dire qu'une personne l'a faite. Les filigranes invisibles (comme SynthID de Google) demandent le détecteur de leur créateur."
         }
+      },
+      "qr": {
+        "kindName": "QR",
+        "title": "QR code",
+        "hint": "Un lien, un texte, un Wi-Fi ou un contact en QR code, sur ton appareil, gratuitement.",
+        "placeholder": "Tape le lien ou le texte du QR code…",
+        "made": "Ton QR code est prêt. Change ses couleurs, ou choisis Wi-Fi ou contact à droite.",
+        "aria": "QR code",
+        "empty": "Tape quelque chose pour créer le QR code.",
+        "tooLong": "Trop long pour un QR code : {bytes} octets, la limite est {max}. Raccourcis le texte ou choisis une correction plus faible.",
+        "kind": "Contenu",
+        "kinds": {
+          "text": "Lien ou texte",
+          "wifi": "Wi-Fi",
+          "contact": "Contact"
+        },
+        "text": "Lien ou texte",
+        "wifi": {
+          "ssid": "Nom du réseau",
+          "password": "Mot de passe",
+          "security": "Sécurité",
+          "open": "Ouvert, sans mot de passe",
+          "hidden": "Réseau masqué",
+          "note": "Qui le scanne se connecte sans rien taper. Le mot de passe reste dans l'image ; rien n'est envoyé.",
+          "wpa": "WPA / WPA2 / WPA3",
+          "wep": "WEP"
+        },
+        "contact": {
+          "name": "Nom",
+          "phone": "Téléphone",
+          "email": "E-mail",
+          "org": "Société",
+          "url": "Site web"
+        },
+        "fg": "Couleur",
+        "bg": "Fond",
+        "level": "Correction d'erreurs",
+        "levels": {
+          "L": "Faible (7 %)",
+          "M": "Moyenne (15 %)",
+          "Q": "Élevée (25 %)",
+          "H": "Maximale (30 %)"
+        },
+        "lowContrast": "Les deux couleurs se ressemblent trop : un téléphone risque de ne pas lire le code. Mets du foncé sur du clair.",
+        "inverted": "Code clair sur fond foncé : beaucoup de téléphones ne le lisent pas. Le foncé sur clair se lit partout.",
+        "note": "Pour l'impression, prends le SVG : il reste net à toute taille. Une correction élevée résiste aux taches et aux plis."
       }
     },
     "automations": {
@@ -4694,6 +4755,12 @@
           "noPerson": "Je n'ai trouvé personne dans la plupart des images, l'arrière-plan est donc presque inchangé. Cela marche quand une personne est à l'image.",
           "failed": "L'outil d'arrière-plan ne s'est pas chargé. Réessaie.",
           "unreadable": "Cette image est illisible."
+        },
+        "gif": {
+          "make": "GIF",
+          "made": "Le GIF du clip {n} est prêt. Sans son, comme tout GIF.",
+          "cut": "Le clip dépasse {seconds} secondes ; le GIF garde les {seconds} premières.",
+          "failed": "Le GIF n'a pas pu être créé. Essaie un clip plus court."
         }
       },
       "watch": {
@@ -5391,6 +5458,12 @@
       "subtitles": {
         "open": "Ouvrir des sous-titres (.srt, .vtt)",
         "download": "Télécharger le {format}"
+      },
+      "speak": {
+        "listen": "Écouter",
+        "slow": "Lentement",
+        "words": "Mot à mot",
+        "noVoice": "Cet appareil n'a pas de voix pour cette langue. Elle sera lue sur un téléphone ou un ordinateur où la langue est installée."
       }
     },
     "iowork": {
@@ -5957,13 +6030,15 @@
         "lesson": "Leçon",
         "test": "Contrôle",
         "cards": "Fiches",
-        "plan": "Planning"
+        "plan": "Planning",
+        "map": "Carte"
       },
       "placeholder": {
         "lesson": "Qu’as-tu envie d’apprendre ? p. ex. « les fractions, CM2 »",
         "test": "Sujet, niveau et nombre de questions",
         "cards": "Le sujet des fiches, p. ex. « 200 mots anglais courants »",
-        "plan": "Ce que tu veux apprendre, pour quand, et le temps dont tu disposes"
+        "plan": "Ce que tu veux apprendre, pour quand, et le temps dont tu disposes",
+        "map": "Un sujet ou un texte à cartographier, p. ex. « Photosynthèse », ou colle tes notes"
       },
       "empty": {
         "heading": "Qu’as-tu envie d’apprendre ?",
@@ -6003,7 +6078,13 @@
       "minutes": "{n} minutes",
       "startOn": "Début le",
       "atHour": "Heure",
-      "calendar": "Dans l’agenda (.ics)"
+      "calendar": "Dans l’agenda (.ics)",
+      "map": {
+        "zoomOut": "Dézoomer",
+        "zoomIn": "Zoomer",
+        "aria": "Carte mentale : {title}, {count} idées",
+        "hint": "Survole une idée marquée « · » pour voir sa note. Le SVG garde le texte ; le PNG est en double taille pour une diapo ou une impression."
+      }
     },
     "contracts": {
       "mode": {
@@ -7885,7 +7966,7 @@
     "pruneConfirm": "Supprimer {count} lignes dites une seule fois et jamais revenues depuis six mois ? Tout ce qui se répète est conservé.",
     "pruned": "{count} supprimées.",
     "surfacesTitle": "Quelles fonctions se souviennent",
-    "surfacesHelp": "Activée, une fonction lit ce que le chat a retenu sur vous ; seul le chat y ajoute quelque chose. Désactivée, elle ne fait ni l’un ni l’autre. Rien de ce qui est déjà enregistré n’est supprimé.",
+    "surfacesHelp": "Activé, une fonction lit ce qu'IONEXA retient de toi ; seuls le chat et les lignes que tu importes d'une autre IA et approuves toi-même (classées sous « Chat ») y ajoutent. Désactivé, elle ne fait ni l'un ni l'autre. Rien de ce qui est déjà enregistré n'est supprimé.",
     "surfaceOn": "Se souvient",
     "surfaceOff": "Désactivée",
     "surfaceSaveFailed": "Impossible d'enregistrer ce réglage.",
@@ -7907,6 +7988,28 @@
       "roleOther": "Interlocuteur",
       "mentions": "mentionné {count} fois",
       "knownSince": "connu depuis {date}"
+    },
+    "import": {
+      "title": "Importer la mémoire d'une autre IA",
+      "why": "Colle ce que ChatGPT ou Gemini retient de toi, ou des notes sur toi. Ça revient en lignes ; tu choisis celles à garder, et seules celles-ci sont enregistrées.",
+      "howTitle": "Comment la récupérer depuis l'autre IA ?",
+      "howChatgpt": "ChatGPT : écris « Fais la liste de tout ce que tu retiens sur moi » et copie la réponse ici.",
+      "howGemini": "Gemini : demande la même chose, « Écris tout ce que tu sais sur moi », et copie la réponse ici.",
+      "placeholder": "Colle ici la mémoire ou tes notes…",
+      "read": "Lire",
+      "reading": "Lecture…",
+      "found": "J'ai trouvé {count} lignes. Décoche celles que tu ne veux pas et enregistre.",
+      "nothing": "Rien de durable à garder dans ce texte.",
+      "kindPreference": "préférence",
+      "kindFact": "information",
+      "save": "Enregistrer {count}",
+      "back": "Retour au texte",
+      "saved": "{count} lignes enregistrées. Elles sont dans la liste ci-dessous, et tu peux supprimer n'importe laquelle.",
+      "memoryOff": "La mémoire est désactivée dans tes réglages, rien ne peut donc être gardé. Active-la d'abord.",
+      "credits": "Pas assez de crédits pour le lire.",
+      "tooLong": "Texte trop long : {max} caractères au maximum.",
+      "failed": "Ça n'a pas abouti. Réessaie.",
+      "privacy": "Les mots de passe, numéros de carte et de compte, numéros d'identité, téléphones et e-mails ne sont jamais gardés, même s'ils figurent dans le texte."
     }
   },
   "email": {

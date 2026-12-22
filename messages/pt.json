@@ -3845,9 +3845,13 @@
           "white": "Branco",
           "black": "Preto",
           "blur": "Desfocado",
-          "note": "Funciona com um fundo simples e uniforme (p. ex. um produto sobre branco). Uma pessoa sobre um fundo complexo precisa de uma chave de imagem.",
+          "note": "«Tirar o fundo» funciona num fundo liso e uniforme (um produto em branco). «Recortar a pessoa» encontra uma pessoa em qualquer fundo, no seu dispositivo.",
           "notFound": "Não encontrei um fundo uniforme. Sobe a tolerância ou experimenta uma foto com fundo simples.",
-          "done": "{share}% da imagem foi retirado como fundo."
+          "done": "{share}% da imagem foi retirado como fundo.",
+          "person": "Recortar a pessoa",
+          "personDone": "O fundo à volta da pessoa desapareceu. Escolha branco, preto ou desfocado, ou descarregue como PNG com fundo transparente.",
+          "noPerson": "Não encontrei nenhuma pessoa na foto. Para um produto em fundo liso, carregue em «Tirar o fundo».",
+          "personFailed": "A ferramenta não carregou. Tente outra vez."
         },
         "placeholder": "Diz o que fazer, p. ex. «preto e branco», «tirar o fundo»…",
         "objects": {
@@ -3869,7 +3873,64 @@
           "placed": "O objeto está na foto.",
           "note": "Funciona no seu dispositivo, grátis. O espaço é preenchido com partes da imagem à volta: limpo em céu, areia, relva e paredes; em rostos e linhas retas pode notar-se uma costura.",
           "filling": "A apagar… {share}%"
+        },
+        "provenance": {
+          "title": "Origem",
+          "ai": "A imagem diz que foi feita com IA.",
+          "aiEdited": "A imagem diz que foi editada com IA.",
+          "camera": "A imagem diz que foi tirada com uma câmara.",
+          "unknown": "Não foi encontrada nenhuma etiqueta de origem no ficheiro.",
+          "tools": "Ferramentas que indica: {tools}",
+          "credentials": "Tem Content Credentials (C2PA). Mostra-se o que dizem; a assinatura não é verificada aqui.",
+          "evidence": "Encontrado: {list}",
+          "limit": "Uma etiqueta só prova a origem quando existe. Uma captura de ecrã ou uma rede social apaga-a, por isso «sem etiqueta» não quer dizer que foi feita por uma pessoa. Marcas de água invisíveis (como o SynthID da Google) precisam do detetor do seu criador."
         }
+      },
+      "qr": {
+        "kindName": "QR",
+        "title": "Código QR",
+        "hint": "Um link, texto, Wi-Fi ou um contacto em código QR, no seu dispositivo, grátis.",
+        "placeholder": "Escreva o link ou o texto do QR…",
+        "made": "O código QR está pronto. Mude as cores ou escolha Wi-Fi ou contacto à direita.",
+        "aria": "Código QR",
+        "empty": "Escreva algo para criar o código QR.",
+        "tooLong": "Demasiado longo para um QR: {bytes} bytes, o limite é {max}. Encurte o texto ou escolha menos correção.",
+        "kind": "Conteúdo",
+        "kinds": {
+          "text": "Link ou texto",
+          "wifi": "Wi-Fi",
+          "contact": "Contacto"
+        },
+        "text": "Link ou texto",
+        "wifi": {
+          "ssid": "Nome da rede",
+          "password": "Palavra-passe",
+          "security": "Segurança",
+          "open": "Aberta, sem palavra-passe",
+          "hidden": "Rede oculta",
+          "note": "Quem o ler liga-se sem escrever. A palavra-passe fica dentro da imagem; nada é enviado.",
+          "wpa": "WPA / WPA2 / WPA3",
+          "wep": "WEP"
+        },
+        "contact": {
+          "name": "Nome",
+          "phone": "Telefone",
+          "email": "Email",
+          "org": "Empresa",
+          "url": "Site"
+        },
+        "fg": "Cor",
+        "bg": "Fundo",
+        "level": "Correção de erros",
+        "levels": {
+          "L": "Baixa (7%)",
+          "M": "Média (15%)",
+          "Q": "Alta (25%)",
+          "H": "Máxima (30%)"
+        },
+        "lowContrast": "As duas cores são parecidas demais: um telemóvel pode não ler o código. Use escuro sobre claro.",
+        "inverted": "Código claro em fundo escuro: muitos telemóveis não o leem. Escuro sobre claro lê-se em todo o lado.",
+        "note": "Para imprimir, use o SVG: fica nítido em qualquer tamanho. A correção alta resiste a manchas e vincos."
       }
     },
     "automations": {
@@ -4694,6 +4755,12 @@
           "noPerson": "Não encontrei ninguém na maioria dos fotogramas, por isso o fundo ficou quase igual. Funciona quando aparece uma pessoa.",
           "failed": "A ferramenta de fundo não carregou. Tente outra vez.",
           "unreadable": "Essa imagem não pode ser lida."
+        },
+        "gif": {
+          "make": "GIF",
+          "made": "O GIF do clipe {n} está pronto. Sem som, como qualquer GIF.",
+          "cut": "O clipe tem mais de {seconds} segundos; o GIF fica com os primeiros {seconds}.",
+          "failed": "O GIF não saiu. Experimente um clipe mais curto."
         }
       },
       "watch": {
@@ -5391,6 +5458,12 @@
       "subtitles": {
         "open": "Abrir legendas (.srt, .vtt)",
         "download": "Descarregar {format}"
+      },
+      "speak": {
+        "listen": "Ouvir",
+        "slow": "Devagar",
+        "words": "Palavra a palavra",
+        "noVoice": "Este dispositivo não tem voz para esta língua. Vai ouvir-se num telemóvel ou computador com a língua instalada."
       }
     },
     "iowork": {
@@ -5957,13 +6030,15 @@
         "lesson": "Lição",
         "test": "Teste",
         "cards": "Cartões",
-        "plan": "Plano"
+        "plan": "Plano",
+        "map": "Mapa"
       },
       "placeholder": {
         "lesson": "O que queres aprender? p. ex. «frações, 5.º ano»",
         "test": "Tema, nível e quantas perguntas",
         "cards": "O tema dos cartões, p. ex. «200 palavras inglesas comuns»",
-        "plan": "O que queres aprender, até quando e quanto tempo tens"
+        "plan": "O que queres aprender, até quando e quanto tempo tens",
+        "map": "Um tema ou texto para o mapa, p. ex. «Fotossíntese», ou cole as suas notas"
       },
       "empty": {
         "heading": "O que queres aprender?",
@@ -6003,7 +6078,13 @@
       "minutes": "{n} minutos",
       "startOn": "Começo a",
       "atHour": "Hora",
-      "calendar": "Para o calendário (.ics)"
+      "calendar": "Para o calendário (.ics)",
+      "map": {
+        "zoomOut": "Reduzir",
+        "zoomIn": "Ampliar",
+        "aria": "Mapa mental: {title}, {count} ideias",
+        "hint": "Passe o cursor sobre uma ideia com «·» para ver a nota. O SVG mantém o texto; o PNG tem o dobro do tamanho para um diapositivo ou impressão."
+      }
     },
     "contracts": {
       "mode": {
@@ -7885,7 +7966,7 @@
     "pruneConfirm": "Apagar {count} linhas ditas uma vez e que não voltaram em seis meses? Tudo o que se repete fica.",
     "pruned": "{count} removidas.",
     "surfacesTitle": "Que funcionalidades se lembram",
-    "surfacesHelp": "Ligada, uma funcionalidade lê o que o chat lembra sobre você; só o chat acrescenta. Desligada, não faz nenhuma das duas coisas. Nada do que já foi guardado é apagado.",
+    "surfacesHelp": "Ligado, uma funcionalidade lê o que o IONEXA se lembra sobre si; só acrescentam o chat e as linhas que traz de outra IA e aprova (guardadas em «Chat»). Desligado, não faz nenhuma das duas. Nada do que já está guardado é apagado.",
     "surfaceOn": "Lembra-se",
     "surfaceOff": "Desligada",
     "surfaceSaveFailed": "Não foi possível guardar essa opção.",
@@ -7907,6 +7988,28 @@
       "roleOther": "Contacto",
       "mentions": "mencionado {count} vezes",
       "knownSince": "conhecido desde {date}"
+    },
+    "import": {
+      "title": "Trazer a memória de outra IA",
+      "why": "Cole o que o ChatGPT ou o Gemini se lembram sobre si, ou notas sobre si. Volta em linhas; escolhe quais guardar, e só essas são guardadas.",
+      "howTitle": "Como a obtenho da outra IA?",
+      "howChatgpt": "ChatGPT: escreva «Faz uma lista de tudo o que te lembras sobre mim» e copie a resposta para aqui.",
+      "howGemini": "Gemini: peça o mesmo, «Escreve tudo o que sabes sobre mim», e copie a resposta para aqui.",
+      "placeholder": "Cole aqui a memória ou as suas notas…",
+      "read": "Ler",
+      "reading": "A ler…",
+      "found": "Encontrei {count} linhas. Desmarque as que não quer e guarde.",
+      "nothing": "Não encontrei nada duradouro para guardar neste texto.",
+      "kindPreference": "preferência",
+      "kindFact": "dado",
+      "save": "Guardar {count}",
+      "back": "Voltar ao texto",
+      "saved": "{count} linhas guardadas. Estão na lista abaixo e pode apagar qualquer uma.",
+      "memoryOff": "A memória está desligada nas suas definições, por isso nada pode ser guardado. Ligue-a primeiro.",
+      "credits": "Créditos insuficientes para ler.",
+      "tooLong": "Texto demasiado longo: até {max} caracteres.",
+      "failed": "Não terminou. Tente outra vez.",
+      "privacy": "Palavras-passe, números de cartão e de conta, números de identificação, telefones e emails nunca são guardados, mesmo que estejam no texto."
     }
   },
   "email": {

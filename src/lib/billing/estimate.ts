@@ -423,6 +423,15 @@ export const ACTION_PROFILES = {
   // WHAT A VIDEO SHOWS (api/editing/watch, 2026-12-21): one forced
   // describe_video call over up to twelve frames; the route counts each
   // frame as 1,800 characters of input, the answer is short.
+  // A MEMORY FROM ANOTHER ASSISTANT (api/memory/import, 2026-12-22): one
+  // forced memory_lines call over at most 20,000 pasted characters; the
+  // answer is at most forty short lines.
+  memoryImport: {
+    systemPromptTokens: 350,
+    auxiliaryCalls: [],
+    baseOutputChars: 8000,
+    outputCharsPerInputChar: 0,
+  },
   videoWatch: {
     systemPromptTokens: 300,
     auxiliaryCalls: [],

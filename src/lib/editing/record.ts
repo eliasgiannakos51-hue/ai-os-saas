@@ -12,6 +12,20 @@ import { composeFrame, loadSegmenter, type Background } from "@/lib/editing/back
  * 30 seconds. Nothing leaves the device.
  */
 
+/** The caption burned into a frame, white with a dark edge; the GIF maker (lib/editing/gif.ts) draws it the same way. */
+export function drawCaption(ctx: CanvasRenderingContext2D, caption: string, outW: number, outH: number, vertical: boolean): void {
+  const size = Math.round(outW * (vertical ? 0.06 : 0.04));
+  ctx.font = `700 ${size}px Inter, "Helvetica Neue", Arial, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.lineWidth = size / 6;
+  ctx.strokeStyle = "rgba(0,0,0,0.75)";
+  ctx.fillStyle = "#ffffff";
+  const y = outH * (vertical ? 0.78 : 0.86);
+  ctx.strokeText(caption, outW / 2, y, outW * 0.9);
+  ctx.fillText(caption, outW / 2, y, outW * 0.9);
+}
+
 export async function recordClip(
   src: string,
   clip: Clip,
@@ -72,18 +86,7 @@ export async function recordClip(
       ctx.drawImage(video, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, crop.outW, crop.outH);
       ctx.filter = "none";
     }
-    if (opts.caption) {
-      const size = Math.round(crop.outW * (opts.vertical ? 0.06 : 0.04));
-      ctx.font = `700 ${size}px Inter, "Helvetica Neue", Arial, sans-serif`;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.lineWidth = size / 6;
-      ctx.strokeStyle = "rgba(0,0,0,0.75)";
-      ctx.fillStyle = "#ffffff";
-      const y = crop.outH * (opts.vertical ? 0.78 : 0.86);
-      ctx.strokeText(opts.caption, crop.outW / 2, y, crop.outW * 0.9);
-      ctx.fillText(opts.caption, crop.outW / 2, y, crop.outW * 0.9);
-    }
+    if (opts.caption) drawCaption(ctx, opts.caption, crop.outW, crop.outH, opts.vertical);
   };
   draw();
   recorder.start(500);

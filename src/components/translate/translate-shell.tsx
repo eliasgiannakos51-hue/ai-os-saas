@@ -10,6 +10,7 @@ import { useCredits } from "@/components/credits/credits-context";
 import { ToolShell, ChosenBox, OPTION, ACTION, type ShellTurn } from "@/components/shell/tool-shell";
 import { AddToProjectButton } from "@/components/entity-links/add-to-project-button";
 import { LinkToButton } from "@/components/entity-links/link-to-button";
+import { Pronounce } from "@/components/translate/pronounce";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 import { LANGUAGES } from "@/lib/languages";
 import { estimateForAction } from "@/lib/billing/estimate";
@@ -302,6 +303,7 @@ export function TranslateShell() {
                     })}
                   </ol>
                 )}
+                {!r.sameLanguage && !r.file && r.paragraphs.length > 0 ? <Pronounce text={r.paragraphs.join("\n")} lang={r.target} /> : null}
                 {r.kept > 0 && <p className="text-[11px] text-warning">{t("kept", { count: r.kept })}</p>}
               </div>
             ))}

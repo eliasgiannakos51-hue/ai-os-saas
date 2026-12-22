@@ -285,6 +285,8 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   learnLesson: "learn_lesson",
   // What a person's own video shows, read from its frames in Editing.
   videoWatch: "video_watch",
+  // A memory brought from another assistant, read into lines to review.
+  memoryImport: "memory_import",
   // A contract read, compared or checked in Contracts.
   contractReview: "contract_review",
   // A 3D model built from shapes, shown and exported in the browser.

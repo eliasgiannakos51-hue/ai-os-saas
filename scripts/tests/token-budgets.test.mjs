@@ -178,6 +178,9 @@ const CLASSIFIED = {
     // Video analysis (2026-12-21): 4000 tokens of describe_video JSON; a cut
     // answer is no complete tool call, readWatch returns null, unusable.
     "src/app/api/editing/watch/route.ts",
+    // Memory import (2026-12-22): 4000 tokens of memory_lines JSON; a cut
+    // answer is no complete tool call, readImport returns no lines, nothing to save.
+    "src/app/api/memory/import/route.ts",
     // Contracts (2026-12-20): 16000 tokens of review JSON; the same — a cut
     // answer is no tool call, readReview returns null, unusable.
     "src/app/api/contracts/review/route.ts",

@@ -46,6 +46,18 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // QR (2026-12-22): Greek and French say «QR code»; Greek, Italian and Portuguese
+  // say «Email»; German «Name», French «Contact», Italian «Password».
+  "el:dashboard.images.qr.title",
+  "el:dashboard.images.qr.aria",
+  "el:dashboard.images.qr.contact.email",
+  "fr:dashboard.images.qr.title",
+  "fr:dashboard.images.qr.aria",
+  "fr:dashboard.images.qr.kinds.contact",
+  "de:dashboard.images.qr.contact.name",
+  "it:dashboard.images.qr.wifi.password",
+  "it:dashboard.images.qr.contact.email",
+  "pt:dashboard.images.qr.contact.email",
   // The 3D viewer's video button, 2026-12-21: Italian and German say «Video».
   "it:dashboard.threeD.model.video",
   "de:dashboard.threeD.model.video",
@@ -1023,6 +1035,14 @@ const LOCALE_ALLOWED = new Set([
 ]);
 
 const INTENTIONALLY_IDENTICAL = new Set([
+  // QR (2026-12-22): «QR» and «Wi-Fi» are the names printed on the codes and routers, in every language.
+  "dashboard.images.qr.kindName",
+  "dashboard.images.qr.kinds.wifi",
+  // The security standards' own names, printed on every router.
+  "dashboard.images.qr.wifi.wpa",
+  "dashboard.images.qr.wifi.wep",
+  // GIF (2026-12-22): the file format's name, on the button that makes one.
+  "dashboard.editing.clips.gif.make",
   // «{percent}%…» is a number and a sign, the same in every language that writes it this way.
   "dashboard.editing.clips.working",
   // Audio (2026-12-19): «{instruments} · {bpm} BPM» and «{seconds} s» are

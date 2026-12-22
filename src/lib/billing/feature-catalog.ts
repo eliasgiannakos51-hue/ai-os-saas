@@ -783,8 +783,11 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     // charges nothing and reaches no provider, behind its own switch
     // "business-contact-memory" — a buyer is choosing whether the
     // product remembers, not comparing read endpoints.
-    routes: ["memory/surfaces", "memory/contacts"],
-    charges: false,
+    // memory/import (2026-12-22, behind "memory-import") is the one that
+    // charges: reading a memory brought from another assistant is a model
+    // call, priced before like every other; saving the ticked lines is free.
+    routes: ["memory/surfaces", "memory/contacts", "memory/import"],
+    charges: true,
     capability: "aiMemory",
     enforcedIn: "src/app/dashboard/ai-memory/page.tsx",
     enforcedSymbol: 'accountHasCapability(planSlug, "aiMemory"',

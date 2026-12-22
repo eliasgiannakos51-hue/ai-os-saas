@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Download, Eye, Flag, ImagePlus, Scissors, Trash2 } from "lucide-react";
 import { FILTERS, FILTER_CSS, MAX_CLIPS, clampClip, editFromWords, formatTime, type Clip, type ClipFilter } from "@/lib/editing/clips";
 import { recordClip } from "@/lib/editing/record";
+import { GIF_MAX_SECONDS, makeGif } from "@/lib/editing/gif";
 import { BACKGROUND_COLOURS, backgroundFromWords, composeFrame, loadSegmenter, type Background } from "@/lib/editing/background";
 
 export type ClipEditorHandle = { applyWords: (text: string) => "done" | "unknown" };
@@ -43,14 +44,14 @@ export const ClipEditor = forwardRef<ClipEditorHandle, { file: File; onSay: (tex
     const url = URL.createObjectURL(file);
     setSrc(url);
     setClips([]);
-    setMade({});
+    setMade({}); setGifs({});
     return () => URL.revokeObjectURL(url);
   }, [file]);
   useEffect(() => () => Object.values(made).forEach((m) => URL.revokeObjectURL(m.url)), [made]);
 
   const add = (list: Clip[]) => {
     setClips((current) => [...current, ...list].slice(0, MAX_CLIPS));
-    setMade({});
+    setMade({}); setGifs({});
   };
 
   function markHere() {
@@ -73,7 +74,7 @@ export const ClipEditor = forwardRef<ClipEditorHandle, { file: File; onSay: (tex
       if (bg) {
         setBackground(bg);
         if (bg.kind === "colour") setColour(bg.colour);
-        setMade({});
+        setMade({}); setGifs({});
         setStill("");
         return "done";
       }
@@ -85,7 +86,7 @@ export const ClipEditor = forwardRef<ClipEditorHandle, { file: File; onSay: (tex
       else if (edit.kind === "filter") setFilter(edit.filter);
       else if (edit.kind === "upscale") setUpscale(edit.on);
       else setCaption(edit.text);
-      setMade({});
+      setMade({}); setGifs({});
       return "done";
     },
   }));
@@ -111,9 +112,30 @@ export const ClipEditor = forwardRef<ClipEditorHandle, { file: File; onSay: (tex
     }
   }
 
+  // A clip as a GIF (lib/editing/gif.ts): same crop, look and caption; no sound, at most GIF_MAX_SECONDS.
+  const [gifs, setGifs] = useState<Record<number, { url: string; name: string }>>({});
+  async function makeGifOf(index: number) {
+    const clip = clips[index];
+    if (!clip || busy !== null) return;
+    setBusy(index);
+    setProgress(0);
+    const controller = new AbortController();
+    abortRef.current = controller;
+    try {
+      const blob = await makeGif(src, clip, { vertical, filter, caption }, setProgress, controller.signal);
+      const base = file.name.replace(/\.[^.]+$/, "") || "video";
+      setGifs((g) => ({ ...g, [index]: { url: URL.createObjectURL(blob), name: `${base}-${index + 1}.gif` } }));
+      onSay(clip.end - clip.start > GIF_MAX_SECONDS ? t("gif.cut", { seconds: GIF_MAX_SECONDS }) : t("gif.made", { n: index + 1 }));
+    } catch (e) {
+      onSay(e instanceof Error && e.message === "stopped" ? t("stopped") : t("gif.failed"));
+    } finally {
+      setBusy(null);
+    }
+  }
+
   function chooseBackground(next: Background) {
     setBackground(next);
-    setMade({});
+    setMade({}); setGifs({});
     setStill("");
   }
 
@@ -194,24 +216,24 @@ export const ClipEditor = forwardRef<ClipEditorHandle, { file: File; onSay: (tex
         <section className="space-y-2">
           <p className="text-xs font-semibold text-foreground">{t("look")}</p>
           <label className="flex min-h-[44px] items-center gap-2 text-xs text-foreground">
-            <input type="checkbox" checked={vertical} onChange={(e) => { setVertical(e.target.checked); setMade({}); }} data-testid="clip-vertical" className="accent-foreground" />
+            <input type="checkbox" checked={vertical} onChange={(e) => { setVertical(e.target.checked); setMade({}); setGifs({}); }} data-testid="clip-vertical" className="accent-foreground" />
             {t("vertical")}
           </label>
           <div className="flex flex-wrap gap-1">
             {FILTERS.map((f) => (
-              <button key={f} type="button" aria-pressed={filter === f} onClick={() => { setFilter(f); setMade({}); }} className={`${chip} ${filter === f ? "ring-1 ring-foreground" : ""}`}>
+              <button key={f} type="button" aria-pressed={filter === f} onClick={() => { setFilter(f); setMade({}); setGifs({}); }} className={`${chip} ${filter === f ? "ring-1 ring-foreground" : ""}`}>
                 {filterName[f]}
               </button>
             ))}
           </div>
           <label className="flex min-h-[44px] items-center gap-2 text-xs text-foreground">
-            <input type="checkbox" checked={upscale} onChange={(e) => { setUpscale(e.target.checked); setMade({}); }} data-testid="clip-upscale" className="accent-foreground" />
+            <input type="checkbox" checked={upscale} onChange={(e) => { setUpscale(e.target.checked); setMade({}); setGifs({}); }} data-testid="clip-upscale" className="accent-foreground" />
             {t("upscale")}
           </label>
           {upscale ? <p className="text-[11px] text-muted">{t("upscaleNote")}</p> : null}
           <label className="block text-xs text-muted">
             {t("caption")}
-            <input value={caption} maxLength={120} onChange={(e) => { setCaption(e.target.value); setMade({}); }} className="input mt-1 min-h-[44px] w-full" data-testid="clip-caption" />
+            <input value={caption} maxLength={120} onChange={(e) => { setCaption(e.target.value); setMade({}); setGifs({}); }} className="input mt-1 min-h-[44px] w-full" data-testid="clip-caption" />
           </label>
         </section>
         <section className="space-y-2" data-testid="clip-background">
@@ -277,7 +299,17 @@ export const ClipEditor = forwardRef<ClipEditorHandle, { file: File; onSay: (tex
                     {busy === i ? t("working", { percent: Math.round(progress * 100) }) : t("make")}
                   </button>
                 )}
-                <button type="button" disabled={busy !== null} onClick={() => { setClips((list) => list.filter((_, j) => j !== i)); setMade({}); }} aria-label={t("remove")} title={t("remove")} className={chip}>
+                {gifs[i] ? (
+                  <a href={gifs[i].url} download={gifs[i].name} className={chip} data-testid="clip-gif-download">
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    GIF
+                  </a>
+                ) : (
+                  <button type="button" disabled={busy !== null} onClick={() => void makeGifOf(i)} className={chip} data-testid="clip-gif">
+                    {t("gif.make")}
+                  </button>
+                )}
+                <button type="button" disabled={busy !== null} onClick={() => { setClips((list) => list.filter((_, j) => j !== i)); setMade({}); setGifs({}); }} aria-label={t("remove")} title={t("remove")} className={chip}>
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </li>

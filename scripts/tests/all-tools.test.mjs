@@ -133,7 +133,7 @@ check("Image is live with its Gemini key AND without it (design needs no key)", 
 check("...so the key takes no tile out of `availableTools`", withKey.join(",") === withoutKey.join(","));
 const imageShell = stripComments(readFileSync("src/components/images/image-shell.tsx", "utf8"));
 check("...and inside, without the key, it opens on Design and refuses only a photo",
-  /useState<"photo" \| "design" \| "retouch">\(configured \? "photo" : "design"\)/.test(imageShell) && /if \(!configured && !chosenIsDesign && kind === "photo"\)/.test(imageShell));
+  /useState<"photo" \| "design" \| "retouch" \| "qr">\(configured \? "photo" : "design"\)/.test(imageShell) && /if \(!configured && !chosenIsDesign && kind === "photo"\)/.test(imageShell));
 check("nothing `availableTools` returns is ever a not-ready tile", availableTools({ imageKey: true }).every((t) => t.ready));
 check("the tools page hands the grid `live` (which addresses are the real tool), not a hidden/shown filter",
   /availableTools\(\{ imageKey: Boolean\(imageApiKey\(\)\), switches \}\)\.map\(\(tool\) => tool\.href\)/.test(stripComments(readFileSync("src/app/dashboard/tools/page.tsx", "utf8"))) &&

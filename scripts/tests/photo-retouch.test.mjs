@@ -110,7 +110,8 @@ console.log("== 6. the Image tile ==");
 {
   const shell = stripComments(readFileSync("src/components/images/image-shell.tsx", "utf8"));
   const panel = stripComments(readFileSync("src/components/images/photo-retouch.tsx", "utf8"));
-  ok("a third kind, «retouch», offered on the landing and in the panel", (shell.match(/\["photo", "design", "retouch"\] as const/g) ?? []).length === 2);
+  // A fourth, «qr», joined on 2026-12-22 (components/images/qr-maker.tsx, scripts/tests/image-qr.test.mjs).
+  ok("«retouch» and «qr» offered beside photo and design, on the landing and in the panel", (shell.match(/\["photo", "design", "retouch", "qr"\] as const/g) ?? []).length === 2);
   ok("the two pills that changed nothing are gone", !/setQuality|setImgStyle/.test(shell));
   ok("a retouch needs no key and no credit: words go to the panel, not a route", /retouchRef\.current\?\.applyWords\(text\) === "done" \? t\("retouch\.done"\) : t\("retouch\.unknown"\)\);\s*return;\s*\}/.test(shell) && (() => { const send = shell.slice(shell.indexOf("function send(")); return send.indexOf('if (kind === "retouch")') < send.indexOf('t("notConfigured")'); })());
   ok("a photo is attached only in that kind", /attach=\{\s*kind === "retouch"/.test(shell));

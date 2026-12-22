@@ -147,7 +147,8 @@ check("the flag is declared", /"business-contact-memory":\s*"/.test(code("src/li
 const apiRoute = code("src/app/api/memory/contacts/route.ts");
 check("the read route gates on the flag", /isFeatureOn\("business-contact-memory", user\)/.test(apiRoute));
 const page = code("src/app/dashboard/ai-memory/page.tsx");
-check("the page gates the panel on the same flag", /const businessContactsOn = await isFeatureOn\("business-contact-memory", user\);/.test(page));
+// Since 2026-12-22 the two switches on that page are read together (the memory import box is the other).
+check("the page gates the panel on the same flag", /const \[businessContactsOn, importOn\] = await Promise\.all\(\[isFeatureOn\("business-contact-memory", user\), isFeatureOn\("memory-import", user\)\]\);/.test(page));
 check("...and only queries/renders the table when it is on", /if \(businessContactsOn\) \{[\s\S]{0,400}from\("business_contacts"\)/.test(page));
 const LOCALES = readdirSync("messages").filter((f) => f.endsWith(".json"));
 check(`the ten languages (${LOCALES.length})`, LOCALES.length === 10);

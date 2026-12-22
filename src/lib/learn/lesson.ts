@@ -19,7 +19,7 @@
 export const LEARN_MODEL = "claude-sonnet-4-6";
 export const LEARN_MAX_TOKENS = 16000;
 export const MAX_LEARN_SAID = 4000;
-export const LEARN_KINDS = ["lesson", "test", "cards", "plan"] as const;
+export const LEARN_KINDS = ["lesson", "test", "cards", "plan", "map"] as const;
 export type LearnKind = (typeof LEARN_KINDS)[number];
 
 export type Question =
@@ -29,6 +29,15 @@ export type Question =
 export type Card = { front: string; back: string };
 export type PlanDay = { day: number; minutes: number; task: string };
 export type PlanWeek = { label: string; days: PlanDay[] };
+/**
+ * A MIND MAP (2026-12-22): the title in the middle, branches around it,
+ * at most three levels and 60 ideas, each a few words with an optional
+ * one-line note. Drawn by components/learn/mind-map.tsx; exported as SVG
+ * or PNG there.
+ */
+export type MapNode = { label: string; note: string; children: MapNode[] };
+export const MAP_MAX_NODES = 60;
+export const MAP_MAX_DEPTH = 3;
 export type Lesson = {
   kind: LearnKind;
   title: string;
@@ -37,6 +46,7 @@ export type Lesson = {
   questions: Question[];
   cards: Card[];
   weeks: PlanWeek[];
+  map: MapNode[];
 };
 
 const str = (v: unknown, max: number): string => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -68,6 +78,30 @@ function readQuestion(raw: unknown): Question | null {
   return null;
 }
 
+/** The branches the model wrote, cut to MAP_MAX_DEPTH levels and MAP_MAX_NODES ideas in reading order; empty labels dropped. */
+export function readMap(raw: unknown): MapNode[] {
+  let count = 0;
+  const walk = (list: unknown, depth: number): MapNode[] => {
+    if (depth > MAP_MAX_DEPTH) return [];
+    const out: MapNode[] = [];
+    for (const item of arr(list)) {
+      if (count >= MAP_MAX_NODES) break;
+      const o = obj(item);
+      const label = str(o.label, 60);
+      if (!label) continue;
+      count++;
+      out.push({ label, note: str(o.note, 160), children: walk(o.children, depth + 1) });
+    }
+    return out;
+  };
+  return walk(raw, 1);
+}
+
+/** Every idea in the map, counted. */
+export function mapSize(nodes: MapNode[]): number {
+  return nodes.reduce((n, x) => n + 1 + mapSize(x.children), 0);
+}
+
 export function readLesson(raw: unknown): Lesson | null {
   const o = obj(raw);
   const kind = (LEARN_KINDS as readonly string[]).includes(o.kind as string) ? (o.kind as LearnKind) : null;
@@ -96,12 +130,14 @@ export function readLesson(raw: unknown): Lesson | null {
     }))
     .filter((w) => w.days.length > 0)
     .slice(0, 26);
-  const lesson: Lesson = { kind, title, reply: str(o.reply, 600), steps, questions, cards, weeks };
+  const map = readMap(o.map);
+  const lesson: Lesson = { kind, title, reply: str(o.reply, 600), steps, questions, cards, weeks, map };
   // Each kind must carry what it promises, or it is not that kind.
   if (kind === "lesson" && steps.length === 0) return null;
   if (kind === "test" && questions.length === 0) return null;
   if (kind === "cards" && cards.length === 0) return null;
   if (kind === "plan" && weeks.length === 0) return null;
+  if (kind === "map" && map.length < 2) return null;
   return lesson;
 }
 
@@ -164,9 +200,16 @@ export function planToIcs(lesson: Lesson, start: Date, hour: number): string {
   return lines.join("\r\n") + "\r\n";
 }
 
+/** One level of the mind map's schema, spelled out (no recursive $ref, which not every provider's tool schema accepts). */
+function mapLevel(depth: number): object {
+  const props: Record<string, object> = { label: { type: "string", description: "a few words" }, note: { type: "string", description: "optional, one short line" } };
+  if (depth < MAP_MAX_DEPTH) props.children = { type: "array", items: mapLevel(depth + 1) };
+  return { type: "object", properties: props, required: ["label"] };
+}
+
 export const LESSON_TOOL = {
   name: "write_lesson",
-  description: "Write the lesson, the test, the flashcards or the study plan as data the page draws and grades.",
+  description: "Write the lesson, the test, the flashcards, the study plan or the mind map as data the page draws and grades.",
   inputSchema: {
     type: "object",
     properties: {
@@ -192,6 +235,11 @@ export const LESSON_TOOL = {
         },
       },
       cards: { type: "array", items: { type: "object", properties: { front: { type: "string" }, back: { type: "string" } }, required: ["front", "back"] } },
+      map: {
+        type: "array",
+        description: "mind map: the main branches around the title; each may have children, at most 3 levels",
+        items: mapLevel(1),
+      },
       weeks: {
         type: "array",
         items: {
@@ -215,6 +263,7 @@ export function lessonSystemPrompt(language: string, kind: LearnKind): string {
     test: "Write a TEST of the size asked (default 10 questions), mixing choice, number and short questions at the stated level; every question answerable from the subject alone.",
     cards: "Write FLASHCARDS (default 20): the front a term or a question, the back the answer in one or two sentences.",
     plan: "Write a STUDY PLAN in weeks (default 4), each with the days to study, minutes per day and a concrete task; realistic for the time the learner said they have.",
+    map: "Write a MIND MAP of the subject or of the text the learner pasted: the title is the centre; 4-7 main branches; under each 2-5 ideas, and a third level only where it helps; every label 1-5 words, a note only where a label alone would mislead; at most 60 ideas in all. Group by meaning, not by the order of the text.",
   };
   return [
     "You are a patient, exact teacher for any subject and level, from primary school to university.",

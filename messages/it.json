@@ -3428,7 +3428,9 @@
         "skills": "Competenze",
         "discord": "Discord",
         "learn": "Impara",
-        "contracts": "Contratti"
+        "contracts": "Contratti",
+        "whiteboard": "Lavagna",
+        "dashboards": "Dashboard"
       },
       "lines": {
         "site": "Un sito da una descrizione",
@@ -3467,7 +3469,9 @@
         "audio": "Voce fuori campo, podcast e musica",
         "sheets": "Tabelle con formule vere, in Excel",
         "learn": "Lezioni, verifiche, flashcard e piani di studio",
-        "contracts": "Rivedi, confronta e verifica con una lista"
+        "contracts": "Rivedi, confronta e verifica con una lista",
+        "whiteboard": "Flussi, organigrammi e idee su foglietti",
+        "dashboards": "Numeri e grafici dai tuoi dati"
       },
       "comingSoonBadge": "Presto"
     },
@@ -5194,6 +5198,16 @@
           "a": "Rivedi un contratto d’affitto",
           "b": "Confronta due versioni di un contratto",
           "c": "Una lista GDPR per un contratto"
+        },
+        "whiteboard": {
+          "a": "Il flusso dell'ordine di un cliente",
+          "b": "L'organigramma del mio team",
+          "c": "Idee per un'offerta estiva"
+        },
+        "dashboards": {
+          "a": "Vendite per mese dal mio file",
+          "b": "Le spese per categoria",
+          "c": "I miei clienti migliori"
         }
       }
     },
@@ -6157,6 +6171,158 @@
       "obligations": "Obblighi",
       "missing": "Mancano",
       "questions": "Da chiedere prima di firmare"
+    },
+    "whiteboard": {
+      "untitled": "Senza titolo",
+      "changed": "Fatto. Se non ti piace, premi annulla.",
+      "drawn": "La lavagna è pronta con {count} elementi. Trascinali, scrivici dentro o chiedi modifiche a parole.",
+      "newText": "Testo",
+      "join": "Unisci i due selezionati con una freccia",
+      "delete": "Elimina la selezione",
+      "undo": "Annulla",
+      "zoomOut": "Riduci",
+      "zoomIn": "Ingrandisci",
+      "tone": "Tonalità",
+      "toneN": "Tonalità {n}",
+      "textPlaceholder": "Scrivi nell'elemento…",
+      "textLabel": "Testo dell'elemento selezionato",
+      "arrowPlaceholder": "Una parola sulla freccia (es. «sì»)…",
+      "aria": "Lavagna con {count} elementi",
+      "saving": "Salvataggio…",
+      "saved": "Salvato.",
+      "saveFailed": "Non salvato. Riproverà alla prossima modifica.",
+      "hint": "Trascina per spostare, Maiusc+clic per più elementi, rotella per lo zoom. Con due selezionati, il pulsante catena li unisce.",
+      "placeholderSelected": "Cosa cambiare nei {count} selezionati?",
+      "placeholderEdit": "Cosa cambiare sulla lavagna?",
+      "placeholder": "Cosa disegno? es. «il flusso di un reso»",
+      "toolbar": "Strumenti della lavagna",
+      "blank": "Lavagna vuota",
+      "add": {
+        "note": "Nota",
+        "rect": "Riquadro",
+        "ellipse": "Ovale",
+        "diamond": "Decisione",
+        "text": "Testo"
+      },
+      "errors": {
+        "open": "Questa lavagna non si è aperta.",
+        "credits": "Crediti insufficienti.",
+        "stopped": "Interrotto.",
+        "nothing": "Non è uscita nessuna lavagna. Prova a dirlo in un altro modo.",
+        "busy": "Troppe richieste insieme. Riprova tra poco.",
+        "failed": "Non è andato a buon fine. Riprova."
+      },
+      "empty": {
+        "heading": "Cosa disegniamo?",
+        "why": "Un flusso, un organigramma, un brainstorming o una mappa di idee da una frase. Poi trascini, scrivi e colleghi gli elementi a mano.",
+        "examples": {
+          "flow": "Il flusso di un ordine dal sito",
+          "org": "L'organigramma di un'azienda di 12 persone",
+          "brainstorm": "Idee per portare nuovi clienti"
+        }
+      }
+    },
+    "dashboards": {
+      "untitled": "Senza titolo",
+      "dataReady": "Dati pronti: {rows} righe, {columns} colonne da «{name}».",
+      "dataCut": "Sono state tenute solo le prime righe; il numero sopra dice quante.",
+      "sheet": "Foglio",
+      "needData": "Prima dammi dei dati: carica un CSV o un Excel con «+», o scegli un foglio salvato.",
+      "tileChanged": "Il riquadro è cambiato.",
+      "made": "Fatto, {count} riquadri. Premi un riquadro per cambiarlo a parole.",
+      "from": "Da «{name}», {rows} righe.",
+      "counted": "{rows} righe contate",
+      "cut": "altri {count} non mostrati",
+      "filtered": "solo {column} = {value}",
+      "tileCsv": "Scarica i numeri in CSV",
+      "tileDelete": "Togli il riquadro",
+      "saving": "Salvataggio…",
+      "saved": "Salvato, con i suoi dati.",
+      "saveFailed": "Non salvato. Riproverà alla prossima modifica.",
+      "honest": "Ogni numero è calcolato da tutte le tue righe; l'IA sceglie solo cosa mostrare.",
+      "askNow": "Di' cosa vuoi vedere, es. «vendite per mese e i 5 clienti migliori».",
+      "placeholderNoData": "Prima carica un file con «+»…",
+      "placeholderTile": "Cosa cambiare in questo riquadro?",
+      "placeholder": "Cosa vuoi vedere?",
+      "attach": "CSV o Excel",
+      "fromSheets": "Dai tuoi fogli",
+      "savedList": "Dashboard salvate",
+      "kind": {
+        "number": "numeri",
+        "date": "date",
+        "text": "testo"
+      },
+      "errors": {
+        "tooLarge": "Il file è troppo grande.",
+        "unreadable": "Il file non si legge. Prova un CSV o un Excel (.xlsx).",
+        "emptySheet": "Il foglio non ha righe sotto le intestazioni.",
+        "open": "Questa dashboard non si è aperta.",
+        "noSavedData": "Questa dashboard non ha tenuto i dati. Carica di nuovo il file.",
+        "credits": "Crediti insufficienti.",
+        "stopped": "Interrotto.",
+        "nothing": "Non sono usciti riquadri. Prova a dirlo in un altro modo.",
+        "busy": "Troppe richieste insieme. Riprova tra poco.",
+        "failed": "Non è andato a buon fine. Riprova."
+      },
+      "empty": {
+        "heading": "Cosa vuoi tenere d'occhio?",
+        "why": "Carica un CSV o un Excel, o scegli un foglio, e di' cosa vuoi vedere. Ogni numero viene dai tuoi dati.",
+        "examples": {
+          "sales": "Vendite per mese",
+          "costs": "Spese per categoria",
+          "customers": "I 10 clienti migliori"
+        }
+      }
+    },
+    "avatars": {
+      "look": "Presentatore {n}",
+      "backdrop": "Sfondo",
+      "canvasLabel": "Il presentatore",
+      "mic": "Registra la tua voce",
+      "micStop": "Ferma la registrazione",
+      "play": "Riproduci",
+      "stop": "Ferma",
+      "make": "Crea il video",
+      "making": "Registrazione del video… {percent}%",
+      "honest": "Un presentatore disegnato, non un volto reale. La bocca segue il suono. Il video si crea su questo dispositivo e non viene caricato da nessuna parte.",
+      "placeholder": "Cosa deve dire il presentatore?",
+      "placeholderStudio": "Cosa deve dire con la voce da studio?",
+      "attach": "Un suono, o un'immagine di sfondo",
+      "studioCost": "La voce da studio si paga in crediti, come la lettura ad alta voce.",
+      "free": "Gratis: si crea su questo dispositivo.",
+      "previewOnly": "Questa è la voce del tuo dispositivo. La senti qui, ma non può finire in un file. Per un video registra la tua voce, aggiungi un file audio o scegli la voce da studio.",
+      "soundReady": "Il suono è pronto ({seconds} s). Premi «Riproduci» per guardarlo o «Crea il video».",
+      "pictureReady": "La tua immagine ora è lo sfondo.",
+      "videoReady": "Il video è pronto ({seconds} s). Scaricalo in alto a destra.",
+      "aspect": {
+        "wide": "16:9",
+        "tall": "9:16",
+        "square": "1:1"
+      },
+      "voice": {
+        "device": "Voce del dispositivo",
+        "studio": "Voce da studio"
+      },
+      "errors": {
+        "tooLong": "Il suono dura più di {max} minuti. Accorcialo un po'.",
+        "unreadable": "Questo file non si legge.",
+        "studioKey": "La voce da studio non è ancora attiva qui. Registra la tua voce o aggiungi un file audio.",
+        "credits": "Crediti insufficienti.",
+        "studioPlan": "La voce da studio non è nel tuo piano, o i minuti del mese sono finiti.",
+        "failed": "Non è andato a buon fine. Riprova.",
+        "noDeviceVoice": "Questo browser non ha una voce del dispositivo.",
+        "noRecorder": "Questo browser non registra video. Prova Chrome, Edge o Safari.",
+        "mic": "L'accesso al microfono non è stato concesso."
+      },
+      "empty": {
+        "heading": "Cosa deve dire il presentatore?",
+        "why": "Scrivi un testo, registra la tua voce o aggiungi un file audio. Il presentatore parla con quel suono e il video si crea qui.",
+        "examples": {
+          "product": "Benvenuti. Oggi vi mostriamo la nostra nuova collezione.",
+          "lesson": "Nella lezione di oggi vediamo le frazioni con esempi semplici.",
+          "welcome": "Benvenuto nel team. Ti mostro come si comincia."
+        }
+      }
     }
   },
   "module": {

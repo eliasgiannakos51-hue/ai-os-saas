@@ -31,7 +31,7 @@ export type AllToolsNameKey =
   | "rebuild" | "site" | "apps" | "games" | "document" | "slides" | "posts"
   | "image" | "threeD" | "video" | "films" | "editing" | "avatars" | "audio" | "coding"
   | "agents" | "automations" | "notes" | "iowork" | "projects" | "sheets"
-  | "learn" | "contracts"
+  | "learn" | "contracts" | "whiteboard" | "dashboards"
   // Kept so other screens can still read a name/line that is no longer a
   // tile of its own (components/analyze/analyze-shell.tsx reads
   // names.files for its work pane's title).
@@ -42,7 +42,7 @@ export type AllToolsNeed = "imageKey";
 /** The switches a tile may follow — each a key of FLAGS in lib/flags/flags.ts,
  *  spelled out here because this file reaches the browser and flags.ts does
  *  not (scripts/tests/all-tools.test.mjs checks each is a declared switch). */
-export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool" | "video-tool" | "3d-tool" | "editing-tool" | "learn-tool" | "contracts-tool";
+export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool" | "video-tool" | "3d-tool" | "editing-tool" | "learn-tool" | "contracts-tool" | "whiteboard-tool" | "dashboards-tool" | "avatars-tool";
 
 export type AllToolsEntry = {
   name: AllToolsNameKey;
@@ -96,6 +96,10 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   { name: "meetings", group: "record", href: "/dashboard/meetings", ready: true },
   // 2. ΡΩΤΑ
   { name: "analyze", group: "ask", href: "/dashboard/data-analysis", ready: true },
+  // DASHBOARDS (2026-12-23, the owner's specification 49): big numbers and
+  // charts from the person's own data; it answers «how are we doing», so it
+  // sits beside Analyze. Behind "dashboards-tool".
+  { name: "dashboards", group: "ask", href: "/dashboard/dashboards", ready: true, switch: "dashboards-tool" },
   { name: "research", group: "ask", href: "/dashboard/deep-research", ready: true },
   // TRANSLATE: not a tool of its own yet — the `translate` switch still
   // gates the Translate button embedded inside Documents and the Site
@@ -163,10 +167,9 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   // EDITING (2026-12-19): the person's video cut into clips on the device —
   // vertical for Shorts, a look, a caption; the AI edit plan is not built.
   { name: "editing", group: "make", href: "/dashboard/editing", ready: true, switch: "editing-tool" },
-  {
-    name: "avatars", group: "make", href: "/dashboard/avatars", ready: false,
-    waitingFor: "needs an avatar provider key from the owner (HeyGen, NEEDS-FROM-ELIAS)",
-  },
+  // AVATARS (2026-12-23): a drawn presenter speaking with a real sound,
+  // recorded on the device; a photographic avatar still needs a provider.
+  { name: "avatars", group: "make", href: "/dashboard/avatars", ready: true, switch: "avatars-tool" },
   // AUDIO (2026-12-19): music, effects, reading aloud and clean-up without
   // an audio provider; songs with a voice still need one.
   { name: "audio", group: "make", href: "/dashboard/audio", ready: true, switch: "audio-tool" },
@@ -190,6 +193,10 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   },
   // 5. ΟΡΓΑΝΩΣΕ
   { name: "projects", group: "organise", href: "/dashboard/projects", ready: true },
+  // WHITEBOARD (2026-12-23, the owner's specification 50): a board of
+  // notes, shapes and arrows drawn from words and arranged by hand; it
+  // organises ideas, so it sits beside Projects. Behind "whiteboard-tool".
+  { name: "whiteboard", group: "organise", href: "/dashboard/whiteboard", ready: true, switch: "whiteboard-tool" },
   // 6. ΜΑΘΕ
   // LEARN (2026-12-20, the owner's list of 510, 206-225, 390, 501): the
   // personal teacher, tests, flashcards and study plans fitted neither

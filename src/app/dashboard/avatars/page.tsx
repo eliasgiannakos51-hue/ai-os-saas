@@ -4,6 +4,8 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { ComingSoonShell } from "@/components/tools/coming-soon-shell";
+import { AvatarsShell } from "@/components/avatars/avatars-shell";
+import { isFeatureOn } from "@/lib/flags/flags";
 
 export const dynamic = "force-dynamic";
 
@@ -12,16 +14,22 @@ export function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * AVATARS — not built yet (src/lib/nav/all-tools.ts, `ready: false`): the
- * final All tools grid shows its tile anyway, with a «Σύντομα» mark, and
- * this is the screen pressing it opens (components/tools/coming-soon-shell.tsx).
- * No field, no provider call, no charge. Delete this file's body and
- * render the real tool here the day it works end to end — nothing else
- * reads `ready`, so that one change is what makes the tile live.
+ * AVATARS (2026-12-23): a drawn presenter that speaks with a real sound and
+ * is recorded into a video on the device (components/avatars/avatars-shell.tsx,
+ * lib/avatars/presenter.ts). Behind the switch "avatars-tool"; anyone it is
+ * not open to gets the Coming Soon screen, and the All tools tile follows
+ * the same switch (src/lib/nav/all-tools.ts).
  */
 export default async function AvatarsPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+  if (await isFeatureOn("avatars-tool", user)) {
+    return (
+      <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
+        <AvatarsShell />
+      </div>
+    );
+  }
   const t = await getTranslations();
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">

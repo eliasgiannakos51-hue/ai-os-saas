@@ -181,6 +181,11 @@ const CLASSIFIED = {
     // Memory import (2026-12-22): 4000 tokens of memory_lines JSON; a cut
     // answer is no complete tool call, readImport returns no lines, nothing to save.
     "src/app/api/memory/import/route.ts",
+    // Whiteboard and Dashboards (2026-12-23): 6000 and 3000 tokens of one
+    // forced tool call; a cut answer is no complete call, readPlan or
+    // readDashboard returns nothing, and the page says nothing was drawn.
+    "src/app/api/whiteboard/route.ts",
+    "src/app/api/dashboards/route.ts",
     // Contracts (2026-12-20): 16000 tokens of review JSON; the same — a cut
     // answer is no tool call, readReview returns null, unusable.
     "src/app/api/contracts/review/route.ts",

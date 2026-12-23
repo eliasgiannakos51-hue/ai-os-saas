@@ -313,6 +313,8 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   { table: "app_visitors", label: "app_visitors", scope: "user_content" },
   // Workbooks made in Sheets: the cells the person typed.
   { table: "user_sheets", label: "user_sheets", scope: "user_content" },
+  // Whiteboards and dashboards (2026-12-23): the pieces of a board, and a dashboard's tiles with the table it was made from.
+  { table: "user_canvases", label: "user_canvases", scope: "user_content" },
   // iowork (Φάση 1, 2026-10-25): which computers this account connected,
   // what they are called and which operating system they run. It holds no
   // path and no file name — IOWORK-SECURITY-PLAN §4 keeps all of that on

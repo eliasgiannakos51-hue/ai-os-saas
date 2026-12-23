@@ -303,7 +303,10 @@ console.log("\n== 2. the lines ==");
 // 753 -> 757: the QR maker's colour fields and the memory import box
 // (2026-12-22, qr-maker.tsx and memory-import.tsx) — a hairline round each
 // field, as every other form field has.
-ok(`border utilities (${r.counts.borders}), ceiling 757`, r.counts.borders <= 757);
+// 757 -> 759: the Whiteboard's shade swatches (a hairline so the white one
+// shows, as clip-editor.tsx's do) and the rule between rows of a dashboard
+// table (2026-12-23, whiteboard-shell.tsx and dashboards-shell.tsx).
+ok(`border utilities (${r.counts.borders}), ceiling 759`, r.counts.borders <= 759);
 // 6 -> 7 WITH THE BORDER COUNT UNMOVED, which is the only shape of this
 // trade worth allowing. /dashboard/ai-memory is a list of remembered
 // facts, forty of them on a talkative account. Written the ordinary way —

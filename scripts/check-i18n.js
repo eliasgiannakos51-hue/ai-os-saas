@@ -46,6 +46,17 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // Whiteboard and Dashboards (2026-12-23): Greek and German business
+  // software says «Dashboards»; German says «Whiteboard», «Text» and «Oval»;
+  // Portuguese «Oval»; French «dates».
+  "el:dashboard.tools.names.dashboards",
+  "de:dashboard.tools.names.dashboards",
+  "de:dashboard.tools.names.whiteboard",
+  "de:dashboard.whiteboard.newText",
+  "de:dashboard.whiteboard.add.text",
+  "de:dashboard.whiteboard.add.ellipse",
+  "pt:dashboard.whiteboard.add.ellipse",
+  "fr:dashboard.dashboards.kind.date",
   // QR (2026-12-22): Greek and French say «QR code»; Greek, Italian and Portuguese
   // say «Email»; German «Name», French «Contact», Italian «Password».
   "el:dashboard.images.qr.title",

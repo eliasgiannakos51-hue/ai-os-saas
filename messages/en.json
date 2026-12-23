@@ -3428,7 +3428,9 @@
         "skills": "Skills",
         "discord": "Discord",
         "learn": "Learn",
-        "contracts": "Contracts"
+        "contracts": "Contracts",
+        "whiteboard": "Whiteboard",
+        "dashboards": "Dashboards"
       },
       "lines": {
         "site": "A website from a description",
@@ -3467,7 +3469,9 @@
         "audio": "Voice-over, podcasts and music",
         "sheets": "Tables with real formulas, to Excel",
         "learn": "Lessons, tests, flashcards and study plans",
-        "contracts": "Review, compare and check against a list"
+        "contracts": "Review, compare and check against a list",
+        "whiteboard": "Flows, org charts and ideas on sticky notes",
+        "dashboards": "Numbers and charts from your data"
       },
       "comingSoonBadge": "Coming soon"
     },
@@ -5194,6 +5198,16 @@
           "a": "Review a lease",
           "b": "Compare two versions of a contract",
           "c": "A GDPR checklist for a contract"
+        },
+        "whiteboard": {
+          "a": "A flow for a customer's order",
+          "b": "My team's org chart",
+          "c": "Ideas for a summer offer"
+        },
+        "dashboards": {
+          "a": "Sales by month from a spreadsheet",
+          "b": "Costs by category",
+          "c": "My best customers"
         }
       }
     },
@@ -6157,6 +6171,158 @@
       "obligations": "Obligations",
       "missing": "Missing",
       "questions": "Ask before you sign"
+    },
+    "whiteboard": {
+      "untitled": "Untitled",
+      "changed": "Done. If you don't like it, press undo.",
+      "drawn": "Your board is ready with {count} pieces. Drag them, write in them, or ask for changes in words.",
+      "newText": "Text",
+      "join": "Join the two selected with an arrow",
+      "delete": "Delete the selected",
+      "undo": "Undo",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "tone": "Shade",
+      "toneN": "Shade {n}",
+      "textPlaceholder": "Write in the piece…",
+      "textLabel": "Text of the selected piece",
+      "arrowPlaceholder": "A word on the arrow (e.g. «yes»)…",
+      "aria": "Board with {count} pieces",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "saveFailed": "Not saved. It will try again with the next change.",
+      "hint": "Drag to move, Shift+click for several, wheel to zoom. With two selected, the link button joins them.",
+      "placeholderSelected": "What should change in the {count} selected?",
+      "placeholderEdit": "What should change on the board?",
+      "placeholder": "What should I draw? e.g. «a flow for a product return»",
+      "toolbar": "Board tools",
+      "blank": "Blank board",
+      "add": {
+        "note": "Note",
+        "rect": "Box",
+        "ellipse": "Oval",
+        "diamond": "Decision",
+        "text": "Text"
+      },
+      "errors": {
+        "open": "That board did not open.",
+        "credits": "Not enough credits.",
+        "stopped": "Stopped.",
+        "nothing": "No board came out of that. Try saying it another way.",
+        "busy": "Too many requests at once. Try again shortly.",
+        "failed": "That did not finish. Try again."
+      },
+      "empty": {
+        "heading": "What shall we draw?",
+        "why": "A flow, an org chart, a brainstorm or a map of ideas from one sentence. Then drag, write and join the pieces by hand.",
+        "examples": {
+          "flow": "A flow for an order from the website",
+          "org": "An org chart for a 12-person company",
+          "brainstorm": "Ideas to bring in new customers"
+        }
+      }
+    },
+    "dashboards": {
+      "untitled": "Untitled",
+      "dataReady": "Data ready: {rows} rows, {columns} columns from «{name}».",
+      "dataCut": "Only the first rows were kept; the count above says how many.",
+      "sheet": "Sheet",
+      "needData": "First give me data: upload a CSV or Excel file with «+», or choose a saved sheet.",
+      "tileChanged": "The tile changed.",
+      "made": "Done, {count} tiles. Press a tile to change it in words.",
+      "from": "From «{name}», {rows} rows.",
+      "counted": "{rows} rows counted",
+      "cut": "{count} more not shown",
+      "filtered": "only {column} = {value}",
+      "tileCsv": "Download the numbers as CSV",
+      "tileDelete": "Remove the tile",
+      "saving": "Saving…",
+      "saved": "Saved, with its data.",
+      "saveFailed": "Not saved. It will try again with the next change.",
+      "honest": "Every number is worked out from all your rows; the AI only chooses what to show.",
+      "askNow": "Say what you want to see, e.g. «sales by month and the top 5 customers».",
+      "placeholderNoData": "Upload a file with «+» first…",
+      "placeholderTile": "What should change in this tile?",
+      "placeholder": "What do you want to see?",
+      "attach": "CSV or Excel",
+      "fromSheets": "From your sheets",
+      "savedList": "Saved dashboards",
+      "kind": {
+        "number": "numbers",
+        "date": "dates",
+        "text": "text"
+      },
+      "errors": {
+        "tooLarge": "The file is too large.",
+        "unreadable": "The file could not be read. Try a CSV or an Excel (.xlsx) file.",
+        "emptySheet": "The sheet has no rows under its headings.",
+        "open": "That dashboard did not open.",
+        "noSavedData": "This dashboard did not keep its data. Upload the file again.",
+        "credits": "Not enough credits.",
+        "stopped": "Stopped.",
+        "nothing": "No tiles came out of that. Try saying it another way.",
+        "busy": "Too many requests at once. Try again shortly.",
+        "failed": "That did not finish. Try again."
+      },
+      "empty": {
+        "heading": "What do you want to keep an eye on?",
+        "why": "Upload a CSV or Excel file, or choose a sheet, and say what you want to see. Every number comes from your own data.",
+        "examples": {
+          "sales": "Sales by month",
+          "costs": "Costs by category",
+          "customers": "The top 10 customers"
+        }
+      }
+    },
+    "avatars": {
+      "look": "Presenter {n}",
+      "backdrop": "Background",
+      "canvasLabel": "The presenter",
+      "mic": "Record your voice",
+      "micStop": "Stop recording",
+      "play": "Play",
+      "stop": "Stop",
+      "make": "Make the video",
+      "making": "Recording the video… {percent}%",
+      "honest": "A drawn presenter, not a real face. The mouth follows the sound. The video is made on this device and uploaded nowhere.",
+      "placeholder": "What should the presenter say?",
+      "placeholderStudio": "What should it say in the studio voice?",
+      "attach": "Sound, or a picture for the background",
+      "studioCost": "The studio voice is charged in credits, like reading aloud.",
+      "free": "Free: made on this device.",
+      "previewOnly": "This is your device's voice. You can hear it here, but it cannot go into a file. For a video, record your voice, add an audio file or choose the studio voice.",
+      "soundReady": "The sound is ready ({seconds} s). Press «Play» to watch it or «Make the video».",
+      "pictureReady": "Your picture is now the background.",
+      "videoReady": "The video is ready ({seconds} s). Download it at the top right.",
+      "aspect": {
+        "wide": "16:9",
+        "tall": "9:16",
+        "square": "1:1"
+      },
+      "voice": {
+        "device": "Device voice",
+        "studio": "Studio voice"
+      },
+      "errors": {
+        "tooLong": "The sound is longer than {max} minutes. Cut it a little.",
+        "unreadable": "That file could not be read.",
+        "studioKey": "The studio voice is not switched on here yet. Record your voice or add an audio file.",
+        "credits": "Not enough credits.",
+        "studioPlan": "The studio voice is not in your plan, or this month's minutes are used up.",
+        "failed": "That did not finish. Try again.",
+        "noDeviceVoice": "This browser has no device voice.",
+        "noRecorder": "This browser cannot record video. Try Chrome, Edge or Safari.",
+        "mic": "Microphone access was not given."
+      },
+      "empty": {
+        "heading": "What should the presenter say?",
+        "why": "Type text, record your voice or add an audio file. The presenter speaks with that sound, and the video is made here.",
+        "examples": {
+          "product": "Welcome. Today we're showing you our new collection.",
+          "lesson": "In today's lesson we'll look at fractions with simple examples.",
+          "welcome": "Welcome to the team. Let me show you how we get started."
+        }
+      }
     }
   },
   "module": {

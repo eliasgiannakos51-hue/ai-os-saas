@@ -471,6 +471,12 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
   },
   {
     kind: "table",
+    table: "user_canvases",
+    migration: "20261225000000_user_canvases.sql",
+    breaks: "The Whiteboard and Dashboards draw and count, but say «Not saved» after every change and keep no list: a reload loses the board or the dashboard",
+  },
+  {
+    kind: "table",
     table: "user_sheets",
     migration: "20261221000001_user_sheets.sql",
     breaks: "Sheets says «Not saved» after every change and the list of your sheets stays empty: a reload loses the sheet, as before",

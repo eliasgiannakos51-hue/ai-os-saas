@@ -136,7 +136,12 @@ for (const f of users) {
   // on the landing — and its plan starts on a day picked from a calendar.
   // Exactly those two inputs, and only in that file.
   const learnFields = f.endsWith("learn/learn-shell.tsx") ? /<input\s+data-testid="learn-answer"[\s\S]*?\/>|<input type="date" data-testid="learn-start"[\s\S]*?\/>/g : null;
-  const typed = formulaBar ? src.replace(formulaBar, "") : learnFields ? src.replace(learnFields, "") : src;
+  // A THIRD, NAMED THE SAME WAY (2026-12-23): the Whiteboard's words go
+  // ON the selected note or arrow (owner spec 50: notes you write on);
+  // the shell's field asks for changes in words. Exactly those
+  // two inputs, shown only while one piece is selected, and only there.
+  const boardFields = f.endsWith("whiteboard/whiteboard-shell.tsx") ? /<input value=\{one\.text\}[^\n]*?data-testid="whiteboard-(?:arrow-)?text" \/>/g : null;
+  const typed = formulaBar ? src.replace(formulaBar, "") : learnFields ? src.replace(learnFields, "") : boardFields ? src.replace(boardFields, "") : src;
   check(`${f}: nothing to type into but the shell's field`, !/<textarea\b|<input\b(?![^>]*type="(?:checkbox|radio|file|number)")/.test(typed));
   check(`${f}: no steps on top, no box of limits`, !/<StepFlow\b|_LIMITS\.map\(/.test(src));
   check(`${f}: imports no page component, so the old page is not drawn behind it`, !/from "@\/components\/[^"]+-workspace"/.test(src));

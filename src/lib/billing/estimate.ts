@@ -426,6 +426,23 @@ export const ACTION_PROFILES = {
   // A MEMORY FROM ANOTHER ASSISTANT (api/memory/import, 2026-12-22): one
   // forced memory_lines call over at most 20,000 pasted characters; the
   // answer is at most forty short lines.
+  // A WHITEBOARD (api/whiteboard, 2026-12-23): one forced draw_board call;
+  // an edit sends the board's ideas back with the instruction. At most 60
+  // ideas and their links come back.
+  whiteboard: {
+    systemPromptTokens: 400,
+    auxiliaryCalls: [],
+    baseOutputChars: 9000,
+    outputCharsPerInputChar: 0,
+  },
+  // A DASHBOARD (api/dashboards, 2026-12-23): one forced plan_dashboard
+  // call over the data's profile (never its rows); at most twelve tiles.
+  dashboards: {
+    systemPromptTokens: 400,
+    auxiliaryCalls: [],
+    baseOutputChars: 5000,
+    outputCharsPerInputChar: 0,
+  },
   memoryImport: {
     systemPromptTokens: 350,
     auxiliaryCalls: [],

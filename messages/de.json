@@ -3428,7 +3428,9 @@
         "skills": "Fähigkeiten",
         "discord": "Discord",
         "learn": "Lernen",
-        "contracts": "Verträge"
+        "contracts": "Verträge",
+        "whiteboard": "Whiteboard",
+        "dashboards": "Dashboards"
       },
       "lines": {
         "site": "Eine Website aus einer Beschreibung",
@@ -3467,7 +3469,9 @@
         "audio": "Voice-over, Podcasts und Musik",
         "sheets": "Tabellen mit echten Formeln, als Excel",
         "learn": "Lektionen, Tests, Karteikarten und Lernpläne",
-        "contracts": "Prüfen, vergleichen und gegen eine Liste abgleichen"
+        "contracts": "Prüfen, vergleichen und gegen eine Liste abgleichen",
+        "whiteboard": "Abläufe, Organigramme und Ideen auf Notizzetteln",
+        "dashboards": "Zahlen und Diagramme aus deinen Daten"
       },
       "comingSoonBadge": "Demnächst"
     },
@@ -5194,6 +5198,16 @@
           "a": "Einen Mietvertrag prüfen",
           "b": "Zwei Fassungen eines Vertrags vergleichen",
           "c": "Eine DSGVO-Checkliste für einen Vertrag"
+        },
+        "whiteboard": {
+          "a": "Ein Ablauf für eine Kundenbestellung",
+          "b": "Das Organigramm meines Teams",
+          "c": "Ideen für ein Sommerangebot"
+        },
+        "dashboards": {
+          "a": "Umsatz pro Monat aus meiner Datei",
+          "b": "Kosten nach Kategorie",
+          "c": "Meine besten Kunden"
         }
       }
     },
@@ -6157,6 +6171,158 @@
       "obligations": "Pflichten",
       "missing": "Fehlt",
       "questions": "Vor der Unterschrift fragen"
+    },
+    "whiteboard": {
+      "untitled": "Ohne Titel",
+      "changed": "Erledigt. Wenn es dir nicht gefällt, drück auf Rückgängig.",
+      "drawn": "Dein Board ist fertig, mit {count} Teilen. Zieh sie, schreib hinein oder bitte mit Worten um Änderungen.",
+      "newText": "Text",
+      "join": "Die zwei ausgewählten mit einem Pfeil verbinden",
+      "delete": "Ausgewählte löschen",
+      "undo": "Rückgängig",
+      "zoomOut": "Verkleinern",
+      "zoomIn": "Vergrößern",
+      "tone": "Ton",
+      "toneN": "Ton {n}",
+      "textPlaceholder": "In das Teil schreiben…",
+      "textLabel": "Text des ausgewählten Teils",
+      "arrowPlaceholder": "Ein Wort am Pfeil (z. B. «ja»)…",
+      "aria": "Board mit {count} Teilen",
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert.",
+      "saveFailed": "Nicht gespeichert. Mit der nächsten Änderung wird es erneut versucht.",
+      "hint": "Ziehen zum Verschieben, Shift+Klick für mehrere, Mausrad zum Zoomen. Mit zwei ausgewählten verbindet sie der Ketten-Knopf.",
+      "placeholderSelected": "Was soll sich an den {count} ausgewählten ändern?",
+      "placeholderEdit": "Was soll sich am Board ändern?",
+      "placeholder": "Was soll ich zeichnen? z. B. «Ablauf für eine Rücksendung»",
+      "toolbar": "Board-Werkzeuge",
+      "blank": "Leeres Board",
+      "add": {
+        "note": "Notiz",
+        "rect": "Kasten",
+        "ellipse": "Oval",
+        "diamond": "Entscheidung",
+        "text": "Text"
+      },
+      "errors": {
+        "open": "Dieses Board ließ sich nicht öffnen.",
+        "credits": "Nicht genug Credits.",
+        "stopped": "Gestoppt.",
+        "nothing": "Daraus ist kein Board entstanden. Versuch es anders zu formulieren.",
+        "busy": "Zu viele Anfragen auf einmal. Versuch es gleich noch einmal.",
+        "failed": "Das hat nicht geklappt. Versuch es noch einmal."
+      },
+      "empty": {
+        "heading": "Was sollen wir zeichnen?",
+        "why": "Ein Ablauf, ein Organigramm, ein Brainstorming oder eine Ideenkarte aus einem Satz. Danach ziehst, beschriftest und verbindest du die Teile von Hand.",
+        "examples": {
+          "flow": "Ein Ablauf für eine Bestellung über die Website",
+          "org": "Ein Organigramm für eine Firma mit 12 Leuten",
+          "brainstorm": "Ideen, um neue Kunden zu gewinnen"
+        }
+      }
+    },
+    "dashboards": {
+      "untitled": "Ohne Titel",
+      "dataReady": "Daten bereit: {rows} Zeilen, {columns} Spalten aus «{name}».",
+      "dataCut": "Nur die ersten Zeilen wurden behalten; die Zahl oben sagt, wie viele.",
+      "sheet": "Tabelle",
+      "needData": "Gib mir zuerst Daten: lade mit «+» eine CSV- oder Excel-Datei hoch oder wähle eine gespeicherte Tabelle.",
+      "tileChanged": "Die Kachel wurde geändert.",
+      "made": "Fertig, {count} Kacheln. Drück auf eine Kachel, um sie mit Worten zu ändern.",
+      "from": "Aus «{name}», {rows} Zeilen.",
+      "counted": "{rows} Zeilen gezählt",
+      "cut": "{count} weitere nicht angezeigt",
+      "filtered": "nur {column} = {value}",
+      "tileCsv": "Die Zahlen als CSV herunterladen",
+      "tileDelete": "Kachel entfernen",
+      "saving": "Wird gespeichert…",
+      "saved": "Gespeichert, mit den Daten.",
+      "saveFailed": "Nicht gespeichert. Mit der nächsten Änderung wird es erneut versucht.",
+      "honest": "Jede Zahl wird aus all deinen Zeilen berechnet; die KI wählt nur, was gezeigt wird.",
+      "askNow": "Sag, was du sehen willst, z. B. «Umsatz pro Monat und die 5 besten Kunden».",
+      "placeholderNoData": "Lade zuerst mit «+» eine Datei hoch…",
+      "placeholderTile": "Was soll sich an dieser Kachel ändern?",
+      "placeholder": "Was willst du sehen?",
+      "attach": "CSV oder Excel",
+      "fromSheets": "Aus deinen Tabellen",
+      "savedList": "Gespeicherte Dashboards",
+      "kind": {
+        "number": "Zahlen",
+        "date": "Daten",
+        "text": "Text"
+      },
+      "errors": {
+        "tooLarge": "Die Datei ist zu groß.",
+        "unreadable": "Die Datei ließ sich nicht lesen. Versuch eine CSV- oder Excel-Datei (.xlsx).",
+        "emptySheet": "Die Tabelle hat keine Zeilen unter den Überschriften.",
+        "open": "Dieses Dashboard ließ sich nicht öffnen.",
+        "noSavedData": "Dieses Dashboard hat seine Daten nicht behalten. Lade die Datei erneut hoch.",
+        "credits": "Nicht genug Credits.",
+        "stopped": "Gestoppt.",
+        "nothing": "Daraus sind keine Kacheln entstanden. Versuch es anders zu formulieren.",
+        "busy": "Zu viele Anfragen auf einmal. Versuch es gleich noch einmal.",
+        "failed": "Das hat nicht geklappt. Versuch es noch einmal."
+      },
+      "empty": {
+        "heading": "Was willst du im Blick behalten?",
+        "why": "Lade eine CSV- oder Excel-Datei hoch oder wähle eine Tabelle und sag, was du sehen willst. Jede Zahl kommt aus deinen eigenen Daten.",
+        "examples": {
+          "sales": "Umsatz pro Monat",
+          "costs": "Kosten nach Kategorie",
+          "customers": "Die 10 besten Kunden"
+        }
+      }
+    },
+    "avatars": {
+      "look": "Sprecher {n}",
+      "backdrop": "Hintergrund",
+      "canvasLabel": "Der Sprecher",
+      "mic": "Stimme aufnehmen",
+      "micStop": "Aufnahme beenden",
+      "play": "Abspielen",
+      "stop": "Stopp",
+      "make": "Video erstellen",
+      "making": "Video wird aufgenommen… {percent}%",
+      "honest": "Ein gezeichneter Sprecher, kein echtes Gesicht. Der Mund folgt dem Ton. Das Video entsteht auf diesem Gerät und wird nirgends hochgeladen.",
+      "placeholder": "Was soll der Sprecher sagen?",
+      "placeholderStudio": "Was soll er mit der Studiostimme sagen?",
+      "attach": "Ton oder ein Bild als Hintergrund",
+      "studioCost": "Die Studiostimme kostet Credits, wie das Vorlesen.",
+      "free": "Kostenlos: entsteht auf diesem Gerät.",
+      "previewOnly": "Das ist die Stimme deines Geräts. Du hörst sie hier, aber sie kann nicht in eine Datei. Für ein Video nimm deine Stimme auf, füge eine Audiodatei hinzu oder wähle die Studiostimme.",
+      "soundReady": "Der Ton ist bereit ({seconds} s). Drück «Abspielen» zum Ansehen oder «Video erstellen».",
+      "pictureReady": "Dein Bild ist jetzt der Hintergrund.",
+      "videoReady": "Das Video ist fertig ({seconds} s). Lade es oben rechts herunter.",
+      "aspect": {
+        "wide": "16:9",
+        "tall": "9:16",
+        "square": "1:1"
+      },
+      "voice": {
+        "device": "Gerätestimme",
+        "studio": "Studiostimme"
+      },
+      "errors": {
+        "tooLong": "Der Ton ist länger als {max} Minuten. Kürze ihn ein wenig.",
+        "unreadable": "Diese Datei ließ sich nicht lesen.",
+        "studioKey": "Die Studiostimme ist hier noch nicht eingeschaltet. Nimm deine Stimme auf oder füge eine Audiodatei hinzu.",
+        "credits": "Nicht genug Credits.",
+        "studioPlan": "Die Studiostimme ist nicht in deinem Tarif, oder die Minuten dieses Monats sind aufgebraucht.",
+        "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+        "noDeviceVoice": "Dieser Browser hat keine Gerätestimme.",
+        "noRecorder": "Dieser Browser kann kein Video aufnehmen. Versuch Chrome, Edge oder Safari.",
+        "mic": "Der Zugriff aufs Mikrofon wurde nicht erlaubt."
+      },
+      "empty": {
+        "heading": "Was soll der Sprecher sagen?",
+        "why": "Tipp einen Text, nimm deine Stimme auf oder füge eine Audiodatei hinzu. Der Sprecher spricht mit diesem Ton, und das Video entsteht hier.",
+        "examples": {
+          "product": "Willkommen. Heute zeigen wir euch unsere neue Kollektion.",
+          "lesson": "In der heutigen Stunde schauen wir uns Brüche mit einfachen Beispielen an.",
+          "welcome": "Willkommen im Team. Ich zeige dir, wie wir anfangen."
+        }
+      }
     }
   },
   "module": {

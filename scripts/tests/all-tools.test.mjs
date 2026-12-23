@@ -58,20 +58,20 @@ const allDrawn = drawnFor(false).flatMap((g) => g.items);
 console.log("== 0. the population ==");
 check(`the sidebar's tools were read (${allDrawn.length} in ${drawn.length} groups and Settings)`, allDrawn.length >= 20 && drawn.length >= 4);
 
-console.log("\n== 0b. the registry: 29 tiles, 6 groups, in the owner's order ==");
+console.log("\n== 0b. the registry: 31 tiles, 6 groups, in the owner's order ==");
 const { ALL_TOOLS, ALL_TOOLS_GROUP_ORDER, ALL_TOOLS_GROUPS, ALL_TOOLS_NAMES, HIDDEN_FROM_ALL_TOOLS, availableTools } = await loadTs("src/lib/nav/all-tools.ts");
 const registryHrefs = ALL_TOOLS.map((t) => t.href);
 const hidden = Object.keys(HIDDEN_FROM_ALL_TOOLS);
 const OWNER_LIST = [
   ["record", "myStuff"], ["record", "notes"], ["record", "connect"], ["record", "meetings"],
-  ["ask", "analyze"], ["ask", "research"], ["ask", "translate"], ["ask", "contracts"],
+  ["ask", "analyze"], ["ask", "dashboards"], ["ask", "research"], ["ask", "translate"], ["ask", "contracts"],
   ["make", "rebuild"], ["make", "site"], ["make", "apps"], ["make", "games"],
   ["make", "document"], ["make", "sheets"], ["make", "slides"], ["make", "posts"], ["make", "image"],
   ["make", "threeD"],
   ["make", "video"], ["make", "films"], ["make", "editing"], ["make", "avatars"],
   ["make", "audio"], ["make", "coding"],
   ["runAlone", "agents"], ["runAlone", "automations"], ["runAlone", "iowork"],
-  ["organise", "projects"],
+  ["organise", "projects"], ["organise", "whiteboard"],
   ["learn", "learn"],
 ];
 // 27 -> 26 on 2026-12-03: the owner merged Pilot into IOWork («βγάλε το
@@ -81,8 +81,11 @@ const OWNER_LIST = [
 // 27 -> 29 on 2026-12-20: Contracts (after Translate) and Learn (the first
 // big tile of its heading), for the parts of the owner's list of 510 that
 // fitted no other square — his answer, «όσα δεν ταιριάζουν σε άλλα».
-check("the registry is exactly the owner's 29 (24 plus 3D, 2026-10-31, Notes, 2026-12-03, Sheets, 2026-12-18, Contracts and Learn, 2026-12-20; Pilot, added 2026-12-02, merged into IOWork 2026-12-03), in his order, each in his group",
-  ALL_TOOLS.length === 29 && OWNER_LIST.every(([g, k], i) => ALL_TOOLS[i].name === k && ALL_TOOLS[i].group === g),
+// 29 -> 31 on 2026-12-23: Dashboards (after Analyze, owner spec 49) and the
+// Whiteboard (after Projects, owner spec 50) — the two tools of his list
+// that had no square at all.
+check("the registry is exactly the owner's 31 (24 plus 3D, 2026-10-31, Notes, 2026-12-03, Sheets, 2026-12-18, Contracts and Learn, 2026-12-20, Dashboards and Whiteboard, 2026-12-23; Pilot, added 2026-12-02, merged into IOWork 2026-12-03), in his order, each in his group",
+  ALL_TOOLS.length === 31 && OWNER_LIST.every(([g, k], i) => ALL_TOOLS[i].name === k && ALL_TOOLS[i].group === g),
   ALL_TOOLS.map((t) => `${t.group}/${t.name}`).join(", "));
 check("...six groups, in the owner's order, Learn last and carrying exactly its one big tile, Learn",
   ALL_TOOLS_GROUP_ORDER.join(",") === "record,ask,make,runAlone,organise,learn" &&

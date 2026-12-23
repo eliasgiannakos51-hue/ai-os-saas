@@ -439,6 +439,14 @@ const BASELINE = {
   // switches; «Check my answers», the calendar file and the TXT are outlined.
   "dashboard/learn/page.tsx": 1,
   "dashboard/contracts/page.tsx": 1,
+  // ONE: the field's send. The Whiteboard and Dashboards (2026-12-23), behind
+  // "whiteboard-tool" and "dashboards-tool"; the board's tools, SVG/PNG and a
+  // tile's CSV are outlined or bare icons.
+  "dashboard/whiteboard/page.tsx": 1,
+  "dashboard/dashboards/page.tsx": 1,
+  // ONE: the field's send. Avatars (2026-12-23), behind "avatars-tool";
+  // record, play, make the video and the download are outlined chips.
+  "dashboard/avatars/page.tsx": 1,
   // ONE: the field's send. The Video shell (2026-12-19), behind "video-tool";
   // «Make the file» and the download are outlined chips.
   "dashboard/video-studio/page.tsx": 1,

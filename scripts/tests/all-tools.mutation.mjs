@@ -51,14 +51,14 @@ const MUTANTS = [
     file: GROUPS,
     from: '  { name: "automations", group: "runAlone", href: "/dashboard/automation", ready: true },\n',
     to: "",
-    expect: "the registry is exactly the owner's 29",
+    expect: "the registry is exactly the owner's 31",
   },
   {
     name: "a tile moves to another group than the owner put it in",
     file: GROUPS,
     from: '{ name: "agents", group: "runAlone"',
     to: '{ name: "agents", group: "organise"',
-    expect: "the registry is exactly the owner's 29",
+    expect: "the registry is exactly the owner's 31",
   },
   {
     name: "the Learn heading gets a second big tile",
@@ -77,8 +77,9 @@ const MUTANTS = [
   {
     name: "a not-ready tile is declared ready though its page is still Coming Soon",
     file: GROUPS,
-    from: '    name: "avatars", group: "make", href: "/dashboard/avatars", ready: false,',
-    to: '    name: "avatars", group: "make", href: "/dashboard/avatars", ready: true,',
+    // On Films since 2026-12-23, when Avatars became ready.
+    from: '    name: "films", group: "make", href: "/dashboard/films", ready: false,',
+    to: '    name: "films", group: "make", href: "/dashboard/films", ready: true,',
     expect: "a ready tile's page is never the Coming Soon shell",
   },
   {

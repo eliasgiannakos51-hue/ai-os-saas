@@ -3428,7 +3428,9 @@
         "skills": "技能",
         "discord": "Discord",
         "learn": "学习",
-        "contracts": "合同"
+        "contracts": "合同",
+        "whiteboard": "白板",
+        "dashboards": "仪表板"
       },
       "lines": {
         "site": "根据描述生成网站",
@@ -3467,7 +3469,9 @@
         "audio": "配音、播客与音乐",
         "sheets": "带真实公式的表格，可导出 Excel",
         "learn": "课程、测验、记忆卡和学习计划",
-        "contracts": "审阅、比较和合规清单"
+        "contracts": "审阅、比较和合规清单",
+        "whiteboard": "流程图、组织结构图和便签上的想法",
+        "dashboards": "用你的数据生成数字和图表"
       },
       "comingSoonBadge": "即将推出"
     },
@@ -5194,6 +5198,16 @@
           "a": "审阅租赁合同",
           "b": "比较合同的两个版本",
           "c": "合同的GDPR清单"
+        },
+        "whiteboard": {
+          "a": "客户订单的流程",
+          "b": "我团队的组织结构图",
+          "c": "夏季促销的点子"
+        },
+        "dashboards": {
+          "a": "按月显示我文件中的销售额",
+          "b": "按类别的支出",
+          "c": "我最好的客户"
         }
       }
     },
@@ -6157,6 +6171,158 @@
       "obligations": "义务",
       "missing": "缺少",
       "questions": "签字前要问"
+    },
+    "whiteboard": {
+      "untitled": "未命名",
+      "changed": "已修改。不满意可以按撤销。",
+      "drawn": "白板已生成，共 {count} 个元素。可以拖动、写字，或用文字要求修改。",
+      "newText": "文字",
+      "join": "用箭头连接选中的两个",
+      "delete": "删除选中项",
+      "undo": "撤销",
+      "zoomOut": "缩小",
+      "zoomIn": "放大",
+      "tone": "深浅",
+      "toneN": "深浅 {n}",
+      "textPlaceholder": "在元素里写字…",
+      "textLabel": "选中元素的文字",
+      "arrowPlaceholder": "箭头上的文字（例如“是”）…",
+      "aria": "含 {count} 个元素的白板",
+      "saving": "正在保存…",
+      "saved": "已保存。",
+      "saveFailed": "未保存。下次修改时会重试。",
+      "hint": "拖动来移动，Shift+点击多选，滚轮缩放。选中两个后，链接按钮可连接它们。",
+      "placeholderSelected": "要怎样修改选中的 {count} 个？",
+      "placeholderEdit": "要怎样修改白板？",
+      "placeholder": "要画什么？例如“退货流程”",
+      "toolbar": "白板工具",
+      "blank": "空白白板",
+      "add": {
+        "note": "便签",
+        "rect": "方框",
+        "ellipse": "椭圆",
+        "diamond": "判断",
+        "text": "文字"
+      },
+      "errors": {
+        "open": "无法打开这个白板。",
+        "credits": "积分不足。",
+        "stopped": "已停止。",
+        "nothing": "没能生成白板。换个说法试试。",
+        "busy": "同时请求太多，请稍后再试。",
+        "failed": "未能完成。请重试。"
+      },
+      "empty": {
+        "heading": "要画些什么？",
+        "why": "一句话生成流程图、组织结构图、头脑风暴或想法地图。之后可以亲手拖动、写字和连接。",
+        "examples": {
+          "flow": "网站下单的流程",
+          "org": "12 人公司的组织结构图",
+          "brainstorm": "吸引新客户的点子"
+        }
+      }
+    },
+    "dashboards": {
+      "untitled": "未命名",
+      "dataReady": "数据已就绪：来自“{name}”的 {rows} 行、{columns} 列。",
+      "dataCut": "只保留了前面的行；上面的数字就是行数。",
+      "sheet": "表格",
+      "needData": "请先提供数据：用“+”上传 CSV 或 Excel，或选择一个已保存的表格。",
+      "tileChanged": "卡片已修改。",
+      "made": "完成，共 {count} 张卡片。点一张卡片可用文字修改。",
+      "from": "来自“{name}”，{rows} 行。",
+      "counted": "统计了 {rows} 行",
+      "cut": "另有 {count} 项未显示",
+      "filtered": "仅 {column} = {value}",
+      "tileCsv": "下载数字为 CSV",
+      "tileDelete": "移除卡片",
+      "saving": "正在保存…",
+      "saved": "已连同数据一起保存。",
+      "saveFailed": "未保存。下次修改时会重试。",
+      "honest": "每个数字都由你的全部数据行计算得出；AI 只决定显示什么。",
+      "askNow": "说说你想看什么，例如“按月销售额和前 5 名客户”。",
+      "placeholderNoData": "请先用“+”上传文件…",
+      "placeholderTile": "这张卡片要怎么改？",
+      "placeholder": "你想看什么？",
+      "attach": "CSV 或 Excel",
+      "fromSheets": "来自你的表格",
+      "savedList": "已保存的仪表板",
+      "kind": {
+        "number": "数字",
+        "date": "日期",
+        "text": "文本"
+      },
+      "errors": {
+        "tooLarge": "文件太大。",
+        "unreadable": "无法读取文件。请试试 CSV 或 Excel（.xlsx）。",
+        "emptySheet": "表格的标题下面没有数据行。",
+        "open": "无法打开这个仪表板。",
+        "noSavedData": "这个仪表板没有保存数据。请重新上传文件。",
+        "credits": "积分不足。",
+        "stopped": "已停止。",
+        "nothing": "没能生成卡片。换个说法试试。",
+        "busy": "同时请求太多，请稍后再试。",
+        "failed": "未能完成。请重试。"
+      },
+      "empty": {
+        "heading": "你想关注什么？",
+        "why": "上传 CSV 或 Excel，或选择一个表格，然后说说想看什么。每个数字都来自你自己的数据。",
+        "examples": {
+          "sales": "按月销售额",
+          "costs": "按类别的支出",
+          "customers": "前 10 名客户"
+        }
+      }
+    },
+    "avatars": {
+      "look": "主持人 {n}",
+      "backdrop": "背景",
+      "canvasLabel": "主持人",
+      "mic": "录下你的声音",
+      "micStop": "停止录音",
+      "play": "播放",
+      "stop": "停止",
+      "make": "生成视频",
+      "making": "正在录制视频… {percent}%",
+      "honest": "这是绘制的主持人，不是真实的脸。嘴型跟随声音。视频在这台设备上生成，不会上传到任何地方。",
+      "placeholder": "主持人要说什么？",
+      "placeholderStudio": "用录音室声音说什么？",
+      "attach": "声音，或作为背景的图片",
+      "studioCost": "录音室声音按积分计费，和朗读一样。",
+      "free": "免费：在这台设备上生成。",
+      "previewOnly": "这是你设备的声音。这里能听到，但无法放进文件。要生成视频，请录下你的声音、添加音频文件或选择录音室声音。",
+      "soundReady": "声音已就绪（{seconds} 秒）。按“播放”查看，或按“生成视频”。",
+      "pictureReady": "你的图片已设为背景。",
+      "videoReady": "视频已生成（{seconds} 秒）。在右上角下载。",
+      "aspect": {
+        "wide": "16:9",
+        "tall": "9:16",
+        "square": "1:1"
+      },
+      "voice": {
+        "device": "设备声音",
+        "studio": "录音室声音"
+      },
+      "errors": {
+        "tooLong": "声音超过 {max} 分钟，请剪短一些。",
+        "unreadable": "无法读取该文件。",
+        "studioKey": "录音室声音在这里尚未开启。请录下你的声音或添加音频文件。",
+        "credits": "积分不足。",
+        "studioPlan": "你的套餐不含录音室声音，或本月时长已用完。",
+        "failed": "未能完成。请重试。",
+        "noDeviceVoice": "这个浏览器没有设备声音。",
+        "noRecorder": "这个浏览器无法录制视频。请试试 Chrome、Edge 或 Safari。",
+        "mic": "未获得麦克风权限。"
+      },
+      "empty": {
+        "heading": "主持人要说什么？",
+        "why": "输入文字、录下你的声音或添加音频文件。主持人会用这个声音说话，视频在这里生成。",
+        "examples": {
+          "product": "欢迎。今天为大家介绍我们的新系列。",
+          "lesson": "今天的课我们用简单的例子来学习分数。",
+          "welcome": "欢迎加入团队。我来带你看看怎么开始。"
+        }
+      }
     }
   },
   "module": {

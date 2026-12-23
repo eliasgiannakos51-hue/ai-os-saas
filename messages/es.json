@@ -3428,7 +3428,9 @@
         "skills": "Habilidades",
         "discord": "Discord",
         "learn": "Aprender",
-        "contracts": "Contratos"
+        "contracts": "Contratos",
+        "whiteboard": "Pizarra",
+        "dashboards": "Paneles"
       },
       "lines": {
         "site": "Un sitio web a partir de una descripción",
@@ -3467,7 +3469,9 @@
         "audio": "Locución, podcasts y música",
         "sheets": "Tablas con fórmulas reales, a Excel",
         "learn": "Lecciones, exámenes, tarjetas y planes de estudio",
-        "contracts": "Revisar, comparar y comprobar con una lista"
+        "contracts": "Revisar, comparar y comprobar con una lista",
+        "whiteboard": "Flujos, organigramas e ideas en notas",
+        "dashboards": "Cifras y gráficos a partir de tus datos"
       },
       "comingSoonBadge": "Próximamente"
     },
@@ -5194,6 +5198,16 @@
           "a": "Revisar un contrato de alquiler",
           "b": "Comparar dos versiones de un contrato",
           "c": "Una lista RGPD para un contrato"
+        },
+        "whiteboard": {
+          "a": "El flujo del pedido de un cliente",
+          "b": "El organigrama de mi equipo",
+          "c": "Ideas para una oferta de verano"
+        },
+        "dashboards": {
+          "a": "Ventas por mes de mi archivo",
+          "b": "Los gastos por categoría",
+          "c": "Mis mejores clientes"
         }
       }
     },
@@ -6157,6 +6171,158 @@
       "obligations": "Obligaciones",
       "missing": "Faltan",
       "questions": "Pregunta antes de firmar"
+    },
+    "whiteboard": {
+      "untitled": "Sin título",
+      "changed": "Hecho. Si no te gusta, pulsa deshacer.",
+      "drawn": "Tu pizarra está lista con {count} piezas. Arrástralas, escribe en ellas o pide cambios con palabras.",
+      "newText": "Texto",
+      "join": "Unir las dos seleccionadas con una flecha",
+      "delete": "Borrar lo seleccionado",
+      "undo": "Deshacer",
+      "zoomOut": "Alejar",
+      "zoomIn": "Acercar",
+      "tone": "Tono",
+      "toneN": "Tono {n}",
+      "textPlaceholder": "Escribe en la pieza…",
+      "textLabel": "Texto de la pieza seleccionada",
+      "arrowPlaceholder": "Una palabra en la flecha (p. ej. «sí»)…",
+      "aria": "Pizarra con {count} piezas",
+      "saving": "Guardando…",
+      "saved": "Guardado.",
+      "saveFailed": "No se guardó. Lo intentará otra vez con el próximo cambio.",
+      "hint": "Arrastra para mover, Mayús+clic para varias, rueda para hacer zoom. Con dos seleccionadas, el botón del eslabón las une.",
+      "placeholderSelected": "¿Qué cambio en las {count} seleccionadas?",
+      "placeholderEdit": "¿Qué cambio en la pizarra?",
+      "placeholder": "¿Qué dibujo? p. ej. «el flujo de una devolución»",
+      "toolbar": "Herramientas de la pizarra",
+      "blank": "Pizarra en blanco",
+      "add": {
+        "note": "Nota",
+        "rect": "Caja",
+        "ellipse": "Óvalo",
+        "diamond": "Decisión",
+        "text": "Texto"
+      },
+      "errors": {
+        "open": "Esa pizarra no se abrió.",
+        "credits": "No hay créditos suficientes.",
+        "stopped": "Detenido.",
+        "nothing": "No salió ninguna pizarra. Prueba a decirlo de otra forma.",
+        "busy": "Demasiadas peticiones a la vez. Inténtalo en un momento.",
+        "failed": "No se completó. Inténtalo de nuevo."
+      },
+      "empty": {
+        "heading": "¿Qué dibujamos?",
+        "why": "Un flujo, un organigrama, una lluvia de ideas o un mapa de ideas a partir de una frase. Luego arrastras, escribes y unes las piezas a mano.",
+        "examples": {
+          "flow": "El flujo de un pedido desde la web",
+          "org": "El organigrama de una empresa de 12 personas",
+          "brainstorm": "Ideas para atraer nuevos clientes"
+        }
+      }
+    },
+    "dashboards": {
+      "untitled": "Sin título",
+      "dataReady": "Datos listos: {rows} filas, {columns} columnas de «{name}».",
+      "dataCut": "Solo se guardaron las primeras filas; el número de arriba dice cuántas.",
+      "sheet": "Hoja",
+      "needData": "Primero dame datos: sube un CSV o Excel con «+», o elige una hoja guardada.",
+      "tileChanged": "El panel cambió.",
+      "made": "Listo, {count} paneles. Pulsa un panel para cambiarlo con palabras.",
+      "from": "De «{name}», {rows} filas.",
+      "counted": "{rows} filas contadas",
+      "cut": "{count} más no se muestran",
+      "filtered": "solo {column} = {value}",
+      "tileCsv": "Descargar las cifras en CSV",
+      "tileDelete": "Quitar el panel",
+      "saving": "Guardando…",
+      "saved": "Guardado, con sus datos.",
+      "saveFailed": "No se guardó. Lo intentará otra vez con el próximo cambio.",
+      "honest": "Cada cifra se calcula con todas tus filas; la IA solo elige qué mostrar.",
+      "askNow": "Di qué quieres ver, p. ej. «ventas por mes y los 5 mejores clientes».",
+      "placeholderNoData": "Primero sube un archivo con «+»…",
+      "placeholderTile": "¿Qué cambio en este panel?",
+      "placeholder": "¿Qué quieres ver?",
+      "attach": "CSV o Excel",
+      "fromSheets": "De tus hojas",
+      "savedList": "Paneles guardados",
+      "kind": {
+        "number": "números",
+        "date": "fechas",
+        "text": "texto"
+      },
+      "errors": {
+        "tooLarge": "El archivo es demasiado grande.",
+        "unreadable": "No se pudo leer el archivo. Prueba con un CSV o un Excel (.xlsx).",
+        "emptySheet": "La hoja no tiene filas bajo los títulos.",
+        "open": "Ese panel no se abrió.",
+        "noSavedData": "Este panel no guardó sus datos. Vuelve a subir el archivo.",
+        "credits": "No hay créditos suficientes.",
+        "stopped": "Detenido.",
+        "nothing": "No salieron paneles. Prueba a decirlo de otra forma.",
+        "busy": "Demasiadas peticiones a la vez. Inténtalo en un momento.",
+        "failed": "No se completó. Inténtalo de nuevo."
+      },
+      "empty": {
+        "heading": "¿Qué quieres vigilar?",
+        "why": "Sube un CSV o Excel, o elige una hoja, y di qué quieres ver. Cada cifra sale de tus propios datos.",
+        "examples": {
+          "sales": "Ventas por mes",
+          "costs": "Gastos por categoría",
+          "customers": "Los 10 mejores clientes"
+        }
+      }
+    },
+    "avatars": {
+      "look": "Presentador {n}",
+      "backdrop": "Fondo",
+      "canvasLabel": "El presentador",
+      "mic": "Graba tu voz",
+      "micStop": "Parar la grabación",
+      "play": "Reproducir",
+      "stop": "Parar",
+      "make": "Crear el vídeo",
+      "making": "Grabando el vídeo… {percent} %",
+      "honest": "Un presentador dibujado, no una cara real. La boca sigue al sonido. El vídeo se crea en este dispositivo y no se sube a ningún sitio.",
+      "placeholder": "¿Qué debe decir el presentador?",
+      "placeholderStudio": "¿Qué debe decir con la voz de estudio?",
+      "attach": "Un sonido, o una imagen de fondo",
+      "studioCost": "La voz de estudio se cobra en créditos, como la lectura en voz alta.",
+      "free": "Gratis: se crea en este dispositivo.",
+      "previewOnly": "Esta es la voz de tu dispositivo. Se oye aquí, pero no puede ir a un archivo. Para un vídeo, graba tu voz, añade un archivo de audio o elige la voz de estudio.",
+      "soundReady": "El sonido está listo ({seconds} s). Pulsa «Reproducir» para verlo o «Crear el vídeo».",
+      "pictureReady": "Tu imagen es ahora el fondo.",
+      "videoReady": "El vídeo está listo ({seconds} s). Descárgalo arriba a la derecha.",
+      "aspect": {
+        "wide": "16:9",
+        "tall": "9:16",
+        "square": "1:1"
+      },
+      "voice": {
+        "device": "Voz del dispositivo",
+        "studio": "Voz de estudio"
+      },
+      "errors": {
+        "tooLong": "El sonido dura más de {max} minutos. Recórtalo un poco.",
+        "unreadable": "No se pudo leer ese archivo.",
+        "studioKey": "La voz de estudio aún no está activada aquí. Graba tu voz o añade un archivo de audio.",
+        "credits": "No hay créditos suficientes.",
+        "studioPlan": "La voz de estudio no está en tu plan, o se agotaron los minutos del mes.",
+        "failed": "No se completó. Inténtalo de nuevo.",
+        "noDeviceVoice": "Este navegador no tiene voz del dispositivo.",
+        "noRecorder": "Este navegador no puede grabar vídeo. Prueba Chrome, Edge o Safari.",
+        "mic": "No se dio acceso al micrófono."
+      },
+      "empty": {
+        "heading": "¿Qué debe decir el presentador?",
+        "why": "Escribe un texto, graba tu voz o añade un archivo de audio. El presentador habla con ese sonido y el vídeo se crea aquí.",
+        "examples": {
+          "product": "Bienvenidos. Hoy os enseñamos nuestra nueva colección.",
+          "lesson": "En la lección de hoy veremos las fracciones con ejemplos sencillos.",
+          "welcome": "Bienvenido al equipo. Te enseño cómo empezamos."
+        }
+      }
     }
   },
   "module": {

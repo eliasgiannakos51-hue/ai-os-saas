@@ -206,6 +206,12 @@ const ROUTED = {
   "src/app/api/editing/watch/route.ts": {
     note: "What a person's own video shows (2026-12-21, the owner's list of 510, number 366): one forced-tool describe_video call over up to twelve frames the page took; reserved on the videoWatch estimate before the model, settled as video_watch on what was used — also when the answer is unusable. The video never leaves the device; nothing else is spent.",
   },
+  "src/app/api/whiteboard/route.ts": {
+    note: "A whiteboard from words or changed by words (2026-12-23): one forced-tool draw_board call, reserved on the whiteboard estimate before the model and settled as whiteboard on what was used; placing the ideas is code (lib/whiteboard/board.ts).",
+  },
+  "src/app/api/dashboards/route.ts": {
+    note: "A dashboard from a table's profile (2026-12-23): one forced-tool plan_dashboard call, reserved on the dashboards estimate before the model and settled as dashboards on what was used; every figure is computed on the page.",
+  },
   "src/app/api/memory/import/route.ts": {
     note: "A memory brought from another assistant (2026-12-22): mode read is one forced-tool memory_lines call, reserved on the memoryImport estimate before the model and settled as memory_import on what was used; mode save writes the ticked lines through memory_record() and spends nothing.",
   },

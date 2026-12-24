@@ -100,7 +100,13 @@ export function splitContactLines(extracted: string): { contacts: ParsedContact[
       rest.push(line);
     }
   }
-  return { contacts, rest: rest.join(" ") };
+  // JOINED BY LINE BREAKS, NOT SPACES (2026-12-24). lib/chat/memory.ts runs
+  // splitBrandLines() on this rest next, and that reads one fact per LINE:
+  // joined with spaces, "Επιχείρηση: …" and "Χρώματα επιχείρησης: …" became
+  // one row with a name in front, readBrand() found neither prefix, and the
+  // website builder never got the business name or colours whenever both
+  // switches were on (brand-memory.prodtest.mjs, red on its first run in weeks).
+  return { contacts, rest: rest.join("\n") };
 }
 
 export const CONTACT_ROLES: readonly ContactRole[] = ["customer", "supplier", "partner", "other"];

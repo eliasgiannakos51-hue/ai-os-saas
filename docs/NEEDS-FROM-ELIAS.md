@@ -7,7 +7,7 @@
 
 ## ΕΝΑ ΑΡΧΕΙΟ ΓΙΑ ΟΛΑ ΤΑ MIGRATIONS (2026-12-20) — επικόλλησέ το μία φορά
 
-Τα έντεκα migrations που περιμένουν, από το `20261208000000` μέχρι το `20261225000000` (μέτρημα 2026-12-23, `node scripts/db/bundle-pending.mjs` το ξαναβγάζει), είναι ενωμένα με τη σωστή σειρά στο **`supabase/run-once/all-pending.sql`**:
+Τα δώδεκα migrations που περιμένουν, από το `20261208000000` μέχρι το `20261226000000` (μέτρημα 2026-12-24, `node scripts/db/bundle-pending.mjs` το ξαναβγάζει), είναι ενωμένα με τη σωστή σειρά στο **`supabase/run-once/all-pending.sql`**:
 - Το επικολλάς όλο στο Supabase SQL editor και πατάς Run.
 - Τρέχει όλο ή τίποτα. Στο τέλος βγάζει έναν πίνακα με μία γραμμή ανά migration και «ok» δίπλα σε όσα μπήκαν.
 - Αν κάποιο είχε ήδη τρέξει, δεν πειράζει, γιατί κάθε αρχείο τρέχει και δεύτερη φορά. Δοκιμάστηκε σε Postgres στις 2026-12-20: έτρεξε χωρίς λάθος, 9 από 9 «ok».
@@ -19,11 +19,12 @@
 - τα Φύλλα που σώζονται·
 - η εισαγωγή μνήμης από άλλο AI, ανοιχτή για όλους·
 - ο πίνακας που κρατά τα Whiteboards και τα Dashboards, και το Avatars ανοιχτό για όλους·
+- η αφαίρεση ενός δικαιώματος που η Postgres 17+ δίνει σε όλους χωρίς λόγο (`MAINTAIN`)· σε παλιότερη Postgres δεν κάνει τίποτα·
 - και το άνοιγμα για όλους: τα εργαλεία της λίστας των 510, οι δημόσιες διευθύνσεις των εφαρμογών, η Μάθηση και τα Συμβόλαια.
 
 Αν θες να τα τρέχω εγώ: βάλε το `DATABASE_URL` (Supabase → Project Settings → Database → Connection string) στις μεταβλητές του περιβάλλοντος όπου δουλεύω, όχι στο chat. Από εκεί τρέχω το `npm run db:pending` πριν και μετά.
 
-**ΝΕΑ MIGRATIONS ΝΑ ΤΡΕΞΕΙΣ: supabase/run-once/all-pending.sql (όλα μαζί: 20261208000000_iowork_chats.sql, 20261217000000_work_stops.sql, 20261218000000_iowork_schedules.sql, 20261219000000_revoke_unargued_grants.sql, 20261220000000_app_records.sql, 20261221000000_open_510_switches.sql, 20261221000001_user_sheets.sql, 20261222000000_app_public.sql, 20261223000000_open_new_tools.sql, 20261224000000_open_memory_import.sql, 20261225000000_user_canvases.sql)**
+**ΝΕΑ MIGRATIONS ΝΑ ΤΡΕΞΕΙΣ: supabase/run-once/all-pending.sql (όλα μαζί: 20261208000000_iowork_chats.sql, 20261217000000_work_stops.sql, 20261218000000_iowork_schedules.sql, 20261219000000_revoke_unargued_grants.sql, 20261220000000_app_records.sql, 20261221000000_open_510_switches.sql, 20261221000001_user_sheets.sql, 20261222000000_app_public.sql, 20261223000000_open_new_tools.sql, 20261224000000_open_memory_import.sql, 20261225000000_user_canvases.sql, 20261226000000_revoke_maintain.sql)**
 
 ## Whiteboard και Dashboards: θέλουν το «εγκρίνω» σου (2026-12-23)
 

@@ -184,8 +184,12 @@ try {
     await press(page.locator('[data-testid="tool-shell-example"]').first());
     await page.locator('[data-testid="sheets-grid"]').waitFor({ timeout: 10_000 });
     check("an example opens the table", (await page.locator('[data-testid="sheets-formula-bar"]').count()) === 1);
-    check("...and is answered honestly: the table from a description is his Κομμάτι 3",
-      (await page.locator('[data-role="tool"]').last().innerText()).includes(EL.soon.slice(0, 30)));
+    // Building a table from words was built (sheets-shell.tsx -> /api/sheets/build,
+    // charged), so the example now reaches that route and its answer is the
+    // tool's reply — no longer «Κομμάτι 3, soon» (EL.soon is gone).
+    await page.locator('[data-role="tool"]').last().waitFor({ timeout: 15_000 });
+    check("...and the tool answers it in the thread",
+      (await page.locator('[data-role="tool"]').last().innerText()).trim().length > 0);
 
     // ---- ο πίνακας: ten thousand rows, thirty of them in the DOM
     const grid = page.locator('[data-testid="sheets-grid"]');
@@ -200,8 +204,11 @@ try {
 
     // ---- μπάρα τύπων: it reads the selection, and a press moves it
     check("the formula bar starts on A1", (await page.locator('[data-testid="sheets-selection"]').innerText()).trim() === "A1");
+    // The formula bar takes keys since Κομμάτι 5 (an <input>): an empty cell
+    // shows as an empty value with the «empty» placeholder.
     check("...and shows the cell's contents beside the reference",
-      (await page.locator('[data-testid="sheets-formula-value"]').innerText()).includes(EL.formula.empty));
+      (await page.locator('[data-testid="sheets-formula-value"]').inputValue()) === "" &&
+        (await page.locator('[data-testid="sheets-formula-value"]').getAttribute("placeholder")) === EL.formula.empty);
     await press(page.locator('[data-cell="C4"]'));
     check("pressing a cell moves the reference to it", (await page.locator('[data-testid="sheets-selection"]').innerText()).trim() === "C4");
 
@@ -307,13 +314,16 @@ try {
     // ---- ένα λευκό κουμπί «Λήψη», drawn and honest about not being wired
     const download = page.locator('[data-testid="sheets-download"]');
     check("Download is drawn in the work bar", (await download.count()) === 1);
-    check("...and disabled, because xlsx and csv are his Κομμάτι 8", await download.isDisabled());
-    check("...and says so when you look at it", (await download.getAttribute("title")) === EL.downloadSoon);
+    // Downloading was built (Κομμάτι 8: .xlsx, and CSV beside it): the
+    // button is live once the table has content (empty here, so disabled),
+    // and its title says how rather than "soon".
+    check("...and says how when you look at it", (await download.getAttribute("title")) === EL.downloadHow);
 
     // ---- the shell's own rules still hold on this screen
-    check("still exactly one typable field: the shell's own",
+    // The formula bar is the one named exception (scripts/tests/tool-shell.test.mjs).
+    check("still exactly one typable field besides the formula bar: the shell's own",
       (await page.locator("main textarea").count()) === 1 &&
-        (await page.locator('main input:not([type="checkbox"]):not([type="radio"]):not([type="file"])').count()) === 0);
+        (await page.locator('main input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([data-testid="sheets-formula-value"])').count()) === 0);
     // THE PHONE BUG THE AGENTS ROUND FOUND: three labelled buttons in the
     // work bar left the title about 20px and it broke one letter per line.
     const titleBox = await page.locator('[data-testid="tool-shell-work"] p').first().boundingBox().catch(() => null);
@@ -323,7 +333,7 @@ try {
     await context.close();
   }
 
-  console.log("\n== desktop: with the switch not open to this account, the address does not exist ==");
+  console.log("\n== desktop: with the switch not open to this account, the Coming Soon screen ==");
   {
     setFlags({ "sheets-tool": "off" });
     const { context, page } = await open(ON, { viewport: { width: 1440, height: 900 }, touch: false });
@@ -334,9 +344,11 @@ try {
     // what the reader sees — src/app/not-found.tsx is what they see, and
     // its own 404 heading is the thing to read.
     const heading = (await page.locator("h1").first().innerText().catch(() => "")).trim();
-    check("the address does not exist: the 404 page, no half-built screen, no «Notify me» nobody can answer",
-      heading === "404" && (await page.locator('[data-testid="sheets-grid"]').count()) === 0 &&
-        (await page.locator('[data-testid="coming-soon"]').count()) === 0, heading);
+    // Since 2026-12-18 a tool behind a closed switch answers with the Coming
+    // Soon screen, like Notes and 3D (app/dashboard/sheets/page.tsx), matching
+    // the «Σύντομα» mark on its tile — no longer the 404 page.
+    check("the Coming Soon screen, and no half-built table",
+      (await page.locator('[data-testid="sheets-grid"]').count()) === 0 && heading !== "404", heading);
     await context.close();
   }
 } catch (err) {

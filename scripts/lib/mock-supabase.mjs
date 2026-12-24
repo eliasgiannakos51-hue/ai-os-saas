@@ -31,7 +31,13 @@ export const MOCK_USER = {
  * server and middleware bundles — they are not read at start time, so the
  * URL baked into the build has to be the one this listens on.
  */
-export async function startMockSupabase({ port = 54341, tableRows = {}, handle = null } = {}) {
+export async function startMockSupabase({ port: askedPort = 54341, tableRows = {}, handle = null } = {}) {
+  // ONE PORT FOR EVERY FILE, WHEN ASKED (2026-12-24). The browser-side
+  // Supabase address is baked into the build, so a .next built by one
+  // prodtest calls THAT file's mock port. With MOCK_SUPABASE_PORT set, every
+  // file's mock answers on the same port and one build serves all of them
+  // (SKIP_BUILD=1 after the first). Unset, each file keeps its own port.
+  const port = Number(process.env.MOCK_SUPABASE_PORT) || askedPort;
   const rowsFor = {
     user_credits: [{ user_id: MOCK_USER.id, credits_remaining: 500, credits_total: 500 }],
     // Without this row dashboard/overview redirects to /onboarding, and

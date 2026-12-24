@@ -346,7 +346,17 @@ export function ToolsGrid({ isOwner, pinned = [], live = [] }: { isOwner: boolea
             {description && <span className="block truncate text-xs text-muted">{description}</span>}
           </span>
         </Link>
-        {/* Coming Soon badge removed — all tools appear as ready */}
+        {/* THE «ΣΥΝΤΟΜΑ» BADGE, BACK (2026-12-24). It had been removed with
+            the note "all tools appear as ready" and no reason recorded, while
+            the owner's grid spec of 2026-10-24 (all-tools-final-grid.prodtest.mjs)
+            says a live tile and a Coming Soon one are marked differently, and
+            a tile that opens the Coming Soon screen looking ready is not
+            honest. Beside the link, on the <li>, never inside the name. */}
+        {!isLive && (
+          <span data-testid="tool-tile-badge" className="pointer-events-none absolute bottom-2 end-2 rounded-full bg-foreground/[0.06] px-2 py-0.5 text-[10px] font-medium text-muted">
+            {t("comingSoonBadge")}
+          </span>
+        )}
         {canPin && (
           <button
             type="button"

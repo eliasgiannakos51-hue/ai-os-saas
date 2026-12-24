@@ -1,5 +1,6 @@
 "use client";
 
+import { NOT_BUILT_KINDS } from "@/lib/automations/not-built";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -665,20 +666,18 @@ export function AutomationShell({
                   </span>
                 ))}
                 <button type="button" onClick={() => {
-                  const tag = window.prompt("Add tag:");
+                  const tag = window.prompt(t("canvas.addTagPrompt"));
                   if (tag && tag.trim()) {
                     const newTags = [...(shown.tags || []), tag.trim()];
                     void (async () => { await call(`/api/automations/flows/${shown.id}`, "PATCH", { tags: newTags } as Record<string, unknown>, "save"); })();
                   }
-                }} className="text-[9px]" style={{ color: "#9299AC", background: "none", border: "none", cursor: "pointer" }}>+ tag</button>
-                {/* #10 Collaboration indicator */}
-                <span className="ms-auto inline-flex items-center gap-1 text-[9px]" style={{ color: "#9299AC" }}>
-                  <span className="h-2 w-2 rounded-full" style={{ background: "#20C997" }} /> You're editing
-                </span>
+                }} className="text-[9px]" style={{ color: "#9299AC", background: "none", border: "none", cursor: "pointer" }}>{t("canvas.addTag")}</button>
+                {/* The "You're editing" collaboration dot was removed on
+                    2026-12-24: it was always on, with nobody else there. */}
                 {shown.isActive && shown.nextRunAt && (
                   <span className="text-[10px]" style={{ color: "#9299AC" }}>
                     {t("status.next", { when: when(shown.nextRunAt, shown.timeZone) })}
-                    {(() => { const ms = new Date(shown.nextRunAt).getTime() - Date.now(); if (ms < 0) return ""; const h = Math.floor(ms / 3600000); const m = Math.floor((ms % 3600000) / 60000); return ` (in ${h > 0 ? `${h}h ` : ""}${m}m)`; })()}
+                    {(() => { const ms = new Date(shown.nextRunAt).getTime() - Date.now(); if (ms < 0) return ""; const h = Math.floor(ms / 3600000); const m = Math.floor((ms % 3600000) / 60000); return ` ${t("canvas.inTime", { hours: h, minutes: m })}`; })()}
                   </span>
                 )}
                 <button type="button" disabled={running !== null || shown.boxes.length === 0} onClick={() => void toggle(shown)} data-testid="flow-toggle" className={`${buttonClass} ms-auto`}>
@@ -696,7 +695,7 @@ export function AutomationShell({
                       background: editorTab === tab ? "#2684FF" : "transparent",
                       color: editorTab === tab ? "#F5F7FF" : "#9299AC",
                     }}>
-                    {tab === "editor" ? "Editor" : "Executions"}
+                    {tab === "editor" ? t("canvas.tabEditor") : t("canvas.tabExecutions")}
                   </button>
                 ))}
               </div>
@@ -710,30 +709,33 @@ export function AutomationShell({
                     const failed = flowRuns.filter((r) => r.status === "failed").length;
                     const total = flowRuns.length;
                     const rate = total > 0 ? Math.round((done / total) * 100) : 0;
-                    const avgMs = flowRuns.filter((r) => r.finishedAt && r.startedAt).reduce((s, r) => s + (new Date(r.finishedAt!).getTime() - new Date(r.startedAt).getTime()), 0) / (done || 1);
+                    // Averaged over the runs that have both times — it used to
+                    // add every finished run and divide by the successful ones.
+                    const timed = flowRuns.filter((r) => r.finishedAt && r.startedAt);
+                    const avgMs = timed.reduce((s, r) => s + (new Date(r.finishedAt!).getTime() - new Date(r.startedAt).getTime()), 0) / (timed.length || 1);
                     const avgStr = avgMs < 1000 ? `${Math.round(avgMs)}ms` : avgMs < 60000 ? `${(avgMs / 1000).toFixed(1)}s` : `${Math.round(avgMs / 60000)}m`;
                     return (
                       <div className="flex items-center gap-4 mb-3 pb-2" style={{ borderBottom: "1px solid #252C40" }}>
                         <div>
-                          <div className="text-[10px]" style={{ color: "#9299AC" }}>Total Runs</div>
+                          <div className="text-[10px]" style={{ color: "#9299AC" }}>{t("canvas.statTotal")}</div>
                           <div className="text-sm font-bold" style={{ color: "#F5F7FF" }}>{total}</div>
                         </div>
                         <div>
-                          <div className="text-[10px]" style={{ color: "#9299AC" }}>Success Rate</div>
+                          <div className="text-[10px]" style={{ color: "#9299AC" }}>{t("canvas.statRate")}</div>
                           <div className="text-sm font-bold" style={{ color: rate >= 80 ? "#20C997" : rate >= 50 ? "#F59E0B" : "#EF4444" }}>{rate}%</div>
                         </div>
                         <div>
-                          <div className="text-[10px]" style={{ color: "#9299AC" }}>Failed</div>
+                          <div className="text-[10px]" style={{ color: "#9299AC" }}>{t("canvas.statFailed")}</div>
                           <div className="text-sm font-bold" style={{ color: failed > 0 ? "#EF4444" : "#20C997" }}>{failed}</div>
                         </div>
                         <div>
-                          <div className="text-[10px]" style={{ color: "#9299AC" }}>Avg Duration</div>
-                          <div className="text-sm font-bold" style={{ color: "#F5F7FF" }}>{total > 0 ? avgStr : "—"}</div>
+                          <div className="text-[10px]" style={{ color: "#9299AC" }}>{t("canvas.statAvg")}</div>
+                          <div className="text-sm font-bold" style={{ color: "#F5F7FF" }}>{timed.length > 0 ? avgStr : "—"}</div>
                         </div>
                       </div>
                     );
                   })()}
-                  <h2 className="text-xs font-medium mb-2" style={{ color: "#F5F7FF" }}>Execution History</h2>
+                  <h2 className="text-xs font-medium mb-2" style={{ color: "#F5F7FF" }}>{t("canvas.history")}</h2>
                   <RunHistory
                     key={shown.id}
                     runs={runs.filter((r) => r.flowId === shown.id)}
@@ -863,11 +865,11 @@ export function AutomationShell({
                       {/* Execution status */}
                       <span className="ms-auto text-[10px]" style={{ color: "#9299AC" }}>
                         {progress?.live ? (
-                          <span className="flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-full animate-pulse" style={{ background: "#2684FF" }} /> Executing…</span>
+                          <span className="flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-full animate-pulse" style={{ background: "#2684FF" }} /> {t("canvas.executing")}</span>
                         ) : progress?.failed ? (
-                          <span className="flex items-center gap-1"><XCircle className="h-3 w-3" style={{ color: "#EF4444" }} /> Failed</span>
+                          <span className="flex items-center gap-1"><XCircle className="h-3 w-3" style={{ color: "#EF4444" }} /> {t("canvas.statFailed")}</span>
                         ) : running === "run" || running === "try" ? (
-                          <span className="flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-full animate-pulse" style={{ background: "#2684FF" }} /> Running…</span>
+                          <span className="flex items-center gap-1"><span className="inline-block h-2 w-2 rounded-full animate-pulse" style={{ background: "#2684FF" }} /> {t("canvas.running")}</span>
                         ) : null}
                       </span>
                     </div>
@@ -888,12 +890,13 @@ export function AutomationShell({
                       <div className="flex items-center gap-2 px-4 py-3" style={{ borderBottom: "1px solid #252C40" }}>
                         <div className="flex-1 min-w-0">
                           <div className="text-sm font-semibold truncate" style={{ color: "#F5F7FF" }}>
-                            {customNames[chosenBox.id] || (chosenBox.kind === "start" ? "Start" : chosenBox.kind.replace(/_/g, " "))}
+                            {customNames[chosenBox.id] || boxLabel(chosenBox)}
                           </div>
                           <div className="text-[10px] truncate" style={{ color: "#9299AC" }}>
-                            {chosenBox.kind.replace(/_/g, " ")} · v{shown.version}
-                            {pinnedNodes.has(chosenBox.id) && <span style={{ color: "#F59E0B", marginLeft: 6 }}>📌 Pinned</span>}
-                            {disabledNodes.has(chosenBox.id) && <span style={{ color: "#EF4444", marginLeft: 6 }}>⏸ Disabled</span>}
+                            {boxLabel(chosenBox)} · v{shown.version}
+                            {NOT_BUILT_KINDS.has(chosenBox.kind) && <span style={{ color: "#F59E0B", marginLeft: 6 }}>{t("canvas.soon")}</span>}
+                            {pinnedNodes.has(chosenBox.id) && <span style={{ color: "#F59E0B", marginLeft: 6 }}>📌 {t("canvas.pinned")}</span>}
+                            {disabledNodes.has(chosenBox.id) && <span style={{ color: "#EF4444", marginLeft: 6 }}>⏸ {t("canvas.disabled")}</span>}
                           </div>
                         </div>
                         <button
@@ -905,40 +908,27 @@ export function AutomationShell({
                           <XCircle className="h-4 w-4" />
                         </button>
                       </div>
-                      {/* §19 Node panel tabs: Settings / Output / Docs */}
-                      <div className="flex px-4 pt-2 gap-0" style={{ borderBottom: "1px solid #252C40" }}>
-                        {(["Settings", "Output", "Docs"] as const).map((tab) => (
-                          <button key={tab} type="button"
-                            className="px-3 py-1.5 text-[11px] font-medium border-b-2 transition-colors"
-                            style={{
-                              borderColor: tab === "Settings" ? "#2684FF" : "transparent",
-                              color: tab === "Settings" ? "#F5F7FF" : "#9299AC",
-                              background: "transparent",
-                              cursor: "pointer",
-                            }}>
-                            {tab}
-                          </button>
-                        ))}
-                      </div>
+                      {/* The Settings / Output / Docs tabs were removed on 2026-12-24:
+                          they had no click handler and "Settings" was always lit. */}
                       {/* Per-node test button (#2) + Expression helper (#7/#8) */}
                       <div className="px-4 py-2 space-y-2" style={{ borderBottom: "1px solid #252C40" }}>
                         <button type="button"
                           className="w-full inline-flex items-center justify-center gap-1.5 rounded-item px-3 py-1.5 text-[11px] font-medium transition-colors"
                           style={{ background: "#252C40", color: "#F5F7FF", border: "1px solid #252C40" }}
                           onClick={() => void runIt(shown, true)}>
-                          <Play className="h-3 w-3" /> Test this node
+                          <Play className="h-3 w-3" /> {t("canvas.testWhole")}
                         </button>
                         {/* #7/#8 Expression reference */}
                         <details>
-                          <summary className="text-[9px] cursor-pointer" style={{ color: "#9299AC" }}>📝 Expressions & Data Mapping</summary>
+                          <summary className="text-[9px] cursor-pointer" style={{ color: "#9299AC" }}>📝 {t("canvas.exprTitle")}</summary>
                           <div className="mt-1 rounded-item px-2 py-1.5 space-y-1" style={{ background: "#0B0D16", border: "1px solid #252C40", fontSize: 9, color: "#9299AC" }}>
-                            <div><code style={{ color: "#2684FF" }}>{"{{previous}}"}</code> — data from previous step</div>
-                            <div><code style={{ color: "#2684FF" }}>{"{{step.b2}}"}</code> — output of box b2</div>
-                            <div><code style={{ color: "#2684FF" }}>{"{{data.email}}"}</code> — extract "email" field</div>
-                            <div><code style={{ color: "#2684FF" }}>{"{{date}}"}</code> — today's date</div>
-                            <div><code style={{ color: "#2684FF" }}>{"{{time}}"}</code> — current time</div>
-                            <div><code style={{ color: "#2684FF" }}>{"{{random}}"}</code> — random ID</div>
-                            <div style={{ color: "#F59E0B", marginTop: 4 }}>Use in AI instructions: "Summarize {"{{previous}}"}"</div>
+                            <div><code style={{ color: "#2684FF" }}>{"{{previous}}"}</code> — {t("canvas.exprPrevious")}</div>
+                            <div><code style={{ color: "#2684FF" }}>{"{{step.b2}}"}</code> — {t("canvas.exprStep")}</div>
+                            <div><code style={{ color: "#2684FF" }}>{"{{data.email}}"}</code> — {t("canvas.exprData")}</div>
+                            <div><code style={{ color: "#2684FF" }}>{"{{date}}"}</code> — {t("canvas.exprDate")}</div>
+                            <div><code style={{ color: "#2684FF" }}>{"{{time}}"}</code> — {t("canvas.exprTime")}</div>
+                            <div><code style={{ color: "#2684FF" }}>{"{{random}}"}</code> — {t("canvas.exprRandom")}</div>
+                            <div style={{ color: "#F59E0B", marginTop: 4 }}>{t("canvas.exprExample", { token: "{{previous}}" })}</div>
                           </div>
                         </details>
                       </div>

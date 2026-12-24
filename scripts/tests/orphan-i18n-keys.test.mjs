@@ -269,9 +269,8 @@ console.log(`${literalKeys.size} literal t()-call keys, ${dynamicNamespaces.size
 // after the same reading; adding to it to silence this test without
 // reading the code is exactly the mistake the header describes.
 const KNOWN_ORPHANS = [
-  // Coming Soon badge removed from tools grid (2026-11-14): the key stays
-  // in the messages for when tools are re-enabled with the badge.
-  "dashboard.tools.comingSoonBadge",
+  // dashboard.tools.comingSoonBadge was here from 2026-11-14 until the
+  // badge came back on the tools grid (2026-12-24, tools-grid.tsx).
 ];
 
 check(`the message-key walk found keys (${allKeys.length})`, allKeys.length >= 2000,

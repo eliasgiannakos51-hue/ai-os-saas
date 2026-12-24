@@ -1140,7 +1140,8 @@ const TOOL_PREVIEW_BASELINE = {
 // and tag/badge text. These are canvas chrome, not prose addressed to the
 // user; translating them is a polish step, not a missing translation.
 const AUTOMATION_CANVAS_BASELINE = {
-  "src/components/automations/automation-shell.tsx": 16,
+  // 16 -> 0 on 2026-12-24: its chrome went into the messages, in ten languages.
+  "src/components/automations/automation-shell.tsx": 0,
   "src/components/automations/flow-boxes.tsx": 1,
   "src/components/automations/flow-canvas.tsx": 1,
 };

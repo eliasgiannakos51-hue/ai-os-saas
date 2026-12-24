@@ -117,8 +117,10 @@ check("a step for a box that is not in the flow is dropped", !("zz" in R2));
 check("a box with no step has no entry (nothing is invented)", !("c" in R2));
 check("no run gives no results", Object.keys(prog.stepResults([{ id: "a", kind: "start" }], null)).length === 0);
 check("the card draws a chip from it", /\{result && <ResultChip result=\{result\} \/>\}/.test(canvas) && /result: results\?\.\[box\.id\] \?\? null/.test(canvas));
-check("the line out of a box says how many items went through it", /label: edgeCaption\(results\?\.\[ge\.from\], ge\.fromPort\)/.test(canvas) && /label: edgeCaption\(results\?\.\[box\.id\]\)/.test(canvas));
-check("a failed or skipped box puts no count on its line", /r\.status !== "failed" && r\.note !== "skipped" && r\.count !== undefined/.test(canvas));
+// Since 2026-12-24 the captions carry the screen's words (EdgeWords), so the
+// count reads «3 στοιχεία», not "3 items".
+check("the line out of a box says how many items went through it", /label: edgeCaption\(results\?\.\[ge\.from\], ge\.fromPort, words\)/.test(canvas) && /label: edgeCaption\(results\?\.\[box\.id\], undefined, words\)/.test(canvas));
+check("a failed or skipped box puts no count on its line", /r\.status !== "failed" && r\.note !== "skipped" && r\.status !== "skipped" && r\.count !== undefined/.test(canvas));
 check("the screen hands the canvas the followed run's results", /const results = shown && alive \? stepResults\(shown\.boxes, followed\) : null;/.test(shell) && /results=\{results\}/.test(shell));
 
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);

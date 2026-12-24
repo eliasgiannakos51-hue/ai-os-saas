@@ -21,7 +21,7 @@ import { chromiumPath } from "./lib/chromium.mjs";
 // rather than typed — the last check is a NEGATIVE one, and a typed
 // English needle makes it pass in the other nine languages having
 // forbidden a string that was never going to be there.
-import { containsUi, uiFormat, uiRe } from "./lib/ui-text.mjs";
+import { containsUi, reSource, uiFormat } from "./lib/ui-text.mjs";
 
 const AGENT_ID = "00000000-0000-4000-9000-000000000010";
 const USER_ID = "00000000-0000-4000-8000-000000000001";
@@ -142,7 +142,10 @@ try {
   // The exact thing the user saw. Not "no zero anywhere" — a zero can
   // legitimately appear elsewhere on the page — but the zero-credits
   // phrasing against a run.
-  const zeroCredits = await uiRe(page, "dashboard.agents.runCredits", { credits: 0 });
+  // With a digit boundary in front: the plain needle "0 credits" matched
+  // inside the summary "810 credits · 30 runs", a red on a working page
+  // (found 2026-12-24, the first local run of this file in weeks).
+  const zeroCredits = new RegExp("(?<![\\d.,])" + reSource(await uiFormat(page, "dashboard.agents.runCredits", { credits: 0 })), "i");
   check("no run is described as costing 0 credits",
     !zeroCredits.test(text),
     text.split("\n").filter((l) => zeroCredits.test(l)).join(" | "));

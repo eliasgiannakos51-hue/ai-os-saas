@@ -246,11 +246,15 @@ console.log("== 1d. a suite that needs a database is not asked to run before the
 // of those two is what happened.
 {
   const pg = wfCode.indexOf("sudo apt-get install -y -qq postgresql");
-  const mutations = wfCode.indexOf("run: npm run test:mutation");
+  // The mutation suites run in their own job since 2026-12-24; the order
+  // that matters is inside THAT job: its postgres step, then its suites.
+  const mutJob = wfCode.indexOf("\n  mutations:\n");
+  const pgInMut = mutJob === -1 ? -1 : wfCode.indexOf("sudo apt-get install -y -qq postgresql", mutJob);
+  const mutations = wfCode.indexOf("npm run test:mutation");
   const dbtests = wfCode.indexOf("npm run test:db");
   check("postgres is installed somewhere", pg !== -1, "no step installs it");
-  check("...before the mutation suites run", pg !== -1 && mutations !== -1 && pg < mutations,
-    `postgres at ${pg}, mutations at ${mutations} — a mutation suite whose gate needs a database cannot run`);
+  check("...before the mutation suites run, in their own job", pgInMut !== -1 && mutations > mutJob && pgInMut < mutations,
+    `postgres at ${pgInMut}, mutations at ${mutations} — a mutation suite whose gate needs a database cannot run`);
   check("...and before the database suites, which is where it started",
     pg !== -1 && dbtests !== -1 && pg < dbtests, `postgres at ${pg}, db suites at ${dbtests}`);
 }
@@ -420,7 +424,7 @@ console.log("== 5. one answer per push, and no branch cancels another's ==");
   // THE TWO HEAVY JOBS DO NOT RUN ON A DEPLOYMENT REPORT. Ranged over
   // the jobs rather than written as two names: a third heavy job added
   // later would be caught by the same line.
-  const HEAVY = ["verify", "prodtest-smoke"];
+  const HEAVY = ["verify", "mutations", "prodtest-smoke"]; // mutations: its own job since 2026-12-24
   // COMMENTS STRIPPED FIRST, and this line is here because the mutation
   // suite caught its absence on the first run. The job carries a comment
   // saying WHY it skips a deployment report, so a block that still held

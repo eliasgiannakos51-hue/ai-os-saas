@@ -157,13 +157,17 @@ try {
     await page.locator('[data-testid="tool-shell-work"]').waitFor({ timeout: 5_000 });
     check("the workspace is reachable again — never a dead end on any device", (await page.locator('[data-testid="editing-tools-rail"]').count()) === 1);
 
-    // ---- words are honestly answered: nothing is built yet
+    // ---- words with no video are answered honestly: add a video first.
+    // Until 2026-12-21 the answer was «not built yet»; words now edit the
+    // clip (editing-shell.tsx send -> clips.applyWords), so with no video
+    // loaded the honest reply is clips.attachFirst. The old expectation
+    // kept the nightly run red from 2026-12-21 to 2026-12-24.
     await press(closeBtn);
     await page.locator('[data-testid="tool-shell-empty"]').waitFor({ timeout: 5_000 });
     await page.locator("textarea").first().fill("βάλε zoom όταν λέει τιμή");
     await press(page.locator('button[type="submit"]'));
-    await page.locator(`[data-testid="tool-shell-thread"] >> text=${EL.notBuilt}`).first().waitFor({ timeout: 10_000 });
-    check("a description is answered honestly, as the tool's own reply — nothing wired yet (pieces 3+)", (await page.locator('[data-role="tool"]').last().innerText()).includes(EL.notBuilt));
+    await page.locator(`[data-testid="tool-shell-thread"] >> text=${EL.clips.attachFirst}`).first().waitFor({ timeout: 10_000 });
+    check("words with no video loaded are answered honestly: add a video first", (await page.locator('[data-role="tool"]').last().innerText()).includes(EL.clips.attachFirst));
     await shot("3-not-built-reply");
 
     check("still exactly one typable field on the page: the shell's own composer", (await page.locator("main textarea").count()) === 1 && (await page.locator('main input:not([type="checkbox"]):not([type="radio"]):not([type="file"])').count()) === 0);

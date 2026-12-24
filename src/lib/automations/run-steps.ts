@@ -37,6 +37,8 @@ export const STEP_NOTES = [
   "merge_done",
   "delay_done",
   "transform_done",
+  // A box kind that does not run yet (lib/automations/not-built.ts), 2026-12-24.
+  "not_built",
   // Phase 3 — graph routing (2026-11-26):
   "skipped",         // box on a non-taken branch (IF false, Switch other route)
   "loop_done",       // loop finished all iterations

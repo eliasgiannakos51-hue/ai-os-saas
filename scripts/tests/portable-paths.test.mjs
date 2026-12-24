@@ -146,7 +146,8 @@ console.log("== 3. the shared locations that ARE allowed, named ==");
   // What it cost, measured 2026-10-14: chat-dictation.prodtest.mjs and
   // voice-command.prodtest.mjs named the container path outright, so on a
   // GitHub runner — where that path does not exist — they threw at launch.
-  // `npm run test:prod` (package.json) is a shell loop with `|| exit 1`,
+  // `npm run test:prod` (package.json) was then a shell loop with `|| exit 1`
+  // (scripts/tests/run-prodtests.mjs replaced it on 2026-12-24),
   // chat-dictation is the 11th of 74 files alphabetically, and the
   // nightly `prodtests` job therefore died there every night from
   // 2026-10-10 (issue #280) with 63 files never started. A prodtest that

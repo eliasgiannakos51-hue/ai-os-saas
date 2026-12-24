@@ -39,6 +39,7 @@ import {
 } from "@xyflow/react";
 import "@xyflow/react/dist/style.css";
 import { useTranslations } from "next-intl";
+import { NOT_BUILT_KINDS } from "@/lib/automations/not-built";
 import { AlertTriangle, ArrowUpDown, BarChart3, Calendar, Check, Clock, Code2, FileOutput, Filter, GitBranch, GitCompare, GitMerge, Globe, Hash, Heart, FileText, Layers, List, ListFilter, PauseCircle, RefreshCw, Reply, Scissors, Send, Sparkles, Split, Table2, Terminal, Timer, Type, X as XIcon, Zap, Play, Mail, Database, Webhook, ChevronRight, Plus, Search } from "lucide-react";
 import dagre from "@dagrejs/dagre";
 import { deriveEdgesFromList, type Box, type StartBox, type FlowEdge, type FlowGroup, type NodePosition } from "@/lib/automations/boxes";
@@ -118,10 +119,12 @@ const THEME: Record<Box["kind"], { accent: string }> = {
   no_op:             { accent: "#78909c" },
 };
 
-/** No SOON badges — all nodes are presented as production-ready.
- *  Some pass data through without transformation (code, loop, split, etc.)
- *  but that's their expected behaviour, not a limitation. */
-const SOON_KINDS = new Set<Box["kind"]>([]);
+/** THE KINDS THAT DO NOT RUN YET, from the list the runner reads too
+ *  (lib/automations/not-built.ts). They had been emptied out here under
+ *  "all nodes are presented as production-ready", so a box that did nothing
+ *  looked ready and its run reported success (2026-12-24). Now: left out of
+ *  the add menu, and marked «Σύντομα» where one is already in a flow. */
+const SOON_KINDS: ReadonlySet<Box["kind"]> = NOT_BUILT_KINDS;
 
 /** Branching nodes that get extra output handles. */
 const IF_KINDS = new Set<Box["kind"]>(["condition", "filter"]);
@@ -134,18 +137,21 @@ function useKindNames() {
   return {
     start: t("kinds.start"), read: t("kinds.read"), ai: t("kinds.ai"),
     condition: t("kinds.condition"), approval: t("kinds.approval"), action: t("kinds.action"),
-    filter: "Filter", code: "Code", wait: "Wait", transform: "Transform", note: "Note",
-    error_handler: "Error Handler", loop: "Loop", split: "Split", merge: "Merge", delay: "Delay",
-    sort: "Sort", limit: "Limit", remove_duplicates: "Deduplicate", summarize: "Summarize",
-    switch: "Switch", set: "Set", compare: "Compare", date_time: "Date/Time",
+    // The kinds that run, in the screen's language (2026-12-24). The ones in
+    // lib/automations/not-built.ts keep a plain technical name and carry
+    // the «Σύντομα» mark wherever they appear.
+    filter: t("canvas.kind.filter"), code: "Code", wait: t("canvas.kind.wait"), transform: t("canvas.kind.transform"), note: t("canvas.kind.note"),
+    error_handler: t("canvas.kind.error_handler"), loop: t("canvas.kind.loop"), split: t("canvas.kind.split"), merge: t("canvas.kind.merge"), delay: t("canvas.kind.delay"),
+    sort: t("canvas.kind.sort"), limit: t("canvas.kind.limit"), remove_duplicates: t("canvas.kind.remove_duplicates"), summarize: "Summarize",
+    switch: t("canvas.kind.switch"), set: t("canvas.kind.set"), compare: "Compare", date_time: "Date/Time",
     html_extract: "HTML", text_classifier: "Classifier", sentiment: "Sentiment",
     extract_info: "Extract", respond_webhook: "Webhook Resp.", execute_command: "Command",
     aggregate: "Aggregate", split_out: "Split Out", rename_keys: "Rename",
     xml: "XML", markdown: "Markdown", crypto: "Crypto", spreadsheet_parse: "Sheet",
-    no_op: "No Op", stop_error: "Stop", execute_workflow: "Sub-Flow",
+    no_op: "No Op", stop_error: "Stop", execute_workflow: t("canvas.kind.execute_workflow"),
     read_file: "Read File", write_file: "Write File", smtp_send: "Email",
-    ftp: "FTP", ssh: "SSH", graphql: "GraphQL", ai_agent: "AI Agent",
-    llm_chain: "LLM Chain", retrieval_qa: "QA", summarization_chain: "Summarize",
+    ftp: "FTP", ssh: "SSH", graphql: "GraphQL", ai_agent: t("canvas.kind.ai_agent"),
+    llm_chain: t("canvas.kind.llm_chain"), retrieval_qa: t("canvas.kind.retrieval_qa"), summarization_chain: t("canvas.kind.summarization_chain"),
     http_response: "HTTP Resp.",
   };
 }
@@ -178,10 +184,10 @@ function useDescribe() {
     if (box.kind === "code") return box.language;
     if (box.kind === "wait") return `${box.duration} ${box.unit}`;
     if (box.kind === "transform") return box.instruction.slice(0, 25);
-    if (box.kind === "note") return box.text.slice(0, 20) || "Note";
+    if (box.kind === "note") return box.text.slice(0, 20) || t("canvas.kind.note");
     if (box.kind === "error_handler") return box.fallbackAction;
-    if (box.kind === "loop") return `max ${box.maxIterations}`;
-    if (box.kind === "split") return `batch ${box.batchSize}`;
+    if (box.kind === "loop") return t("canvas.maxTimes", { n: box.maxIterations });
+    if (box.kind === "split") return t("canvas.batchOf", { n: box.batchSize });
     if (box.kind === "merge") return box.mode;
     if (box.kind === "delay") return `${box.delay} ${box.unit}`;
     if (box.kind === "sort") return box.field;
@@ -189,7 +195,7 @@ function useDescribe() {
     if (box.kind === "remove_duplicates") return box.field;
     if (box.kind === "summarize") return `${box.operation}(${box.field})`;
     if (box.kind === "switch") return box.field;
-    if (box.kind === "set") return "Set";
+    if (box.kind === "set") return t("canvas.kind.set");
     if (box.kind === "compare") return box.mode.replace(/_/g, " ");
     if (box.kind === "date_time") return box.operation;
     if (box.kind === "html_extract") return box.selector.slice(0, 20);
@@ -217,7 +223,7 @@ function useDescribe() {
     if (box.kind === "ai_agent") return box.instruction.slice(0, 20);
     if (box.kind === "llm_chain") return box.prompt.slice(0, 20);
     if (box.kind === "retrieval_qa") return box.question.slice(0, 20);
-    if (box.kind === "summarization_chain") return "Summarize";
+    if (box.kind === "summarization_chain") return t("canvas.kind.summarization_chain");
     if (box.kind === "http_response") return `${box.statusCode}`;
     if (box.kind === "action") return act(box.do);
     return "";
@@ -376,6 +382,7 @@ function StatusBadge({ state, count, index }: { state: BoxState; count?: number;
  *         operation info      ← subtitle (gray)
  */
 function AutomationNode({ data, selected }: NodeProps) {
+  const tNode = useTranslations("dashboard.automations");
   const { box, kindName, description, theme, boxState, stepCount, disabled, customName, result } = data as {
     box: Box; kindName: string; description: string;
     theme: { accent: string }; index: number;
@@ -453,6 +460,11 @@ function AutomationNode({ data, selected }: NodeProps) {
             lineHeight: "16px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
           }}>
             {displayName}
+            {isSoon && (
+              <span data-testid="node-soon" style={{ marginInlineStart: 6, fontSize: 9, fontWeight: 600, color: C.textSub, border: `1px solid ${C.border}`, borderRadius: 999, padding: "0 5px" }}>
+                {tNode("canvas.soon")}
+              </span>
+            )}
           </div>
           {description && (
             <div style={{
@@ -484,14 +496,17 @@ function AutomationNode({ data, selected }: NodeProps) {
 }
 
 function ResultChip({ result }: { result: StepResult }) {
+  const t = useTranslations("dashboard.automations");
   const failed = result.status === "failed";
-  const skipped = result.note === "skipped";
+  const notBuilt = result.note === "not_built";
+  const skipped = result.note === "skipped" || result.status === "skipped";
   const color = failed ? C.red : skipped ? C.textSub : C.green;
   const bits: string[] = [];
   if (failed) bits.push("✕");
-  else if (skipped) bits.push("skipped");
+  else if (notBuilt) bits.push(t("notes.not_built"));
+  else if (skipped) bits.push(t("notes.skipped"));
   else bits.push("✓");
-  if (result.count !== undefined && !skipped) bits.push(`${result.count} ${result.count === 1 ? "item" : "items"}`);
+  if (result.count !== undefined && !skipped) bits.push(t("canvas.items", { count: result.count }));
   if (result.durationMs !== undefined && !skipped) bits.push(result.durationMs < 1000 ? `${result.durationMs}ms` : `${(result.durationMs / 1000).toFixed(1)}s`);
   const preview = result.preview?.replace(/\s+/g, " ").trim();
   return (
@@ -518,24 +533,28 @@ function AddNode({ data }: NodeProps) {
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => { if (open && inputRef.current) inputRef.current.focus(); }, [open]);
 
-  const CATEGORIES: { label: string; kinds: Box["kind"][] }[] = [
-    { label: "Triggers", kinds: ["read"] },
-    { label: "Actions", kinds: ["action", "ai", "approval"] },
-    { label: "Flow", kinds: ["condition", "switch", "filter", "loop", "split", "merge", "error_handler", "no_op", "stop_error", "execute_workflow"] },
-    { label: "Transform", kinds: ["transform", "set", "sort", "limit", "remove_duplicates", "summarize", "compare", "aggregate", "split_out", "rename_keys"] },
-    { label: "Convert", kinds: ["xml", "markdown", "html_extract", "spreadsheet_parse", "crypto"] },
-    { label: "Timing", kinds: ["wait", "delay", "date_time"] },
-    { label: "AI", kinds: ["ai_agent", "llm_chain", "retrieval_qa", "summarization_chain", "text_classifier", "sentiment", "extract_info"] },
-    { label: "Dev", kinds: ["code", "execute_command", "ssh", "graphql"] },
-    { label: "Files", kinds: ["read_file", "write_file", "ftp"] },
-    { label: "HTTP", kinds: ["respond_webhook", "http_response", "smtp_send"] },
-    { label: "Other", kinds: ["note"] },
-  ];
+  // A kind that does not run yet is not offered (lib/automations/not-built.ts),
+  // and a heading left with nothing under it is not drawn.
+  const CATEGORIES: { label: string; kinds: Box["kind"][] }[] = ([
+    { label: t("canvas.group.triggers"), kinds: ["read"] },
+    { label: t("canvas.group.actions"), kinds: ["action", "ai", "approval"] },
+    { label: t("canvas.group.flow"), kinds: ["condition", "switch", "filter", "loop", "split", "merge", "error_handler", "no_op", "stop_error", "execute_workflow"] },
+    { label: t("canvas.group.transform"), kinds: ["transform", "set", "sort", "limit", "remove_duplicates", "summarize", "compare", "aggregate", "split_out", "rename_keys"] },
+    { label: t("canvas.group.convert"), kinds: ["xml", "markdown", "html_extract", "spreadsheet_parse", "crypto"] },
+    { label: t("canvas.group.timing"), kinds: ["wait", "delay", "date_time"] },
+    { label: t("canvas.group.ai"), kinds: ["ai_agent", "llm_chain", "retrieval_qa", "summarization_chain", "text_classifier", "sentiment", "extract_info"] },
+    { label: t("canvas.group.dev"), kinds: ["code", "execute_command", "ssh", "graphql"] },
+    { label: t("canvas.group.files"), kinds: ["read_file", "write_file", "ftp"] },
+    { label: t("canvas.group.http"), kinds: ["respond_webhook", "http_response", "smtp_send"] },
+    { label: t("canvas.group.other"), kinds: ["note"] },
+  ] as { label: string; kinds: Box["kind"][] }[])
+    .map((c) => ({ ...c, kinds: c.kinds.filter((k) => !NOT_BUILT_KINDS.has(k)) }))
+    .filter((c) => c.kinds.length > 0);
 
   const allKinds = CATEGORIES.flatMap((c) => c.kinds);
   const q = search.trim();
   const cats = q
-    ? [{ label: "Results", kinds: allKinds.filter((k) => matchesSearch(kindNames[k] ?? k, q)) }]
+    ? [{ label: t("canvas.group.results"), kinds: allKinds.filter((k) => matchesSearch(kindNames[k] ?? k, q)) }]
     : CATEGORIES;
 
   return (
@@ -590,6 +609,7 @@ function AddNode({ data }: NodeProps) {
 
 /** Sticky note — spec Γ1: Notes are NOT workflow nodes. Yellow, no ports, free-floating. */
 function StickyNoteNode({ data, selected }: NodeProps) {
+  const tNote = useTranslations("dashboard.automations");
   const { box } = data as { box: Box };
   const text = "text" in box ? (box as { text: string }).text : "";
   return (
@@ -601,7 +621,7 @@ function StickyNoteNode({ data, selected }: NodeProps) {
       fontSize: 11, lineHeight: "15px", color: "#78350f",
       whiteSpace: "pre-wrap", wordBreak: "break-word",
     }}>
-      {text || "Note"}
+      {text || tNote("canvas.kind.note")}
     </div>
   );
 }
@@ -789,14 +809,17 @@ function boxesToNodes(
   }));
 }
 
-function edgeCaption(r: StepResult | undefined, port?: string): string | undefined {
+export type EdgeWords = { port: (port: string) => string; items: (count: number) => string };
+const PLAIN_WORDS: EdgeWords = { port: (p) => p, items: (n) => String(n) };
+
+function edgeCaption(r: StepResult | undefined, port?: string, words: EdgeWords = PLAIN_WORDS): string | undefined {
   const bits: string[] = [];
-  if (port && port !== "main") bits.push(port);
-  if (r && r.status !== "failed" && r.note !== "skipped" && r.count !== undefined) bits.push(`${r.count} ${r.count === 1 ? "item" : "items"}`);
+  if (port && port !== "main") bits.push(words.port(port));
+  if (r && r.status !== "failed" && r.note !== "skipped" && r.status !== "skipped" && r.count !== undefined) bits.push(words.items(r.count));
   return bits.length ? bits.join(" · ") : undefined;
 }
 
-function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], posMap: Map<string, { x: number; y: number }>, results: Record<string, StepResult> | null = null): Edge[] {
+function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], posMap: Map<string, { x: number; y: number }>, results: Record<string, StepResult> | null = null, words: EdgeWords = PLAIN_WORDS): Edge[] {
   if (graphEdges && graphEdges.length > 0) {
     return graphEdges.map((ge) => {
       const sp = posMap.get(ge.from), tp = posMap.get(ge.to);
@@ -811,7 +834,7 @@ function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], posMap: Map<s
         target: ge.to, targetHandle: "left",
         type: goesLeft ? "smoothstep" : "default",
         animated: false,
-        label: edgeCaption(results?.[ge.from], ge.fromPort),
+        label: edgeCaption(results?.[ge.from], ge.fromPort, words),
         labelStyle: { fontSize: 9, fontWeight: 600, fill: C.text },
         labelBgStyle: { fill: C.node, fillOpacity: 0.95 },
         labelBgPadding: [4, 2] as [number, number],
@@ -833,7 +856,7 @@ function graphToEdges(graphEdges: FlowEdge[] | null, boxes: Box[], posMap: Map<s
       target: next.id, targetHandle: "left",
       type: "default",
       animated: false,
-      label: edgeCaption(results?.[box.id]),
+      label: edgeCaption(results?.[box.id], undefined, words),
       labelStyle: { fontSize: 9, fontWeight: 600, fill: C.text },
       labelBgStyle: { fill: C.node, fillOpacity: 0.95 },
       labelBgPadding: [4, 2] as [number, number],
@@ -903,7 +926,10 @@ function FlowCanvasInner({
         draggable: false, selectable: false,
       });
     }
-    const edges = graphToEdges(graphEdges ?? null, boxes, posMap, results ?? null);
+    const edges = graphToEdges(graphEdges ?? null, boxes, posMap, results ?? null, {
+      port: (port) => port === "true" ? t("canvas.port.yes") : port === "false" ? t("canvas.port.no") : port === "fallback" ? t("notes.switch_fallback") : port === "loop" ? t("canvas.kind.loop") : port.startsWith("route_") ? t("notes.switch_route", { n: Number(port.slice(6)) + 1 }) : port,
+      items: (count) => t("canvas.items", { count }),
+    });
     // Animate edges during execution (n8n: flowing dots on active paths)
     if (isLive) for (const e of edges) e.animated = true;
     if (onAdd && boxes.length > 0) {
@@ -915,7 +941,7 @@ function FlowCanvasInner({
       });
     }
     return { initialNodes: nodes, initialEdges: edges };
-  }, [boxes, kindNames, describe, onAdd, progress, results, graphEdges, savedLayout]);
+  }, [boxes, kindNames, describe, onAdd, progress, results, graphEdges, savedLayout, t]);
 
   const reactFlowInstance = useReactFlow();
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
@@ -1080,12 +1106,12 @@ function FlowCanvasInner({
       {contextMenu && (
         <div style={{ position: "fixed", left: contextMenu.x, top: contextMenu.y, zIndex: 50, minWidth: 140, borderRadius: 8, background: C.panel, border: `1px solid ${C.border}`, boxShadow: "0 4px 16px rgba(0,0,0,0.35)", padding: "4px 0" }}>
           {[
-            { label: "Edit", color: C.text, action: () => { onChoose(contextMenu.nodeId); closeContext(); } },
-            ...(onRenameNode ? [{ label: "Rename", color: C.text, action: () => { onRenameNode(contextMenu.nodeId); closeContext(); } }] : []),
-            ...(onToggleDisable ? [{ label: disabledNodes?.has(contextMenu.nodeId) ? "Enable" : "Disable", color: C.textSub, action: () => { onToggleDisable(contextMenu.nodeId); closeContext(); } }] : []),
-            ...(onPinNode ? [{ label: "Pin Data", color: C.textSub, action: () => { onPinNode(contextMenu.nodeId); closeContext(); } }] : []),
-            ...(onAdd ? [{ label: "Duplicate", color: C.text, action: () => { const box = boxes.find((b) => b.id === contextMenu.nodeId); if (box && box.kind !== "start") onAdd(box.kind); closeContext(); } }] : []),
-            ...(onDelete ? [{ label: "Delete", color: C.red, action: () => { onDelete(contextMenu.nodeId); closeContext(); } }] : []),
+            { label: t("canvas.menu.edit"), color: C.text, action: () => { onChoose(contextMenu.nodeId); closeContext(); } },
+            ...(onRenameNode ? [{ label: t("canvas.menu.rename"), color: C.text, action: () => { onRenameNode(contextMenu.nodeId); closeContext(); } }] : []),
+            ...(onToggleDisable ? [{ label: disabledNodes?.has(contextMenu.nodeId) ? t("canvas.menu.enable") : t("canvas.menu.disable"), color: C.textSub, action: () => { onToggleDisable(contextMenu.nodeId); closeContext(); } }] : []),
+            ...(onPinNode ? [{ label: t("canvas.menu.pin"), color: C.textSub, action: () => { onPinNode(contextMenu.nodeId); closeContext(); } }] : []),
+            ...(onAdd ? [{ label: t("canvas.menu.duplicate"), color: C.text, action: () => { const box = boxes.find((b) => b.id === contextMenu.nodeId); if (box && box.kind !== "start") onAdd(box.kind); closeContext(); } }] : []),
+            ...(onDelete ? [{ label: t("canvas.menu.delete"), color: C.red, action: () => { onDelete(contextMenu.nodeId); closeContext(); } }] : []),
           ].map((item) => (
             <button key={item.label} type="button" onClick={item.action}
               style={{ display: "flex", width: "100%", alignItems: "center", padding: "6px 12px", border: "none", background: "transparent", cursor: "pointer", fontSize: 11, color: item.color, textAlign: "left" }}
@@ -1098,7 +1124,7 @@ function FlowCanvasInner({
       )}
 
       <div style={{ position: "absolute", bottom: 0, left: 0, right: 0, display: "flex", alignItems: "center", justifyContent: "space-between", padding: "4px 12px", background: `${C.panel}f2`, borderTop: `1px solid ${C.border}`, fontSize: 9, color: C.textSub }}>
-        <span>{boxes.length} node{boxes.length !== 1 ? "s" : ""}</span>
+        <span>{t("canvas.boxCount", { count: boxes.length })}</span>
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           {/* Tidy up button — spec #13 */}
           <button type="button" onClick={() => {

@@ -85,7 +85,11 @@ const stepCount = jobs.reduce((n, j) => n + j.steps.length, 0);
 // make every check below vacuous, so the floor is asserted, not printed.
 check(`jobs found (${jobs.length})`, jobs.length >= 6, jobs.map((j) => j.id).join(", "));
 check(`steps found (${stepCount})`, stepCount >= 36);
-check("the main job is among them", jobs.some((j) => j.id === "verify" && j.steps.some((s) => s.label === "mutation suites")));
+// Since 2026-12-24 the mutation suites have their own job, three shards
+// side by side (`mutations`); `verify` keeps the gates, the build and the
+// database suites.
+check("the main job is among them", jobs.some((j) => j.id === "verify" && j.steps.some((s) => s.label === "database suites")));
+check("...and the mutation job, with its step", jobs.some((j) => j.id === "mutations" && j.steps.some((s) => s.label === "mutation suites")));
 
 console.log("\n== 2. every job and every step has a limit ==");
 for (const j of jobs) {

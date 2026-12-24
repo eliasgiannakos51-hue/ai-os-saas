@@ -181,6 +181,8 @@ console.log("\n== 3. every migration in the window has a canary, or says why it 
 // object exist"; a file that only revokes, grants, or replaces the body of
 // a function that already existed cannot be seen that way, by anybody.
 const NOT_PROBEABLE = {
+  "20261226000000_revoke_maintain.sql":
+    "privileges only, and only on Postgres 17 or newer: it creates nothing a probe could find. role-grants.dbtest.mjs is what sees it (MAINTAIN held by anon or authenticated is off the named list).",
   "20261224000000_open_memory_import.sql":
     "only writes one row into feature_flags (memory-import; the owner's standing «Ναι, για όλους» for new switches, 2026-12-19). It creates nothing a probe could find; whether it ran is on /dashboard/system-health itself, where that switch reads «everyone» once it has.",
   "20261223000000_open_new_tools.sql":
@@ -189,8 +191,7 @@ const NOT_PROBEABLE = {
     "only writes rows into feature_flags, one per switch it opens (the owner's «Ναι, για όλους», 2026-12-19). It creates nothing a probe could find; whether it ran is on /dashboard/system-health itself, where each of those switches reads «everyone» once it has.",
   "20261219000000_revoke_unargued_grants.sql":
     "only REVOKES: execute on two billing functions from anon/authenticated, and update/delete on work_stops and delete on agent_approvals. It creates nothing, and a grant is invisible to the database API the probe reads through (the probe runs as the service role, which keeps every grant). Held by grants-and-policies.dbtest.mjs, which fails on the very grants this removes, and by the system-health exposure report (db_exposure_report: grant_without_policy).",
-  "20261204000001_iowork_commands_running.sql":
-    "only widens the CHECK constraint on iowork_commands.status to allow 'running'. Canaries probe tables, columns and functions; a constraint is invisible to the database API the probe reads through. Its absence shows as a screen task whose Pilot status stays «περιμένει έγκριση» (the result route's update is refused), never as lost data. Held by npm run db:pending.",
+  // 20261204000001_iowork_commands_running.sql was here until it fell out of the window (2026-12-24).
   // 20261130000000_automation_runs_waiting_idx.sql was here until it fell out of the window (2026-12-19).
   // 20261115000001 and 20261115000002 were here until they fell out of
   // the newest-12 window on 2026-11-11 (5 new migrations: ionexa_payments,

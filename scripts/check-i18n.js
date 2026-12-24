@@ -46,10 +46,30 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
-  // Whiteboard and Dashboards (2026-12-23): Greek and German business
-  // software says «Dashboards»; German says «Whiteboard», «Text» and «Oval»;
+  // The automation editor's chrome (2026-12-24): «Editor» is the word in
+  // es/de/it/pt, «no» in es/it, «Web» and «AI» are used as is, French
+  // writes «Actions» and «Note», German «Filter».
+  "el:dashboard.automations.canvas.group.ai",
+  "es:dashboard.automations.canvas.tabEditor",
+  "es:dashboard.automations.canvas.port.no",
+  "es:dashboard.automations.canvas.group.http",
+  "fr:dashboard.automations.canvas.group.actions",
+  "fr:dashboard.automations.canvas.group.http",
+  "fr:dashboard.automations.canvas.kind.note",
+  "de:dashboard.automations.canvas.tabEditor",
+  "de:dashboard.automations.canvas.group.http",
+  "de:dashboard.automations.canvas.kind.filter",
+  "it:dashboard.automations.canvas.tabEditor",
+  "it:dashboard.automations.canvas.port.no",
+  "it:dashboard.automations.canvas.group.http",
+  "pt:dashboard.automations.canvas.tabEditor",
+  "pt:dashboard.automations.canvas.group.http",
+  "zh:dashboard.automations.canvas.group.ai",
+  "ja:dashboard.automations.canvas.group.ai",
+  "ja:dashboard.automations.canvas.group.http",
+  // Whiteboard and Dashboards (2026-12-23): German business software says
+  // «Dashboards»; German says «Whiteboard», «Text» and «Oval»;
   // Portuguese «Oval»; French «dates».
-  "el:dashboard.tools.names.dashboards",
   "de:dashboard.tools.names.dashboards",
   "de:dashboard.tools.names.whiteboard",
   "de:dashboard.whiteboard.newText",

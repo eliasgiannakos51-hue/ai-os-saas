@@ -162,8 +162,9 @@ const MUTANTS = [
     // A mutant that edits a name is testing the name.
     name: "postgres is installed after the suites that need it",
     file: WF,
-    from: '      - name: postgres, for the suites that need one\n        timeout-minutes: 5\n        run: |\n          sudo apt-get update -qq\n          sudo apt-get install -y -qq postgresql\n          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"\n\n      - name: mutation suites\n        timeout-minutes: 120\n        run: npm run test:mutation',
-    to: '      - name: mutation suites\n        timeout-minutes: 120\n        run: npm run test:mutation\n\n      - name: postgres, for the suites that need one\n        timeout-minutes: 5\n        run: |\n          sudo apt-get update -qq\n          sudo apt-get install -y -qq postgresql\n          echo "/usr/lib/postgresql/16/bin" >> "$GITHUB_PATH"',
+    // The mutation job's own order (since 2026-12-24 the suites have their own job).
+    from: '      - name: postgres, for the suites that need one\n        timeout-minutes: 5\n        run: |\n          sudo apt-get update -qq\n          sudo apt-get install -y -qq postgresql\n          PG_BIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)"\n          echo "postgres for the suites: $PG_BIN"\n          echo "$PG_BIN" >> "$GITHUB_PATH"\n      - name: mutation suites\n        timeout-minutes: 90\n        run: MUTATION_SHARD=${{ matrix.shard }}/3 npm run test:mutation',
+    to: '      - name: mutation suites\n        timeout-minutes: 90\n        run: MUTATION_SHARD=${{ matrix.shard }}/3 npm run test:mutation\n      - name: postgres, for the suites that need one\n        timeout-minutes: 5\n        run: |\n          sudo apt-get update -qq\n          sudo apt-get install -y -qq postgresql\n          PG_BIN="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)"\n          echo "postgres for the suites: $PG_BIN"\n          echo "$PG_BIN" >> "$GITHUB_PATH"',
     expect: "before the mutation suites",
   },
 
@@ -185,8 +186,15 @@ const MUTANTS = [
   {
     name: "the hour-long job runs again on every deployment report",
     file: WF,
-    from: "    if: github.event_name != 'deployment_status'\n    runs-on: ubuntu-latest\n    # THE MUTATION SUITES ARE MOST OF THIS JOB.",
-    to: "    runs-on: ubuntu-latest\n    # THE MUTATION SUITES ARE MOST OF THIS JOB.",
+    from: "    if: github.event_name != 'deployment_status'\n    runs-on: ubuntu-latest\n    # MOVED 2026-12-24: the mutation suites now run in the `mutations` job,",
+    to: "    runs-on: ubuntu-latest\n    # MOVED 2026-12-24: the mutation suites now run in the `mutations` job,",
+    expect: "the heavy jobs skip a deployment report",
+  },
+  {
+    name: "the three mutation shards run again on every deployment report",
+    file: WF,
+    from: "    name: mutation suites (${{ matrix.shard }}/3)\n    if: github.event_name != 'deployment_status'\n",
+    to: "    name: mutation suites (${{ matrix.shard }}/3)\n",
     expect: "the heavy jobs skip a deployment report",
   },
   {
@@ -258,8 +266,8 @@ const MUTANTS = [
     // job the alert counts is still red.
     name: "the all-clear stops watching the nightly, so a red nightly closes its own issue",
     file: WF,
-    from: "    needs: [verify, prodtest-smoke, prodtests, unmerged-branches, bot-on-deploy]\n    if: success()",
-    to: "    needs: [verify, prodtest-smoke, unmerged-branches, bot-on-deploy]\n    if: success()",
+    from: "    needs: [verify, mutations, prodtest-smoke, prodtests, unmerged-branches, bot-on-deploy]\n    if: success()",
+    to: "    needs: [verify, mutations, prodtest-smoke, unmerged-branches, bot-on-deploy]\n    if: success()",
     expect: "the all-clear watches exactly what the alert watches",
   },
   {

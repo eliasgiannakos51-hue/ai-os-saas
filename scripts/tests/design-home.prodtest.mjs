@@ -282,9 +282,14 @@ try {
     const cardInfo = await cards.evaluateAll((els) => els.map((a) => ({ text: a.innerText.trim(), lines: a.innerText.trim().split("\n").filter(Boolean).length })));
     // EXACTLY the squares lib/nav/all-tools.ts groups (MASTER 14.1): no
     // Settings block, nothing hidden coming back.
-    const { availableTools } = await loadTs("src/lib/nav/all-tools.ts");
-    const squares = availableTools({ imageKey: false }).length;
-    check(`All tools draws exactly the tools that work (${squares}; ${n} cards)`, n === squares && squares >= 9);
+    // Since the owner's final grid (2026-10-24, all-tools-final-grid.prodtest.mjs)
+    // every registry tile is drawn and the ones that do not work yet carry
+    // the «Σύντομα» mark; "only the tools that work" was the earlier rule.
+    const { ALL_TOOLS, availableTools } = await loadTs("src/lib/nav/all-tools.ts");
+    const working = availableTools({ imageKey: false }).length;
+    const badged = await page.locator('[data-testid="tool-tile-badge"]').count();
+    check(`All tools draws every tile, and marks exactly the ones that do not work (${n} cards, ${working} working, ${badged} marked)`,
+      n === ALL_TOOLS.length && badged === n - working && working >= 9);
     check("...and every card has a name AND a one-line hint", cardInfo.every((c) => c.lines >= 2), cardInfo.filter((c) => c.lines < 2).map((c) => c.text).join(" | "));
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check("...and the page does not scroll sideways", overflow <= 1, `${overflow}px`);

@@ -45,6 +45,9 @@ const PROOF = {
   "20261221000001_user_sheets.sql": "to_regclass('public.user_sheets') is not null",
   "20261222000000_app_public.sql": "to_regclass('public.app_visitors') is not null",
   "20261223000000_open_new_tools.sql": "(select audience from public.feature_flags where key = 'apps-public') = 'everyone'",
+  // String comparison through information_schema, never has_table_privilege(..., 'MAINTAIN'):
+  // the privilege name is an error on Postgres 15/16, where this file does nothing.
+  "20261226000000_revoke_maintain.sql": "current_setting('server_version_num')::int < 170000 or not exists (select 1 from information_schema.table_privileges where table_schema = 'public' and privilege_type = 'MAINTAIN' and grantee in ('anon', 'authenticated'))",
   "20261224000000_open_memory_import.sql": "(select audience from public.feature_flags where key = 'memory-import') = 'everyone'",
   "20261225000000_user_canvases.sql": "to_regclass('public.user_canvases') is not null and (select audience from public.feature_flags where key = 'avatars-tool') = 'everyone'",
 };

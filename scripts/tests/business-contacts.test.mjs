@@ -113,6 +113,16 @@ const noneAtAll = contacts.splitContactLines("Του αρέσει ο καφές.
 check("an answer with no contact line keeps rest unchanged and finds none", noneAtAll.contacts.length === 0 && noneAtAll.rest === "Του αρέσει ο καφές.");
 const onlyContacts = contacts.splitContactLines(`${contacts.CONTACT_PREFIX} Γιώργος | πελάτης | `);
 check("an answer that is only a contact line leaves an empty rest", onlyContacts.contacts.length === 1 && onlyContacts.rest === "", JSON.stringify(onlyContacts));
+// BOTH STEPS, IN THE ORDER lib/chat/memory.ts RUNS THEM (2026-12-24): the
+// contacts out first, then one row per brand line. Each was tested alone;
+// together the rest came back joined by spaces and the brand lines merged.
+{
+  const brandLib = await loadTs("src/lib/memory/brand.ts");
+  const both = `Τον λένε Ηλία.\n${contacts.CONTACT_PREFIX} Γιώργος | προμηθευτής | 6971234567\n${brandLib.BRAND_NAME_PREFIX} «Αύρα Camping».\n${brandLib.BRAND_COLOURS_PREFIX} ναυτικό μπλε και χρυσό`;
+  const rows = brandLib.splitBrandLines(contacts.splitContactLines(both).rest);
+  check("with contacts AND brand on, the business name is its own row", rows.includes(`${brandLib.BRAND_NAME_PREFIX} Αύρα Camping`), JSON.stringify(rows));
+  check("...and the colours their own row, and the rest one row", rows.includes(`${brandLib.BRAND_COLOURS_PREFIX} ναυτικό μπλε και χρυσό`) && rows[0] === "Τον λένε Ηλία.", JSON.stringify(rows));
+}
 
 // ---------------------------------------------------------------------
 console.log("\n== 5. the wiring ==");

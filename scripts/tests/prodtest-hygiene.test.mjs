@@ -88,7 +88,8 @@ check(
 //
 // The sibling defect in the same family, found the same day: two
 // prodtests named that path as a literal `executablePath` and THREW, and
-// because `npm run test:prod` is a shell loop with `|| exit 1`, the
+// because `npm run test:prod` was then a shell loop with `|| exit 1`
+// (scripts/tests/run-prodtests.mjs since 2026-12-24), the
 // nightly job died at the 11th file of 74 and the other 63 never
 // started (issue #280, red from 2026-10-10). The literal is held by
 // scripts/tests/portable-paths.test.mjs section 3, over the whole tree;

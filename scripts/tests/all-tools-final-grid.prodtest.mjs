@@ -125,7 +125,7 @@ const NOT_LIVE = ALL_TOOLS.filter((t) => !LIVE_HREFS.has(t.href));
 // "trading" predate this round; "Podcast", "Voice-over", "Quiz" and
 // "Flashcards" are the quick-ready jobs' own words (lib/nav/quick-jobs.ts).
 const PRODUCT_WORDS = new Set([
-  "Ionexa", "AI", "PDF", "PowerPoint", "Word", "Excel", "GitHub", "iowork", "MCP", "K",
+  "Ionexa", "AI", "PDF", "PowerPoint", "Word", "Excel", "GitHub", "iowork", "IOWork", "MCP", "K",
   "sites", "trading", "social", "Podcast", "podcasts", "Voice", "over", "Post", "Email", "Quiz", "Flashcards",
   // "3D" (the owner's "23. 3D: ΝΕΟ ΕΡΓΑΛΕΙΟ", 2026-10-31, kept
   // identical in el per check-i18n.js's own INTENTIONALLY_IDENTICAL —
@@ -211,7 +211,9 @@ try {
           top: Math.round(r.top + window.scrollY),
           group: a.closest("section")?.getAttribute("aria-labelledby") ?? "",
           name: (a.querySelector("span > span")?.textContent ?? "").trim(),
-          line: (a.querySelector(":scope > span:last-child")?.textContent ?? "").trim(),
+          // The tile is an icon block, then a column of name and line
+          // (tools-grid.tsx): the line is that column's last span.
+          line: (a.querySelector(":scope > span:last-child > span:last-child")?.textContent ?? "").trim(),
           live: a.getAttribute("data-ready") === "true",
           // The badge sits beside the <a>, not inside it (components/tools/
           // tools-grid.tsx: decoupled from the name so a long name never has

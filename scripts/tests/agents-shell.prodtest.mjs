@@ -312,13 +312,24 @@ try {
         check(`the title is one or two lines, not one letter per line (${Math.round(title.height)}px)`,
           title.height <= 60, String(title.height));
       }
-      check("the bar says the status", (await page.locator('[data-testid="agents-bar-status"]').innerText()).trim() === EL.statusActive);
-      check("...and offers Run now", await page.locator('[data-testid="agents-run-now"]').count() === 1);
+      // :visible THROUGHOUT THE BAR (2026-12-24): the shell draws a tool's
+      // bar actions twice, the computer row (editor-shell.tsx
+      // editor-actions, hidden below lg) and the phone row, one hidden by
+      // CSS — so each control exists twice and only one is seen.
+      check("the bar says the status", (await page.locator('[data-testid="agents-bar-status"]:visible').innerText()).trim() === EL.statusActive);
+      check("...and offers Run now", await page.locator('[data-testid="agents-run-now"]:visible').count() === 1);
+      // In the editor layout the white button is the shell's own primary
+      // (editor-shell.tsx PrimaryButton, from work.primary), not the
+      // agents-toggle the old layout draws inline (agents-shell.tsx, `!editor`).
       check("...and ONE white button, which is Παύση",
-        (await page.locator('[data-testid="agents-toggle"]').getAttribute("aria-label")) === EL.menuPause);
+        ((await page.locator('[data-testid="editor-primary"]:visible, [data-testid="editor-primary-phone"]:visible, [data-testid="agents-toggle"]:visible').first().innerText()).trim()) === EL.menuPause);
       {
-        const filled = await page.locator('[data-testid="tool-shell-work"] button.bg-button, [data-testid="tool-shell-work"] [class*="bg-button"]').count();
-        check(`the work area draws exactly one filled button (${filled})`, filled === 1);
+        // The composer's own round send button is not counted: in the editor
+        // layout the shared field sits inside the work area too.
+        const filledLoc = page.locator('[data-testid="tool-shell-work"] button.bg-button:visible:not([type="submit"]), [data-testid="tool-shell-work"] [class*="bg-button"]:visible:not([type="submit"])');
+        const filled = await filledLoc.count();
+        check(`the work area draws exactly one filled button (${filled})`, filled === 1,
+          (await filledLoc.evaluateAll((els) => els.map((e) => `${e.getAttribute("data-testid") ?? e.tagName}: ${e.textContent?.trim().slice(0, 30)}`))).join(" | "));
       }
       // THE PANEL, in the directive's order
       const panel = page.locator('[data-testid="agents-settings-panel"]');
@@ -328,7 +339,9 @@ try {
         ["its own address", SHELL_EL.ownEmailNone],
         ["a per-agent tool allowlist", SHELL_EL.toolsNone],
         ["a credit limit that stops it", SHELL_EL.capNoHardStop.slice(0, 40)],
-        ["approval rules", SHELL_EL.approvalsNone],
+        // Approval rules were built (agents-shell.tsx approveAbove), so the
+        // panel now carries their title rather than a sentence about a gap.
+        ["approval rules", SHELL_EL.approvalsTitle],
       ]) {
         check(`the panel says the gap in ${what}, in words`, panelText.includes(sentence.replace("{max}", "5").slice(0, 36)));
       }
@@ -337,7 +350,9 @@ try {
         (await page.locator('[data-testid="agents-cap-month"]').innerText()).includes("30"));
       check("the schedule is editable, through the same editor as before",
         await panel.locator("select").count() >= 1);
-      check("web search is a real checkbox", await panel.locator('input[type="checkbox"]').count() === 1);
+      // Found by its own label: the panel now also carries the team-review
+      // box and the tool allowlist's boxes, so "the one checkbox" is gone.
+      check("web search is a real checkbox", await panel.getByLabel(EL.webSearchLabel).count() === 1);
       check("nothing else on this screen can be typed into", await page.locator("textarea").count() === 1);
       // THE PAST RUNS are still here
       check("the run history is still shown", (await page.locator('[data-testid="agents-history"]').innerText()).includes(EL.runSucceeded));
@@ -428,7 +443,7 @@ try {
       const { context, page, press } = await open(origin, device);
       await page.goto(`${origin}${AGENTS}?agent=${AGENT_A}`, { waitUntil: "networkidle" });
       // PAUSE, through the real PATCH, read back out of the row it wrote.
-      await press(page.locator('[data-testid="agents-toggle"]'));
+      await press(page.locator('[data-testid="editor-primary"]:visible, [data-testid="editor-primary-phone"]:visible, [data-testid="agents-toggle"]:visible').first());
       await page.waitForTimeout(1200);
       check("the white button really paused the agent, in the row",
         store.user_agents.find((a) => a.id === AGENT_A)?.status === "paused",
@@ -452,12 +467,12 @@ try {
         check("closing the work brings the list back, so the Αρχική returns",
           (await page.locator('[data-testid="tool-shell-history"]').getAttribute("data-open")) === "true");
         check("...and the agent is still chosen, so the field still reaches it",
-          (await page.locator('[data-testid="box-chosen"]').innerText()).includes("Nvidia"));
+          (await page.locator('[data-testid="box-chosen"], [data-testid="editor-selection"]').first().innerText()).includes("Nvidia"));
       }
       if (device.touch) {
         await press(page.locator('[data-testid="tool-shell-back"]'));
         check("closing the work on a phone keeps the agent chosen, and says which",
-          (await page.locator('[data-testid="box-chosen"]').innerText()).includes("Nvidia"));
+          (await page.locator('[data-testid="box-chosen"], [data-testid="editor-selection"]').first().innerText()).includes("Nvidia"));
       }
       await press(page.locator('[data-testid="agents-target-description"]'));
       await field.fill("Πρωινό δελτίο για τα κέντρα δεδομένων");

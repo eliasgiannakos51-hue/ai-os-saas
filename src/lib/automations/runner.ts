@@ -1,3 +1,4 @@
+import { NOT_BUILT_KINDS } from "@/lib/automations/not-built";
 import "server-only";
 import { runCompletion } from "@/lib/ai/providers/complete";
 import { createAdminClient } from "@/lib/supabase/admin";
@@ -1058,8 +1059,8 @@ export async function runFlow(ctx: RunContext): Promise<RunResult> {
     }
     if (box.kind === "code") {
       // Code: not executed — running a person's code needs a sandbox this
-      // runner does not have; the canvas marks the box SOON.
-      steps.push({ box: box.id, status: "ok", note: "ai_done" });
+      // runner does not have. Recorded as skipped, not done (not-built.ts).
+      steps.push({ box: box.id, status: "skipped", note: "not_built" });
       continue;
     }
     if (box.kind === "wait") {
@@ -1164,8 +1165,12 @@ export async function runFlow(ctx: RunContext): Promise<RunResult> {
         box.kind === "read_file" || box.kind === "write_file" ||
         box.kind === "smtp_send" || box.kind === "ftp" || box.kind === "ssh" ||
         box.kind === "graphql" || box.kind === "http_response") {
-      // Data transformation nodes: placeholder, pass through
-      steps.push({ box: box.id, status: "ok", note: "transform_done" });
+      // Not built yet (lib/automations/not-built.ts): the text passes through
+      // unchanged and the step SAYS so — skipped, not_built — instead of
+      // reporting it done. The few here that are real behind a switch
+      // (limit, sort, remove_duplicates, set) were handled above when it is
+      // open; closed, they still pass through as "done", as before.
+      steps.push(NOT_BUILT_KINDS.has(box.kind) ? { box: box.id, status: "skipped", note: "not_built" } : { box: box.id, status: "ok", note: "transform_done" });
       continue;
     }
     // Phase 6: Sub-workflow execution

@@ -19,6 +19,62 @@
 - Τα μπλοκαρισμένα: `docs/NEEDS-FROM-ELIAS.md`. Ημερολόγιο:
   `docs/PROGRESS.md`. Ενημερώνεται στο ίδιο commit με τη δουλειά (CLAUDE.md).
 
+## Ο νυχτερινός έλεγχος σε browser (2026-12-24): 29 αρχεία κόκκινα, ποια και γιατί
+
+**Γιατί κανείς δεν τα είδε:** ο νυχτερινός έλεγχος σταματούσε στο πρώτο κόκκινο αρχείο
+(`|| exit 1`). Από τουλάχιστον τις 2026-12-13 το πρώτο ήταν το `3d-tool`, άρα τα υπόλοιπα
+δεν ξεκινούσαν καν. Από 2026-12-24 το `scripts/tests/run-prodtests.mjs` συνεχίζει μετά από κόκκινο
+και γράφει κάθε κόκκινο με το όνομά του, σε πέντε κομμάτια παράλληλα στο CI.
+
+**Μετρημένο 2026-12-24, εδώ:** 63 από τα 112 αρχεία (όσα τρέχουν πάνω στο κοινό
+`startMockSupabase`, με ένα build, `MOCK_SUPABASE_PORT=54600`).
+- Πράσινα: 28 στην πρώτη μέτρηση και άλλα 6 μετά τις διορθώσεις. Πράσινα επίσης τα `3d-tool` και `agent-credits`.
+- Κόκκινα: τα 29 παρακάτω.
+- Τα άλλα 49 θέλουν το δικό τους build το καθένα. Τα τρέχει το CI από απόψε.
+
+Κάθε γραμμή έχει την πρώτη αποτυχία, όπως βγήκε.
+
+**Α. Κοιτούν τον διακόπτη κλειστό, ενώ μπαίνουν ως ιδιοκτήτης (6).** Το `isFeatureOn` λέει
+«The owner sees everything» (`src/lib/flags/flags.ts`). Για τον ιδιοκτήτη το «off» δεν πιάνει ποτέ,
+άρα αυτά πρέπει να μπαίνουν ως μέλος. Το προϊόν μένει όπως είναι:
+- `chat-opens-tools`: switch off: the sentence goes to the conversation, and no Site opens
+- `finance-sales`: with the switch off, Finances is as it was
+- `first-task`: with the switch off a new account meets the questionnaire, as it always did
+- `games`: with the switch off, the page does not exist
+- `meeting-goal`: with the switch off, ticking offers only to keep the actions, as before
+- `posts-images`: with the switch off, Posts is as it was: no picture option
+
+**Β. Το τεστ περιγράφει μια παλιότερη οθόνη (4).**
+- `automations`: περιμένει τα κάθετα κουτιά· η οθόνη είναι πια ο καμβάς κόμβων
+- `connections-automations-edges`: το ίδιο: τα κάθετα κουτιά
+- `editor-shell`: τα παραδείγματα και η φωτογραφία Unsplash (το Unsplash δεν φτάνεται από αυτό το μηχάνημα)
+- `image-tools-panel`: «Animate is disabled (Video and Editing not ready)» — και τα δύο είναι έτοιμα πια
+
+**Γ. Θέλουν να τα δει κάποιος, ένα ένα (19).** Αποτυχία στη μέση της διαδρομής («the run completed»),
+συνήθως ένα στοιχείο που δεν εμφανίστηκε. Μπορεί να είναι παλιό τεστ ή πραγματικό σφάλμα. Πρώτα αυτά, με τη σειρά:
+- `analysis-numbers`: the run completed
+- `apps-tool`: the run completed
+- `design-part2`: the open site's panel is on the page
+- `document-writer`: the run completed
+- `file-pages`: the answer is on the screen
+- `flows-edges`: the run completed
+- `flows`: the Projects page is where a flow is written
+- `image-studio-edges`: [desktop el] its price is on the screen before anything is spent (NaN)
+- `image-studio`: the run completed
+- `iowork-devices`: the run completed
+- `library-edges`: the run completed
+- `owner-manual`: every «label» belongs to a page a step names
+- `research-slides`: the button to Slides is on the report, with its price
+- `security-open-edges`: phone/el: the project is made and listed
+- `site-pages`: the run completed
+- `slides-charts`: the run completed
+- `tool-shell-edges`: desktop el: files — with no file, the files beside the conversation say there are none
+- `translate`: the run completed
+- `voice-conversation`: the run completed
+
+Τρέξιμο ενός αρχείου πάνω στο κοινό build: `MOCK_SUPABASE_PORT=54600 SKIP_BUILD=1 node scripts/tests/<όνομα>.prodtest.mjs`.
+
+
 - **Final Approval (agent επιπέδου 1)** — φτιαγμένο, αδοκίμαστο σε πραγματικό
   PR: `scripts/final-approval.mjs`. Επόμενο: job στο `verify.yml` που το τρέχει
   σε κάθε PR και γράφει σχόλιο (χωρίς να μπλοκάρει), μετά πίνακας `agent_runs`.

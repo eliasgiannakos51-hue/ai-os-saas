@@ -20,6 +20,13 @@ const MIGRATION = "supabase/migrations/20261121000000_business_contacts.sql";
 
 const MUTANTS = [
   {
+    name: "the contacts step joins what is left with spaces again",
+    file: "src/lib/memory/contacts.ts",
+    from: '  return { contacts, rest: rest.join("\\n") };',
+    to: '  return { contacts, rest: rest.join(" ") };',
+    expect: "with contacts AND brand on, the business name is its own row",
+  },
+  {
     name: "a role word matches inside any word, not just the whole field",
     file: CONTACTS,
     from: "return ROLE_WORDS[folded] ?? \"other\";",

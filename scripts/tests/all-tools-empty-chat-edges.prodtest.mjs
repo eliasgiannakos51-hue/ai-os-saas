@@ -211,12 +211,16 @@ const LOCALES = ["el", "en"];
 const M = Object.fromEntries(LOCALES.map((l) => [l, JSON.parse(readFileSync(`messages/${l}.json`, "utf8"))]));
 // The squares as lib/nav/all-tools.ts groups them, and the new tools 14.1
 // says enter All tools once they work, each behind its own switch.
-const { ALL_TOOLS_GROUPS, ALL_TOOLS_NAMES, SWITCHED_SQUARES: SWITCHED } = await loadTs("src/lib/nav/all-tools.ts");
+const { ALL_TOOLS, ALL_TOOLS_GROUPS, ALL_TOOLS_NAMES } = await loadTs("src/lib/nav/all-tools.ts");
+// The tiles behind a switch, from the registry itself: the separate list
+// this file used to import went when each entry took its own `switch` (2026-12).
+const SWITCHED = ALL_TOOLS.filter((t) => t.switch && t.ready).map((t) => ({ href: t.href, name: t.name, flag: t.switch }));
 const GROUPED = ALL_TOOLS_GROUPS.flatMap((g) => g.hrefs);
 
 // A Greek screen may carry the names of products and the word the product
 // itself uses for its currency; nothing else in Latin letters.
-const PRODUCT_WORDS = new Set(["Ionexa", "AI", "PDF", "PowerPoint", "Word", "Excel", "Unsplash", "K", "credits", "credit", "Google", "Calendar", "Gmail", "Drive", "Slack"]);
+// "IOWork" and "D" (of "3D"): product names, as all-tools-final-grid.prodtest.mjs keeps them.
+const PRODUCT_WORDS = new Set(["Ionexa", "IOWork", "D", "AI", "PDF", "PowerPoint", "Word", "Excel", "Unsplash", "K", "credits", "credit", "Google", "Calendar", "Gmail", "Drive", "Slack"]);
 const latinWords = (text) => [...new Set((text.match(/[A-Za-z][A-Za-z&]*/g) ?? []).filter((w) => !PRODUCT_WORDS.has(w)))];
 const greekLetters = (text) => [...new Set(text.match(/[Ͱ-Ͽἀ-῿]+/g) ?? [])];
 const wrongLanguage = (locale, text) => (locale === "el" ? latinWords(text) : greekLetters(text));
@@ -259,7 +263,9 @@ try {
 
   browser = await chromium.launch({ executablePath: chromiumPath() });
   const DEVICES = [
-    { label: "desktop", viewport: { width: 1440, height: 900 }, touch: false, perRow: 4 },
+    // 4 -> 5 on a computer: the owner's final grid of 2026-10-24
+    // (all-tools-final-grid.prodtest.mjs, tools-grid.tsx GRID lg:grid-cols-5).
+    { label: "desktop", viewport: { width: 1440, height: 900 }, touch: false, perRow: 5 },
     { label: "phone", viewport: { width: 390, height: 844 }, touch: true, perRow: 2 },
   ];
 
@@ -322,12 +328,17 @@ try {
       const drawn = await tiles();
       check(`${tag}: the ${GROUPED.length} squares are drawn (${drawn.length})`, drawn.length === GROUPED.length && drawn.every((t, i) => t.href === GROUPED[i]),
         drawn.map((t) => t.href).join(", "));
-      const notSquare = drawn.filter((t) => Math.abs(t.w - t.h) > 1);
-      check(`${tag}: every one of them IS a square, as drawn (width = height)`, drawn.length > 0 && notSquare.length === 0,
-        notSquare.map((t) => `${t.name} ${t.w}x${t.h}`).join(" · "));
-      const organise = drawn.filter((t) => t.group === "tools-organise");
-      const firstRow = organise.filter((t) => t.top === organise[0]?.top).length;
-      check(`${tag}: ...${device.perRow} to a row`, firstRow === device.perRow, `${firstRow} in the first row of ${organise.length}`);
+      // SAME SIZE, NOT SQUARE (2026-12-24): the squares of 2026-10-08 became
+      // the owner's final grid of 2026-10-24 — cards with a name and a
+      // line, every one the same width and height, cleanly aligned
+      // (all-tools-final-grid.prodtest.mjs holds the rest of that spec).
+      const odd = drawn.filter((t) => Math.abs(t.w - drawn[0].w) > 1 || Math.abs(t.h - drawn[0].h) > 1);
+      check(`${tag}: every tile is drawn the same size`, drawn.length > 0 && odd.length === 0,
+        odd.map((t) => `${t.name} ${t.w}x${t.h}`).join(" · "));
+      const groups = [...new Set(drawn.map((t) => t.group))].map((g) => drawn.filter((t) => t.group === g));
+      const widest = groups.sort((a, b) => b.length - a.length)[0] ?? [];
+      const firstRow = widest.filter((t) => t.top === widest[0]?.top).length;
+      check(`${tag}: ...${device.perRow} to a row`, firstRow === Math.min(device.perRow, widest.length), `${firstRow} in the first row of ${widest.length}`);
       const wrongName = drawn.filter((t) => t.name !== L.dashboard.tools.names[ALL_TOOLS_NAMES[t.href]]);
       check(`${tag}: every square carries its ${locale} name`, drawn.length > 0 && wrongName.length === 0,
         wrongName.map((t) => `${t.href}="${t.name}"`).join(", "));
@@ -356,7 +367,8 @@ try {
       check(`${tag}: a pin the server refuses goes back, and the screen says so`, toast && (await pin.getAttribute("aria-pressed")) === "false");
       await page.unroute("**/api/nav/recent-tools");
 
-      // ---- a tool behind a switch: its square exactly when the switch is on
+      // ---- a tool behind a switch: always drawn (the owner's final grid,
+      // 2026-10-24), live exactly when the switch is on, «Σύντομα» otherwise
       for (const who of [
         { label: "a member, the switches at their default (staff)", email: MEMBER, flags: [], shown: false },
         { label: "the test account, the switches at their default (staff)", email: STAFF, flags: [], shown: true },
@@ -366,14 +378,14 @@ try {
         account({ email: who.email, tier: "growth", flags: who.flags });
         await page.goto(`${ORIGIN}/dashboard/tools`, { waitUntil: "networkidle" });
         const now = await tiles();
-        const present = SWITCHED.filter((s) => now.some((t) => t.href === s.href && t.name === L.dashboard.tools.names?.[s.name]));
-        check(`${tag}: ${who.label}: ${who.shown ? "Image and Connections have their squares" : "no square for a tool switched off"}`,
-          who.shown ? present.length === SWITCHED.length : present.length === 0 && now.every((t) => !SWITCHED.some((s) => s.href === t.href)),
-          now.map((t) => `${t.href}="${t.name}"`).join(", "));
-        if (who.shown) {
-          const odd = now.filter((t) => Math.abs(t.w - t.h) > 1);
-          check(`${tag}: ...and they are squares too`, odd.length === 0, odd.map((t) => `${t.name} ${t.w}x${t.h}`).join(" · "));
+        const marked = [];
+        for (const s of SWITCHED) {
+          if (await page.locator(`li:has([data-testid="tool-tile"][href="${s.href}"]) [data-testid="tool-tile-badge"]`).count()) marked.push(s.href);
         }
+        const drawnAll = SWITCHED.every((s) => now.some((t) => t.href === s.href && t.name === L.dashboard.tools.names?.[s.name]));
+        check(`${tag}: ${who.label}: ${who.shown ? "every switched tool is live" : "every switched tool is drawn, marked «Σύντομα»"}`,
+          drawnAll && (who.shown ? marked.length === 0 : marked.length === SWITCHED.length),
+          `marked: ${marked.join(", ")}`);
       }
       await shot("2-all-tools-switched");
 
@@ -633,15 +645,15 @@ try {
           name: (name?.textContent ?? "").trim(), nameLines: Math.round(name.getBoundingClientRect().height / lineHeight),
         };
       }));
-      const want = [...GROUPED, ...SWITCHED.map((s) => s.href)];
+      const want = [...new Set([...GROUPED, ...SWITCHED.map((s) => s.href)])]; // switched tiles are in the registry groups too now
       const keyOf = (href) => ALL_TOOLS_NAMES[href] ?? SWITCHED.find((s) => s.href === href)?.name;
       const misnamed = drawn.filter((t) => t.name !== names[keyOf(t.href)]);
       check(`${tag}: all ${want.length} squares, each with its ${locale} name`,
         drawn.length === want.length && want.every((h) => drawn.some((t) => t.href === h)) && misnamed.length === 0,
         `${drawn.length} drawn; ${misnamed.map((t) => `${t.href}="${t.name}"`).join(", ")}`);
-      const notSquare = drawn.filter((t) => Math.abs(t.w - t.h) > 1);
-      check(`${tag}: ...every one of them IS a square, as drawn`, drawn.length > 0 && notSquare.length === 0,
-        notSquare.map((t) => `${t.name} ${t.w}x${t.h}`).join(" · "));
+      const odd = drawn.filter((t) => Math.abs(t.w - drawn[0].w) > 1 || Math.abs(t.h - drawn[0].h) > 1);
+      check(`${tag}: ...every one of them drawn the same size`, drawn.length > 0 && odd.length === 0,
+        odd.map((t) => `${t.name} ${t.w}x${t.h}`).join(" · "));
       const broken = drawn.filter((t) => t.nameLines > 1);
       check(`${tag}: ...and every one-word name stays on one line`, drawn.length > 0 && broken.length === 0, broken.map((t) => t.name).join(", "));
       check(`${tag}: ...with no «beta»`, !/\bbeta\b/i.test(await page.evaluate(() => document.body.innerText)));

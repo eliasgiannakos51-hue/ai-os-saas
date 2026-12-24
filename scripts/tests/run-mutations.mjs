@@ -55,9 +55,23 @@ import path from "node:path";
 import { classify } from "./lib/mutation-outcome.mjs";
 
 const DIR = "scripts/tests";
-const suites = readdirSync(DIR)
+const allSuites = readdirSync(DIR)
   .filter((f) => f.endsWith(".mutation.mjs"))
   .sort();
+
+// ONE SHARD OF THE SUITES (2026-12-24): MUTATION_SHARD=2/3 runs every third
+// suite starting with the second. CI's single mutation step reached its
+// 120-minute limit on several runs from 2026-12-19 (runs 51295415662,
+// 51022077755); .github/workflows/verify.yml now runs three shards side by
+// side. The floor below is still held against EVERY suite found, so a
+// shard cannot hide a glob that reads fewer files.
+const shardMatch = /^(\d+)\/(\d+)$/.exec(process.env.MUTATION_SHARD ?? "");
+const shard = shardMatch ? { k: Number(shardMatch[1]), n: Number(shardMatch[2]) } : null;
+if (process.env.MUTATION_SHARD && (!shard || shard.k < 1 || shard.k > shard.n)) {
+  console.error(`MUTATION_SHARD must look like 2/3, got "${process.env.MUTATION_SHARD}"`);
+  process.exit(1);
+}
+const suites = shard ? allSuites.filter((_, i) => i % shard.n === shard.k - 1) : allSuites;
 
 if (suites.length === 0) {
   console.error("No *.mutation.mjs suites found — this runner is pointed at nothing.");
@@ -199,7 +213,7 @@ if (before === null) {
   console.log(`  ....  ${before.length} file(s) already modified before the run; those are ignored`);
 }
 
-console.log(`Running ${suites.length} mutation suites\n`);
+console.log(shard ? `Running ${suites.length} of ${allSuites.length} mutation suites (shard ${shard.k}/${shard.n})\n` : `Running ${suites.length} mutation suites\n`);
 
 const results = [];
 for (const file of suites) {
@@ -295,9 +309,9 @@ if (leaky.length > 0) {
 }
 
 let fail = red.length;
-if (results.length < FLOOR) {
+if (allSuites.length < FLOOR || results.length < suites.length) {
   console.log(
-    `\nRED: found ${results.length} suites, expected at least ${FLOOR} — the glob is reading fewer files than exist.`
+    `\nRED: found ${allSuites.length} suites (ran ${results.length} of the ${suites.length} assigned), expected at least ${FLOOR} — the glob is reading fewer files than exist.`
   );
   fail++;
 }

@@ -260,11 +260,21 @@ try {
     await page.locator('[data-testid="tool-shell-empty"]').waitFor({ timeout: 5_000 });
     check("closing the work screen reaches the composer's own empty landing again", (await page.locator('[data-testid="tool-shell-example"]').count()) === 3);
 
-    // ---- words are honestly answered: nothing is built yet
+    // ---- words now build a model (three-d-shell.tsx send -> /api/3d/compose,
+    // charged); until then the answer was «not built yet», and that old
+    // expectation kept the nightly run red from 2026-12-21 to 2026-12-24.
+    // The call is answered here with «not enough credits», so the nightly
+    // run spends nothing and still proves the words reach the route and its
+    // answer reaches the thread.
+    let composeCalls = 0;
+    await page.route("**/api/3d/compose", (route) => {
+      composeCalls++;
+      return route.fulfill({ status: 402, contentType: "application/json", body: JSON.stringify({ ok: false, code: "insufficient_credits" }) });
+    });
     await page.locator("textarea").first().fill("ένα τραπέζι από το σαλόνι μου");
     await press(page.locator('button[type="submit"]'));
-    await page.locator(`[data-testid="tool-shell-thread"] >> text=${EL.notBuilt}`).first().waitFor({ timeout: 10_000 });
-    check("a description is answered honestly, as the tool's own reply — nothing wired yet (piece 3+)", (await page.locator('[data-role="tool"]').last().innerText()).includes(EL.notBuilt));
+    await page.locator(`[data-testid="tool-shell-thread"] >> text=${EL.model.errors.credits}`).first().waitFor({ timeout: 10_000 });
+    check("words go to the 3D route once, and its answer is the tool's own reply", composeCalls === 1 && (await page.locator('[data-role="tool"]').last().innerText()).includes(EL.model.errors.credits));
 
     check("still exactly one typable field on the page: the shell's own composer", (await page.locator("main textarea").count()) === 1 && (await page.locator('main input:not([type="checkbox"]):not([type="radio"]):not([type="file"])').count()) === 0);
     check(`no page threw (${pageErrors.length})`, pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));

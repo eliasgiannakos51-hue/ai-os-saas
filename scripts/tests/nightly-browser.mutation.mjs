@@ -4,7 +4,8 @@
  *
  * On 2026-10-14 the nightly `prodtests` job had been red since
  * 2026-10-10 (issue #280) and the reason was not in any test's subject.
- * `npm run test:prod` is a shell loop with `|| exit 1`;
+ * `npm run test:prod` was then a shell loop with `|| exit 1` (since
+ * 2026-12-24, scripts/tests/run-prodtests.mjs, which goes on past a red file);
  * chat-dictation.prodtest.mjs is the 11th of 74 files alphabetically and
  * named `/opt/pw-browsers/chromium` — this container's browser — as a
  * literal executablePath. A GitHub runner has no such file, so it threw

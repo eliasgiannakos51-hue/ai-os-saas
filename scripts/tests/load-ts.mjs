@@ -300,7 +300,7 @@ function hoistExternalImports(chunks) {
   }
 
   const header = [];
-  for (const specifier of bare) header.push(`import "${specifier}";`);
+  for (const specifier of bare) header.push(`import "${nodeSpecifier(specifier)}";`);
   const specifiers = new Set([...named.keys(), ...defaults.keys()]);
   for (const specifier of specifiers) {
     const defaultName = defaults.get(specifier);
@@ -308,9 +308,30 @@ function hoistExternalImports(chunks) {
     const clause = [defaultName, names.length ? `{ ${names.join(", ")} }` : null]
       .filter(Boolean)
       .join(", ");
-    header.push(`import ${clause} from "${specifier}";`);
+    header.push(`import ${clause} from "${nodeSpecifier(specifier)}";`);
   }
   return [...header, ...body].join("\n");
+}
+
+// A PACKAGE SUBPATH NODE'S ESM LOADER WILL NOT OPEN BARE (2026-12-24).
+// `next/server` resolves under a bundler, but `next` declares no `exports`
+// map, so Node's ESM loader looks for a file literally named `server` and
+// reports that it cannot find the module. lib/automations/flow-access.ts imports
+// it, and through it runner.ts, so automations.itest.mjs died at load —
+// unnoticed in CI since 2026-12-19 behind the red database step before it.
+// The same `.js` rule loadTsLinked's resolve hook already applies below.
+function nodeSpecifier(spec) {
+  if (spec.startsWith("node:") || spec.startsWith(".") || /\.[cm]?js$|\.json$/.test(spec)) return spec;
+  const parts = spec.split("/");
+  const pkgName = spec.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
+  if (pkgName === spec) return spec;
+  try {
+    const pkg = JSON.parse(readFileSync(path.join(ROOT, "node_modules", pkgName, "package.json"), "utf8"));
+    if (pkg.exports) return spec;
+  } catch {
+    return spec;
+  }
+  return existsSync(path.join(ROOT, "node_modules", `${spec}.js`)) ? `${spec}.js` : spec;
 }
 
 // Re-exports collapse into duplicates once the modules share a scope.

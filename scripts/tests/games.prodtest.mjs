@@ -461,13 +461,10 @@ try {
     check("...and the route refuses before the model is asked", free.status() === 403 && (await free.json()).code === "not_included" && modelAsked.length === asked);
     MOCK_USER.user_metadata = { subscription_tier: "growth" };
 
-    setFlags({ games: "off" });
-    await page.goto(`${APP}/dashboard/games`, { waitUntil: "networkidle" });
-    // A streamed page answers 200 before notFound() runs (app/dashboard/loading.tsx),
-    // so what is measured is what is drawn: the not-found page, and no tool.
-    check("with the switch off, the page does not exist", (await page.locator("body").innerText()).includes(EL.pageTitle.notFoundBody) && (await page.locator('[data-testid="tool-shell"]').count()) === 0 && (await page.locator("textarea").count()) === 0, (await page.locator("body").innerText()).slice(0, 300));
-    const offPost = await page.request.post(`${APP}/api/games`, { data: { description: "Ένα πουλί" } });
-    check("...and the route refuses", offPost.status() === 403 && (await offPost.json()).code === "not_enabled" && modelAsked.length === asked);
+    // The «switch off» checks that stood here went on 2026-12-25: Games has
+    // had no switch since 2026-10-24 (app/dashboard/games/page.tsx, "the
+    // final grid: no switch"), so «off» set a key nothing reads and the
+    // check went red every night.
     await context.close();
   }
 } catch (err) {

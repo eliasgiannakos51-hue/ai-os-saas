@@ -574,9 +574,17 @@ export function ImageShell({
                   <Megaphone className="h-4 w-4" aria-hidden="true" />
                   <span className="absolute end-1 top-1 h-1.5 w-1.5 rounded-full bg-muted" aria-hidden="true" />
                 </button>
+                {/* ANIMATE TAKES THE PICTURE TO VIDEO (2026-12-25). It was enabled
+                    whenever Video and Editing were ready, with no click handler:
+                    a button that looked usable and did nothing. Now it opens
+                    Video with the shown picture already among its photos
+                    (video-shell.tsx reads ?photo= from this project's storage only). */}
                 <button
                   type="button"
-                  disabled={!animateReady}
+                  disabled={!animateReady || !mainVariant}
+                  onClick={() => {
+                    if (mainVariant) window.location.assign(`/dashboard/video-studio?photo=${encodeURIComponent(mainVariant.url)}`);
+                  }}
                   data-testid="image-tool-animate"
                   aria-label={animateReady ? t("tools.animate") : `${t("tools.animate")} — ${tSoon("badge")}`}
                   title={animateReady ? t("tools.animate") : `${t("tools.animate")} — ${tSoon("badge")}`}

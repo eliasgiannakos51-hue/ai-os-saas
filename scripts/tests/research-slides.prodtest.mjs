@@ -313,7 +313,7 @@ try {
     check("the report's own bold is read, not printed", (await body.locator("strong").count()) === 1 && !text.includes("**"));
 
     // ---- one press
-    const button = page.locator('[data-testid="research-to-slides"]');
+    const button = page.locator('[data-testid="research-to-slides"]:visible') // :visible — the shell draws its bar actions twice, computer row and phone row (2026-12-25);
     check("the button to Slides is on the report, with its price", (await button.count()) === 1 && (await button.innerText()).includes(T.send) && /\d/.test(await button.innerText()), await button.innerText().catch(() => ""));
     const box = await button.boundingBox();
     check("...a 44px target", box && box.height >= 44, JSON.stringify(box));
@@ -535,7 +535,7 @@ try {
       check("...the screen in Greek, with no English sentence on it", found.length === 0, found.join(" | "));
     }
     if (shell) {
-      const button = page.locator('[data-testid="research-to-slides"]');
+      const button = page.locator('[data-testid="research-to-slides"]:visible');
       await press(button);
       await page.waitForTimeout(400);
       if (!store.ai_presentations.length && (await button.innerText()).includes(SAID(L).toSlides.confirm.split("{")[0].trim())) await press(button);

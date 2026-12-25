@@ -158,7 +158,12 @@ try {
     const productAd = page.locator('[data-testid="image-tool-product-ad"]');
     check("Product ad is a real (disabled) control, not decoration", (await productAd.count()) === 1 && (await productAd.isDisabled()));
     const animate = page.locator('[data-testid="image-tool-animate"]');
-    check("Animate is disabled today (Video and Editing are not ready yet)", (await animate.count()) === 1 && (await animate.isDisabled()));
+    // Video and Editing are ready (2026-12), so Animate is live once a picture
+    // is shown, and takes it to Video (image-shell.tsx, 2026-12-25) — it used
+    // to be enabled with no click handler at all.
+    const hasPicture = (await page.locator('[data-testid="image-tools-rail"] ~ div img').count()) > 0;
+    check("Animate is a real control: live when a picture is shown, and it goes to Video with it",
+      (await animate.count()) === 1 && (await animate.isDisabled()) === !hasPicture);
     await shot("1-tools-rail");
 
     // ---- the settings panel: Same product

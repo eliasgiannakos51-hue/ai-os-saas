@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { NOT_BUILT_KINDS } from "@/lib/automations/not-built";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -12,7 +13,7 @@ import { ToolShell, ACTION, OPTION, ChosenBox, type ShellMode, type ShellTurn } 
 import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 import { AutomationActiveList } from "@/components/automation/automation-active-list";
-import { BoxEditor, BoxRow, CONNECTION_NAME, CostLimitForm, FlowSteps, ModeForm, PendingApprovals, RunHistory, TimeSavedForm, useBoxLabel, type Connected } from "@/components/automations/flow-boxes";
+import { BoxEditor, BoxRow, CONNECT_AT, CONNECTION_NAME, CostLimitForm, FlowSteps, ModeForm, PendingApprovals, RunHistory, TimeSavedForm, useBoxLabel, type Connected } from "@/components/automations/flow-boxes";
 import { FlowCanvasView } from "@/components/automations/flow-canvas";
 import { TemplateGallery } from "@/components/automations/template-gallery";
 import { needsLargeActionConfirmation } from "@/lib/billing/credit-formula";
@@ -753,6 +754,18 @@ export function AutomationShell({
                 <p className="text-xs text-warning">{t("errors.broken")}</p>
               ) : (
                 /* ── n8n-STYLE LAYOUT: canvas + right panel ── */
+                <>
+                {/* WHAT THIS FLOW STILL NEEDS CONNECTED, ABOVE THE CANVAS (2026-12-25).
+                    The step list said so on each box, with the press that connects
+                    it; the canvas that replaced it said nothing, and the first a
+                    person heard was a refusal when switching the flow on. Same rule
+                    as the routes (connectionsNeeded, lib/automations/boxes.ts). */}
+                {connectionsNeeded(shown.boxes).filter((need) => !connected[need]).map((need) => (
+                  <p key={need} data-testid="flow-needs" className="mb-2 flex flex-wrap items-center gap-2 text-xs text-warning">
+                    {t("needsConnection", { name: CONNECTION_NAME[need] ?? need })}
+                    <Link href={CONNECT_AT[need] ?? "/dashboard/integrations"} className="inline-flex min-h-[44px] items-center text-foreground underline underline-offset-2">{t("connect")}</Link>
+                  </p>
+                ))}
                 <div className="flex gap-0" style={{ position: "relative" }}>
                   {/* Canvas takes all space; shrinks when panel is open */}
                   <div className={`flex-1 min-w-0 ${chosenBox ? "me-[340px]" : ""}`} style={{ transition: "margin 0.2s" }}>
@@ -959,6 +972,7 @@ export function AutomationShell({
                     </div>
                   )}
                 </div>
+                </>
               )}
 
               {/* ── NOTIFICATIONS ── */}

@@ -116,7 +116,8 @@ const DASHBOARD_ROUTES = [
   "/dashboard/agents",
   "/dashboard/published",
   "/dashboard/integrations",
-  "/dashboard/files",
+  // /dashboard/files left the list on 2026-12-25: it redirects to
+  // /dashboard/data-analysis since Files merged into it, which is measured above.
   "/dashboard/deep-research",
   // NOT MEASURED HERE, both for the same reason — this fixture is one
   // account, and neither page is reachable from it:

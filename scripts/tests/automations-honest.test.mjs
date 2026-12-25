@@ -87,6 +87,8 @@ const left = english.flatMap(([src, words]) => words.filter((w) => src.includes(
 check("the chrome that was English on every screen is gone from the code", left.length === 0, left.join(" | "));
 const el = JSON.parse(read("messages/el.json")).dashboard.automations;
 check("...and is in the Greek file", ["tabEditor", "statTotal", "testWhole", "soon", "boxCount"].every((k) => typeof el.canvas?.[k] === "string") && typeof el.notes?.not_built === "string");
+check("above the canvas, each connection the flow still needs, with the press that connects it (the routes' own rule)",
+  /\{connectionsNeeded\(shown\.boxes\)\.filter\(\(need\) => !connected\[need\]\)\.map\(\(need\) => \(\s*<p key=\{need\} data-testid="flow-needs"/.test(shell) && /<Link href=\{CONNECT_AT\[need\]/.test(shell));
 check("the average duration divides by the runs it adds up", /const avgMs = timed\.reduce\([\s\S]{0,140}\/ \(timed\.length \|\| 1\);/.test(shell));
 
 console.log(`\n${failed ? "FAILURES" : "ALL PASS"}: ${passed} passed, ${failed} failed`);

@@ -169,7 +169,6 @@ try {
     }
   }
   const ON = await start({ ...base, TEST_ACCOUNT_EMAILS: MOCK_USER.email });
-  const OFF = await start({ ...base, TEST_ACCOUNT_EMAILS: "" });
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium" });
 
   // =================================================================
@@ -264,15 +263,9 @@ try {
     check(`no page threw (${pageErrors.length})`, pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
     await context.close();
   }
-  {
-    reset();
-    const { context, page } = await open(OFF, desktop);
-    await page.goto(`${OFF}/dashboard/overview`, { waitUntil: "networkidle" });
-    await page.getByText(el.onboarding.goalTitle).first().waitFor({ timeout: 10000 }).catch(() => null);
-    check("with the switch off a new account meets the questionnaire, as it always did", new URL(page.url()).pathname === "/onboarding" && (await page.locator('[data-testid="first-task"]').count()) === 0 && (await page.getByText(el.onboarding.goalTitle).count()) > 0);
-    check(`no page threw (${pageErrors.length})`, pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
-    await context.close();
-  }
+  // The «switch off» check that stood here went on 2026-12-25: the switch
+  // was retired on 2026-10-22, unconditional for everyone (see the
+  // REMOVED list in src/lib/flags/flags.ts), so «off» set a key nothing reads.
 } catch (err) {
   check("the run completed", false, String(err?.stack ?? err) + (pageErrors.length ? `\n        page errors: ${pageErrors.slice(0, 3).join(" | ")}` : ""));
 } finally {

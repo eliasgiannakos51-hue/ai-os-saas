@@ -1,5 +1,6 @@
 "use client";
 
+import { isOwnStorage } from "@/lib/video/own-storage";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Download, Film, Pause, Play } from "lucide-react";
@@ -33,6 +34,22 @@ export function VideoShell() {
   const [length, setLength] = useState(0);
   const [aspect, setAspect] = useState<VideoAspect>("16:9");
   const [photos, setPhotos] = useState<ImageBitmap[]>([]);
+
+  // A PICTURE HANDED OVER FROM IMAGE (2026-12-25): its Animate button opens
+  // this page with ?photo=<the picture's address>. Only an address on this
+  // project's own storage (NEXT_PUBLIC_SUPABASE_URL) is fetched, so a link
+  // built elsewhere cannot make the page load pictures from anywhere.
+  useEffect(() => {
+    const url = new URLSearchParams(window.location.search).get("photo");
+    if (!url) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    if (!isOwnStorage(url)) return;
+    void fetch(url)
+      .then((r) => (r.ok ? r.blob() : Promise.reject(new Error(String(r.status)))))
+      .then((b) => createImageBitmap(b))
+      .then((bitmap) => setPhotos((p) => [...p, bitmap].slice(0, MAX_PHOTOS)))
+      .catch(() => {});
+  }, []);
   const [board, setBoard] = useState<Storyboard | null>(null);
   const [assets, setAssets] = useState<Assets | null>(null);
   const [playing, setPlaying] = useState(true);

@@ -118,7 +118,6 @@ try {
     }
   }
   const ON = await start({ ...base, TEST_ACCOUNT_EMAILS: MOCK_USER.email });
-  const OFF = await start({ ...base, TEST_ACCOUNT_EMAILS: "" });
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium" });
 
   for (const device of [
@@ -128,7 +127,7 @@ try {
     console.log(`\n== ${device.label} ${device.viewport.width}x${device.viewport.height} ==`);
     const context = await browser.newContext({ viewport: device.viewport, hasTouch: device.touch, isMobile: device.touch });
     await context.addCookies(
-      [ON, OFF].flatMap((origin) => [
+      [ON].flatMap((origin) => [
         { ...supa.authCookie, url: origin, httpOnly: false, secure: false, sameSite: "Lax" },
         { name: "NEXT_LOCALE", value: "el", url: origin },
       ]).map(({ domain, path, ...c }) => c)
@@ -183,10 +182,9 @@ try {
       await page.waitForTimeout(600);
     }
 
-    // ---- the switch off: the sentence is a chat message, as before
-    await page.goto(`${OFF}/dashboard/chat`, { waitUntil: "networkidle" });
-    await say("φτιάξε μου site για το camping");
-    check("switch off: the sentence goes to the conversation, and no Site opens", asked.chat === 1 && (await pane.count()) === 0, JSON.stringify(asked));
+    // The «switch off» check that stood here went on 2026-12-25: the switch
+    // was retired on 2026-10-22, unconditional for everyone (see the
+    // REMOVED list in src/lib/flags/flags.ts), so «off» set a key nothing reads.
 
     // ---- the switch on: the Site opens beside the conversation
     asked.chat = 0;

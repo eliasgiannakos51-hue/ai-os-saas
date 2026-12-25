@@ -10,6 +10,7 @@
 // is unaffected — this file checks it stayed that way.
 //
 // Run: node scripts/tests/image-tools-panel.test.mjs
+import { loadTs } from "./load-ts.mjs";
 import { readFileSync } from "node:fs";
 
 let pass = 0;
@@ -43,7 +44,20 @@ check("the rail is there, in the work panel (not the shell's own options bar)", 
 check("Product ad is inert — disabled, no route behind it", /disabled\s*\n\s*data-testid="image-tool-product-ad"/.test(shell));
 check("...and no onClick that calls anything", !/data-testid="image-tool-product-ad"[\s\S]{0,400}onClick/.test(shell));
 check("Animate's enabled state is READ, not hardcoded — from the same registry the Video/Editing tiles use", /ALL_TOOLS\.find\(\(tool\) => tool\.name === "video"\)\?\.ready === true/.test(shell) && /ALL_TOOLS\.find\(\(tool\) => tool\.name === "editing"\)\?\.ready === true/.test(shell));
-check("Animate's disabled attribute is driven by that same flag, not a separate hardcoded one", /disabled=\{!animateReady\}\s*\n\s*data-testid="image-tool-animate"/.test(shell));
+// Since 2026-12-25 Animate also needs a picture on screen, and its press
+// takes that picture to Video (it had no handler before).
+check("Animate's disabled attribute is driven by that same flag, not a separate hardcoded one", /disabled=\{!animateReady \|\| !mainVariant\}/.test(shell));
+{
+  // Run, not read: Video fetches a handed-over picture only from our own storage.
+  const { isOwnStorage } = await loadTs("src/lib/video/own-storage.ts");
+  const base = "https://abc.supabase.co";
+  check("Video takes a picture only from this project's storage",
+    isOwnStorage("https://abc.supabase.co/storage/v1/object/sign/images/x.png?token=1", base) &&
+      !isOwnStorage("https://evil.example/storage/v1/object/x.png", base) &&
+      !isOwnStorage("https://abc.supabase.co/rest/v1/profiles", base) &&
+      !isOwnStorage("javascript:alert(1)", base) && !isOwnStorage("not a url", base));
+}
+check("...and its press takes the shown picture to Video", /data-testid="image-tool-animate"/.test(shell) && /window\.location\.assign\(`\/dashboard\/video-studio\?photo=\$\{encodeURIComponent\(mainVariant\.url\)\}`\)/.test(shell));
 check("no model/provider call is wired to either tool yet", !/data-testid="image-tool-(?:product-ad|animate)"[\s\S]{0,600}fetch\(/.test(shell));
 
 console.log("\n== 3. the settings panel: Same product (≤4 refs) and Search the web first ==");

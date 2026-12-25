@@ -259,7 +259,11 @@ try {
     }
   }
   // The owner's account, not charged; CHARGED is the same build for an ordinary one.
-  const ON = await start({ ...base, ADMIN_EMAILS: MOCK_USER.email, TEST_ACCOUNT_EMAILS: MOCK_USER.email });
+  // On the test-account list only, not ADMIN_EMAILS: the first admin is the
+  // OWNER, and isFeatureOn (src/lib/flags/flags.ts) turns every switch on for
+  // the owner, so «off» below could never take hold (red every night until
+  // 2026-12-25). The test list already makes this account staff.
+  const ON = await start({ ...base, TEST_ACCOUNT_EMAILS: MOCK_USER.email });
   const CHARGED = await start({ ...base, TEST_ACCOUNT_EMAILS: MOCK_USER.email });
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium" });
 

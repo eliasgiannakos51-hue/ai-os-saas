@@ -444,7 +444,16 @@ async function bytesOf(src) {
   const r = await fetch(src);
   return Buffer.from(await r.arrayBuffer());
 }
-const threadText = (page) => page.locator('[data-testid="tool-shell-thread"]:visible').first().innerText().catch(() => ""); // drawn twice by editor-shell.tsx, one hidden
+// What the conversation says, wherever editor-shell.tsx shows it right now:
+// the full thread (drawn twice, one hidden), the chat column, or — once the
+// work is open — the one-line note above the field (editor-note-text).
+const threadText = async (page) => {
+  const parts = await page.locator('[data-testid="tool-shell-thread"]:visible, [data-testid="editor-chat-thread"]:visible, [data-testid="editor-note-text"]:visible').allInnerTexts().catch(() => []);
+  if (parts.some((x) => x.trim())) return parts.join("\n");
+  // On a phone the result tab hides the conversation tab (Συνομιλία |
+  // Αποτέλεσμα); the thread is still there, one tap away.
+  return (await page.locator("main").textContent().catch(() => "")) ?? "";
+};
 const mainText = (page) => page.locator("main").innerText().catch(() => "");
 const titleName = async (page) => (await page.title()).split(" — ")[0].trim();
 const rows = () => table("generated_images");
@@ -756,7 +765,9 @@ try {
       await confirmIfAsked(page, press);
       await sleep(1500);
       check("a change while the provider is down: said, nothing charged, the picture as it was",
-        (await threadText(page)).split(I.errors.unavailable).length >= 3 && state.credits === before && holds.size === 0 && rows().at(-1).busy_since === null);
+        // The full thread holds both failures; the one-line note of the
+        // editor layout holds only the latest — either way, it is said.
+        (await threadText(page)).split(I.errors.unavailable).length >= ((await visible(page, '[data-testid="editor-note-text"]')) ? 2 : 3) && state.credits === before && holds.size === 0 && rows().at(-1).busy_since === null);
       gemini.mode = "ok";
       since = gemini.calls.length;
       await say(page, press, CHANGE);
@@ -766,7 +777,11 @@ try {
       const retried = (await shownPictures(page))[0]?.src;
       check("...and the same change again works, the image not left locked", gemini.calls.length - since === 1 && retried && retried !== srcBefore, `${srcBefore} -> ${retried}`);
       if (device.touch) await backToConversation(page, press);
-      if (await visible(page, '[data-testid="box-clear"]')) await press(page.locator('[data-testid="box-clear"]'));
+      // Back to four new pictures: the ✕ of the chosen picture — under the
+      // field in the old shell (box-clear), inside it in the editor layout
+      // (editor-selection-clear, editor-shell.tsx SelectionChip).
+      const clear = page.locator('[data-testid="box-clear"]:visible, [data-testid="editor-selection-clear"]:visible').first();
+      if (await clear.count()) await press(clear);
 
       // The reader presses Stop while the provider is slow.
       gemini.mode = "hang";

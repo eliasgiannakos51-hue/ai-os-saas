@@ -235,6 +235,15 @@ export function ImageShell({
     else go();
   }
 
+  useEffect(() => {
+    if (!choosingAspect) return;
+    const away = (e: PointerEvent) => {
+      if (!(e.target instanceof Element) || !e.target.closest("[data-aspect-menu]")) setChoosingAspect(false);
+    };
+    document.addEventListener("pointerdown", away);
+    return () => document.removeEventListener("pointerdown", away);
+  }, [choosingAspect]);
+
   function place(image: ShownImage) {
     setImages((prev) => [image, ...prev.filter((p) => p.id !== image.id)]);
     setShownId(image.id);
@@ -722,16 +731,20 @@ export function ImageShell({
             : undefined
         }
         options={[
-          <span key="aspect" className={`relative ${turns.length === 0 && !open ? "hidden" : ""}`}>
+          // Shown from the empty screen on (2026-12-26): it was hidden until a
+          // first picture existed, so nobody could ask for a wide one first.
+          // editor-shell.prodtest.mjs places it in the field's bottom row.
+          <span key="aspect" className="relative" data-aspect-menu="">
             <button type="button" onClick={() => setChoosingAspect((v) => !v)} aria-expanded={choosingAspect} data-testid="image-aspect" className={OPTION}>
               {aspectLabel[aspect]}
               <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
             {choosingAspect && (
               <>
-                {/* Invisible overlay — click anywhere outside to close */}
-                {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- dismiss overlay */}
-                <div className="fixed inset-0 z-[9]" onClick={() => setChoosingAspect(false)} />
+                {/* Closed by a press outside — the effect on choosingAspect. A
+                    full-screen overlay was here, and with the options drawn
+                    twice (computer row and phone row) one copy's overlay lay
+                    over the other's menu: the shapes could not be chosen. */}
                 <fieldset className="surface absolute bottom-full start-0 z-10 mb-2 w-56 space-y-1">
                   <legend className="sr-only">{t("aspect")}</legend>
                   {IMAGE_ASPECTS.map((a) => (

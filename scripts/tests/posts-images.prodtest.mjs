@@ -76,6 +76,16 @@ const uuid = () => `${String(++seq).padStart(8, "0")}-0000-4000-8000-0000000000b
 const STORAGE = "/storage/v1/object/create-attachments";
 function handle({ req, res, url, body, json }) {
   if (url.pathname === "/rest/v1/rpc/consume_rate_limit") return json(200, true), true;
+  // The credit hold every paid route takes before the model is asked
+  // (src/lib/billing/reservations.ts, reserve_credits). Unanswered, the hold
+  // errors and /api/posts/generate answers 402 — which the screen shows as
+  // "not enough credits" with 3000 in the balance.
+  if (url.pathname === "/rest/v1/rpc/reserve_credits") {
+    const want = Number(JSON.parse(body || "{}").p_credits ?? 0);
+    const available = credits[0].credits_remaining;
+    return json(200, [want <= available ? { reservation_id: `r-${Date.now()}`, available } : { reservation_id: null, available }]), true;
+  }
+  if (url.pathname === "/rest/v1/rpc/settle_reservation" || url.pathname === "/rest/v1/rpc/release_reservation") return json(200, null), true;
   if (url.pathname.startsWith(`${STORAGE}/`)) {
     const path = decodeURIComponent(url.pathname.slice(STORAGE.length + 1));
     if (req.method === "POST") {

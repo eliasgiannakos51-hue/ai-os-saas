@@ -444,7 +444,7 @@ async function bytesOf(src) {
   const r = await fetch(src);
   return Buffer.from(await r.arrayBuffer());
 }
-const threadText = (page) => page.locator('[data-testid="tool-shell-thread"]').innerText().catch(() => "");
+const threadText = (page) => page.locator('[data-testid="tool-shell-thread"]:visible').first().innerText().catch(() => ""); // drawn twice by editor-shell.tsx, one hidden
 const mainText = (page) => page.locator("main").innerText().catch(() => "");
 const titleName = async (page) => (await page.title()).split(" — ")[0].trim();
 const rows = () => table("generated_images");
@@ -558,6 +558,7 @@ try {
     for (const locale of ["el", "en"]) {
       const T = L[locale];
       const I = T.dashboard.images;
+      const C = T.credits; // credits.estimate.approx: the «~N credits» inside the field
       where = `${device.label} ${locale}`;
       console.log(`\n== ${device.label} ${device.viewport.width}x${device.viewport.height}, ${locale} ==`);
       const DESCRIPTION = locale === "el" ? "Βάρκα στο λιμάνι της Νάξου" : "A boat in the harbour at Naxos";
@@ -574,9 +575,14 @@ try {
       await page.goto(`${ON}/dashboard/images`, { waitUntil: "networkidle" });
       check("the tab says the tool's name", (await titleName(page)) === T.sidebar.items.imageTool, await page.title());
       check("the page is the Image tool, with what it does", (await mainText(page)).includes(I.name) && (await mainText(page)).includes(I.help));
-      const priceLine = await page.locator('[data-testid="image-price"]').innerText().catch(() => "");
+      // In the editor layout the price sits INSIDE the field as «~N credits»
+      // (FieldCost -> editor-shell.tsx editor-cost) and the long line is not
+      // drawn; outside it, the long line is. Either one counts (2026-12-25).
+      const inField = await page.locator('[data-testid="editor-cost"]:visible').innerText().catch(() => "");
+      const priceLine = inField || (await page.locator('[data-testid="image-price"]').innerText().catch(() => ""));
       const price4 = priceIn(priceLine);
-      check(`its price is on the screen before anything is spent (${price4})`, Number.isFinite(price4) && price4 > 0 && priceLine === plural(I.priceVariants, price4, locale, { n: 4 }), priceLine);
+      check(`its price is on the screen before anything is spent (${price4})`, Number.isFinite(price4) && price4 > 0 &&
+        (inField ? priceLine.trim() === plural(C.estimate.approx, price4, locale) : priceLine === plural(I.priceVariants, price4, locale, { n: 4 })), priceLine);
       // THE [◧] HISTORY COLUMN (Batch 2, 2026-10-22), not the old
       // "image-recent-open" option.
       await press(page.locator('[data-testid="tool-shell-history-toggle"]'));
@@ -591,8 +597,8 @@ try {
       // ---------------------------------------------------------------
       // 2. FOUR PICTURES FROM ONE DESCRIPTION
       // ---------------------------------------------------------------
-      await press(page.locator('[data-testid="image-aspect"]'));
-      await press(page.getByText(I.aspects.wide, { exact: true }));
+      await press(page.locator('[data-testid="image-aspect"]:visible'));
+      await press(page.getByText(I.aspects.wide, { exact: true }).locator("visible=true").first());
       let before = state.credits;
       let since = gemini.calls.length;
       await say(page, press, DESCRIPTION);
@@ -624,7 +630,10 @@ try {
       check("pressing one chooses it", (await second.getAttribute("aria-pressed")) === "true");
       if (device.touch) await backToConversation(page, press);
       check("the field now changes that picture alone", (await page.locator("textarea").first().getAttribute("placeholder")) === fill(I.placeholderEdit, { n: 2 }));
-      const editLine = await page.locator('[data-testid="image-price"]').innerText().catch(() => "");
+      // The edit price, like the four-picture one, sits inside the field in
+      // the editor layout (editor-cost); the long line only outside it.
+      const editLine = (await page.locator('[data-testid="editor-cost"]:visible').innerText().catch(() => "")) ||
+        (await page.locator('[data-testid="image-price"]').innerText().catch(() => ""));
       const priceEdit = priceIn(editLine);
       check(`...with the price of one change on the screen (${priceEdit})`, Number.isFinite(priceEdit) && priceEdit > 0 && priceEdit < price4, editLine);
       before = state.credits;

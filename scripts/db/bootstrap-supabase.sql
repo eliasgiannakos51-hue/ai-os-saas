@@ -68,7 +68,10 @@ create table if not exists auth.users (
   -- that is correct on real Supabase. A stub missing a production column is
   -- a loud test failure; a stub with a column production lacks is the one
   -- that ships.
-  updated_at timestamptz default now()
+  updated_at timestamptz default now(),
+  -- GoTrue sets this on every sign-in; scripts/db/customers.mjs reads it.
+  -- A real production column, so adding it here cannot hide a bug.
+  last_sign_in_at timestamptz
 );
 -- Added separately so an existing throwaway database from before these
 -- lines gains the columns too.

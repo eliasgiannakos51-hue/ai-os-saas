@@ -351,9 +351,13 @@ export function ToolsGrid({ isOwner, pinned = [], live = [] }: { isOwner: boolea
             the owner's grid spec of 2026-10-24 (all-tools-final-grid.prodtest.mjs)
             says a live tile and a Coming Soon one are marked differently, and
             a tile that opens the Coming Soon screen looking ready is not
-            honest. Beside the link, on the <li>, never inside the name. */}
+            honest. Beside the link, on the <li>, never inside the name.
+            ON THE ICON'S ROW (2026-12-29): at bottom-end it lay over the
+            description («A whole film from a script», the owner's screenshot);
+            the row beside the icon is empty, and end-12 leaves the pin's
+            44px button (end-1) clear. */}
         {!isLive && (
-          <span data-testid="tool-tile-badge" className="pointer-events-none absolute bottom-2 end-2 rounded-full bg-foreground/[0.06] px-2 py-0.5 text-[10px] font-medium text-muted">
+          <span data-testid="tool-tile-badge" className="pointer-events-none absolute end-12 top-[23px] rounded-full bg-foreground/[0.06] px-2 py-0.5 text-[10px] font-medium text-muted">
             {t("comingSoonBadge")}
           </span>
         )}

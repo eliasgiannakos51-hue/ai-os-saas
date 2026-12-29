@@ -115,7 +115,16 @@ const env = {
 const LOCALES = ["el", "en"];
 const M = Object.fromEntries(LOCALES.map((l) => [l, JSON.parse(readFileSync(`messages/${l}.json`, "utf8"))]));
 const { ALL_TOOLS, ALL_TOOLS_GROUP_ORDER, availableTools, HIDDEN_FROM_ALL_TOOLS } = await loadTs("src/lib/nav/all-tools.ts");
-const LIVE = availableTools({ imageKey: true });
+// An ordinary member (nobody is staff, above) gets a switch exactly when
+// it starts at «everyone» — src/lib/flags/flags.ts FIRST_AUDIENCE, the
+// tiles the owner opened on 2026-12-29 — since the stand-in has no
+// feature_flags rows to override it. Read from the code, stripped of
+// comments, so the expectation moves with the list.
+const flagsSrc = readFileSync("src/lib/flags/flags.ts", "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
+const firstBlock = flagsSrc.match(/export const FIRST_AUDIENCE[^=]*=\s*\{([\s\S]*?)\};/)?.[1] ?? "";
+const OPEN_TO_EVERYONE = new Set([...firstBlock.matchAll(/"([a-z0-9-]+)":\s*"everyone"/g)].map((m) => m[1]));
+if (OPEN_TO_EVERYONE.size === 0) throw new Error("FIRST_AUDIENCE could not be read from src/lib/flags/flags.ts");
+const LIVE = availableTools({ imageKey: true, switches: Object.fromEntries([...OPEN_TO_EVERYONE].map((k) => [k, true])) });
 const LIVE_HREFS = new Set(LIVE.map((t) => t.href));
 const NOT_LIVE = ALL_TOOLS.filter((t) => !LIVE_HREFS.has(t.href));
 
@@ -230,6 +239,24 @@ try {
       check(`${tag}: a live tile carries no «Σύντομα» badge, a Coming Soon one does`,
         drawn.every((t) => t.live === LIVE_HREFS.has(t.href) && t.hasBadge === !LIVE_HREFS.has(t.href)),
         drawn.filter((t) => t.live !== LIVE_HREFS.has(t.href) || t.hasBadge === LIVE_HREFS.has(t.href)).map((t) => t.href).join(", "));
+      // THE BADGE COVERS NOTHING (the owner's screenshot, 2026-12-29: at the
+      // tile's bottom corner it lay over «A whole film from a script»).
+      // Measured as drawn against the name, the line and the pin.
+      const covered = await page.locator('[data-testid="tool-tile-badge"]').evaluateAll((badges) => badges.flatMap((b) => {
+        const li = b.closest("li");
+        const r = b.getBoundingClientRect();
+        const hit = (el) => {
+          if (!el) return false;
+          const o = el.getBoundingClientRect();
+          return r.left < o.right && o.left < r.right && r.top < o.bottom && o.top < r.bottom;
+        };
+        const link = li.querySelector('[data-testid="tool-tile"]');
+        const text = link.querySelector(":scope > span:last-child");
+        const pin = li.querySelector('[data-testid="tool-pin"]');
+        return hit(text) || hit(pin) ? [link.getAttribute("href")] : [];
+      }));
+      check(`${tag}: the «Σύντομα» badge covers neither the name and line nor the pin`, covered.length === 0, covered.join(", "));
+      await page.screenshot({ path: `/tmp/grid-${tag.replace(/\W+/g, "-")}.png`, fullPage: true }).catch(() => {});
       const headings = await page.locator("main h2").allInnerTexts();
       // Learn carries no big tile (lib/nav/quick-jobs.ts: its six jobs are
       // all small, and the small row left the page), so it gets no row and

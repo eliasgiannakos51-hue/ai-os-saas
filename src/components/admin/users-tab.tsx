@@ -23,6 +23,13 @@ type UserRow = {
   createdAt: string;
   lastSignIn: string | null;
   suspended: boolean;
+  // null when that read failed (api/admin/users) — drawn as «—», not 0
+  pages: number | null;
+  lastPage: string | null;
+  creditsSpent: number | null;
+  creditsBought: number | null;
+  monthsBilled: number | null;
+  eurBilled: number | null;
 };
 
 export function AdminUsersTab() {
@@ -97,7 +104,12 @@ export function AdminUsersTab() {
                 <th className="px-3 py-2 text-end">{t("cost30d")}</th>
                 <th className="px-3 py-2 text-end">{t("margin")}</th>
                 <th className="px-3 py-2 text-end">{t("calls")}</th>
+                <th className="px-3 py-2">{t("signedUp")}</th>
                 <th className="px-3 py-2">{t("lastSignIn")}</th>
+                <th className="px-3 py-2">{t("lastPage")}</th>
+                <th className="px-3 py-2 text-end">{t("pages")}</th>
+                <th className="px-3 py-2 text-end">{t("spentBought")}</th>
+                <th className="px-3 py-2 text-end">{t("billed")}</th>
                 <th className="px-3 py-2" />
               </tr>
             </thead>
@@ -140,7 +152,22 @@ export function AdminUsersTab() {
                     {u.calls30d > 0 ? u.calls30d : "—"}
                   </td>
                   <td className="px-3 py-2 text-xs text-muted">
+                    {formatDate(u.createdAt, locale)}
+                  </td>
+                  <td className="px-3 py-2 text-xs text-muted">
                     {u.lastSignIn ? formatDate(u.lastSignIn, locale) : "—"}
+                  </td>
+                  <td className="px-3 py-2 text-xs text-muted" data-testid="admin-user-last-page">
+                    {u.lastPage ? formatDate(u.lastPage, locale) : "—"}
+                  </td>
+                  <td className="px-3 py-2 text-end font-mono text-xs" data-testid="admin-user-pages">
+                    {u.pages ?? "—"}
+                  </td>
+                  <td className="px-3 py-2 text-end font-mono text-xs" data-testid="admin-user-spent">
+                    {u.creditsSpent === null ? "—" : `${u.creditsSpent} / ${u.creditsBought ?? 0}`}
+                  </td>
+                  <td className="px-3 py-2 text-end font-mono text-xs" data-testid="admin-user-billed">
+                    {u.eurBilled === null ? "—" : u.monthsBilled ? t("billedValue", { eur: u.eurBilled, months: u.monthsBilled }) : "—"}
                   </td>
                   <td className="px-3 py-2 text-end">
                     <div className="flex justify-end gap-1">

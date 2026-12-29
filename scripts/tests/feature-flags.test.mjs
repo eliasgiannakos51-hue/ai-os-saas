@@ -51,13 +51,16 @@ check("the owner is staff", flags.isStaffEmail("Owner@Example.com", env) === tru
 check("the test account is staff, from TEST_ACCOUNT_EMAILS", flags.isStaffEmail("qa@example.com", env) === true);
 check("a customer is not", flags.isStaffEmail("someone@example.com", env) === false && flags.isStaffEmail(null, env) === false);
 check("a switch with no row reads as staff, never everyone", flags.DEFAULT_AUDIENCE === "staff");
-// NO SWITCH STARTS ELSEWHERE any more (the owner's critical message,
-// 2026-10-22: all-tools-tiles, the one exception this used to name, is
-// deleted — a flag that could hide a screen from its own owner should
-// not exist).
+// WHAT STARTS ELSEWHERE IS EXACTLY WHAT THE OWNER OPENED (2026-12-29,
+// «βάλε τα νέα τετράγωνα να φαίνονται»): the tile switches and three
+// 510-list features, at everyone. A NEW switch still starts at staff — a
+// key added to FLAGS and to this list without him is the failure this
+// exists to catch — and the two he kept closed can never start open.
+const OWNER_OPENED_2026_12_29 = ["user-notes", "dashboards-tool", "translate-tool", "contracts-tool", "apps-tool", "sheets-tool", "3d-tool", "video-tool", "editing-tool", "avatars-tool", "audio-tool", "whiteboard-tool", "learn-tool", "data-clean", "agent-teams", "memory-import"];
 const firstElsewhere = Object.keys(flags.FLAGS).filter((k) => flags.defaultAudienceOf(k) !== "staff");
-check("...every switch starts there, and none starts at everyone",
-  firstElsewhere.length === 0 && Object.keys(flags.FLAGS).every((k) => flags.defaultAudienceOf(k) !== "everyone"), firstElsewhere.join(", "));
+check("...every other switch starts there; only what the owner opened starts at everyone",
+  JSON.stringify([...firstElsewhere].sort()) === JSON.stringify([...OWNER_OPENED_2026_12_29].sort()) && firstElsewhere.every((k) => flags.defaultAudienceOf(k) === "everyone"), firstElsewhere.join(", "));
+check("IOWork and public app addresses never start open (the owner's own instruction)", flags.defaultAudienceOf("iowork-tool") === "staff" && flags.defaultAudienceOf("apps-public") === "staff");
 check("only the three settings are accepted", ["off", "staff", "everyone"].every(flags.isFlagAudience) && !flags.isFlagAudience("all") && !flags.isFlagAudience(""));
 check("only declared keys are accepted", Object.keys(flags.FLAGS).every(flags.isFlagKey) && !flags.isFlagKey("toString") && !flags.isFlagKey("nope"));
 

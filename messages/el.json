@@ -8508,7 +8508,13 @@
       "adjust": "Ρύθμιση",
       "refundBtn": "Επιστροφή",
       "suspendBtn": "Αναστολή",
-      "unsuspendBtn": "Επανενεργοποίηση"
+      "unsuspendBtn": "Επανενεργοποίηση",
+      "signedUp": "Εγγραφή",
+      "lastPage": "Τελευταία σελίδα",
+      "pages": "Σελίδες",
+      "spentBought": "Credits ξοδεμένα / αγορασμένα",
+      "billed": "Πληρωμές",
+      "billedValue": "{eur} € σε {months, plural, one {# μήνα} other {# μήνες}}"
     },
     "creditAdjust": {
       "title": "Ρύθμιση πιστωτικών",

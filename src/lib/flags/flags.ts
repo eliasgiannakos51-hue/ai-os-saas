@@ -100,10 +100,33 @@ export type FlagKey = keyof typeof FLAGS;
 export const DEFAULT_AUDIENCE: FlagAudience = "staff";
 
 /** The switches that start somewhere other than DEFAULT_AUDIENCE, and
- *  read so when the table has no row or cannot be read (see above).
- *  Empty since 2026-10-22 — the one entry it ever held, `all-tools-tiles`,
- *  is gone (see the doc comment above). */
-export const FIRST_AUDIENCE: Partial<Record<FlagKey, FlagAudience>> = {};
+ *  read so when the table has no row or cannot be read (see above). A row
+ *  written on /dashboard/system-health still wins over these.
+ *
+ *  OPEN TO EVERYONE, the owner, 2026-12-29: «βάλε τα νέα τετράγωνα να
+ *  φαίνονται για τις νέες δεξιότητες» — every tile of lib/nav/all-tools.ts
+ *  that sat behind a switch, and the 510-list features inside tools. NOT
+ *  here, on purpose: `iowork-tool` (his own instruction that IOWork opens
+ *  only after a security review) and `apps-public` (strangers reaching an
+ *  app with no account). */
+export const FIRST_AUDIENCE: Partial<Record<FlagKey, FlagAudience>> = {
+  "user-notes": "everyone",
+  "dashboards-tool": "everyone",
+  "translate-tool": "everyone",
+  "contracts-tool": "everyone",
+  "apps-tool": "everyone",
+  "sheets-tool": "everyone",
+  "3d-tool": "everyone",
+  "video-tool": "everyone",
+  "editing-tool": "everyone",
+  "avatars-tool": "everyone",
+  "audio-tool": "everyone",
+  "whiteboard-tool": "everyone",
+  "learn-tool": "everyone",
+  "data-clean": "everyone",
+  "agent-teams": "everyone",
+  "memory-import": "everyone",
+};
 
 export function defaultAudienceOf(key: FlagKey): FlagAudience {
   return FIRST_AUDIENCE[key] ?? DEFAULT_AUDIENCE;

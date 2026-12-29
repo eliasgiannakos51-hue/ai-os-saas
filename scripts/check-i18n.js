@@ -46,6 +46,8 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // The admin users table's columns (2026-12-29): French writes «Pages».
+  "fr:adminDashboard.users.pages",
   // The automation editor's chrome (2026-12-24): «Editor» is the word in
   // es/de/it/pt, «no» in es/it, «Web» and «AI» are used as is, French
   // writes «Actions» and «Note», German «Filter».

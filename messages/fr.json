@@ -8508,7 +8508,13 @@
       "adjust": "Ajuster",
       "refundBtn": "Remboursement",
       "suspendBtn": "Suspendre",
-      "unsuspendBtn": "Réactiver"
+      "unsuspendBtn": "Réactiver",
+      "signedUp": "Inscription",
+      "lastPage": "Dernière page",
+      "pages": "Pages",
+      "spentBought": "Crédits dépensés / achetés",
+      "billed": "Facturé",
+      "billedValue": "{eur} € sur {months, plural, one {# mois} other {# mois}}"
     },
     "creditAdjust": {
       "title": "Ajuster les crédits",

@@ -8508,7 +8508,13 @@
       "adjust": "Regola",
       "refundBtn": "Rimborso",
       "suspendBtn": "Sospendi",
-      "unsuspendBtn": "Riattiva"
+      "unsuspendBtn": "Riattiva",
+      "signedUp": "Iscrizione",
+      "lastPage": "Ultima pagina",
+      "pages": "Pagine",
+      "spentBought": "Crediti spesi / acquistati",
+      "billed": "Fatturato",
+      "billedValue": "{eur} € in {months, plural, one {# mese} other {# mesi}}"
     },
     "creditAdjust": {
       "title": "Modifica crediti",

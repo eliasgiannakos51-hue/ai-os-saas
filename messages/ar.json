@@ -8536,7 +8536,13 @@
       "adjust": "تعديل",
       "refundBtn": "استرداد",
       "suspendBtn": "تعليق",
-      "unsuspendBtn": "إعادة تفعيل"
+      "unsuspendBtn": "إعادة تفعيل",
+      "signedUp": "التسجيل",
+      "lastPage": "آخر صفحة",
+      "pages": "الصفحات",
+      "spentBought": "الأرصدة المنفقة / المشتراة",
+      "billed": "المفوتر",
+      "billedValue": "{eur} € خلال {months, plural, zero {# شهر} one {شهر واحد} two {شهرين} few {# أشهر} many {# شهرًا} other {# شهر}}"
     },
     "creditAdjust": {
       "title": "تعديل الرصيد",

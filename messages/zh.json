@@ -8508,7 +8508,13 @@
       "adjust": "调整",
       "refundBtn": "退款",
       "suspendBtn": "暂停",
-      "unsuspendBtn": "恢复"
+      "unsuspendBtn": "恢复",
+      "signedUp": "注册时间",
+      "lastPage": "最后访问页面",
+      "pages": "页面数",
+      "spentBought": "已用 / 已购积分",
+      "billed": "已计费",
+      "billedValue": "{months} 个月共 {eur} €"
     },
     "creditAdjust": {
       "title": "调整积分",

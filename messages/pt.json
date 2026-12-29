@@ -3430,7 +3430,8 @@
         "learn": "Aprender",
         "contracts": "Contratos",
         "whiteboard": "Quadro branco",
-        "dashboards": "Painéis"
+        "dashboards": "Painéis",
+        "assistant": "Assistente"
       },
       "lines": {
         "site": "Um site a partir de uma descrição",
@@ -3471,7 +3472,8 @@
         "learn": "Lições, testes, cartões e planos de estudo",
         "contracts": "Rever, comparar e verificar com uma lista",
         "whiteboard": "Fluxos, organogramas e ideias em notas",
-        "dashboards": "Números e gráficos a partir dos seus dados"
+        "dashboards": "Números e gráficos a partir dos seus dados",
+        "assistant": "Fala com ele e trabalha por ti"
       },
       "comingSoonBadge": "Brevemente"
     },
@@ -5297,6 +5299,11 @@
           "a": "Vendas por mês do meu ficheiro",
           "b": "As despesas por categoria",
           "c": "Os meus melhores clientes"
+        },
+        "assistant": {
+          "a": "Abre as minhas publicações",
+          "b": "Cria uma imagem para um café à beira-mar",
+          "c": "Baixa o volume para 20"
         }
       }
     },
@@ -6412,6 +6419,77 @@
           "welcome": "Bem-vindo à equipa. Vou mostrar-lhe como começamos."
         }
       }
+    },
+    "assistant": {
+      "title": "Assistente",
+      "subtitle": "Fala com ele. Abre ferramentas, cria, pesquisa e trabalha no teu computador.",
+      "nameLabel": "Como deve chamar-se?",
+      "namePlaceholder": "ex. Max",
+      "nameSave": "Guardar",
+      "nameSaved": "A partir de agora, chama-o «{name}».",
+      "nameBad": "De 2 a 24 letras.",
+      "nameFailed": "O nome não foi guardado. Tenta de novo.",
+      "wakeHint": "Diz «Hey {name}…» ou carrega no botão e fala.",
+      "talk": "Falar",
+      "stopTalk": "Concluído",
+      "alwaysOn": "Ouve sempre",
+      "alwaysOff": "Ouve quando carregas",
+      "alwaysOnHint": "Acorda quando ouve «{name}», enquanto esta página estiver aberta.",
+      "hands": "Mãos",
+      "handsOn": "Mãos ativas",
+      "handsHint": "Aponta com o indicador, junta polegar e indicador para clicar, mantém a mão aberta para parar. A imagem da câmara nunca sai do teu dispositivo.",
+      "handsLoading": "A iniciar a câmara…",
+      "handsFailed": "A câmara não iniciou.",
+      "typePlaceholder": "Ou escreve aqui…",
+      "send": "Enviar",
+      "stop": "Parar",
+      "state": {
+        "idle": "Em espera",
+        "sleeping": "À espera do seu nome",
+        "listening": "A ouvir…",
+        "thinking": "A pensar…",
+        "working": "A trabalhar…",
+        "speaking": "A falar…",
+        "error": "Algo correu mal"
+      },
+      "say": {
+        "time": "São {time}.",
+        "date": "Hoje é {date}.",
+        "name": "Chamo-me {name}. Diz-me o que fazer.",
+        "hello": "Olá. O que faço?",
+        "thanks": "De nada."
+      },
+      "opening": "Vou abrir {tool}.",
+      "making": "Vou abrir {tool} com o teu pedido. Carrega no botão quando estiveres pronto.",
+      "stopped": "Parado.",
+      "computer": {
+        "ask": "Fazer isto no teu computador?",
+        "send": "Faz",
+        "cancel": "Cancelar",
+        "waiting": "Enviado. À espera do teu computador…",
+        "notPicked": "O teu computador ainda não o recebeu. O IOWork está aberto?",
+        "approve": "Carrega em Aprovar no teu computador.",
+        "running": "A fazer agora no teu computador…",
+        "done": "Feito.",
+        "refused": "O teu computador não o permitiu.",
+        "failed": "Não aconteceu: {reason}",
+        "failedPlain": "Não aconteceu.",
+        "expired": "O teu computador não respondeu a tempo.",
+        "noComputer": "Não vejo nenhum computador ligado. Abre o IOWork no teu Mac.",
+        "notOpen": "O controlo do computador ainda não está aberto para a tua conta.",
+        "unsupported": "Não encontrei forma de o fazer no computador.",
+        "openWeb": "Vou abrir {site}.",
+        "steps": "O que vai fazer"
+      },
+      "askFailed": "Não recebi resposta. Tenta de novo.",
+      "noCredits": "Não tens créditos suficientes.",
+      "noMic": "Este navegador não dá microfone a esta página. Escreve no campo.",
+      "you": "Tu",
+      "historyTitle": "Conversa",
+      "emptyHistory": "O que disserem aparece aqui.",
+      "macTitle": "As mãos em todo o computador",
+      "macBody": "Mover o ponteiro e clicar em todo o Mac com as mãos precisa da app IOWork; aqui, as mãos funcionam dentro do IONEXA.",
+      "settings": "Definições"
     }
   },
   "module": {

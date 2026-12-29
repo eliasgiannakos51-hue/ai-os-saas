@@ -9,5 +9,10 @@
 	     into the app's own Info.plist. -->
 	<key>NSAppSleepDisabled</key>
 	<true/>
+	<!-- The «Χέρια» window reads one hand from the camera (ui/hands.js,
+	     src/hand_control.rs, 2026-12-29). macOS shows this sentence when it
+	     asks; without it the camera is refused with no question at all. -->
+	<key>NSCameraUsageDescription</key>
+	<string>IOWork sees your hand to move the pointer when you turn Hands on. The picture stays on this Mac. / Το IOWork βλέπει το χέρι σου για να κουνά τον κέρσορα όταν ανοίγεις τα Χέρια. Η εικόνα μένει σε αυτό το Mac.</string>
 </dict>
 </plist>

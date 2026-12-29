@@ -218,6 +218,10 @@ const NO_HEADER_EXEMPT = new Map([
     "src/app/dashboard/iowork/page.tsx",
     "Pilot's screen since 2026-12-03 (components/pilot/pilot-shell.tsx), which carries its own title, a subtitle saying what it does and a «How it works» box saying what it does not, in ten languages. The IOWork tip moved into the computers panel it explains (components/iowork/iowork-devices.tsx, registered in lib/help-tips.ts).",
   ],
+  [
+    "src/app/dashboard/assistant/page.tsx",
+    "The Assistant (2026-12-29, components/assistant/assistant-shell.tsx): its own title (the name the person gave it), a line saying what it does and a hint line saying how to call it, in twelve languages; a tip would repeat them. Behind its switch, the Coming Soon screen otherwise.",
+  ],
   ...["whiteboard", "dashboards", "avatars"].map((slug) => [
     `src/app/dashboard/${slug}/page.tsx`,
     "A tool shell (2026-12-23), the same shape as Learn and Contracts below: its empty landing says what it does in a heading, one line and three examples, in ten languages, and the board's own hint line says how to drag, select and join; a tip would repeat them. Behind its switch, the Coming Soon screen otherwise.",

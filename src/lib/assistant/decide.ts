@@ -1,0 +1,175 @@
+/**
+ * WHAT THE ASSISTANT DOES WITH ONE SENTENCE — decided in code, for free,
+ * before any model is asked (the owner, 2026-12-29: «σαν τον Jarvis, να
+ * μιλάς και να κάνει πράγματα στον υπολογιστή και να ψάχνει»).
+ *
+ * The order, cheapest and safest first — the shape of Open Ultron's
+ * "instant commands" (github.com/codeWithNitish01/OpenUltron, Apache-2.0,
+ * credited in THIRD-PARTY-NOTICES.md), rewritten here for IONEXA's tools:
+ *
+ *   1. stop      «σταμάτα», "stop": silence and cancel, nothing else.
+ *   2. say       the time, the date, its own name, a greeting: answered
+ *                on the device, no model, no credits.
+ *   3. open      «άνοιξε τις Αναρτήσεις»: a tile of All tools, by its
+ *                name in Greek or English, accents and case ignored.
+ *   4. make      «φτιάξε μου εικόνα για…»: the tool that makes it, opened
+ *                with the request already in its field (the parameter each
+ *                tool reads, lib/nav/quick-jobs.ts) — nothing is spent
+ *                until the person presses that tool's own button.
+ *   5. computer  «άνοιξε το Safari», «χαμήλωσε την ένταση», «στον
+ *                υπολογιστή μου…»: handed to IOWork's own chain
+ *                (lib/pilot/intent.ts, then api/pilot/plan), where every
+ *                change waits for a press on the computer itself.
+ *   6. ask       everything else: a question for Chat, answered aloud.
+ *
+ * Pure and dependency-free: scripts/tests/assistant-decide.test.mjs runs
+ * it through the strict loader.
+ */
+
+export type ToolName = { key: string; href: string; labels: string[] };
+
+export type SayKey = "time" | "date" | "name" | "hello" | "thanks";
+
+export type Decision =
+  | { kind: "stop" }
+  | { kind: "say"; key: SayKey }
+  | { kind: "open"; key: string; href: string }
+  | { kind: "make"; key: string; href: string; text: string }
+  | { kind: "computer"; text: string }
+  | { kind: "ask"; text: string };
+
+/** Lower case, accents and punctuation gone, spaces single. */
+export function plain(text: string): string {
+  return text
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/ς/g, "σ")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+const GREEK_TO_LATIN: Record<string, string> = {
+  α: "a", β: "v", γ: "g", δ: "d", ε: "e", ζ: "z", η: "i", θ: "th", ι: "i", κ: "k", λ: "l", μ: "m",
+  ν: "n", ξ: "x", ο: "o", π: "p", ρ: "r", σ: "s", τ: "t", υ: "y", φ: "f", χ: "ch", ψ: "ps", ω: "o",
+};
+
+/** A Greek name in Latin letters, so «Ιόνεξα» and "Ionexa" are one name. */
+export function latin(text: string): string {
+  return [...plain(text)].map((ch) => GREEK_TO_LATIN[ch] ?? ch).join("")
+    // the spellings speech recognition and people use for the same sounds
+    .replace(/ks/g, "x").replace(/ou/g, "u").replace(/y/g, "i").replace(/h/g, "");
+}
+
+// ------------------------------------------------------------ the name
+
+export const DEFAULT_ASSISTANT_NAME = "Ionexa";
+export const NAME_MAX = 24;
+
+/** The name a person gives their assistant: 2-24 letters, spaces or dashes. */
+export function cleanAssistantName(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  const name = raw.replace(/\s+/g, " ").trim();
+  if (name.length < 2 || name.length > NAME_MAX) return null;
+  return /^[\p{L}][\p{L}\p{M} '-]*$/u.test(name) ? name : null;
+}
+
+const WAKE_LEADS = ["hey", "hi", "ok", "okay", "ei", "e", "eia", "geia"];
+
+/**
+ * Was the assistant called? "Hey Ionexa, …", «Έι Ιόνεξα …», "Ionexa …".
+ * Returns what was said after the name, or null when it was not called.
+ * Compared in Latin letters, so a Greek name heard by an English
+ * recogniser (and the reverse) still wakes it.
+ */
+export function heardName(text: string, name: string): string | null {
+  const want = latin(name).split(" ").filter(Boolean);
+  if (want.length === 0) return null;
+  const words = plain(text).split(" ");
+  const seen = words.map(latin);
+  for (let start = 0; start <= Math.min(2, seen.length - want.length); start++) {
+    const before = seen.slice(0, start);
+    if (!before.every((w) => WAKE_LEADS.includes(w))) continue;
+    if (want.every((w, i) => seen[start + i] === w)) return words.slice(start + want.length).join(" ").trim();
+  }
+  return null;
+}
+
+// ------------------------------------------------------------ the rules
+
+const STOP = /^(σταματα|σταματησε|σταμα|σκασε|ακυρο|ακυρωσε|αρκετα|φτανει|stop|cancel|enough|quiet|shut up|never ?mind)$/;
+const SAY: [SayKey, RegExp][] = [
+  ["time", /^(τι ωρα (ειναι|εχουμε)|ποια ειναι η ωρα|ωρα|what time is it|what s the time|time)$/],
+  ["date", /^(τι (μερα|ημερομηνια) (ειναι|εχουμε)( σημερα)?|ποια μερα ειναι( σημερα)?|τι μερα|what day is it( today)?|what s the date( today)?|what is the date( today)?|date)$/],
+  ["name", /^(πωσ σε λενε|ποιοσ εισαι|ποια εισαι|πωσ λεγεσαι|what s your name|what is your name|who are you)$/],
+  ["hello", /^(γεια( σου)?|καλημερα|καλησπερα|γεια χαρα|hello|hi|hey|good (morning|evening|afternoon))$/],
+  ["thanks", /^(ευχαριστω( πολυ)?|σ ευχαριστω|thanks|thank you|thx)$/],
+];
+
+const OPEN = /^(?:ανοιξε|ανοιξ|ανοιγε|πηγαινε|παμε|δειξε(?: μου)?|φερε(?: μου)?|open|go to|show(?: me)?|take me to)\s+(?:σ?(?:το|τα|την|τισ|τον|τουσ)\s+|στο\s+|στα\s+|στη\s+|στην\s+|the\s+|my\s+)?(.+)$/;
+
+/** A leading article, so «Τα δικά σου» and «άνοιξε τα δικά σου» meet. */
+const ARTICLE = /^(?:το|τα|τη|την|τισ|τον|τουσ|ο|η|οι|the|my) /;
+
+/**
+ * One of these words, as a whole word. NOT `\b`: in a JavaScript regex it
+ * is ASCII-only, so /\bεικονα\b/ never matches Greek
+ * (scripts/tests/untrusted-boundaries.test.mjs).
+ */
+function anyWord(alternatives: string): RegExp {
+  return new RegExp(`(?<![\\p{L}\\p{N}])(?:${alternatives})(?![\\p{L}\\p{N}])`, "u");
+}
+
+/** A job a tool makes, and where its field is filled from (lib/nav/quick-jobs.ts). */
+const MAKES: { key: string; href: string; param: string; words: RegExp }[] = [
+  { key: "image", href: "/dashboard/images", param: "ask", words: anyWord("εικονα|εικονεσ|φωτογραφια|φωτο|λογοτυπο|logo|αφισα|poster|image|picture|photo") },
+  { key: "site", href: "/dashboard/website-builder", param: "brief", words: anyWord("site|ιστοσελιδα|ιστοτοπο|σαιτ|website|landing") },
+  { key: "slides", href: "/dashboard/presentations", param: "brief", words: anyWord("παρουσιαση|διαφανειεσ|presentation|slides|deck") },
+  { key: "posts", href: "/dashboard/posts", param: "brief", words: anyWord("αναρτηση|αναρτησεισ|ποστ|post|posts|instagram|facebook|linkedin") },
+  { key: "document", href: "/dashboard/documents", param: "ask", words: anyWord("εγγραφο|προσφορα|επιστολη|γραμμα|βιογραφικο|cv|document|letter|offer|proposal") },
+  { key: "games", href: "/dashboard/games", param: "ask", words: anyWord("παιχνιδι|game") },
+  { key: "research", href: "/dashboard/deep-research", param: "brief", words: anyWord("ερευνα|research|αναλυση αγορασ|ανταγωνισμο|ανταγωνισμου") },
+];
+const MAKE_VERB = /^(?:μου\s+)?(?:φτιαξε|φτιαξ|κανε|γραψε|σχεδιασε|δημιουργησε|ετοιμασε|βγαλε|make|create|write|design|draw|generate|build|do)(?![\p{L}\p{N}])/u;
+
+/** Words that point at the computer itself rather than at IONEXA. */
+const COMPUTER = anyWord("υπολογιστη|υπολογιστησ|λαπτοπ|laptop|mac|pc|computer|desktop|επιφανεια εργασιασ|ενταση|volume|φακελο|φακελουσ|folder|αρχειο|αρχεια|file|files|screenshot|στιγμιοτυπο|dark mode|σκοτεινο|κλεισε|close|quit|safari|chrome|finder|spotify|youtube|word|excel|mail|downloads|ληψεισ");
+
+/**
+ * Decide what one sentence asks for. `tools` is All tools' tiles with
+ * their names in the languages the person may speak.
+ */
+export function decide(said: string, tools: ToolName[]): Decision {
+  const text = said.trim();
+  const p = plain(text);
+  if (!p) return { kind: "ask", text };
+  if (STOP.test(p)) return { kind: "stop" };
+  for (const [key, re] of SAY) if (re.test(p)) return { kind: "say", key };
+
+  const opening = p.match(OPEN);
+  if (opening) {
+    // the only capturing group: what was asked to be opened
+    const wanted = (opening[1] ?? "").trim();
+    const bare = (x: string) => plain(x).replace(ARTICLE, "");
+    const tool = tools.find((t) => t.labels.some((l) => bare(l) === bare(wanted) || latin(bare(l)) === latin(bare(wanted))));
+    if (tool) return { kind: "open", key: tool.key, href: tool.href };
+    // «άνοιξε το Safari»: not one of ours — the computer's.
+    return { kind: "computer", text };
+  }
+
+  if (MAKE_VERB.test(p) && !COMPUTER.test(p)) {
+    const make = MAKES.find((m) => m.words.test(p));
+    if (make) return { kind: "make", key: make.key, href: `${make.href}?${make.param}=${encodeURIComponent(text)}`, text };
+  }
+
+  if (COMPUTER.test(p)) return { kind: "computer", text };
+  return { kind: "ask", text };
+}
+
+/** The sentence the device itself says for an instant answer. */
+export function sayVars(key: SayKey, now: Date, locale: string, name: string): Record<string, string> {
+  if (key === "time") return { time: now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" }) };
+  if (key === "date") return { date: now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }) };
+  return { name };
+}

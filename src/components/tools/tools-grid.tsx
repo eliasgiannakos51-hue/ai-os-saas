@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { LayoutGrid, Pin, PinOff, Search, type LucideIcon } from "lucide-react";
+import { LayoutGrid, Pin, PinOff, Search, type LucideIcon, AudioLines } from "lucide-react";
 import { ALL_SIDEBAR_GROUPS, MAIN_SIDEBAR_GROUPS, sidebarGroups, type SidebarItem } from "@/lib/sidebar-nav";
 import { ITEM_LABEL_KEYS } from "@/lib/sidebar-label-keys";
 import { filterAndRankCandidates } from "@/lib/command-palette-match";
@@ -32,6 +32,7 @@ const ROWLESS_ICONS: Record<string, LucideIcon> = {
   "/dashboard/avatars": UserRound,
   "/dashboard/audio": Music,
   "/dashboard/iowork": Laptop,
+  "/dashboard/assistant": AudioLines,
   "/dashboard/sheets": Sheet,
   "/dashboard/learn": GraduationCap,
   "/dashboard/contracts": FileSignature,
@@ -79,6 +80,7 @@ const TOOL_ACCENT: Partial<Record<string, [string, string]>> = {
   "/dashboard/agents":         ["59 130 246",  "96 165 250"],   // blue
   "/dashboard/automation":     ["139 92 246",  "167 139 250"],  // violet
   "/dashboard/iowork":         ["99 102 241",  "129 140 248"],  // indigo
+  "/dashboard/assistant":      ["14 165 233",  "56 189 248"],   // sky
   // ΜΑΘΕ
   "/dashboard/learn":          ["245 158 11",  "252 211 77"],   // amber (a lamp)
   // ΟΡΓΑΝΩΣΕ
@@ -173,6 +175,7 @@ export function ToolsGrid({ isOwner, pinned = [], live = [] }: { isOwner: boolea
     automations: t("names.automations"),
     notes: t("names.notes"),
     iowork: t("names.iowork"),
+    assistant: t("names.assistant"),
     projects: t("names.projects"),
     files: t("names.files"),
     goals: t("names.goals"),
@@ -215,6 +218,7 @@ export function ToolsGrid({ isOwner, pinned = [], live = [] }: { isOwner: boolea
     automations: t("lines.automations"),
     notes: t("lines.notes"),
     iowork: t("lines.iowork"),
+    assistant: t("lines.assistant"),
     projects: t("lines.projects"),
     files: t("lines.files"),
     goals: t("lines.goals"),

@@ -1,7 +1,14 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "default",
-  "description": "The app's own window only. No file system, shell or HTTP permission is given to the page: every action goes through the Rust commands in src/main.rs, which go through iowork-core.",
-  "windows": ["main", "overlay"],
-  "permissions": ["core:default", "dialog:default"]
+  "description": "The app's own window only. No file system, shell or HTTP permission is given to the page: every action goes through the Rust commands in src/main.rs, which go through iowork-core. The hands window (ui/hands.html) gets the same: its camera picture stays in the page, and only a point and a button state reach src/hand_control.rs.",
+  "windows": [
+    "main",
+    "overlay",
+    "hands"
+  ],
+  "permissions": [
+    "core:default",
+    "dialog:default"
+  ]
 }

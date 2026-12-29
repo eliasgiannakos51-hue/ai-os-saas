@@ -1,0 +1,77 @@
+// THE ASSISTANT'S FIRST DECISION, ON REAL SENTENCES (src/lib/assistant/decide.ts).
+//
+// What it does with one sentence decides whether a model is paid for,
+// whether a tool opens, and whether the computer is touched — so every
+// branch is held here on the way people actually say it: Greek with and
+// without accents, English, a name heard by a recogniser of the other
+// language.
+//
+// Run: node scripts/tests/assistant-decide.test.mjs
+import { readFileSync } from "node:fs";
+import { loadTs } from "./load-ts.mjs";
+
+const D = await loadTs("src/lib/assistant/decide.ts");
+const { ALL_TOOLS } = await loadTs("src/lib/nav/all-tools.ts");
+const el = JSON.parse(readFileSync("messages/el.json", "utf8")).dashboard.tools.names;
+const en = JSON.parse(readFileSync("messages/en.json", "utf8")).dashboard.tools.names;
+const TOOLS = ALL_TOOLS.map((t) => ({ key: t.name, href: t.href, labels: [el[t.name], en[t.name]].filter(Boolean) }));
+
+let pass = 0;
+const failures = [];
+function check(name, cond, detail) {
+  if (cond) { pass++; console.log(`  PASS  ${name}`); }
+  else { failures.push(name); console.log(`  FAIL  ${name}${detail === undefined ? "" : `\n        ${detail}`}`); }
+}
+const kind = (s) => D.decide(s, TOOLS).kind;
+const show = (s) => JSON.stringify(D.decide(s, TOOLS));
+
+// 1. stop
+for (const s of ["Σταμάτα", "σταματα!", "Stop", "άκυρο"]) check(`«${s}» stops`, kind(s) === "stop", show(s));
+
+// 2. instant answers, no model
+check("«Τι ώρα είναι;» is answered on the device", show("Τι ώρα είναι;") === JSON.stringify({ kind: "say", key: "time" }));
+check("«τι μέρα είναι σήμερα» too", D.decide("τι μέρα είναι σήμερα", TOOLS).key === "date");
+check("\"what's your name\" too", D.decide("What's your name?", TOOLS).key === "name");
+check("«ευχαριστώ πολύ» too", D.decide("Ευχαριστώ πολύ!", TOOLS).key === "thanks");
+check("...but a question about time is a question", kind("τι ώρα ανοίγει το φαρμακείο;") === "ask", show("τι ώρα ανοίγει το φαρμακείο;"));
+
+// 3. a tile by its name
+const open = D.decide("Άνοιξε τις Αναρτήσεις", TOOLS);
+check("«Άνοιξε τις Αναρτήσεις» opens Posts", open.kind === "open" && open.href === "/dashboard/posts", JSON.stringify(open));
+check("\"open the whiteboard\" opens the Whiteboard", D.decide("open the whiteboard", TOOLS).href === "/dashboard/whiteboard", show("open the whiteboard"));
+check("«πήγαινε στη Μάθηση» opens Learn", D.decide("πήγαινε στη Μάθηση", TOOLS).href === "/dashboard/learn", show("πήγαινε στη Μάθηση"));
+for (const lang of [["Greek", el, "άνοιξε"], ["English", en, "open"]]) {
+  const [label, names, verb] = lang;
+  const missed = TOOLS.filter((t) => D.decide(`${verb} ${names[t.key]}`, TOOLS).href !== t.href);
+  check(`every tile can be opened by its ${label} name`, missed.length === 0, missed.map((t) => names[t.key]).join(", "));
+}
+
+// 4. a job for a tool, with the request carried
+const img = D.decide("Φτιάξε μου μια εικόνα για καφετέρια στη θάλασσα", TOOLS);
+check("«φτιάξε μου μια εικόνα…» opens Image with the request in its field",
+  img.kind === "make" && img.href === `/dashboard/images?ask=${encodeURIComponent("Φτιάξε μου μια εικόνα για καφετέρια στη θάλασσα")}`, JSON.stringify(img));
+check("«κάνε μια παρουσίαση…» opens Slides with ?brief=", D.decide("κάνε μια παρουσίαση για τα έσοδα", TOOLS).href.startsWith("/dashboard/presentations?brief="));
+check("\"make me a website for a bakery\" opens Site", D.decide("make me a website for a bakery", TOOLS).href.startsWith("/dashboard/website-builder?brief="));
+check("«κάνε έρευνα για τον ανταγωνισμό» opens Deep research", D.decide("κάνε έρευνα για τον ανταγωνισμό", TOOLS).href.startsWith("/dashboard/deep-research?brief="));
+
+// 5. the computer's own
+for (const s of ["Άνοιξε το Safari", "χαμήλωσε την ένταση στο 20", "φτιάξε φάκελο Τιμολόγια στην επιφάνεια εργασίας", "close Spotify"]) {
+  check(`«${s}» goes to the computer`, kind(s) === "computer", show(s));
+}
+check("«φτιάξε φάκελο» is the computer's, not a tool's", kind("φτιάξε ένα αρχείο με τις τιμές στον υπολογιστή") === "computer");
+
+// 6. everything else is a question
+for (const s of ["Ποια είναι η πρωτεύουσα της Αυστραλίας;", "πες μου τα νέα για την αγορά ακινήτων", "how do I raise prices without losing customers"]) {
+  check(`«${s}» is asked`, kind(s) === "ask", show(s));
+}
+
+// the name
+check("\"Hey Ionexa, open notes\" wakes it, with the rest kept", D.heardName("Hey Ionexa, open notes", "Ionexa") === "open notes");
+check("«Έι Ιόνεξα τι ώρα είναι» wakes «Ionexa» (Greek heard, Latin name)", D.heardName("Έι Ιόνεξα τι ώρα είναι", "Ionexa") === "τι ωρα ειναι");
+check("«Μάξ, άνοιξε το Safari» wakes «Max»", D.heardName("Μαξ άνοιξε το Safari", "Max") === "ανοιξε το safari");
+check("a sentence that merely contains the name does not", D.heardName("I told Ionexa yesterday", "Ionexa") === null);
+check("a two-word name must be said whole", D.heardName("hey Mister", "Mister Fox") === null && D.heardName("hey mister fox stop", "Mister Fox") === "stop");
+check("names: 2-24 letters, no symbols", D.cleanAssistantName(" Ελένη ") === "Ελένη" && D.cleanAssistantName("J") === null && D.cleanAssistantName("<b>x</b>") === null && D.cleanAssistantName("a".repeat(25)) === null);
+
+console.log(failures.length ? `\nFAILURES: ${failures.length}\n${failures.join("\n")}` : `\nALL PASS: ${pass} passed, 0 failed`);
+process.exit(failures.length ? 1 : 0);

@@ -55,6 +55,7 @@ export const NAV_RETENTION_DAYS = 90;
  * redirect.
  */
 export const NAV_STATIC_SEGMENTS: readonly string[] = [
+  "assistant",
   "admin",
   "affiliate",
   "agents",

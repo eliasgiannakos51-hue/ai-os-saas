@@ -1,0 +1,435 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useLocale, useTranslations } from "next-intl";
+import { Hand, Mic, MicOff, Send, Settings2, Square } from "lucide-react";
+import { createClient } from "@/lib/supabase/client";
+import { useCredits } from "@/components/credits/credits-context";
+import { useRecorder } from "@/components/voice/use-recorder";
+import { useVoiceAvailability } from "@/components/voice/voice-availability";
+import { readNdjsonStream } from "@/lib/ndjson-stream";
+import { resolveBrowserTimeZone } from "@/lib/agents/cron-expression";
+import { MAX_SPEAK_CHARS } from "@/lib/voice/voice-pricing";
+import { cleanAssistantName, decide, heardName, plain, sayVars, type ToolName } from "@/lib/assistant/decide";
+import { follow, planFor, send, stop as stopJob, type Device, type JobStatus } from "@/lib/assistant/computer-client";
+import type { Point } from "@/lib/assistant/gestures";
+import { OrbCanvas, type OrbDrive } from "@/components/assistant/orb-canvas";
+import { useSpeech } from "@/components/assistant/use-speech";
+import { useHands } from "@/components/assistant/use-hands";
+
+type Phase = "idle" | "sleeping" | "listening" | "thinking" | "working" | "speaking" | "error";
+type Line = { id: number; who: "you" | "assistant"; text: string };
+type Pending = { command: { kind: string; args: unknown }; steps: string[]; device: Device };
+
+/** After the name alone («Hey Ionexa»), the next sentence is the command, for this long. */
+const AWAKE_MS = 8000;
+const YES = /^(ναι|ναι κανε το|κανε το|καντο|οκ|οκει|εντάξει|ενταξει|προχωρα|yes|yeah|yep|ok|okay|do it|go ahead|sure)$/;
+const NO = /^(οχι|ακυρο|ασ το|ασ το|μη|no|nope|cancel|don t|never mind)$/;
+
+/**
+ * THE ASSISTANT (the owner, 2026-12-29, after videos of «Jarvis» builds):
+ * the orb in the middle; speak (or type) and it answers aloud, opens
+ * tools, fills them, and asks the computer through IOWork. Every decision
+ * is lib/assistant/decide.ts's, before any model is paid for; computer
+ * jobs are lib/assistant/computer-client.ts's, on IOWork's own wire.
+ */
+export function AssistantShell({ initialName, tools, toolLabels }: { initialName: string; tools: ToolName[]; toolLabels: Record<string, string> }) {
+  const t = useTranslations("dashboard.assistant");
+  const tChat = useTranslations("dashboard.chat");
+  const locale = useLocale();
+  const router = useRouter();
+  const { refresh: refreshCredits, reportUsage } = useCredits();
+  const voice = useVoiceAvailability();
+
+  const [name, setName] = useState(initialName);
+  const [nameDraft, setNameDraft] = useState(initialName);
+  const [nameNote, setNameNote] = useState<string | null>(null);
+  const [showSettings, setShowSettings] = useState(false);
+  const [alwaysOn, setAlwaysOn] = useState(false);
+  const [phase, setPhase] = useState<Phase>("idle");
+  const [interim, setInterim] = useState("");
+  const [lines, setLines] = useState<Line[]>([]);
+  const [typed, setTyped] = useState("");
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [job, setJob] = useState<{ id: string; status: JobStatus } | null>(null);
+  const [pointer, setPointer] = useState<{ p: Point; pressed: boolean } | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const drive = useRef<OrbDrive>({ phase: "idle", working: false, effort: "normal", level: 0, wakeAt: -Infinity, doneAt: -Infinity, errorAt: -Infinity });
+  const conversationId = useRef<string | null>(null);
+  const awakeUntil = useRef(0);
+  const cancelled = useRef(false);
+  const lineId = useRef(0);
+  const pendingRef = useRef<Pending | null>(null);
+  pendingRef.current = pending;
+  const jobRef = useRef(job);
+  jobRef.current = job;
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const historyEnd = useRef<HTMLDivElement>(null);
+  const handleRef = useRef<(text: string, viaName: boolean) => void>(() => {});
+
+  const add = useCallback((who: Line["who"], text: string) => {
+    lineId.current += 1;
+    const id = lineId.current;
+    setLines((all) => [...all.slice(-40), { id, who, text }]);
+  }, []);
+
+  const speech = useSpeech(locale, {
+    onFinal: (text) => { setInterim(""); handleRef.current(text, true); },
+    onInterim: (text) => setInterim(text),
+    onDenied: () => setNotice(t("noMic")),
+  });
+
+  const rest = useCallback(() => setPhase(alwaysOn ? "sleeping" : "idle"), [alwaysOn]);
+
+  /** Says it, shows it, and goes back to waiting. */
+  const reply = useCallback(async (text: string) => {
+    add("assistant", text);
+    setPhase("speaking");
+    await speech.say(text.slice(0, MAX_SPEAK_CHARS));
+    drive.current.doneAt = performance.now();
+    rest();
+  }, [add, rest, speech]);
+
+  const fail = useCallback(async (text: string) => {
+    drive.current.errorAt = performance.now();
+    await reply(text);
+  }, [reply]);
+
+  const stopAll = useCallback(async () => {
+    cancelled.current = true;
+    speech.hush();
+    setPending(null);
+    const running = jobRef.current;
+    if (running) await stopJob(running.id);
+    setJob(null);
+    await reply(t("stopped"));
+  }, [reply, speech, t]);
+
+  // ------------------------------------------------------------ the computer
+  const runJob = useCallback(async (p: Pending) => {
+    setPending(null);
+    setPhase("working");
+    const sent = await send(p.device, p.command);
+    if ("code" in sent) return fail(t("computer.failed", { reason: sent.code }));
+    setJob({ id: sent.id, status: "waiting" });
+    await reply(t("computer.waiting"));
+    setPhase("working");
+    cancelled.current = false;
+    const end = await follow(sent.id, (status, reason) => {
+      setJob({ id: sent.id, status });
+      if (status === "approve") void reply(t("computer.approve"));
+      if (status === "notPicked") void reply(t("computer.notPicked"));
+      if (status === "failed") void fail(reason ? t("computer.failed", { reason }) : t("computer.failedPlain"));
+    }, () => cancelled.current);
+    setJob(null);
+    if (end === "done") await reply(t("computer.done"));
+    else if (end === "refused") await fail(t("computer.refused"));
+    else if (end === "expired") await fail(t("computer.expired"));
+  }, [fail, reply, t]);
+
+  const toComputer = useCallback(async (text: string) => {
+    setPhase("thinking");
+    drive.current.effort = "normal";
+    const planned = await planFor(text);
+    if (!planned.ok) {
+      if (planned.reason === "no_credits") return fail(t("noCredits"));
+      if (planned.reason === "not_enabled") return fail(t("computer.notOpen"));
+      return fail(t("askFailed"));
+    }
+    refreshCredits();
+    const plan = planned.plan;
+    if (plan.kind === "open") {
+      window.open(plan.url, "_blank", "noopener,noreferrer");
+      return reply(t("computer.openWeb", { site: plan.appLabel }));
+    }
+    if (plan.kind === "computer") {
+      if (!planned.device) return fail(t("computer.noComputer"));
+      setPending({ command: plan.command, steps: plan.stepText, device: planned.device });
+      return reply(t("computer.ask"));
+    }
+    return fail(t("computer.unsupported"));
+  }, [fail, refreshCredits, reply, t]);
+
+  // ------------------------------------------------------------ a question
+  const ask = useCallback(async (text: string) => {
+    setPhase("thinking");
+    drive.current.effort = text.length > 120 ? "hard" : "normal";
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, conversationId: conversationId.current, timeZone: resolveBrowserTimeZone() }),
+    }).catch(() => null);
+    if (!res) return fail(t("askFailed"));
+    if (!(res.headers.get("content-type") ?? "").includes("application/x-ndjson") || !res.body) {
+      return fail(res.status === 402 ? t("noCredits") : t("askFailed"));
+    }
+    let answer = "";
+    const { interrupted } = await readNdjsonStream(res.body, (event) => {
+      if (event.type === "meta" && typeof event.conversationId === "string") conversationId.current = event.conversationId;
+      else if (event.type === "delta" && typeof event.text === "string") answer += event.text;
+    });
+    refreshCredits();
+    // A cut answer is said as far as it arrived, and said to be cut;
+    // nothing at all is said as that (the same two sentences as Chat).
+    if (!answer.trim()) return fail(interrupted ? tChat("streamInterrupted") : t("askFailed"));
+    if (interrupted) setNotice(tChat("streamInterruptedPartial"));
+    await reply(answer.trim());
+  }, [fail, refreshCredits, reply, t, tChat]);
+
+  // ------------------------------------------------------------ one sentence
+  const run = useCallback(async (command: string) => {
+    const said = command.trim();
+    if (!said) return;
+    add("you", said);
+    cancelled.current = false;
+    // A job waiting for a yes takes the next sentence as the answer.
+    const waiting = pendingRef.current;
+    if (waiting) {
+      const p = plain(said);
+      if (YES.test(p)) return runJob(waiting);
+      if (NO.test(p)) { setPending(null); return reply(t("stopped")); }
+    }
+    const d = decide(said, tools);
+    switch (d.kind) {
+      case "stop": return stopAll();
+      case "say": {
+        const v = sayVars(d.key, new Date(), locale, name);
+        const said = { time: t("say.time", v), date: t("say.date", v), name: t("say.name", v), hello: t("say.hello"), thanks: t("say.thanks") };
+        return reply(said[d.key]);
+      }
+      case "open":
+        await reply(t("opening", { tool: toolLabels[d.key] ?? d.key }));
+        return router.push(d.href);
+      case "make":
+        await reply(t("making", { tool: toolLabels[d.key] ?? d.key }));
+        return router.push(d.href);
+      case "computer": return toComputer(d.text);
+      case "ask": return ask(d.text);
+    }
+  }, [add, ask, locale, name, reply, router, runJob, stopAll, t, toComputer, toolLabels, tools]);
+
+  handleRef.current = (text: string, viaVoice: boolean) => {
+    if (!viaVoice || !alwaysOn) {
+      if (viaVoice) speech.stopListening();
+      void run(text);
+      return;
+    }
+    // Always listening: only what follows its name is for it.
+    const now = performance.now();
+    if (now < awakeUntil.current) { awakeUntil.current = 0; void run(text); return; }
+    const after = heardName(text, name);
+    if (after === null) return;
+    drive.current.wakeAt = now;
+    if (after) void run(after);
+    else { awakeUntil.current = now + AWAKE_MS; setPhase("listening"); }
+  };
+
+  // ------------------------------------------------------------ ears
+  const recorder = useRecorder({
+    autoStopOnSilence: true,
+    onResult: async ({ blob, seconds }) => {
+      setPhase("thinking");
+      const form = new FormData();
+      form.append("audio", blob, "clip");
+      form.append("seconds", String(seconds));
+      form.append("locale", locale);
+      const res = await fetch("/api/voice/transcribe", { method: "POST", body: form }).catch(() => null);
+      const stt = res ? ((await res.json().catch(() => null)) as { ok?: boolean; text?: string } | null) : null;
+      if (stt) void reportUsage(stt);
+      if (!stt?.ok || !stt.text?.trim()) return fail(t("askFailed"));
+      void run(stt.text);
+    },
+    onError: () => { setNotice(t("noMic")); rest(); },
+  });
+
+  const canRecord = voice.transcribeAvailable;
+  const talk = () => {
+    setNotice(null);
+    if (phase === "speaking") speech.hush();
+    if (speech.supported) {
+      if (speech.listening && !alwaysOn) { speech.stopListening(); rest(); return; }
+      speech.listen(false);
+      setPhase("listening");
+      return;
+    }
+    if (canRecord) {
+      if (recorder.recording) { recorder.stop(); return; }
+      void recorder.start();
+      setPhase("listening");
+      return;
+    }
+    setNotice(t("noMic"));
+  };
+
+  useEffect(() => {
+    if (!speech.supported) return;
+    if (alwaysOn) { speech.listen(true); setPhase((p) => (p === "idle" ? "sleeping" : p)); }
+    else { speech.stopListening(); setPhase((p) => (p === "sleeping" ? "idle" : p)); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the listener follows the toggle only
+  }, [alwaysOn, speech.supported]);
+
+  // ------------------------------------------------------------ hands
+  const hands = useHands({
+    point: (p) => setPointer(p ? { p, pressed: false } : null),
+    pinch: (p) => {
+      setPointer({ p, pressed: true });
+      // A pinch is a click where the pointer is — on IONEXA's own page.
+      const el = document.elementFromPoint(p.x * window.innerWidth, p.y * window.innerHeight);
+      const target = el?.closest<HTMLElement>("button, a, input, textarea, select, [role=button]");
+      if (!target) return;
+      if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) target.focus();
+      else target.click();
+    },
+    release: () => setPointer((cur) => (cur ? { ...cur, pressed: false } : cur)),
+    palm: () => { void stopAll(); },
+  });
+  const toggleHands = () => {
+    if (hands.state === "on" || hands.state === "loading") hands.stop();
+    else if (videoRef.current) void hands.start(videoRef.current);
+  };
+
+  // ------------------------------------------------------------ the name
+  const saveName = async () => {
+    const clean = cleanAssistantName(nameDraft);
+    if (!clean) return setNameNote(t("nameBad"));
+    const { error } = await createClient().auth.updateUser({ data: { assistant_name: clean } });
+    if (error) return setNameNote(t("nameFailed"));
+    setName(clean);
+    setNameNote(t("nameSaved", { name: clean }));
+  };
+
+  // ------------------------------------------------------------ the orb's drive
+  useEffect(() => {
+    const d = drive.current;
+    d.phase = phase === "listening" ? "listening" : phase === "speaking" ? "speaking" : phase === "thinking" || phase === "working" ? "thinking" : "idle";
+    d.working = phase === "working";
+  }, [phase]);
+  useEffect(() => {
+    // Browser voices expose no audio stream: a soft synthetic level while it speaks.
+    let raf = 0;
+    const tick = (ms: number) => {
+      raf = requestAnimationFrame(tick);
+      drive.current.level = phase === "speaking" ? 0.35 + 0.25 * Math.sin(ms / 90) * Math.sin(ms / 233) : phase === "listening" ? (interim ? 0.6 : 0.2) : 0;
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [phase, interim]);
+  useEffect(() => { historyEnd.current?.scrollIntoView({ block: "end" }); }, [lines, pending]);
+
+  const listeningNow = speech.listening || recorder.recording;
+  const status = {
+    idle: t("state.idle"), sleeping: t("state.sleeping"), listening: t("state.listening"), thinking: t("state.thinking"),
+    working: t("state.working"), speaking: t("state.speaking"), error: t("state.error"),
+  }[phase];
+
+  return (
+    // On a phone the screen scrolls: the orb and its controls keep their
+    // height and the conversation sits below them (2026-12-29: in a column
+    // that could not scroll, a full conversation covered the field and Send).
+    <div className="relative flex h-full flex-col gap-4 overflow-y-auto md:flex-row md:overflow-hidden" data-testid="assistant-shell" data-phase={phase}>
+      {/* THE ORB AND THE CONTROLS */}
+      <section className="flex min-h-[540px] flex-none flex-col items-center justify-between gap-3 rounded-card bg-workspace p-4 md:min-h-0 md:flex-1">
+        <header className="flex w-full items-start justify-between gap-2">
+          <div className="min-w-0">
+            <h1 className="text-lg font-semibold text-foreground">{name}</h1>
+            <p className="text-xs text-muted">{t("subtitle")}</p>
+          </div>
+          <button type="button" onClick={() => setShowSettings((s) => !s)} aria-expanded={showSettings} aria-label={t("settings")} data-testid="assistant-settings" className="rounded-item p-2 text-muted hover:bg-panel-hover hover:text-foreground">
+            <Settings2 className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </header>
+
+        {showSettings && (
+          <form onSubmit={(e) => { e.preventDefault(); void saveName(); }} className="w-full max-w-sm space-y-2 rounded-card bg-panel p-3" data-testid="assistant-name-form">
+            <label className="block text-xs font-medium text-foreground" htmlFor="assistant-name">{t("nameLabel")}</label>
+            <div className="flex gap-2">
+              <input id="assistant-name" value={nameDraft} maxLength={24} onChange={(e) => setNameDraft(e.target.value)} placeholder={t("namePlaceholder")} className="min-w-0 flex-1 rounded-item bg-input px-2 py-1.5 text-sm" />
+              <button type="submit" className="rounded-item bg-foreground px-3 py-1.5 text-sm font-medium text-background">{t("nameSave")}</button>
+            </div>
+            {nameNote && <p className="text-xs text-muted" role="status">{nameNote}</p>}
+          </form>
+        )}
+
+        <div className="relative min-h-[180px] w-full flex-1">
+          <OrbCanvas drive={drive} />
+        </div>
+
+        <div className="flex w-full flex-col items-center gap-3">
+          <p className="min-h-[1.25rem] text-center text-sm text-muted" role="status" aria-live="polite" data-testid="assistant-status">
+            {interim ? `“${interim}”` : status}
+          </p>
+          <p className="text-center text-xs text-muted">{alwaysOn ? t("alwaysOnHint", { name }) : t("wakeHint", { name })}</p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            <button type="button" onClick={talk} data-testid="assistant-talk" aria-pressed={listeningNow} className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors ${listeningNow ? "bg-button text-button-ink ring-2 ring-foreground" : "bg-button text-button-ink"}`}>
+              {listeningNow ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
+              {listeningNow ? t("stopTalk") : t("talk")}
+            </button>
+            <button type="button" onClick={() => void stopAll()} data-testid="assistant-stop" className="flex items-center gap-2 rounded-full bg-panel px-4 py-2.5 text-sm text-foreground hover:bg-panel-hover">
+              <Square className="h-3.5 w-3.5" aria-hidden="true" />{t("stop")}
+            </button>
+            {speech.supported && (
+              <button type="button" onClick={() => setAlwaysOn((v) => !v)} aria-pressed={alwaysOn} data-testid="assistant-always" className={`rounded-full px-4 py-2.5 text-sm ${alwaysOn ? "bg-foreground text-background" : "bg-panel text-muted hover:bg-panel-hover"}`}>
+                {alwaysOn ? t("alwaysOn") : t("alwaysOff")}
+              </button>
+            )}
+            <button type="button" onClick={toggleHands} aria-pressed={hands.state === "on"} data-testid="assistant-hands" className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm ${hands.state === "on" ? "bg-foreground text-background" : "bg-panel text-muted hover:bg-panel-hover"}`}>
+              <Hand className="h-4 w-4" aria-hidden="true" />
+              {hands.state === "loading" ? t("handsLoading") : hands.state === "on" ? t("handsOn") : t("hands")}
+            </button>
+          </div>
+          {hands.state === "on" && <p className="max-w-md text-center text-xs text-muted">{t("handsHint")}</p>}
+          {hands.state === "failed" && <p className="text-center text-xs text-danger" role="alert">{t("handsFailed")}</p>}
+          {notice && <p className="text-center text-xs text-warning" role="alert" data-testid="assistant-notice">{notice}</p>}
+          <form onSubmit={(e) => { e.preventDefault(); const v = typed; setTyped(""); void run(v); }} className="flex w-full max-w-lg gap-2">
+            <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={t("typePlaceholder")} data-testid="assistant-input" className="min-w-0 flex-1 rounded-full bg-input px-4 py-2 text-sm" />
+            <button type="submit" aria-label={t("send")} data-testid="assistant-send" className="rounded-full bg-panel-hover p-2.5 text-foreground disabled:opacity-40" disabled={!typed.trim()}>
+              <Send className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </form>
+        </div>
+      </section>
+
+      {/* THE CONVERSATION */}
+      <aside className="flex max-h-[60dvh] min-h-[220px] flex-none flex-col rounded-card bg-panel md:max-h-none md:min-h-0 md:w-80" aria-label={t("historyTitle")}>
+        <h2 className="px-3 pt-3 text-xs font-medium uppercase tracking-wide text-muted">{t("historyTitle")}</h2>
+        <div className="min-h-0 flex-1 space-y-2 overflow-y-auto p-3 text-sm" data-testid="assistant-history">
+          {lines.length === 0 && <p className="text-xs text-muted">{t("emptyHistory")}</p>}
+          {lines.map((l) => (
+            <p key={l.id} className={l.who === "you" ? "text-muted" : "text-foreground"} data-who={l.who}>
+              <span className="me-1 text-xs font-medium">{l.who === "you" ? t("you") : name}:</span>{l.text}
+            </p>
+          ))}
+          {pending && (
+            <div className="space-y-2 rounded-item bg-workspace p-2" data-testid="assistant-pending">
+              <p className="text-xs font-medium">{t("computer.steps")} — {pending.device.label}</p>
+              <ol className="list-decimal ps-4 text-xs text-muted">{pending.steps.map((s, i) => <li key={i}>{s}</li>)}</ol>
+              <div className="flex gap-2">
+                <button type="button" onClick={() => void runJob(pending)} data-testid="assistant-confirm" className="rounded-item bg-panel-hover px-3 py-1 text-xs font-medium text-foreground ring-1 ring-foreground">{t("computer.send")}</button>
+                <button type="button" onClick={() => { setPending(null); void reply(t("stopped")); }} className="rounded-item bg-panel-hover px-3 py-1 text-xs">{t("computer.cancel")}</button>
+              </div>
+            </div>
+          )}
+          {job && <p className="text-xs text-foreground" data-testid="assistant-job">{job.status === "approve" ? t("computer.approve") : job.status === "running" ? t("computer.running") : job.status === "notPicked" ? t("computer.notPicked") : t("computer.waiting")}</p>}
+          <div ref={historyEnd} />
+        </div>
+        <div className="p-3">
+          <p className="text-xs font-medium text-foreground">{t("macTitle")}</p>
+          <p className="text-xs text-muted">{t("macBody")}</p>
+        </div>
+      </aside>
+
+      {/* THE CAMERA (only while «Χέρια» is on) AND THE HAND'S POINTER */}
+      <video ref={videoRef} muted playsInline className={`pointer-events-none absolute bottom-3 start-3 w-32 -scale-x-100 rounded-item ${hands.state === "on" ? "" : "hidden"}`} />
+      {pointer && (
+        <span
+          aria-hidden="true"
+          data-testid="assistant-pointer"
+          className={`pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-foreground transition-[width,height] duration-100 ${pointer.pressed ? "bg-foreground/80" : "bg-foreground/15"}`}
+          style={{ left: `${pointer.p.x * 100}vw`, top: `${pointer.p.y * 100}vh`, width: pointer.pressed ? 14 : 26, height: pointer.pressed ? 14 : 26 }}
+        />
+      )}
+    </div>
+  );
+}

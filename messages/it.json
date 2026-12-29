@@ -3430,7 +3430,8 @@
         "learn": "Impara",
         "contracts": "Contratti",
         "whiteboard": "Lavagna",
-        "dashboards": "Dashboard"
+        "dashboards": "Dashboard",
+        "assistant": "Assistente"
       },
       "lines": {
         "site": "Un sito da una descrizione",
@@ -3471,7 +3472,8 @@
         "learn": "Lezioni, verifiche, flashcard e piani di studio",
         "contracts": "Rivedi, confronta e verifica con una lista",
         "whiteboard": "Flussi, organigrammi e idee su foglietti",
-        "dashboards": "Numeri e grafici dai tuoi dati"
+        "dashboards": "Numeri e grafici dai tuoi dati",
+        "assistant": "Parlagli e lavora per te"
       },
       "comingSoonBadge": "Presto"
     },
@@ -5297,6 +5299,11 @@
           "a": "Vendite per mese dal mio file",
           "b": "Le spese per categoria",
           "c": "I miei clienti migliori"
+        },
+        "assistant": {
+          "a": "Apri i miei post",
+          "b": "Crea un’immagine per un bar sul mare",
+          "c": "Abbassa il volume a 20"
         }
       }
     },
@@ -6412,6 +6419,77 @@
           "welcome": "Benvenuto nel team. Ti mostro come si comincia."
         }
       }
+    },
+    "assistant": {
+      "title": "Assistente",
+      "subtitle": "Parlagli. Apre strumenti, crea, cerca e lavora sul tuo computer.",
+      "nameLabel": "Come deve chiamarsi?",
+      "namePlaceholder": "es. Max",
+      "nameSave": "Salva",
+      "nameSaved": "D’ora in poi chiamalo «{name}».",
+      "nameBad": "Da 2 a 24 lettere.",
+      "nameFailed": "Il nome non è stato salvato. Riprova.",
+      "wakeHint": "Di’ «Hey {name}…» o premi il pulsante e parla.",
+      "talk": "Parla",
+      "stopTalk": "Fatto",
+      "alwaysOn": "Ascolta sempre",
+      "alwaysOff": "Ascolta quando premi",
+      "alwaysOnHint": "Si sveglia quando sente «{name}», finché questa pagina è aperta.",
+      "hands": "Mani",
+      "handsOn": "Mani attive",
+      "handsHint": "Indica con l’indice, unisci pollice e indice per cliccare, tieni la mano aperta per fermare. L’immagine della fotocamera non lascia mai il tuo dispositivo.",
+      "handsLoading": "Avvio della fotocamera…",
+      "handsFailed": "La fotocamera non si è avviata.",
+      "typePlaceholder": "Oppure scrivi qui…",
+      "send": "Invia",
+      "stop": "Ferma",
+      "state": {
+        "idle": "In attesa",
+        "sleeping": "Aspetta il suo nome",
+        "listening": "Ascolto…",
+        "thinking": "Penso…",
+        "working": "Lavoro…",
+        "speaking": "Parlo…",
+        "error": "Qualcosa è andato storto"
+      },
+      "say": {
+        "time": "Sono le {time}.",
+        "date": "Oggi è {date}.",
+        "name": "Mi chiamo {name}. Dimmi cosa fare.",
+        "hello": "Ciao. Cosa faccio?",
+        "thanks": "Prego."
+      },
+      "opening": "Apro {tool}.",
+      "making": "Apro {tool} con la tua richiesta. Premi il suo pulsante quando sei pronto.",
+      "stopped": "Fermato.",
+      "computer": {
+        "ask": "Farlo sul tuo computer?",
+        "send": "Fallo",
+        "cancel": "Annulla",
+        "waiting": "Inviato. Aspetto il tuo computer…",
+        "notPicked": "Il tuo computer non l’ha ancora preso. IOWork è aperto?",
+        "approve": "Premi Approva sul tuo computer.",
+        "running": "Lo sto facendo sul tuo computer…",
+        "done": "Fatto.",
+        "refused": "Il tuo computer non l’ha permesso.",
+        "failed": "Non è riuscito: {reason}",
+        "failedPlain": "Non è riuscito.",
+        "expired": "Il tuo computer non ha risposto in tempo.",
+        "noComputer": "Non vedo computer collegati. Apri IOWork sul tuo Mac.",
+        "notOpen": "Il controllo del computer non è ancora aperto per il tuo account.",
+        "unsupported": "Non ho trovato un modo per farlo sul computer.",
+        "openWeb": "Apro {site}.",
+        "steps": "Cosa farà"
+      },
+      "askFailed": "Nessuna risposta. Riprova.",
+      "noCredits": "Non hai abbastanza crediti.",
+      "noMic": "Questo browser non dà il microfono a questa pagina. Scrivi nel campo.",
+      "you": "Tu",
+      "historyTitle": "Conversazione",
+      "emptyHistory": "Ciò che dite apparirà qui.",
+      "macTitle": "Le mani su tutto il computer",
+      "macBody": "Per muovere il puntatore e cliccare ovunque sul Mac con le mani serve l’app IOWork; qui le mani funzionano dentro IONEXA.",
+      "settings": "Impostazioni"
     }
   },
   "module": {

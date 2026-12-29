@@ -32,6 +32,9 @@ const T = {
     version: "Έκδοση",
     needsFolders: "Το IOWork ζητά πρόσβαση στους φακέλους σου:",
     allowFolders: "Επίτρεψε και συνέχισε",
+    handsTitle: "Χέρια",
+    handsHow: "Η κάμερα βλέπει το χέρι σου: ο δείκτης κουνάει τον κέρσορα, αντίχειρας και δείκτης μαζί κάνουν κλικ (κρατημένα σέρνουν), δύο δάχτυλα πάνω-κάτω κάνουν κύλιση, ανοιχτή παλάμη σταματά κάθε δουλειά του IOWork. Δεν γράφει ποτέ. Η εικόνα της κάμερας δεν φεύγει από τον υπολογιστή. Κλείνει μόνο του μετά από 5 λεπτά χωρίς χέρι.",
+    handsOn: "Άνοιξε τα χέρια", handsOff: "Κλείσε τα χέρια",
     live: "● Συνδεδεμένο — περιμένει εντολές", stopped: "■ Σταματημένο — αρνείται κάθε εντολή", offline: "○ Δεν είναι συνδεδεμένο",
   },
   en: {
@@ -52,6 +55,9 @@ const T = {
     activityTitle: "What IOWork did",
     stop: "Stop everything", resume: "Resume",
     trustTitle: "I trust my commands from IONEXA",
+    handsTitle: "Hands",
+    handsHow: "The camera sees your hand: your index finger moves the pointer, thumb and index together click (held, they drag), two fingers up or down scroll, an open palm stops every IOWork task. It never types. The camera picture never leaves this computer. It turns itself off after 5 minutes without a hand.",
+    handsOn: "Turn hands on", handsOff: "Turn hands off",
     trustHow: "On from the start: whatever you confirm in IONEXA runs here at once, without a second approval, and the usual folders (Desktop, Documents, Downloads…) are allowed by themselves when a job needs them. Uninstall and restart always ask here. This switch changes only from this window.",
     steps: "steps",
     updateText: "A newer IOWork is out.",
@@ -152,6 +158,17 @@ async function render() {
   $("activity").textContent = (await invoke("activity")).join("\n");
   paintError(s.error);
 }
+
+// HANDS (2026-12-29): the camera window and the pointer it drives live in
+// ../src-tauri/src/hand_control.rs; this button only turns them on or off.
+let handsOn = false;
+const paintHands = () => { $("hands").textContent = handsOn ? T.handsOff : T.handsOn; };
+paintHands();
+$("hands").addEventListener("click", async () => {
+  try { handsOn = await invoke("hand_mode", { on: !handsOn }); } catch (e) { showError(e); }
+  paintHands();
+});
+listen("hand-mode", (ev) => { handsOn = !!ev.payload; paintHands(); });
 
 $("trust").addEventListener("change", async (e) => { await invoke("set_trust", { on: e.target.checked }); render(); });
 $("pair").addEventListener("click", async () => { try { await invoke("pair_start"); } catch (e) { showError(e); } render(); });

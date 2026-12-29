@@ -3430,7 +3430,8 @@
         "learn": "Lernen",
         "contracts": "Verträge",
         "whiteboard": "Whiteboard",
-        "dashboards": "Dashboards"
+        "dashboards": "Dashboards",
+        "assistant": "Assistent"
       },
       "lines": {
         "site": "Eine Website aus einer Beschreibung",
@@ -3471,7 +3472,8 @@
         "learn": "Lektionen, Tests, Karteikarten und Lernpläne",
         "contracts": "Prüfen, vergleichen und gegen eine Liste abgleichen",
         "whiteboard": "Abläufe, Organigramme und Ideen auf Notizzetteln",
-        "dashboards": "Zahlen und Diagramme aus deinen Daten"
+        "dashboards": "Zahlen und Diagramme aus deinen Daten",
+        "assistant": "Sprich mit ihm, und er arbeitet für dich"
       },
       "comingSoonBadge": "Demnächst"
     },
@@ -5297,6 +5299,11 @@
           "a": "Umsatz pro Monat aus meiner Datei",
           "b": "Kosten nach Kategorie",
           "c": "Meine besten Kunden"
+        },
+        "assistant": {
+          "a": "Öffne meine Beiträge",
+          "b": "Erstelle ein Bild für ein Café am Meer",
+          "c": "Stell die Lautstärke auf 20"
         }
       }
     },
@@ -6412,6 +6419,77 @@
           "welcome": "Willkommen im Team. Ich zeige dir, wie wir anfangen."
         }
       }
+    },
+    "assistant": {
+      "title": "Assistent",
+      "subtitle": "Sprich mit ihm. Er öffnet Werkzeuge, erstellt Dinge, sucht und arbeitet auf deinem Computer.",
+      "nameLabel": "Wie soll er heißen?",
+      "namePlaceholder": "z. B. Max",
+      "nameSave": "Speichern",
+      "nameSaved": "Ab jetzt rufst du ihn „{name}“.",
+      "nameBad": "2 bis 24 Buchstaben.",
+      "nameFailed": "Der Name wurde nicht gespeichert. Versuch es noch einmal.",
+      "wakeHint": "Sag „Hey {name}…“ oder drück die Taste und sprich.",
+      "talk": "Sprechen",
+      "stopTalk": "Fertig",
+      "alwaysOn": "Hört immer zu",
+      "alwaysOff": "Hört zu, wenn du drückst",
+      "alwaysOnHint": "Er wacht auf, wenn er „{name}“ hört, solange diese Seite offen ist.",
+      "hands": "Hände",
+      "handsOn": "Hände an",
+      "handsHint": "Zeig mit dem Zeigefinger, führe Daumen und Zeigefinger zum Klicken zusammen, halte die offene Hand zum Stoppen. Das Kamerabild verlässt dein Gerät nie.",
+      "handsLoading": "Kamera startet…",
+      "handsFailed": "Die Kamera ist nicht gestartet.",
+      "typePlaceholder": "Oder hier tippen…",
+      "send": "Senden",
+      "stop": "Stopp",
+      "state": {
+        "idle": "Wartet",
+        "sleeping": "Wartet auf seinen Namen",
+        "listening": "Ich höre zu…",
+        "thinking": "Ich denke nach…",
+        "working": "Ich arbeite…",
+        "speaking": "Ich spreche…",
+        "error": "Etwas ist schiefgelaufen"
+      },
+      "say": {
+        "time": "Es ist {time}.",
+        "date": "Heute ist {date}.",
+        "name": "Ich bin {name}. Sag mir, was ich tun soll.",
+        "hello": "Hallo. Was soll ich tun?",
+        "thanks": "Gern geschehen."
+      },
+      "opening": "Ich öffne {tool}.",
+      "making": "Ich öffne {tool} mit deiner Anfrage. Drück dort die Taste, wenn du bereit bist.",
+      "stopped": "Gestoppt.",
+      "computer": {
+        "ask": "Das auf deinem Computer tun?",
+        "send": "Mach es",
+        "cancel": "Abbrechen",
+        "waiting": "Gesendet. Ich warte auf deinen Computer…",
+        "notPicked": "Dein Computer hat es noch nicht abgeholt. Ist IOWork dort geöffnet?",
+        "approve": "Drück auf deinem Computer auf Genehmigen.",
+        "running": "Ich mache es jetzt auf deinem Computer…",
+        "done": "Erledigt.",
+        "refused": "Dein Computer hat es nicht erlaubt.",
+        "failed": "Es hat nicht geklappt: {reason}",
+        "failedPlain": "Es hat nicht geklappt.",
+        "expired": "Dein Computer hat nicht rechtzeitig geantwortet.",
+        "noComputer": "Ich sehe keinen verbundenen Computer. Öffne IOWork auf deinem Mac.",
+        "notOpen": "Die Computersteuerung ist für dein Konto noch nicht freigeschaltet.",
+        "unsupported": "Ich habe keinen Weg gefunden, das auf dem Computer zu tun.",
+        "openWeb": "Ich öffne {site}.",
+        "steps": "Was er tun wird"
+      },
+      "askFailed": "Keine Antwort erhalten. Versuch es noch einmal.",
+      "noCredits": "Du hast nicht genug Credits.",
+      "noMic": "Dieser Browser gibt dieser Seite kein Mikrofon. Tippe stattdessen.",
+      "you": "Du",
+      "historyTitle": "Unterhaltung",
+      "emptyHistory": "Was ihr sagt, erscheint hier.",
+      "macTitle": "Hände auf dem ganzen Computer",
+      "macBody": "Um den Zeiger auf dem ganzen Mac mit den Händen zu bewegen und zu klicken, braucht es die IOWork-App; hier funktionieren die Hände innerhalb von IONEXA.",
+      "settings": "Einstellungen"
     }
   },
   "module": {

@@ -95,6 +95,7 @@ const LITERAL_ALLOWED = {
   "src/components/automations/flow-canvas.tsx": "the same node-category colours on the canvas cards, edges and status badges (green for true, red for false, orange while running)",
   "src/components/automations/automation-shell.tsx": "IONEXA dark navy palette on the automation editor shell: status badges, execution toolbar, collaboration indicator, tags — a self-contained dark theme that cannot use the app's CSS variables",
   "src/components/pilot/pilot-shell.tsx": "IONEXA dark navy palette on the Pilot device-agent UI: permission screen, chat cards, step indicators — the same self-contained dark theme as the automation editor",
+  "src/components/assistant/orb-canvas.tsx": "the assistant's orb is tinted inside a WebGL shader (lib/assistant/orb/neural-orb.ts), which cannot read a CSS variable; the disc drawn where WebGL is missing uses the same colour",
   "src/app/opengraph-image.tsx": "rendered to a PNG at the edge, where there is no stylesheet and no variable",
   "src/app/manifest.ts": "the browser reads theme_color and background_color as literals",
   "src/app/layout.tsx": "viewport.themeColor is read by the browser as a literal",

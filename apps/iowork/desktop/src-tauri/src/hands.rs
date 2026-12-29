@@ -115,6 +115,19 @@ pub fn permissions_ready() -> Result<(), String> {
     Ok(())
 }
 
+/// Ok when this Mac lets IOWork use the mouse — all that hand control
+/// needs (it never looks at the screen); otherwise opens the page to allow it.
+pub fn mouse_ready() -> Result<(), String> {
+    #[cfg(target_os = "macos")]
+    {
+        if !unsafe { AXIsProcessTrusted() } {
+            let _ = std::process::Command::new("/usr/bin/open").arg("x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility").status();
+            return Err("allow IOWork in System Settings → Privacy & Security → Accessibility, then turn Hands on again (Ρυθμίσεις συστήματος → Απόρρητο και ασφάλεια → Προσβασιμότητα)".into());
+        }
+    }
+    Ok(())
+}
+
 /// What a step says when the Mac has not let IOWork see the screen. IOWork
 /// opens that page of the settings itself, and starts again by itself once
 /// the switch is on (watch_screen_permission in main.rs) — so the person

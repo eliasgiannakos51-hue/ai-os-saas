@@ -25,6 +25,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod hands;
+mod hand_control;
 
 use iowork_agent::agent::{Agent, Begun, Report};
 use iowork_agent::screen_task::{self, Brain, Shot, Step};
@@ -1469,7 +1470,8 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            status, pair_start, add_folder, remove_folder, approve, refuse, stop_all, resume, disconnect, activity, stop_screen, set_trust, allow_folders, version_info, open_download, update_now
+            status, pair_start, add_folder, remove_folder, approve, refuse, stop_all, resume, disconnect, activity, stop_screen, set_trust, allow_folders, version_info, open_download, update_now,
+            hand_control::hand_mode, hand_control::hand_move, hand_control::hand_button, hand_control::hand_scroll, hand_control::hand_stop
         ])
         .build(tauri::generate_context!())
         .expect("IOWork could not start")

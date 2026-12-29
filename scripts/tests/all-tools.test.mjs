@@ -58,7 +58,7 @@ const allDrawn = drawnFor(false).flatMap((g) => g.items);
 console.log("== 0. the population ==");
 check(`the sidebar's tools were read (${allDrawn.length} in ${drawn.length} groups and Settings)`, allDrawn.length >= 20 && drawn.length >= 4);
 
-console.log("\n== 0b. the registry: 31 tiles, 6 groups, in the owner's order ==");
+console.log("\n== 0b. the registry: 32 tiles, 6 groups, in the owner's order ==");
 const { ALL_TOOLS, ALL_TOOLS_GROUP_ORDER, ALL_TOOLS_GROUPS, ALL_TOOLS_NAMES, HIDDEN_FROM_ALL_TOOLS, availableTools } = await loadTs("src/lib/nav/all-tools.ts");
 const registryHrefs = ALL_TOOLS.map((t) => t.href);
 const hidden = Object.keys(HIDDEN_FROM_ALL_TOOLS);
@@ -70,7 +70,7 @@ const OWNER_LIST = [
   ["make", "threeD"],
   ["make", "video"], ["make", "films"], ["make", "editing"], ["make", "avatars"],
   ["make", "audio"], ["make", "coding"],
-  ["runAlone", "agents"], ["runAlone", "automations"], ["runAlone", "iowork"],
+  ["runAlone", "agents"], ["runAlone", "automations"], ["runAlone", "iowork"], ["runAlone", "assistant"],
   ["organise", "projects"], ["organise", "whiteboard"],
   ["learn", "learn"],
 ];
@@ -84,8 +84,10 @@ const OWNER_LIST = [
 // 29 -> 31 on 2026-12-23: Dashboards (after Analyze, owner spec 49) and the
 // Whiteboard (after Projects, owner spec 50) — the two tools of his list
 // that had no square at all.
-check("the registry is exactly the owner's 31 (24 plus 3D, 2026-10-31, Notes, 2026-12-03, Sheets, 2026-12-18, Contracts and Learn, 2026-12-20, Dashboards and Whiteboard, 2026-12-23; Pilot, added 2026-12-02, merged into IOWork 2026-12-03), in his order, each in his group",
-  ALL_TOOLS.length === 31 && OWNER_LIST.every(([g, k], i) => ALL_TOOLS[i].name === k && ALL_TOOLS[i].group === g),
+// 31 -> 32 on 2026-12-29: the Assistant (after IOWork), the owner after
+// the «Jarvis» videos: «κάνε και το τετράγωνο».
+check("the registry is exactly the owner's 32 (Assistant, 2026-12-29; 24 plus 3D, 2026-10-31, Notes, 2026-12-03, Sheets, 2026-12-18, Contracts and Learn, 2026-12-20, Dashboards and Whiteboard, 2026-12-23; Pilot, added 2026-12-02, merged into IOWork 2026-12-03), in his order, each in his group",
+  ALL_TOOLS.length === 32 && OWNER_LIST.every(([g, k], i) => ALL_TOOLS[i].name === k && ALL_TOOLS[i].group === g),
   ALL_TOOLS.map((t) => `${t.group}/${t.name}`).join(", "));
 check("...six groups, in the owner's order, Learn last and carrying exactly its one big tile, Learn",
   ALL_TOOLS_GROUP_ORDER.join(",") === "record,ask,make,runAlone,organise,learn" &&

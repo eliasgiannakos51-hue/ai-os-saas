@@ -3430,7 +3430,8 @@
         "learn": "Learn",
         "contracts": "Contracts",
         "whiteboard": "Whiteboard",
-        "dashboards": "Dashboards"
+        "dashboards": "Dashboards",
+        "assistant": "Assistant"
       },
       "lines": {
         "site": "A website from a description",
@@ -3471,7 +3472,8 @@
         "learn": "Lessons, tests, flashcards and study plans",
         "contracts": "Review, compare and check against a list",
         "whiteboard": "Flows, org charts and ideas on sticky notes",
-        "dashboards": "Numbers and charts from your data"
+        "dashboards": "Numbers and charts from your data",
+        "assistant": "Talk to it and it works for you"
       },
       "comingSoonBadge": "Coming soon"
     },
@@ -5297,6 +5299,11 @@
           "a": "Sales by month from a spreadsheet",
           "b": "Costs by category",
           "c": "My best customers"
+        },
+        "assistant": {
+          "a": "Open Posts",
+          "b": "Make an image for a seaside café",
+          "c": "Turn the volume down to 20"
         }
       }
     },
@@ -6412,6 +6419,77 @@
           "welcome": "Welcome to the team. Let me show you how we get started."
         }
       }
+    },
+    "assistant": {
+      "title": "Assistant",
+      "subtitle": "Talk to it. It opens tools, makes things, searches and works on your computer.",
+      "nameLabel": "What should it be called?",
+      "namePlaceholder": "e.g. Max",
+      "nameSave": "Save",
+      "nameSaved": "From now on, call it “{name}”.",
+      "nameBad": "From 2 to 24 letters.",
+      "nameFailed": "The name was not saved. Try again.",
+      "wakeHint": "Say “Hey {name}…” or press the button and speak.",
+      "talk": "Speak",
+      "stopTalk": "Done",
+      "alwaysOn": "Always listening",
+      "alwaysOff": "Listens when you press",
+      "alwaysOnHint": "It wakes when it hears “{name}”, while this page is open.",
+      "hands": "Hands",
+      "handsOn": "Hands on",
+      "handsHint": "Point with your index finger, pinch thumb and index to click, hold an open palm to stop. The camera picture never leaves your device.",
+      "handsLoading": "Starting the camera…",
+      "handsFailed": "The camera did not start.",
+      "typePlaceholder": "Or type here…",
+      "send": "Send",
+      "stop": "Stop",
+      "state": {
+        "idle": "Waiting",
+        "sleeping": "Waiting for its name",
+        "listening": "Listening…",
+        "thinking": "Thinking…",
+        "working": "Working…",
+        "speaking": "Speaking…",
+        "error": "Something went wrong"
+      },
+      "say": {
+        "time": "It is {time}.",
+        "date": "Today is {date}.",
+        "name": "This is {name}. Tell me what to do.",
+        "hello": "Hello. What shall I do?",
+        "thanks": "You're welcome."
+      },
+      "opening": "Opening {tool}.",
+      "making": "Opening {tool} with your request. Press its button when you are ready.",
+      "stopped": "Stopped.",
+      "computer": {
+        "ask": "Do this on your computer?",
+        "send": "Do it",
+        "cancel": "Cancel",
+        "waiting": "Sent. Waiting for your computer…",
+        "notPicked": "Your computer has not picked it up. Is IOWork open on it?",
+        "approve": "Press Approve on your computer.",
+        "running": "Doing it on your computer now…",
+        "done": "Done.",
+        "refused": "Your computer did not allow it.",
+        "failed": "It did not happen: {reason}",
+        "failedPlain": "It did not happen.",
+        "expired": "Your computer did not answer in time.",
+        "noComputer": "I can't see a connected computer. Open IOWork on your Mac.",
+        "notOpen": "Computer control is not open for your account yet.",
+        "unsupported": "I didn't find a way to do that on the computer.",
+        "openWeb": "Opening {site}.",
+        "steps": "What it will do"
+      },
+      "askFailed": "I got no answer. Try again.",
+      "noCredits": "You don't have enough credits.",
+      "noMic": "This browser gives no microphone to this page. Type in the field instead.",
+      "you": "You",
+      "historyTitle": "Conversation",
+      "emptyHistory": "What you say will appear here.",
+      "macTitle": "Hands across the whole computer",
+      "macBody": "Moving the pointer and clicking anywhere on your Mac with your hands needs the IOWork app; here, your hands work inside IONEXA.",
+      "settings": "Settings"
     }
   },
   "module": {

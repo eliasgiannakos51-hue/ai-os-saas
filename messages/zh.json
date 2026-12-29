@@ -3430,7 +3430,8 @@
         "learn": "学习",
         "contracts": "合同",
         "whiteboard": "白板",
-        "dashboards": "仪表板"
+        "dashboards": "仪表板",
+        "assistant": "助手"
       },
       "lines": {
         "site": "根据描述生成网站",
@@ -3471,7 +3472,8 @@
         "learn": "课程、测验、记忆卡和学习计划",
         "contracts": "审阅、比较和合规清单",
         "whiteboard": "流程图、组织结构图和便签上的想法",
-        "dashboards": "用你的数据生成数字和图表"
+        "dashboards": "用你的数据生成数字和图表",
+        "assistant": "跟它说话，它为你工作"
       },
       "comingSoonBadge": "即将推出"
     },
@@ -5297,6 +5299,11 @@
           "a": "按月显示我文件中的销售额",
           "b": "按类别的支出",
           "c": "我最好的客户"
+        },
+        "assistant": {
+          "a": "打开我的帖子",
+          "b": "为海边咖啡馆做一张图片",
+          "c": "把音量调到 20"
         }
       }
     },
@@ -6412,6 +6419,77 @@
           "welcome": "欢迎加入团队。我来带你看看怎么开始。"
         }
       }
+    },
+    "assistant": {
+      "title": "助手",
+      "subtitle": "和它说话。它会打开工具、制作内容、搜索并在你的电脑上工作。",
+      "nameLabel": "它叫什么名字？",
+      "namePlaceholder": "例如：Max",
+      "nameSave": "保存",
+      "nameSaved": "从现在起叫它“{name}”。",
+      "nameBad": "2 到 24 个字。",
+      "nameFailed": "名字没有保存。请再试一次。",
+      "wakeHint": "说“Hey {name}…”，或按下按钮说话。",
+      "talk": "说话",
+      "stopTalk": "完成",
+      "alwaysOn": "一直在听",
+      "alwaysOff": "按下时才听",
+      "alwaysOnHint": "只要这个页面开着，听到“{name}”就会醒来。",
+      "hands": "手势",
+      "handsOn": "手势已开启",
+      "handsHint": "用食指指向，拇指和食指捏合即点击，保持张开手掌即停止。摄像头画面不会离开你的设备。",
+      "handsLoading": "正在启动摄像头…",
+      "handsFailed": "摄像头没有启动。",
+      "typePlaceholder": "或在这里输入…",
+      "send": "发送",
+      "stop": "停止",
+      "state": {
+        "idle": "等待中",
+        "sleeping": "等待它的名字",
+        "listening": "正在听…",
+        "thinking": "正在思考…",
+        "working": "正在工作…",
+        "speaking": "正在说话…",
+        "error": "出了点问题"
+      },
+      "say": {
+        "time": "现在是 {time}。",
+        "date": "今天是 {date}。",
+        "name": "我是 {name}。告诉我要做什么。",
+        "hello": "你好。要我做什么？",
+        "thanks": "不客气。"
+      },
+      "opening": "正在打开 {tool}。",
+      "making": "正在用你的请求打开 {tool}。准备好后按它的按钮。",
+      "stopped": "已停止。",
+      "computer": {
+        "ask": "在你的电脑上做这件事吗？",
+        "send": "执行",
+        "cancel": "取消",
+        "waiting": "已发送。正在等待你的电脑…",
+        "notPicked": "你的电脑还没有接收。IOWork 打开了吗？",
+        "approve": "请在你的电脑上按“批准”。",
+        "running": "正在你的电脑上执行…",
+        "done": "完成了。",
+        "refused": "你的电脑不允许这样做。",
+        "failed": "没有完成：{reason}",
+        "failedPlain": "没有完成。",
+        "expired": "你的电脑没有及时回应。",
+        "noComputer": "看不到已连接的电脑。请在 Mac 上打开 IOWork。",
+        "notOpen": "你的账户还未开启电脑控制。",
+        "unsupported": "没找到在电脑上做这件事的方法。",
+        "openWeb": "正在打开 {site}。",
+        "steps": "它将要做的事"
+      },
+      "askFailed": "没有收到回答。请再试一次。",
+      "noCredits": "你的积分不足。",
+      "noMic": "此浏览器没有给这个页面麦克风权限。请在输入框中输入。",
+      "you": "你",
+      "historyTitle": "对话",
+      "emptyHistory": "你们说的内容会显示在这里。",
+      "macTitle": "用手控制整台电脑",
+      "macBody": "要在整台 Mac 上用手移动指针并点击，需要 IOWork 应用；在这里，手势在 IONEXA 内使用。",
+      "settings": "设置"
     }
   },
   "module": {

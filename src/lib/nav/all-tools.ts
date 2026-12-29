@@ -31,7 +31,7 @@ export type AllToolsNameKey =
   | "rebuild" | "site" | "apps" | "games" | "document" | "slides" | "posts"
   | "image" | "threeD" | "video" | "films" | "editing" | "avatars" | "audio" | "coding"
   | "agents" | "automations" | "notes" | "iowork" | "projects" | "sheets"
-  | "learn" | "contracts" | "whiteboard" | "dashboards"
+  | "learn" | "contracts" | "whiteboard" | "dashboards" | "assistant"
   // Kept so other screens can still read a name/line that is no longer a
   // tile of its own (components/analyze/analyze-shell.tsx reads
   // names.files for its work pane's title).
@@ -42,7 +42,7 @@ export type AllToolsNeed = "imageKey";
 /** The switches a tile may follow — each a key of FLAGS in lib/flags/flags.ts,
  *  spelled out here because this file reaches the browser and flags.ts does
  *  not (scripts/tests/all-tools.test.mjs checks each is a declared switch). */
-export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool" | "video-tool" | "3d-tool" | "editing-tool" | "learn-tool" | "contracts-tool" | "whiteboard-tool" | "dashboards-tool" | "avatars-tool";
+export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool" | "video-tool" | "3d-tool" | "editing-tool" | "learn-tool" | "contracts-tool" | "whiteboard-tool" | "dashboards-tool" | "avatars-tool" | "assistant-tool";
 
 export type AllToolsEntry = {
   name: AllToolsNameKey;
@@ -191,6 +191,10 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
     // no build goes to customers unsigned (docs/IOWORK-SECURITY-PLAN.md §9).
     waitingFor: "works for the owner and the test account behind 'iowork-tool'; the desktop app still has to be built, signed (docs/IOWORK-TECH.md) and independently reviewed",
   },
+  // ASSISTANT (2026-12-29, the owner after the «Jarvis» videos): speak to
+  // it and it opens, makes, searches and works on the computer through
+  // IOWork's own chain. Runs on its own once called, so it sits here.
+  { name: "assistant", group: "runAlone", href: "/dashboard/assistant", ready: true, switch: "assistant-tool" },
   // 5. ΟΡΓΑΝΩΣΕ
   { name: "projects", group: "organise", href: "/dashboard/projects", ready: true },
   // WHITEBOARD (2026-12-23, the owner's specification 50): a board of

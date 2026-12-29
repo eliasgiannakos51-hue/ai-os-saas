@@ -67,6 +67,14 @@ jobs:
         working-directory: apps/iowork/agent
         run: cargo test --locked
 
+      # The hand tracker's code goes inside the app, checked against the
+      # checksum npm published for it (desktop/scripts/fetch-hand-tracker.mjs);
+      # ui/hands.js imports it. Without it the Hands window says the camera
+      # did not start, and nothing else changes.
+      - name: Hand tracker (checked)
+        timeout-minutes: 5
+        run: node apps/iowork/desktop/scripts/fetch-hand-tracker.mjs
+
       - name: Build the app (unsigned)
         timeout-minutes: 40
         working-directory: apps/iowork/desktop

@@ -1599,6 +1599,20 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     cell: () => ({ type: "cross" }),
   },
   {
+    id: "assistant",
+    group: "run",
+    minPlan: "starter",
+    pages: ["assistant"],
+    // It owns no route and charges nothing of its own: its questions are
+    // Chat's (charged there), its computer plans IOWork's (charged there).
+    routes: [],
+    charges: false,
+    notSold: "Built 2026-12-29 (the owner, after the «Jarvis» videos): speak or type, it answers aloud, opens and fills tools, sends computer jobs through IOWork, and reads one hand from the camera in the browser; behind the switch 'assistant-tool'. Its questions are charged as Chat, its computer plans as IOWork. Kept out of the price table until the owner decides what the row says.",
+    enforcedIn: "src/app/dashboard/assistant/page.tsx",
+    enforcedSymbol: 'isFeatureOn("assistant-tool", user)',
+    cell: () => ({ type: "cross" }),
+  },
+  {
     id: "iowork",
     group: "run",
     minPlan: "growth",

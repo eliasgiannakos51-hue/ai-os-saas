@@ -27,6 +27,7 @@
 pub mod apps;
 pub mod denylist;
 pub mod guard;
+pub mod hand;
 pub mod log;
 pub mod ops;
 pub mod rename;

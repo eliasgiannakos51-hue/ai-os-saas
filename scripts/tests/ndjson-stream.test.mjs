@@ -281,6 +281,9 @@ const COMMITS = {
   // commits to `live` as it arrives (made/failed/deleted), and the final
   // `done` event — cast to `finished` — decides which sentence the
   // person sees once the stream ends.
+  // The Assistant (2026-12-29): what arrived is said and shown even when
+  // the stream was cut — the reply runs on any answer, interrupted or not.
+  "src/components/assistant/assistant-shell.tsx": { varName: "answer", commit: "await reply(answer.trim());" },
   "src/components/discord/discord-shell.tsx": { varName: "finished", commit: 'if (finished?.status === "applied") say(t("applied"));' },
 };
 

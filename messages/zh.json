@@ -6489,7 +6489,17 @@
       "emptyHistory": "你们说的内容会显示在这里。",
       "macTitle": "用手控制整台电脑",
       "macBody": "要在整台 Mac 上用手移动指针并点击，需要 IOWork 应用；在这里，手势在 IONEXA 内使用。",
-      "settings": "设置"
+      "settings": "设置",
+      "immersive": {
+        "enter": "全屏",
+        "exit": "退出",
+        "hint": "用手抓住面板并移动；张开手掌停止。",
+        "panels": {
+          "credits": "积分",
+          "now": "现在",
+          "result": "最新结果"
+        }
+      }
     }
   },
   "module": {

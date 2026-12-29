@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Hand, Mic, MicOff, Send, Settings2, Square } from "lucide-react";
+import { Expand, Hand, Mic, MicOff, Send, Settings2, Square, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useCredits } from "@/components/credits/credits-context";
 import { useRecorder } from "@/components/voice/use-recorder";
@@ -15,6 +15,7 @@ import { cleanAssistantName, decide, heardName, plain, sayVars, type ToolName } 
 import { follow, planFor, send, stop as stopJob, type Device, type JobStatus } from "@/lib/assistant/computer-client";
 import type { Point } from "@/lib/assistant/gestures";
 import { OrbCanvas, type OrbDrive } from "@/components/assistant/orb-canvas";
+import { ImmersiveHud } from "@/components/assistant/assistant-immersive";
 import { useSpeech } from "@/components/assistant/use-speech";
 import { useHands } from "@/components/assistant/use-hands";
 
@@ -39,10 +40,20 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
   const tChat = useTranslations("dashboard.chat");
   const locale = useLocale();
   const router = useRouter();
-  const { refresh: refreshCredits, reportUsage } = useCredits();
+  const { refresh: refreshCredits, reportUsage, credits } = useCredits();
   const voice = useVoiceAvailability();
 
   const [name, setName] = useState(initialName);
+  // FULL-SCREEN «Iron Man mode» (the owner, 2026-12-29): a black canvas,
+  // the orb in the middle, panels around it that the hand can grab and move
+  // over the live camera. PANELS hold a fractional top-left; `grab` is what
+  // a pinch or the mouse is dragging.
+  const [immersive, setImmersive] = useState(false);
+  const [panels, setPanels] = useState<Record<string, { x: number; y: number }>>({
+    clock: { x: 0.04, y: 0.1 }, credits: { x: 0.8, y: 0.1 }, now: { x: 0.04, y: 0.62 }, result: { x: 0.72, y: 0.6 },
+  });
+  const [now, setNow] = useState(() => new Date());
+  const [wide, setWide] = useState(true);
   const [nameDraft, setNameDraft] = useState(initialName);
   const [nameNote, setNameNote] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
@@ -68,6 +79,10 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
   const videoRef = useRef<HTMLVideoElement>(null);
   const historyEnd = useRef<HTMLDivElement>(null);
   const handleRef = useRef<(text: string, viaName: boolean) => void>(() => {});
+  const immersiveRef = useRef(false);
+  immersiveRef.current = immersive;
+  /** The panel a pinch or the mouse is dragging, and where in it it was grabbed. */
+  const grab = useRef<{ id: string; dx: number; dy: number } | null>(null);
 
   const add = useCallback((who: Line["who"], text: string) => {
     lineId.current += 1;
@@ -271,24 +286,76 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
   }, [alwaysOn, speech.supported]);
 
   // ------------------------------------------------------------ hands
+  /** Move whatever the hand or mouse is holding to where the pointer is now. */
+  const dragTo = useCallback((p: Point) => {
+    const g = grab.current;
+    if (!g) return;
+    setPanels((all) => ({ ...all, [g.id]: { x: Math.min(0.92, Math.max(0, p.x - g.dx)), y: Math.min(0.92, Math.max(0, p.y - g.dy)) } }));
+  }, []);
   const hands = useHands({
-    point: (p) => setPointer(p ? { p, pressed: false } : null),
+    point: (p) => { setPointer(p ? { p, pressed: grab.current !== null } : null); if (p) dragTo(p); },
     pinch: (p) => {
       setPointer({ p, pressed: true });
-      // A pinch is a click where the pointer is — on IONEXA's own page.
       const el = document.elementFromPoint(p.x * window.innerWidth, p.y * window.innerHeight);
+      // In full screen, a pinch on a panel's handle grabs it to drag.
+      const handle = el?.closest<HTMLElement>("[data-panel-handle]");
+      if (immersiveRef.current && handle) {
+        const id = handle.getAttribute("data-panel-handle")!;
+        const pos = panels[id];
+        if (pos) { grab.current = { id, dx: p.x - pos.x, dy: p.y - pos.y }; return; }
+      }
+      // Otherwise a pinch is a click where the pointer is.
       const target = el?.closest<HTMLElement>("button, a, input, textarea, select, [role=button]");
       if (!target) return;
       if (target instanceof HTMLInputElement || target instanceof HTMLTextAreaElement) target.focus();
       else target.click();
     },
-    release: () => setPointer((cur) => (cur ? { ...cur, pressed: false } : cur)),
+    release: () => { grab.current = null; setPointer((cur) => (cur ? { ...cur, pressed: false } : cur)); },
     palm: () => { void stopAll(); },
   });
   const toggleHands = () => {
     if (hands.state === "on" || hands.state === "loading") hands.stop();
     else if (videoRef.current) void hands.start(videoRef.current);
   };
+
+  // A panel dragged with the mouse (so full screen works without hands too).
+  const startMouseDrag = (id: string, e: React.PointerEvent) => {
+    const pos = panels[id];
+    if (!pos) return;
+    grab.current = { id, dx: e.clientX / window.innerWidth - pos.x, dy: e.clientY / window.innerHeight - pos.y };
+    const move = (ev: PointerEvent) => dragTo({ x: ev.clientX / window.innerWidth, y: ev.clientY / window.innerHeight });
+    const up = () => { grab.current = null; window.removeEventListener("pointermove", move); window.removeEventListener("pointerup", up); };
+    window.addEventListener("pointermove", move);
+    window.addEventListener("pointerup", up);
+  };
+
+  const enterImmersive = () => {
+    setImmersive(true);
+    // After the state update, and guarded: a browser pane or an app view
+    // can refuse fullscreen, by a rejected promise OR a synchronous throw;
+    // the overlay fills the screen regardless, so a refusal changes nothing.
+    try {
+      const r = document.documentElement.requestFullscreen?.();
+      if (r && typeof r.catch === "function") r.catch(() => {});
+    } catch { /* no fullscreen here */ }
+  };
+  const exitImmersive = useCallback(() => {
+    setImmersive(false);
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  }, []);
+  useEffect(() => {
+    if (!immersive) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") exitImmersive(); };
+    const onFs = () => { if (!document.fullscreenElement) setImmersive(false); };
+    const mq = window.matchMedia("(min-width: 768px)");
+    const onWide = () => setWide(mq.matches);
+    onWide();
+    const clock = window.setInterval(() => setNow(new Date()), 1000);
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onFs);
+    mq.addEventListener("change", onWide);
+    return () => { window.clearInterval(clock); window.removeEventListener("keydown", onKey); document.removeEventListener("fullscreenchange", onFs); mq.removeEventListener("change", onWide); };
+  }, [immersive, exitImmersive]);
 
   // ------------------------------------------------------------ the name
   const saveName = async () => {
@@ -353,7 +420,7 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
         )}
 
         <div className="relative min-h-[180px] w-full flex-1">
-          <OrbCanvas drive={drive} />
+          {!immersive && <OrbCanvas drive={drive} />}
         </div>
 
         <div className="flex w-full flex-col items-center gap-3">
@@ -377,6 +444,9 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
             <button type="button" onClick={toggleHands} aria-pressed={hands.state === "on"} data-testid="assistant-hands" className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm ${hands.state === "on" ? "bg-foreground text-background" : "bg-panel text-muted hover:bg-panel-hover"}`}>
               <Hand className="h-4 w-4" aria-hidden="true" />
               {hands.state === "loading" ? t("handsLoading") : hands.state === "on" ? t("handsOn") : t("hands")}
+            </button>
+            <button type="button" onClick={enterImmersive} data-testid="assistant-immersive" className="flex items-center gap-2 rounded-full bg-panel px-4 py-2.5 text-sm text-muted hover:bg-panel-hover">
+              <Expand className="h-4 w-4" aria-hidden="true" />{t("immersive.enter")}
             </button>
           </div>
           {hands.state === "on" && <p className="max-w-md text-center text-xs text-muted">{t("handsHint")}</p>}
@@ -420,13 +490,60 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
         </div>
       </aside>
 
-      {/* THE CAMERA (only while «Χέρια» is on) AND THE HAND'S POINTER */}
-      <video ref={videoRef} muted playsInline className={`pointer-events-none absolute bottom-3 start-3 w-32 -scale-x-100 rounded-item ${hands.state === "on" ? "" : "hidden"}`} />
+      {/* A SOLID BLACK BACKDROP under full screen, below the camera, so the
+          dashboard never shows through and the dimmed camera has black behind it. */}
+      {immersive && <div className="fixed inset-0 z-[60] bg-background" aria-hidden="true" />}
+
+      {/* THE CAMERA: a corner thumbnail normally; the whole background,
+          dimmed, behind the full-screen HUD (the owner's "limited
+          hologram": the camera sees you, the HUD sits in front). */}
+      <video
+        ref={videoRef}
+        muted
+        playsInline
+        className={
+          hands.state !== "on"
+            ? "hidden"
+            : immersive
+              ? "pointer-events-none fixed inset-0 z-[65] h-full w-full -scale-x-100 object-cover opacity-30"
+              : "pointer-events-none absolute bottom-3 start-3 w-32 -scale-x-100 rounded-item"
+        }
+      />
+
+      {immersive && (
+        <ImmersiveHud
+          t={t}
+          name={name}
+          now={now}
+          locale={locale}
+          wide={wide}
+          credits={credits}
+          panels={panels}
+          status={status}
+          interim={interim}
+          lines={lines}
+          pending={pending}
+          job={job}
+          phase={phase}
+          listeningNow={listeningNow}
+          handsOn={hands.state === "on"}
+          drive={drive}
+          onDrag={startMouseDrag}
+          onTalk={talk}
+          onStop={() => void stopAll()}
+          onHands={toggleHands}
+          onConfirm={() => pending && void runJob(pending)}
+          onExit={exitImmersive}
+          onSubmit={(v) => void run(v)}
+        />
+      )}
+
+      {/* THE HAND'S POINTER — above the full-screen HUD. */}
       {pointer && (
         <span
           aria-hidden="true"
           data-testid="assistant-pointer"
-          className={`pointer-events-none fixed z-50 -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-foreground transition-[width,height] duration-100 ${pointer.pressed ? "bg-foreground/80" : "bg-foreground/15"}`}
+          className={`pointer-events-none fixed z-[80] -translate-x-1/2 -translate-y-1/2 rounded-full ring-2 ring-foreground transition-[width,height] duration-100 ${pointer.pressed ? "bg-foreground/80" : "bg-foreground/15"}`}
           style={{ left: `${pointer.p.x * 100}vw`, top: `${pointer.p.y * 100}vh`, width: pointer.pressed ? 14 : 26, height: pointer.pressed ? 14 : 26 }}
         />
       )}

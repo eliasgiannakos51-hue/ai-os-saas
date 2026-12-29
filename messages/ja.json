@@ -6489,7 +6489,17 @@
       "emptyHistory": "話した内容がここに表示されます。",
       "macTitle": "手でコンピューター全体を操作",
       "macBody": "Mac全体でポインターを手で動かしてクリックするにはIOWorkアプリが必要です。ここではIONEXA内で手が使えます。",
-      "settings": "設定"
+      "settings": "設定",
+      "immersive": {
+        "enter": "フルスクリーン",
+        "exit": "終了",
+        "hint": "手でパネルをつかんで動かせます。手のひらを開くと停止。",
+        "panels": {
+          "credits": "クレジット",
+          "now": "現在",
+          "result": "最新の結果"
+        }
+      }
     }
   },
   "module": {

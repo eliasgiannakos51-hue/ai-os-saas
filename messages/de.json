@@ -6489,7 +6489,17 @@
       "emptyHistory": "Was ihr sagt, erscheint hier.",
       "macTitle": "Hände auf dem ganzen Computer",
       "macBody": "Um den Zeiger auf dem ganzen Mac mit den Händen zu bewegen und zu klicken, braucht es die IOWork-App; hier funktionieren die Hände innerhalb von IONEXA.",
-      "settings": "Einstellungen"
+      "settings": "Einstellungen",
+      "immersive": {
+        "enter": "Vollbild",
+        "exit": "Schließen",
+        "hint": "Greif ein Panel und zieh es mit der Hand; offene Hand stoppt.",
+        "panels": {
+          "credits": "Credits",
+          "now": "Jetzt",
+          "result": "Letztes Ergebnis"
+        }
+      }
     }
   },
   "module": {

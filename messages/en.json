@@ -6489,7 +6489,17 @@
       "emptyHistory": "What you say will appear here.",
       "macTitle": "Hands across the whole computer",
       "macBody": "Moving the pointer and clicking anywhere on your Mac with your hands needs the IOWork app; here, your hands work inside IONEXA.",
-      "settings": "Settings"
+      "settings": "Settings",
+      "immersive": {
+        "enter": "Full screen",
+        "exit": "Exit",
+        "hint": "Grab a panel and move it with your hand; open palm stops.",
+        "panels": {
+          "credits": "Credits",
+          "now": "Now",
+          "result": "Last result"
+        }
+      }
     }
   },
   "module": {

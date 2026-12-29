@@ -194,12 +194,39 @@ try {
     await press(page.locator('[data-testid="assistant-name-form"] button[type="submit"]'));
     check(`${device.label}: ...a name that is not letters is refused`, (await page.locator('[data-testid="assistant-name-form"]').innerText()).includes("Από 2 έως 24 γράμματα."));
 
-    // 7. a tile by its name opens it
+    // 7. FULL SCREEN («Iron Man mode»): the orb, the panels, dragging, exit.
+    await press(page.locator('[data-testid="assistant-immersive"]'));
+    const hud = page.locator('[data-testid="assistant-hud"]');
+    await hud.waitFor({ timeout: 10000 });
+    check(`${device.label}: full screen opens with the orb and the four panels`,
+      (await hud.locator('[data-testid="assistant-orb"]').count()) === 1 && (await hud.locator("[data-panel-handle]").count()) === 4);
+    const timePanel = hud.locator('[data-panel-handle="clock"]');
+    check(`${device.label}: the clock panel shows the time`, /\d\d?[:.]\d\d/.test(await timePanel.innerText()), await timePanel.innerText());
+    if (!device.touch) {
+      // Drag the clock panel with the mouse and see it move.
+      const before = await timePanel.boundingBox();
+      await page.mouse.move(before.x + 20, before.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(before.x + 220, before.y + 160, { steps: 8 });
+      await page.mouse.up();
+      const after = await timePanel.boundingBox();
+      check(`${device.label}: a panel is dragged where you move it`, Math.abs(after.x - before.x) > 120 && Math.abs(after.y - before.y) > 80, `${JSON.stringify(before)} -> ${JSON.stringify(after)}`);
+    }
+    // A full question still works, and its answer shows in the result panel.
+    await page.locator('[data-testid="immersive-input"]').fill("Ποια είναι η πρωτεύουσα της Αυστραλίας;");
+    if (device.touch) await page.locator('[data-testid="immersive-input"]').press("Enter"); else await page.keyboard.press("Enter");
+    await hud.locator('[data-panel-handle="result"]', { hasText: "Καμπέρα" }).waitFor({ timeout: 15000 });
+    check(`${device.label}: a question answered in full screen lands in the result panel`, (await hud.locator('[data-panel-handle="result"]').innerText()).includes("Καμπέρα"));
+    if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/assistant-${device.label}-immersive.png` });
+    await press(page.locator('[data-testid="immersive-exit"]'));
+    await hud.waitFor({ state: "detached", timeout: 10000 });
+    check(`${device.label}: Exit returns to the normal screen`, (await shell.locator('[data-testid="assistant-talk"]').count()) === 1);
+
+    // 8. a tile by its name opens it
     await say("Άνοιξε τις Αναρτήσεις");
     await page.waitForURL("**/dashboard/posts", { timeout: 20000 }).catch(() => {});
     check(`${device.label}: «Άνοιξε τις Αναρτήσεις» opens Posts`, new URL(page.url()).pathname === "/dashboard/posts", page.url());
 
-    if (process.env.SHOT_DIR) { await page.goBack(); await shell.waitFor({ timeout: 15000 }).catch(() => {}); }
     check(`${device.label}: no page error`, errors.length === 0, errors.join(" | "));
     await context.close();
   }

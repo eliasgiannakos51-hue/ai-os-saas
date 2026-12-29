@@ -6489,7 +6489,17 @@
       "emptyHistory": "Lo que digáis aparecerá aquí.",
       "macTitle": "Las manos en todo el ordenador",
       "macBody": "Mover el puntero y hacer clic en todo tu Mac con las manos necesita la app IOWork; aquí, tus manos funcionan dentro de IONEXA.",
-      "settings": "Ajustes"
+      "settings": "Ajustes",
+      "immersive": {
+        "enter": "Pantalla completa",
+        "exit": "Salir",
+        "hint": "Agarra un panel y muévelo con la mano; palma abierta para parar.",
+        "panels": {
+          "credits": "Créditos",
+          "now": "Ahora",
+          "result": "Último resultado"
+        }
+      }
     }
   },
   "module": {

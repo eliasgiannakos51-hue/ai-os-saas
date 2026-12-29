@@ -1072,6 +1072,10 @@ const LOCALE_ALLOWED = new Set([
 ]);
 
 const INTENTIONALLY_IDENTICAL = new Set([
+  // The assistant's full-screen panel (2026-12-29): «Credits» is the
+  // product's own word for the usage currency in every locale, as the
+  // pricing and usage rows above already are.
+  "dashboard.assistant.immersive.panels.credits",
   // QR (2026-12-22): «QR» and «Wi-Fi» are the names printed on the codes and routers, in every language.
   "dashboard.images.qr.kindName",
   "dashboard.images.qr.kinds.wifi",

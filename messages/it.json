@@ -6489,7 +6489,17 @@
       "emptyHistory": "Ciò che dite apparirà qui.",
       "macTitle": "Le mani su tutto il computer",
       "macBody": "Per muovere il puntatore e cliccare ovunque sul Mac con le mani serve l’app IOWork; qui le mani funzionano dentro IONEXA.",
-      "settings": "Impostazioni"
+      "settings": "Impostazioni",
+      "immersive": {
+        "enter": "Schermo intero",
+        "exit": "Esci",
+        "hint": "Afferra un pannello e spostalo con la mano; palmo aperto per fermare.",
+        "panels": {
+          "credits": "Crediti",
+          "now": "Ora",
+          "result": "Ultimo risultato"
+        }
+      }
     }
   },
   "module": {

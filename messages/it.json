@@ -6537,6 +6537,10 @@
         "hq": "Voce: alta",
         "basic": "Voce: base",
         "hqOff": "La voce di alta qualità richiede la chiave o crediti — per ora la voce base."
+      },
+      "glow": {
+        "on": "Bagliore",
+        "off": "Bagliore"
       }
     }
   },

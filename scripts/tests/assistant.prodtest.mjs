@@ -196,6 +196,14 @@ try {
     check(`${device.label}: it can switch to the high-quality voice`, (await hq.getAttribute("aria-pressed")) === "true");
     await press(hq);
 
+    // 5c. the person-glow toggle is present and on by default (the glow itself
+    // needs a camera and the MediaPipe model, which only run on a real device).
+    const glow = page.locator('[data-testid="assistant-glow-toggle"]');
+    check(`${device.label}: the person-glow toggle is on by default`, (await glow.getAttribute("aria-pressed")) === "true");
+    await press(glow);
+    check(`${device.label}: the person glow can be turned off`, (await glow.getAttribute("aria-pressed")) === "false");
+    await press(glow);
+
     // 6. its own name
     await press(page.locator('[data-testid="assistant-settings"]'));
     await page.locator("#assistant-name").fill("Άρης");

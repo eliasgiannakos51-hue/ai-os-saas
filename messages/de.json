@@ -6537,6 +6537,10 @@
         "hq": "Stimme: hoch",
         "basic": "Stimme: einfach",
         "hqOff": "Die hochwertige Stimme braucht den Schlüssel oder Guthaben — vorerst mit der einfachen Stimme."
+      },
+      "glow": {
+        "on": "Glühen",
+        "off": "Glühen"
       }
     }
   },

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { AudioLines, Expand, Hand, Mic, MicOff, Send, Settings2, Square, X } from "lucide-react";
+import { AudioLines, Expand, Hand, Mic, MicOff, Send, Settings2, Sparkles, Square, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useCredits } from "@/components/credits/credits-context";
 import { useRecorder } from "@/components/voice/use-recorder";
@@ -18,6 +18,8 @@ import { OrbCanvas, type OrbDrive } from "@/components/assistant/orb-canvas";
 import { ImmersiveHud } from "@/components/assistant/assistant-immersive";
 import { useSpeech } from "@/components/assistant/use-speech";
 import { useHands } from "@/components/assistant/use-hands";
+import { usePersonGlow } from "@/components/assistant/use-person-glow";
+import { ASSISTANT_ACCENT } from "@/lib/assistant/theme";
 
 type Phase = "idle" | "sleeping" | "listening" | "thinking" | "working" | "speaking" | "error";
 type Line = { id: number; who: "you" | "assistant"; text: string };
@@ -80,6 +82,9 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
   const jobRef = useRef(job);
   jobRef.current = job;
   const videoRef = useRef<HTMLVideoElement>(null);
+  const glowCanvasRef = useRef<HTMLCanvasElement>(null);
+  const glow = usePersonGlow(ASSISTANT_ACCENT);
+  const [glowOn, setGlowOn] = useState(true);
   const historyEnd = useRef<HTMLDivElement>(null);
   const handleRef = useRef<(text: string, viaName: boolean) => void>(() => {});
   const immersiveRef = useRef(false);
@@ -384,6 +389,17 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
     return () => { window.clearInterval(clock); window.removeEventListener("keydown", onKey); document.removeEventListener("fullscreenchange", onFs); mq.removeEventListener("change", onWide); };
   }, [immersive, exitImmersive]);
 
+  // THE HOLOGRAPHIC PERSON GLOW — only in full screen, with the camera on and
+  // the toggle on; the overlay canvas and the camera's <video> are both here.
+  // It fails soft (use-person-glow), so turning it on can never break the camera.
+  const { start: glowStart, stop: glowStop } = glow;
+  useEffect(() => {
+    const video = videoRef.current, canvas = glowCanvasRef.current;
+    if (immersive && glowOn && hands.state === "on" && video && canvas) void glowStart(video, canvas);
+    else glowStop();
+    return () => glowStop();
+  }, [immersive, glowOn, hands.state, glowStart, glowStop]);
+
   // ------------------------------------------------------------ the name
   const saveName = async () => {
     const clean = cleanAssistantName(nameDraft);
@@ -468,6 +484,10 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
                 {alwaysOn ? t("alwaysOn") : t("alwaysOff")}
               </button>
             )}
+            <button type="button" onClick={() => setGlowOn((v) => !v)} aria-pressed={glowOn} data-testid="assistant-glow-toggle" className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm ${glowOn ? "bg-foreground text-background" : "bg-panel text-muted hover:bg-panel-hover"}`}>
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              {glowOn ? t("glow.on") : t("glow.off")}
+            </button>
             <button type="button" onClick={() => setHqVoice((v) => !v)} aria-pressed={hqVoice} data-testid="assistant-hqvoice" className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm ${hqVoice ? "bg-foreground text-background" : "bg-panel text-muted hover:bg-panel-hover"}`}>
               <AudioLines className="h-4 w-4" aria-hidden="true" />
               {hqVoice ? t("voice.hq") : t("voice.basic")}
@@ -540,6 +560,13 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
               : "pointer-events-none absolute bottom-3 start-3 w-32 -scale-x-100 rounded-item"
         }
       />
+
+      {/* THE PERSON GLOW: an overlay over the full-screen camera, drawn at the
+          camera's own resolution (the mirror is handled in the paint), sitting
+          just above the dimmed video and below the HUD. */}
+      {immersive && glowOn && hands.state === "on" && (
+        <canvas ref={glowCanvasRef} aria-hidden="true" data-testid="assistant-glow" className="pointer-events-none fixed inset-0 z-[66] h-full w-full object-cover" />
+      )}
 
       {immersive && (
         <ImmersiveHud

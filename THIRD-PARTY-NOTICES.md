@@ -46,6 +46,12 @@ by `src/components/assistant/use-hands.ts`, and placed inside the IOWork app by
 against its published checksum). Its model file is fetched from Google's own
 address at run time.
 
+The same MediaPipe Tasks Vision library (version 0.10.14) also provides the
+**selfie segmentation** that draws the glowing person outline in the Iron Man
+mode (`src/components/assistant/use-person-glow.ts`): the `selfie_segmenter`
+model is fetched from Google's own address at run time, in the browser, on the
+person's device. Nothing from the camera leaves the device.
+
 ## Not used
 
 A third project from the same search, a voice assistant with webcam hand

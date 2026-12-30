@@ -34,7 +34,7 @@ console.log("== 1. the switch — a new one, independent of `ready` ==");
 check("'editing-tool' is declared in FLAGS", /"editing-tool":/.test(flags));
 check("the page reads it, not `ready`", /isFeatureOn\("editing-tool", user\)/.test(page));
 check("anyone it is not open to gets the Coming Soon screen", /isFeatureOn\("editing-tool", user\)\)\)\s*\{\s*return \(\s*<div[\s\S]{0,200}<ComingSoonShell/.test(page));
-check("the real shell is behind that same check, not a separate one", /<EditingShell \/>/.test(page) && (page.match(/isFeatureOn\("editing-tool", user\)/g) ?? []).length === 1);
+check("the real shell is behind that same check, not a separate one", /<EditingShell cineAuto=\{cineAuto\}[^/]*\/>/.test(page) && (page.match(/isFeatureOn\("editing-tool", user\)/g) ?? []).length === 1);
 // Ready since 2026-12-19 (clips on the device work), live only for whoever "editing-tool" is open to.
 check("all-tools.ts: editing is ready and follows its switch", /name: "editing", group: "make", href: "\/dashboard\/editing", ready: true, switch: "editing-tool"/.test(allTools));
 check("...and its waitingFor text no longer promises the old ffmpeg decision", !/waitingFor:[\s\S]{0,300}ffmpeg/.test(allTools.match(/name: "editing"[\s\S]{0,400}\},/)?.[0] ?? ""));
@@ -47,7 +47,10 @@ check("no model/provider call wired to either yet", !/data-testid="editing-tool-
 // Since 2026-12-21 the shell has ONE request: «τι δείχνει» sends a few frames to api/editing/watch
 // (lib/editing/watch.ts). Zoom and Graphics are still wired to nothing.
 check("the shell's only request is the frames for «τι δείχνει», sent from watch()", (shell.match(/fetch\(/g) ?? []).length === 1 && /async function watch\([\s\S]{0,1500}fetch\("\/api\/editing\/watch"/.test(shell));
-check("no third tool beyond the two the directive names (pieces 5-9 are not drawn here)", (shell.match(/data-testid="editing-tool-/g) ?? []).length === 2);
+// 2026-12-30: a THIRD rail tool, «Αυτόματο μοντάζ», shown only when its own
+// switch "cine-edit" is open — the two originals stay inert chrome.
+check("the only other rail tool is the auto edit, behind cineAuto", (shell.match(/data-testid="editing-tool-/g) ?? []).length === 3 && /cineAuto && \(\s*<button[\s\S]{0,200}data-testid="editing-tool-cine"/.test(shell));
+check("the auto edit has its own switch, read by the page", /isFeatureOn\("cine-edit", user\)/.test(page) && /"cine-edit":/.test(flags));
 
 console.log("\n== 3. the workspace opens by default, but is never a dead end ==");
 check("the workspace is the initial pane, matching a real editor opening straight in", /useState<"workspace" \| null>\("workspace"\)/.test(shell));

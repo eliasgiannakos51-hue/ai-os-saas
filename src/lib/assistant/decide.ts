@@ -98,13 +98,17 @@ export function heardName(text: string, name: string): string | null {
 
 // ------------------------------------------------------------ the rules
 
-const STOP = /^(σταματα|σταματησε|σταμα|σκασε|ακυρο|ακυρωσε|αρκετα|φτανει|stop|cancel|enough|quiet|shut up|never ?mind)$/;
+// Greeklish (Greek typed in Latin letters) is allowed everywhere: plain()
+// keeps Latin input as-is, so «geia», «stamata», «ti wra einai» match here the
+// same way the Greek spellings do — the owner typed «geia» and got no answer
+// because only «γεια» was listed (screenshot, 2026-12-30).
+const STOP = /^(σταματα|σταματησε|σταμα|σκασε|ακυρο|ακυρωσε|αρκετα|φτανει|stamata|stamathse|stamatise|stama|akuro|akyro|arketa|ftanei|stop|cancel|enough|quiet|shut up|never ?mind)$/;
 const SAY: [SayKey, RegExp][] = [
-  ["time", /^(τι ωρα (ειναι|εχουμε)|ποια ειναι η ωρα|ωρα|what time is it|what s the time|time)$/],
-  ["date", /^(τι (μερα|ημερομηνια) (ειναι|εχουμε)( σημερα)?|ποια μερα ειναι( σημερα)?|τι μερα|what day is it( today)?|what s the date( today)?|what is the date( today)?|date)$/],
-  ["name", /^(πωσ σε λενε|ποιοσ εισαι|ποια εισαι|πωσ λεγεσαι|what s your name|what is your name|who are you)$/],
-  ["hello", /^(γεια( σου)?|καλημερα|καλησπερα|γεια χαρα|hello|hi|hey|good (morning|evening|afternoon))$/],
-  ["thanks", /^(ευχαριστω( πολυ)?|σ ευχαριστω|thanks|thank you|thx)$/],
+  ["time", /^(τι ωρα (ειναι|εχουμε)|ποια ειναι η ωρα|ωρα|ti wra einai|ti ora einai|wra|ora|what time is it|what s the time|time)$/],
+  ["date", /^(τι (μερα|ημερομηνια) (ειναι|εχουμε)( σημερα)?|ποια μερα ειναι( σημερα)?|τι μερα|ti mera einai( shmera| simera)?|ti mera|ti hmerominia einai|what day is it( today)?|what s the date( today)?|what is the date( today)?|date)$/],
+  ["name", /^(πωσ σε λενε|ποιοσ εισαι|ποια εισαι|πωσ λεγεσαι|pws se lene|pos se lene|poios eisai|poia eisai|pws legesai|what s your name|what is your name|who are you)$/],
+  ["hello", /^(γεια( σου)?|καλημερα|καλησπερα|γεια χαρα|geia( sou)?|gia( sou)?|geia xara|kalhmera|kalimera|kalhspera|kalispera|hello|hi|hey|good (morning|evening|afternoon))$/],
+  ["thanks", /^(ευχαριστω( πολυ)?|σ ευχαριστω|euxaristw( poly)?|euxaristo( poli)?|efxaristw|efxaristo|efharisto|eucharisto|s euxaristw|thanks|thank you|thx)$/],
 ];
 
 const OPEN = /^(?:ανοιξε|ανοιξ|ανοιγε|πηγαινε|παμε|δειξε(?: μου)?|φερε(?: μου)?|open|go to|show(?: me)?|take me to)\s+(?:σ?(?:το|τα|την|τισ|τον|τουσ)\s+|στο\s+|στα\s+|στη\s+|στην\s+|the\s+|my\s+)?(.+)$/;
@@ -129,18 +133,65 @@ const MAKES: { key: string; href: string; param: string; words: RegExp }[] = [
   { key: "posts", href: "/dashboard/posts", param: "brief", words: anyWord("αναρτηση|αναρτησεισ|ποστ|post|posts|instagram|facebook|linkedin") },
   { key: "document", href: "/dashboard/documents", param: "ask", words: anyWord("εγγραφο|προσφορα|επιστολη|γραμμα|βιογραφικο|cv|document|letter|offer|proposal") },
   { key: "games", href: "/dashboard/games", param: "ask", words: anyWord("παιχνιδι|game") },
-  { key: "research", href: "/dashboard/deep-research", param: "brief", words: anyWord("ερευνα|research|αναλυση αγορασ|ανταγωνισμο|ανταγωνισμου") },
 ];
 const MAKE_VERB = /^(?:μου\s+)?(?:φτιαξε|φτιαξ|κανε|γραψε|σχεδιασε|δημιουργησε|ετοιμασε|βγαλε|make|create|write|design|draw|generate|build|do)(?![\p{L}\p{N}])/u;
 
 /** Words that point at the computer itself rather than at IONEXA. */
 const COMPUTER = anyWord("υπολογιστη|υπολογιστησ|λαπτοπ|laptop|mac|pc|computer|desktop|επιφανεια εργασιασ|ενταση|volume|φακελο|φακελουσ|folder|αρχειο|αρχεια|file|files|screenshot|στιγμιοτυπο|dark mode|σκοτεινο|κλεισε|close|quit|safari|chrome|finder|spotify|youtube|word|excel|mail|downloads|ληψεισ");
 
+/** A moving-picture edit: «κάνε ένα βίντεο/μοντάζ», not a still image. */
+const VIDEO_WORD = anyWord("βιντεο|βιντεακι|ταινια|ταινιακι|μονταζ|ριλ|reel|video|movie|montage|edit");
+/**
+ * Photos to build it FROM — the pointer to material on the computer. NOT the
+ * word «βίντεο»/«κλιπ» itself (those name the OUTPUT, so «φτιάξε ένα βίντεο»
+ * alone must stay a plain Auto-Edit open, not a from-the-computer one);
+ * folders and files are covered by COMPUTER above.
+ */
+const MEDIA_WORD = anyWord("φωτογραφιεσ|φωτογραφια|φωτο|εικονεσ|εικονα|photos|photo|pictures|pics");
+
+/**
+ * «κάνε ένα βίντεο με τις φωτογραφίες στον φάκελο Χ» (the owner, 2026-12-30):
+ * the Assistant opens the Auto Edit (dashboard/editing). When the sentence
+ * points at the computer or at photos/clips, it opens in «from the computer»
+ * mode, where the person picks the folder and only images and video are taken
+ * (lib/assistant/media.ts). Returns the href, or null when it is not a video.
+ */
+export function videoEditHref(p: string): string | null {
+  if (!MAKE_VERB.test(p) || !VIDEO_WORD.test(p)) return null;
+  const fromComputer = COMPUTER.test(p) || MEDIA_WORD.test(p);
+  return fromComputer ? "/dashboard/editing?cine=1&from=computer" : "/dashboard/editing?cine=1";
+}
+
+/** Asking to RESEARCH, study or dig into a topic — the heavy, multi-source kind. */
+const RESEARCH_WORD = anyWord("ερευνα|ερευνησε|ερευνεσ|μελετα|μελετησε|μελετη|αναλυσε|αναλυση|διερευνησε|εμβαθυνε|βιβλιογραφια|research|study|studies|analyse|analyze|investigate|literature");
+/** «εξήγησέ μου διεξοδικά …», "explain … in depth" — a deep answer, not a one-liner. */
+const DEEP_ASK = /(?:εξηγησε|πεσ μου|μαθε μου|διδαξε με|explain|tell me|teach me|walk me through)[\s\S]*(?:διεξοδικα|αναλυτικα|σε βαθοσ|λεπτομερωσ|εκτενωσ|in depth|in detail|thoroughly|comprehensively|step by step)/;
+
+/** A science/space/maths topic — where the top tier's «more knowledge» lives. */
+const SCIENCE_DOMAIN = anyWord("διαστημα|διαστηματοσ|πλανητη|πλανητεσ|πλανητων|γαλαξια|γαλαξιασ|αστρο|αστρα|αστεροειδη|συμπαν|κβαντικη|κβαντικησ|κβαντ|φυσικη|φυσικησ|μαθηματικα|μαθηματικο|εξισωση|εξισωσεισ|θεωρημα|χημεια|βιολογια|νευρων|γονιδιο|γονιδιακη|σχετικοτητα|θερμοδυναμικη|space|planet|planets|galaxy|galaxies|universe|cosmos|asteroid|quantum|physics|mathematics|maths|equation|theorem|chemistry|biology|astrophysics|relativity|thermodynamics");
+/** Phrasing of a real question, so a quick fact is not sent to deep research. */
+const EXPLAIN_MARKER = /(?:τι ειναι|τι ηταν|πωσ|γιατι|εξηγησε|πεσ μου|αναλυσε|what is|what are|how (?:do|does|is|are|can)|why|explain|tell me about)/;
+
+/**
+ * «κάνε μου έρευνα για τις μαύρες τρύπες», «εξήγησέ μου διεξοδικά τη σχετικότητα»
+ * (the owner, 2026-12-30: βοήθεια σε έρευνες, διάστημα, μαθηματικά, φυσική). A
+ * research or in-depth request goes to Deep Research, which reads many sources;
+ * a quick question stays a spoken Chat answer. On the TOP tier (Ultimate) a
+ * substantive science/space/maths question is escalated to Deep Research too —
+ * «περισσότερη γνώση» for the top tier — while lower tiers answer it quickly.
+ * Returns the href, or null.
+ */
+export function researchHref(p: string, text: string, tier: string = "basic"): string | null {
+  if (RESEARCH_WORD.test(p) || DEEP_ASK.test(p)) return `/dashboard/deep-research?brief=${encodeURIComponent(text)}`;
+  if (tier === "ultimate" && SCIENCE_DOMAIN.test(p) && EXPLAIN_MARKER.test(p)) return `/dashboard/deep-research?brief=${encodeURIComponent(text)}`;
+  return null;
+}
+
 /**
  * Decide what one sentence asks for. `tools` is All tools' tiles with
  * their names in the languages the person may speak.
  */
-export function decide(said: string, tools: ToolName[]): Decision {
+export function decide(said: string, tools: ToolName[], tier: string = "basic"): Decision {
   const text = said.trim();
   const p = plain(text);
   if (!p) return { kind: "ask", text };
@@ -157,6 +208,18 @@ export function decide(said: string, tools: ToolName[]): Decision {
     // «άνοιξε το Safari»: not one of ours — the computer's.
     return { kind: "computer", text };
   }
+
+  // A VIDEO comes first: «κάνε βίντεο με τις φωτογραφίες στον φάκελο Χ» names
+  // the computer (φάκελο/φωτογραφίες), so it must be caught before the generic
+  // computer rule below would send it to IOWork as a command.
+  const video = videoEditHref(p);
+  if (video) return { kind: "make", key: "editing", href: video, text };
+
+  // RESEARCH / deep explanation → Deep Research (reads many sources). Before
+  // the generic make loop and the computer rule, so «ερευνα»/«μελέτησε» is not
+  // mistaken for anything else.
+  const research = researchHref(p, text, tier);
+  if (research) return { kind: "make", key: "research", href: research, text };
 
   if (MAKE_VERB.test(p) && !COMPUTER.test(p)) {
     const make = MAKES.find((m) => m.words.test(p));

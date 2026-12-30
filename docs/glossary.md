@@ -173,6 +173,7 @@ Removing one from the product is always allowed.
 <!-- USERVOICE:START -->
 | key | who is speaking |
 |---|---|
+| dashboard.editing.cine.fromComputer | the Assistant, telling the person what it will do with the folder they pick |
 | aiExamples.createStudio.e1 | an example prompt the reader would type |
 | aiExamples.agents.e2 | an example prompt the reader would type |
 | aiExamples.agents.e3 | an example prompt the reader would type |

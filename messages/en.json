@@ -3416,7 +3416,7 @@
         "rebuild": "Rebuild",
         "video": "Video",
         "films": "Films",
-        "editing": "Editing",
+        "editing": "Edit",
         "avatars": "Avatars",
         "coding": "Coding",
         "agents": "Agents",
@@ -4867,6 +4867,39 @@
         "failed": "That didn't work. Try again.",
         "stopped": "Stopped.",
         "credits": "Not enough credits."
+      },
+      "cine": {
+        "tool": "Auto edit",
+        "intro": "Add a few clips or photos and, if you want, music. I cut them to the beat, grade them and add a title — a cinematic edit, made on your device.",
+        "addClips": "Add clips or photos",
+        "addMore": "Add clips or photos",
+        "addMusic": "Add music",
+        "musicOn": "Music added",
+        "play": "Play",
+        "pause": "Pause",
+        "render": "Make the video",
+        "rendering": "Making…",
+        "download": "Download",
+        "cuts": "cuts",
+        "styleLabel": "Look",
+        "titlePlaceholder": "Title (e.g. TONY)",
+        "cannotRender": "This browser can't save the video. Try Chrome.",
+        "rendered": "Your edit is ready — press Download.",
+        "renderFailed": "It did not render. Try again.",
+        "added": "Added {n, plural, one {# clip} other {# clips}}.",
+        "music": "Music added — {n, plural, one {# beat} other {# beats}} found.",
+        "musicPlain": "Music added.",
+        "styles": {
+          "tech": "Tech",
+          "cinematic": "Cinematic",
+          "energetic": "Energetic",
+          "clean": "Clean"
+        },
+        "fromComputer": "Pick a folder on your computer. I'll take only the photos and videos in it, here on your device — nothing is uploaded.",
+        "pickFolder": "Choose folder",
+        "found": "Found {n, plural, one {# photo or clip} other {# photos and clips}} — building your edit.",
+        "foundAndDropped": "Using {n, plural, one {# photo or clip} other {# photos and clips}}; left out {dropped, plural, one {# file} other {# files}} that aren't photo or video.",
+        "noMedia": "No photos or videos in that folder."
       }
     },
     "threeD": {
@@ -6499,7 +6532,17 @@
           "now": "Now",
           "result": "Last result"
         }
-      }
+      },
+      "voice": {
+        "hq": "Voice: high",
+        "basic": "Voice: basic",
+        "hqOff": "High-quality voice needs the key or credits — using the basic voice for now."
+      },
+      "glow": {
+        "on": "Glow",
+        "off": "Glow"
+      },
+      "make": "Make"
     }
   },
   "module": {

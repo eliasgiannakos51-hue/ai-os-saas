@@ -3416,7 +3416,7 @@
         "rebuild": "Nachbauen",
         "video": "Video",
         "films": "Filme",
-        "editing": "Schnitt",
+        "editing": "Edit",
         "avatars": "Avatare",
         "coding": "Coding",
         "agents": "Agenten",
@@ -3431,7 +3431,7 @@
         "contracts": "Verträge",
         "whiteboard": "Whiteboard",
         "dashboards": "Dashboards",
-        "assistant": "Assistent"
+        "assistant": "Assistant"
       },
       "lines": {
         "site": "Eine Website aus einer Beschreibung",
@@ -4867,6 +4867,39 @@
         "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
         "stopped": "Gestoppt.",
         "credits": "Nicht genug Credits."
+      },
+      "cine": {
+        "tool": "Auto-Schnitt",
+        "intro": "Füge ein paar Clips oder Fotos hinzu und, wenn du willst, Musik. Ich schneide sie auf den Beat, gebe ihnen einen Look und einen Titel — ein cineastischer Schnitt, auf deinem Gerät erstellt.",
+        "addClips": "Clips oder Fotos",
+        "addMore": "Clips oder Fotos",
+        "addMusic": "Musik",
+        "musicOn": "Musik hinzugefügt",
+        "play": "Abspielen",
+        "pause": "Pause",
+        "render": "Video erstellen",
+        "rendering": "Erstelle…",
+        "download": "Herunterladen",
+        "cuts": "Schnitte",
+        "styleLabel": "Stil",
+        "titlePlaceholder": "Titel (z. B. TONY)",
+        "cannotRender": "Dieser Browser speichert keine Videos. Versuch Chrome.",
+        "rendered": "Dein Schnitt ist fertig — Herunterladen drücken.",
+        "renderFailed": "Es hat nicht geklappt. Versuch es erneut.",
+        "added": "{n, plural, one {# Clip hinzugefügt} other {# Clips hinzugefügt}}.",
+        "music": "Musik hinzugefügt — {n, plural, one {# Beat} other {# Beats}} gefunden.",
+        "musicPlain": "Musik hinzugefügt.",
+        "styles": {
+          "tech": "Tech",
+          "cinematic": "Cinematisch",
+          "energetic": "Energetisch",
+          "clean": "Schlicht"
+        },
+        "fromComputer": "Wähle einen Ordner auf deinem Computer. Ich nehme nur die Fotos und Videos darin, hier auf deinem Gerät — nichts wird hochgeladen.",
+        "pickFolder": "Ordner wählen",
+        "found": "{n, plural, one {# Foto oder Clip gefunden} other {# Fotos und Clips gefunden}} — ich baue deinen Schnitt.",
+        "foundAndDropped": "Ich nutze {n, plural, one {# Foto oder Clip} other {# Fotos und Clips}}; {dropped, plural, one {# Datei} other {# Dateien}} ausgelassen, die kein Foto oder Video sind.",
+        "noMedia": "Keine Fotos oder Videos in diesem Ordner."
       }
     },
     "threeD": {
@@ -6499,7 +6532,17 @@
           "now": "Jetzt",
           "result": "Letztes Ergebnis"
         }
-      }
+      },
+      "voice": {
+        "hq": "Stimme: hoch",
+        "basic": "Stimme: einfach",
+        "hqOff": "Die hochwertige Stimme braucht den Schlüssel oder Guthaben — vorerst mit der einfachen Stimme."
+      },
+      "glow": {
+        "on": "Glühen",
+        "off": "Glühen"
+      },
+      "make": "Erstellen"
     }
   },
   "module": {

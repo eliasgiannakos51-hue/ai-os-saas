@@ -7,8 +7,9 @@ import { useCredits } from "@/components/credits/credits-context";
 import { WorkController, stopWork } from "@/lib/work/client";
 import { sampleFrames } from "@/lib/editing/frames";
 import { isWatchAsk, watchText, type Watch } from "@/lib/editing/watch";
-import { LayoutGrid, Shapes, ZoomIn, Film } from "lucide-react";
+import { LayoutGrid, Shapes, ZoomIn, Film, Clapperboard } from "lucide-react";
 import { Earth } from "@/components/brand/earth";
+import { CineEditor } from "@/components/editing/cine-editor";
 import { ACTION, OPTION, ToolShell, type ShellTurn } from "@/components/shell/tool-shell";
 
 type Turn = { id: string; role: "user" | "tool"; text: string };
@@ -31,13 +32,16 @@ type Turn = { id: string; role: "user" | "tool"; text: string };
  * (pieces 5-9) are NOT drawn here: the directive's piece 2 names only
  * these two, and the reference image never arrived to show the rest.
  */
-export function EditingShell() {
+export function EditingShell({ cineAuto = false, cineOpen = false, cineFromComputer = false }: { cineAuto?: boolean; cineOpen?: boolean; cineFromComputer?: boolean }) {
   const t = useTranslations("dashboard.editing");
   const tNames = useTranslations("dashboard.tools.names");
   const tExamples = useTranslations("dashboard.comingSoon.examples.editing");
 
   const [turns, setTurns] = useState<Turn[]>([]);
   const [pane, setPane] = useState<"workspace" | null>("workspace");
+  // «Αυτόματο μοντάζ» (the owner, 2026-12-30): the Iron-Man auto edit, behind
+  // its own switch; the clip editor stays the default mode.
+  const [mode, setMode] = useState<"clips" | "cine">(cineAuto && cineOpen ? "cine" : "clips");
   const say = (role: Turn["role"], text: string) => setTurns((prev) => [...prev, { id: `${role}${prev.length}`, role, text }]);
 
   // THE PERSON'S OWN VIDEO, CUT ON THE DEVICE (2026-12-19; components/
@@ -119,9 +123,16 @@ export function EditingShell() {
                   <Shapes className="h-4 w-4" aria-hidden="true" />
                   <span className="absolute end-1 top-1 h-1.5 w-1.5 rounded-full bg-muted" aria-hidden="true" />
                 </button>
+                {cineAuto && (
+                  <button type="button" onClick={() => setMode((m) => (m === "cine" ? "clips" : "cine"))} aria-pressed={mode === "cine"} data-testid="editing-tool-cine" aria-label={t("cine.tool")} title={t("cine.tool")} className={`${ACTION} ${mode === "cine" ? "bg-foreground text-background" : ""}`}>
+                    <Clapperboard className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
               </div>
 
-              {file ? (
+              {cineAuto && mode === "cine" ? (
+                <CineEditor onSay={(text) => say("tool", text)} startFromComputer={cineFromComputer} />
+              ) : file ? (
                 <div className="min-w-0 flex-1">
                   <ClipEditor ref={clipsRef} file={file} onSay={(text) => say("tool", text)} />
                 </div>

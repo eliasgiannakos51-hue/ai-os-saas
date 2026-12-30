@@ -3416,7 +3416,7 @@
         "rebuild": "Reconstruir",
         "video": "Vídeo",
         "films": "Películas",
-        "editing": "Edición",
+        "editing": "Edit",
         "avatars": "Avatares",
         "coding": "Código",
         "agents": "Agentes",
@@ -3431,7 +3431,7 @@
         "contracts": "Contratos",
         "whiteboard": "Pizarra",
         "dashboards": "Paneles",
-        "assistant": "Asistente"
+        "assistant": "Assistant"
       },
       "lines": {
         "site": "Un sitio web a partir de una descripción",
@@ -4867,6 +4867,39 @@
         "failed": "No ha funcionado. Inténtalo de nuevo.",
         "stopped": "Detenido.",
         "credits": "No hay créditos suficientes."
+      },
+      "cine": {
+        "tool": "Montaje automático",
+        "intro": "Añade unos clips o fotos y, si quieres, música. Los corto al ritmo, los coloreo y pongo un título — un montaje cinematográfico, hecho en tu dispositivo.",
+        "addClips": "Clips o fotos",
+        "addMore": "Clips o fotos",
+        "addMusic": "Música",
+        "musicOn": "Música añadida",
+        "play": "Reproducir",
+        "pause": "Pausa",
+        "render": "Crear el vídeo",
+        "rendering": "Creando…",
+        "download": "Descargar",
+        "cuts": "cortes",
+        "styleLabel": "Estilo",
+        "titlePlaceholder": "Título (p. ej. TONY)",
+        "cannotRender": "Este navegador no guarda vídeo. Prueba Chrome.",
+        "rendered": "Tu montaje está listo — pulsa Descargar.",
+        "renderFailed": "No salió. Inténtalo de nuevo.",
+        "added": "{n, plural, one {Añadido # clip} other {Añadidos # clips}}.",
+        "music": "Música añadida — {n, plural, one {# tiempo encontrado} other {# tiempos encontrados}}.",
+        "musicPlain": "Música añadida.",
+        "styles": {
+          "tech": "Tech",
+          "cinematic": "Cinematográfico",
+          "energetic": "Enérgico",
+          "clean": "Limpio"
+        },
+        "fromComputer": "Elige una carpeta de tu ordenador. Tomaré solo las fotos y vídeos que haya en ella, aquí en tu dispositivo — no se sube nada.",
+        "pickFolder": "Elegir carpeta",
+        "found": "{n, plural, one {Encontré # foto o clip} other {Encontré # fotos y clips}} — estoy montando tu vídeo.",
+        "foundAndDropped": "Uso {n, plural, one {# foto o clip} other {# fotos y clips}}; dejé fuera {dropped, plural, one {# archivo} other {# archivos}} que no son foto ni vídeo.",
+        "noMedia": "No hay fotos ni vídeos en esa carpeta."
       }
     },
     "threeD": {
@@ -6499,7 +6532,17 @@
           "now": "Ahora",
           "result": "Último resultado"
         }
-      }
+      },
+      "voice": {
+        "hq": "Voz: alta",
+        "basic": "Voz: básica",
+        "hqOff": "La voz de alta calidad necesita la clave o créditos — por ahora la voz básica."
+      },
+      "glow": {
+        "on": "Halo",
+        "off": "Halo"
+      },
+      "make": "Crear"
     }
   },
   "module": {

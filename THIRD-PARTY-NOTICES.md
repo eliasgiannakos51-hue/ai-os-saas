@@ -46,8 +46,36 @@ by `src/components/assistant/use-hands.ts`, and placed inside the IOWork app by
 against its published checksum). Its model file is fetched from Google's own
 address at run time.
 
+The same MediaPipe Tasks Vision library (version 0.10.14) also provides the
+**selfie segmentation** that draws the glowing person outline in the Iron Man
+mode (`src/components/assistant/use-person-glow.ts`): the `selfie_segmenter`
+model is fetched from Google's own address at run time, in the browser, on the
+person's device. Nothing from the camera leaves the device.
+
 ## Not used
 
 A third project from the same search, a voice assistant with webcam hand
 tracking, carries no licence, so none of its code is used; the hand-control
 code here is IONEXA's own.
+
+## Beat-sync editing — techniques, not code (the Auto Edit)
+
+The Auto Edit's brain (`src/lib/editing/cine.ts`) was written here, but its
+approach follows well-established open-source beat-sync editors, none of whose
+code is copied:
+
+- **Onset detection by energy flux.** Beats are found as peaks of the
+  half-wave-rectified loudness increase (the "onset envelope"), not of the raw
+  level, so a long loud note is not mistaken for a hit — the method librosa's
+  `onset_strength` and the lightweight `lwbd` detector (used by `moritzef/
+  AutoCutter`, MIT) use. Re-implemented from the description, in our own code.
+- **Source alternation with no A-B-A-B.** The clip for each shot is never the
+  same as the last and the least-used source comes next, the giveaway of an
+  automatic cut that Beatcut and similar editors (e.g. `ZiadAbdelkarim/
+  beat-synced-edit`) call out and avoid. Our `pickClipOrder` is our own code.
+- **Strong cuts on real energy.** The flash/whip lands on the loudest onsets
+  (top of the strength distribution), not every N-th cut — "beats, energy and
+  scenes" as beat-synced-edit puts it.
+
+IONEXA is not affiliated with or endorsed by any of these projects, and copies
+no code from them.

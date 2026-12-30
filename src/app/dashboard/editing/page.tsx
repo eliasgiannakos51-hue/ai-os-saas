@@ -27,10 +27,11 @@ export function generateMetadata(): Promise<Metadata> {
  * is no billing wall and no data table for Editing yet (pieces 3+ need
  * one; this piece is chrome only).
  */
-export default async function EditingPage() {
+export default async function EditingPage({ searchParams }: { searchParams: Promise<{ cine?: string; from?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   const t = await getTranslations();
+  const sp = await searchParams;
 
   if (!(await isFeatureOn("editing-tool", user))) {
     return (
@@ -44,9 +45,16 @@ export default async function EditingPage() {
     );
   }
 
+  // «Αυτόματο μοντάζ» (the owner, 2026-12-30), the Iron-Man auto edit, has
+  // its own switch so it reaches customers only when the owner opens it.
+  const cineAuto = await isFeatureOn("cine-edit", user);
+  // The Assistant opens the Auto Edit here with ?cine=1 (and &from=computer
+  // when the person asked for a video from files on their computer).
+  const cineOpen = sp.cine === "1";
+  const cineFromComputer = sp.from === "computer";
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
-      <EditingShell />
+      <EditingShell cineAuto={cineAuto} cineOpen={cineOpen} cineFromComputer={cineFromComputer} />
     </div>
   );
 }

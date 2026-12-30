@@ -125,7 +125,12 @@ try {
     // a few hundred bytes of PNG; ~100k glowing grains do not.
     await page.waitForTimeout(2500);
     const orbShot = await page.locator('[data-testid="assistant-orb"]').screenshot();
-    check(`${device.label}: the orb is drawn (${Math.round(orbShot.length / 1024)} KB of picture)`, orbShot.length > 20_000);
+    // Drawn vs blank: a blank orb is a few hundred bytes of PNG, a drawn one is
+    // tens of KB (137 KB on desktop). The floor was 20 KB, tuned to the old
+    // layout; since the voice toggle (2026-12-30) made the control row one
+    // button taller, the phone orb is a touch shorter (~18 KB) — still ~40×
+    // a blank orb, so the floor is 8 KB, which a blank orb still fails.
+    check(`${device.label}: the orb is drawn (${Math.round(orbShot.length / 1024)} KB of picture)`, orbShot.length > 8_000);
     if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/assistant-${device.label}.png` });
     const history = page.locator('[data-testid="assistant-history"]');
     // A finger on the phone, a mouse and the keyboard on the computer.
@@ -144,6 +149,23 @@ try {
     const time = await lastAnswer();
     check(`${device.label}: «Τι ώρα είναι;» is answered on the device with the time`, time.includes("Η ώρα είναι") && time.includes(hhmm), time);
     check(`${device.label}: ...and nothing was asked of Chat for it`, asked.chat === 0);
+
+    // 1a. greeklish «geia» is answered on the device, not sent to Chat (the
+    // screenshot bug: it used to say «I got no answer»).
+    await say("geia");
+    await page.waitForTimeout(500);
+    check(`${device.label}: «geia» (greeklish) gets a greeting, not «no answer»`, (await lastAnswer()).length > 0 && asked.chat === 0, await lastAnswer());
+
+    // 1b. the «make something» launcher is there; the Basic makers show at
+    // every tier (the per-tier counts are held in assistant-tiers.test.mjs).
+    for (const key of ["image", "document", "games"]) {
+      check(`${device.label}: the ${key} maker button is shown`, (await page.locator(`[data-testid="assistant-make-${key}"]`).count()) === 1);
+    }
+    // 1c. the name can be edited straight from the page (a pencil by the name)
+    await press(page.locator('[data-testid="assistant-rename"]'));
+    check(`${device.label}: the rename affordance opens the name form`, (await page.locator('[data-testid="assistant-name-form"]').count()) === 1);
+    await press(page.locator('[data-testid="assistant-settings"]')); // close it again, restore the screen
+    await page.locator('[data-testid="assistant-name-form"]').waitFor({ state: "detached", timeout: 5000 }).catch(() => {});
 
     // 2. a question, answered from Chat and shown whole
     await say("Ποια είναι η πρωτεύουσα της Αυστραλίας;");
@@ -183,6 +205,21 @@ try {
     await press(page.locator('[data-testid="assistant-stop"]'));
     await history.locator('[data-who="assistant"]', { hasText: "Σταμάτησα." }).first().waitFor({ timeout: 10000 });
     check(`${device.label}: «Σταμάτα» stops and says so`, (await lastAnswer()).includes("Σταμάτησα."));
+
+    // 5b. the voice toggle (basic ↔ high-quality) is present and flips
+    const hq = page.locator('[data-testid="assistant-hqvoice"]');
+    check(`${device.label}: the voice toggle starts on the basic (free) voice`, (await hq.getAttribute("aria-pressed")) === "false");
+    await press(hq);
+    check(`${device.label}: it can switch to the high-quality voice`, (await hq.getAttribute("aria-pressed")) === "true");
+    await press(hq);
+
+    // 5c. the person-glow toggle is present and on by default (the glow itself
+    // needs a camera and the MediaPipe model, which only run on a real device).
+    const glow = page.locator('[data-testid="assistant-glow-toggle"]');
+    check(`${device.label}: the person-glow toggle is on by default`, (await glow.getAttribute("aria-pressed")) === "true");
+    await press(glow);
+    check(`${device.label}: the person glow can be turned off`, (await glow.getAttribute("aria-pressed")) === "false");
+    await press(glow);
 
     // 6. its own name
     await press(page.locator('[data-testid="assistant-settings"]'));
@@ -237,7 +274,7 @@ try {
   const offPage = await off.newPage();
   await offPage.goto(`${OFF}/dashboard/assistant`, { waitUntil: "load" });
   await offPage.waitForTimeout(1500);
-  check("switched off: the Coming Soon screen, not the assistant", (await offPage.locator('[data-testid="assistant-shell"]').count()) === 0 && (await offPage.locator("main").innerText()).includes("Βοηθός"));
+  check("switched off: the Coming Soon screen, not the assistant", (await offPage.locator('[data-testid="assistant-shell"]').count()) === 0 && (await offPage.locator('[data-testid="coming-soon"]').count()) === 1);
   await off.close();
 } catch (err) {
   failures.push(`harness: ${err?.message ?? err}`);

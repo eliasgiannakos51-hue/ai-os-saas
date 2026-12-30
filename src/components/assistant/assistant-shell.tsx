@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Expand, Hand, Mic, MicOff, Send, Settings2, Square, X } from "lucide-react";
+import { AudioLines, Clapperboard, Expand, FileText, Gamepad2, Hand, Image as ImageIcon, Mic, MicOff, Music, Pencil, Presentation, Search, Send, Settings2, Sparkles, Square, Video, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useCredits } from "@/components/credits/credits-context";
 import { useRecorder } from "@/components/voice/use-recorder";
@@ -18,6 +18,9 @@ import { OrbCanvas, type OrbDrive } from "@/components/assistant/orb-canvas";
 import { ImmersiveHud } from "@/components/assistant/assistant-immersive";
 import { useSpeech } from "@/components/assistant/use-speech";
 import { useHands } from "@/components/assistant/use-hands";
+import { usePersonGlow } from "@/components/assistant/use-person-glow";
+import { ASSISTANT_ACCENT } from "@/lib/assistant/theme";
+import { makerVisible, type AssistantTier } from "@/lib/assistant/tiers";
 
 type Phase = "idle" | "sleeping" | "listening" | "thinking" | "working" | "speaking" | "error";
 type Line = { id: number; who: "you" | "assistant"; text: string };
@@ -35,9 +38,25 @@ const NO = /^(οχι|ακυρο|ασ το|ασ το|μη|no|nope|cancel|don t|ne
  * is lib/assistant/decide.ts's, before any model is paid for; computer
  * jobs are lib/assistant/computer-client.ts's, on IOWork's own wire.
  */
-export function AssistantShell({ initialName, tools, toolLabels }: { initialName: string; tools: ToolName[]; toolLabels: Record<string, string> }) {
+export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" }: { initialName: string; tools: ToolName[]; toolLabels: Record<string, string>; tier?: AssistantTier }) {
   const t = useTranslations("dashboard.assistant");
   const tChat = useTranslations("dashboard.chat");
+  const tNames = useTranslations("dashboard.tools.names");
+  // The «make something» launcher: a button per maker, opened straight from the
+  // Assistant (the owner, 2026-12-30: «κουμπιά για να φτιάξει διαφορετικό για
+  // τον καθένα»). Labels reuse the tools' own names.
+  const allMakers: { key: string; href: string; Icon: typeof ImageIcon }[] = [
+    { key: "image", href: "/dashboard/images", Icon: ImageIcon },
+    { key: "editing", href: "/dashboard/editing?cine=1", Icon: Clapperboard },
+    { key: "video", href: "/dashboard/video-studio", Icon: Video },
+    { key: "slides", href: "/dashboard/presentations", Icon: Presentation },
+    { key: "document", href: "/dashboard/documents", Icon: FileText },
+    { key: "research", href: "/dashboard/deep-research", Icon: Search },
+    { key: "audio", href: "/dashboard/audio", Icon: Music },
+    { key: "games", href: "/dashboard/games", Icon: Gamepad2 },
+  ];
+  // A lower tier hides the makers it doesn't include (the owner, 2026-12-30).
+  const makers = allMakers.filter((m) => makerVisible(m.key, tier));
   const locale = useLocale();
   const router = useRouter();
   const { refresh: refreshCredits, reportUsage, credits } = useCredits();
@@ -58,6 +77,9 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
   const [nameNote, setNameNote] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [alwaysOn, setAlwaysOn] = useState(false);
+  const [hqVoice, setHqVoice] = useState(false);
+  const hqVoiceRef = useRef(false);
+  hqVoiceRef.current = hqVoice;
   const [phase, setPhase] = useState<Phase>("idle");
   const [interim, setInterim] = useState("");
   const [lines, setLines] = useState<Line[]>([]);
@@ -77,6 +99,9 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
   const jobRef = useRef(job);
   jobRef.current = job;
   const videoRef = useRef<HTMLVideoElement>(null);
+  const glowCanvasRef = useRef<HTMLCanvasElement>(null);
+  const glow = usePersonGlow(ASSISTANT_ACCENT);
+  const [glowOn, setGlowOn] = useState(true);
   const historyEnd = useRef<HTMLDivElement>(null);
   const handleRef = useRef<(text: string, viaName: boolean) => void>(() => {});
   const immersiveRef = useRef(false);
@@ -98,14 +123,38 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
 
   const rest = useCallback(() => setPhase(alwaysOn ? "sleeping" : "idle"), [alwaysOn]);
 
+  /**
+   * Speaks a line. With high-quality voice on, it asks api/voice/speak (the
+   * ElevenLabs voice, billed there) and plays the clip; if the key is not set
+   * or there are no credits, it drops back to the browser's free voice once
+   * and says so. Otherwise it is the browser voice from the start.
+   */
+  const speakOut = useCallback(async (text: string) => {
+    const say = text.slice(0, MAX_SPEAK_CHARS);
+    if (!say.trim()) return;
+    if (hqVoiceRef.current) {
+      try {
+        const res = await fetch("/api/voice/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: say }) });
+        if (res.ok && (res.headers.get("content-type") ?? "").startsWith("audio")) {
+          const url = URL.createObjectURL(await res.blob());
+          try { await speech.playClip(url, Math.min(60_000, 2_000 + say.length * 80)); } finally { URL.revokeObjectURL(url); }
+          return;
+        }
+        setHqVoice(false); // key missing / no credits / failed — fall back, once
+        setNotice(t("voice.hqOff"));
+      } catch { setHqVoice(false); }
+    }
+    await speech.say(say);
+  }, [speech, t]);
+
   /** Says it, shows it, and goes back to waiting. */
   const reply = useCallback(async (text: string) => {
     add("assistant", text);
     setPhase("speaking");
-    await speech.say(text.slice(0, MAX_SPEAK_CHARS));
+    await speakOut(text);
     drive.current.doneAt = performance.now();
     rest();
-  }, [add, rest, speech]);
+  }, [add, rest, speakOut]);
 
   const fail = useCallback(async (text: string) => {
     drive.current.errorAt = performance.now();
@@ -206,7 +255,7 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
       if (YES.test(p)) return runJob(waiting);
       if (NO.test(p)) { setPending(null); return reply(t("stopped")); }
     }
-    const d = decide(said, tools);
+    const d = decide(said, tools, tier);
     switch (d.kind) {
       case "stop": return stopAll();
       case "say": {
@@ -223,7 +272,7 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
       case "computer": return toComputer(d.text);
       case "ask": return ask(d.text);
     }
-  }, [add, ask, locale, name, reply, router, runJob, stopAll, t, toComputer, toolLabels, tools]);
+  }, [add, ask, locale, name, reply, router, runJob, stopAll, t, tier, toComputer, toolLabels, tools]);
 
   handleRef.current = (text: string, viaVoice: boolean) => {
     if (!viaVoice || !alwaysOn) {
@@ -357,6 +406,17 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
     return () => { window.clearInterval(clock); window.removeEventListener("keydown", onKey); document.removeEventListener("fullscreenchange", onFs); mq.removeEventListener("change", onWide); };
   }, [immersive, exitImmersive]);
 
+  // THE HOLOGRAPHIC PERSON GLOW — only in full screen, with the camera on and
+  // the toggle on; the overlay canvas and the camera's <video> are both here.
+  // It fails soft (use-person-glow), so turning it on can never break the camera.
+  const { start: glowStart, stop: glowStop } = glow;
+  useEffect(() => {
+    const video = videoRef.current, canvas = glowCanvasRef.current;
+    if (immersive && glowOn && hands.state === "on" && video && canvas) void glowStart(video, canvas);
+    else glowStop();
+    return () => glowStop();
+  }, [immersive, glowOn, hands.state, glowStart, glowStop]);
+
   // ------------------------------------------------------------ the name
   const saveName = async () => {
     const clean = cleanAssistantName(nameDraft);
@@ -400,13 +460,30 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
       <section className="flex min-h-[540px] flex-none flex-col items-center justify-between gap-3 rounded-card bg-workspace p-4 md:min-h-0 md:flex-1">
         <header className="flex w-full items-start justify-between gap-2">
           <div className="min-w-0">
-            <h1 className="text-lg font-semibold text-foreground">{name}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="truncate text-lg font-semibold text-foreground">{name}</h1>
+              <button type="button" onClick={() => { setShowSettings(true); setNameDraft(name); }} aria-label={t("nameLabel")} title={t("nameLabel")} data-testid="assistant-rename" className="rounded-item p-1 text-muted hover:bg-panel-hover hover:text-foreground">
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
             <p className="text-xs text-muted">{t("subtitle")}</p>
           </div>
           <button type="button" onClick={() => setShowSettings((s) => !s)} aria-expanded={showSettings} aria-label={t("settings")} data-testid="assistant-settings" className="rounded-item p-2 text-muted hover:bg-panel-hover hover:text-foreground">
             <Settings2 className="h-4 w-4" aria-hidden="true" />
           </button>
         </header>
+
+        {/* MAKE SOMETHING — a button per maker, opened straight from here. */}
+        {!immersive && (
+          <div className="flex w-full flex-wrap items-center gap-1.5" data-testid="assistant-makers" aria-label={t("make")}>
+            {makers.map((m) => (
+              <button key={m.key} type="button" onClick={() => router.push(m.href)} data-testid={`assistant-make-${m.key}`} className="flex items-center gap-1.5 rounded-full bg-panel px-3 py-1.5 text-xs text-muted ring-1 ring-border hover:bg-panel-hover hover:text-foreground">
+                <m.Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                {tNames(m.key)}
+              </button>
+            ))}
+          </div>
+        )}
 
         {showSettings && (
           <form onSubmit={(e) => { e.preventDefault(); void saveName(); }} className="w-full max-w-sm space-y-2 rounded-card bg-panel p-3" data-testid="assistant-name-form">
@@ -441,6 +518,14 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
                 {alwaysOn ? t("alwaysOn") : t("alwaysOff")}
               </button>
             )}
+            <button type="button" onClick={() => setGlowOn((v) => !v)} aria-pressed={glowOn} data-testid="assistant-glow-toggle" className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm ${glowOn ? "bg-foreground text-background" : "bg-panel text-muted hover:bg-panel-hover"}`}>
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              {glowOn ? t("glow.on") : t("glow.off")}
+            </button>
+            <button type="button" onClick={() => setHqVoice((v) => !v)} aria-pressed={hqVoice} data-testid="assistant-hqvoice" className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm ${hqVoice ? "bg-foreground text-background" : "bg-panel text-muted hover:bg-panel-hover"}`}>
+              <AudioLines className="h-4 w-4" aria-hidden="true" />
+              {hqVoice ? t("voice.hq") : t("voice.basic")}
+            </button>
             <button type="button" onClick={toggleHands} aria-pressed={hands.state === "on"} data-testid="assistant-hands" className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm ${hands.state === "on" ? "bg-foreground text-background" : "bg-panel text-muted hover:bg-panel-hover"}`}>
               <Hand className="h-4 w-4" aria-hidden="true" />
               {hands.state === "loading" ? t("handsLoading") : hands.state === "on" ? t("handsOn") : t("hands")}
@@ -509,6 +594,13 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
               : "pointer-events-none absolute bottom-3 start-3 w-32 -scale-x-100 rounded-item"
         }
       />
+
+      {/* THE PERSON GLOW: an overlay over the full-screen camera, drawn at the
+          camera's own resolution (the mirror is handled in the paint), sitting
+          just above the dimmed video and below the HUD. */}
+      {immersive && glowOn && hands.state === "on" && (
+        <canvas ref={glowCanvasRef} aria-hidden="true" data-testid="assistant-glow" className="pointer-events-none fixed inset-0 z-[66] h-full w-full object-cover" />
+      )}
 
       {immersive && (
         <ImmersiveHud

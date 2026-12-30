@@ -28,6 +28,12 @@ const show = (s) => JSON.stringify(D.decide(s, TOOLS));
 // 1. stop
 for (const s of ["Σταμάτα", "σταματα!", "Stop", "άκυρο"]) check(`«${s}» stops`, kind(s) === "stop", show(s));
 
+// 1b. greeklish (Greek in Latin letters) — the screenshot bug: «geia» answered.
+check("«geia» is a greeting, answered on the device (not sent to Chat)", D.decide("geia", TOOLS).kind === "say" && D.decide("geia", TOOLS).key === "hello", show("geia"));
+check("«ti wra einai» is the time", D.decide("ti wra einai", TOOLS).key === "time");
+check("«stamata» stops", kind("stamata") === "stop");
+check("«efxaristo» thanks", D.decide("efxaristo", TOOLS).key === "thanks");
+
 // 2. instant answers, no model
 check("«Τι ώρα είναι;» is answered on the device", show("Τι ώρα είναι;") === JSON.stringify({ kind: "say", key: "time" }));
 check("«τι μέρα είναι σήμερα» too", D.decide("τι μέρα είναι σήμερα", TOOLS).key === "date");
@@ -59,6 +65,38 @@ for (const s of ["Άνοιξε το Safari", "χαμήλωσε την έντασ
   check(`«${s}» goes to the computer`, kind(s) === "computer", show(s));
 }
 check("«φτιάξε φάκελο» is the computer's, not a tool's", kind("φτιάξε ένα αρχείο με τις τιμές στον υπολογιστή") === "computer");
+
+// 5b. a VIDEO from files on the computer opens the Auto Edit (owner, 2026-12-30),
+// NOT the computer command chain — even though it names a folder/photos.
+const vidFolder = D.decide("κάνε ένα βίντεο με τις φωτογραφίες στον φάκελο Διακοπές", TOOLS);
+check("«κάνε βίντεο με τις φωτογραφίες στον φάκελο» opens the Auto Edit from the computer", vidFolder.kind === "make" && vidFolder.href === "/dashboard/editing?cine=1&from=computer", show("κάνε ένα βίντεο με τις φωτογραφίες στον φάκελο Διακοπές"));
+check("«φτιάξε ένα μοντάζ από τα βίντεο στον υπολογιστή» too", D.decide("φτιάξε ένα μοντάζ από τα βίντεο στον υπολογιστή μου", TOOLS).href === "/dashboard/editing?cine=1&from=computer");
+check("English «make a video from my photos» too", D.decide("make a video from my photos", TOOLS).href === "/dashboard/editing?cine=1&from=computer");
+check("«φτιάξε ένα βίντεο» with no source just opens the Auto Edit", D.decide("φτιάξε ένα βίντεο", TOOLS).href === "/dashboard/editing?cine=1");
+check("the Auto-edit route carries the editing tile key, so the reply names Editing", vidFolder.key === "editing");
+// ...and it does NOT swallow a still-image request.
+check("«φτιάξε μου μια εικόνα» still opens Images, not the editor", D.decide("φτιάξε μου μια εικόνα για το μαγαζί", TOOLS).href.startsWith("/dashboard/images?ask="));
+// videoEditHref is pure and testable on its own.
+check("videoEditHref: a bare image request is not a video", D.videoEditHref("φτιαξε μου εικονα") === null);
+
+// 5c. research / deep explanation → Deep Research (owner, 2026-12-30: space,
+// maths, physics, the complex ones); a quick question stays a spoken answer.
+check("«κάνε μου έρευνα για τις μαύρες τρύπες» opens Deep Research", D.decide("κάνε μου έρευνα για τις μαύρες τρύπες", TOOLS).href.startsWith("/dashboard/deep-research?brief="));
+check("«μελέτησε τη σχετικότητα» too", D.decide("μελέτησε τη σχετικότητα", TOOLS).href.startsWith("/dashboard/deep-research?brief="));
+check("«εξήγησέ μου διεξοδικά την κβαντική φυσική» too", D.decide("εξήγησέ μου διεξοδικά την κβαντική φυσική", TOOLS).href.startsWith("/dashboard/deep-research?brief="));
+check("English «research the James Webb telescope» too", D.decide("research the James Webb telescope", TOOLS).href.startsWith("/dashboard/deep-research?brief="));
+check("the Deep Research route carries the research tile key", D.decide("ερεύνησε τον ανταγωνισμό", TOOLS).key === "research");
+check("researchHref is pure and null on a plain question", D.researchHref("ποσο μακρια ειναι ο αρησ", "πόσο μακριά είναι ο Άρης") === null);
+
+// 5d. more knowledge on the top tier: a substantive science question is sent to
+// Deep Research for Ultimate, but answered quickly on lower tiers.
+check("Ultimate: «τι είναι οι μαύρες τρύπες» goes to Deep Research", D.decide("τι είναι η κβαντική φυσική", TOOLS, "ultimate").href?.startsWith("/dashboard/deep-research"));
+check("Premium: the same science question stays a quick answer", D.decide("τι είναι η κβαντική φυσική", TOOLS, "premium").kind === "ask");
+check("Basic: the same science question stays a quick answer", D.decide("τι είναι η κβαντική φυσική", TOOLS, "basic").kind === "ask");
+check("Ultimate: a quick fact is NOT escalated (no explain/what marker)", D.decide("ο αρης", TOOLS, "ultimate").kind !== "make");
+check("explicit «κάνε έρευνα» still works on every tier", D.decide("κάνε έρευνα για τον ανταγωνισμό", TOOLS, "basic").href?.startsWith("/dashboard/deep-research"));
+// ...but a quick science question is just answered, not a heavy research run.
+check("«πόσο μακριά είναι ο Άρης;» stays a spoken answer (ask)", kind("πόσο μακριά είναι ο Άρης;") === "ask", show("πόσο μακριά είναι ο Άρης;"));
 
 // 6. everything else is a question
 for (const s of ["Ποια είναι η πρωτεύουσα της Αυστραλίας;", "πες μου τα νέα για την αγορά ακινήτων", "how do I raise prices without losing customers"]) {

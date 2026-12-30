@@ -3416,7 +3416,7 @@
         "rebuild": "Ricostruisci",
         "video": "Video",
         "films": "Film",
-        "editing": "Montaggio",
+        "editing": "Edit",
         "avatars": "Avatar",
         "coding": "Codice",
         "agents": "Agenti",
@@ -3431,7 +3431,7 @@
         "contracts": "Contratti",
         "whiteboard": "Lavagna",
         "dashboards": "Dashboard",
-        "assistant": "Assistente"
+        "assistant": "Assistant"
       },
       "lines": {
         "site": "Un sito da una descrizione",
@@ -4867,6 +4867,39 @@
         "failed": "Non è andato. Riprova.",
         "stopped": "Interrotto.",
         "credits": "Crediti insufficienti."
+      },
+      "cine": {
+        "tool": "Montaggio auto",
+        "intro": "Aggiungi qualche clip o foto e, se vuoi, della musica. Le taglio a ritmo, le coloro e aggiungo un titolo — un montaggio cinematografico, fatto sul tuo dispositivo.",
+        "addClips": "Clip o foto",
+        "addMore": "Clip o foto",
+        "addMusic": "Musica",
+        "musicOn": "Musica aggiunta",
+        "play": "Riproduci",
+        "pause": "Pausa",
+        "render": "Crea il video",
+        "rendering": "Creo…",
+        "download": "Scarica",
+        "cuts": "tagli",
+        "styleLabel": "Stile",
+        "titlePlaceholder": "Titolo (es. TONY)",
+        "cannotRender": "Questo browser non salva video. Prova Chrome.",
+        "rendered": "Il tuo montaggio è pronto — premi Scarica.",
+        "renderFailed": "Non è riuscito. Riprova.",
+        "added": "{n, plural, one {Aggiunta # clip} other {Aggiunte # clip}}.",
+        "music": "Musica aggiunta — {n, plural, one {# battito trovato} other {# battiti trovati}}.",
+        "musicPlain": "Musica aggiunta.",
+        "styles": {
+          "tech": "Tech",
+          "cinematic": "Cinematografico",
+          "energetic": "Energico",
+          "clean": "Pulito"
+        },
+        "fromComputer": "Scegli una cartella sul tuo computer. Prenderò solo le foto e i video al suo interno, qui sul tuo dispositivo — niente viene caricato.",
+        "pickFolder": "Scegli cartella",
+        "found": "{n, plural, one {Trovata # foto o clip} other {Trovate # foto e clip}} — sto montando il tuo video.",
+        "foundAndDropped": "Uso {n, plural, one {# foto o clip} other {# foto e clip}}; ho lasciato fuori {dropped, plural, one {# file} other {# file}} che non sono foto né video.",
+        "noMedia": "Nessuna foto o video in quella cartella."
       }
     },
     "threeD": {
@@ -6499,7 +6532,17 @@
           "now": "Ora",
           "result": "Ultimo risultato"
         }
-      }
+      },
+      "voice": {
+        "hq": "Voce: alta",
+        "basic": "Voce: base",
+        "hqOff": "La voce di alta qualità richiede la chiave o crediti — per ora la voce base."
+      },
+      "glow": {
+        "on": "Bagliore",
+        "off": "Bagliore"
+      },
+      "make": "Crea"
     }
   },
   "module": {

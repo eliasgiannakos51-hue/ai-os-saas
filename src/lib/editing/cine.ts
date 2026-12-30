@@ -100,26 +100,80 @@ export function toneMap(grade: Grade, channel: 0 | 1 | 2, v: number): number {
 
 // ------------------------------------------------------------ the beats
 
+export type Beat = { t: number; strength: number };
+
 /**
- * Beats from a track's loudness over time: a peak that stands clearly above
- * its neighbourhood and is far enough from the last beat. `energy[i]` is the
- * loudness of the i-th window, `hop` seconds apart.
+ * ONSET ENVELOPE — how much LOUDER each window got than the one before,
+ * negatives clipped to zero. The starts of notes and drum hits are where the
+ * loudness jumps, so this "spectral/energy flux" spikes at them. It is what
+ * onset detectors (librosa's `onset_strength`, lwbd) read instead of the raw
+ * level: a long loud note has high energy but no new onset, and flux ignores
+ * it the way an ear does.
  */
-export function beatsFromEnergy(energy: number[], hop: number, opts: { sensitivity?: number; minGap?: number } = {}): number[] {
-  const sensitivity = opts.sensitivity ?? 1.35;
+export function onsetEnvelope(energy: number[]): number[] {
+  if (energy.length === 0) return [];
+  const flux = [0];
+  for (let i = 1; i < energy.length; i++) flux.push(Math.max(0, energy[i] - energy[i - 1]));
+  return flux;
+}
+
+/**
+ * Beats as onsets: peaks of the onset envelope that clear an ADAPTIVE
+ * threshold (the local mean of the flux times `sensitivity`) and sit at least
+ * `minGap` apart. `strength` is the flux height over the track's loudest
+ * onset, 0..1 — used to put the flashy cuts on the real hits, not every N-th.
+ */
+export function detectBeats(energy: number[], hop: number, opts: { sensitivity?: number; minGap?: number } = {}): Beat[] {
+  const sensitivity = opts.sensitivity ?? 1.5;
   const minGap = opts.minGap ?? 0.25;
-  const win = Math.max(2, Math.round(0.4 / hop));
-  const beats: number[] = [];
+  const flux = onsetEnvelope(energy);
+  const max = flux.reduce((m, v) => (v > m ? v : m), 1e-9);
+  const win = Math.max(3, Math.round(0.4 / hop));
+  const beats: Beat[] = [];
   let lastT = -Infinity;
-  for (let i = 1; i < energy.length - 1; i++) {
+  for (let i = 1; i < flux.length - 1; i++) {
     let sum = 0, n = 0;
-    for (let j = i - win; j <= i + win; j++) if (j >= 0 && j < energy.length) { sum += energy[j]; n++; }
+    for (let j = i - win; j <= i + win; j++) if (j >= 0 && j < flux.length) { sum += flux[j]; n++; }
     const local = n ? sum / n : 0;
-    const peak = energy[i] >= energy[i - 1] && energy[i] > energy[i + 1];
+    const peak = flux[i] >= flux[i - 1] && flux[i] > flux[i + 1];
     const t = i * hop;
-    if (peak && energy[i] > local * sensitivity && t - lastT >= minGap) { beats.push(Number(t.toFixed(3))); lastT = t; }
+    // `max * 0.08` is a noise floor, so a near-silent track yields no beats.
+    if (peak && flux[i] > local * sensitivity && flux[i] > max * 0.08 && t - lastT >= minGap) {
+      beats.push({ t: Number(t.toFixed(3)), strength: Number((flux[i] / max).toFixed(3)) });
+      lastT = t;
+    }
   }
   return beats;
+}
+
+/** The beat times alone — the shape the grid path and the tests use. */
+export function beatsFromEnergy(energy: number[], hop: number, opts: { sensitivity?: number; minGap?: number } = {}): number[] {
+  return detectBeats(energy, hop, opts).map((b) => b.t);
+}
+
+/**
+ * Which clip plays in each of `shots` shots, across `clips` sources. NEVER the
+ * same clip twice in a row, and the least-used clip comes next, so a long edit
+ * spreads evenly instead of reading as A-B-A-B (the pattern Beatcut and other
+ * beat-sync editors call out as the giveaway of an automatic cut). Seeded, so
+ * the same material always plans the same edit.
+ */
+export function pickClipOrder(shots: number, clips: number, seed = 1): number[] {
+  if (clips <= 1) return new Array(Math.max(0, shots)).fill(0);
+  const out: number[] = [];
+  const used = new Array(clips).fill(0);
+  let prev = -1;
+  let s = (seed % 2147483647 + 2147483647) % 2147483647 || 1;
+  const rnd = () => (s = (s * 48271) % 2147483647) / 2147483647;
+  for (let i = 0; i < shots; i++) {
+    const cand = [];
+    for (let c = 0; c < clips; c++) if (c !== prev) cand.push(c);
+    const minUse = Math.min(...cand.map((c) => used[c]));
+    const least = cand.filter((c) => used[c] === minUse);
+    const pick = least[Math.floor(rnd() * least.length) % least.length];
+    out.push(pick); used[pick]++; prev = pick;
+  }
+  return out;
 }
 
 /**
@@ -189,25 +243,39 @@ export function cutPoints(beats: number[], seconds: number): number[] {
  * gets a flash/whip; the rest crossfade or hard-cut.
  */
 export function planEdit(input: {
-  clips: Clip[]; beats?: number[]; seconds?: number; style?: StyleName | Style; titles?: { text: string; at?: number }[]; strongEvery?: number;
+  clips: Clip[]; beats?: number[]; beatsDetailed?: Beat[]; seconds?: number; style?: StyleName | Style; titles?: { text: string; at?: number }[]; strongEvery?: number;
 }): EditPlan {
   const style = typeof input.style === "object" ? input.style : styleOf(input.style ?? "tech");
   const clips = input.clips.length ? input.clips : [{ duration: 3 }];
-  const seconds = input.seconds ?? (input.beats?.length ? input.beats[input.beats.length - 1] + style.defaultBeat : clips.reduce((s, c) => s + c.duration, 0));
-  const beats = input.beats?.length ? input.beats : beatGrid(60 / style.defaultBeat, seconds);
+  const detailed = input.beatsDetailed;
+  const beatTimes = input.beats?.length ? input.beats : detailed?.length ? detailed.map((b) => b.t) : null;
+  const seconds = input.seconds ?? (beatTimes?.length ? beatTimes[beatTimes.length - 1] + style.defaultBeat : clips.reduce((s, c) => s + c.duration, 0));
+  const beats = beatTimes ?? beatGrid(60 / style.defaultBeat, seconds);
   const cuts = cutPoints(beats, seconds);
   const strongEvery = input.strongEvery ?? 4;
 
+  // A cut is "strong" (flash/whip) on a real high-energy hit when the music
+  // was analysed; with only an even grid, every strongEvery-th cut stands in.
+  const strengths = detailed?.length ? [...detailed.map((b) => b.strength)].sort((a, b) => a - b) : null;
+  const strongThresh = strengths?.length ? strengths[Math.floor(strengths.length * 0.6)] : Infinity;
+  const strongCut = (tCut: number): boolean => {
+    if (!detailed?.length) return false;
+    let best = Infinity, bd = Infinity;
+    for (const b of detailed) { const d = Math.abs(b.t - tCut); if (d < bd) { bd = d; best = b.strength; } }
+    return bd <= 0.12 && best >= strongThresh;
+  };
+
+  const order = pickClipOrder(cuts.length - 1, clips.length, clips.length + Math.round(seconds));
   const cursor = clips.map(() => 0); // how far we have read into each clip
   const segments: Segment[] = [];
   for (let i = 0; i < cuts.length - 1; i++) {
     const len = Number((cuts[i + 1] - cuts[i]).toFixed(3));
-    const clip = i % clips.length;
+    const clip = order[i];
     const dur = Math.max(0.1, clips[clip].duration);
     let start = cursor[clip];
     if (start + len > dur) start = 0; // ran past the end — back to the top
     cursor[clip] = start + len;
-    const strong = i > 0 && i % strongEvery === 0;
+    const strong = i > 0 && (detailed?.length ? strongCut(cuts[i]) : i % strongEvery === 0);
     const transition: Transition = i === 0 ? "cut" : strong ? (style.flash > 0.3 ? "flash" : "whip") : i % 2 === 0 ? "crossfade" : "cut";
     segments.push({ clip, in: Number(start.toFixed(3)), len, transition, strong });
   }

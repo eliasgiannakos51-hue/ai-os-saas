@@ -52,7 +52,8 @@ check("no shot runs longer than the maximum", cuts.every((c, i) => i === 0 || c 
 // --- the plan: three clips cut to the beats
 const plan = C.planEdit({ clips: [{ duration: 4 }, { duration: 1.2 }, { duration: 10 }], beats: C.beatGrid(120, 8), style: "tech", titles: [{ text: "TONY" }] });
 check("a shot for every gap between cuts", plan.segments.length === C.cutPoints(C.beatGrid(120, 8), 8).length - 1);
-check("the clips are taken in turn", plan.segments.slice(0, 6).every((s, i) => s.clip === i % 3));
+check("no two shots in a row use the same clip (no A-B-A-B feel)", plan.segments.every((s, i) => i === 0 || s.clip !== plan.segments[i - 1].clip), plan.segments.map((s) => s.clip).join(""));
+check("every clip gets used, spread evenly", new Set(plan.segments.map((s) => s.clip)).size === 3);
 check("a reused clip advances through its own footage", (() => {
   const onClip2 = plan.segments.filter((s) => s.clip === 2);
   return onClip2.length >= 2 && onClip2[1].in > onClip2[0].in;
@@ -93,6 +94,29 @@ check("a video clip still scrubs forward", C.sourceTime({ in: 0.5, len: 1, trans
 const photoPlan = C.planEdit({ clips: [{ duration: 2.6, still: true }, { duration: 2.6, still: true }, { duration: 2.6, still: true }], beats: [0.6, 1.2, 1.8, 2.4, 3.0, 3.6], seconds: 8 });
 check("a photos-only montage cuts into several shots", photoPlan.segments.length >= 4, String(photoPlan.segments.length));
 check("each shot points at one of the photos", photoPlan.segments.every((s) => s.clip >= 0 && s.clip < 3));
+
+// --- onset detection: flux is the loudness INCREASE, not the level
+check("onsetEnvelope is the half-wave-rectified rise", (() => { const f = C.onsetEnvelope([0.2, 0.9, 0.3, 0.7]); return f[0] === 0 && near(f[1], 0.7) && f[2] === 0 && near(f[3], 0.4); })());
+check("a steady loud tone makes no onset (flux stays flat)", C.onsetEnvelope([0.9, 0.9, 0.9, 0.9]).every((v) => v === 0));
+// a short spike is one onset, and the loudest hit has strength ~1
+const spikeEnergy = [0.1, 0.1, 0.9, 0.1, 0.1, 0.1, 0.5, 0.1, 0.1, 0.1, 1.0, 0.1, 0.1];
+const detail = C.detectBeats(spikeEnergy, 0.1, { minGap: 0.15 });
+check("detectBeats reports a strength for each onset, 0..1", detail.length >= 2 && detail.every((b) => b.strength > 0 && b.strength <= 1));
+check("the loudest hit has the highest strength (~1)", Math.max(...detail.map((b) => b.strength)) === 1 || near(Math.max(...detail.map((b) => b.strength)), 1, 0.01));
+
+// --- clip order never repeats and spreads evenly (no A-B-A-B)
+const order = C.pickClipOrder(20, 3);
+check("pickClipOrder never repeats a clip back-to-back", order.every((c, i) => i === 0 || c !== order[i - 1]));
+check("pickClipOrder spreads evenly (counts within 1)", (() => { const n = [0, 0, 0]; for (const c of order) n[c]++; return Math.max(...n) - Math.min(...n) <= 1; })());
+check("one clip is every shot", C.pickClipOrder(5, 1).join("") === "00000");
+
+// --- strong cuts land on the real hits, not every 4th
+const beatsDetailed = [{ t: 0.6, strength: 0.3 }, { t: 1.2, strength: 1.0 }, { t: 1.8, strength: 0.3 }, { t: 2.4, strength: 0.3 }, { t: 3.0, strength: 0.9 }];
+const ePlan = C.planEdit({ clips: [{ duration: 5 }, { duration: 5 }], beatsDetailed, seconds: 4, style: "tech" });
+const startAt = (i) => ePlan.segments.slice(0, i).reduce((s, x) => s + x.len, 0);
+const strongTimes = ePlan.segments.map((s, i) => (s.strong ? startAt(i) : null)).filter((t) => t !== null);
+check("at least one strong cut is placed", strongTimes.length >= 1, JSON.stringify(strongTimes));
+check("every strong cut sits on a high-energy beat (1.2 or 3.0), never on a weak one", strongTimes.every((t) => Math.abs(t - 1.2) <= 0.13 || Math.abs(t - 3.0) <= 0.13), JSON.stringify(strongTimes));
 
 console.log(failures.length ? `\nFAILURES: ${failures.length}\n${failures.join("\n")}` : `\nALL PASS: ${pass} passed, 0 failed`);
 process.exit(failures.length ? 1 : 0);

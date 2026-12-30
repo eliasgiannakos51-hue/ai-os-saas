@@ -6,8 +6,8 @@ import { Clapperboard, Download, FolderOpen, Music, Pause, Play, Plus, Loader2 }
 import { OPTION } from "@/components/shell/tool-shell";
 import { recordingType } from "@/lib/video/render";
 import {
-  beatsFromEnergy, CLIP_COLORS, energyEnvelope, planEdit, STYLE_NAMES, styleOf,
-  type EditPlan, type StyleName,
+  detectBeats, CLIP_COLORS, energyEnvelope, planEdit, STYLE_NAMES, styleOf,
+  type Beat, type EditPlan, type StyleName,
 } from "@/lib/editing/cine";
 import { drawCineFrame, type Source } from "@/lib/editing/cine-draw";
 import { mediaKind, pickMedia } from "@/lib/assistant/media";
@@ -28,7 +28,7 @@ export function CineEditor({ onSay, startFromComputer = false }: { onSay: (text:
   const t = useTranslations("dashboard.editing.cine");
   const STYLE_LABELS: Record<StyleName, string> = { tech: t("styles.tech"), cinematic: t("styles.cinematic"), energetic: t("styles.energetic"), clean: t("styles.clean") };
   const [clips, setClips] = useState<Clip[]>([]);
-  const [music, setMusic] = useState<{ url: string; name: string; duration: number; beats: number[] } | null>(null);
+  const [music, setMusic] = useState<{ url: string; name: string; duration: number; beats: Beat[] } | null>(null);
   const [style, setStyle] = useState<StyleName>("tech");
   const [title, setTitle] = useState("");
   const [plan, setPlan] = useState<EditPlan | null>(null);
@@ -39,6 +39,10 @@ export function CineEditor({ onSay, startFromComputer = false }: { onSay: (text:
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  // An <audio> element can be the source of only ONE MediaElementSourceNode,
+  // ever — so the render graph is built once and reused, or a second render
+  // with music throws InvalidStateError and nothing comes out.
+  const audioGraphRef = useRef<{ ac: AudioContext; dest: MediaStreamAudioDestinationNode } | null>(null);
   const clipsRef = useRef<Clip[]>([]);
   clipsRef.current = clips;
   const planRef = useRef<EditPlan | null>(null);
@@ -52,7 +56,7 @@ export function CineEditor({ onSay, startFromComputer = false }: { onSay: (text:
     const seconds = music ? Math.min(MAX_SECONDS, music.duration) : Math.min(MAX_SECONDS, Math.max(6, clips.reduce((s, c) => s + c.duration, 0)));
     const next = planEdit({
       clips: clips.map((c) => ({ duration: c.duration, still: c.still })),
-      beats: music?.beats,
+      beatsDetailed: music?.beats,
       seconds,
       style: st,
       titles: title.trim() ? [{ text: title.trim() }] : [],
@@ -152,7 +156,7 @@ export function CineEditor({ onSay, startFromComputer = false }: { onSay: (text:
       const audio = await ac.decodeAudioData(buf.slice(0));
       const hop = 0.05;
       const env = energyEnvelope(audio.getChannelData(0), audio.sampleRate, hop);
-      const beats = beatsFromEnergy(env, hop);
+      const beats = detectBeats(env, hop);
       await ac.close();
       setMusic({ url, name: file.name, duration: audio.duration, beats });
       if (audioRef.current) { audioRef.current.src = url; }
@@ -184,14 +188,18 @@ export function CineEditor({ onSay, startFromComputer = false }: { onSay: (text:
     playingRef.current = false; setPlaying(false);
     try {
       const stream = canvas.captureStream(30) as MediaStream;
-      let ac: AudioContext | null = null;
       if (music && audioRef.current) {
-        const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-        ac = new Ctx();
-        const src = ac.createMediaElementSource(audioRef.current);
-        const dest = ac.createMediaStreamDestination();
-        src.connect(dest); src.connect(ac.destination);
-        for (const track of dest.stream.getAudioTracks()) stream.addTrack(track);
+        if (!audioGraphRef.current) {
+          const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+          const ac = new Ctx();
+          const src = ac.createMediaElementSource(audioRef.current);
+          const dest = ac.createMediaStreamDestination();
+          src.connect(dest); src.connect(ac.destination);
+          audioGraphRef.current = { ac, dest };
+        }
+        const g = audioGraphRef.current;
+        if (g.ac.state === "suspended") await g.ac.resume().catch(() => {});
+        for (const track of g.dest.stream.getAudioTracks()) stream.addTrack(track);
       }
       const chunks: Blob[] = [];
       const rec = new MediaRecorder(stream, { mimeType: type.mime, videoBitsPerSecond: 8_000_000 });
@@ -209,7 +217,6 @@ export function CineEditor({ onSay, startFromComputer = false }: { onSay: (text:
       if (audioRef.current) audioRef.current.pause();
       rec.stop();
       await done;
-      await ac?.close();
       const blob = new Blob(chunks, { type: type.mime });
       setOutUrl(URL.createObjectURL(blob));
       onSay(t("rendered"));
@@ -220,7 +227,7 @@ export function CineEditor({ onSay, startFromComputer = false }: { onSay: (text:
     }
   }, [music, onSay, t]);
 
-  useEffect(() => () => { for (const c of clipsRef.current) URL.revokeObjectURL(c.url); }, []);
+  useEffect(() => () => { for (const c of clipsRef.current) URL.revokeObjectURL(c.url); void audioGraphRef.current?.ac.close().catch(() => {}); }, []);
 
   const seconds = plan?.seconds ?? 0;
 

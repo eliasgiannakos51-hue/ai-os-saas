@@ -3416,7 +3416,7 @@
         "rebuild": "Ξαναχτίσε",
         "video": "Βίντεο",
         "films": "Ταινίες",
-        "editing": "Επεξεργασία",
+        "editing": "Edit",
         "avatars": "Άβαταρ",
         "coding": "Κώδικας",
         "agents": "Πράκτορες",
@@ -3431,7 +3431,7 @@
         "contracts": "Συμβόλαια",
         "whiteboard": "Πίνακας ιδεών",
         "dashboards": "Πίνακες ελέγχου",
-        "assistant": "Βοηθός"
+        "assistant": "Assistant"
       },
       "lines": {
         "site": "Ιστότοπος από μια περιγραφή",

@@ -3416,7 +3416,7 @@
         "rebuild": "再構築",
         "video": "動画",
         "films": "映画",
-        "editing": "編集",
+        "editing": "Edit",
         "avatars": "アバター",
         "coding": "コーディング",
         "agents": "エージェント",
@@ -3431,7 +3431,7 @@
         "contracts": "契約書",
         "whiteboard": "ホワイトボード",
         "dashboards": "ダッシュボード",
-        "assistant": "アシスタント"
+        "assistant": "Assistant"
       },
       "lines": {
         "site": "説明からウェブサイトを作成",

@@ -3416,7 +3416,7 @@
         "rebuild": "إعادة بناء",
         "video": "فيديو",
         "films": "أفلام",
-        "editing": "مونتاج",
+        "editing": "Edit",
         "avatars": "أفاتار",
         "coding": "برمجة",
         "agents": "وكلاء",
@@ -3431,7 +3431,7 @@
         "contracts": "العقود",
         "whiteboard": "السبورة",
         "dashboards": "لوحات المعلومات",
-        "assistant": "المساعد"
+        "assistant": "Assistant"
       },
       "lines": {
         "site": "موقع ويب من وصف",

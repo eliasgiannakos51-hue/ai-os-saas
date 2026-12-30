@@ -3416,7 +3416,7 @@
         "rebuild": "重建",
         "video": "视频",
         "films": "电影",
-        "editing": "剪辑",
+        "editing": "Edit",
         "avatars": "数字人",
         "coding": "编程",
         "agents": "智能体",
@@ -3431,7 +3431,7 @@
         "contracts": "合同",
         "whiteboard": "白板",
         "dashboards": "仪表板",
-        "assistant": "助手"
+        "assistant": "Assistant"
       },
       "lines": {
         "site": "根据描述生成网站",

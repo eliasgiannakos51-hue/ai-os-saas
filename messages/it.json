@@ -3416,7 +3416,7 @@
         "rebuild": "Ricostruisci",
         "video": "Video",
         "films": "Film",
-        "editing": "Montaggio",
+        "editing": "Edit",
         "avatars": "Avatar",
         "coding": "Codice",
         "agents": "Agenti",
@@ -3431,7 +3431,7 @@
         "contracts": "Contratti",
         "whiteboard": "Lavagna",
         "dashboards": "Dashboard",
-        "assistant": "Assistente"
+        "assistant": "Assistant"
       },
       "lines": {
         "site": "Un sito da una descrizione",

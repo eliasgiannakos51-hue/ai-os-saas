@@ -42,7 +42,7 @@ export type AllToolsNeed = "imageKey";
 /** The switches a tile may follow — each a key of FLAGS in lib/flags/flags.ts,
  *  spelled out here because this file reaches the browser and flags.ts does
  *  not (scripts/tests/all-tools.test.mjs checks each is a declared switch). */
-export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool" | "video-tool" | "3d-tool" | "editing-tool" | "learn-tool" | "contracts-tool" | "whiteboard-tool" | "dashboards-tool" | "avatars-tool" | "assistant-tool";
+export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool" | "video-tool" | "3d-tool" | "editing-tool" | "learn-tool" | "contracts-tool" | "whiteboard-tool" | "dashboards-tool" | "avatars-tool" | "assistant-tool" | "films-tool" | "iowork-tool";
 
 export type AllToolsEntry = {
   name: AllToolsNameKey;
@@ -160,10 +160,11 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   // VIDEO (2026-12-19): motion graphics drawn and recorded in the browser,
   // without a video provider; filmed footage still needs one.
   { name: "video", group: "make", href: "/dashboard/video-studio", ready: true, switch: "video-tool" },
-  {
-    name: "films", group: "make", href: "/dashboard/films", ready: false,
-    waitingFor: "the screen is built behind the 'films-tool' switch (Κομμάτι 2, docs/FILMS-HONESTY.md) but stays Σύντομα here until every piece passes — pieces 5-9 still need Video/Audio/Editing's own generators, not just their provider keys",
-  },
+  // FILMS: no longer Σύντομα (the owner, 2026-12-30). ready:true drops the
+  // grid mark; the "films-tool" switch still gates the page, so customers get
+  // Coming Soon on tap until the owner opens it (pieces 5-9 still need
+  // Video/Audio/Editing's own generators — docs/FILMS-HONESTY.md).
+  { name: "films", group: "make", href: "/dashboard/films", ready: true, switch: "films-tool" },
   // EDITING (2026-12-19): the person's video cut into clips on the device —
   // vertical for Shorts, a look, a caption; the AI edit plan is not built.
   { name: "editing", group: "make", href: "/dashboard/editing", ready: true, switch: "editing-tool" },
@@ -184,13 +185,13 @@ export const ALL_TOOLS: readonly AllToolsEntry[] = [
   // τετραγωνάκι του pilot, κράτα του iowork, σε design σαν το pilot»). The
   // Pilot tile of 2026-12-01 is gone; its screen is this tile's page, and
   // /dashboard/pilot redirects here (lib/nav/early-redirects.ts).
-  {
-    name: "iowork", group: "runAlone", href: "/dashboard/iowork", ready: false,
-    // Works for the owner and the test account behind "iowork-tool". What
-    // keeps it Σύντομα for everyone: the desktop app is not released, and
-    // no build goes to customers unsigned (docs/IOWORK-SECURITY-PLAN.md §9).
-    waitingFor: "works for the owner and the test account behind 'iowork-tool'; the desktop app still has to be built, signed (docs/IOWORK-TECH.md) and independently reviewed",
-  },
+  // IOWORK: no longer Σύντομα (the owner, 2026-12-30). ready:true drops the
+  // grid mark and gives the owner and the test account the real tool; the
+  // "iowork-tool" switch STAYS staff-only (not opened to everyone) and
+  // apps-public stays closed, because no unsigned desktop build goes to
+  // customers (docs/IOWORK-SECURITY-PLAN.md §9) — so a customer still gets
+  // Coming Soon on tap until the owner opens it himself.
+  { name: "iowork", group: "runAlone", href: "/dashboard/iowork", ready: true, switch: "iowork-tool" },
   // ASSISTANT (2026-12-29, the owner after the «Jarvis» videos): speak to
   // it and it opens, makes, searches and works on the computer through
   // IOWork's own chain. Runs on its own once called, so it sits here.

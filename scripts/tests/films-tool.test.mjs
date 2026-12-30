@@ -40,8 +40,11 @@ console.log("\n== 1. the switch — a new one, independent of `ready` ==");
 check("'films-tool' is declared in FLAGS", /"films-tool":/.test(flags));
 check("the page reads it, not `ready`", /isFeatureOn\("films-tool", user\)/.test(page));
 check("the real shell is behind that same check, not a separate one", /<FilmsShell \/>/.test(page) && (page.match(/isFeatureOn\("films-tool", user\)/g) ?? []).length === 1);
-check("all-tools.ts keeps `ready: false` for films — this piece is screen-only, not the whole directive", /name: "films"[\s\S]{0,80}ready: false/.test(allTools));
-check("...and its waitingFor text no longer promises the old 'just needs keys' story", /pieces 5-9 still need Video\/Audio\/Editing's own generators/.test(allTools));
+// 2026-12-30: the owner took the «Σύντομα» mark off, so the tile is ready:true
+// with the "films-tool" switch — the SAME shape as editing. The safety is the
+// page's switch check (above), not the grid mark, so that is what is held here.
+check("all-tools.ts has films ready:true behind the films-tool switch", /name: "films"[\s\S]{0,120}ready: true[\s\S]{0,60}switch: "films-tool"/.test(allTools));
+check("...and it no longer carries a waitingFor / Σύντομα promise", !/name: "films"[\s\S]{0,200}waitingFor/.test(allTools));
 
 console.log("\n== 2. the stage bar: five stages, traced to the directive's own pieces ==");
 check("the bar is there", /data-testid="films-stage-bar"/.test(shell));

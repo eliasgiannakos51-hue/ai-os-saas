@@ -1442,7 +1442,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     charges: false,
     notSold: "Coming Soon (src/lib/nav/all-tools.ts, ready: false): needs the Video tool and a voice provider key from the owner. Published when ready flips to true.",
     enforcedIn: "src/lib/nav/all-tools.ts",
-    enforcedSymbol: 'href: "/dashboard/films", ready: false',
+    enforcedSymbol: 'href: "/dashboard/films", ready: true, switch: "films-tool"',
     cell: () => ({ type: "cross" }),
   },
   {
@@ -1622,7 +1622,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     charges: true,
     notSold: "Coming Soon (src/lib/nav/all-tools.ts, ready: false). The security plan is approved (docs/IOWORK-SECURITY-PLAN.md, 2026-10-25) and the account's half of pairing is built behind the switch \"iowork-tool\", but there is no desktop app yet and no signing accounts (docs/IOWORK-TECH.md). Connecting a computer and the file/app commands charge nothing; only api/iowork/device/step, one model call per look during a screen task, is charged. Published when ready flips to true, which the owner has said waits for an independent security review.",
     enforcedIn: "src/lib/nav/all-tools.ts",
-    enforcedSymbol: 'href: "/dashboard/iowork", ready: false',
+    enforcedSymbol: 'href: "/dashboard/iowork", ready: true, switch: "iowork-tool"',
     cell: () => ({ type: "cross" }),
   },
   {

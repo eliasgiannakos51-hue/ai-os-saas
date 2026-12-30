@@ -17,11 +17,10 @@ export function generateMetadata(): Promise<Metadata> {
  * FILMS (the owner's "20. FILMS: ΛΕΙΤΟΥΡΓΙΚΟ, ΜΕ ΕΛΕΓΧΟ ΑΝΑ ΠΛΑΝΟ",
  * 2026-10-30), Κομμάτι 2 ONLY, behind the switch "films-tool".
  *
- * THE SWITCH, NOT `ready`. The All tools tile keeps its «Σύντομα» mark
- * from src/lib/nav/all-tools.ts until every piece passes, and this page
- * does not read that flag: anyone the switch is not open to gets the
- * same Coming Soon screen the tile promised, so a half-built piece is
- * never reachable by a customer.
+ * THE SWITCH, NOT `ready`. Since 2026-12-30 the tile is ready:true (no
+ * «Σύντομα» mark), but this page still reads only the "films-tool" switch:
+ * anyone it is not open to gets the Coming Soon screen, so a half-built
+ * piece is never reachable by a customer even without the grid mark.
  *
  * No plan-gate and no Supabase fetch here, same as Editing's own page
  * this session — there is no billing wall and no data table for Films

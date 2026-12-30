@@ -31,11 +31,12 @@ type Row = Omit<IoworkDevice, "idle">;
  * The desktop app's checks live in apps/iowork (core, agent).
  *
  * THE SWITCH STAYS NARROWER HERE THAN ANYWHERE ELSE, by the owner's own
- * instruction: «Ανοίγει πρώτα ΜΟΝΟ για μένα», and the tile's «Σύντομα»
- * comes off only after an independent security review, after Φάση 3. So
- * `ready` in src/lib/nav/all-tools.ts stays false even once this page
- * works, and this page does not read it: the two decisions are separate
- * on purpose.
+ * instruction: «Ανοίγει πρώτα ΜΟΝΟ για μένα». The tile's «Σύντομα» mark came
+ * off on 2026-12-30 (ready:true in src/lib/nav/all-tools.ts, the owner's
+ * instruction), but the "iowork-tool" switch STILL opens only to the owner
+ * and the test account, and apps-public stays closed — no unsigned build
+ * reaches a customer. The grid mark and who the tool opens to are separate
+ * decisions on purpose, and this page reads only the switch.
  */
 export default async function IoworkPage({ searchParams }: { searchParams: Promise<{ pair?: string | string[] }> }) {
   // The desktop app's «Σύνδεση» opens this page with its code (?pair=…),

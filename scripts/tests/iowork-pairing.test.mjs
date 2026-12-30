@@ -345,7 +345,11 @@ console.log("\n== 10. the screen: behind the switch, and honest about what is mi
   check("the real screen is behind the switch", /isFeatureOn\("iowork-tool", user\)/.test(page));
   check("anyone it is not open to still sees Coming Soon", /<ComingSoonShell[\s\S]{0,120}toolKey="iowork"/.test(page));
   check("the tile stays «Σύντομα»: this page does not read `ready`", !/\bready\b/.test(page));
-  check("the tile is in fact still not ready", /name: "iowork"[\s\S]{0,200}ready: false/.test(read("src/lib/nav/all-tools.ts")));
+  // 2026-12-30: the owner took «Σύντομα» off (ready:true), but the tool is
+  // still gated — iowork-tool opens only to staff, apps-public stays closed —
+  // so a customer still gets Coming Soon. The grid mark and the audience are
+  // separate; the audience (the real safety line) is held in feature-flags.test.mjs.
+  check("the tile is ready:true behind the iowork-tool switch", /name: "iowork"[\s\S]{0,240}ready: true[\s\S]{0,80}switch: "iowork-tool"/.test(read("src/lib/nav/all-tools.ts")));
   // Since 2026-12-03 the page is Pilot's screen with the computers behind a
   // button, so the tip is mounted by the computers panel itself.
   check("the computers panel carries its help tip", /<HelpTip helpKey="help\.iowork" \/>/.test(shell));

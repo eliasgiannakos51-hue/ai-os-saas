@@ -105,24 +105,23 @@ export function useSpeech(locale: string, handlers: { onFinal: (text: string) =>
     setListening(false);
   }, []);
 
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
   const hush = useCallback(() => {
     if (typeof window !== "undefined") window.speechSynthesis?.cancel();
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
     speakingRef.current = false;
     setSpeaking(false);
   }, []);
 
-  /** Says it aloud; resolves when it has been said or was cut off. */
-  const say = useCallback((text: string): Promise<void> => {
+  /**
+   * The ears pause while the assistant speaks and come back as they were, so
+   * it never hears itself. `start` begins the playback (a browser utterance or
+   * an audio clip) and calls `done` when it ends; `estMs` is the fallback
+   * timer for a playback that never reports its end.
+   */
+  const speakWrap = useCallback((start: (done: () => void) => void, estMs: number): Promise<void> => {
     return new Promise((resolve) => {
-      const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
-      if (!synth || !text.trim()) return resolve();
-      synth.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      const lang = speechLang(locale);
-      u.lang = lang;
-      const voice = synth.getVoices().find((v) => v.lang === lang) ?? synth.getVoices().find((v) => v.lang.startsWith(lang.slice(0, 2)));
-      if (voice) u.voice = voice;
-      // The ears pause while it speaks, and come back as they were.
       const resume = wantRef.current.on && wantRef.current.continuous;
       recRef.current?.abort();
       recRef.current = null;
@@ -138,20 +137,45 @@ export function useSpeech(locale: string, handlers: { onFinal: (text: string) =>
         if (resume && wantRef.current.on) window.setTimeout(begin, 200);
         resolve();
       };
+      const guard = window.setTimeout(done, estMs);
+      try { start(done); } catch { done(); }
+    });
+  }, [begin]);
+
+  /** Says it aloud with the browser's own voice; resolves when done or cut off. */
+  const say = useCallback((text: string): Promise<void> => {
+    const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
+    if (!synth || !text.trim()) return Promise.resolve();
+    return speakWrap((done) => {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const lang = speechLang(locale);
+      u.lang = lang;
+      const voice = synth.getVoices().find((v) => v.lang === lang) ?? synth.getVoices().find((v) => v.lang.startsWith(lang.slice(0, 2)));
+      if (voice) u.voice = voice;
       u.onend = done;
       u.onerror = done;
-      // Some browsers never fire onend (Safari now and then, a browser with
-      // no voices at all): the sentence's own length decides when it is over.
-      const guard = window.setTimeout(done, Math.min(30_000, 1500 + text.length * 90));
       synth.speak(u);
-    });
-  }, [begin, locale]);
+    }, Math.min(30_000, 1500 + text.length * 90));
+  }, [speakWrap, locale]);
+
+  /** Plays a ready audio clip (the high-quality voice from api/voice/speak). */
+  const playClip = useCallback((url: string, estMs = 30_000): Promise<void> => {
+    return speakWrap((done) => {
+      const a = new Audio(url);
+      audioRef.current = a;
+      a.onended = () => { audioRef.current = null; done(); };
+      a.onerror = () => { audioRef.current = null; done(); };
+      void a.play().catch(() => { audioRef.current = null; done(); });
+    }, estMs);
+  }, [speakWrap]);
 
   useEffect(() => () => {
     wantRef.current.on = false;
     recRef.current?.abort();
+    if (audioRef.current) audioRef.current.pause();
     if (typeof window !== "undefined") window.speechSynthesis?.cancel();
   }, []);
 
-  return { supported, listening, speaking, listen, stopListening, say, hush };
+  return { supported, listening, speaking, listen, stopListening, say, playClip, hush };
 }

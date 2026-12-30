@@ -6532,6 +6532,11 @@
           "now": "Ora",
           "result": "Ultimo risultato"
         }
+      },
+      "voice": {
+        "hq": "Voce: alta",
+        "basic": "Voce: base",
+        "hqOff": "La voce di alta qualità richiede la chiave o crediti — per ora la voce base."
       }
     }
   },

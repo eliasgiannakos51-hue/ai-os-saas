@@ -6532,6 +6532,11 @@
           "now": "Jetzt",
           "result": "Letztes Ergebnis"
         }
+      },
+      "voice": {
+        "hq": "Stimme: hoch",
+        "basic": "Stimme: einfach",
+        "hqOff": "Die hochwertige Stimme braucht den Schlüssel oder Guthaben — vorerst mit der einfachen Stimme."
       }
     }
   },

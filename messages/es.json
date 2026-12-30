@@ -6532,6 +6532,11 @@
           "now": "Ahora",
           "result": "Último resultado"
         }
+      },
+      "voice": {
+        "hq": "Voz: alta",
+        "basic": "Voz: básica",
+        "hqOff": "La voz de alta calidad necesita la clave o créditos — por ahora la voz básica."
       }
     }
   },

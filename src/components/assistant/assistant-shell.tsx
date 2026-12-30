@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Expand, Hand, Mic, MicOff, Send, Settings2, Square, X } from "lucide-react";
+import { AudioLines, Expand, Hand, Mic, MicOff, Send, Settings2, Square, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useCredits } from "@/components/credits/credits-context";
 import { useRecorder } from "@/components/voice/use-recorder";
@@ -58,6 +58,9 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
   const [nameNote, setNameNote] = useState<string | null>(null);
   const [showSettings, setShowSettings] = useState(false);
   const [alwaysOn, setAlwaysOn] = useState(false);
+  const [hqVoice, setHqVoice] = useState(false);
+  const hqVoiceRef = useRef(false);
+  hqVoiceRef.current = hqVoice;
   const [phase, setPhase] = useState<Phase>("idle");
   const [interim, setInterim] = useState("");
   const [lines, setLines] = useState<Line[]>([]);
@@ -98,14 +101,38 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
 
   const rest = useCallback(() => setPhase(alwaysOn ? "sleeping" : "idle"), [alwaysOn]);
 
+  /**
+   * Speaks a line. With high-quality voice on, it asks api/voice/speak (the
+   * ElevenLabs voice, billed there) and plays the clip; if the key is not set
+   * or there are no credits, it drops back to the browser's free voice once
+   * and says so. Otherwise it is the browser voice from the start.
+   */
+  const speakOut = useCallback(async (text: string) => {
+    const say = text.slice(0, MAX_SPEAK_CHARS);
+    if (!say.trim()) return;
+    if (hqVoiceRef.current) {
+      try {
+        const res = await fetch("/api/voice/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: say }) });
+        if (res.ok && (res.headers.get("content-type") ?? "").startsWith("audio")) {
+          const url = URL.createObjectURL(await res.blob());
+          try { await speech.playClip(url, Math.min(60_000, 2_000 + say.length * 80)); } finally { URL.revokeObjectURL(url); }
+          return;
+        }
+        setHqVoice(false); // key missing / no credits / failed — fall back, once
+        setNotice(t("voice.hqOff"));
+      } catch { setHqVoice(false); }
+    }
+    await speech.say(say);
+  }, [speech, t]);
+
   /** Says it, shows it, and goes back to waiting. */
   const reply = useCallback(async (text: string) => {
     add("assistant", text);
     setPhase("speaking");
-    await speech.say(text.slice(0, MAX_SPEAK_CHARS));
+    await speakOut(text);
     drive.current.doneAt = performance.now();
     rest();
-  }, [add, rest, speech]);
+  }, [add, rest, speakOut]);
 
   const fail = useCallback(async (text: string) => {
     drive.current.errorAt = performance.now();
@@ -441,6 +468,10 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
                 {alwaysOn ? t("alwaysOn") : t("alwaysOff")}
               </button>
             )}
+            <button type="button" onClick={() => setHqVoice((v) => !v)} aria-pressed={hqVoice} data-testid="assistant-hqvoice" className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm ${hqVoice ? "bg-foreground text-background" : "bg-panel text-muted hover:bg-panel-hover"}`}>
+              <AudioLines className="h-4 w-4" aria-hidden="true" />
+              {hqVoice ? t("voice.hq") : t("voice.basic")}
+            </button>
             <button type="button" onClick={toggleHands} aria-pressed={hands.state === "on"} data-testid="assistant-hands" className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm ${hands.state === "on" ? "bg-foreground text-background" : "bg-panel text-muted hover:bg-panel-hover"}`}>
               <Hand className="h-4 w-4" aria-hidden="true" />
               {hands.state === "loading" ? t("handsLoading") : hands.state === "on" ? t("handsOn") : t("hands")}

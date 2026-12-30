@@ -6532,6 +6532,11 @@
           "now": "Maintenant",
           "result": "Dernier résultat"
         }
+      },
+      "voice": {
+        "hq": "Voix : haute",
+        "basic": "Voix : simple",
+        "hqOff": "La voix haute qualité demande la clé ou des crédits — voix simple pour l'instant."
       }
     }
   },

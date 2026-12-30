@@ -12,7 +12,8 @@
  * The engine's decisions are cine.test.mjs; this is the wiring and the look.
  */
 import http from "node:http";
-import { writeFileSync } from "node:fs";
+import { writeFileSync, mkdtempSync, copyFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
@@ -22,6 +23,20 @@ import { startMockSupabase, MOCK_USER } from "../lib/mock-supabase.mjs";
 const here = dirname(fileURLToPath(import.meta.url));
 const CLIP_A = join(here, "fixtures", "cine-a.webm");
 const CLIP_B = join(here, "fixtures", "cine-b.webm");
+const PHOTO_1 = join(here, "fixtures", "cine-photo1.png");
+const PHOTO_2 = join(here, "fixtures", "cine-photo2.png");
+
+// A folder as it really is on a computer: photos, a clip, and files that must
+// NEVER be touched (a note, an installer). pickMedia keeps only the first three.
+const folder = mkdtempSync(join(tmpdir(), "cine-folder-"));
+copyFileSync(PHOTO_1, join(folder, "holiday-1.png"));
+copyFileSync(PHOTO_2, join(folder, "holiday-2.png"));
+copyFileSync(CLIP_A, join(folder, "clip.webm"));
+writeFileSync(join(folder, "notes.txt"), "not media");
+writeFileSync(join(folder, "setup.exe"), "not media either");
+// The whole folder is handed to the webkitdirectory input, junk and all —
+// exactly what the browser's folder pick yields; pickMedia keeps the media.
+const FOLDER = folder;
 
 let pass = 0;
 const failures = [];
@@ -110,8 +125,37 @@ try {
   const size = await page.evaluate(async (u) => (await (await fetch(u)).blob()).size, href);
   check(`the rendered video is a real file (${Math.round(size / 1024)} KB)`, size > 20000, `${size} bytes`);
 
+  // A PHOTO can be added alongside the clips (owner, 2026-12-30: «εικόνες»).
+  await page.locator('[data-testid="cine-add-more"] input[type=file]').setInputFiles([PHOTO_1]);
+  await page.waitForTimeout(600);
+  check("a photo adds and the timeline keeps cutting", (await page.locator('[data-testid="cine-timeline"] > span').count()) >= 6);
+
   check("no page error", errors.length === 0, errors.join(" | "));
   await context.close();
+
+  // FROM A FOLDER ON THE COMPUTER: open ?cine=1&from=computer, pick a folder
+  // that holds photos, a clip AND junk; only the media become the montage.
+  const comp = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await comp.addCookies(cookiesFor(ON));
+  const compPage = await comp.newPage();
+  const compErrors = [];
+  compPage.on("pageerror", (e) => compErrors.push(String(e?.message ?? e)));
+  await compPage.goto(`${ON}/dashboard/editing?cine=1&from=computer`, { waitUntil: "load" });
+  await compPage.locator('[data-testid="cine-editor"]').waitFor({ timeout: 15000 });
+  check("the Auto Edit opens straight into from-the-computer mode", await compPage.locator('[data-testid="cine-pick-folder"]').isVisible());
+  const dirInput = compPage.locator('[data-testid="cine-pick-folder"] input[type=file]');
+  check("the folder picker is a real directory input (reads a whole folder)", await dirInput.evaluate((el) => el.webkitdirectory === true || el.hasAttribute("webkitdirectory")));
+  await dirInput.setInputFiles(FOLDER);
+  await compPage.locator('[data-testid="cine-timeline"]').waitFor({ timeout: 15000 });
+  await compPage.waitForFunction(() => document.querySelectorAll('[data-testid="cine-timeline"] > span').length > 3, null, { timeout: 15000 });
+  check("the folder's photos and clip became a montage (junk dropped, nothing broke)", (await compPage.locator('[data-testid="cine-timeline"] > span').count()) >= 6);
+  // the montage paints — the Ken-Burns photo path draws a real frame
+  await compPage.locator('[data-testid="cine-playpause"]').click();
+  await compPage.waitForTimeout(1200);
+  const compShot = await compPage.locator('[data-testid="cine-canvas"]').screenshot();
+  check(`the photo montage paints a real frame (${Math.round(compShot.length / 1024)} KB)`, compShot.length > 15000, `${compShot.length} bytes`);
+  check("no page error in from-computer mode", compErrors.length === 0, compErrors.join(" | "));
+  await comp.close();
 
   // Behind the switch: without it, no auto-edit button.
   const off = await browser.newContext({ viewport: { width: 1280, height: 900 } });

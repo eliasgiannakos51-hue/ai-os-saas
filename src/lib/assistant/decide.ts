@@ -136,6 +136,29 @@ const MAKE_VERB = /^(?:μου\s+)?(?:φτιαξε|φτιαξ|κανε|γραψε
 /** Words that point at the computer itself rather than at IONEXA. */
 const COMPUTER = anyWord("υπολογιστη|υπολογιστησ|λαπτοπ|laptop|mac|pc|computer|desktop|επιφανεια εργασιασ|ενταση|volume|φακελο|φακελουσ|folder|αρχειο|αρχεια|file|files|screenshot|στιγμιοτυπο|dark mode|σκοτεινο|κλεισε|close|quit|safari|chrome|finder|spotify|youtube|word|excel|mail|downloads|ληψεισ");
 
+/** A moving-picture edit: «κάνε ένα βίντεο/μοντάζ», not a still image. */
+const VIDEO_WORD = anyWord("βιντεο|βιντεακι|ταινια|ταινιακι|μονταζ|ριλ|reel|video|movie|montage|edit");
+/**
+ * Photos to build it FROM — the pointer to material on the computer. NOT the
+ * word «βίντεο»/«κλιπ» itself (those name the OUTPUT, so «φτιάξε ένα βίντεο»
+ * alone must stay a plain Auto-Edit open, not a from-the-computer one);
+ * folders and files are covered by COMPUTER above.
+ */
+const MEDIA_WORD = anyWord("φωτογραφιεσ|φωτογραφια|φωτο|εικονεσ|εικονα|photos|photo|pictures|pics");
+
+/**
+ * «κάνε ένα βίντεο με τις φωτογραφίες στον φάκελο Χ» (the owner, 2026-12-30):
+ * the Assistant opens the Auto Edit (dashboard/editing). When the sentence
+ * points at the computer or at photos/clips, it opens in «from the computer»
+ * mode, where the person picks the folder and only images and video are taken
+ * (lib/assistant/media.ts). Returns the href, or null when it is not a video.
+ */
+export function videoEditHref(p: string): string | null {
+  if (!MAKE_VERB.test(p) || !VIDEO_WORD.test(p)) return null;
+  const fromComputer = COMPUTER.test(p) || MEDIA_WORD.test(p);
+  return fromComputer ? "/dashboard/editing?cine=1&from=computer" : "/dashboard/editing?cine=1";
+}
+
 /**
  * Decide what one sentence asks for. `tools` is All tools' tiles with
  * their names in the languages the person may speak.
@@ -157,6 +180,12 @@ export function decide(said: string, tools: ToolName[]): Decision {
     // «άνοιξε το Safari»: not one of ours — the computer's.
     return { kind: "computer", text };
   }
+
+  // A VIDEO comes first: «κάνε βίντεο με τις φωτογραφίες στον φάκελο Χ» names
+  // the computer (φάκελο/φωτογραφίες), so it must be caught before the generic
+  // computer rule below would send it to IOWork as a command.
+  const video = videoEditHref(p);
+  if (video) return { kind: "make", key: "editing", href: video, text };
 
   if (MAKE_VERB.test(p) && !COMPUTER.test(p)) {
     const make = MAKES.find((m) => m.words.test(p));

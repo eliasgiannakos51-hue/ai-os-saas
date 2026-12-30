@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Clapperboard, Download, Music, Pause, Play, Plus, Loader2 } from "lucide-react";
+import { Clapperboard, Download, FolderOpen, Music, Pause, Play, Plus, Loader2 } from "lucide-react";
 import { OPTION } from "@/components/shell/tool-shell";
 import { recordingType } from "@/lib/video/render";
 import {
@@ -10,9 +10,12 @@ import {
   type EditPlan, type StyleName,
 } from "@/lib/editing/cine";
 import { drawCineFrame, type Source } from "@/lib/editing/cine-draw";
+import { mediaKind, pickMedia } from "@/lib/assistant/media";
 
-type Clip = { id: string; url: string; el: HTMLVideoElement; duration: number; name: string };
+type Clip = { id: string; url: string; el: HTMLVideoElement | HTMLImageElement; duration: number; name: string; still: boolean; w: number; h: number };
 const MAX_SECONDS = 45;
+/** Seconds a single photo holds before the next cut, when the beat does not say sooner. */
+const STILL_SECONDS = 2.6;
 
 /**
  * AUTO EDIT — the «Iron Man edit» in the Editing tool (the owner, 2026-12-30).
@@ -21,7 +24,7 @@ const MAX_SECONDS = 45;
  * download it. Everything happens on the device: the clips are never
  * uploaded. The decisions are lib/editing/cine.ts, the drawing cine-draw.ts.
  */
-export function CineEditor({ onSay }: { onSay: (text: string) => void }) {
+export function CineEditor({ onSay, startFromComputer = false }: { onSay: (text: string) => void; startFromComputer?: boolean }) {
   const t = useTranslations("dashboard.editing.cine");
   const STYLE_LABELS: Record<StyleName, string> = { tech: t("styles.tech"), cinematic: t("styles.cinematic"), energetic: t("styles.energetic"), clean: t("styles.clean") };
   const [clips, setClips] = useState<Clip[]>([]);
@@ -48,7 +51,7 @@ export function CineEditor({ onSay }: { onSay: (text: string) => void }) {
     const st = styleOf(style);
     const seconds = music ? Math.min(MAX_SECONDS, music.duration) : Math.min(MAX_SECONDS, Math.max(6, clips.reduce((s, c) => s + c.duration, 0)));
     const next = planEdit({
-      clips: clips.map((c) => ({ duration: c.duration })),
+      clips: clips.map((c) => ({ duration: c.duration, still: c.still })),
       beats: music?.beats,
       seconds,
       style: st,
@@ -78,7 +81,7 @@ export function CineEditor({ onSay }: { onSay: (text: string) => void }) {
       }
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      const sources: Source[] = clipsRef.current.map((c) => ({ el: c.el, w: c.el.videoWidth, h: c.el.videoHeight }));
+      const sources: Source[] = clipsRef.current.map((c) => ({ el: c.el, w: c.w, h: c.h, still: c.still }));
       drawCineFrame(ctx, p, timeRef.current, sources, canvas.width, canvas.height, Math.floor(ms / 33));
     };
     raf = requestAnimationFrame(loop);
@@ -87,22 +90,57 @@ export function CineEditor({ onSay }: { onSay: (text: string) => void }) {
 
   const restartMusic = () => { const a = audioRef.current; if (a) { a.currentTime = 0; if (playingRef.current) void a.play().catch(() => {}); } };
 
+  const makeClip = async (file: File, idx: number): Promise<Clip | null> => {
+    const kind = mediaKind(file.name) ?? (file.type.startsWith("video/") ? "video" : file.type.startsWith("image/") ? "image" : null);
+    if (!kind) return null;
+    const url = URL.createObjectURL(file);
+    const base = { id: `${Date.now()}-${idx}`, url, name: file.name };
+    if (kind === "image") {
+      const el = document.createElement("img");
+      el.src = url; el.decoding = "async";
+      const ok = await new Promise<boolean>((resolve) => { el.onload = () => resolve(true); el.onerror = () => resolve(false); });
+      if (!ok || !el.naturalWidth) { URL.revokeObjectURL(url); return null; }
+      return { ...base, el, duration: STILL_SECONDS, still: true, w: el.naturalWidth, h: el.naturalHeight };
+    }
+    const el = document.createElement("video");
+    el.src = url; el.muted = true; el.loop = true; el.playsInline = true; el.crossOrigin = "anonymous";
+    const duration = await new Promise<number>((resolve) => {
+      el.onloadedmetadata = () => resolve(Number.isFinite(el.duration) ? el.duration : 3);
+      el.onerror = () => resolve(0);
+    });
+    if (duration <= 0) { URL.revokeObjectURL(url); return null; }
+    await el.play().catch(() => {});
+    return { ...base, el, duration, still: false, w: el.videoWidth, h: el.videoHeight };
+  };
+
   const addClips = useCallback(async (files: FileList) => {
     const added: Clip[] = [];
     for (const file of Array.from(files).slice(0, 8)) {
-      if (!file.type.startsWith("video/")) continue;
-      const url = URL.createObjectURL(file);
-      const el = document.createElement("video");
-      el.src = url; el.muted = true; el.loop = true; el.playsInline = true; el.crossOrigin = "anonymous";
-      const duration = await new Promise<number>((resolve) => {
-        el.onloadedmetadata = () => resolve(Number.isFinite(el.duration) ? el.duration : 3);
-        el.onerror = () => resolve(0);
-      });
-      if (duration <= 0) { URL.revokeObjectURL(url); continue; }
-      await el.play().catch(() => {});
-      added.push({ id: `${Date.now()}-${added.length}`, url, el, duration, name: file.name });
+      const clip = await makeClip(file, added.length);
+      if (clip) added.push(clip);
     }
     if (added.length) { setClips((c) => [...c, ...added]); onSay(t("added", { n: added.length })); }
+  }, [onSay, t]);
+
+  // FROM A FOLDER ON THE COMPUTER (the owner, 2026-12-30). The person picks a
+  // folder; the browser reads it HERE, on the device — nothing is uploaded —
+  // and only photos and clips are taken (lib/assistant/media.ts drops every
+  // script, app, archive and document by name before a file is ever opened).
+  const addFolder = useCallback(async (files: FileList) => {
+    const all = Array.from(files);
+    const pick = pickMedia(all.map((f) => f.name));
+    const order = new Map(pick.media.map((m, i) => [m.name.toLowerCase(), i]));
+    const chosen = all
+      .filter((f) => order.has((f.name.split(/[\\/]/).pop() ?? f.name).toLowerCase()))
+      .sort((a, b) => (order.get((a.name.split(/[\\/]/).pop() ?? a.name).toLowerCase()) ?? 0) - (order.get((b.name.split(/[\\/]/).pop() ?? b.name).toLowerCase()) ?? 0));
+    const added: Clip[] = [];
+    for (const file of chosen) {
+      const clip = await makeClip(file, added.length);
+      if (clip) added.push(clip);
+    }
+    if (!added.length) { onSay(t("noMedia")); return; }
+    setClips((c) => [...c, ...added]);
+    onSay(pick.dropped > 0 ? t("foundAndDropped", { n: added.length, dropped: pick.dropped }) : t("found", { n: added.length }));
   }, [onSay, t]);
 
   const addMusic = useCallback(async (file: File) => {
@@ -191,11 +229,19 @@ export function CineEditor({ onSay }: { onSay: (text: string) => void }) {
       {clips.length === 0 ? (
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
           <Clapperboard className="h-12 w-12 text-muted" aria-hidden="true" />
-          <p className="max-w-sm text-sm text-muted">{t("intro")}</p>
-          <label className={`${OPTION} cursor-pointer`} data-testid="cine-add">
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />{t("addClips")}
-            <input type="file" accept="video/*" multiple className="sr-only" onChange={(e) => { if (e.target.files?.length) void addClips(e.target.files); e.target.value = ""; }} />
-          </label>
+          <p className="max-w-sm text-sm text-muted">{startFromComputer ? t("fromComputer") : t("intro")}</p>
+          <div className="flex flex-wrap items-center justify-center gap-2">
+            {startFromComputer && (
+              <label className="flex cursor-pointer items-center gap-2 rounded-full bg-foreground px-4 py-1.5 text-xs font-medium text-background" data-testid="cine-pick-folder">
+                <FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />{t("pickFolder")}
+                <input type="file" multiple accept="video/*,image/*" ref={(el) => { if (el) el.setAttribute("webkitdirectory", ""); }} className="sr-only" onChange={(e) => { if (e.target.files?.length) void addFolder(e.target.files); e.target.value = ""; }} />
+              </label>
+            )}
+            <label className={`${OPTION} cursor-pointer`} data-testid="cine-add">
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />{t("addClips")}
+              <input type="file" accept="video/*,image/*" multiple className="sr-only" onChange={(e) => { if (e.target.files?.length) void addClips(e.target.files); e.target.value = ""; }} />
+            </label>
+          </div>
         </div>
       ) : (
         <>
@@ -242,7 +288,7 @@ export function CineEditor({ onSay }: { onSay: (text: string) => void }) {
             <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={t("titlePlaceholder")} data-testid="cine-title" maxLength={24} className="w-32 rounded-full bg-input px-3 py-1.5 text-xs" />
             <label className={`${OPTION} cursor-pointer`} data-testid="cine-add-more">
               <Plus className="h-3.5 w-3.5" aria-hidden="true" />{t("addMore")}
-              <input type="file" accept="video/*" multiple className="sr-only" onChange={(e) => { if (e.target.files?.length) void addClips(e.target.files); e.target.value = ""; }} />
+              <input type="file" accept="video/*,image/*" multiple className="sr-only" onChange={(e) => { if (e.target.files?.length) void addClips(e.target.files); e.target.value = ""; }} />
             </label>
             <label className={`${OPTION} cursor-pointer`} data-testid="cine-add-music">
               <Music className="h-3.5 w-3.5" aria-hidden="true" />{music ? t("musicOn") : t("addMusic")}

@@ -4870,9 +4870,9 @@
       },
       "cine": {
         "tool": "Montagem auto",
-        "intro": "Adiciona alguns clips e, se quiseres, música. Corto-os ao ritmo, dou-lhes cor e ponho um título — uma montagem cinematográfica, no teu dispositivo.",
-        "addClips": "Adicionar clips",
-        "addMore": "Mais clips",
+        "intro": "Adiciona alguns clipes ou fotos e, se quiseres, música. Corto-os ao ritmo, dou-lhes cor e um título — uma montagem cinematográfica, feita no teu dispositivo.",
+        "addClips": "Clipes ou fotos",
+        "addMore": "Clipes ou fotos",
         "addMusic": "Música",
         "musicOn": "Música adicionada",
         "play": "Reproduzir",
@@ -4894,7 +4894,12 @@
           "cinematic": "Cinematográfico",
           "energetic": "Enérgico",
           "clean": "Limpo"
-        }
+        },
+        "fromComputer": "Escolhe uma pasta no teu computador. Vou usar só as fotos e vídeos dentro dela, aqui no teu dispositivo — nada é enviado.",
+        "pickFolder": "Escolher pasta",
+        "found": "{n, plural, one {Encontrei # foto ou clipe} other {Encontrei # fotos e clipes}} — estou a montar o teu vídeo.",
+        "foundAndDropped": "A usar {n, plural, one {# foto ou clipe} other {# fotos e clipes}}; deixei de fora {dropped, plural, one {# ficheiro} other {# ficheiros}} que não são foto nem vídeo.",
+        "noMedia": "Não há fotos nem vídeos nessa pasta."
       }
     },
     "threeD": {

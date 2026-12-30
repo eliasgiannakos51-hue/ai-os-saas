@@ -10,14 +10,30 @@
  */
 import { activeAt, titleAt, transitionAt, type EditPlan } from "@/lib/editing/cine";
 
-export type Source = { el: CanvasImageSource; w: number; h: number };
+export type Source = { el: CanvasImageSource; w: number; h: number; still?: boolean };
 
-/** Cover-fit a source into w×h (fills the frame, centre-cropped). */
-function cover(ctx: CanvasRenderingContext2D, src: Source, w: number, h: number, dx = 0) {
+/** Cover-fit a source into w×h (fills the frame, centre-cropped), with an optional extra zoom and pan. */
+function cover(ctx: CanvasRenderingContext2D, src: Source, w: number, h: number, dx = 0, zoom = 1, dy = 0) {
   if (!src.w || !src.h) return;
-  const scale = Math.max(w / src.w, h / src.h);
+  const scale = Math.max(w / src.w, h / src.h) * zoom;
   const dw = src.w * scale, dh = src.h * scale;
-  try { ctx.drawImage(src.el, (w - dw) / 2 + dx, (h - dh) / 2, dw, dh); } catch { /* a video not ready yet */ }
+  try { ctx.drawImage(src.el, (w - dw) / 2 + dx, (h - dh) / 2 + dy, dw, dh); } catch { /* a video not ready yet */ }
+}
+
+/**
+ * A slow pan-and-zoom for a still photo (the «Ken Burns» move), so a
+ * photograph is never frozen on screen. `into` is 0..1 through the shot;
+ * `index` just turns the pan a different way shot to shot. The zoom stays
+ * above 1 so the pan never shows an edge.
+ */
+export function kenBurns(index: number, into: number): { zoom: number; dx: number; dy: number } {
+  const p = Math.min(1, Math.max(0, into));
+  const zoom = 1.06 + 0.1 * p; // 1.06 → 1.16 across the shot
+  const dir = index % 4;
+  const travel = 0.04 * p; // up to 4% of the frame
+  const dx = (dir === 0 ? 1 : dir === 2 ? -1 : 0) * travel;
+  const dy = (dir === 1 ? 1 : dir === 3 ? -1 : 0) * travel;
+  return { zoom, dx, dy };
 }
 
 let scratch: HTMLCanvasElement | null = null;
@@ -51,7 +67,11 @@ export function drawCineFrame(ctx: CanvasRenderingContext2D, plan: EditPlan, t: 
     }
     // A whip smears the new shot in from the side.
     const dx = tr.kind === "whip" ? (1 - tr.alpha) * w * 0.4 : 0;
-    if (cur) cover(ctx, cur, w, h, dx);
+    if (cur) {
+      // A still photo gets a slow Ken-Burns move so it is never frozen.
+      const kb = cur.still ? kenBurns(a.index, a.into) : null;
+      cover(ctx, cur, w, h, dx + (kb ? kb.dx * w : 0), kb ? kb.zoom : 1, kb ? kb.dy * h : 0);
+    }
     ctx.globalAlpha = 1;
   }
 

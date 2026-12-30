@@ -4870,9 +4870,9 @@
       },
       "cine": {
         "tool": "Auto-Schnitt",
-        "intro": "Füge ein paar Clips und, wenn du willst, Musik hinzu. Ich schneide sie auf den Takt, gradiere sie und setze einen Titel — ein cinematischer Schnitt, auf deinem Gerät.",
-        "addClips": "Clips hinzufügen",
-        "addMore": "Mehr Clips",
+        "intro": "Füge ein paar Clips oder Fotos hinzu und, wenn du willst, Musik. Ich schneide sie auf den Beat, gebe ihnen einen Look und einen Titel — ein cineastischer Schnitt, auf deinem Gerät erstellt.",
+        "addClips": "Clips oder Fotos",
+        "addMore": "Clips oder Fotos",
         "addMusic": "Musik",
         "musicOn": "Musik hinzugefügt",
         "play": "Abspielen",
@@ -4894,7 +4894,12 @@
           "cinematic": "Cinematisch",
           "energetic": "Energetisch",
           "clean": "Schlicht"
-        }
+        },
+        "fromComputer": "Wähle einen Ordner auf deinem Computer. Ich nehme nur die Fotos und Videos darin, hier auf deinem Gerät — nichts wird hochgeladen.",
+        "pickFolder": "Ordner wählen",
+        "found": "{n, plural, one {# Foto oder Clip gefunden} other {# Fotos und Clips gefunden}} — ich baue deinen Schnitt.",
+        "foundAndDropped": "Ich nutze {n, plural, one {# Foto oder Clip} other {# Fotos und Clips}}; {dropped, plural, one {# Datei} other {# Dateien}} ausgelassen, die kein Foto oder Video sind.",
+        "noMedia": "Keine Fotos oder Videos in diesem Ordner."
       }
     },
     "threeD": {

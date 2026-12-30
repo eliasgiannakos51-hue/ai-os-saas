@@ -34,7 +34,7 @@ console.log("== 1. the switch — a new one, independent of `ready` ==");
 check("'editing-tool' is declared in FLAGS", /"editing-tool":/.test(flags));
 check("the page reads it, not `ready`", /isFeatureOn\("editing-tool", user\)/.test(page));
 check("anyone it is not open to gets the Coming Soon screen", /isFeatureOn\("editing-tool", user\)\)\)\s*\{\s*return \(\s*<div[\s\S]{0,200}<ComingSoonShell/.test(page));
-check("the real shell is behind that same check, not a separate one", /<EditingShell cineAuto=\{cineAuto\} \/>/.test(page) && (page.match(/isFeatureOn\("editing-tool", user\)/g) ?? []).length === 1);
+check("the real shell is behind that same check, not a separate one", /<EditingShell cineAuto=\{cineAuto\}[^/]*\/>/.test(page) && (page.match(/isFeatureOn\("editing-tool", user\)/g) ?? []).length === 1);
 // Ready since 2026-12-19 (clips on the device work), live only for whoever "editing-tool" is open to.
 check("all-tools.ts: editing is ready and follows its switch", /name: "editing", group: "make", href: "\/dashboard\/editing", ready: true, switch: "editing-tool"/.test(allTools));
 check("...and its waitingFor text no longer promises the old ffmpeg decision", !/waitingFor:[\s\S]{0,300}ffmpeg/.test(allTools.match(/name: "editing"[\s\S]{0,400}\},/)?.[0] ?? ""));

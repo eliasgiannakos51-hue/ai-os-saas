@@ -60,6 +60,19 @@ for (const s of ["Άνοιξε το Safari", "χαμήλωσε την έντασ
 }
 check("«φτιάξε φάκελο» is the computer's, not a tool's", kind("φτιάξε ένα αρχείο με τις τιμές στον υπολογιστή") === "computer");
 
+// 5b. a VIDEO from files on the computer opens the Auto Edit (owner, 2026-12-30),
+// NOT the computer command chain — even though it names a folder/photos.
+const vidFolder = D.decide("κάνε ένα βίντεο με τις φωτογραφίες στον φάκελο Διακοπές", TOOLS);
+check("«κάνε βίντεο με τις φωτογραφίες στον φάκελο» opens the Auto Edit from the computer", vidFolder.kind === "make" && vidFolder.href === "/dashboard/editing?cine=1&from=computer", show("κάνε ένα βίντεο με τις φωτογραφίες στον φάκελο Διακοπές"));
+check("«φτιάξε ένα μοντάζ από τα βίντεο στον υπολογιστή» too", D.decide("φτιάξε ένα μοντάζ από τα βίντεο στον υπολογιστή μου", TOOLS).href === "/dashboard/editing?cine=1&from=computer");
+check("English «make a video from my photos» too", D.decide("make a video from my photos", TOOLS).href === "/dashboard/editing?cine=1&from=computer");
+check("«φτιάξε ένα βίντεο» with no source just opens the Auto Edit", D.decide("φτιάξε ένα βίντεο", TOOLS).href === "/dashboard/editing?cine=1");
+check("the Auto-edit route carries the editing tile key, so the reply names Editing", vidFolder.key === "editing");
+// ...and it does NOT swallow a still-image request.
+check("«φτιάξε μου μια εικόνα» still opens Images, not the editor", D.decide("φτιάξε μου μια εικόνα για το μαγαζί", TOOLS).href.startsWith("/dashboard/images?ask="));
+// videoEditHref is pure and testable on its own.
+check("videoEditHref: a bare image request is not a video", D.videoEditHref("φτιαξε μου εικονα") === null);
+
 // 6. everything else is a question
 for (const s of ["Ποια είναι η πρωτεύουσα της Αυστραλίας;", "πες μου τα νέα για την αγορά ακινήτων", "how do I raise prices without losing customers"]) {
   check(`«${s}» is asked`, kind(s) === "ask", show(s));

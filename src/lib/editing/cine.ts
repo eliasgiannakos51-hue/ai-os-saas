@@ -149,7 +149,9 @@ export function beatGrid(bpm: number, seconds: number, offset = 0): number[] {
 
 // ------------------------------------------------------------ the timeline
 
-export type Clip = { duration: number };
+/** A source clip. `still` marks a photo, which has no footage to scrub — it
+ *  fills its shot with a slow Ken-Burns move instead (lib/editing/cine-draw.ts). */
+export type Clip = { duration: number; still?: boolean };
 export type Transition = "cut" | "crossfade" | "whip" | "flash";
 export type Segment = { clip: number; in: number; len: number; transition: Transition; strong: boolean };
 export type TitleCard = { text: string; at: number; len: number };
@@ -236,8 +238,9 @@ export function activeAt(plan: EditPlan, t: number): { index: number; seg: Segme
   return plan.segments.length ? { index: 0, seg: plan.segments[0], start: 0, into: 0 } : null;
 }
 
-/** The source-clip time a segment shows at moment t, looping if the shot outlasts the clip. */
+/** The source-clip time a segment shows at moment t, looping if the shot outlasts the clip. A still has no timeline — always 0. */
 export function sourceTime(seg: Segment, clip: Clip, intoSeconds: number): number {
+  if (clip.still) return 0;
   const dur = Math.max(0.1, clip.duration);
   return (seg.in + Math.max(0, intoSeconds)) % dur;
 }

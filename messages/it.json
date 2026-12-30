@@ -4870,9 +4870,9 @@
       },
       "cine": {
         "tool": "Montaggio auto",
-        "intro": "Aggiungi qualche clip e, se vuoi, musica. Le taglio a ritmo, le coloro e metto un titolo — un montaggio cinematografico, sul tuo dispositivo.",
-        "addClips": "Aggiungi clip",
-        "addMore": "Altre clip",
+        "intro": "Aggiungi qualche clip o foto e, se vuoi, della musica. Le taglio a ritmo, le coloro e aggiungo un titolo — un montaggio cinematografico, fatto sul tuo dispositivo.",
+        "addClips": "Clip o foto",
+        "addMore": "Clip o foto",
         "addMusic": "Musica",
         "musicOn": "Musica aggiunta",
         "play": "Riproduci",
@@ -4894,7 +4894,12 @@
           "cinematic": "Cinematografico",
           "energetic": "Energico",
           "clean": "Pulito"
-        }
+        },
+        "fromComputer": "Scegli una cartella sul tuo computer. Prenderò solo le foto e i video al suo interno, qui sul tuo dispositivo — niente viene caricato.",
+        "pickFolder": "Scegli cartella",
+        "found": "{n, plural, one {Trovata # foto o clip} other {Trovate # foto e clip}} — sto montando il tuo video.",
+        "foundAndDropped": "Uso {n, plural, one {# foto o clip} other {# foto e clip}}; ho lasciato fuori {dropped, plural, one {# file} other {# file}} che non sono foto né video.",
+        "noMedia": "Nessuna foto o video in quella cartella."
       }
     },
     "threeD": {

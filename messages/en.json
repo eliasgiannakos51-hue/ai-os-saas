@@ -4870,9 +4870,9 @@
       },
       "cine": {
         "tool": "Auto edit",
-        "intro": "Add a few clips and, if you want, music. I cut them to the beat, grade them and add a title — a cinematic edit, made on your device.",
-        "addClips": "Add clips",
-        "addMore": "Add clips",
+        "intro": "Add a few clips or photos and, if you want, music. I cut them to the beat, grade them and add a title — a cinematic edit, made on your device.",
+        "addClips": "Add clips or photos",
+        "addMore": "Add clips or photos",
         "addMusic": "Add music",
         "musicOn": "Music added",
         "play": "Play",
@@ -4894,7 +4894,12 @@
           "cinematic": "Cinematic",
           "energetic": "Energetic",
           "clean": "Clean"
-        }
+        },
+        "fromComputer": "Pick a folder on your computer. I'll take only the photos and videos in it, here on your device — nothing is uploaded.",
+        "pickFolder": "Choose folder",
+        "found": "Found {n, plural, one {# photo or clip} other {# photos and clips}} — building your edit.",
+        "foundAndDropped": "Using {n, plural, one {# photo or clip} other {# photos and clips}}; left out {dropped, plural, one {# file} other {# files}} that aren't photo or video.",
+        "noMedia": "No photos or videos in that folder."
       }
     },
     "threeD": {

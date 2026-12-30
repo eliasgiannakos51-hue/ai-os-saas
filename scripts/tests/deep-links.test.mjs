@@ -323,7 +323,7 @@ for (const l of favLinks) {
 // links now start from a variable (RecordsApi.base, components/app-builder/
 // app-runner.tsx), because the same form and list also talk to an app's
 // public address; the links themselves are all still there.
-const DEEP_LINK_FLOOR = 85; // 84 -> 85 on 2026-12-25: Image's Animate opens /dashboard/video-studio?photo=
+const DEEP_LINK_FLOOR = 86; // 84 -> 85 on 2026-12-25: Image's Animate opens /dashboard/video-studio?photo= ; 85 -> 86 on 2026-12-30: the Assistant opens /dashboard/editing?cine= for the auto edit
 reportBaseline("DEEP_LINK_FLOOR", DEEP_LINK_FLOOR, emitted.size);
 check(
   `the app was scanned for deep links (${emitted.size} distinct, over ${files.length} files)`,

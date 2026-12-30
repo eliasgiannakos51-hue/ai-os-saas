@@ -4870,9 +4870,9 @@
       },
       "cine": {
         "tool": "Montage auto",
-        "intro": "Ajoute quelques clips et, si tu veux, de la musique. Je les coupe au rythme, je les étalonne et j'ajoute un titre — un montage cinématique, sur ton appareil.",
-        "addClips": "Ajouter des clips",
-        "addMore": "Plus de clips",
+        "intro": "Ajoute quelques clips ou photos et, si tu veux, de la musique. Je les coupe sur le rythme, j'étalonne et j'ajoute un titre — un montage cinématographique, fait sur ton appareil.",
+        "addClips": "Clips ou photos",
+        "addMore": "Clips ou photos",
         "addMusic": "Musique",
         "musicOn": "Musique ajoutée",
         "play": "Lecture",
@@ -4894,7 +4894,12 @@
           "cinematic": "Cinématique",
           "energetic": "Énergique",
           "clean": "Épuré"
-        }
+        },
+        "fromComputer": "Choisis un dossier sur ton ordinateur. Je ne prends que les photos et vidéos qu'il contient, ici sur ton appareil — rien n'est envoyé.",
+        "pickFolder": "Choisir le dossier",
+        "found": "{n, plural, one {# photo ou clip trouvé} other {# photos et clips trouvés}} — je monte ta vidéo.",
+        "foundAndDropped": "J'utilise {n, plural, one {# photo ou clip} other {# photos et clips}} ; {dropped, plural, one {# fichier} other {# fichiers}} laissés de côté qui ne sont ni photo ni vidéo.",
+        "noMedia": "Aucune photo ni vidéo dans ce dossier."
       }
     },
     "threeD": {

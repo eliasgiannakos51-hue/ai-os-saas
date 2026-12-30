@@ -32,7 +32,7 @@ type Turn = { id: string; role: "user" | "tool"; text: string };
  * (pieces 5-9) are NOT drawn here: the directive's piece 2 names only
  * these two, and the reference image never arrived to show the rest.
  */
-export function EditingShell({ cineAuto = false }: { cineAuto?: boolean }) {
+export function EditingShell({ cineAuto = false, cineOpen = false, cineFromComputer = false }: { cineAuto?: boolean; cineOpen?: boolean; cineFromComputer?: boolean }) {
   const t = useTranslations("dashboard.editing");
   const tNames = useTranslations("dashboard.tools.names");
   const tExamples = useTranslations("dashboard.comingSoon.examples.editing");
@@ -41,7 +41,7 @@ export function EditingShell({ cineAuto = false }: { cineAuto?: boolean }) {
   const [pane, setPane] = useState<"workspace" | null>("workspace");
   // «Αυτόματο μοντάζ» (the owner, 2026-12-30): the Iron-Man auto edit, behind
   // its own switch; the clip editor stays the default mode.
-  const [mode, setMode] = useState<"clips" | "cine">("clips");
+  const [mode, setMode] = useState<"clips" | "cine">(cineAuto && cineOpen ? "cine" : "clips");
   const say = (role: Turn["role"], text: string) => setTurns((prev) => [...prev, { id: `${role}${prev.length}`, role, text }]);
 
   // THE PERSON'S OWN VIDEO, CUT ON THE DEVICE (2026-12-19; components/
@@ -131,7 +131,7 @@ export function EditingShell({ cineAuto = false }: { cineAuto?: boolean }) {
               </div>
 
               {cineAuto && mode === "cine" ? (
-                <CineEditor onSay={(text) => say("tool", text)} />
+                <CineEditor onSay={(text) => say("tool", text)} startFromComputer={cineFromComputer} />
               ) : file ? (
                 <div className="min-w-0 flex-1">
                   <ClipEditor ref={clipsRef} file={file} onSay={(text) => say("tool", text)} />

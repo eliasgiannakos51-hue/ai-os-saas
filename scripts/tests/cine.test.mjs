@@ -86,5 +86,13 @@ check("the grade stays within 0..1", [0, 0.5, 1].every((v) => [0, 1, 2].every((c
 check("every style names a grade, a title and an accent", C.STYLE_NAMES.every((n) => C.STYLES[n].grade && C.STYLES[n].title.anim && /^#/.test(C.STYLES[n].accent)));
 check("an unknown style falls back to tech", C.styleOf("nope").name === "tech");
 
+// --- still photos: a still has no footage to scrub, so sourceTime is always 0
+check("a still clip never scrubs — sourceTime is 0 at every moment", [0, 0.5, 1.2, 3].every((into) => C.sourceTime({ in: 0.7, len: 1, transition: "cut", strong: false }, { duration: 2.6, still: true }, into) === 0));
+check("a video clip still scrubs forward", C.sourceTime({ in: 0.5, len: 1, transition: "cut", strong: false }, { duration: 5, still: false }, 0.5) === 1.0);
+// a montage of only photos still cuts and plans
+const photoPlan = C.planEdit({ clips: [{ duration: 2.6, still: true }, { duration: 2.6, still: true }, { duration: 2.6, still: true }], beats: [0.6, 1.2, 1.8, 2.4, 3.0, 3.6], seconds: 8 });
+check("a photos-only montage cuts into several shots", photoPlan.segments.length >= 4, String(photoPlan.segments.length));
+check("each shot points at one of the photos", photoPlan.segments.every((s) => s.clip >= 0 && s.clip < 3));
+
 console.log(failures.length ? `\nFAILURES: ${failures.length}\n${failures.join("\n")}` : `\nALL PASS: ${pass} passed, 0 failed`);
 process.exit(failures.length ? 1 : 0);

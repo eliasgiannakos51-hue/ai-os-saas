@@ -167,22 +167,31 @@ const RESEARCH_WORD = anyWord("ερευνα|ερευνησε|ερευνεσ|με
 /** «εξήγησέ μου διεξοδικά …», "explain … in depth" — a deep answer, not a one-liner. */
 const DEEP_ASK = /(?:εξηγησε|πεσ μου|μαθε μου|διδαξε με|explain|tell me|teach me|walk me through)[\s\S]*(?:διεξοδικα|αναλυτικα|σε βαθοσ|λεπτομερωσ|εκτενωσ|in depth|in detail|thoroughly|comprehensively|step by step)/;
 
+/** A science/space/maths topic — where the top tier's «more knowledge» lives. */
+const SCIENCE_DOMAIN = anyWord("διαστημα|διαστηματοσ|πλανητη|πλανητεσ|πλανητων|γαλαξια|γαλαξιασ|αστρο|αστρα|αστεροειδη|συμπαν|κβαντικη|κβαντικησ|κβαντ|φυσικη|φυσικησ|μαθηματικα|μαθηματικο|εξισωση|εξισωσεισ|θεωρημα|χημεια|βιολογια|νευρων|γονιδιο|γονιδιακη|σχετικοτητα|θερμοδυναμικη|space|planet|planets|galaxy|galaxies|universe|cosmos|asteroid|quantum|physics|mathematics|maths|equation|theorem|chemistry|biology|astrophysics|relativity|thermodynamics");
+/** Phrasing of a real question, so a quick fact is not sent to deep research. */
+const EXPLAIN_MARKER = /(?:τι ειναι|τι ηταν|πωσ|γιατι|εξηγησε|πεσ μου|αναλυσε|what is|what are|how (?:do|does|is|are|can)|why|explain|tell me about)/;
+
 /**
  * «κάνε μου έρευνα για τις μαύρες τρύπες», «εξήγησέ μου διεξοδικά τη σχετικότητα»
  * (the owner, 2026-12-30: βοήθεια σε έρευνες, διάστημα, μαθηματικά, φυσική). A
  * research or in-depth request goes to Deep Research, which reads many sources;
- * a quick question stays a spoken Chat answer. Returns the href, or null.
+ * a quick question stays a spoken Chat answer. On the TOP tier (Ultimate) a
+ * substantive science/space/maths question is escalated to Deep Research too —
+ * «περισσότερη γνώση» for the top tier — while lower tiers answer it quickly.
+ * Returns the href, or null.
  */
-export function researchHref(p: string, text: string): string | null {
-  if (!RESEARCH_WORD.test(p) && !DEEP_ASK.test(p)) return null;
-  return `/dashboard/deep-research?brief=${encodeURIComponent(text)}`;
+export function researchHref(p: string, text: string, tier: string = "basic"): string | null {
+  if (RESEARCH_WORD.test(p) || DEEP_ASK.test(p)) return `/dashboard/deep-research?brief=${encodeURIComponent(text)}`;
+  if (tier === "ultimate" && SCIENCE_DOMAIN.test(p) && EXPLAIN_MARKER.test(p)) return `/dashboard/deep-research?brief=${encodeURIComponent(text)}`;
+  return null;
 }
 
 /**
  * Decide what one sentence asks for. `tools` is All tools' tiles with
  * their names in the languages the person may speak.
  */
-export function decide(said: string, tools: ToolName[]): Decision {
+export function decide(said: string, tools: ToolName[], tier: string = "basic"): Decision {
   const text = said.trim();
   const p = plain(text);
   if (!p) return { kind: "ask", text };
@@ -209,7 +218,7 @@ export function decide(said: string, tools: ToolName[]): Decision {
   // RESEARCH / deep explanation → Deep Research (reads many sources). Before
   // the generic make loop and the computer rule, so «ερευνα»/«μελέτησε» is not
   // mistaken for anything else.
-  const research = researchHref(p, text);
+  const research = researchHref(p, text, tier);
   if (research) return { kind: "make", key: "research", href: research, text };
 
   if (MAKE_VERB.test(p) && !COMPUTER.test(p)) {

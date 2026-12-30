@@ -255,7 +255,7 @@ export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" 
       if (YES.test(p)) return runJob(waiting);
       if (NO.test(p)) { setPending(null); return reply(t("stopped")); }
     }
-    const d = decide(said, tools);
+    const d = decide(said, tools, tier);
     switch (d.kind) {
       case "stop": return stopAll();
       case "say": {
@@ -272,7 +272,7 @@ export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" 
       case "computer": return toComputer(d.text);
       case "ask": return ask(d.text);
     }
-  }, [add, ask, locale, name, reply, router, runJob, stopAll, t, toComputer, toolLabels, tools]);
+  }, [add, ask, locale, name, reply, router, runJob, stopAll, t, tier, toComputer, toolLabels, tools]);
 
   handleRef.current = (text: string, viaVoice: boolean) => {
     if (!viaVoice || !alwaysOn) {

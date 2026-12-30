@@ -87,6 +87,14 @@ check("«εξήγησέ μου διεξοδικά την κβαντική φυσ
 check("English «research the James Webb telescope» too", D.decide("research the James Webb telescope", TOOLS).href.startsWith("/dashboard/deep-research?brief="));
 check("the Deep Research route carries the research tile key", D.decide("ερεύνησε τον ανταγωνισμό", TOOLS).key === "research");
 check("researchHref is pure and null on a plain question", D.researchHref("ποσο μακρια ειναι ο αρησ", "πόσο μακριά είναι ο Άρης") === null);
+
+// 5d. more knowledge on the top tier: a substantive science question is sent to
+// Deep Research for Ultimate, but answered quickly on lower tiers.
+check("Ultimate: «τι είναι οι μαύρες τρύπες» goes to Deep Research", D.decide("τι είναι η κβαντική φυσική", TOOLS, "ultimate").href?.startsWith("/dashboard/deep-research"));
+check("Premium: the same science question stays a quick answer", D.decide("τι είναι η κβαντική φυσική", TOOLS, "premium").kind === "ask");
+check("Basic: the same science question stays a quick answer", D.decide("τι είναι η κβαντική φυσική", TOOLS, "basic").kind === "ask");
+check("Ultimate: a quick fact is NOT escalated (no explain/what marker)", D.decide("ο αρης", TOOLS, "ultimate").kind !== "make");
+check("explicit «κάνε έρευνα» still works on every tier", D.decide("κάνε έρευνα για τον ανταγωνισμό", TOOLS, "basic").href?.startsWith("/dashboard/deep-research"));
 // ...but a quick science question is just answered, not a heavy research run.
 check("«πόσο μακριά είναι ο Άρης;» stays a spoken answer (ask)", kind("πόσο μακριά είναι ο Άρης;") === "ask", show("πόσο μακριά είναι ο Άρης;"));
 

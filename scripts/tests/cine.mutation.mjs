@@ -49,6 +49,21 @@ const MUTANTS = [
     to: "      beats.push({ t: Number(t.toFixed(3)), strength: Number((flux[i]).toFixed(3)) });",
     expect: "highest strength",
   },
+  {
+    // THE HUD RING STOPS FILLING. Pin it to 0 and the Apple-Watch ring never
+    // shows the edit's progress.
+    name: "the HUD progress ring never fills",
+    from: "  const ring = plan.seconds > 0 ? Math.min(1, Math.max(0, t / plan.seconds)) : 0;",
+    to: "  const ring = plan.seconds > 0 ? 0 : 0;",
+    expect: "ring is empty at the start and full at the end",
+  },
+  {
+    // THE BEAT NEVER THROBS. Kill the pulse and the HUD sits dead on the beat.
+    name: "the HUD beat pulse is flattened to nothing",
+    from: "  const pulse = Math.max(0, 1 - into / (span * 0.6));",
+    to: "  const pulse = Math.max(0, 0);",
+    expect: "beat pulse",
+  },
 ];
 
 function runGate() {

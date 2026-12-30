@@ -73,6 +73,17 @@ check("«φτιάξε μου μια εικόνα» still opens Images, not the e
 // videoEditHref is pure and testable on its own.
 check("videoEditHref: a bare image request is not a video", D.videoEditHref("φτιαξε μου εικονα") === null);
 
+// 5c. research / deep explanation → Deep Research (owner, 2026-12-30: space,
+// maths, physics, the complex ones); a quick question stays a spoken answer.
+check("«κάνε μου έρευνα για τις μαύρες τρύπες» opens Deep Research", D.decide("κάνε μου έρευνα για τις μαύρες τρύπες", TOOLS).href.startsWith("/dashboard/deep-research?brief="));
+check("«μελέτησε τη σχετικότητα» too", D.decide("μελέτησε τη σχετικότητα", TOOLS).href.startsWith("/dashboard/deep-research?brief="));
+check("«εξήγησέ μου διεξοδικά την κβαντική φυσική» too", D.decide("εξήγησέ μου διεξοδικά την κβαντική φυσική", TOOLS).href.startsWith("/dashboard/deep-research?brief="));
+check("English «research the James Webb telescope» too", D.decide("research the James Webb telescope", TOOLS).href.startsWith("/dashboard/deep-research?brief="));
+check("the Deep Research route carries the research tile key", D.decide("ερεύνησε τον ανταγωνισμό", TOOLS).key === "research");
+check("researchHref is pure and null on a plain question", D.researchHref("ποσο μακρια ειναι ο αρησ", "πόσο μακριά είναι ο Άρης") === null);
+// ...but a quick science question is just answered, not a heavy research run.
+check("«πόσο μακριά είναι ο Άρης;» stays a spoken answer (ask)", kind("πόσο μακριά είναι ο Άρης;") === "ask", show("πόσο μακριά είναι ο Άρης;"));
+
 // 6. everything else is a question
 for (const s of ["Ποια είναι η πρωτεύουσα της Αυστραλίας;", "πες μου τα νέα για την αγορά ακινήτων", "how do I raise prices without losing customers"]) {
   check(`«${s}» is asked`, kind(s) === "ask", show(s));

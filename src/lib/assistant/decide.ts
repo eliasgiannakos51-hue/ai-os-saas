@@ -129,7 +129,6 @@ const MAKES: { key: string; href: string; param: string; words: RegExp }[] = [
   { key: "posts", href: "/dashboard/posts", param: "brief", words: anyWord("αναρτηση|αναρτησεισ|ποστ|post|posts|instagram|facebook|linkedin") },
   { key: "document", href: "/dashboard/documents", param: "ask", words: anyWord("εγγραφο|προσφορα|επιστολη|γραμμα|βιογραφικο|cv|document|letter|offer|proposal") },
   { key: "games", href: "/dashboard/games", param: "ask", words: anyWord("παιχνιδι|game") },
-  { key: "research", href: "/dashboard/deep-research", param: "brief", words: anyWord("ερευνα|research|αναλυση αγορασ|ανταγωνισμο|ανταγωνισμου") },
 ];
 const MAKE_VERB = /^(?:μου\s+)?(?:φτιαξε|φτιαξ|κανε|γραψε|σχεδιασε|δημιουργησε|ετοιμασε|βγαλε|make|create|write|design|draw|generate|build|do)(?![\p{L}\p{N}])/u;
 
@@ -159,6 +158,22 @@ export function videoEditHref(p: string): string | null {
   return fromComputer ? "/dashboard/editing?cine=1&from=computer" : "/dashboard/editing?cine=1";
 }
 
+/** Asking to RESEARCH, study or dig into a topic — the heavy, multi-source kind. */
+const RESEARCH_WORD = anyWord("ερευνα|ερευνησε|ερευνεσ|μελετα|μελετησε|μελετη|αναλυσε|αναλυση|διερευνησε|εμβαθυνε|βιβλιογραφια|research|study|studies|analyse|analyze|investigate|literature");
+/** «εξήγησέ μου διεξοδικά …», "explain … in depth" — a deep answer, not a one-liner. */
+const DEEP_ASK = /(?:εξηγησε|πεσ μου|μαθε μου|διδαξε με|explain|tell me|teach me|walk me through)[\s\S]*(?:διεξοδικα|αναλυτικα|σε βαθοσ|λεπτομερωσ|εκτενωσ|in depth|in detail|thoroughly|comprehensively|step by step)/;
+
+/**
+ * «κάνε μου έρευνα για τις μαύρες τρύπες», «εξήγησέ μου διεξοδικά τη σχετικότητα»
+ * (the owner, 2026-12-30: βοήθεια σε έρευνες, διάστημα, μαθηματικά, φυσική). A
+ * research or in-depth request goes to Deep Research, which reads many sources;
+ * a quick question stays a spoken Chat answer. Returns the href, or null.
+ */
+export function researchHref(p: string, text: string): string | null {
+  if (!RESEARCH_WORD.test(p) && !DEEP_ASK.test(p)) return null;
+  return `/dashboard/deep-research?brief=${encodeURIComponent(text)}`;
+}
+
 /**
  * Decide what one sentence asks for. `tools` is All tools' tiles with
  * their names in the languages the person may speak.
@@ -186,6 +201,12 @@ export function decide(said: string, tools: ToolName[]): Decision {
   // computer rule below would send it to IOWork as a command.
   const video = videoEditHref(p);
   if (video) return { kind: "make", key: "editing", href: video, text };
+
+  // RESEARCH / deep explanation → Deep Research (reads many sources). Before
+  // the generic make loop and the computer rule, so «ερευνα»/«μελέτησε» is not
+  // mistaken for anything else.
+  const research = researchHref(p, text);
+  if (research) return { kind: "make", key: "research", href: research, text };
 
   if (MAKE_VERB.test(p) && !COMPUTER.test(p)) {
     const make = MAKES.find((m) => m.words.test(p));

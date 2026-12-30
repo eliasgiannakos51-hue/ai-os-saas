@@ -85,6 +85,17 @@ const g = C.STYLES.tech.grade;
 check("tech shadows go blue, highlights go orange", C.toneMap(g, 2, 0.1) > C.toneMap(g, 0, 0.1) && C.toneMap(g, 0, 0.9) > C.toneMap(g, 2, 0.9));
 check("the grade stays within 0..1", [0, 0.5, 1].every((v) => [0, 1, 2].every((ch) => { const y = C.toneMap(g, ch, v); return y >= 0 && y <= 1; })));
 check("every style names a grade, a title and an accent", C.STYLE_NAMES.every((n) => C.STYLES[n].grade && C.STYLES[n].title.anim && /^#/.test(C.STYLES[n].accent)));
+check("every style says whether it wears the HUD", C.STYLE_NAMES.every((n) => typeof C.STYLES[n].hud === "boolean") && C.STYLES.tech.hud === true && C.STYLES.clean.hud === false);
+
+// --- the motion-graphics HUD state
+const hudPlan = C.planEdit({ clips: [{ duration: 6 }, { duration: 6 }], beats: C.beatGrid(120, 6), style: "tech" });
+check("the HUD ring is empty at the start and full at the end", C.hudState(hudPlan, 0).ring === 0 && near(C.hudState(hudPlan, hudPlan.seconds).ring, 1, 1e-6));
+check("the HUD ring is half-full halfway through", near(C.hudState(hudPlan, hudPlan.seconds / 2).ring, 0.5, 0.02));
+check("the beat pulse is strongest right on a cut and fades after it", (() => {
+  const atCut = C.hudState(hudPlan, hudPlan.segments[0].len).pulse;
+  const later = C.hudState(hudPlan, hudPlan.segments[0].len + hudPlan.segments[1].len * 0.9).pulse;
+  return atCut > 0.8 && later < 0.2;
+})());
 check("an unknown style falls back to tech", C.styleOf("nope").name === "tech");
 
 // --- still photos: a still has no footage to scrub, so sourceTime is always 0

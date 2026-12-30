@@ -8,7 +8,7 @@
  * Canvas-only, so it runs in the browser; the geometry it leans on
  * (activeAt, transitionAt, titleAt) is the tested part in cine.ts.
  */
-import { activeAt, titleAt, transitionAt, type EditPlan } from "@/lib/editing/cine";
+import { activeAt, hudState, titleAt, transitionAt, type EditPlan } from "@/lib/editing/cine";
 
 export type Source = { el: CanvasImageSource; w: number; h: number; still?: boolean };
 
@@ -141,9 +141,51 @@ export function drawCineFrame(ctx: CanvasRenderingContext2D, plan: EditPlan, t: 
     ctx.restore();
   }
 
+  // THE MOTION GRAPHICS — the «Apple-Watch» HUD: a progress ring, corner
+  // brackets and a beat pulse, kept thin so it frames the shot, not covers it.
+  if (plan.style.hud) drawHud(ctx, plan, t, w, h);
+
   // THE KINETIC TITLE.
   const titled = titleAt(plan, t);
   if (titled) drawTitle(ctx, plan, titled.card.text, titled.progress, w, h);
+  ctx.restore();
+}
+
+function drawHud(ctx: CanvasRenderingContext2D, plan: EditPlan, t: number, w: number, h: number) {
+  const { ring, pulse } = hudState(plan, t);
+  const accent = plan.style.accent;
+  const m = Math.round(Math.min(w, h) * 0.05); // margin from the edge
+  const unit = Math.min(w, h);
+  ctx.save();
+  ctx.globalAlpha = 0.9;
+
+  // Corner brackets, top-left and bottom-right, that flick brighter on a beat.
+  const arm = unit * 0.06;
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = Math.max(1.5, unit * 0.004);
+  ctx.globalAlpha = 0.5 + 0.5 * pulse;
+  ctx.beginPath();
+  ctx.moveTo(m, m + arm); ctx.lineTo(m, m); ctx.lineTo(m + arm, m);
+  ctx.moveTo(w - m, h - m - arm); ctx.lineTo(w - m, h - m); ctx.lineTo(w - m - arm, h - m);
+  ctx.stroke();
+
+  // The progress ring, bottom-left — a track plus the filled arc of the edit.
+  const r = unit * 0.05;
+  const cx = m + r + unit * 0.02, cy = h - m - r - unit * 0.02;
+  ctx.globalAlpha = 0.25;
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = Math.max(2, unit * 0.008);
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.globalAlpha = 0.95;
+  ctx.lineCap = "round";
+  ctx.beginPath(); ctx.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + ring * Math.PI * 2); ctx.stroke();
+
+  // A dot at the ring's head that swells on the beat.
+  const hx = cx + r * Math.cos(-Math.PI / 2 + ring * Math.PI * 2);
+  const hy = cy + r * Math.sin(-Math.PI / 2 + ring * Math.PI * 2);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = "#fff";
+  ctx.beginPath(); ctx.arc(hx, hy, Math.max(2, unit * 0.006) * (1 + pulse), 0, Math.PI * 2); ctx.fill();
   ctx.restore();
 }
 

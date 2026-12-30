@@ -49,6 +49,8 @@ export type Style = {
   defaultBeat: number;
   /** accent colour (CSS), for the title and the beat flash. */
   accent: string;
+  /** draw the Apple-Watch-style HUD (progress ring, corner brackets, beat pulse). */
+  hud: boolean;
 };
 
 /** Timeline colours, one per clip, cycled (used by the editor). */
@@ -64,25 +66,25 @@ export const STYLES: Record<StyleName, Style> = {
     name: "tech",
     grade: { shadow: [0.82, 1.0, 1.15], highlight: [1.15, 1.03, 0.82], contrast: 1.18, saturate: 1.12, glow: 0.55, vignette: 0.45, grain: 0.06 },
     title: { font: "'Space Grotesk', system-ui, sans-serif", weight: 700, track: 0.12, anim: "whip", caps: true },
-    transition: 0.22, flash: 0.5, defaultBeat: 0.5, accent: "#38bdf8",
+    transition: 0.22, flash: 0.5, defaultBeat: 0.5, accent: "#38bdf8", hud: true,
   },
   cinematic: {
     name: "cinematic",
     grade: { shadow: [0.9, 0.98, 1.08], highlight: [1.1, 1.02, 0.9], contrast: 1.1, saturate: 1.05, glow: 0.3, vignette: 0.5, grain: 0.08 },
     title: { font: "'Space Grotesk', system-ui, sans-serif", weight: 600, track: 0.06, anim: "rise", caps: false },
-    transition: 0.5, flash: 0.15, defaultBeat: 1.0, accent: "#e5e7eb",
+    transition: 0.5, flash: 0.15, defaultBeat: 1.0, accent: "#e5e7eb", hud: false,
   },
   energetic: {
     name: "energetic",
     grade: { shadow: [1.0, 0.95, 1.05], highlight: [1.1, 1.05, 0.95], contrast: 1.2, saturate: 1.25, glow: 0.4, vignette: 0.3, grain: 0.04 },
     title: { font: "'Space Grotesk', system-ui, sans-serif", weight: 700, track: 0.1, anim: "pop", caps: true },
-    transition: 0.14, flash: 0.6, defaultBeat: 0.4, accent: "#f472b6",
+    transition: 0.14, flash: 0.6, defaultBeat: 0.4, accent: "#f472b6", hud: true,
   },
   clean: {
     name: "clean",
     grade: { shadow: [1.0, 1.0, 1.0], highlight: [1.0, 1.0, 1.0], contrast: 1.04, saturate: 1.02, glow: 0.12, vignette: 0.2, grain: 0.02 },
     title: { font: "system-ui, sans-serif", weight: 600, track: 0.02, anim: "type", caps: false },
-    transition: 0.35, flash: 0, defaultBeat: 1.2, accent: "#38bdf8",
+    transition: 0.35, flash: 0, defaultBeat: 1.2, accent: "#38bdf8", hud: false,
   },
 };
 
@@ -328,4 +330,22 @@ export function titleAt(plan: EditPlan, t: number): { card: TitleCard; progress:
     if (t >= card.at && t < card.at + card.len) return { card, progress: (t - card.at) / card.len };
   }
   return null;
+}
+
+/**
+ * The HUD at moment t (the «Apple-Watch motion graphics» over the edit):
+ * `ring` fills 0→1 across the whole edit, `beat` counts the cut we are on, and
+ * `pulse` is 1 right on a cut and decays to 0 before the next — so the corner
+ * graphics throb on the beat. Pure, so cine.test.mjs checks it; cine-draw.ts
+ * paints it.
+ */
+export function hudState(plan: EditPlan, t: number): { ring: number; beat: number; pulse: number } {
+  const ring = plan.seconds > 0 ? Math.min(1, Math.max(0, t / plan.seconds)) : 0;
+  const a = activeAt(plan, t);
+  if (!a) return { ring, beat: 0, pulse: 0 };
+  const into = Math.max(0, t - a.start);
+  const span = Math.max(0.001, a.seg.len);
+  // 1 at the cut, easing to 0 over the first 60% of the shot.
+  const pulse = Math.max(0, 1 - into / (span * 0.6));
+  return { ring, beat: a.index, pulse: Number(pulse.toFixed(3)) };
 }

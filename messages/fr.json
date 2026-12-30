@@ -4867,6 +4867,34 @@
         "failed": "Ça n’a pas marché. Réessaie.",
         "stopped": "Arrêté.",
         "credits": "Pas assez de crédits."
+      },
+      "cine": {
+        "tool": "Montage auto",
+        "intro": "Ajoute quelques clips et, si tu veux, de la musique. Je les coupe au rythme, je les étalonne et j'ajoute un titre — un montage cinématique, sur ton appareil.",
+        "addClips": "Ajouter des clips",
+        "addMore": "Plus de clips",
+        "addMusic": "Musique",
+        "musicOn": "Musique ajoutée",
+        "play": "Lecture",
+        "pause": "Pause",
+        "render": "Créer la vidéo",
+        "rendering": "Création…",
+        "download": "Télécharger",
+        "cuts": "coupes",
+        "styleLabel": "Rendu",
+        "titlePlaceholder": "Titre (p. ex. TONY)",
+        "cannotRender": "Ce navigateur n'enregistre pas la vidéo. Essaie Chrome.",
+        "rendered": "Ton montage est prêt — appuie sur Télécharger.",
+        "renderFailed": "Ça n'a pas marché. Réessaie.",
+        "added": "{n, plural, one {# clip ajouté} other {# clips ajoutés}}.",
+        "music": "Musique ajoutée — {n, plural, one {# temps trouvé} other {# temps trouvés}}.",
+        "musicPlain": "Musique ajoutée.",
+        "styles": {
+          "tech": "Tech",
+          "cinematic": "Cinématique",
+          "energetic": "Énergique",
+          "clean": "Épuré"
+        }
       }
     },
     "threeD": {

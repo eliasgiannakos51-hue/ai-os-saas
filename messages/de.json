@@ -4867,6 +4867,34 @@
         "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
         "stopped": "Gestoppt.",
         "credits": "Nicht genug Credits."
+      },
+      "cine": {
+        "tool": "Auto-Schnitt",
+        "intro": "Füge ein paar Clips und, wenn du willst, Musik hinzu. Ich schneide sie auf den Takt, gradiere sie und setze einen Titel — ein cinematischer Schnitt, auf deinem Gerät.",
+        "addClips": "Clips hinzufügen",
+        "addMore": "Mehr Clips",
+        "addMusic": "Musik",
+        "musicOn": "Musik hinzugefügt",
+        "play": "Abspielen",
+        "pause": "Pause",
+        "render": "Video erstellen",
+        "rendering": "Erstelle…",
+        "download": "Herunterladen",
+        "cuts": "Schnitte",
+        "styleLabel": "Stil",
+        "titlePlaceholder": "Titel (z. B. TONY)",
+        "cannotRender": "Dieser Browser speichert keine Videos. Versuch Chrome.",
+        "rendered": "Dein Schnitt ist fertig — Herunterladen drücken.",
+        "renderFailed": "Es hat nicht geklappt. Versuch es erneut.",
+        "added": "{n, plural, one {# Clip hinzugefügt} other {# Clips hinzugefügt}}.",
+        "music": "Musik hinzugefügt — {n, plural, one {# Beat} other {# Beats}} gefunden.",
+        "musicPlain": "Musik hinzugefügt.",
+        "styles": {
+          "tech": "Tech",
+          "cinematic": "Cinematisch",
+          "energetic": "Energetisch",
+          "clean": "Schlicht"
+        }
       }
     },
     "threeD": {

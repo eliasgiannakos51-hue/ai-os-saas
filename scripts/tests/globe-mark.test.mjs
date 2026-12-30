@@ -394,6 +394,10 @@ checkList(
 // of the line it is on. That is the point — the decision gets made once,
 // visibly, instead of being inherited from whatever screen was copied.
 const MECHANICAL = [
+  // The auto edit's «Make the video» spinner (2026-12-30): recording the
+  // canvas on the device, no model — a mechanical wait, so the globe (which
+  // means "a model is working") must not be used here.
+  "src/components/editing/cine-editor.tsx",
   "src/components/agents/delivery-picker.tsx",
   "src/components/auth/social-auth-buttons.tsx",
   // The public contact form. Posting a support message is a round trip

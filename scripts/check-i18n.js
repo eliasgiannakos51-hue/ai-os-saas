@@ -46,6 +46,9 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // «Pause» is the real word in French and German, identical to English.
+  "fr:dashboard.editing.cine.pause",
+  "de:dashboard.editing.cine.pause",
   // The assistant (2026-12-29): French writes «Assistant» and «Conversation» too.
   "fr:dashboard.tools.names.assistant",
   "fr:dashboard.assistant.title",
@@ -1072,6 +1075,8 @@ const LOCALE_ALLOWED = new Set([
 ]);
 
 const INTENTIONALLY_IDENTICAL = new Set([
+  // «Tech» is a borrowed style label, the same word across these locales.
+  "dashboard.editing.cine.styles.tech",
   // The assistant's full-screen panel (2026-12-29): «Credits» is the
   // product's own word for the usage currency in every locale, as the
   // pricing and usage rows above already are.

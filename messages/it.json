@@ -4867,6 +4867,34 @@
         "failed": "Non è andato. Riprova.",
         "stopped": "Interrotto.",
         "credits": "Crediti insufficienti."
+      },
+      "cine": {
+        "tool": "Montaggio auto",
+        "intro": "Aggiungi qualche clip e, se vuoi, musica. Le taglio a ritmo, le coloro e metto un titolo — un montaggio cinematografico, sul tuo dispositivo.",
+        "addClips": "Aggiungi clip",
+        "addMore": "Altre clip",
+        "addMusic": "Musica",
+        "musicOn": "Musica aggiunta",
+        "play": "Riproduci",
+        "pause": "Pausa",
+        "render": "Crea il video",
+        "rendering": "Creo…",
+        "download": "Scarica",
+        "cuts": "tagli",
+        "styleLabel": "Stile",
+        "titlePlaceholder": "Titolo (es. TONY)",
+        "cannotRender": "Questo browser non salva video. Prova Chrome.",
+        "rendered": "Il tuo montaggio è pronto — premi Scarica.",
+        "renderFailed": "Non è riuscito. Riprova.",
+        "added": "{n, plural, one {Aggiunta # clip} other {Aggiunte # clip}}.",
+        "music": "Musica aggiunta — {n, plural, one {# battito trovato} other {# battiti trovati}}.",
+        "musicPlain": "Musica aggiunta.",
+        "styles": {
+          "tech": "Tech",
+          "cinematic": "Cinematografico",
+          "energetic": "Energico",
+          "clean": "Pulito"
+        }
       }
     },
     "threeD": {

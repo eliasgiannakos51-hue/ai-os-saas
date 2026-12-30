@@ -44,9 +44,12 @@ export default async function EditingPage() {
     );
   }
 
+  // «Αυτόματο μοντάζ» (the owner, 2026-12-30), the Iron-Man auto edit, has
+  // its own switch so it reaches customers only when the owner opens it.
+  const cineAuto = await isFeatureOn("cine-edit", user);
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
-      <EditingShell />
+      <EditingShell cineAuto={cineAuto} />
     </div>
   );
 }

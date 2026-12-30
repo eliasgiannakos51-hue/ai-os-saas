@@ -28,6 +28,12 @@ const show = (s) => JSON.stringify(D.decide(s, TOOLS));
 // 1. stop
 for (const s of ["Σταμάτα", "σταματα!", "Stop", "άκυρο"]) check(`«${s}» stops`, kind(s) === "stop", show(s));
 
+// 1b. greeklish (Greek in Latin letters) — the screenshot bug: «geia» answered.
+check("«geia» is a greeting, answered on the device (not sent to Chat)", D.decide("geia", TOOLS).kind === "say" && D.decide("geia", TOOLS).key === "hello", show("geia"));
+check("«ti wra einai» is the time", D.decide("ti wra einai", TOOLS).key === "time");
+check("«stamata» stops", kind("stamata") === "stop");
+check("«efxaristo» thanks", D.decide("efxaristo", TOOLS).key === "thanks");
+
 // 2. instant answers, no model
 check("«Τι ώρα είναι;» is answered on the device", show("Τι ώρα είναι;") === JSON.stringify({ kind: "say", key: "time" }));
 check("«τι μέρα είναι σήμερα» too", D.decide("τι μέρα είναι σήμερα", TOOLS).key === "date");

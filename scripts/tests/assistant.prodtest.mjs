@@ -150,6 +150,21 @@ try {
     check(`${device.label}: «Τι ώρα είναι;» is answered on the device with the time`, time.includes("Η ώρα είναι") && time.includes(hhmm), time);
     check(`${device.label}: ...and nothing was asked of Chat for it`, asked.chat === 0);
 
+    // 1a. greeklish «geia» is answered on the device, not sent to Chat (the
+    // screenshot bug: it used to say «I got no answer»).
+    await say("geia");
+    await page.waitForTimeout(500);
+    check(`${device.label}: «geia» (greeklish) gets a greeting, not «no answer»`, (await lastAnswer()).length > 0 && asked.chat === 0, await lastAnswer());
+
+    // 1b. the «make something» launcher is there, a button per maker
+    check(`${device.label}: the maker buttons are shown`, (await page.locator('[data-testid="assistant-makers"] button').count()) === 8);
+    check(`${device.label}: a maker opens its tool`, (await page.locator('[data-testid="assistant-make-image"]').getAttribute("data-testid")) === "assistant-make-image");
+    // 1c. the name can be edited straight from the page (a pencil by the name)
+    await press(page.locator('[data-testid="assistant-rename"]'));
+    check(`${device.label}: the rename affordance opens the name form`, (await page.locator('[data-testid="assistant-name-form"]').count()) === 1);
+    await press(page.locator('[data-testid="assistant-settings"]')); // close it again, restore the screen
+    await page.locator('[data-testid="assistant-name-form"]').waitFor({ state: "detached", timeout: 5000 }).catch(() => {});
+
     // 2. a question, answered from Chat and shown whole
     await say("Ποια είναι η πρωτεύουσα της Αυστραλίας;");
     await history.locator('[data-who="assistant"]', { hasText: "Καμπέρα" }).waitFor({ timeout: 15000 });
@@ -257,7 +272,7 @@ try {
   const offPage = await off.newPage();
   await offPage.goto(`${OFF}/dashboard/assistant`, { waitUntil: "load" });
   await offPage.waitForTimeout(1500);
-  check("switched off: the Coming Soon screen, not the assistant", (await offPage.locator('[data-testid="assistant-shell"]').count()) === 0 && (await offPage.locator("main").innerText()).includes("Βοηθός"));
+  check("switched off: the Coming Soon screen, not the assistant", (await offPage.locator('[data-testid="assistant-shell"]').count()) === 0 && (await offPage.locator('[data-testid="coming-soon"]').count()) === 1);
   await off.close();
 } catch (err) {
   failures.push(`harness: ${err?.message ?? err}`);

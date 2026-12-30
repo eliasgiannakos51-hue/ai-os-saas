@@ -98,13 +98,17 @@ export function heardName(text: string, name: string): string | null {
 
 // ------------------------------------------------------------ the rules
 
-const STOP = /^(σταματα|σταματησε|σταμα|σκασε|ακυρο|ακυρωσε|αρκετα|φτανει|stop|cancel|enough|quiet|shut up|never ?mind)$/;
+// Greeklish (Greek typed in Latin letters) is allowed everywhere: plain()
+// keeps Latin input as-is, so «geia», «stamata», «ti wra einai» match here the
+// same way the Greek spellings do — the owner typed «geia» and got no answer
+// because only «γεια» was listed (screenshot, 2026-12-30).
+const STOP = /^(σταματα|σταματησε|σταμα|σκασε|ακυρο|ακυρωσε|αρκετα|φτανει|stamata|stamathse|stamatise|stama|akuro|akyro|arketa|ftanei|stop|cancel|enough|quiet|shut up|never ?mind)$/;
 const SAY: [SayKey, RegExp][] = [
-  ["time", /^(τι ωρα (ειναι|εχουμε)|ποια ειναι η ωρα|ωρα|what time is it|what s the time|time)$/],
-  ["date", /^(τι (μερα|ημερομηνια) (ειναι|εχουμε)( σημερα)?|ποια μερα ειναι( σημερα)?|τι μερα|what day is it( today)?|what s the date( today)?|what is the date( today)?|date)$/],
-  ["name", /^(πωσ σε λενε|ποιοσ εισαι|ποια εισαι|πωσ λεγεσαι|what s your name|what is your name|who are you)$/],
-  ["hello", /^(γεια( σου)?|καλημερα|καλησπερα|γεια χαρα|hello|hi|hey|good (morning|evening|afternoon))$/],
-  ["thanks", /^(ευχαριστω( πολυ)?|σ ευχαριστω|thanks|thank you|thx)$/],
+  ["time", /^(τι ωρα (ειναι|εχουμε)|ποια ειναι η ωρα|ωρα|ti wra einai|ti ora einai|wra|ora|what time is it|what s the time|time)$/],
+  ["date", /^(τι (μερα|ημερομηνια) (ειναι|εχουμε)( σημερα)?|ποια μερα ειναι( σημερα)?|τι μερα|ti mera einai( shmera| simera)?|ti mera|ti hmerominia einai|what day is it( today)?|what s the date( today)?|what is the date( today)?|date)$/],
+  ["name", /^(πωσ σε λενε|ποιοσ εισαι|ποια εισαι|πωσ λεγεσαι|pws se lene|pos se lene|poios eisai|poia eisai|pws legesai|what s your name|what is your name|who are you)$/],
+  ["hello", /^(γεια( σου)?|καλημερα|καλησπερα|γεια χαρα|geia( sou)?|gia( sou)?|geia xara|kalhmera|kalimera|kalhspera|kalispera|hello|hi|hey|good (morning|evening|afternoon))$/],
+  ["thanks", /^(ευχαριστω( πολυ)?|σ ευχαριστω|euxaristw( poly)?|euxaristo( poli)?|efxaristw|efxaristo|efharisto|eucharisto|s euxaristw|thanks|thank you|thx)$/],
 ];
 
 const OPEN = /^(?:ανοιξε|ανοιξ|ανοιγε|πηγαινε|παμε|δειξε(?: μου)?|φερε(?: μου)?|open|go to|show(?: me)?|take me to)\s+(?:σ?(?:το|τα|την|τισ|τον|τουσ)\s+|στο\s+|στα\s+|στη\s+|στην\s+|the\s+|my\s+)?(.+)$/;

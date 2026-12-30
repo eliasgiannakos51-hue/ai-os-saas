@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { AudioLines, Expand, Hand, Mic, MicOff, Send, Settings2, Sparkles, Square, X } from "lucide-react";
+import { AudioLines, Clapperboard, Expand, FileText, Gamepad2, Hand, Image as ImageIcon, Mic, MicOff, Music, Pencil, Presentation, Search, Send, Settings2, Sparkles, Square, Video, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useCredits } from "@/components/credits/credits-context";
 import { useRecorder } from "@/components/voice/use-recorder";
@@ -40,6 +40,20 @@ const NO = /^(οχι|ακυρο|ασ το|ασ το|μη|no|nope|cancel|don t|ne
 export function AssistantShell({ initialName, tools, toolLabels }: { initialName: string; tools: ToolName[]; toolLabels: Record<string, string> }) {
   const t = useTranslations("dashboard.assistant");
   const tChat = useTranslations("dashboard.chat");
+  const tNames = useTranslations("dashboard.tools.names");
+  // The «make something» launcher: a button per maker, opened straight from the
+  // Assistant (the owner, 2026-12-30: «κουμπιά για να φτιάξει διαφορετικό για
+  // τον καθένα»). Labels reuse the tools' own names.
+  const makers: { key: string; href: string; Icon: typeof ImageIcon }[] = [
+    { key: "image", href: "/dashboard/images", Icon: ImageIcon },
+    { key: "editing", href: "/dashboard/editing?cine=1", Icon: Clapperboard },
+    { key: "video", href: "/dashboard/video-studio", Icon: Video },
+    { key: "slides", href: "/dashboard/presentations", Icon: Presentation },
+    { key: "document", href: "/dashboard/documents", Icon: FileText },
+    { key: "research", href: "/dashboard/deep-research", Icon: Search },
+    { key: "audio", href: "/dashboard/audio", Icon: Music },
+    { key: "games", href: "/dashboard/games", Icon: Gamepad2 },
+  ];
   const locale = useLocale();
   const router = useRouter();
   const { refresh: refreshCredits, reportUsage, credits } = useCredits();
@@ -443,13 +457,30 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
       <section className="flex min-h-[540px] flex-none flex-col items-center justify-between gap-3 rounded-card bg-workspace p-4 md:min-h-0 md:flex-1">
         <header className="flex w-full items-start justify-between gap-2">
           <div className="min-w-0">
-            <h1 className="text-lg font-semibold text-foreground">{name}</h1>
+            <div className="flex items-center gap-2">
+              <h1 className="truncate text-lg font-semibold text-foreground">{name}</h1>
+              <button type="button" onClick={() => { setShowSettings(true); setNameDraft(name); }} aria-label={t("nameLabel")} title={t("nameLabel")} data-testid="assistant-rename" className="rounded-item p-1 text-muted hover:bg-panel-hover hover:text-foreground">
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
+              </button>
+            </div>
             <p className="text-xs text-muted">{t("subtitle")}</p>
           </div>
           <button type="button" onClick={() => setShowSettings((s) => !s)} aria-expanded={showSettings} aria-label={t("settings")} data-testid="assistant-settings" className="rounded-item p-2 text-muted hover:bg-panel-hover hover:text-foreground">
             <Settings2 className="h-4 w-4" aria-hidden="true" />
           </button>
         </header>
+
+        {/* MAKE SOMETHING — a button per maker, opened straight from here. */}
+        {!immersive && (
+          <div className="flex w-full flex-wrap items-center gap-1.5" data-testid="assistant-makers" aria-label={t("make")}>
+            {makers.map((m) => (
+              <button key={m.key} type="button" onClick={() => router.push(m.href)} data-testid={`assistant-make-${m.key}`} className="flex items-center gap-1.5 rounded-full bg-panel px-3 py-1.5 text-xs text-muted ring-1 ring-border hover:bg-panel-hover hover:text-foreground">
+                <m.Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                {tNames(m.key)}
+              </button>
+            ))}
+          </div>
+        )}
 
         {showSettings && (
           <form onSubmit={(e) => { e.preventDefault(); void saveName(); }} className="w-full max-w-sm space-y-2 rounded-card bg-panel p-3" data-testid="assistant-name-form">

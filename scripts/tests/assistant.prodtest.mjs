@@ -156,9 +156,11 @@ try {
     await page.waitForTimeout(500);
     check(`${device.label}: «geia» (greeklish) gets a greeting, not «no answer»`, (await lastAnswer()).length > 0 && asked.chat === 0, await lastAnswer());
 
-    // 1b. the «make something» launcher is there, a button per maker
-    check(`${device.label}: the maker buttons are shown`, (await page.locator('[data-testid="assistant-makers"] button').count()) === 8);
-    check(`${device.label}: a maker opens its tool`, (await page.locator('[data-testid="assistant-make-image"]').getAttribute("data-testid")) === "assistant-make-image");
+    // 1b. the «make something» launcher is there; the Basic makers show at
+    // every tier (the per-tier counts are held in assistant-tiers.test.mjs).
+    for (const key of ["image", "document", "games"]) {
+      check(`${device.label}: the ${key} maker button is shown`, (await page.locator(`[data-testid="assistant-make-${key}"]`).count()) === 1);
+    }
     // 1c. the name can be edited straight from the page (a pencil by the name)
     await press(page.locator('[data-testid="assistant-rename"]'));
     check(`${device.label}: the rename affordance opens the name form`, (await page.locator('[data-testid="assistant-name-form"]').count()) === 1);

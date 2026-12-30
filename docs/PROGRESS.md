@@ -14538,3 +14538,14 @@ The owner, 2026-12-02: stop adding one thing at a time; whatever a node outputs 
 - `npm run gates` πράσινο (router-classify μόνο του), `npm run build:ci` πέρασε, 2026-12-30.
 - **Μένει** (η μεγάλη λίστα JARVIS): premium/credit βαθμίδες + επίπεδα γνώσης στα κουμπιά (θέλει απόφαση για τις βαθμίδες), έξυπνο σπίτι, κάμερες, τοπικά μοντέλα, πολλαπλοί agents, πραγματικό μικρόφωνο/κάμερα στο Mac — ένα-ένα, με τη σειρά.
 - **Πώς γυρίζει πίσω:** τα greeklish/όνομα/κουμπιά ακολουθούν τον `assistant-tool`· ή revert. Καμία migration.
+
+### 2026-12-30 (feat/cine-auto-edit, ένατος γύρος) — οι τρεις βαθμίδες του Assistant
+
+Ο ιδιοκτήτης, 2026-12-30: τρεις βαθμίδες (Basic/Premium/Ultimate), και τα κλειδωμένα κουμπιά να **κρύβονται τελείως**.
+- `src/lib/assistant/tiers.ts` (καθαρό): `assistantTierForPlan` (free/starter→basic, growth/professional→premium, ultimate/enterprise→ultimate), `MAKER_TIER` (image/document/games=basic· editing/slides/audio=premium· video/research=ultimate — εκεί η «βαθιά γνώση»), `makerVisible`, `visibleMakers`. `assistant-tiers.test.mjs` 11/11 (Basic 3, Premium 6, Ultimate 8· τα βαριά κρυφά στο Basic).
+- `app/dashboard/assistant/page.tsx`: βρίσκει το πλάνο (`resolveEffectivePlanSlug`) → βαθμίδα → το δίνει στο shell.
+- `assistant-shell.tsx`: φιλτράρει τα κουμπιά «Φτιάξε κάτι» με `makerVisible` — χαμηλή βαθμίδα, λιγότερα κουμπιά (κρυμμένα, όχι γκριζαρισμένα).
+- `assistant.prodtest.mjs` 58/58 (ο mock χρήστης, χαμηλό πλάνο, βλέπει μόνο τα 3 Basic — αποδεικνύει το κρύψιμο).
+- `npm run gates` πράσινο (router-classify μόνο του), `npm run build:ci` πέρασε, 2026-12-30.
+- **Μένει:** η «περισσότερη/λιγότερη γνώση» στις απαντήσεις ανά βαθμίδα (θέλει δρομολόγηση μοντέλου ανά πλάνο στον server) — επόμενο βήμα.
+- **Πώς γυρίζει πίσω:** ακολουθεί τον `assistant-tool`· ή revert. Καμία migration.

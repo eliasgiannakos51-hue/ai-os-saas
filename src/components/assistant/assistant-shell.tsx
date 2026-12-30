@@ -20,6 +20,7 @@ import { useSpeech } from "@/components/assistant/use-speech";
 import { useHands } from "@/components/assistant/use-hands";
 import { usePersonGlow } from "@/components/assistant/use-person-glow";
 import { ASSISTANT_ACCENT } from "@/lib/assistant/theme";
+import { makerVisible, type AssistantTier } from "@/lib/assistant/tiers";
 
 type Phase = "idle" | "sleeping" | "listening" | "thinking" | "working" | "speaking" | "error";
 type Line = { id: number; who: "you" | "assistant"; text: string };
@@ -37,14 +38,14 @@ const NO = /^(οχι|ακυρο|ασ το|ασ το|μη|no|nope|cancel|don t|ne
  * is lib/assistant/decide.ts's, before any model is paid for; computer
  * jobs are lib/assistant/computer-client.ts's, on IOWork's own wire.
  */
-export function AssistantShell({ initialName, tools, toolLabels }: { initialName: string; tools: ToolName[]; toolLabels: Record<string, string> }) {
+export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" }: { initialName: string; tools: ToolName[]; toolLabels: Record<string, string>; tier?: AssistantTier }) {
   const t = useTranslations("dashboard.assistant");
   const tChat = useTranslations("dashboard.chat");
   const tNames = useTranslations("dashboard.tools.names");
   // The «make something» launcher: a button per maker, opened straight from the
   // Assistant (the owner, 2026-12-30: «κουμπιά για να φτιάξει διαφορετικό για
   // τον καθένα»). Labels reuse the tools' own names.
-  const makers: { key: string; href: string; Icon: typeof ImageIcon }[] = [
+  const allMakers: { key: string; href: string; Icon: typeof ImageIcon }[] = [
     { key: "image", href: "/dashboard/images", Icon: ImageIcon },
     { key: "editing", href: "/dashboard/editing?cine=1", Icon: Clapperboard },
     { key: "video", href: "/dashboard/video-studio", Icon: Video },
@@ -54,6 +55,8 @@ export function AssistantShell({ initialName, tools, toolLabels }: { initialName
     { key: "audio", href: "/dashboard/audio", Icon: Music },
     { key: "games", href: "/dashboard/games", Icon: Gamepad2 },
   ];
+  // A lower tier hides the makers it doesn't include (the owner, 2026-12-30).
+  const makers = allMakers.filter((m) => makerVisible(m.key, tier));
   const locale = useLocale();
   const router = useRouter();
   const { refresh: refreshCredits, reportUsage, credits } = useCredits();

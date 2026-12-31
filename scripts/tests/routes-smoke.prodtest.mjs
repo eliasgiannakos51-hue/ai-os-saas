@@ -873,10 +873,17 @@ console.log("\n== 4. every AI box says what it accepts, and what it will not do 
       if (count > 0) {
         const wanted = (await chips.first().innerText()).trim();
         const box = page.locator(surface.input).first();
-        await box.fill("");
-        await chips.first().click();
-        await page.waitForTimeout(200);
-        const filled = (await box.inputValue()).trim();
+        // The page is drawn by the server before its script runs, and a press in
+        // that moment is lost: on a slow runner it was (2026-12-31, the same
+        // commit green in the run beside it). So it is pressed again, as a
+        // person would; a chip that never fills the box is still red.
+        let filled = "";
+        for (let press = 0; press < 3 && filled !== wanted; press++) {
+          await box.fill("");
+          await chips.first().click();
+          await page.waitForFunction(([sel, want]) => (document.querySelector(sel)?.value ?? "").trim() === want, [surface.input, wanted], { timeout: 2000 }).catch(() => {});
+          filled = (await box.inputValue()).trim();
+        }
         checkTrue(`${surface.name}: clicking an example fills the input ("${filled.slice(0, 36)}")`, filled === wanted);
       }
 

@@ -24,11 +24,16 @@ const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, "..", "ui", "vendor", "mediapipe");
 const work = mkdtempSync(join(tmpdir(), "hand-tracker-"));
 try {
-  const name = execFileSync("npm", ["pack", `@mediapipe/tasks-vision@${VERSION}`, "--silent"], { cwd: work, encoding: "utf8" }).trim().split("\n").pop();
+  // On Windows npm is a .cmd file, which Node starts only through a shell. It
+  // was started without one from 2026-12-29 to 2026-12-31: the Windows build
+  // stopped here, and with it the publishing of the Mac's. Every word of the
+  // command is written above; nothing from outside reaches the shell.
+  const name = execFileSync("npm", ["pack", `@mediapipe/tasks-vision@${VERSION}`, "--silent"], { cwd: work, encoding: "utf8", shell: process.platform === "win32" }).trim().split(/\r?\n/).pop();
   const tarball = join(work, name);
   const got = `sha512-${createHash("sha512").update(readFileSync(tarball)).digest("base64")}`;
   if (got !== INTEGRITY) throw new Error(`@mediapipe/tasks-vision@${VERSION} does not match its published checksum (${got}); nothing was copied`);
-  execFileSync("tar", ["xzf", tarball], { cwd: work });
+  // By its name in this folder: a tar that is not Windows' own reads «C:» as another computer.
+  execFileSync("tar", ["xzf", name], { cwd: work });
   mkdirSync(join(out, "wasm"), { recursive: true });
   for (const f of FILES) copyFileSync(join(work, "package", f), join(out, f));
   console.log(`hand tracker ${VERSION} checked and placed in ui/vendor/mediapipe (${FILES.length} files)`);

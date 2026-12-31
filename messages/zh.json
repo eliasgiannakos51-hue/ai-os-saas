@@ -6455,7 +6455,6 @@
     },
     "assistant": {
       "title": "助手",
-      "subtitle": "和它说话。它会打开工具、制作内容、搜索并在你的电脑上工作。",
       "nameLabel": "它叫什么名字？",
       "namePlaceholder": "例如：Max",
       "nameSave": "保存",
@@ -6542,7 +6541,9 @@
         "on": "光晕",
         "off": "光晕"
       },
-      "make": "创建"
+      "make": "创建",
+      "micDenied": "此页面的麦克风被阻止。点击地址旁的锁 → 麦克风：允许，然后刷新。",
+      "micService": "此浏览器的语音识别已关闭。在 Mac 的 Safari 中：系统设置 → 键盘 → 听写：开启——或在 Chrome 中打开 IONEXA。你也可以在下方输入。"
     }
   },
   "module": {

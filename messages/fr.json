@@ -6455,7 +6455,6 @@
     },
     "assistant": {
       "title": "Assistant",
-      "subtitle": "Parle-lui. Il ouvre les outils, crée, cherche et travaille sur ton ordinateur.",
       "nameLabel": "Comment doit-il s’appeler ?",
       "namePlaceholder": "p. ex. Max",
       "nameSave": "Enregistrer",
@@ -6542,7 +6541,9 @@
         "on": "Halo",
         "off": "Halo"
       },
-      "make": "Créer"
+      "make": "Créer",
+      "micDenied": "Le micro est bloqué pour cette page. Clique sur le cadenas à côté de l'adresse → Micro : Autoriser, puis recharge.",
+      "micService": "La reconnaissance vocale de ce navigateur est désactivée. Sur Mac dans Safari : Réglages Système → Clavier → Dictée : activée — ou ouvre IONEXA dans Chrome. Tu peux aussi écrire en dessous."
     }
   },
   "module": {

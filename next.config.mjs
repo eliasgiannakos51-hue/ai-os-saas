@@ -212,7 +212,14 @@ export const APP_SECURITY_HEADERS = [
   { key: "Content-Security-Policy", value: `frame-ancestors 'none'; img-src ${imageSources().join(" ")}; object-src 'none'; base-uri 'none'` },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Permissions-Policy", value: "camera=(), geolocation=(), microphone=(self)" },
+  // CAMERA FOR THE APP ITSELF, NOBODY ELSE (2026-12-31). `camera=()` closed
+  // the camera to every page, so the Assistant's hands and glow could never
+  // start in production («The camera did not start», the owner's screenshot)
+  // while every test passed — no test has a real camera. `(self)` lets only
+  // IONEXA's own pages ask, still behind the browser's own permission prompt,
+  // and still refuses any framed third party — the same rule the microphone
+  // already had. Published sites (/s/, /a/) never get these headers at all.
+  { key: "Permissions-Policy", value: "camera=(self), geolocation=(), microphone=(self)" },
 ];
 
 /**

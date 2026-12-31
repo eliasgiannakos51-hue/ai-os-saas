@@ -6455,7 +6455,6 @@
     },
     "assistant": {
       "title": "Assistent",
-      "subtitle": "Sprich mit ihm. Er öffnet Werkzeuge, erstellt Dinge, sucht und arbeitet auf deinem Computer.",
       "nameLabel": "Wie soll er heißen?",
       "namePlaceholder": "z. B. Max",
       "nameSave": "Speichern",
@@ -6542,7 +6541,9 @@
         "on": "Glühen",
         "off": "Glühen"
       },
-      "make": "Erstellen"
+      "make": "Erstellen",
+      "micDenied": "Das Mikrofon ist für diese Seite gesperrt. Klicke auf das Schloss neben der Adresse → Mikrofon: Zulassen, dann neu laden.",
+      "micService": "Die Spracherkennung dieses Browsers ist aus. Am Mac in Safari: Systemeinstellungen → Tastatur → Diktat: an — oder öffne IONEXA in Chrome. Du kannst auch unten tippen."
     }
   },
   "module": {

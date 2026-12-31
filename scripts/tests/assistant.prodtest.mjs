@@ -122,10 +122,15 @@ try {
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, command: { status, result: null } }) });
     });
 
-    await page.goto(`${ON}/dashboard/assistant`, { waitUntil: "load" });
+    const resp = await page.goto(`${ON}/dashboard/assistant`, { waitUntil: "load" });
     const shell = page.locator('[data-testid="assistant-shell"]');
     await shell.waitFor({ timeout: 20000 });
     check(`${device.label}: the screen opens, with its orb and its name`, (await page.locator('[data-testid="assistant-orb"]').count()) === 1 && (await page.locator("h1", { hasText: "Ionexa" }).count()) === 1);
+    // The camera is allowed to the app itself — `camera=()` made the hands and
+    // the glow impossible in production (the owner's «The camera did not start»).
+    check(`${device.label}: the server lets this page ask for the camera (camera=(self))`, /camera=\(self\)/.test(resp?.headers()["permissions-policy"] ?? ""), resp?.headers()["permissions-policy"]);
+    // A full screen: the left rail (Chat / Coding / All tools) is not drawn here.
+    check(`${device.label}: no left rail on the Assistant — it is a full screen`, (await page.locator('[data-testid="sidebar"]').count()) === 0);
 
     // THE ORB IS DRAWN, not an empty square: a blank canvas compresses to
     // a few hundred bytes of PNG; ~100k glowing grains do not.
@@ -292,6 +297,37 @@ try {
   await offPage.waitForTimeout(1500);
   check("switched off: the Coming Soon screen, not the assistant", (await offPage.locator('[data-testid="assistant-shell"]').count()) === 0 && (await offPage.locator('[data-testid="coming-soon"]').count()) === 1);
   await off.close();
+
+  // THE RAIL IS STILL EVERYWHERE ELSE — hiding it on the Assistant must not
+  // hide it on the rest of the dashboard.
+  const elsewhere = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await elsewhere.addCookies(cookiesFor(ON));
+  const elsePage = await elsewhere.newPage();
+  await elsePage.goto(`${ON}/dashboard/editing`, { waitUntil: "load" });
+  check("the left rail is still drawn on other pages (Edit)", (await elsePage.locator('[data-testid="sidebar"]').count()) === 1);
+  await elsewhere.close();
+
+  // THE TWO MICROPHONE REFUSALS SAY WHAT TO PRESS (the owner's «This browser
+  // gives no microphone»). A stand-in recogniser refuses the way a real
+  // browser does: "not-allowed" (permission) and "service-not-allowed"
+  // (Safari with Dictation off). No transcription key here, so no fallback.
+  for (const [kind, needle] of [["not-allowed", "λουκέτο"], ["service-not-allowed", "Υπαγόρευση"]]) {
+    const mic = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "el-GR" });
+    await mic.addCookies(cookiesFor(ON));
+    await mic.addInitScript((err) => {
+      class FakeRec { constructor() { this.onerror = null; this.onend = null; this.onresult = null; }
+        start() { setTimeout(() => { this.onerror?.({ error: err }); this.onend?.(); }, 50); }
+        stop() {} abort() {} }
+      window.SpeechRecognition = FakeRec; window.webkitSpeechRecognition = FakeRec;
+    }, kind);
+    const micPage = await mic.newPage();
+    await micPage.goto(`${ON}/dashboard/assistant`, { waitUntil: "load" });
+    await micPage.locator('[data-testid="assistant-shell"]').waitFor({ timeout: 20000 });
+    await micPage.locator('[data-testid="assistant-talk"]').click();
+    await micPage.waitForFunction((n) => document.body.innerText.includes(n), needle, { timeout: 8000 }).catch(() => {});
+    check(`mic refused (${kind}): the notice says what to press, not «no microphone»`, (await micPage.locator("body").innerText()).includes(needle));
+    await mic.close();
+  }
 } catch (err) {
   failures.push(`harness: ${err?.message ?? err}`);
   console.log(`  FAIL  harness: ${err?.stack ?? err}`);

@@ -125,6 +125,8 @@ try {
     const resp = await page.goto(`${ON}/dashboard/assistant`, { waitUntil: "load" });
     const shell = page.locator('[data-testid="assistant-shell"]');
     await shell.waitFor({ timeout: 20000 });
+    // The orb sits inside the HUD square, which is drawn once its space is measured.
+    await page.locator('[data-testid="assistant-orb"]').waitFor({ timeout: 10000 }).catch(() => {});
     check(`${device.label}: the screen opens, with its orb and its name`, (await page.locator('[data-testid="assistant-orb"]').count()) === 1 && (await page.locator("h1", { hasText: "Ionexa" }).count()) === 1);
     // The camera is allowed to the app itself — `camera=()` made the hands and
     // the glow impossible in production (the owner's «The camera did not start»).
@@ -142,6 +144,19 @@ try {
     // button taller, the phone orb is a touch shorter (~18 KB) — still ~40×
     // a blank orb, so the floor is 8 KB, which a blank orb still fails.
     check(`${device.label}: the orb is drawn (${Math.round(orbShot.length / 1024)} KB of picture)`, orbShot.length > 8_000);
+    // THE JARVIS HUD around the orb (2026-12-31): its rings are a separate
+    // 2D canvas. A blank one is a few hundred bytes; the tick scale, arcs and
+    // orbit dots make tens of KB even at idle.
+    const hudShot = await page.locator('[data-testid="assistant-hud-core"]').screenshot();
+    check(`${device.label}: the HUD rings are drawn around the orb (${Math.round(hudShot.length / 1024)} KB)`, hudShot.length > 8_000);
+    if (device.label === "desktop") {
+      const left = await page.locator('[data-testid="assistant-readout-left"]').innerText();
+      const hhmm = String(new Date().getHours()).padStart(2, "0");
+      check(`desktop: the left readout shows the live time and the state`, left.includes(hhmm) && (await page.locator('[data-testid="assistant-readout-state"]').innerText()).trim().length > 0, left);
+      check(`desktop: the right readout names the connected computer`, (await page.locator('[data-testid="assistant-readout-computer"]').innerText()).includes("Mac του Ηλία"));
+    } else {
+      check(`phone: the readouts step aside for the core`, !(await page.locator('[data-testid="assistant-readout-left"]').isVisible()));
+    }
     if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/assistant-${device.label}.png` });
     const history = page.locator('[data-testid="assistant-history"]');
     // A finger on the phone, a mouse and the keyboard on the computer.
@@ -275,10 +290,21 @@ try {
     if (device.touch) await page.locator('[data-testid="immersive-input"]').press("Enter"); else await page.keyboard.press("Enter");
     await hud.locator('[data-panel-handle="result"]', { hasText: "Καμπέρα" }).waitFor({ timeout: 15000 });
     check(`${device.label}: a question answered in full screen lands in the result panel`, (await hud.locator('[data-panel-handle="result"]').innerText()).includes("Καμπέρα"));
+    // On a phone nothing may lie over the core or over the field (2026-12-31:
+    // the panels covered the core and the bottom bar covered the field).
+    if (device.touch) {
+      const core = await hud.locator('[data-testid="immersive-core"]').boundingBox();
+      const boxes = await hud.locator("[data-panel-handle]").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { id: e.dataset.panelHandle, top: r.top, bottom: r.bottom }; }));
+      const over = boxes.filter((b) => b.top < core.y + core.height - 1 && b.bottom > core.y + 1);
+      check("phone: no panel covers the core in full screen", boxes.length === 4 && over.length === 0, JSON.stringify({ core, over }));
+      const onTop = await hud.locator('[data-testid="immersive-input"]').evaluate((e) => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === e; });
+      check("phone: the field is on top, with nothing over it", onTop);
+    }
     if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/assistant-${device.label}-immersive.png` });
     await press(page.locator('[data-testid="immersive-exit"]'));
     await hud.waitFor({ state: "detached", timeout: 10000 });
     check(`${device.label}: Exit returns to the normal screen`, (await shell.locator('[data-testid="assistant-talk"]').count()) === 1);
+    if (device.touch) check("phone: ...and the bottom bar is back", await page.evaluate(() => { const n = [...document.querySelectorAll("nav")].find((e) => e.className.includes("bottom-0")); return !!n && getComputedStyle(n).display !== "none"; }));
 
     // 8. a tile by its name opens it
     await say("Άνοιξε τις Αναρτήσεις");
@@ -322,7 +348,10 @@ try {
     }, kind);
     const micPage = await mic.newPage();
     await micPage.goto(`${ON}/dashboard/assistant`, { waitUntil: "load" });
-    await micPage.locator('[data-testid="assistant-shell"]').waitFor({ timeout: 20000 });
+    await micPage.locator('[data-testid="assistant-shell"]').first().waitFor({ timeout: 20000 });
+    // The HUD core is drawn by an effect, so once it exists the page is
+    // hydrated and «Μίλα» has its handler; a click before that is lost.
+    await micPage.locator('[data-testid="assistant-hud-core"]').first().waitFor({ timeout: 15000 });
     await micPage.locator('[data-testid="assistant-talk"]').click();
     await micPage.waitForFunction((n) => document.body.innerText.includes(n), needle, { timeout: 8000 }).catch(() => {});
     check(`mic refused (${kind}): the notice says what to press, not «no microphone»`, (await micPage.locator("body").innerText()).includes(needle));

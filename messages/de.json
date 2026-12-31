@@ -6543,7 +6543,18 @@
       },
       "make": "Erstellen",
       "micDenied": "Das Mikrofon ist für diese Seite gesperrt. Klicke auf das Schloss neben der Adresse → Mikrofon: Zulassen, dann neu laden.",
-      "micService": "Die Spracherkennung dieses Browsers ist aus. Am Mac in Safari: Systemeinstellungen → Tastatur → Diktat: an — oder öffne IONEXA in Chrome. Du kannst auch unten tippen."
+      "micService": "Die Spracherkennung dieses Browsers ist aus. Am Mac in Safari: Systemeinstellungen → Tastatur → Diktat: an — oder öffne IONEXA in Chrome. Du kannst auch unten tippen.",
+      "hud": {
+        "time": "Zeit",
+        "date": "Datum",
+        "state": "Status",
+        "tier": "Tarif",
+        "computer": "Rechner",
+        "noComputer": "Nicht verbunden",
+        "tierBasic": "Basic",
+        "tierPremium": "Premium",
+        "tierUltimate": "Ultimate"
+      }
     }
   },
   "module": {

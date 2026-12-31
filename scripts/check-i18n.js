@@ -1109,6 +1109,10 @@ const INTENTIONALLY_IDENTICAL = new Set([
   // "iowork" is a product name, written the same in every language
   // (the final All tools grid, 2026-10-23).
   // Product names kept in English across every language (the owner, 2026-12-30).
+  // The Assistant's three tiers are product names, English everywhere (2026-12-31).
+  "dashboard.assistant.hud.tierBasic",
+  "dashboard.assistant.hud.tierPremium",
+  "dashboard.assistant.hud.tierUltimate",
   "dashboard.tools.names.editing",
   "dashboard.tools.names.assistant",
   "dashboard.tools.names.iowork",

@@ -12,14 +12,15 @@ import { readNdjsonStream } from "@/lib/ndjson-stream";
 import { resolveBrowserTimeZone } from "@/lib/agents/cron-expression";
 import { MAX_SPEAK_CHARS } from "@/lib/voice/voice-pricing";
 import { cleanAssistantName, decide, heardName, plain, sayVars, type ToolName } from "@/lib/assistant/decide";
-import { follow, planFor, send, stop as stopJob, type Device, type JobStatus } from "@/lib/assistant/computer-client";
+import { follow, liveDevice, planFor, send, stop as stopJob, type Device, type JobStatus } from "@/lib/assistant/computer-client";
 import type { Point } from "@/lib/assistant/gestures";
-import { OrbCanvas, type OrbDrive } from "@/components/assistant/orb-canvas";
+import { type OrbDrive } from "@/components/assistant/orb-canvas";
+import { JarvisCore } from "@/components/assistant/jarvis-core";
 import { ImmersiveHud } from "@/components/assistant/assistant-immersive";
 import { useSpeech } from "@/components/assistant/use-speech";
 import { useHands } from "@/components/assistant/use-hands";
 import { usePersonGlow } from "@/components/assistant/use-person-glow";
-import { ASSISTANT_ACCENT } from "@/lib/assistant/theme";
+import { ASSISTANT_ACCENT, ASSISTANT_WARM } from "@/lib/assistant/theme";
 import { makerVisible, type AssistantTier } from "@/lib/assistant/tiers";
 
 /** A toggle that is on reads as SELECTED — a raised chip with a light ring —
@@ -83,6 +84,11 @@ export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" 
   const [showSettings, setShowSettings] = useState(false);
   const [alwaysOn, setAlwaysOn] = useState(false);
   const [hqVoice, setHqVoice] = useState(false);
+  // THE HUD'S READOUTS — real values only: the time and date here, the
+  // credits from the account, the tier from the plan, and whether a computer
+  // (IOWork) is connected right now. No made-up numbers on the screen.
+  const [clock, setClock] = useState<Date | null>(null);
+  const [computer, setComputer] = useState<Device | null | undefined>(undefined);
   const hqVoiceRef = useRef(false);
   hqVoiceRef.current = hqVoice;
   const [phase, setPhase] = useState<Phase>("idle");
@@ -427,6 +433,9 @@ export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" 
   }, []);
   useEffect(() => {
     if (!immersive) return;
+    // The phone's bottom bar is a later layer than this page and would sit
+    // over the field: src/app/globals.css hides it on this.
+    document.documentElement.dataset.fullScreenTool = "on";
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") exitImmersive(); };
     const onFs = () => { if (!document.fullscreenElement) setImmersive(false); };
     const mq = window.matchMedia("(min-width: 768px)");
@@ -436,7 +445,7 @@ export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" 
     window.addEventListener("keydown", onKey);
     document.addEventListener("fullscreenchange", onFs);
     mq.addEventListener("change", onWide);
-    return () => { window.clearInterval(clock); window.removeEventListener("keydown", onKey); document.removeEventListener("fullscreenchange", onFs); mq.removeEventListener("change", onWide); };
+    return () => { delete document.documentElement.dataset.fullScreenTool; window.clearInterval(clock); window.removeEventListener("keydown", onKey); document.removeEventListener("fullscreenchange", onFs); mq.removeEventListener("change", onWide); };
   }, [immersive, exitImmersive]);
 
   // THE HOLOGRAPHIC PERSON GLOW — only in full screen, with the camera on and
@@ -460,6 +469,17 @@ export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" 
     setNameNote(t("nameSaved", { name: clean }));
   };
 
+  useEffect(() => {
+    setClock(new Date());
+    const id = window.setInterval(() => setClock(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
+  useEffect(() => {
+    let live = true;
+    liveDevice().then((d) => { if (live) setComputer(d); }).catch(() => { if (live) setComputer(null); });
+    return () => { live = false; };
+  }, []);
+
   // ------------------------------------------------------------ the orb's drive
   useEffect(() => {
     const d = drive.current;
@@ -479,6 +499,7 @@ export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" 
   useEffect(() => { historyEnd.current?.scrollIntoView({ block: "end" }); }, [lines, pending]);
 
   const listeningNow = speech.listening || recorder.recording;
+  const tierLabel = { basic: t("hud.tierBasic"), premium: t("hud.tierPremium"), ultimate: t("hud.tierUltimate") }[tier];
   const status = {
     idle: t("state.idle"), sleeping: t("state.sleeping"), listening: t("state.listening"), thinking: t("state.thinking"),
     working: t("state.working"), speaking: t("state.speaking"), error: t("state.error"),
@@ -533,8 +554,23 @@ export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" 
           </form>
         )}
 
-        <div className="relative min-h-[180px] w-full flex-1">
-          {!immersive && <OrbCanvas drive={drive} />}
+        {/* THE JARVIS CORE, with its two readouts on a wide screen. */}
+        <div className="flex min-h-[240px] w-full flex-1 items-stretch gap-4">
+          {!immersive && (
+            <div className="hidden w-44 flex-col justify-center gap-5 lg:flex" data-testid="assistant-readout-left">
+              <Readout label={t("hud.time")}><span className="font-mono text-xl tabular-nums text-foreground">{clock ? clock.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }) : "—"}</span></Readout>
+              <Readout label={t("hud.date")}>{clock ? clock.toLocaleDateString(locale, { weekday: "short", day: "numeric", month: "short" }) : "—"}</Readout>
+              <Readout label={t("hud.state")}><span className="uppercase tracking-wider" style={{ color: ASSISTANT_WARM }} data-testid="assistant-readout-state">{status}</span></Readout>
+            </div>
+          )}
+          <div className="relative min-w-0 flex-1">{!immersive && <JarvisCore drive={drive} />}</div>
+          {!immersive && (
+            <div className="hidden w-44 flex-col justify-center gap-5 lg:flex" data-testid="assistant-readout-right">
+              <Readout label={t("immersive.panels.credits")}><span className="font-mono tabular-nums text-foreground">{credits == null ? "—" : credits.toLocaleString(locale)}</span></Readout>
+              <Readout label={t("hud.tier")}>{tierLabel}</Readout>
+              <Readout label={t("hud.computer")}><span data-testid="assistant-readout-computer">{computer === undefined ? "—" : computer ? computer.label : t("hud.noComputer")}</span></Readout>
+            </div>
+          )}
         </div>
 
         <div className="flex w-full flex-col items-center gap-3">
@@ -673,6 +709,19 @@ export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" 
           style={{ left: `${pointer.p.x * 100}vw`, top: `${pointer.p.y * 100}vh`, width: pointer.pressed ? 14 : 26, height: pointer.pressed ? 14 : 26 }}
         />
       )}
+    </div>
+  );
+}
+
+/** One HUD readout: a small spaced label over its value, with an orange tick. */
+function Readout({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div className="flex gap-3">
+      <span className="w-0.5 shrink-0 rounded-full opacity-70" style={{ backgroundColor: ASSISTANT_WARM }} aria-hidden="true" />
+      <div className="min-w-0">
+        <p className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted">{label}</p>
+        <div className="mt-1 truncate text-sm text-foreground">{children}</div>
+      </div>
     </div>
   );
 }

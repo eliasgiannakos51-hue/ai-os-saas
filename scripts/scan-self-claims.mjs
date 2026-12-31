@@ -337,9 +337,18 @@ const allSource = CORPUS.map((f) => readFileSync(f, "utf8")).join("\n");
  * literal — a cookie name, a Postgres setting, an env key in an example
  * file. All three are "the thing the comment names is real"; only the
  * absence of all three is a comment describing something that is not there.
+ *
+ * LOOKED FOR AT THE NAME, NOT ACROSS THE CORPUS (2026-12-31). The pattern
+ * starts with words any file has, so run over the whole corpus it took
+ * seconds for one name; the scan took over two minutes and its mutation
+ * suite ran out of CI's 25. indexOf finds the name, and the pattern is
+ * tried on the text around it. Same findings, compared file to file.
  */
-const declared = (name) =>
-  new RegExp(
+const AROUND = 80;
+const known = new Map();
+const declared = (name) => {
+  if (known.has(name)) return known.get(name);
+  const re = new RegExp(
     `(?:function|const|let|var|class|type|interface|enum)\\s+${name}\\b` +
       `|${name}\\s*[:=]\\s*(?:\\(|function|async|\\{|\\[)` +
       `|\\b${name}\\s*\\(` +
@@ -347,7 +356,14 @@ const declared = (name) =>
       `|["'\`]${name}["'\`]` +
       `|^${name}=`,
     "m"
-  ).test(allSource);
+  );
+  let found = false;
+  for (let at = allSource.indexOf(name); at !== -1 && !found; at = allSource.indexOf(name, at + 1)) {
+    found = re.test(allSource.slice(Math.max(0, at - AROUND), at + name.length + AROUND));
+  }
+  known.set(name, found);
+  return found;
+};
 
 // Words that LOOK like a call in prose but are not this repo's code:
 // browser and platform APIs a comment legitimately names.

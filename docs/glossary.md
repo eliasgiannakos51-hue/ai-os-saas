@@ -177,6 +177,7 @@ Removing one from the product is always allowed.
 | dashboard.assistant.say.ideas | a sentence the person says to the Assistant |
 | dashboard.assistant.look.screen | a sentence the person says to the Assistant |
 | dashboard.assistant.look.press | quotes that button by its own words |
+| dashboard.assistant.nudge.prepareAsk | a sentence the person says to the Assistant |
 | dashboard.assistant.pc.ex2 | a sentence the person says to the Assistant |
 | aiExamples.createStudio.e1 | an example prompt the reader would type |
 | aiExamples.agents.e2 | an example prompt the reader would type |

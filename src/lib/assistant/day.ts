@@ -7,6 +7,7 @@
  *
  * Pure: scripts/tests/assistant-day.test.mjs runs it.
  */
+import type { WaitingMail } from "./mail";
 import type { AssistantTask } from "./tasks";
 
 export type DayEvent = { title: string; start: string; allDay: boolean; place: string | null; link: string | null };
@@ -22,6 +23,8 @@ export type AssistantState = {
   log: DayLog[] | null;
   actions: { id: string; what: string; due: string | null; meeting: string }[] | null;
   events: { connected: boolean; list: DayEvent[] } | null;
+  /** Letters with no answer yet; null between the slow looks and when Gmail is not connected. */
+  mail: { waiting: WaitingMail[] } | null;
   memory: { count: number; latest: { id: string; text: string }[] } | null;
   unread: number | null;
   week: { chats: number; missions: number; meetings: number; runs: number } | null;

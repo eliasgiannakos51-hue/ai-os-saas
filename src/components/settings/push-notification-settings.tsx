@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useToast } from "@/components/toast/toast-context";
 import { detectPlatform, isApplePhoneOrTablet } from "@/lib/pwa/platform";
 import { readDisplayMode } from "@/lib/pwa/telemetry";
+import { pushPossible, turnOnPush } from "@/lib/push/browser";
 
 // Per-type push opt-in for THIS browser.
 //
@@ -24,14 +25,6 @@ const TYPES = [
   { key: "low_credits", stem: "lowCredits" },
   { key: "collaboration", stem: "collaboration" },
 ] as const;
-
-function urlBase64ToUint8Array(base64: string): Uint8Array {
-  // VAPID keys are published base64url; PushManager wants raw bytes.
-  const padding = "=".repeat((4 - (base64.length % 4)) % 4);
-  const normalized = (base64 + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const raw = window.atob(normalized);
-  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
-}
 
 export function PushNotificationSettings({ vapidPublicKey }: { vapidPublicKey: string | null }) {
   const t = useTranslations("settings.pushNotifications");
@@ -60,15 +53,7 @@ export function PushNotificationSettings({ vapidPublicKey }: { vapidPublicKey: s
     const onApple = isApplePhoneOrTablet(platform);
     setIosNeedsInstall(onApple && readDisplayMode() === "browser");
 
-    const ok =
-      "serviceWorker" in navigator &&
-      "PushManager" in window &&
-      // Notification is ABSENT on iOS Safari outside an installed app, and
-      // enable() calls Notification.requestPermission() unguarded — which
-      // is a ReferenceError, not a refusal, exactly where the product most
-      // needs to explain itself.
-      typeof Notification !== "undefined" &&
-      Boolean(vapidPublicKey);
+    const ok = pushPossible(vapidPublicKey);
     setSupported(ok);
     if (!ok) return;
 
@@ -104,22 +89,13 @@ export function PushNotificationSettings({ vapidPublicKey }: { vapidPublicKey: s
     if (!vapidPublicKey) return;
     setBusy(true);
     try {
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") {
+      const on = await turnOnPush(vapidPublicKey);
+      if (on.state === "blocked") {
         addToast(t("blocked"), "error");
         return;
       }
-      const reg = await navigator.serviceWorker.ready;
-      const sub = await reg.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(vapidPublicKey) as BufferSource,
-      });
-      const res = await fetch("/api/push/subscribe", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(sub.toJSON()),
-      });
-      if (!res.ok) throw new Error("save failed");
+      if (on.state !== "on") throw new Error("save failed");
+      const sub = on.subscription;
       setSubscribed(true);
       setEndpoint(sub.endpoint);
       // A brand-new row really is all-on (the column defaults say so), but

@@ -26,7 +26,11 @@ export const SHOWN_BEFORE = {
   // goal that was itself spoken; both are use-brain.ts's teamPrice.
   assistantTeam: {
     file: "src/components/assistant/jarvis-agents.tsx",
-    renders: "<CostEstimateHint credits={brain.teamPrice} />",
+    renders: "<CostEstimateHint credits={big && brain.bigTeam > 0 ? brain.teamPrice.big : brain.teamPrice.usual} />",
+  },
+  assistantTeamBig: {
+    file: "src/components/assistant/jarvis-agents.tsx",
+    renders: "<CostEstimateHint credits={big && brain.bigTeam > 0 ? brain.teamPrice.big : brain.teamPrice.usual} />",
   },
   deepResearch: {
     file: "src/components/research/research-workspace.tsx",

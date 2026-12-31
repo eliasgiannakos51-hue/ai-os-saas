@@ -11,11 +11,14 @@
 //!   person resumes.
 //! - `screen_task`: one approved screen task, run look by look, every
 //!   action checked by iowork_core::screen first.
+//! - `load`: how busy the computer is, five numbers for the Assistant's
+//!   screen; nothing about what is running.
 //! - `client`: the HTTPS calls — pairing, polling, reporting. Outbound
 //!   only; no port is opened on this computer (plan §3).
 
 pub mod agent;
 pub mod client;
 pub mod download;
+pub mod load;
 pub mod screen_task;
 pub mod wire;

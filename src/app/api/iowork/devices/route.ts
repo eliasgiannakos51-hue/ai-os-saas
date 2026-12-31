@@ -4,6 +4,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { logApiError } from "@/lib/log-error";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { readLoad } from "@/lib/iowork/load";
 import {
   normalisePairingCode,
   isPairingExpired,
@@ -50,8 +51,14 @@ export async function GET() {
       .eq("user_id", user.id)
       .order("created_at", { ascending: false });
     if (error) throw error;
+    // Asked for on its own: before 20261231020000_iowork_device_load.sql these
+    // two columns are not there, and the list must still arrive.
+    const { data: loads } = await supabase.from("iowork_devices").select("id, load, load_at").eq("user_id", user.id);
+    const busy = new Map(((loads as { id: string; load: unknown; load_at: string | null }[] | null) ?? []).map((l) => [l.id, l]));
     const devices = ((data as DeviceRow[] | null) ?? []).map((d) => ({
       ...d,
+      load: readLoad(busy.get(d.id)?.load),
+      load_at: busy.get(d.id)?.load_at ?? null,
       // §3's thirty days, decided here rather than in the browser so the
       // screen and the routes cannot disagree about which is still live.
       idle: isDeviceIdle(d.last_seen_at),

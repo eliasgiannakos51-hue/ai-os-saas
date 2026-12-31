@@ -62,9 +62,9 @@ export function Confirm({ brain }: { brain: Brain }) {
   const t = useTranslations("dashboard.assistant");
   if (brain.askedGoal) return (
     <div className="jv-card jv-on jv-in space-y-3 p-4" data-testid="assistant-confirm">
-      <p className="text-sm font-semibold">{t("team.ask", { count: brain.teamPrice })}</p>
+      <p className="text-sm font-semibold">{t("team.ask", { count: brain.askedGoal.big ? brain.teamPrice.big : brain.teamPrice.usual })}</p>
       <div className="flex gap-2">
-        <button type="button" onClick={() => void brain.startTeam(brain.askedGoal!)} className="jv-go min-h-[44px] rounded-item px-5 text-sm" data-testid="assistant-confirm-send">{t("confirm")}</button>
+        <button type="button" onClick={() => void brain.startTeam(brain.askedGoal!.goal, brain.askedGoal!.big)} className="jv-go min-h-[44px] rounded-item px-5 text-sm" data-testid="assistant-confirm-send">{t("confirm")}</button>
         <button type="button" onClick={brain.cancelPending} className="jv-raised jv-press min-h-[44px] rounded-item px-4 text-sm">{t("computer.cancel")}</button>
       </div>
     </div>

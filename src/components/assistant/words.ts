@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
+import type { Nudge } from "@/lib/assistant/nudges";
 
 /**
  * THE ASSISTANT'S SENTENCES THAT ARE CHOSEN BY A VALUE — which check failed,
@@ -28,6 +29,23 @@ export function useWords() {
     role: { research: t("team.role.research"), planning: t("team.role.planning"), data: t("team.role.data"), coding: t("team.role.coding"), creative: t("team.role.creative"), security: t("team.role.security") },
     does: { research: t("team.does.research"), planning: t("team.does.planning"), data: t("team.does.data"), coding: t("team.does.coding"), creative: t("team.does.creative"), security: t("team.does.security") },
     did: { planned: t("team.did.planned"), started: t("team.did.started"), finished: t("team.did.finished"), failed: t("team.did.failed"), checking: t("team.did.checking"), answered: t("team.did.answered") },
+    /** What it brings up by itself, as a sentence; lib/assistant/nudges.ts found it. */
+    nudge: (n: Nudge): string => {
+      const title = n.title, count = n.count ?? 0;
+      switch (n.kind) {
+        case "soon": return t("nudge.soon", { title, count: n.minutes ?? 0 });
+        case "clash": return t("nudge.clash", { title, other: n.other ?? "" });
+        case "late": return t("nudge.late", { title, count });
+        case "mail": return t("nudge.mail", { title: title || "–", from: n.other ?? "" });
+        case "failing": return t("nudge.failing", { title });
+        case "action": return t("nudge.action", { title, count });
+        case "stuck": return t("nudge.stuck", { title, count });
+        case "credits": return t("nudge.credits", { count });
+      }
+    },
+    nudgeAsk: (n: Nudge): string => (n.act.kind === "prepare" ? t("nudge.askPrepare") : t("nudge.askShow")),
+    nudgeDo: (n: Nudge): string => (n.act.kind === "prepare" ? t("nudge.doPrepare") : t("nudge.doShow")),
+    ring: { looking: t("ring.looking"), on: t("ring.on"), off: t("ring.off"), blocked: t("ring.blocked"), failed: t("ring.failed"), install: t("ring.install"), never: t("ring.never"), notSet: t("ring.notSet") },
     accent: { cyan: t("set.accent.cyan"), violet: t("set.accent.violet"), emerald: t("set.accent.emerald"), crimson: t("set.accent.crimson"), amber: t("set.accent.amber"), ice: t("set.accent.ice") },
     shape: { reactor: t("set.shape.reactor"), pearl: t("set.shape.pearl"), neural: t("set.shape.neural") },
   }), [t]);

@@ -7,9 +7,11 @@ import { useCallback, useEffect, useRef, useState } from "react";
  * own picker, or the camera. Both open only on a press, the browser shows its
  * own sign while they are open, and closing the page closes them.
  *
- * LOOKING IS ONE PICTURE. The stream stays on this device; snap() takes one
- * frame, and that frame alone goes with a question (lib/chat/attach-client.ts,
- * into the person's own private folder).
+ * WHAT LEAVES IS ONE PICTURE AT A TIME. The stream stays on this device;
+ * snap() takes one frame, and that frame goes with a question
+ * (lib/chat/attach-client.ts, into the person's own private folder). While it
+ * is open every question takes the picture of that moment, and a watch
+ * (use-watch.ts) takes one when something changed; the page says both.
  */
 export type SightKind = "screen" | "camera";
 export type SightProblem = "denied" | "unsupported" | "failed";
@@ -57,6 +59,9 @@ export function useSight() {
     }
   }, [close]);
 
+  /** What is open now, to be compared on the page and nowhere else. */
+  const frame = useCallback((): HTMLVideoElement | null => (streamRef.current && eye.current?.videoWidth ? eye.current : null), []);
+
   /** One frame of what is open now, as a picture file. */
   const snap = useCallback(async (): Promise<File | null> => {
     const v = eye.current;
@@ -71,5 +76,5 @@ export function useSight() {
   }, []);
 
   useEffect(() => close, [close]);
-  return { open, stream, start, close, snap };
+  return { open, stream, start, close, snap, frame };
 }

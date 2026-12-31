@@ -6,7 +6,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Brain as BrainIcon, CalendarRange, Code2, Palette, Search, ShieldCheck, Sigma, Square, Target, type LucideIcon } from "lucide-react";
 import { MessageContent } from "@/components/chat/message-content";
 import { CostEstimateHint } from "@/components/credits/cost-estimate";
-import { Bar, Card, Page } from "@/components/assistant/jarvis-ui";
+import { Bar, Card, Chip, Page } from "@/components/assistant/jarvis-ui";
 import { LogCard } from "@/components/assistant/jarvis-cards";
 import { Confirm } from "@/components/assistant/jarvis-talk";
 import { useWords } from "@/components/assistant/words";
@@ -15,7 +15,7 @@ import type { Member, TeamRun } from "@/components/assistant/use-team";
 import { GOAL_MAX, ROLE_CAN, TEAM_LIMITS, TEAM_ROLES, type TeamRoleKey } from "@/lib/assistant/team";
 
 const ICON: Record<TeamRoleKey, LucideIcon> = { research: Search, planning: CalendarRange, data: Sigma, coding: Code2, creative: Palette, security: ShieldCheck };
-type Shown = { role: TeamRoleKey; status: Member["status"] | "ready"; member?: Member };
+type Shown = { at: number; role: TeamRoleKey; status: Member["status"] | "ready"; member?: Member };
 const LEVEL: Record<Shown["status"], string> = { ready: "off", waiting: "off", working: "busy", done: "ok", failed: "bad" };
 
 /** The share of the mission that is finished: the plan, each agent, the check. */
@@ -36,23 +36,26 @@ export function JarvisAgents({ brain }: { brain: Brain }) {
   const say = useWords();
   const locale = useLocale();
   const [goal, setGoal] = useState("");
+  const [big, setBig] = useState(false);
   const [openAt, setOpenAt] = useState<number | null>(null);
   const { run, busy } = brain.team;
   const limits = TEAM_LIMITS[brain.tier];
-  const shown: Shown[] = run && run.members.length > 0 ? run.members.map((m) => ({ role: m.role, status: m.status, member: m })) : TEAM_ROLES.map((role) => ({ role, status: "ready" as const }));
+  const shown: Shown[] = run && run.members.length > 0 ? run.members.map((m, at) => ({ at, role: m.role, status: m.status, member: m })) : TEAM_ROLES.map((role, at) => ({ at, role, status: "ready" as const }));
   const words: Record<Shown["status"], string> = { ready: t("team.ready"), waiting: t("team.waiting"), working: t("team.working"), done: t("team.done"), failed: t("team.failedOne") };
   const main = !run ? t("team.ready") : run.main === "planning" ? t("team.planning") : run.main === "delegating" ? t("team.overseeing") : run.main === "checking" ? t("team.checking") : run.main === "done" ? t("team.done") : t("team.failedOne");
   const mainLevel = !run ? "off" : run.main === "done" ? "ok" : run.main === "failed" ? "bad" : "busy";
   const mine = brain.day.state?.agents;
   const mineWords = { working: t("team.working"), active: t("team.active"), paused: t("team.paused"), failing: t("team.failing") };
   const left = shown.filter((_, i) => i % 2 === 0), right = shown.filter((_, i) => i % 2 === 1);
-  const send = () => { const g = goal.trim(); if (!g || busy) return; setGoal(""); setOpenAt(null); void brain.startTeam(g); };
+  const send = () => { const g = goal.trim(); if (!g || busy) return; setGoal(""); setOpenAt(null); void brain.startTeam(g, big && brain.bigTeam > 0); };
 
+  // Sixteen of them stand closer together than five.
+  const crowd = shown.length > 8;
   const node = (s: Shown) => {
     const Icon = ICON[s.role];
     return (
-      <div key={s.role} className="jv-raised flex min-h-[68px] items-center gap-3 rounded-card px-3.5 py-2.5" data-testid="assistant-agent-node" data-role={s.role} data-status={s.status}>
-        <span className="jv-card flex h-10 w-10 shrink-0 items-center justify-center"><Icon className="jv-main h-5 w-5" aria-hidden="true" /></span>
+      <div key={s.at} className={`jv-raised flex items-center gap-3 rounded-card px-3.5 ${crowd ? "min-h-[52px] py-1.5" : "min-h-[68px] py-2.5"}`} data-testid="assistant-agent-node" data-role={s.role} data-status={s.status}>
+        <span className={`jv-card flex shrink-0 items-center justify-center ${crowd ? "h-8 w-8" : "h-10 w-10"}`}><Icon className="jv-main h-5 w-5" aria-hidden="true" /></span>
         <span className="min-w-0"><span className="block truncate text-sm font-semibold">{say.role[s.role]}</span><span className="mt-0.5 flex items-center gap-1.5 text-xs"><span className="jv-dot" data-level={LEVEL[s.status]} aria-hidden="true" />{words[s.status]}</span></span>
       </div>
     );
@@ -61,7 +64,7 @@ export function JarvisAgents({ brain }: { brain: Brain }) {
     <svg viewBox="0 0 100 300" preserveAspectRatio="none" className="hidden h-full w-full lg:block" aria-hidden="true">
       {side.map((s, i) => {
         const y = ((i + 0.5) / side.length) * 300, x = from === "left" ? [0, 100] : [100, 0];
-        return <path key={s.role} className="jv-wire" vectorEffect="non-scaling-stroke" data-on={s.status === "working" ? 1 : s.status === "done" ? 2 : 0} d={`M${x[0]} ${y} C50 ${y} 50 150 ${x[1]} 150`} />;
+        return <path key={s.at} className="jv-wire" vectorEffect="non-scaling-stroke" data-on={s.status === "working" ? 1 : s.status === "done" ? 2 : 0} d={`M${x[0]} ${y} C50 ${y} 50 150 ${x[1]} 150`} />;
       })}
     </svg>
   );
@@ -76,7 +79,10 @@ export function JarvisAgents({ brain }: { brain: Brain }) {
               ? <button type="button" onClick={() => void brain.stop()} data-testid="assistant-team-stop" className="jv-raised jv-press inline-flex min-h-[44px] items-center gap-2 rounded-item px-4 text-sm"><Square className="h-3.5 w-3.5" aria-hidden="true" />{t("team.stop")}</button>
               : <button type="submit" disabled={!goal.trim()} data-testid="assistant-team-send" className="jv-go min-h-[44px] rounded-item px-5 text-sm">{t("team.go")}</button>}
           </form>
-          <CostEstimateHint credits={brain.teamPrice} />
+          <div className="flex flex-wrap items-center gap-3">
+            {brain.bigTeam > 0 && !busy && <div className="flex gap-2" role="group" aria-label={t("team.size")}><Chip active={!big} onClick={() => setBig(false)} testid="assistant-team-usual">{t("pack.agents", { count: limits.agents })}</Chip><Chip active={big} onClick={() => setBig(true)} testid="assistant-team-big">{t("pack.agents", { count: brain.bigTeam })}</Chip></div>}
+            <CostEstimateHint credits={big && brain.bigTeam > 0 ? brain.teamPrice.big : brain.teamPrice.usual} />
+          </div>
           {brain.askedGoal && <Confirm brain={brain} />}
           <section className="jv-card grid items-center gap-3 p-4 lg:grid-cols-[minmax(0,1fr)_64px_190px_64px_minmax(0,1fr)] lg:gap-0" data-testid="assistant-team-graph">
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">{left.map(node)}</div>
@@ -95,7 +101,7 @@ export function JarvisAgents({ brain }: { brain: Brain }) {
               const Icon = ICON[s.role];
               const m = s.member;
               return (
-                <article key={s.role} className="jv-card flex flex-col gap-2.5 p-4" data-testid="assistant-agent-card">
+                <article key={s.at} className="jv-card flex flex-col gap-2.5 p-4" data-testid="assistant-agent-card">
                   <header className="flex items-center gap-2.5"><Icon className="jv-main h-5 w-5" aria-hidden="true" /><h3 className="flex-1 truncate text-sm font-semibold">{say.role[s.role]}</h3><span className="flex items-center gap-1.5 text-xs"><span className="jv-dot" data-level={LEVEL[s.status]} aria-hidden="true" />{words[s.status]}</span></header>
                   <p className="text-[13px] leading-snug">{m?.headline ?? m?.task ?? say.does[s.role]}</p>
                   <p className="jv-soft mt-auto text-xs">{ROLE_CAN[s.role].web ? t("team.webOnly") : t("team.noAccess")}{m?.searches ? ` · ${t("team.searches", { count: m.searches })}` : ""}{m?.seconds ? ` · ${t("team.seconds", { count: m.seconds })}` : ""}</p>

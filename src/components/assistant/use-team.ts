@@ -26,7 +26,7 @@ export function useTeam() {
   const stopRef = useRef<WorkController | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const start = useCallback(async (goal: string): Promise<TeamEnd> => {
+  const start = useCallback(async (goal: string, big = false): Promise<TeamEnd> => {
     stopRef.current?.stop(); // a new goal takes the place of the old one, on the server too
     const abort = new WorkController();
     stopRef.current = abort;
@@ -37,7 +37,7 @@ export function useTeam() {
     set({});
     let code = "no_answer";
     try {
-      const res = await fetch("/api/assistant/team", { method: "POST", headers: abort.headers({ "Content-Type": "application/json" }), body: JSON.stringify({ goal }), signal: abort.signal });
+      const res = await fetch("/api/assistant/team", { method: "POST", headers: abort.headers({ "Content-Type": "application/json" }), body: JSON.stringify({ goal, big }), signal: abort.signal });
       if (!(res.headers.get("content-type") ?? "").includes("application/x-ndjson") || !res.body) {
         const data = (await res.json().catch(() => null)) as Record<string, unknown> | null;
         set({ main: "failed", seconds: 0 });

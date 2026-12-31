@@ -5,7 +5,7 @@ import { logApiError } from "@/lib/log-error";
 import { resolveEffectivePlan } from "@/lib/billing/credits";
 import { isValidTimeZone } from "@/lib/agents/cron-expression";
 import { getUsableAccessToken } from "@/lib/integrations/store";
-import { readCalendar } from "@/lib/integrations/read";
+import { readCalendar, readWaitingMail } from "@/lib/integrations/read";
 import { isMissingTable } from "@/lib/assistant/missing-table";
 import { missionProgress, readEvent, type AssistantState, type DayAgent, type DayEvent, type DayLog, type DayMission } from "@/lib/assistant/day";
 
@@ -17,7 +17,8 @@ export const dynamic = "force-dynamic";
  * row; no model is asked and nothing is spent. Each part stands alone: one
  * that cannot be read is null, and the others still arrive.
  *
- * `?calendar=1` also asks Google, when the person has connected it. The page
+ * `?calendar=1` also asks Google (Calendar, and Gmail for letters with no
+ * answer), when the person has connected it. The page
  * asks for it on opening and every few minutes, not on every refresh.
  */
 const DAY = 86_400_000;
@@ -55,7 +56,7 @@ export async function GET(request: Request) {
     return n ?? 0;
   };
 
-  const [plan, credits, projects, missionRows, agentRows, runRows, actions, memory, unread, weekly, events] = await Promise.all([
+  const [plan, credits, projects, missionRows, agentRows, runRows, actions, memory, unread, weekly, events, mail] = await Promise.all([
     part("plan", () => resolveEffectivePlan(user)),
     part("credits", async () => {
       const [r] = await rows(supabase.from("user_credits").select("credits_remaining, credits_total").eq("user_id", mine).limit(1));
@@ -88,6 +89,12 @@ export async function GET(request: Request) {
       const read = await readCalendar(token.accessToken, "*", 30, { from: day(0), to: day(31), timeZone });
       return { connected: true, list: read.ok ? read.items.map(readEvent).filter((e): e is DayEvent => e !== null) : [] };
     }),
+    params.get("calendar") !== "1" ? Promise.resolve(null) : part("mail", async () => {
+      const token = await getUsableAccessToken(mine, "gmail");
+      if (!token.ok) return null;
+      const read = await readWaitingMail(token.accessToken);
+      return read.ok ? { waiting: read.waiting } : null;
+    }),
   ]);
 
   const outputs = new Map<string, Row>();
@@ -109,6 +116,6 @@ export async function GET(request: Request) {
     ...(missions ?? []).map((m) => ({ at: m.updatedAt, kind: "mission" as const, title: m.goal, ok: m.status === "failed" ? false : m.status === "completed" ? true : null, href: "/dashboard/mission" })),
   ].filter((l) => l.at).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)).slice(0, 12);
 
-  const state: AssistantState = { plan: plan?.slug ?? "free", credits, projects, missions, agents, log, actions, events, memory, unread, week: weekly };
+  const state: AssistantState = { plan: plan?.slug ?? "free", credits, projects, missions, agents, log, actions, events, mail, memory, unread, week: weekly };
   return NextResponse.json({ ok: true, state });
 }

@@ -12,6 +12,7 @@ import { useWords } from "@/components/assistant/words";
 import type { Brain } from "@/components/assistant/use-brain";
 import { plain } from "@/lib/assistant/decide";
 import { makerVisible } from "@/lib/assistant/tiers";
+import { MOST } from "@/lib/assistant/watch";
 
 /** The Assistant's other rooms: Computer, Vision, Research lab, Creative studio, Memory. */
 
@@ -47,10 +48,11 @@ export function JarvisVision({ brain, onHands }: { brain: Brain; onHands: () => 
   const file = useRef<HTMLInputElement>(null);
   const { sight, wantLook } = brain;
   const [problem, setProblem] = useState<string | null>(null);
+  const [waitFor, setWaitFor] = useState("");
   useEffect(() => { const v = video.current; if (v) { v.srcObject = sight.stream; if (sight.stream) void v.play().catch(() => {}); } }, [sight.stream]);
   const open = async (kind: "screen" | "camera") => {
     setProblem(null);
-    if (wantLook?.at === kind) return void brain.look(kind, wantLook.question);
+    if (wantLook?.at === kind) return void (wantLook.watch ? brain.startWatch(kind, wantLook.question) : brain.look(kind, wantLook.question));
     const why = await sight.start(kind);
     if (why) setProblem(say.look[why]);
   };
@@ -79,6 +81,18 @@ export function JarvisVision({ brain, onHands }: { brain: Brain; onHands: () => 
               {[t("look.now"), t("look.error"), t("look.text")].map((q) => <Chip key={q} onClick={() => void brain.look(sight.open!, q)} testid="assistant-look-ask">{q}</Chip>)}
               <Chip onClick={sight.close}>{t("look.close")}</Chip>
             </div>
+          )}
+          {sight.open && (
+            <form onSubmit={(e) => { e.preventDefault(); if (brain.watching.watch) brain.watching.end(); else void brain.startWatch(sight.open!, waitFor.trim() || t("watch.any")); }} className="jv-card space-y-3 p-4" data-testid="assistant-watch" data-on={Boolean(brain.watching.watch)}>
+              <p className="flex items-center gap-2.5 text-sm font-semibold"><span className="jv-dot" data-level={brain.watching.watch ? "busy" : "off"} aria-hidden="true" />{brain.watching.watch ? t("watch.on", { count: brain.watching.watch.looks, most: MOST }) : t("watch.title")}</p>
+              <div className="flex flex-wrap items-center gap-2">
+                {brain.watching.watch
+                  ? <p className="jv-soft min-w-0 flex-1 text-sm">{brain.watching.watch.goal}</p>
+                  : <input value={waitFor} onChange={(e) => setWaitFor(e.target.value)} maxLength={200} placeholder={t("watch.example")} aria-label={t("watch.title")} data-testid="assistant-watch-goal" className="jv-field min-h-[44px] min-w-[200px] flex-1 px-3 text-sm" />}
+                <button type="submit" data-testid="assistant-watch-go" className={`${brain.watching.watch ? "jv-raised jv-press" : "jv-go"} min-h-[44px] rounded-item px-5 text-sm`}>{brain.watching.watch ? t("watch.stop") : t("watch.go")}</button>
+              </div>
+              <p className="jv-soft text-xs">{t("watch.cost", { count: brain.lookPrice, most: MOST })}</p>
+            </form>
           )}
           <Exchange brain={brain} />
         </div>
@@ -115,7 +129,7 @@ export function JarvisResearch({ brain }: { brain: Brain }) {
         </div>
         <textarea value={topic} onChange={(e) => setTopic(e.target.value)} rows={4} maxLength={2000} placeholder={t("lab.placeholder")} aria-label={t("lab.placeholder")} className="jv-field w-full resize-none p-3 text-[15px] outline-none" />
         <button type="submit" disabled={!topic.trim()} className="jv-go min-h-[46px] rounded-item px-6 text-sm">{t("start")}</button>
-        {mode !== "deep" && <CostEstimateHint credits={brain.teamPrice} />}
+        {mode !== "deep" && <CostEstimateHint credits={brain.teamPrice.usual} />}
       </form>
       <div className="grid gap-3 sm:grid-cols-3">{doors.map(([href, label, Icon]) => <Link key={href} href={href} className="jv-card jv-press flex min-h-[84px] items-center gap-3 px-4 text-sm font-medium"><Icon className="jv-main h-6 w-6" aria-hidden="true" />{label}</Link>)}</div>
     </Page>

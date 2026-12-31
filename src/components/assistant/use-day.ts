@@ -34,7 +34,7 @@ export function useDay() {
     if (body?.state) {
       setPing(Math.round(performance.now() - from));
       // Between the slow looks the calendar stays as it was last read.
-      setState((old) => ({ ...body.state!, events: slow ? body.state!.events : old?.events ?? null }));
+      setState((old) => ({ ...body.state!, events: slow ? body.state!.events : old?.events ?? null, mail: slow ? body.state!.mail : old?.mail ?? null }));
     }
     if (slow) {
       const w = (await fetch(`/api/assistant/weather?tz=${tz}`).then((r) => r.json()).catch(() => null)) as { city?: string; weather?: Weather | null } | null;

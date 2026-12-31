@@ -360,13 +360,26 @@ fn the_first_poll_says_the_app_just_started() {
     assert!(seen[1].contains("\"started\":false"));
 }
 
+// 2026-12-31: how busy the computer is goes with a poll when it is due, and is not mentioned when it is not.
+#[test]
+fn a_poll_carries_the_load_only_when_there_is_one() {
+    let (addr, h) = serve(vec![r#"{"ok":true,"commands":[]}"#, r#"{"ok":true,"commands":[]}"#]);
+    let c = Client::new(&addr).unwrap();
+    let load = iowork_agent::load::Load { cpu: 12, memory_used_mb: 8000, memory_total_mb: 16384, disk_free_gb: 200, disk_total_gb: 494 };
+    c.poll_all("tok_abcdefghijklmnopqrstuvwxyz", false, Some(&load)).unwrap();
+    c.poll_all("tok_abcdefghijklmnopqrstuvwxyz", false, None).unwrap();
+    let seen = h.join().unwrap();
+    assert!(seen[0].contains("\"cpu\":12") && seen[0].contains("\"memoryTotalMb\":16384"), "{}", seen[0]);
+    assert!(!seen[1].contains("load"));
+}
+
 // 2026-12-08, the Stop button: the poll carries what the person stopped,
 // and a command still waiting for the press is dropped.
 #[test]
 fn a_command_stopped_from_ionexa_is_dropped_here() {
     let (addr, h) = serve(vec![r#"{"ok":true,"commands":[],"cancelled":["c9"]}"#]);
     let c = Client::new(&addr).unwrap();
-    let p = c.poll_all("tok_abcdefghijklmnopqrstuvwxyz", false).unwrap();
+    let p = c.poll_all("tok_abcdefghijklmnopqrstuvwxyz", false, None).unwrap();
     assert_eq!(p.cancelled, vec!["c9".to_string()]);
     h.join().unwrap();
 

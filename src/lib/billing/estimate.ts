@@ -310,6 +310,19 @@ export const ACTION_PROFILES = {
     baseOutputChars: 14000,
     outputCharsPerInputChar: 0,
   },
+  // Sixteen at once (BIG_TEAM in lib/assistant/team.ts): 2,600 to hand out the
+  // work, 1,300 each, four of them reading the web, and all sixteen read once.
+  assistantTeamBig: {
+    systemPromptTokens: 700,
+    auxiliaryCalls: [
+      { inputTokens: 1000, outputTokens: 2600 },
+      { inputTokens: 36000, outputTokens: 5200 },
+      { inputTokens: 11000, outputTokens: 15600 },
+      { inputTokens: 24000, outputTokens: 0 },
+    ],
+    baseOutputChars: 14000,
+    outputCharsPerInputChar: 0,
+  },
   // The same with the two agents of the Basic package.
   assistantTeamBasic: {
     systemPromptTokens: 700,

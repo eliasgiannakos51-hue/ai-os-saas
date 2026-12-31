@@ -1198,6 +1198,8 @@ fn run_loop(app: AppHandle, shared: Shared) {
     let mut tick: u64 = 0;
     // The first poll since the app opened tells IONEXA (Client::poll).
     let mut started = true;
+    // How busy this computer is, for the Assistant's screen (load.rs).
+    let mut meter = iowork_agent::load::Meter::new();
     std::thread::spawn(move || {
     diag(&format!("started build {} base {}", BUILD_SHA.unwrap_or("dev"), lock(&shared).config.base.as_deref().unwrap_or(DEFAULT_BASE)));
     if let Some(t) = token_load() {
@@ -1291,7 +1293,7 @@ fn run_loop(app: AppHandle, shared: Shared) {
         }
 
         let token = token.unwrap();
-        let polled = c.poll_all(&token, started).map(|p| {
+        let polled = c.poll_all(&token, started, meter.read_if_due().as_ref()).map(|p| {
             if !p.cancelled.is_empty() {
                 let mut dropped = false;
                 {

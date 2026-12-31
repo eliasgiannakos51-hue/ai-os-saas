@@ -4,6 +4,8 @@ import { logApiError } from "@/lib/log-error";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { readFlagAudiences } from "@/lib/flags/flags";
 import { authenticateDevice } from "@/lib/iowork/device-auth";
+import { readLoad } from "@/lib/iowork/load";
+import { isMissingColumn } from "@/lib/assistant/missing-table";
 import { COMMAND_RETENTION_DAYS, COMMAND_TTL_MINUTES, POLL_BATCH } from "@/lib/iowork/commands";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +44,7 @@ export async function POST(request: Request) {
     // died with it) can never be answered now: close it with the reason,
     // instead of the chat waiting for it (2026-12-06 review — the owner
     // quit and reinstalled the app several times that day).
-    const body = (await request.json().catch(() => ({}))) as { started?: unknown };
+    const body = (await request.json().catch(() => ({}))) as { started?: unknown; load?: unknown };
     // AN OLD COPY OF THE APP gets no commands (2026-12-07). Every build
     // from 980c3f1 on sends "started" (Client::poll, in the agent crate's
     // client.rs); one that does not is from before
@@ -64,6 +66,14 @@ export async function POST(request: Request) {
       await admin.from("iowork_commands")
         .update({ status: "failed", finished_at: new Date(now).toISOString(), result: { reason: "IOWork was closed before it finished — send it again" } })
         .eq("device_id", device.id).in("status", ["delivered", "awaiting_approval", "running"]);
+    }
+    // How busy the computer is, when the app sent a reading (every 15 seconds).
+    // Only the last is kept. Before its migration the column is not there: the
+    // reading is dropped, and the commands below go out all the same.
+    const load = readLoad(body.load);
+    if (load) {
+      const { error } = await admin.from("iowork_devices").update({ load, load_at: new Date(now).toISOString() }).eq("id", device.id);
+      if (error && !isMissingColumn(error)) logApiError("/api/iowork/device/poll", error, { stage: "load" });
     }
     const staleBefore = new Date(now - COMMAND_TTL_MINUTES * 60 * 1000).toISOString();
     await admin.from("iowork_commands").update({ status: "expired", finished_at: new Date(now).toISOString() })

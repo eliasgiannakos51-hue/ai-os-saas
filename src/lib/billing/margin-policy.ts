@@ -246,6 +246,7 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   agentRun: "agent_run",
   assistantTeam: "assistant_team",
   assistantTeamBasic: "assistant_team",
+  assistantTeamBig: "assistant_team",
   // Voice. Both settle under one feature so CREDIT_MARGIN_VOICE governs
   // speech in and speech out together — they are the same product
   // decision, and a per-direction key would let one drift.

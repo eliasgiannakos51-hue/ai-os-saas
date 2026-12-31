@@ -6571,7 +6571,11 @@
         "credits": "Credits",
         "voice": "Voice",
         "speed": "Response",
-        "minutes": "{count} min"
+        "minutes": "{count} min",
+        "cpu": "Processor",
+        "memory": "Memory",
+        "disk": "Disk",
+        "busy": "Your computer: processor {cpu}%, memory {memory}%."
       },
       "check": {
         "brain": "Brain",
@@ -6617,7 +6621,8 @@
         "addedAt": "I will remind you: {title}, {when}.",
         "now": "It is time: {title}.",
         "reminders": "Reminders",
-        "rings": "They ring while this page is open."
+        "rings": "They ring while this page is open.",
+        "push": "Reminder"
       },
       "missions": "Plans",
       "projects": "Projects",
@@ -6696,7 +6701,9 @@
         "open": "Open Agents",
         "paused": "Paused",
         "active": "Active",
-        "failing": "Needs a look"
+        "failing": "Needs a look",
+        "size": "Team size",
+        "bigOnly": "The big team is in the Ultimate package. I am using the usual one."
       },
       "look": {
         "press": "Press “Look at my screen” and choose the window.",
@@ -6803,7 +6810,11 @@
         "test": "Hear it",
         "sample": "Hello, I am {name}. This is how I sound.",
         "saved": "Saved.",
-        "notSaved": "Not saved. Try again."
+        "notSaved": "Not saved. Try again.",
+        "interrupt": "Goes quiet when you speak",
+        "interruptWhy": "Say its name or “stop” while it talks. On a computer, with “always listening” on.",
+        "suggests": "Brings things up by itself",
+        "suggestsWhy": "At most once every 15 minutes, from what your account already holds."
       },
       "pack": {
         "title": "Packages",
@@ -6813,7 +6824,8 @@
         "fast": "Quick agents",
         "strong": "Deeper-thinking agents",
         "makes": "Makes: {list}",
-        "change": "See the plans"
+        "change": "See the plans",
+        "big": "Big team: {count} agents"
       },
       "weatherBy": "Weather: MET Norway",
       "full": {
@@ -6821,7 +6833,50 @@
         "exit": "Exit full screen",
         "camera": "Show the camera behind"
       },
-      "confirm": "Do it"
+      "confirm": "Do it",
+      "watch": {
+        "title": "Tell me when something changes",
+        "example": "What are you waiting for? e.g. the download to finish",
+        "any": "anything important",
+        "go": "Keep watching",
+        "stop": "Stop watching",
+        "on": "Watching. {count} of {most} looks used.",
+        "started": "I am watching. I will tell you when something changes.",
+        "ended": "I stopped looking.",
+        "over": "I took {count} looks and stopped. Press “Keep watching” to go on.",
+        "saw": "Something changed in the picture.",
+        "question": "You are watching this picture for me and it just changed. I am waiting for: “{goal}”. Tell me in one or two sentences what changed and whether that has happened.",
+        "cost": "One picture is sent only when something changes: about {count} credits each, {most} at most."
+      },
+      "nudge": {
+        "title": "Suggestions",
+        "soon": "{count, plural, one {In 1 minute you have: {title}.} other {In # minutes you have: {title}.}}",
+        "clash": "Two things fall together: {title} and {other}.",
+        "late": "{count, plural, one {One task is late: {title}.} other {# tasks are late. The first: {title}.}}",
+        "mail": "{from} is waiting for an answer about “{title}”.",
+        "failing": "The agent {title} keeps failing.",
+        "action": "{count, plural, one {One action from a meeting is due: {title}.} other {# actions from meetings are due. The first: {title}.}}",
+        "stuck": "The plan “{title}” stopped halfway. {count, plural, one {1 step is left.} other {# steps are left.}}",
+        "credits": "{count, plural, one {You have 1 credit left.} other {You have # credits left.}}",
+        "askPrepare": "Shall I get you ready?",
+        "askShow": "Shall I open it?",
+        "doPrepare": "Get me ready",
+        "doShow": "Open it",
+        "notNow": "Not now",
+        "fine": "All right.",
+        "prepareAsk": "Get me ready for the next appointment in my calendar: what it is, where, with whom, and what I should have ready."
+      },
+      "ring": {
+        "turnOn": "Ring with the page closed too",
+        "looking": "Checking whether they ring here…",
+        "on": "They ring on this device with the page closed too.",
+        "off": "They ring only while this page is open.",
+        "blocked": "Notifications for IONEXA are blocked. Allow them from the lock beside the address.",
+        "failed": "Notifications did not turn on. Try again.",
+        "install": "On an iPhone, add IONEXA to the Home Screen first, then open it from there.",
+        "never": "This browser cannot ring with the page closed.",
+        "notSet": "They ring while this page is open. Notifications with the page closed are not set up yet."
+      }
     }
   },
   "module": {

@@ -6571,7 +6571,11 @@
         "credits": "额度",
         "voice": "语音",
         "speed": "响应",
-        "minutes": "{count} 分钟"
+        "minutes": "{count} 分钟",
+        "cpu": "处理器",
+        "memory": "内存",
+        "disk": "磁盘",
+        "busy": "你的电脑：处理器 {cpu}%，内存 {memory}%。"
       },
       "check": {
         "brain": "大脑",
@@ -6617,7 +6621,8 @@
         "addedAt": "我会提醒你：{title}，{when}。",
         "now": "时间到了：{title}。",
         "reminders": "提醒",
-        "rings": "此页面打开时会响起。"
+        "rings": "此页面打开时会响起。",
+        "push": "提醒"
       },
       "missions": "计划",
       "projects": "项目",
@@ -6696,7 +6701,9 @@
         "open": "打开智能体",
         "paused": "已暂停",
         "active": "已启用",
-        "failing": "需要检查"
+        "failing": "需要检查",
+        "size": "团队规模",
+        "bigOnly": "大团队属于 Ultimate 套餐。我先用平常的团队。"
       },
       "look": {
         "press": "请按“看我的屏幕”并选择窗口。",
@@ -6803,7 +6810,11 @@
         "test": "试听",
         "sample": "你好，我是 {name}。这是我的声音。",
         "saved": "已保存。",
-        "notSaved": "未保存，请重试。"
+        "notSaved": "未保存，请重试。",
+        "interrupt": "你说话时它就安静",
+        "interruptWhy": "它说话时，叫它的名字或说“停”。在电脑上，并开启“一直聆听”时可用。",
+        "suggests": "主动提出建议",
+        "suggestsWhy": "最多每 15 分钟一次，只根据你账户里已有的内容。"
       },
       "pack": {
         "title": "套餐",
@@ -6813,7 +6824,8 @@
         "fast": "快速智能体",
         "strong": "思考更深入的智能体",
         "makes": "可创建：{list}",
-        "change": "查看方案"
+        "change": "查看方案",
+        "big": "大团队：{count} 个智能体"
       },
       "weatherBy": "天气：MET Norway",
       "full": {
@@ -6821,7 +6833,50 @@
         "exit": "退出全屏",
         "camera": "在背景显示摄像头"
       },
-      "confirm": "执行"
+      "confirm": "执行",
+      "watch": {
+        "title": "有变化时告诉我",
+        "example": "你在等什么？例如：下载完成",
+        "any": "任何重要的事",
+        "go": "继续看着",
+        "stop": "停止查看",
+        "on": "正在看着。已看 {count} / {most} 次。",
+        "started": "我在看着。有变化就告诉你。",
+        "ended": "我不再看了。",
+        "over": "我看了 {count} 次，已停止。按“继续看着”可以继续。",
+        "saw": "画面有变化。",
+        "question": "你在替我看着这个画面，它刚刚变了。我在等：“{goal}”。请用一两句话告诉我变了什么，以及它是否已经发生。",
+        "cost": "只有画面变化时才发送一张图片：每张约 {count} 积分，最多 {most} 张。"
+      },
+      "nudge": {
+        "title": "建议",
+        "soon": "{count} 分钟后你有：{title}。",
+        "clash": "两件事撞在一起了：{title} 和 {other}。",
+        "late": "有 {count} 项任务已过期。第一项：{title}。",
+        "mail": "{from} 在等你回复“{title}”。",
+        "failing": "智能体 {title} 一直失败。",
+        "action": "有 {count} 项会议行动今天到期。第一项：{title}。",
+        "stuck": "计划“{title}”停在了半路。还剩 {count} 步。",
+        "credits": "你还剩 {count} 积分。",
+        "askPrepare": "要我帮你准备吗？",
+        "askShow": "要我打开吗？",
+        "doPrepare": "帮我准备",
+        "doShow": "打开",
+        "notNow": "现在不用",
+        "fine": "好的。",
+        "prepareAsk": "帮我准备日历里的下一个约会：是什么、在哪里、和谁，以及我该准备好什么。"
+      },
+      "ring": {
+        "turnOn": "页面关闭时也提醒",
+        "looking": "正在检查这里能否响铃…",
+        "on": "页面关闭时，这台设备也会响。",
+        "off": "只有打开这个页面时才会响。",
+        "blocked": "IONEXA 的通知已被阻止。请点地址旁边的锁形图标允许通知。",
+        "failed": "通知没有打开。请再试一次。",
+        "install": "在 iPhone 上，请先把 IONEXA 添加到主屏幕，再从那里打开。",
+        "never": "这个浏览器在页面关闭时无法响铃。",
+        "notSet": "打开这个页面时会响。页面关闭时的通知尚未设置。"
+      }
     }
   },
   "module": {

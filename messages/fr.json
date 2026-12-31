@@ -6571,7 +6571,11 @@
         "credits": "Crédits",
         "voice": "Voix",
         "speed": "Réponse",
-        "minutes": "{count} min"
+        "minutes": "{count} min",
+        "cpu": "Processeur",
+        "memory": "Mémoire",
+        "disk": "Disque",
+        "busy": "Ton ordinateur : processeur {cpu} %, mémoire {memory} %."
       },
       "check": {
         "brain": "Cerveau",
@@ -6617,7 +6621,8 @@
         "addedAt": "Je vous le rappellerai : {title}, {when}.",
         "now": "C’est l’heure : {title}.",
         "reminders": "Rappels",
-        "rings": "Ils sonnent tant que cette page est ouverte."
+        "rings": "Ils sonnent tant que cette page est ouverte.",
+        "push": "Rappel"
       },
       "missions": "Plans d’action",
       "projects": "Projets",
@@ -6696,7 +6701,9 @@
         "open": "Ouvrir Agents",
         "paused": "En pause",
         "active": "Actif",
-        "failing": "À vérifier"
+        "failing": "À vérifier",
+        "size": "Taille de l’équipe",
+        "bigOnly": "La grande équipe est dans le forfait Ultimate. J’utilise l’équipe habituelle."
       },
       "look": {
         "press": "Appuyez sur « Regarder mon écran » et choisissez la fenêtre.",
@@ -6803,7 +6810,11 @@
         "test": "Écouter",
         "sample": "Bonjour, je suis {name}. Voici ma voix.",
         "saved": "Enregistré.",
-        "notSaved": "Non enregistré. Réessayez."
+        "notSaved": "Non enregistré. Réessayez.",
+        "interrupt": "Se tait quand tu parles",
+        "interruptWhy": "Dis son nom ou « stop » pendant qu’il parle. Sur ordinateur, avec « écoute toujours » activé.",
+        "suggests": "Propose de lui-même",
+        "suggestsWhy": "Au plus une fois toutes les 15 minutes, à partir de ce que ton compte contient déjà."
       },
       "pack": {
         "title": "Formules",
@@ -6813,7 +6824,8 @@
         "fast": "Agents rapides",
         "strong": "Agents plus réfléchis",
         "makes": "Crée : {list}",
-        "change": "Voir les formules"
+        "change": "Voir les formules",
+        "big": "Grande équipe : {count} agents"
       },
       "weatherBy": "Météo : MET Norway",
       "full": {
@@ -6821,7 +6833,50 @@
         "exit": "Quitter le plein écran",
         "camera": "Caméra en arrière-plan"
       },
-      "confirm": "Exécuter"
+      "confirm": "Exécuter",
+      "watch": {
+        "title": "Dis-moi quand quelque chose change",
+        "example": "Qu’attends-tu ? p. ex. la fin du téléchargement",
+        "any": "tout ce qui est important",
+        "go": "Continuer à surveiller",
+        "stop": "Arrêter",
+        "on": "Je surveille. {count} regards sur {most}.",
+        "started": "Je surveille. Je te dirai quand quelque chose change.",
+        "ended": "J’ai arrêté de regarder.",
+        "over": "J’ai regardé {count} fois et je me suis arrêté. Appuie sur « Continuer à surveiller » pour reprendre.",
+        "saw": "Quelque chose a changé dans l’image.",
+        "question": "Tu surveilles cette image pour moi et elle vient de changer. J’attends : « {goal} ». Dis-moi en une ou deux phrases ce qui a changé et si c’est arrivé.",
+        "cost": "Une image n’est envoyée que si quelque chose change : environ {count} crédits chacune, {most} au maximum."
+      },
+      "nudge": {
+        "title": "Propositions",
+        "soon": "{count, plural, one {Dans 1 minute tu as : {title}.} other {Dans # minutes tu as : {title}.}}",
+        "clash": "Deux choses tombent en même temps : {title} et {other}.",
+        "late": "{count, plural, one {Une tâche est en retard : {title}.} other {# tâches sont en retard. La première : {title}.}}",
+        "mail": "{from} attend ta réponse à propos de « {title} ».",
+        "failing": "L’agent {title} échoue à répétition.",
+        "action": "{count, plural, one {Une action de réunion est pour aujourd’hui : {title}.} other {# actions de réunion sont pour aujourd’hui. La première : {title}.}}",
+        "stuck": "Le plan « {title} » est resté en chemin. {count, plural, one {Il reste 1 étape.} other {Il reste # étapes.}}",
+        "credits": "{count, plural, one {Il te reste 1 crédit.} other {Il te reste # crédits.}}",
+        "askPrepare": "Je te prépare ?",
+        "askShow": "Je l’ouvre ?",
+        "doPrepare": "Prépare-moi",
+        "doShow": "Ouvrir",
+        "notNow": "Pas maintenant",
+        "fine": "D’accord.",
+        "prepareAsk": "Prépare-moi pour le prochain rendez-vous de mon agenda : ce que c’est, où, avec qui, et ce que je dois avoir sous la main."
+      },
+      "ring": {
+        "turnOn": "Sonner aussi page fermée",
+        "looking": "Je vérifie s’ils sonnent ici…",
+        "on": "Ils sonnent sur cet appareil, même page fermée.",
+        "off": "Ils ne sonnent que si cette page est ouverte.",
+        "blocked": "Les notifications d’IONEXA sont bloquées. Autorise-les depuis le cadenas à côté de l’adresse.",
+        "failed": "Les notifications ne se sont pas activées. Réessaie.",
+        "install": "Sur iPhone, ajoute d’abord IONEXA à l’écran d’accueil et ouvre-le de là.",
+        "never": "Ce navigateur ne peut pas sonner page fermée.",
+        "notSet": "Ils sonnent tant que cette page est ouverte. Les notifications page fermée ne sont pas encore configurées."
+      }
     }
   },
   "module": {

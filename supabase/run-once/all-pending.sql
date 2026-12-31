@@ -1,5 +1,5 @@
 -- ============================================================================
--- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (13, από 20261208000000).
+-- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (15, από 20261208000000).
 -- Επικόλλησέ το όλο στο Supabase SQL editor και πάτα Run, μία φορά.
 -- Τρέχει όλο ή τίποτα (begin … commit). Στο τέλος βγαίνει ένας πίνακας:
 -- μία γραμμή ανά migration, με «ok» δίπλα σε όσα είναι πια στη βάση.
@@ -699,6 +699,66 @@ drop policy if exists "delete_own_assistant_tasks" on public.assistant_tasks;
 create policy "delete_own_assistant_tasks" on public.assistant_tasks
   for delete using (auth.uid() = user_id);
 
+-- ───────────────────────────── 20261231010000_assistant_reminders.sql ─────────────────────────────
+-- ============================================================================
+-- THE ASSISTANT'S REMINDERS RING WITH THE PAGE CLOSED (the owner, 2026-12-31:
+-- «κάντα όλα», after «υπενθυμίσεις στο κινητό με κλειστή σελίδα»).
+--
+-- One column on assistant_tasks (20261231000000_assistant_tasks.sql, which has
+-- to be run first): when a task's reminder was sent. The cron
+-- src/app/api/cron/assistant-reminders/route.ts reads the tasks whose spoken
+-- hour has come and that have not been sent, marks them here and sends the
+-- notification, so each one is said once.
+--
+-- NO CLIENT WRITES IT: the signed-in role keeps update on the columns the
+-- Assistant changes and loses it on this one, so a page cannot silence or
+-- repeat a reminder behind the cron's back.
+--
+-- BEFORE IT IS RUN the cron finds no column, sends nothing and says
+-- `not_ready`; reminders still ring in an open page as before.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: alter table public.assistant_tasks drop column if exists reminded_at;
+--              grant update on public.assistant_tasks to authenticated;
+-- ============================================================================
+
+alter table public.assistant_tasks add column if not exists reminded_at timestamptz;
+
+create index if not exists assistant_tasks_ring_idx
+  on public.assistant_tasks (due_at)
+  where timed and not done and reminded_at is null;
+
+revoke update on public.assistant_tasks from authenticated;
+grant update (title, due_at, timed, done, done_at) on public.assistant_tasks to authenticated;
+
+-- ───────────────────────────── 20261231020000_iowork_device_load.sql ─────────────────────────────
+-- ============================================================================
+-- HOW BUSY THE CONNECTED COMPUTER IS (the owner, 2026-12-31: processor and
+-- memory on the Assistant's screen, as in his pictures).
+--
+-- Two columns on iowork_devices: the last reading the IOWork app sent — five
+-- numbers: processor, memory used and total, disk free and total
+-- (load.rs in the IOWork agent crate, apps/iowork/agent) — and when. Only the last is kept, so there
+-- is no history of what a computer was doing.
+--
+-- Written by the service role alone (src/app/api/iowork/device/poll/route.ts):
+-- 20261031000000_iowork_devices.sql already took insert and update from the
+-- signed-in role, and its select policy lets the person read their own row.
+--
+-- BEFORE IT IS RUN the app's reading is dropped and the Assistant shows no
+-- processor and no memory, as before.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: alter table public.iowork_devices drop column if exists load, drop column if exists load_at;
+-- ============================================================================
+
+alter table public.iowork_devices add column if not exists load jsonb;
+alter table public.iowork_devices add column if not exists load_at timestamptz;
+
 commit;
 
 -- Ο ΕΛΕΓΧΟΣ: μία γραμμή ανά migration.
@@ -715,4 +775,6 @@ union all select 10 as n, '20261224000000_open_memory_import.sql' as migration, 
 union all select 11 as n, '20261225000000_user_canvases.sql' as migration, case when to_regclass('public.user_canvases') is not null and (select audience from public.feature_flags where key = 'avatars-tool') = 'everyone' then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 12 as n, '20261226000000_revoke_maintain.sql' as migration, case when current_setting('server_version_num')::int < 170000 or not exists (select 1 from information_schema.table_privileges where table_schema = 'public' and privilege_type = 'MAINTAIN' and grantee in ('anon', 'authenticated')) then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 13 as n, '20261231000000_assistant_tasks.sql' as migration, case when to_regclass('public.assistant_tasks') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 14 as n, '20261231010000_assistant_reminders.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'assistant_tasks' and column_name = 'reminded_at') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 15 as n, '20261231020000_iowork_device_load.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'iowork_devices' and column_name = 'load_at') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 order by n;

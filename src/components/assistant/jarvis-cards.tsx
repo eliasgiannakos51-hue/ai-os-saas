@@ -3,11 +3,12 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { Activity, Bell, CalendarClock, CalendarDays, Check, ChevronLeft, ChevronRight, ListChecks, Plus, Rocket, ScrollText, TrendingUp, X } from "lucide-react";
+import { Activity, Bell, CalendarClock, CalendarDays, Check, ChevronLeft, ChevronRight, ListChecks, Plus, Rocket, ScrollText, Sparkles, TrendingUp, X } from "lucide-react";
 import { Bar, Card, Ring } from "@/components/assistant/jarvis-ui";
 import { useWords } from "@/components/assistant/words";
 import type { Brain } from "@/components/assistant/use-brain";
 import { nextThings } from "@/lib/assistant/day";
+import { loadShares } from "@/lib/iowork/load";
 import { hearTask, todayTasks } from "@/lib/assistant/tasks";
 import { useVoiceAvailability } from "@/components/voice/voice-availability";
 
@@ -20,6 +21,8 @@ export function SystemCard({ brain }: { brain: Brain }) {
   const total = brain.day.state?.credits?.total ?? 0;
   const left = brain.credits;
   const quick = brain.day.ping;
+  // The connected computer's own numbers, measured by its IOWork app.
+  const busy = brain.day.computer?.load ? loadShares(brain.day.computer.load) : null;
   return (
     <Card title={t("sys.title")} Icon={Activity} testid="assistant-system">
       <div className="mb-3 grid grid-cols-3 gap-2">
@@ -27,6 +30,16 @@ export function SystemCard({ brain }: { brain: Brain }) {
         <Ring label={t("sys.voice")} value={voice.limitMinutes > 0 ? t("sys.minutes", { count: Math.floor(voice.remainingSeconds / 60) }) : "–"} part={voice.limitMinutes > 0 ? voice.remainingSeconds / (voice.limitMinutes * 60) : null} />
         <Ring label={t("sys.speed")} value={quick === null ? "–" : `${(quick / 1000).toFixed(1)}s`} part={quick === null ? null : 1 - Math.min(1, quick / 4000)} />
       </div>
+      {busy && (
+        <div className="mb-3" data-testid="assistant-load">
+          <p className="jv-soft mb-2 truncate text-xs">{brain.day.computer?.label}</p>
+          <div className="grid grid-cols-3 gap-2">
+            <Ring label={t("sys.cpu")} value={`${Math.round(busy.cpu * 100)}%`} part={busy.cpu} />
+            <Ring label={t("sys.memory")} value={`${Math.round(busy.memory * 100)}%`} part={busy.memory} />
+            <Ring label={t("sys.disk")} value={busy.disk === null ? "–" : `${Math.round(busy.disk * 100)}%`} part={busy.disk} />
+          </div>
+        </div>
+      )}
       <ul className="space-y-1.5" data-testid="assistant-checks">
         {brain.checks.map((c) => (
           <li key={c.key} className="flex items-start gap-2.5 text-[13px]" data-check={c.key} data-level={c.level}>
@@ -88,8 +101,31 @@ export function TasksCard({ brain, all = false }: { brain: Brain; all?: boolean 
   );
 }
 
+/** What it noticed by itself, each with the one thing it can do about it. Nothing noticed: no card. */
+export function NudgesCard({ brain }: { brain: Brain }) {
+  const t = useTranslations("dashboard.assistant");
+  const say = useWords();
+  if (brain.nudges.length === 0) return null;
+  return (
+    <Card title={t("nudge.title")} Icon={Sparkles} testid="assistant-nudges">
+      <ul className="space-y-4">
+        {brain.nudges.slice(0, 3).map((n) => (
+          <li key={n.key} data-nudge={n.kind}>
+            <p className="text-sm leading-snug">{say.nudge(n)}</p>
+            <div className="mt-2 flex gap-2">
+              <button type="button" onClick={() => brain.takeNudge(n)} data-testid="assistant-nudge-do" className="jv-raised jv-press min-h-[44px] rounded-item px-4 text-sm">{say.nudgeDo(n)}</button>
+              <button type="button" onClick={() => brain.dismissNudge(n.key)} data-testid="assistant-nudge-away" className="jv-soft jv-press min-h-[44px] rounded-item px-3 text-sm">{t("nudge.notNow")}</button>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Card>
+  );
+}
+
 export function RemindersCard({ brain }: { brain: Brain }) {
   const t = useTranslations("dashboard.assistant");
+  const say = useWords();
   const when = useWhen();
   const now = brain.now;
   const list = now ? brain.list.tasks.filter((x) => x.timed && !x.done && x.dueAt && Date.parse(x.dueAt) > now.getTime()).sort((a, b) => Date.parse(a.dueAt!) - Date.parse(b.dueAt!)).slice(0, 5) : [];
@@ -100,7 +136,8 @@ export function RemindersCard({ brain }: { brain: Brain }) {
           {list.map((x) => <li key={x.id} className="flex items-baseline justify-between gap-3 text-sm"><span className="min-w-0 truncate">{x.title}</span><span className="jv-main shrink-0 text-xs">{when(x.dueAt!, false, now!)}</span></li>)}
         </ul>
       )}
-      <p className="jv-soft mt-3 text-xs">{t("task.rings")}</p>
+      <p className="jv-soft mt-3 text-xs" data-testid="assistant-ring" data-ring={brain.list.where === "device" ? "device" : brain.ring}>{brain.list.where === "device" ? t("task.rings") : say.ring[brain.ring]}</p>
+      {brain.list.where !== "device" && (brain.ring === "off" || brain.ring === "failed") && <button type="button" onClick={() => void brain.turnOnRing()} data-testid="assistant-ring-on" className="jv-raised jv-press mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-item px-4 text-sm"><Bell className="jv-main h-4 w-4" aria-hidden="true" />{t("ring.turnOn")}</button>}
     </Card>
   );
 }

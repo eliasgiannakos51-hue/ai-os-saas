@@ -831,4 +831,18 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     migration: "20261231000000_assistant_tasks.sql",
     breaks: "the Assistant keeps tasks and reminders on the one device they were said on, and its card says so; no other device shows them",
   },
+  {
+    kind: "column",
+    table: "assistant_tasks",
+    column: "reminded_at",
+    migration: "20261231010000_assistant_reminders.sql",
+    breaks: "the Assistant's reminders ring only in an open page; with it closed nothing is sent (api/cron/assistant-reminders answers not_ready)",
+  },
+  {
+    kind: "column",
+    table: "iowork_devices",
+    column: "load_at",
+    migration: "20261231020000_iowork_device_load.sql",
+    breaks: "the connected computer's processor, memory and disk are not kept, and the Assistant's System card shows none",
+  },
 ];

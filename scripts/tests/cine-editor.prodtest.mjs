@@ -103,7 +103,10 @@ try {
   await page.waitForTimeout(1500);
   const shot = await page.locator('[data-testid="cine-canvas"]').screenshot();
   check(`the preview paints a real frame (${Math.round(shot.length / 1024)} KB)`, shot.length > 15000, `${shot.length} bytes`);
-  if (process.env.SHOT_DIR) writeFileSync(`${process.env.SHOT_DIR}/cine-frame.png`, shot);
+  if (process.env.SHOT_DIR) {
+    writeFileSync(`${process.env.SHOT_DIR}/cine-frame.png`, shot);
+    writeFileSync(`${process.env.SHOT_DIR}/cine-editor.png`, await page.screenshot({ fullPage: false }));
+  }
 
   // THE PLAYHEAD MOVES while playing.
   const posA = await page.locator('[data-testid="cine-playhead"]').evaluate((el) => el.style.left);

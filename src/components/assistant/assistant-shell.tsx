@@ -22,6 +22,11 @@ import { usePersonGlow } from "@/components/assistant/use-person-glow";
 import { ASSISTANT_ACCENT } from "@/lib/assistant/theme";
 import { makerVisible, type AssistantTier } from "@/lib/assistant/tiers";
 
+/** A toggle that is on reads as SELECTED — a raised chip with a light ring —
+ *  never as the filled primary, so «Μίλα» stays the one primary control. */
+const TOGGLE_ON = "bg-panel-hover text-foreground ring-1 ring-foreground/30";
+const TOGGLE_OFF = "bg-panel text-muted hover:bg-panel-hover";
+
 type Phase = "idle" | "sleeping" | "listening" | "thinking" | "working" | "speaking" | "error";
 type Line = { id: number; who: "you" | "assistant"; text: string };
 type Pending = { command: { kind: string; args: unknown }; steps: string[]; device: Device };
@@ -230,14 +235,26 @@ export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" 
       return fail(res.status === 402 ? t("noCredits") : t("askFailed"));
     }
     let answer = "";
+    let clarify: string[] = [];
+    let errorText = "";
     const { interrupted } = await readNdjsonStream(res.body, (event) => {
       if (event.type === "meta" && typeof event.conversationId === "string") conversationId.current = event.conversationId;
       else if (event.type === "delta" && typeof event.text === "string") answer += event.text;
+      // Chat asks back instead of answering when a message is too short or
+      // unclear («geia» was one) — that question IS the reply, so it is said.
+      else if (event.type === "clarify" && Array.isArray(event.questions)) clarify = (event.questions as unknown[]).filter((q): q is string => typeof q === "string" && q.trim().length > 0);
+      // The route's own words for why it could not answer (no credits, the AI
+      // service down) — said as they are, not hidden behind «no answer».
+      else if (event.type === "error" && typeof event.error === "string") errorText = event.error;
     });
     refreshCredits();
-    // A cut answer is said as far as it arrived, and said to be cut;
-    // nothing at all is said as that (the same two sentences as Chat).
-    if (!answer.trim()) return fail(interrupted ? tChat("streamInterrupted") : t("askFailed"));
+    if (!answer.trim()) {
+      if (clarify.length > 0) return reply(clarify.join(" "));
+      if (errorText) return fail(errorText);
+      // A cut answer is said as far as it arrived, and said to be cut;
+      // nothing at all is said as that (the same two sentences as Chat).
+      return fail(interrupted ? tChat("streamInterrupted") : t("askFailed"));
+    }
     if (interrupted) setNotice(tChat("streamInterruptedPartial"));
     await reply(answer.trim());
   }, [fail, refreshCredits, reply, t, tChat]);
@@ -468,9 +485,14 @@ export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" 
             </div>
             <p className="text-xs text-muted">{t("subtitle")}</p>
           </div>
+          <div className="flex items-center gap-1">
+          <button type="button" onClick={enterImmersive} aria-label={t("immersive.enter")} title={t("immersive.enter")} data-testid="assistant-immersive" className="rounded-item p-2 text-muted hover:bg-panel-hover hover:text-foreground">
+            <Expand className="h-4 w-4" aria-hidden="true" />
+          </button>
           <button type="button" onClick={() => setShowSettings((s) => !s)} aria-expanded={showSettings} aria-label={t("settings")} data-testid="assistant-settings" className="rounded-item p-2 text-muted hover:bg-panel-hover hover:text-foreground">
             <Settings2 className="h-4 w-4" aria-hidden="true" />
           </button>
+          </div>
         </header>
 
         {/* MAKE SOMETHING — a button per maker, opened straight from here. */}
@@ -510,28 +532,25 @@ export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" 
               {listeningNow ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
               {listeningNow ? t("stopTalk") : t("talk")}
             </button>
-            <button type="button" onClick={() => void stopAll()} data-testid="assistant-stop" className="flex items-center gap-2 rounded-full bg-panel px-4 py-2.5 text-sm text-foreground hover:bg-panel-hover">
+            <button type="button" onClick={() => void stopAll()} data-testid="assistant-stop" className="flex items-center gap-2 rounded-full bg-panel px-3 py-2 text-sm text-foreground hover:bg-panel-hover">
               <Square className="h-3.5 w-3.5" aria-hidden="true" />{t("stop")}
             </button>
             {speech.supported && (
-              <button type="button" onClick={() => setAlwaysOn((v) => !v)} aria-pressed={alwaysOn} data-testid="assistant-always" className={`rounded-full px-4 py-2.5 text-sm ${alwaysOn ? "bg-foreground text-background" : "bg-panel text-muted hover:bg-panel-hover"}`}>
+              <button type="button" onClick={() => setAlwaysOn((v) => !v)} aria-pressed={alwaysOn} data-testid="assistant-always" className={`rounded-full px-3 py-2 text-sm ${alwaysOn ? TOGGLE_ON : TOGGLE_OFF}`}>
                 {alwaysOn ? t("alwaysOn") : t("alwaysOff")}
               </button>
             )}
-            <button type="button" onClick={() => setGlowOn((v) => !v)} aria-pressed={glowOn} data-testid="assistant-glow-toggle" className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm ${glowOn ? "bg-foreground text-background" : "bg-panel text-muted hover:bg-panel-hover"}`}>
+            <button type="button" onClick={() => setGlowOn((v) => !v)} aria-pressed={glowOn} data-testid="assistant-glow-toggle" className={`flex items-center gap-2 rounded-full px-3 py-2 text-sm ${glowOn ? TOGGLE_ON : TOGGLE_OFF}`}>
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               {glowOn ? t("glow.on") : t("glow.off")}
             </button>
-            <button type="button" onClick={() => setHqVoice((v) => !v)} aria-pressed={hqVoice} data-testid="assistant-hqvoice" className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm ${hqVoice ? "bg-foreground text-background" : "bg-panel text-muted hover:bg-panel-hover"}`}>
+            <button type="button" onClick={() => setHqVoice((v) => !v)} aria-pressed={hqVoice} data-testid="assistant-hqvoice" className={`flex items-center gap-2 rounded-full px-3 py-2 text-sm ${hqVoice ? TOGGLE_ON : TOGGLE_OFF}`}>
               <AudioLines className="h-4 w-4" aria-hidden="true" />
               {hqVoice ? t("voice.hq") : t("voice.basic")}
             </button>
-            <button type="button" onClick={toggleHands} aria-pressed={hands.state === "on"} data-testid="assistant-hands" className={`flex items-center gap-2 rounded-full px-4 py-2.5 text-sm ${hands.state === "on" ? "bg-foreground text-background" : "bg-panel text-muted hover:bg-panel-hover"}`}>
+            <button type="button" onClick={toggleHands} aria-pressed={hands.state === "on"} data-testid="assistant-hands" className={`flex items-center gap-2 rounded-full px-3 py-2 text-sm ${hands.state === "on" ? TOGGLE_ON : TOGGLE_OFF}`}>
               <Hand className="h-4 w-4" aria-hidden="true" />
               {hands.state === "loading" ? t("handsLoading") : hands.state === "on" ? t("handsOn") : t("hands")}
-            </button>
-            <button type="button" onClick={enterImmersive} data-testid="assistant-immersive" className="flex items-center gap-2 rounded-full bg-panel px-4 py-2.5 text-sm text-muted hover:bg-panel-hover">
-              <Expand className="h-4 w-4" aria-hidden="true" />{t("immersive.enter")}
             </button>
           </div>
           {hands.state === "on" && <p className="max-w-md text-center text-xs text-muted">{t("handsHint")}</p>}

@@ -98,7 +98,13 @@ try {
     const asked = { chat: 0, plan: 0, commands: 0, follow: 0 };
     await page.route("**/api/chat", async (route) => {
       asked.chat++;
-      const lines = [{ type: "meta", conversationId: "c-1" }, { type: "delta", text: "Η πρωτεύουσα είναι η " }, { type: "delta", text: "Καμπέρα." }, { type: "done" }];
+      const msg = String(JSON.parse(route.request().postData() ?? "{}").message ?? "");
+      // Chat's three real outcomes: an answer, a question back, an error.
+      const lines = msg.includes("θολό")
+        ? [{ type: "meta", conversationId: "c-1" }, { type: "clarify", questions: ["Τι ακριβώς θέλεις να μάθεις;"] }, { type: "done" }]
+        : msg.includes("ακριβό")
+          ? [{ type: "meta", conversationId: "c-1" }, { type: "error", error: "ROUTE-SAYS-2-OF-9 · no credits were charged." }]
+          : [{ type: "meta", conversationId: "c-1" }, { type: "delta", text: "Η πρωτεύουσα είναι η " }, { type: "delta", text: "Καμπέρα." }, { type: "done" }];
       await route.fulfill({ status: 200, headers: { "content-type": "application/x-ndjson" }, body: lines.map((l) => JSON.stringify(l)).join("\n") + "\n" });
     });
     await page.route("**/api/pilot/plan", async (route) => {
@@ -171,6 +177,16 @@ try {
     await say("Ποια είναι η πρωτεύουσα της Αυστραλίας;");
     await history.locator('[data-who="assistant"]', { hasText: "Καμπέρα" }).waitFor({ timeout: 15000 });
     check(`${device.label}: a question goes to Chat once, and the streamed answer is shown`, asked.chat === 1 && (await lastAnswer()).includes("Η πρωτεύουσα είναι η Καμπέρα."));
+
+    // 2b. when Chat asks back (a short/unclear message), the question IS said —
+    // this was the live «I got no answer» (screenshot, 2026-12-30).
+    await say("κάτι θολό");
+    await history.locator('[data-who="assistant"]', { hasText: "Τι ακριβώς θέλεις να μάθεις;" }).waitFor({ timeout: 15000 });
+    check(`${device.label}: Chat's question back is spoken, not «no answer»`, (await lastAnswer()).includes("Τι ακριβώς θέλεις να μάθεις;"));
+    // 2c. when Chat says why it cannot answer, those words are shown
+    await say("κάτι ακριβό");
+    await page.waitForFunction(() => document.body.innerText.includes("ROUTE-SAYS-2-OF-9"), null, { timeout: 15000 }).catch(() => {});
+    check(`${device.label}: Chat's real error (credits) is shown, not a generic «no answer»`, (await page.locator("body").innerText()).includes("ROUTE-SAYS-2-OF-9"));
 
     // 3. the computer: planned, shown, and sent only after the press
     await say("Άνοιξε το Safari");

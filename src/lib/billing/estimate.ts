@@ -291,6 +291,37 @@ export const ACTION_PROFILES = {
   // baseOutputChars is the tier's output ceiling in characters
   // (outputTokens x CHARS_PER_TOKEN). A profile tuned to hit a price
   // instead would be a hold that does not cover what the run does.
+  // THE ASSISTANT'S TEAM (2026-12-31, app/api/assistant/team/route.ts): the
+  // Main agent's plan, five members at their token ceiling — the researcher's
+  // reading counted in its input — and the Main agent's answer at its own
+  // ceiling (lib/assistant/team.ts: 900, 2,000 and 3,500 tokens). Held for
+  // the largest team; a smaller one settles for what it used.
+  assistantTeam: {
+    systemPromptTokens: 700,
+    auxiliaryCalls: [
+      { inputTokens: 900, outputTokens: 900 },
+      { inputTokens: 9000, outputTokens: 2000 },
+      { inputTokens: 900, outputTokens: 2000 },
+      { inputTokens: 900, outputTokens: 2000 },
+      { inputTokens: 900, outputTokens: 2000 },
+      { inputTokens: 900, outputTokens: 2000 },
+      { inputTokens: 11000, outputTokens: 0 },
+    ],
+    baseOutputChars: 14000,
+    outputCharsPerInputChar: 0,
+  },
+  // The same with the two agents of the Basic package.
+  assistantTeamBasic: {
+    systemPromptTokens: 700,
+    auxiliaryCalls: [
+      { inputTokens: 900, outputTokens: 900 },
+      { inputTokens: 5000, outputTokens: 2000 },
+      { inputTokens: 900, outputTokens: 2000 },
+      { inputTokens: 5000, outputTokens: 0 },
+    ],
+    baseOutputChars: 14000,
+    outputCharsPerInputChar: 0,
+  },
   // ONE AI BOX OF AN AUTOMATION'S RUN (MASTER 16, package 30): one call,
   // the box's instruction plus what the boxes above it read, answered in
   // at most RUN_MAX_TOKENS (lib/automations/runner.ts, 1,500 tokens —

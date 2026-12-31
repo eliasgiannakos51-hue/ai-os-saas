@@ -1603,11 +1603,12 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     group: "run",
     minPlan: "starter",
     pages: ["assistant"],
-    // It owns no route and charges nothing of its own: its questions are
-    // Chat's (charged there), its computer plans IOWork's (charged there).
-    routes: [],
-    charges: false,
-    notSold: "Built 2026-12-29 (the owner, after the «Jarvis» videos): speak or type, it answers aloud, opens and fills tools, sends computer jobs through IOWork, and reads one hand from the camera in the browser; behind the switch 'assistant-tool'. Its questions are charged as Chat, its computer plans as IOWork. Kept out of the price table until the owner decides what the row says.",
+    // Its own: what its panels show, its tasks, the weather, and its team of
+    // agents, which is charged (api/assistant/team). Its questions are Chat's
+    // and its computer plans IOWork's, charged there.
+    routes: ["assistant/state", "assistant/tasks", "assistant/team", "assistant/weather"],
+    charges: true,
+    notSold: "Built 2026-12-29 and made one application 2026-12-31 (the owner, after the «Jarvis» videos): speak or type, it answers aloud, keeps tasks, puts a team of agents on a goal, looks at a shared screen, opens and fills tools, sends computer jobs through IOWork, and reads both hands from the camera in the browser; behind the switch 'assistant-tool'. Its questions are charged as Chat, its computer plans as IOWork, its team as assistant_team. Kept out of the price table until the owner decides what the row says.",
     enforcedIn: "src/app/dashboard/assistant/page.tsx",
     enforcedSymbol: 'isFeatureOn("assistant-tool", user)',
     cell: () => ({ type: "cross" }),

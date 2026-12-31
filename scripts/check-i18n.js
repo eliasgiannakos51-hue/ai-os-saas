@@ -49,10 +49,40 @@ const LOCALE_ALLOWED = new Set([
   // «Pause» is the real word in French and German, identical to English.
   "fr:dashboard.editing.cine.pause",
   "de:dashboard.editing.cine.pause",
-  // The assistant (2026-12-29): French writes «Assistant» and «Conversation» too.
+  // The assistant (2026-12-29): French writes «Assistant» too.
   "fr:dashboard.tools.names.assistant",
   "fr:dashboard.assistant.title",
-  "fr:dashboard.assistant.historyTitle",
+  // The Assistant's own screens (2026-12-31): the same word in both languages
+  // («Vision», "Computer", «Cyan», "Butler", «Expert»), a unit (min, s), or a
+  // word the product keeps (agents, credits, projects in Greek).
+  "el:dashboard.assistant.nav.agents",
+  "el:dashboard.assistant.sys.credits",
+  "el:dashboard.assistant.projects",
+  "es:dashboard.assistant.sys.minutes",
+  "es:dashboard.assistant.team.seconds",
+  "es:dashboard.assistant.set.shape.reactor",
+  "fr:dashboard.assistant.nav.agents",
+  "fr:dashboard.assistant.nav.vision",
+  "fr:dashboard.assistant.sys.minutes",
+  "fr:dashboard.assistant.week.chats",
+  "fr:dashboard.assistant.team.seconds",
+  "fr:dashboard.assistant.know.notes",
+  "fr:dashboard.assistant.set.accent.cyan",
+  "fr:dashboard.assistant.set.accent.violet",
+  "fr:dashboard.assistant.set.manner.expert",
+  "de:dashboard.assistant.nav.computer",
+  "de:dashboard.assistant.sys.credits",
+  "de:dashboard.assistant.check.computer",
+  "de:dashboard.assistant.team.seconds",
+  "de:dashboard.assistant.set.accent.cyan",
+  "de:dashboard.assistant.set.manner.butler",
+  "it:dashboard.assistant.nav.home",
+  "it:dashboard.assistant.nav.computer",
+  "it:dashboard.assistant.sys.minutes",
+  "it:dashboard.assistant.check.computer",
+  "it:dashboard.assistant.team.seconds",
+  "pt:dashboard.assistant.sys.minutes",
+  "pt:dashboard.assistant.team.seconds",
   // The admin users table's columns (2026-12-29): French writes «Pages».
   "fr:adminDashboard.users.pages",
   // The automation editor's chrome (2026-12-24): «Editor» is the word in
@@ -1080,7 +1110,6 @@ const INTENTIONALLY_IDENTICAL = new Set([
   // The assistant's full-screen panel (2026-12-29): «Credits» is the
   // product's own word for the usage currency in every locale, as the
   // pricing and usage rows above already are.
-  "dashboard.assistant.immersive.panels.credits",
   // QR (2026-12-22): «QR» and «Wi-Fi» are the names printed on the codes and routers, in every language.
   "dashboard.images.qr.kindName",
   "dashboard.images.qr.kinds.wifi",

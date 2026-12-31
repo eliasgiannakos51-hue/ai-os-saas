@@ -400,7 +400,6 @@ console.log("\n== 2. one filled accent control per surface ==");
 const BASELINE_NOTE = "one per surface; lower to 0 is fine, raising needs a reason written here";
 const BASELINE = {
   // The Assistant (2026-12-29): «Μίλα» is the one thing the screen asks for; Send and the computer confirm are quiet on purpose.
-  "dashboard/assistant/page.tsx": 1,
   "dashboard/[module]/page.tsx": 1,
   "dashboard/affiliate/page.tsx": 1,
   // TWO, and the second is what the whole screen is about (2026-10-31,

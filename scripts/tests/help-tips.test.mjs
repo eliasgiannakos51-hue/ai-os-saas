@@ -220,7 +220,7 @@ const NO_HEADER_EXEMPT = new Map([
   ],
   [
     "src/app/dashboard/assistant/page.tsx",
-    "The Assistant (2026-12-29, components/assistant/assistant-shell.tsx): its own title (the name the person gave it), a line saying what it does and a hint line saying how to call it, in twelve languages; a tip would repeat them. Behind its switch, the Coming Soon screen otherwise.",
+    "The Assistant (2026-12-29, components/assistant/jarvis-app.tsx): its own title (the name the person gave it), a line saying what it does and a hint line saying how to call it, in twelve languages; a tip would repeat them. Behind its switch, the Coming Soon screen otherwise.",
   ],
   ...["whiteboard", "dashboards", "avatars"].map((slug) => [
     `src/app/dashboard/${slug}/page.tsx`,

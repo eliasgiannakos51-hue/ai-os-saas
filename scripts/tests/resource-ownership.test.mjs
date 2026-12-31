@@ -71,7 +71,9 @@ const ADMIN_CLIENT = /createAdminClient\s*\(/;
 // with Next's route-params object rather than a request-supplied id. A
 // real route param is read as `params.id` / `params.slug`, never through
 // `.toString()`, so the exclusion cannot hide a genuine one.
-const FROM_REQUEST = /params\.(?!toString\b)[a-zA-Z_]+|body\??\.[a-zA-Z_]*[Ii]d\b|searchParams\.get\(/;
+// `tz` is the browser's own time zone (api/assistant/weather, 2026-12-31): it
+// names a city in a table, never a row, so it is not an id from outside.
+const FROM_REQUEST = /params\.(?!toString\b)[a-zA-Z_]+|body\??\.[a-zA-Z_]*[Ii]d\b|searchParams\.get\((?!"tz"\))/;
 
 const authed = routes.filter((f) => AUTHENTICATES.test(SOURCE.get(f)) && !CRON.test(SOURCE.get(f)));
 const onRequestId = authed.filter((f) => FROM_REQUEST.test(SOURCE.get(f)));

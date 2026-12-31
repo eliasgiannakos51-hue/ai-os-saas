@@ -59,6 +59,9 @@ export type MissionStep = {
   // The Planner's own rough estimate, in minutes. Shown as a range-ish
   // hint next to the step, never as a countdown.
   estimatedMinutes?: number;
+  // Which of the Assistant's agents did this step (lib/assistant/team.ts);
+  // present only on a mission its team ran.
+  teamRole?: string;
   // Only present for steps the Planner judged big enough to break down.
   substeps?: MissionSubstep[];
 };
@@ -70,6 +73,8 @@ export type MissionStep = {
 export type MissionPlan = {
   steps: MissionStep[];
   review?: string;
+  /** Run by the Assistant's team at once (api/assistant/team), not step by step. */
+  team?: boolean;
 };
 
 export type Mission = {

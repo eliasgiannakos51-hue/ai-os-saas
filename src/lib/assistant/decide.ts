@@ -121,7 +121,7 @@ const ARTICLE = /^(?:το|τα|τη|την|τισ|τον|τουσ|ο|η|οι|the
  * is ASCII-only, so /\bεικονα\b/ never matches Greek
  * (scripts/tests/untrusted-boundaries.test.mjs).
  */
-function anyWord(alternatives: string): RegExp {
+export function anyWord(alternatives: string): RegExp {
   return new RegExp(`(?<![\\p{L}\\p{N}])(?:${alternatives})(?![\\p{L}\\p{N}])`, "u");
 }
 

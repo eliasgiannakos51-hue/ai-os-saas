@@ -9,17 +9,14 @@ import { useCallback, useRef, useState } from "react";
  * background, and paints a blurred accent-coloured edge on an overlay canvas
  * in front of the dimmed camera.
  *
- * SAME SOURCE AS THE HAND TRACKER (use-hands.ts): the library and model come
- * from the pinned MediaPipe CDN at run time, never bundled; the version and
- * the Apache-2.0 credit are in THIRD-PARTY-NOTICES.md. Everything here fails
- * SOFT — if the model will not load, or a frame cannot be read, the glow just
+ * SAME SOURCE AS THE HAND TRACKER (use-hands.ts): the library is the npm
+ * package, the runtime and the model come from our own domain; the Apache-2.0
+ * credit is in THIRD-PARTY-NOTICES.md. Everything here fails SOFT — if the model will not load, or a frame cannot be read, the glow just
  * does not draw, and the camera and the hands carry on untouched.
  */
 
-const VERSION = "0.10.14";
-const LIB_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSION}/vision_bundle.mjs`;
-const WASM_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${VERSION}/wasm`;
-const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
+const RUNTIME = "/vendor/mediapipe";
+const MODEL_URL = "/models/selfie-segmenter.tflite";
 
 /** The segmenter runs at this many frames a second, not every frame — one ML
  *  model already runs for the hands, and the glow does not need 60 fps. */
@@ -32,7 +29,6 @@ type VisionLib = {
   FilesetResolver: { forVisionTasks: (url: string) => Promise<unknown> };
   ImageSegmenter: { createFromOptions: (fileset: unknown, o: Record<string, unknown>) => Promise<Segmenter> };
 };
-const importFromUrl = new Function("url", "return import(url)") as (url: string) => Promise<VisionLib>;
 
 export type GlowState = "off" | "loading" | "on";
 
@@ -56,8 +52,8 @@ export function usePersonGlow(accent: string) {
     runningRef.current = true;
     setState("loading");
     try {
-      const lib = await importFromUrl(LIB_URL);
-      const fileset = await lib.FilesetResolver.forVisionTasks(WASM_URL);
+      const lib = (await import("@mediapipe/tasks-vision")) as unknown as VisionLib;
+      const fileset = await lib.FilesetResolver.forVisionTasks(RUNTIME);
       segRef.current = await lib.ImageSegmenter.createFromOptions(fileset, {
         baseOptions: { modelAssetPath: MODEL_URL, delegate: "GPU" },
         runningMode: "VIDEO",

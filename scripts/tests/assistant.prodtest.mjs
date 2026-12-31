@@ -1,20 +1,23 @@
 /*
- * THE ASSISTANT, IN THE BUILT APP (the owner, 2026-12-29: a «Jarvis» of
- * his own — «να μιλάς και να κάνει πράγματα στον υπολογιστή και να
- * ψάχνει», each person naming theirs).
+ * THE ASSISTANT, IN THE BUILT APP (rewritten 2026-12-31 for
+ * components/assistant/jarvis-app.tsx, the owner's three pictures and three
+ * videos). A headless browser has no microphone and no voices, so both are
+ * stood in for by the smallest thing the browser would give: a recogniser the
+ * test speaks through and a synthesiser that reports each word. Everything
+ * between them is the real page: Start, waking to its name, the sentence said
+ * while the answer is still arriving, the captions, every refusal in words.
  *
- * Run: node scripts/tests/assistant.prodtest.mjs
- *      SKIP_BUILD=1 node scripts/tests/assistant.prodtest.mjs
- *
- * Typed sentences, because a headless browser has no microphone; what a
- * sentence becomes is the same function either way (lib/assistant/decide.ts,
- * held on its own by assistant-decide.test.mjs). Chat, IOWork's planner and
- * IOWork's command wire are answered by the test, so what is checked is the
- * screen's own part: that each kind of sentence goes where it should, that
- * a free answer calls nothing, and that the computer is asked only after a
- * press.
+ * Chat, the agents' team, IOWork's planner and its wire are answered here, so
+ * what is checked is the screen's own part. The hand tracker is the real one,
+ * from our own domain, on the browser's stand-in camera; with
+ * HAND_CLIP=<a .y4m of a pinching hand> it must also find the hand and its
+ * pinch, and with HANDS_CLIP=<two pinching hands moving apart> the core must
+ * grow. (2026-12-31: both passed on clips cut from the owner's own video.)
  *
  * Both devices: 1440x900 with a mouse, 390x844 with touch.
+ *
+ * Run: node scripts/tests/assistant.prodtest.mjs
+ *      SKIP_BUILD=1 SHOT_DIR=/tmp/shots node scripts/tests/assistant.prodtest.mjs
  */
 import http from "node:http";
 import { spawn } from "node:child_process";
@@ -28,7 +31,7 @@ function check(name, cond, detail) {
   else { failures.push(name); console.log(`  FAIL  ${name}${detail !== undefined ? "\n        " + detail : ""}`); }
 }
 
-MOCK_USER.user_metadata = { subscription_tier: "growth" };
+MOCK_USER.user_metadata = { subscription_tier: "growth", assistant_prefs: { callMe: "Ηλία", accent: "cyan" } };
 const supa = await startMockSupabase({
   port: 54391,
   tableRows: { user_credits: [{ user_id: MOCK_USER.id, credits_remaining: 3000, credits_total: 3000 }] },
@@ -79,291 +82,384 @@ try {
   }
   const ON = await start({ ...base, TEST_ACCOUNT_EMAILS: MOCK_USER.email });
   const OFF = await start({ ...base, TEST_ACCOUNT_EMAILS: "" });
-  browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium" });
+  browser = await chromium.launch({
+    executablePath: process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium",
+    args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", ...(process.env.HAND_CLIP ? [`--use-file-for-fake-video-capture=${process.env.HAND_CLIP}`] : [])],
+  });
+
+  // The ears and the voice, stood in for. window.hear(text) is a person
+  // speaking; window.said is everything it said aloud; window.earsFail names
+  // the error the recogniser gives instead of listening.
+  const stand = () => {
+    window.said = [];
+    window.recs = [];
+    window.SpeechRecognition = window.webkitSpeechRecognition = class {
+      start() {
+        window.recs.push(this); window.rec = this;
+        setTimeout(() => {
+          if (window.earsFail) { this.onerror?.({ error: window.earsFail }); this.onend?.(); return; }
+          this.onstart?.();
+        }, 20);
+      }
+      stop() { this.onend?.(); }
+      abort() { this.onerror?.({ error: "aborted" }); this.onend?.(); }
+    };
+    window.hear = (text) => {
+      const r = window.rec;
+      r?.onresult?.({ resultIndex: 0, results: [{ isFinal: false, 0: { transcript: text } }] });
+      r?.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: text } }] });
+    };
+    const synth = {
+      _cut: null,
+      getVoices: () => [{ name: "Melina", lang: "el-GR", localService: true }],
+      speak(u) {
+        if (u.text.trim()) window.said.push(u.text);
+        let i = 0; let over = false;
+        const end = () => { if (!over) { over = true; u.onend?.(); } };
+        synth._cut = end;
+        const words = [...u.text.matchAll(/\S+/g)];
+        const step = () => { if (over) return; const w = words[i++]; if (!w) return end(); u.onboundary?.({ charIndex: w.index, charLength: w[0].length }); setTimeout(step, 25); };
+        setTimeout(step, 10);
+      },
+      cancel() { synth._cut?.(); }, resume() {}, addEventListener() {}, removeEventListener() {},
+    };
+    Object.defineProperty(window, "speechSynthesis", { value: synth, configurable: true });
+    window.SpeechSynthesisUtterance = class { constructor(t) { this.text = t; } };
+  };
+
+  const at = (days, h, m = 0) => { const d = new Date(); d.setDate(d.getDate() + days); d.setHours(h, m, 0, 0); return d.toISOString(); };
+  const STATE = {
+    plan: "growth", credits: { left: 3000, total: 4000 }, projects: [{ id: "p1", name: "IONEXA" }, { id: "p2", name: "Καφετέρια" }],
+    missions: [{ id: "m1", goal: "Πλάνο για την καφετέρια", status: "in_progress", done: 3, total: 4, updatedAt: at(0, 9), team: true }, { id: "m2", goal: "Νέα σελίδα πελάτη", status: "planning", done: 1, total: 5, updatedAt: at(-1, 12), team: false }],
+    agents: [{ id: "a1", name: "Πρωινή ενημέρωση", status: "active", lastRunAt: at(0, 7), nextRunAt: at(1, 7), lastOutput: "Τρία νέα για την αγορά." }],
+    log: [{ at: at(0, 7), kind: "agent", title: "Πρωινή ενημέρωση", ok: true, href: "/dashboard/agents" }],
+    actions: [], events: { connected: true, list: [{ title: "Συνάντηση με τον λογιστή", start: at(1, 10), allDay: false, place: null, link: null }] },
+    memory: { count: 2, latest: [{ id: "x1", text: "Προτιμά σύντομες απαντήσεις." }, { id: "x2", text: "Φτιάχνει το IONEXA." }] },
+    unread: 2, week: { chats: 12, missions: 2, meetings: 1, runs: 7 },
+  };
+  const ndjson = (lines) => ({ status: 200, headers: { "content-type": "application/x-ndjson" }, body: lines.map((l) => JSON.stringify(l)).join("\n") + "\n" });
+
+  async function open(device, { url = "/dashboard/assistant", speech = true, setup } = {}) {
+    const context = await browser.newContext({ viewport: device.viewport, hasTouch: device.touch, isMobile: device.touch, permissions: ["microphone", "camera"] });
+    await context.addCookies(cookiesFor(ON));
+    const page = await context.newPage();
+    const seen = { errors: [], outside: [], chat: [], team: 0, plan: 0, commands: 0, follow: 0, tasks: [] };
+    page.on("pageerror", (e) => seen.errors.push(String(e?.message ?? e)));
+    page.on("request", (r) => { const u = r.url(); if (/^https?:/.test(u) && !u.startsWith(ON) && !u.startsWith(supa.url)) seen.outside.push(u); });
+    if (speech) await page.addInitScript(stand);
+    if (setup) await page.addInitScript(setup);
+    await page.route("**/api/assistant/state**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, state: STATE }) }));
+    await page.route("**/api/assistant/weather**", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, city: "Athens", weather: { temp: 12, sky: "partly", night: false } }) }));
+    await page.route("**/api/assistant/tasks**", async (r) => {
+      const m = r.request().method();
+      if (m === "GET") return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, tasks: seen.tasks }) });
+      if (m === "POST") { const b = JSON.parse(r.request().postData()); const task = { ...b, id: `t-${seen.tasks.length + 1}`, createdAt: new Date().toISOString() }; seen.tasks.push(task); return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, task }) }); }
+      return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true }) });
+    });
+    await page.route("**/api/chat", async (r) => {
+      const b = JSON.parse(r.request().postData() ?? "{}");
+      seen.chat.push(b);
+      const said = String(b.message ?? "");
+      if (said.includes("όριο")) return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, rateLimited: true, code: "hourly_limit", message: "ENGLISH-FOR-LOGS" }) });
+      if (said.includes("ακριβό")) return r.fulfill(ndjson([{ type: "meta", conversationId: "c-1" }, { type: "error", error: "ENGLISH-FOR-LOGS", outOfCredits: true, available: 2, needed: 9 }]));
+      return r.fulfill(ndjson([{ type: "meta", conversationId: "c-1" }, { type: "delta", text: "Η πρωτεύουσα είναι η **Καμπέρα**. " }, { type: "delta", text: "Έχει περίπου 450.000 κατοίκους." }, { type: "done" }]));
+    });
+    await page.route("**/api/assistant/team", async (r) => {
+      seen.team++;
+      return r.fulfill(ndjson([
+        { type: "main", status: "planning" },
+        { type: "plan", missionId: "m9", title: "Πλάνο για καφετέρια", agents: [{ role: "research", task: "Βρες τιμές" }, { role: "planning", task: "Φτιάξε βήματα" }, { role: "data", task: "Υπολόγισε κόστος" }, { role: "creative", task: "Βρες όνομα" }] },
+        { type: "agent", index: 0, status: "working" }, { type: "agent", index: 1, status: "working" }, { type: "agent", index: 2, status: "working" }, { type: "agent", index: 3, status: "working" },
+        { type: "agent", index: 0, status: "done", headline: "Ο μέσος καφές κοστίζει 2,80€.", work: "Ο μέσος καφές κοστίζει 2,80€.", searches: 3, seconds: 14 },
+        { type: "agent", index: 1, status: "done", headline: "Οκτώ βήματα σε τρεις μήνες.", work: "Βήμα 1", seconds: 9 },
+        { type: "agent", index: 2, status: "failed", seconds: 11 },
+        { type: "agent", index: 3, status: "done", headline: "Το όνομα «Πρώτη Γουλιά».", work: "Πρώτη Γουλιά", seconds: 7 },
+        { type: "main", status: "checking" },
+        { type: "answer", text: "Το πλάνο είναι έτοιμο. Ξεκίνα από την άδεια.\n\n- Άδεια\n- Χώρος" },
+        { type: "done", missionId: "m9", credits: 12, seconds: 31 },
+      ]));
+    });
+    await page.route("**/api/pilot/plan", (r) => { seen.plan++; return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, plan: { kind: "computer", command: { kind: "open_app", args: { name: "Safari" }, summary: "open Safari" }, stepText: ["Ανοίγω το Safari"] } }) }); });
+    await page.route("**/api/iowork/devices", (r) => r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, devices: [{ id: "d-1", label: "Mac του Ηλία", last_seen_at: new Date().toISOString() }] }) }));
+    await page.route("**/api/iowork/commands**", (r) => {
+      if (r.request().method() === "POST") { seen.commands++; return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, id: "cmd-1" }) }); }
+      seen.follow++;
+      return r.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, command: { status: seen.follow < 2 ? "awaiting_approval" : "done", result: null } }) });
+    });
+    const answer = await page.goto(`${ON}${url}`, { waitUntil: "load" });
+    await page.locator('[data-testid="assistant-shell"]').waitFor({ timeout: 20000 });
+    await page.locator('[data-testid="assistant-clock"]').first().waitFor({ timeout: 10000 });
+    return { context, page, seen, answer };
+  }
+  const tid = (page, id) => page.locator(`[data-testid="${id}"]`);
+  const shot = async (page, name) => { if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/${name}.png` }); };
+  const until = async (fn, ms = 8000) => { const end = Date.now() + ms; while (Date.now() < end) { if (await fn()) return true; await new Promise((r) => setTimeout(r, 60)); } return false; };
+  const phase = (page) => tid(page, "assistant-shell").getAttribute("data-phase");
+  const saidHas = (page, text) => until(() => page.evaluate((t) => window.said.join(" ").includes(t), text));
+  const history = (page) => tid(page, "assistant-history").first().innerText();
+  const type = async (page, text) => { await tid(page, "assistant-input").fill(text); await tid(page, "assistant-send").click(); };
 
   for (const device of [
     { label: "desktop", viewport: { width: 1440, height: 900 }, touch: false },
     { label: "phone", viewport: { width: 390, height: 844 }, touch: true },
   ]) {
-    console.log(`\n== ${device.label} ==`);
-    // The name the last device saved is in the stand-in's user; each device starts from none.
+    const D = device.label;
+    console.log(`\n== ${D}: it opens ==`);
     delete MOCK_USER.user_metadata.assistant_name;
-    const context = await browser.newContext({ viewport: device.viewport, hasTouch: device.touch, isMobile: device.touch });
-    await context.addCookies(cookiesFor(ON));
-    const page = await context.newPage();
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(String(e?.message ?? e)));
-
-    // What the screen asks of the server, answered here and counted.
-    const asked = { chat: 0, plan: 0, commands: 0, follow: 0 };
-    await page.route("**/api/chat", async (route) => {
-      asked.chat++;
-      const msg = String(JSON.parse(route.request().postData() ?? "{}").message ?? "");
-      // Chat's three real outcomes: an answer, a question back, an error.
-      const lines = msg.includes("θολό")
-        ? [{ type: "meta", conversationId: "c-1" }, { type: "clarify", questions: ["Τι ακριβώς θέλεις να μάθεις;"] }, { type: "done" }]
-        : msg.includes("ακριβό")
-          ? [{ type: "meta", conversationId: "c-1" }, { type: "error", error: "ROUTE-SAYS-2-OF-9 · no credits were charged." }]
-          : [{ type: "meta", conversationId: "c-1" }, { type: "delta", text: "Η πρωτεύουσα είναι η " }, { type: "delta", text: "Καμπέρα." }, { type: "done" }];
-      await route.fulfill({ status: 200, headers: { "content-type": "application/x-ndjson" }, body: lines.map((l) => JSON.stringify(l)).join("\n") + "\n" });
-    });
-    await page.route("**/api/pilot/plan", async (route) => {
-      asked.plan++;
-      await route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, plan: { kind: "computer", command: { kind: "open_app", args: { name: "Safari" }, summary: "open Safari" }, stepText: ["Ανοίγει το Safari"] }, device: { id: "d-1", label: "Mac του Ηλία" } }) });
-    });
-    await page.route("**/api/iowork/devices", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, devices: [{ id: "d-1", label: "Mac του Ηλία", last_seen_at: new Date().toISOString() }] }) }));
-    await page.route("**/api/iowork/commands**", async (route) => {
-      if (route.request().method() === "POST") {
-        asked.commands++;
-        return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, id: "cmd-1" }) });
-      }
-      asked.follow++;
-      const status = asked.follow < 2 ? "awaiting_approval" : "done";
-      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, command: { status, result: null } }) });
-    });
-
-    const resp = await page.goto(`${ON}/dashboard/assistant`, { waitUntil: "load" });
-    const shell = page.locator('[data-testid="assistant-shell"]');
-    await shell.waitFor({ timeout: 20000 });
-    // The orb sits inside the HUD square, which is drawn once its space is measured.
-    await page.locator('[data-testid="assistant-orb"]').waitFor({ timeout: 10000 }).catch(() => {});
-    check(`${device.label}: the screen opens, with its orb and its name`, (await page.locator('[data-testid="assistant-orb"]').count()) === 1 && (await page.locator("h1", { hasText: "Ionexa" }).count()) === 1);
-    // The camera is allowed to the app itself — `camera=()` made the hands and
-    // the glow impossible in production (the owner's «The camera did not start»).
-    check(`${device.label}: the server lets this page ask for the camera (camera=(self))`, /camera=\(self\)/.test(resp?.headers()["permissions-policy"] ?? ""), resp?.headers()["permissions-policy"]);
-    // A full screen: the left rail (Chat / Coding / All tools) is not drawn here.
-    check(`${device.label}: no left rail on the Assistant — it is a full screen`, (await page.locator('[data-testid="sidebar"]').count()) === 0);
-
-    // THE ORB IS DRAWN, not an empty square: a blank canvas compresses to
-    // a few hundred bytes of PNG; ~100k glowing grains do not.
-    await page.waitForTimeout(2500);
-    const orbShot = await page.locator('[data-testid="assistant-orb"]').screenshot();
-    // Drawn vs blank: a blank orb is a few hundred bytes of PNG, a drawn one is
-    // tens of KB (137 KB on desktop). The floor was 20 KB, tuned to the old
-    // layout; since the voice toggle (2026-12-30) made the control row one
-    // button taller, the phone orb is a touch shorter (~18 KB) — still ~40×
-    // a blank orb, so the floor is 8 KB, which a blank orb still fails.
-    check(`${device.label}: the orb is drawn (${Math.round(orbShot.length / 1024)} KB of picture)`, orbShot.length > 8_000);
-    // THE JARVIS HUD around the orb (2026-12-31): its rings are a separate
-    // 2D canvas. A blank one is a few hundred bytes; the tick scale, arcs and
-    // orbit dots make tens of KB even at idle.
-    const hudShot = await page.locator('[data-testid="assistant-hud-core"]').screenshot();
-    check(`${device.label}: the HUD rings are drawn around the orb (${Math.round(hudShot.length / 1024)} KB)`, hudShot.length > 8_000);
-    if (device.label === "desktop") {
-      const left = await page.locator('[data-testid="assistant-readout-left"]').innerText();
-      const hhmm = String(new Date().getHours()).padStart(2, "0");
-      check(`desktop: the left readout shows the live time and the state`, left.includes(hhmm) && (await page.locator('[data-testid="assistant-readout-state"]').innerText()).trim().length > 0, left);
-      check(`desktop: the right readout names the connected computer`, (await page.locator('[data-testid="assistant-readout-computer"]').innerText()).includes("Mac του Ηλία"));
-    } else {
-      check(`phone: the readouts step aside for the core`, !(await page.locator('[data-testid="assistant-readout-left"]').isVisible()));
-    }
-    if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/assistant-${device.label}.png` });
-    const history = page.locator('[data-testid="assistant-history"]');
-    // A finger on the phone, a mouse and the keyboard on the computer.
-    const press = (loc) => (device.touch ? loc.tap() : loc.click());
-    const say = async (text) => {
-      await page.locator('[data-testid="assistant-input"]').fill(text);
-      if (device.touch) await page.locator('[data-testid="assistant-send"]').tap();
-      else await page.keyboard.press("Enter");
-    };
-    const lastAnswer = () => history.locator('[data-who="assistant"]').last().innerText().catch(() => "");
-
-    // 1. instant, free
-    await say("Τι ώρα είναι;");
-    await history.locator('[data-who="assistant"]').first().waitFor({ timeout: 10000 });
-    const hhmm = new Date().toLocaleTimeString("el", { hour: "2-digit", minute: "2-digit" }).slice(0, 2);
-    const time = await lastAnswer();
-    check(`${device.label}: «Τι ώρα είναι;» is answered on the device with the time`, time.includes("Η ώρα είναι") && time.includes(hhmm), time);
-    check(`${device.label}: ...and nothing was asked of Chat for it`, asked.chat === 0);
-
-    // 1a. greeklish «geia» is answered on the device, not sent to Chat (the
-    // screenshot bug: it used to say «I got no answer»).
-    await say("geia");
-    await page.waitForTimeout(500);
-    check(`${device.label}: «geia» (greeklish) gets a greeting, not «no answer»`, (await lastAnswer()).length > 0 && asked.chat === 0, await lastAnswer());
-
-    // 1b. the «make something» launcher is there; the Basic makers show at
-    // every tier (the per-tier counts are held in assistant-tiers.test.mjs).
-    for (const key of ["image", "document", "games"]) {
-      check(`${device.label}: the ${key} maker button is shown`, (await page.locator(`[data-testid="assistant-make-${key}"]`).count()) === 1);
-    }
-    // 1c. the name can be edited straight from the page (a pencil by the name)
-    await press(page.locator('[data-testid="assistant-rename"]'));
-    check(`${device.label}: the rename affordance opens the name form`, (await page.locator('[data-testid="assistant-name-form"]').count()) === 1);
-    await press(page.locator('[data-testid="assistant-settings"]')); // close it again, restore the screen
-    await page.locator('[data-testid="assistant-name-form"]').waitFor({ state: "detached", timeout: 5000 }).catch(() => {});
-
-    // 2. a question, answered from Chat and shown whole
-    await say("Ποια είναι η πρωτεύουσα της Αυστραλίας;");
-    await history.locator('[data-who="assistant"]', { hasText: "Καμπέρα" }).waitFor({ timeout: 15000 });
-    check(`${device.label}: a question goes to Chat once, and the streamed answer is shown`, asked.chat === 1 && (await lastAnswer()).includes("Η πρωτεύουσα είναι η Καμπέρα."));
-
-    // 2b. when Chat asks back (a short/unclear message), the question IS said —
-    // this was the live «I got no answer» (screenshot, 2026-12-30).
-    await say("κάτι θολό");
-    await history.locator('[data-who="assistant"]', { hasText: "Τι ακριβώς θέλεις να μάθεις;" }).waitFor({ timeout: 15000 });
-    check(`${device.label}: Chat's question back is spoken, not «no answer»`, (await lastAnswer()).includes("Τι ακριβώς θέλεις να μάθεις;"));
-    // 2c. when Chat says why it cannot answer, those words are shown
-    await say("κάτι ακριβό");
-    await page.waitForFunction(() => document.body.innerText.includes("ROUTE-SAYS-2-OF-9"), null, { timeout: 15000 }).catch(() => {});
-    check(`${device.label}: Chat's real error (credits) is shown, not a generic «no answer»`, (await page.locator("body").innerText()).includes("ROUTE-SAYS-2-OF-9"));
-
-    // 3. the computer: planned, shown, and sent only after the press
-    await say("Άνοιξε το Safari");
-    const pending = page.locator('[data-testid="assistant-pending"]');
-    await pending.waitFor({ timeout: 15000 });
-    check(`${device.label}: a computer job is planned once and shown with its steps and the computer's name`, asked.plan === 1 && (await pending.innerText()).includes("Ανοίγει το Safari") && (await pending.innerText()).includes("Mac του Ηλία"));
-    check(`${device.label}: ...and NOTHING is sent before the press`, asked.commands === 0);
-    await press(page.locator('[data-testid="assistant-confirm"]'));
-    await history.locator('[data-who="assistant"]', { hasText: "Έγινε." }).waitFor({ timeout: 20000 });
-    check(`${device.label}: after «Κάν' το»: sent once, followed through approval to «Έγινε.»`, asked.commands === 1 && asked.follow >= 2 && (await history.innerText()).includes("Πάτα «Έγκριση» στον υπολογιστή σου."));
-
-    // 4. a spoken «ναι» is the press, too
-    asked.commands = 0; asked.follow = 0;
-    await say("Άνοιξε το Safari");
-    await pending.waitFor({ timeout: 15000 });
-    await say("Ναι");
-    await page.waitForFunction(() => document.querySelectorAll('[data-testid="assistant-history"] [data-who="assistant"]').length > 0 && [...document.querySelectorAll('[data-testid="assistant-history"] [data-who="assistant"]')].filter((n) => n.textContent.includes("Έγινε.")).length >= 2, null, { timeout: 20000 }).catch(() => {});
-    check(`${device.label}: «Ναι» sends the waiting job, once`, asked.commands === 1);
-    // A FULL CONVERSATION COVERS NOTHING (2026-12-29: on a phone it once lay
-    // over the field and Send). The field and Send answer at their own spot.
-    const covered = await page.evaluate(() => ["assistant-input", "assistant-send", "assistant-talk"].filter((id) => {
-      const el = document.querySelector(`[data-testid="${id}"]`);
-      el.scrollIntoView({ block: "center" });
-      const r = el.getBoundingClientRect();
-      const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
-      return !(top === el || el.contains(top));
-    }));
-    check(`${device.label}: with a full conversation, the field, Send and Speak are not covered`, covered.length === 0, covered.join(", "));
-    if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/assistant-${device.label}-full.png` });
-
-    // 5. stop
-    await press(page.locator('[data-testid="assistant-stop"]'));
-    await history.locator('[data-who="assistant"]', { hasText: "Σταμάτησα." }).first().waitFor({ timeout: 10000 });
-    check(`${device.label}: «Σταμάτα» stops and says so`, (await lastAnswer()).includes("Σταμάτησα."));
-
-    // 5b. the voice toggle (basic ↔ high-quality) is present and flips
-    const hq = page.locator('[data-testid="assistant-hqvoice"]');
-    check(`${device.label}: the voice toggle starts on the basic (free) voice`, (await hq.getAttribute("aria-pressed")) === "false");
-    await press(hq);
-    check(`${device.label}: it can switch to the high-quality voice`, (await hq.getAttribute("aria-pressed")) === "true");
-    await press(hq);
-
-    // 5c. the person-glow toggle is present and on by default (the glow itself
-    // needs a camera and the MediaPipe model, which only run on a real device).
-    const glow = page.locator('[data-testid="assistant-glow-toggle"]');
-    check(`${device.label}: the person-glow toggle is on by default`, (await glow.getAttribute("aria-pressed")) === "true");
-    await press(glow);
-    check(`${device.label}: the person glow can be turned off`, (await glow.getAttribute("aria-pressed")) === "false");
-    await press(glow);
-
-    // 6. its own name
-    await press(page.locator('[data-testid="assistant-settings"]'));
-    await page.locator("#assistant-name").fill("Άρης");
-    await press(page.locator('[data-testid="assistant-name-form"] button[type="submit"]'));
-    await page.locator('[data-testid="assistant-name-form"]', { hasText: "«Άρης»" }).waitFor({ timeout: 10000 });
-    check(`${device.label}: a name is saved and shown`, (await page.locator("h1", { hasText: "Άρης" }).count()) === 1);
-    await page.locator("#assistant-name").fill("<b>");
-    await press(page.locator('[data-testid="assistant-name-form"] button[type="submit"]'));
-    check(`${device.label}: ...a name that is not letters is refused`, (await page.locator('[data-testid="assistant-name-form"]').innerText()).includes("Από 2 έως 24 γράμματα."));
-
-    // 7. FULL SCREEN («Iron Man mode»): the orb, the panels, dragging, exit.
-    await press(page.locator('[data-testid="assistant-immersive"]'));
-    const hud = page.locator('[data-testid="assistant-hud"]');
-    await hud.waitFor({ timeout: 10000 });
-    check(`${device.label}: full screen opens with the orb and the four panels`,
-      (await hud.locator('[data-testid="assistant-orb"]').count()) === 1 && (await hud.locator("[data-panel-handle]").count()) === 4);
-    const timePanel = hud.locator('[data-panel-handle="clock"]');
-    check(`${device.label}: the clock panel shows the time`, /\d\d?[:.]\d\d/.test(await timePanel.innerText()), await timePanel.innerText());
+    MOCK_USER.user_metadata.assistant_prefs = { callMe: "Ηλία", accent: "cyan" };
+    const { context, page, seen, answer } = await open(device);
+    check(`${D}: it opens with its core, its name and Start`, (await tid(page, "assistant-core").count()) >= 2 && (await tid(page, "assistant-called").innerText()) === "Ionexa" && (await tid(page, "assistant-start").count()) === 1);
+    check(`${D}: the camera and the microphone are allowed to the app itself`, /camera=\(self\)/.test(answer?.headers()["permissions-policy"] ?? "") && /microphone=\(self\)/.test(answer?.headers()["permissions-policy"] ?? ""));
+    check(`${D}: nothing scrolls sideways`, await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+    await until(() => page.evaluate(() => { const c = document.querySelector('[data-testid="assistant-stage"] canvas'); if (!c) return false; const d = c.getContext("2d").getImageData(c.width / 2 - 4, c.height / 2 - 4, 8, 8).data; return d[0] + d[1] + d[2] > 200; }));
+    const coreShot = await tid(page, "assistant-stage").locator("canvas").first().screenshot();
+    check(`${D}: the core is drawn (${Math.round(coreShot.length / 1024)} KB)`, coreShot.length > 25_000);
+    check(`${D}: weather, clock and greeting by name`, (await tid(page, "assistant-weather").innerText()).includes("Αθήνα") && (await page.locator("h1").first().innerText()).includes("Ηλία"));
     if (!device.touch) {
-      // Drag the clock panel with the mouse and see it move.
-      const before = await timePanel.boundingBox();
-      await page.mouse.move(before.x + 20, before.y + 10);
-      await page.mouse.down();
-      await page.mouse.move(before.x + 220, before.y + 160, { steps: 8 });
-      await page.mouse.up();
-      const after = await timePanel.boundingBox();
-      check(`${device.label}: a panel is dragged where you move it`, Math.abs(after.x - before.x) > 120 && Math.abs(after.y - before.y) > 80, `${JSON.stringify(before)} -> ${JSON.stringify(after)}`);
+      const side = await tid(page, "assistant-side").innerText();
+      check("desktop: the panels show the account's own numbers", side.includes("3000") && side.includes("Πλάνο για την καφετέρια") && side.includes("75%") && side.includes("Συνάντηση με τον λογιστή"), side.slice(0, 500));
+      check("desktop: no number nobody measured (no processor, no graphics card)", !/CPU|GPU|RAM/.test(await page.innerText("body")));
     }
-    // A full question still works, and its answer shows in the result panel.
-    await page.locator('[data-testid="immersive-input"]').fill("Ποια είναι η πρωτεύουσα της Αυστραλίας;");
-    if (device.touch) await page.locator('[data-testid="immersive-input"]').press("Enter"); else await page.keyboard.press("Enter");
-    await hud.locator('[data-panel-handle="result"]', { hasText: "Καμπέρα" }).waitFor({ timeout: 15000 });
-    check(`${device.label}: a question answered in full screen lands in the result panel`, (await hud.locator('[data-panel-handle="result"]').innerText()).includes("Καμπέρα"));
-    // On a phone nothing may lie over the core or over the field (2026-12-31:
-    // the panels covered the core and the bottom bar covered the field).
+    await shot(page, `jarvis-${D}-home`);
+
+    console.log(`\n== ${D}: Start, and it talks ==`);
+    await tid(page, "assistant-start").click();
+    check(`${D}: Start greets aloud, by name, with the day`, (await saidHas(page, "Ηλία")) && (await saidHas(page, "Τι θέλεις να κάνω;")), JSON.stringify(await page.evaluate(() => window.said)));
+    check(`${D}: then it listens`, await until(async () => (await phase(page)) === "listening"), await phase(page));
+    await page.evaluate(() => window.hear("ποια είναι η πρωτεύουσα της Αυστραλίας"));
+    check(`${D}: a spoken question reaches Chat as the Assistant's`, await until(() => seen.chat.length === 1 && seen.chat[0].assistant?.callMe === "Ηλία" && seen.chat[0].assistant?.lang === "el" && seen.chat[0].skipClarification === true), JSON.stringify(seen.chat[0]));
+    check(`${D}: the answer is said without its stars`, (await saidHas(page, "Η πρωτεύουσα είναι η Καμπέρα.")) && !(await page.evaluate(() => window.said.join(" "))).includes("*"));
+    check(`${D}: and shown as it was written`, await until(async () => (await history(page)).includes("450.000")) );
+    await until(async () => (await phase(page)) === "listening");
+    await shot(page, `jarvis-${D}-talk`);
+
+    console.log(`\n== ${D}: its name ==`);
+    check(`${D}: left alone, it sleeps`, await until(async () => (await phase(page)) === "sleeping", 13000), await phase(page));
+    const asked = seen.chat.length;
+    await page.evaluate(() => window.hear("κάτι που λέω σε άλλον"));
+    await page.waitForTimeout(500);
+    check(`${D}: asleep, words that are not for it do nothing`, seen.chat.length === asked && (await phase(page)) === "sleeping");
+    await page.evaluate(() => window.hear("Έι Ιόνεξα τι ώρα είναι"));
+    check(`${D}: its name wakes it, and the hour costs nothing`, (await saidHas(page, "Η ώρα είναι")) && seen.chat.length === asked, JSON.stringify((await page.evaluate(() => window.said)).slice(-2)));
+
+    console.log(`\n== ${D}: what it does by itself ==`);
+    await type(page, "Θύμισέ μου να πάρω τον Γιώργο αύριο στις 6");
+    check(`${D}: a reminder is kept with its hour`, await until(() => seen.tasks.length === 1 && seen.tasks[0].title === "Να πάρω τον Γιώργο" && new Date(seen.tasks[0].dueAt).getHours() === 18 && seen.tasks[0].timed === true), JSON.stringify(seen.tasks));
+    await saidHas(page, "Θα σου το θυμίσω");
+    await type(page, "άλλαξε χρώμα σε μωβ");
+    check(`${D}: it changes its own colour when told`, await until(() => page.evaluate(() => document.querySelector('[data-testid="assistant-shell"]').style.getPropertyValue("--jv-main") === "167 139 250")));
+
+    console.log(`\n== ${D}: every refusal is said in words ==`);
+    await type(page, "κάτι ακριβό");
+    check(`${D}: out of credits says so, with both numbers`, await until(async () => { const h = await history(page); return h.includes("2") && h.includes("9") && !h.includes("ENGLISH-FOR-LOGS") && /credit/i.test(h); }), (await history(page)).slice(-300));
+    await type(page, "δοκίμασε το όριο");
+    check(`${D}: a limit is not «no answer»`, await until(async () => { const last = await page.locator('[data-kind="error"]').last().innerText(); return last.length > 20 && !last.includes("ENGLISH-FOR-LOGS") && !last.includes("Δεν πήρα απάντηση"); }), await page.locator('[data-kind="error"]').last().innerText());
+
+    console.log(`\n== ${D}: the computer ==`);
+    await type(page, "άνοιξε το Safari");
+    await tid(page, "assistant-confirm").waitFor({ timeout: 8000 });
+    check(`${D}: a computer job is shown before it is sent`, seen.plan === 1 && seen.commands === 0 && (await tid(page, "assistant-confirm").innerText()).includes("Ανοίγω το Safari"));
+    await tid(page, "assistant-confirm-send").click();
+    check(`${D}: one press sends it, and its end is said`, (await until(() => seen.commands === 1)) && (await saidHas(page, "Έγινε")), JSON.stringify((await page.evaluate(() => window.said)).slice(-3)));
+
+    console.log(`\n== ${D}: the agents ==`);
+    await type(page, "βάλε τους agents να φτιάξουν πλάνο για καφετέρια");
+    await tid(page, "assistant-confirm").waitFor({ timeout: 8000 });
+    check(`${D}: a spoken goal says what it costs, and waits for a yes`, seen.team === 0 && /\d+ credits/.test(await tid(page, "assistant-confirm").innerText()), await tid(page, "assistant-confirm").innerText());
+    await type(page, "ναι");
+    await tid(page, "assistant-team-answer").waitFor({ timeout: 10000 });
+    const nodes = await tid(page, "assistant-agent-node").evaluateAll((els) => els.map((e) => `${e.dataset.role}:${e.dataset.status}`));
+    check(`${D}: every agent shows its own end, the failed one too`, nodes.sort().join() === "creative:done,data:failed,planning:done,research:done", nodes.join());
+    check(`${D}: the answer, its searches and its cost are the server's`, (await tid(page, "assistant-team-answer").innerText()).includes("Ξεκίνα από την άδεια") && (await tid(page, "assistant-agents").innerText()).includes("3 αναζητήσεις") && (!(await tid(page, "assistant-team-current").count()) || (await tid(page, "assistant-team-current").innerText()).includes("100%")));
+    check(`${D}: ...and the result is said, not read out whole`, (await saidHas(page, "Το πλάνο είναι έτοιμο.")));
+    await tid(page, "assistant-shell").locator("div.overflow-y-auto").first().evaluate((e) => e.scrollTo(0, 0)).catch(() => {});
+    await shot(page, `jarvis-${D}-agents`);
+
+    // A team takes minutes, so here the test holds its line and lets it speak when it wants to.
+    console.log(`\n== ${D}: while the team works ==`);
+    await page.evaluate(() => {
+      const real = window.fetch.bind(window);
+      window.teamIds = []; window.stops = []; window.ownFetch = window.fetch;
+      const beacon = navigator.sendBeacon.bind(navigator);
+      navigator.sendBeacon = (url, data) => { if (String(url).includes("/api/work/stop")) { void data.text().then((x) => window.stops.push(JSON.parse(x).id)); return true; } return beacon(url, data); };
+      window.fetch = (input, init) => {
+        if (!String(input).includes("/api/assistant/team")) return real(input, init);
+        window.teamIds.push(init.headers["x-work-id"]);
+        const enc = new TextEncoder();
+        const body = new ReadableStream({ start(c) {
+          window.teamSay = (e) => c.enqueue(enc.encode(JSON.stringify(e) + "\n"));
+          window.teamEnd = () => c.close();
+          window.teamCut = () => c.error(new Error("network"));
+          init.signal.addEventListener("abort", () => { try { c.error(new DOMException("x", "AbortError")); } catch { /* over */ } });
+        } });
+        return Promise.resolve(new Response(body, { headers: { "Content-Type": "application/x-ndjson" } }));
+      };
+    });
+    const slowTeam = async () => {
+      await type(page, "βάλε τους agents να φτιάξουν μια λίστα");
+      await tid(page, "assistant-confirm").waitFor({ timeout: 8000 });
+      const before = await page.evaluate(() => window.teamIds.length);
+      await type(page, "ναι");
+      await until(() => page.evaluate((n) => window.teamIds.length > n, before));
+      await page.evaluate(() => { window.teamSay({ type: "plan", missionId: "m10", title: "Λίστα", agents: [{ role: "planning", task: "Γράψε τη λίστα" }] }); window.teamSay({ type: "agent", index: 0, status: "working" }); });
+      await until(async () => (await tid(page, "assistant-agent-node").first().getAttribute("data-status")) === "working");
+    };
+    const lines = () => tid(page, "assistant-shell").innerText();
+    await slowTeam();
+    await type(page, "ποια είναι η πρωτεύουσα της Αυστραλίας;");
+    const meanwhile = await until(async () => (await page.evaluate(() => window.said.join(" "))).split("Καμπέρα").length > 1 && (await lines()).includes("450.000"));
+    await page.locator('[data-testid="assistant-mute"]:visible').click();
+    await page.locator('[data-testid="assistant-mute"]:visible').click();
+    check(`${D}: a question and the mute button leave the team working`, meanwhile && (await page.evaluate(() => window.stops.length)) === 0 && (await tid(page, "assistant-agent-node").first().getAttribute("data-status")) === "working", JSON.stringify(await page.evaluate(() => [window.stops, window.teamIds])));
+    await page.evaluate(() => { window.teamSay({ type: "answer", text: "Η λίστα έχει δέκα γραμμές." }); window.teamSay({ type: "done", missionId: "m10", credits: 3, seconds: 5 }); window.teamEnd(); });
+    check(`${D}: ...and its result still arrives`, await until(async () => (await tid(page, "assistant-team-answer").count()) > 0 && (await tid(page, "assistant-team-answer").innerText()).includes("δέκα γραμμές")));
+    await slowTeam();
+    await page.evaluate(() => window.teamCut());
+    check(`${D}: a cut line says the result will be in Plans, not «nothing was charged»`, await saidHas(page, "Η σύνδεση κόπηκε"), JSON.stringify((await page.evaluate(() => window.said)).slice(-3)));
+    await slowTeam();
+    await tid(page, "assistant-team-stop").click();
+    check(`${D}: Stop tells the server which work it stopped`, await until(() => page.evaluate(() => window.stops.length === 1 && window.stops[0] === window.teamIds.at(-1) && /^[0-9a-f-]{36}$/.test(window.stops[0]))), JSON.stringify(await page.evaluate(() => [window.stops, window.teamIds])));
+    await page.evaluate(() => { window.fetch = window.ownFetch; });
+
+    console.log(`\n== ${D}: the other rooms ==`);
+    for (const [view, id] of [["day", "assistant-day"], ["computer", "assistant-computer"], ["vision", "assistant-sight"], ["research", "assistant-lab"], ["studio", "assistant-studio"], ["memory", "assistant-memories"], ["settings", "assistant-settings-page"]]) {
+      await tid(page, `assistant-nav-${view}`).click();
+      await tid(page, id).waitFor({ timeout: 8000 });
+      check(`${D}: ${view} opens, fits, and has its own address`, page.url().endsWith(`?view=${view}`) && (await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)));
+      await page.waitForTimeout(250);
+      await shot(page, `jarvis-${D}-${view}`);
+      if (view === "settings") {
+        await tid(page, "assistant-package-premium").scrollIntoViewIfNeeded();
+        await tid(page, "assistant-package-ultimate").scrollIntoViewIfNeeded();
+        await page.waitForTimeout(250);
+        await shot(page, `jarvis-${D}-packages`);
+      }
+    }
+    check(`${D}: the packages say what each adds, and which is yours`, (await tid(page, "assistant-package-premium").getAttribute("data-mine")) === "true" && (await tid(page, "assistant-package-basic").innerText()).includes("2 agents") && (await tid(page, "assistant-package-ultimate").innerText()).includes("5 agents"));
+    await tid(page, "assistant-name").fill("Φρίντεϊ");
+    await tid(page, "assistant-name-save").click();
+    check(`${D}: a new name is saved in the account and shown`, await until(async () => MOCK_USER.user_metadata.assistant_name === "Φρίντεϊ" && (await tid(page, "assistant-called").innerText()) === "Φρίντεϊ"));
+    await tid(page, "assistant-shape-pearl").click();
+    check(`${D}: a new core is saved with the rest`, await until(() => MOCK_USER.user_metadata.assistant_prefs?.core === "pearl" && MOCK_USER.user_metadata.assistant_prefs?.callMe === "Ηλία"), JSON.stringify(MOCK_USER.user_metadata.assistant_prefs));
+
+    console.log(`\n== ${D}: full screen and hands ==`);
+    await page.locator(`[data-testid="assistant-full-enter"]:visible`).click();
+    await tid(page, "assistant-full").waitFor({ timeout: 5000 });
+    await page.waitForTimeout(500);
+    await shot(page, `jarvis-${D}-full`);
+    check(`${D}: full screen has the core, the words and the microphone, nothing over them`, await page.evaluate(() => { const b = document.querySelector('[data-testid="assistant-full-talk"]'); const r = b.getBoundingClientRect(); return b.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }));
+    if (!device.touch) {
+      const panel = page.locator('[data-panel="tasks"]');
+      const before = await panel.boundingBox();
+      const h = await page.locator('[data-panel-handle="tasks"]').boundingBox();
+      await page.mouse.move(h.x + h.width / 2, h.y + 8); await page.mouse.down(); await page.mouse.move(h.x + h.width / 2 + 220, h.y - 90, { steps: 6 }); await page.mouse.up();
+      const after = await panel.boundingBox();
+      check("desktop: a panel goes where it is dragged", Math.abs(after.x - before.x - 220) < 12 && Math.abs(before.y - after.y - 98) < 20, JSON.stringify({ before, after }));
+      await tid(page, "assistant-full-hands").click();
+      check("desktop: the hand tracker starts, from our own domain", await until(async () => (await tid(page, "assistant-full-hands").getAttribute("aria-pressed")) === "true", 40000), await tid(page, "assistant-full").innerText());
+      if (process.env.HAND_CLIP) {
+        check("desktop: it finds the hand and sees the pinch", await until(async () => (await page.locator('[data-testid="assistant-pointer"][data-pinch="true"]').count()) > 0, 25000));
+        await shot(page, "jarvis-desktop-hands");
+      }
+      await tid(page, "assistant-full-hands").click();
+    }
+    await tid(page, "assistant-full-exit").click();
+    check(`${D}: and closes again`, await until(async () => (await tid(page, "assistant-full").count()) === 0));
+    check(`${D}: the page asked nothing of any outside site`, seen.outside.length === 0, [...new Set(seen.outside)].slice(0, 5).join("\n        "));
+    check(`${D}: no error was thrown on the way`, seen.errors.length === 0, seen.errors.slice(0, 3).join(" | "));
     if (device.touch) {
-      const core = await hud.locator('[data-testid="immersive-core"]').boundingBox();
-      const boxes = await hud.locator("[data-panel-handle]").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { id: e.dataset.panelHandle, top: r.top, bottom: r.bottom }; }));
-      const over = boxes.filter((b) => b.top < core.y + core.height - 1 && b.bottom > core.y + 1);
-      check("phone: no panel covers the core in full screen", boxes.length === 4 && over.length === 0, JSON.stringify({ core, over }));
-      const onTop = await hud.locator('[data-testid="immersive-input"]').evaluate((e) => { const r = e.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === e; });
-      check("phone: the field is on top, with nothing over it", onTop);
+      // The strip of rooms is wider than a phone: a thumb moves it.
+      const strip = page.locator('[data-testid="assistant-shell"] nav ul');
+      const box = await strip.boundingBox();
+      await strip.evaluate((e) => e.scrollTo(0, 0));
+      const cdp = await context.newCDPSession(page);
+      const y = box.y + box.height / 2;
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 340, y }] });
+      for (let x = 320; x >= 60; x -= 20) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x, y }] });
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      check("phone: a thumb moves the strip of rooms", await until(() => strip.evaluate((e) => e.scrollLeft > 100)));
     }
-    if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/assistant-${device.label}-immersive.png` });
-    await press(page.locator('[data-testid="immersive-exit"]'));
-    await hud.waitFor({ state: "detached", timeout: 10000 });
-    check(`${device.label}: Exit returns to the normal screen`, (await shell.locator('[data-testid="assistant-talk"]').count()) === 1);
-    if (device.touch) check("phone: ...and the bottom bar is back", await page.evaluate(() => { const n = [...document.querySelectorAll("nav")].find((e) => e.className.includes("bottom-0")); return !!n && getComputedStyle(n).display !== "none"; }));
-
-    // 8. a tile by its name opens it
-    await say("Άνοιξε τις Αναρτήσεις");
-    await page.waitForURL("**/dashboard/posts", { timeout: 20000 }).catch(() => {});
-    check(`${device.label}: «Άνοιξε τις Αναρτήσεις» opens Posts`, new URL(page.url()).pathname === "/dashboard/posts", page.url());
-
-    check(`${device.label}: no page error`, errors.length === 0, errors.join(" | "));
     await context.close();
   }
 
-  // Behind the switch: anyone it is not open to gets Coming Soon.
-  const off = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await off.addCookies(cookiesFor(OFF));
-  const offPage = await off.newPage();
-  await offPage.goto(`${OFF}/dashboard/assistant`, { waitUntil: "load" });
-  await offPage.waitForTimeout(1500);
-  check("switched off: the Coming Soon screen, not the assistant", (await offPage.locator('[data-testid="assistant-shell"]').count()) === 0 && (await offPage.locator('[data-testid="coming-soon"]').count()) === 1);
-  await off.close();
+  // ---------------------------------------------------------------- what goes wrong with ears and voice
+  console.log("\n== when the ears fail, it says why ==");
+  const wide = { label: "desktop", viewport: { width: 1280, height: 800 }, touch: false };
+  for (const [error, words] of [["network", "Chrome"], ["service-not-allowed", "Υπαγόρευση"], ["not-allowed", "λουκέτο"], ["audio-capture", "μικρόφωνο"]]) {
+    MOCK_USER.user_metadata.assistant_prefs = { handsFree: false };
+    const { context, page } = await open(wide, { setup: `window.earsFail = ${JSON.stringify(error)}` });
+    await tid(page, "assistant-start").click();
+    await until(async () => (await phase(page)) === "idle", 10000);
+    await tid(page, "assistant-talk").click();
+    const notice = tid(page, "assistant-notice");
+    check(`"${error}": said, with what to press, and it stops listening`, (await until(async () => (await notice.count()) > 0 && (await notice.innerText()).includes(words))) && (await phase(page)) === "idle", (await notice.count()) ? await notice.innerText() : `no notice, phase ${await phase(page)}`);
+    await context.close();
+  }
+  {
+    MOCK_USER.user_metadata.assistant_prefs = {};
+    const { context, page, seen } = await open(wide, { setup: "window.earsFail = 'network'" });
+    await tid(page, "assistant-start").click();
+    check("hands-free with dead ears: tried again, then said, never stuck", await until(async () => (await tid(page, "assistant-notice").count()) > 0 && (await phase(page)) === "idle", 20000), await phase(page));
+    check("...and the System card shows which part", (await page.locator('[data-check="ears"]').first().getAttribute("data-level")) === "bad");
+    await type(page, "ποια είναι η πρωτεύουσα της Αυστραλίας");
+    check("...while typing still answers aloud", (await until(() => seen.chat.length === 1)) && (await saidHas(page, "Καμπέρα")));
+    await context.close();
+  }
+  {
+    const { context, page } = await open(wide, { speech: false, setup: "delete window.SpeechRecognition; delete window.webkitSpeechRecognition;" });
+    await tid(page, "assistant-start").click();
+    await until(async () => (await phase(page)) === "idle", 15000);
+    await tid(page, "assistant-talk").click();
+    check("a browser with no ears is told where it works", await until(async () => (await tid(page, "assistant-notice").count()) > 0 && (await tid(page, "assistant-notice").innerText()).includes("Chrome")));
+    await context.close();
+  }
 
-  // THE RAIL IS STILL EVERYWHERE ELSE — hiding it on the Assistant must not
-  // hide it on the rest of the dashboard.
-  const elsewhere = await browser.newContext({ viewport: { width: 1440, height: 900 } });
-  await elsewhere.addCookies(cookiesFor(ON));
-  const elsePage = await elsewhere.newPage();
-  await elsePage.goto(`${ON}/dashboard/editing`, { waitUntil: "load" });
-  check("the left rail is still drawn on other pages (Edit)", (await elsePage.locator('[data-testid="sidebar"]').count()) === 1);
-  await elsewhere.close();
+  if (process.env.HANDS_CLIP) {
+    console.log("\n== two hands ==");
+    const own = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium", args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", `--use-file-for-fake-video-capture=${process.env.HANDS_CLIP}`] });
+    const before = browser;
+    browser = own;
+    MOCK_USER.user_metadata.assistant_prefs = { accent: "crimson" };
+    const { context, page } = await open({ label: "desktop", viewport: { width: 1440, height: 900 }, touch: false });
+    await page.locator(`[data-testid="assistant-full-enter"]:visible`).click();
+    await tid(page, "assistant-full-hands").click();
+    let most = 1;
+    check("two pinching hands moving apart make the core bigger", await until(async () => { most = Math.max(most, Number(await page.locator("[data-hands-eye]").getAttribute("data-core-scale") ?? 1)); return most > 1.15; }, 60000), `largest scale seen: ${most}`);
+    await shot(page, "jarvis-desktop-two-hands");
+    await context.close(); await own.close();
+    browser = before;
+  }
 
-  // THE TWO MICROPHONE REFUSALS SAY WHAT TO PRESS (the owner's «This browser
-  // gives no microphone»). A stand-in recogniser refuses the way a real
-  // browser does: "not-allowed" (permission) and "service-not-allowed"
-  // (Safari with Dictation off). No transcription key here, so no fallback.
-  for (const [kind, needle] of [["not-allowed", "λουκέτο"], ["service-not-allowed", "Υπαγόρευση"]]) {
-    const mic = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: "el-GR" });
-    await mic.addCookies(cookiesFor(ON));
-    await mic.addInitScript((err) => {
-      class FakeRec { constructor() { this.onerror = null; this.onend = null; this.onresult = null; }
-        start() { setTimeout(() => { this.onerror?.({ error: err }); this.onend?.(); }, 50); }
-        stop() {} abort() {} }
-      window.SpeechRecognition = FakeRec; window.webkitSpeechRecognition = FakeRec;
-    }, kind);
-    const micPage = await mic.newPage();
-    await micPage.goto(`${ON}/dashboard/assistant`, { waitUntil: "load" });
-    await micPage.locator('[data-testid="assistant-shell"]').first().waitFor({ timeout: 20000 });
-    // The HUD core is drawn by an effect, so once it exists the page is
-    // hydrated and «Μίλα» has its handler; a click before that is lost.
-    await micPage.locator('[data-testid="assistant-hud-core"]').first().waitFor({ timeout: 15000 });
-    await micPage.locator('[data-testid="assistant-talk"]').click();
-    await micPage.waitForFunction((n) => document.body.innerText.includes(n), needle, { timeout: 8000 }).catch(() => {});
-    check(`mic refused (${kind}): the notice says what to press, not «no microphone»`, (await micPage.locator("body").innerText()).includes(needle));
-    await mic.close();
+  console.log("\n== the real routes, against the stand-in database ==");
+  {
+    const context = await browser.newContext({ viewport: wide.viewport });
+    await context.addCookies(cookiesFor(ON));
+    const state = await (await context.request.get(`${ON}/api/assistant/state?tz=Europe/Athens`)).json();
+    check("the state route answers in its shape", state.ok === true && "missions" in state.state && "agents" in state.state && state.state.events === null, JSON.stringify(state).slice(0, 300));
+    const none = await browser.newContext();
+    for (const path of ["/api/assistant/state", "/api/assistant/tasks", "/api/assistant/weather?tz=Europe/Athens"]) check(`${path} refuses a stranger`, (await none.request.get(`${ON}${path}`)).status() === 401);
+    check("/api/assistant/team refuses a stranger", [401, 500].includes((await none.request.post(`${ON}/api/assistant/team`, { data: { goal: "x" } })).status()));
+    await context.close(); await none.close();
+  }
+
+  console.log("\n== switched off ==");
+  {
+    const context = await browser.newContext({ viewport: wide.viewport });
+    await context.addCookies(cookiesFor(OFF));
+    const page = await context.newPage();
+    await page.goto(`${OFF}/dashboard/assistant`, { waitUntil: "load" });
+    await page.locator('[data-testid="coming-soon"]').first().waitFor({ timeout: 20000 });
+    check("an account it is not open to sees Coming Soon, and no Assistant", (await tid(page, "assistant-shell").count()) === 0);
+    check("...and its routes are closed too", (await context.request.get(`${OFF}/api/assistant/state`)).status() === 404);
+    await context.close();
   }
 } catch (err) {
-  failures.push(`harness: ${err?.message ?? err}`);
-  console.log(`  FAIL  harness: ${err?.stack ?? err}`);
+  failures.push("the run");
+  console.log("  FAIL  the run stopped: " + (err?.stack ?? err));
 } finally {
   await browser?.close().catch(() => {});
   cleanup();
 }
 
-console.log(failures.length ? `\nFAILURES: ${failures.length}\n${failures.join("\n")}` : `\nALL PASS: ${pass} passed, 0 failed`);
+console.log(failures.length === 0 ? `\nALL PASS: ${pass} passed, 0 failed` : `\nFAILURES: ${failures.length}\n${failures.join("\n")}`);
 process.exit(failures.length === 0 ? 0 : 1);

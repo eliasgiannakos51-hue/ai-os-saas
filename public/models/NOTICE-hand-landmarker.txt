@@ -1,0 +1,12 @@
+hand-landmarker.task
+
+MediaPipe Hand Landmarker (full, float16), Copyright Google LLC, licensed
+under the Apache License, Version 2.0:
+https://www.apache.org/licenses/LICENSE-2.0
+
+The file is unchanged. SHA-256:
+fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1
+(the same value google-ai-edge/mediapipe-samples pins).
+
+Used by src/components/assistant/use-hands.ts to read the hands from the
+camera on the person's own device.

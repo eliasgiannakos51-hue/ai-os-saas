@@ -174,6 +174,10 @@ Removing one from the product is always allowed.
 | key | who is speaking |
 |---|---|
 | dashboard.editing.cine.fromComputer | the Assistant, telling the person what it will do with the folder they pick |
+| dashboard.assistant.say.ideas | a sentence the person says to the Assistant |
+| dashboard.assistant.look.screen | a sentence the person says to the Assistant |
+| dashboard.assistant.look.press | quotes that button by its own words |
+| dashboard.assistant.pc.ex2 | a sentence the person says to the Assistant |
 | aiExamples.createStudio.e1 | an example prompt the reader would type |
 | aiExamples.agents.e2 | an example prompt the reader would type |
 | aiExamples.agents.e3 | an example prompt the reader would type |

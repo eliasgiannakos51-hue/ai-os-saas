@@ -121,6 +121,8 @@ export const FEATURE_CATEGORIES: Record<string, Category> = {
   create_studio_detect: "extraction",
   // Pilot's fallback: a command becomes one address (api/pilot/plan).
   pilot_plan: "extraction",
+  // The Assistant's team: a goal split, worked on and joined (api/assistant/team).
+  assistant_team: "research",
   iowork_step: "extraction",
   iowork_research: "research",
   // A logo or graphic drawn as SVG for the computer (api/iowork/device/make).

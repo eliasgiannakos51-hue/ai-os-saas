@@ -255,7 +255,7 @@ const streamers = [];
   for (const entry of [...readdirSync(dir)].sort()) {
     const full = `${dir}/${entry}`;
     if (statSync(full).isDirectory()) walkComponents(full);
-    else if (entry.endsWith(".tsx") && STREAM_READER.test(readFileSync(full, "utf8"))) streamers.push(full);
+    else if (/\.tsx?$/.test(entry) && STREAM_READER.test(readFileSync(full, "utf8"))) streamers.push(full);
   }
 })("src/components");
 checkTrue(`components that read a stream (${streamers.length})`, streamers.length >= 4, "the stream detector found almost nothing, so the difference below is empty for the wrong reason");
@@ -283,7 +283,12 @@ const COMMITS = {
   // person sees once the stream ends.
   // The Assistant (2026-12-29): what arrived is said and shown even when
   // the stream was cut — the reply runs on any answer, interrupted or not.
-  "src/components/assistant/assistant-shell.tsx": { varName: "answer", commit: "await reply(answer.trim());" },
+  "src/components/assistant/use-brain.ts": { varName: "answer", commit: "edit(line, { text: answer.trim(), kind: undefined });" },
+  // The Assistant's team (2026-12-31): every agent's work is on the screen as
+  // it comes, and the answer is handed back when there is one, cut or not. A
+  // cut line and a Stop are told apart, because the server goes on after the
+  // first and keeps the result (lib/work/stop.ts).
+  "src/components/assistant/use-team.ts": { varName: "now.answer", commit: "if (now.answer) return { ok: true, answer: now.answer };", toldBy: ["src/components/assistant/use-brain.ts", 't("team.cut")'] },
   "src/components/discord/discord-shell.tsx": { varName: "finished", commit: 'if (finished?.status === "applied") say(t("applied"));' },
 };
 
@@ -291,7 +296,7 @@ const COMMITS = {
 // markers rather than an accumulating reply — so "guards delta text type"
 // below has nothing to find and is skipped for them, with the reason
 // written here rather than at the one call site (there is only one).
-const NO_TEXT_DELTA = new Set(["src/components/discord/discord-shell.tsx"]);
+const NO_TEXT_DELTA = new Set(["src/components/discord/discord-shell.tsx", "src/components/assistant/use-team.ts"]);
 const undeclaredStreamers = streamers.filter((f) => !COMMITS[f]);
 check("every streaming component is accounted for here", undeclaredStreamers, []);
 const staleStreamers = Object.keys(COMMITS).filter((f) => !streamers.includes(f));
@@ -343,7 +348,9 @@ for (const [file, varName, commit] of CONSUMERS) {
     /if\s*\(\s*interrupted\b|\binterrupted\s*\?|\binterrupted\s*&&\s*[A-Za-z_$]/.test(src),
     "the interruption is read out of the result and never acted on"
   );
-  checkTrue(`${file}: distinguishes partial from empty`, src.includes("streamInterruptedPartial"));
+  // A hook shows nothing itself: `toldBy` names the file that says it and the words.
+  const told = COMMITS[file].toldBy;
+  checkTrue(`${file}: distinguishes partial from empty`, told ? readFileSync(told[0], "utf8").includes(told[1]) : src.includes("streamInterruptedPartial"));
   // A raw "undefined" must never be concatenated into a reply — for a
   // stream that accumulates text deltas. Discord's apply/undo stream
   // (agent/discord, 2026-11-07) has no event.text at all: its events are

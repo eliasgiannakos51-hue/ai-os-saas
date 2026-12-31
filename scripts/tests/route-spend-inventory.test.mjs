@@ -255,6 +255,10 @@ const DECLARED = {
   "delivery-channels": { bound: "limited", scope: "delivery_channel_test", why: "sends a test message to a caller-supplied address; scope delivery_channel_test" },
   "notifications/channels": { bound: "limited", scope: "notification_channel_test", why: "the same test send, one directory away; scope notification_channel_test" },
   "integrations/[provider]": { bound: "limited", scope: "integration_disconnect", why: "connect/disconnect; scope integration_connect / integration_disconnect" },
+  "assistant/state": {
+    bound: "none",
+    why: "reads only: the person's own rows, and with ?calendar=1 their own Google Calendar, free of charge and within Google's own per-user quota. The Assistant's page asks for the calendar on opening and every five minutes (components/assistant/use-day.ts). A calendar token that has to be refreshed can raise the account's own notification; nothing else is sent.",
+  },
   "integrations/[provider]/callback": {
     bound: "none",
     why: "the OAuth redirect. The code it exchanges is single-use and minted by the provider, so a loop of this route exchanges nothing twice; the state parameter is what guards it.",

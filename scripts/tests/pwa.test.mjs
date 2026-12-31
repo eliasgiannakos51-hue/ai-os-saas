@@ -320,13 +320,15 @@ console.log("\n== 14. push settings tell the truth about themselves ==");
 const pushRoute = readFileSync("src/app/api/push/subscribe/route.ts", "utf8");
 check("the per-type opt-in can be READ, not just written", /export async function GET/.test(pushRoute));
 const panel = readFileSync("src/components/settings/push-notification-settings.tsx", "utf8");
+// Where a browser is asked for a push, for Settings and the Assistant alike (2026-12-31).
+const pushAsk = readFileSync("src/lib/push/browser.ts", "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
 check(
   "...and the panel loads it instead of drawing every toggle on",
   /\/api\/push\/subscribe\?endpoint=/.test(panel)
 );
 check(
   "Notification is checked for existence — it is ABSENT on iOS Safari",
-  /typeof Notification !== "undefined"/.test(panel)
+  /typeof Notification !== "undefined"/.test(pushAsk) && /const ok = pushPossible\(vapidPublicKey\);/.test(panel) && !/Notification\.requestPermission/.test(panel)
 );
 check("an iPhone is told why notifications cannot work yet", /iosNeedsInstall/.test(panel));
 

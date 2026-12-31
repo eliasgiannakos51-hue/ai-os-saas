@@ -13,6 +13,7 @@ import { WorkController } from "@/lib/work/client";
 import { resolveBrowserTimeZone } from "@/lib/agents/cron-expression";
 import { uploadChatImages } from "@/lib/chat/attach-client";
 import type { ChatAttachment } from "@/lib/chat/attachment-types";
+import { heardOver, ownPart, restOfInterruption } from "@/lib/assistant/barge";
 import { decide, heardName, plain, sayVars, type ToolName } from "@/lib/assistant/decide";
 import { hearSkill, type AssistantView } from "@/lib/assistant/skills";
 import { SentenceFeed, sentences, speakable } from "@/lib/assistant/speakable";
@@ -22,7 +23,9 @@ import { ringing, todayTasks } from "@/lib/assistant/tasks";
 import { diagnose, type Check } from "@/lib/assistant/diagnostics";
 import { talkLang, type AssistantPrefs } from "@/lib/assistant/prefs";
 import { cityName } from "@/lib/assistant/weather";
-import { MAIN_MODEL, TEAM_LIMITS, teamAction } from "@/lib/assistant/team";
+import { BIG_TEAM, MAIN_MODEL, teamAction, teamLimits, teamSearches } from "@/lib/assistant/team";
+import type { Nudge } from "@/lib/assistant/nudges";
+import { MOST } from "@/lib/assistant/watch";
 import type { AssistantTier } from "@/lib/assistant/tiers";
 import { estimateForAction } from "@/lib/billing/estimate";
 import { DEFAULTS } from "@/lib/billing/pricing-config";
@@ -33,6 +36,10 @@ import { useTasks } from "@/components/assistant/use-tasks";
 import { useDay } from "@/components/assistant/use-day";
 import { useSight, type SightKind } from "@/components/assistant/use-sight";
 import { useTeam } from "@/components/assistant/use-team";
+import { useWatch } from "@/components/assistant/use-watch";
+import { useNudges } from "@/components/assistant/use-nudges";
+import { useRing } from "@/components/assistant/use-ring";
+import { useCoarsePointer } from "@/components/assistant/use-coarse-pointer";
 import { useWords } from "@/components/assistant/words";
 import type { HandsProblem, HandsState } from "@/components/assistant/use-hands";
 
@@ -56,20 +63,27 @@ export type Line = { id: number; who: "you" | "assistant"; text: string; at: num
 export type Pending = { command: { kind: string; args: unknown }; steps: string[]; device: Device };
 export type Drive = { level: number; pose: CorePose; held: boolean; wakeAt: number; doneAt: number; errorAt: number };
 
+export type Asked = { goal: string; big: boolean };
+
 /** After its name, or after it answered, what is said next is for it, for this long. */
 const AWAKE_MS = 9000;
+/** After it was cut off mid-word, the end of that same sentence has this long to arrive. */
+const CUT_MS = 6000;
+/** After Start it greets and briefs; it brings nothing else up before this. */
+const SETTLE_MS = 60_000;
 /** How much of one answer is read aloud; the rest is on the screen. */
 const SAY_AT_MOST = 900;
-const YES = /^(ναι|ναι κανε το|κανε το|καντο|οκ|οκει|ενταξει|προχωρα|nai|yes|yeah|yep|ok|okay|do it|go ahead|sure)$/;
+const YES = /^(ναι|ναι (?:κανε το|ανοιξε το|προχωρα|παρακαλω|ευχαριστω|ξεκινα|αμε)|κανε το|καντο|οκ|οκει|ενταξει|προχωρα|nai|yes|yes (?:please|do it|open it|go ahead)|yeah|yep|ok|okay|do it|go ahead|sure)$/;
 const NO = /^(οχι|ακυρο|ασ το|μη|oxi|ohi|no|nope|cancel|don t|never mind)$/;
 
-export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, unlimited, view, setView, setFull }: {
+export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, unlimited, vapidPublicKey, view, setView, setFull }: {
   initialName: string;
   initialPrefs: AssistantPrefs;
   tools: ToolName[];
   toolLabels: Record<string, string>;
   tier: AssistantTier;
   unlimited: boolean;
+  vapidPublicKey: string | null;
   view: AssistantView;
   setView: (v: AssistantView) => void;
   setFull: (on: boolean) => void;
@@ -90,7 +104,9 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
   const [lines, setLines] = useState<Line[]>([]);
   const [pending, setPending] = useState<Pending | null>(null);
   /** A goal that was spoken: the team starts on it after a yes, because it costs. */
-  const [askedGoal, setAskedGoal] = useState<string | null>(null);
+  const [askedGoal, setAskedGoal] = useState<Asked | null>(null);
+  /** Something it brought up by itself, waiting for a yes. */
+  const [offer, setOffer] = useState<Nudge | null>(null);
   const [job, setJob] = useState<{ id: string; status: JobStatus } | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [muted, setMuted] = useState(false);
@@ -99,18 +115,19 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
   const [chatFailed, setChatFailed] = useState<boolean | null>(null);
   const [camera, setCamera] = useState<{ state: HandsState; problem: HandsProblem | null }>({ state: "off", problem: null });
   /** A look at the screen that waits for a press: a browser opens its picker only from one. */
-  const [wantLook, setWantLook] = useState<{ at: SightKind; question: string } | null>(null);
+  const [wantLook, setWantLook] = useState<{ at: SightKind; question: string; watch?: boolean } | null>(null);
 
   const day = useDay();
   const list = useTasks();
   const sight = useSight();
   const team = useTeam();
   const mic = useMicLevel();
+  const ring = useRing(vapidPublicKey);
 
   const drive = useRef<Drive>({ level: 0, pose: REST, held: false, wakeAt: -Infinity, doneAt: -Infinity, errorAt: -Infinity });
   const on = phase !== "off";
-  const live = useRef({ phase, prefs, name, muted, pending, askedGoal, job, view, on });
-  live.current = { phase, prefs, name, muted, pending, askedGoal, job, view, on };
+  const live = useRef({ phase, prefs, name, muted, pending, askedGoal, offer, job, view, on });
+  live.current = { phase, prefs, name, muted, pending, askedGoal, offer, job, view, on };
   const conversation = useRef<string | null>(null);
   const awakeUntil = useRef(0);
   const turn = useRef(0);
@@ -118,6 +135,10 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
   const lineId = useRef(0);
   const heardRef = useRef<(text: string) => void>(() => {});
   const problemRef = useRef<(p: MicProblem) => void>(() => {});
+  const overRef = useRef<(text: string, final: boolean, saying: string) => void>(() => {});
+  /** Until when the end of a sentence that cut it off may still arrive. */
+  const cutBy = useRef(0);
+  const phone = useCoarsePointer();
 
   // ------------------------------------------------------------ its lines
   const add = useCallback((who: Line["who"], text: string, more: Partial<Line> = {}): number => {
@@ -139,12 +160,16 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
     setStudioOff(true);
     return null;
   }, []);
+  /** It has asked something and a yes or a no is an answer. */
+  const waiting = () => live.current.pending !== null || live.current.askedGoal !== null || live.current.offer !== null;
   const speech = useSpeech({
     lang: speechLang(lang), rate: prefs.rate, pitch: prefs.pitch, studio: studioOn ? studio : null,
     onFinal: (text) => { setInterim(""); heardRef.current(text); },
     onInterim: (text) => { setInterim(text); if (text && performance.now() < awakeUntil.current) awakeUntil.current = performance.now() + AWAKE_MS; },
     onProblem: (p) => problemRef.current(p),
     onQuiet: () => { setNotice(t("heardNothing")); setPhase("idle"); },
+    over: prefs.interrupt && prefs.handsFree && !phone ? (text, final, saying) => overRef.current(text, final, saying) : null,
+    own: (text, saying) => ownPart(text, live.current.name, saying, waiting()),
   });
 
   /** Back to waiting: awake for a moment when hands-free, so an answer can be answered. */
@@ -202,14 +227,17 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
     speech.hush();
     setPending(null);
     setAskedGoal(null);
+    setOffer(null);
     setWantLook(null);
   }, [speech]);
+  const watchEnd = useRef<() => void>(() => {});
   /** Which computer job is followed: a question in between does not lose it, only Stop or another job does. */
   const followed = useRef(0);
   /** Stop everything: the answer, the team and the computer. */
   const quiet = useCallback(() => {
     cut();
     team.stop();
+    watchEnd.current();
     followed.current += 1;
     const running = live.current.job;
     if (running) void stopJob(running.id);
@@ -362,6 +390,53 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
     return ask(question, up.attachments);
   }, [add, ask, fail, sayings, setView, sight, t]);
 
+  /** A question while the screen or the camera is open: the picture of this moment goes with it. */
+  const askSeeing = useCallback(async (question: string, line: number) => {
+    const mine = turn.current;
+    const picture = sight.open ? await sight.snap() : null;
+    if (!picture) return ask(question);
+    setPhase("thinking");
+    const up = await uploadChatImages([{ file: picture, name: sight.open === "screen" ? "screen.jpg" : "camera.jpg" }]);
+    if (turn.current !== mine) return;
+    if (!up.ok) { setNotice(t("look.notSent")); return ask(question); }
+    edit(line, { image: URL.createObjectURL(picture) });
+    return ask(question, up.attachments);
+  }, [ask, edit, sight, t]);
+
+  // ------------------------------------------------------------ watching
+  /** Something changed in what it watches: one picture goes, with what the person is waiting for. */
+  const noticed = async (goal: string, left: number) => {
+    const picture = await sight.snap();
+    if (!picture) return;
+    turn.current += 1;
+    const mine = turn.current;
+    setPhase("thinking");
+    const up = await uploadChatImages([{ file: picture, name: "change.jpg" }]);
+    if (turn.current !== mine) return;
+    if (!up.ok) return fail(t("look.notSent"));
+    add("you", t("watch.saw"), { image: URL.createObjectURL(picture) });
+    await ask(t("watch.question", { goal }), up.attachments);
+    if (left <= 0) setNotice(t("watch.over", { count: MOST }));
+  };
+  const watching = useWatch(sight, (goal, left) => void noticed(goal, left), () => ["thinking", "speaking", "working"].includes(live.current.phase));
+  watchEnd.current = watching.end;
+  /** From a press for the screen; the camera may open on a spoken word. */
+  const startWatch = useCallback(async (at: SightKind, goal: string) => {
+    setWantLook(null);
+    setView("vision");
+    if (sight.open !== at) {
+      const problem = await sight.start(at);
+      if (problem) return fail(sayings.look[problem]);
+    }
+    watching.begin(goal);
+    return reply(t("watch.started"));
+  }, [fail, reply, sayings, setView, sight, t, watching]);
+  /** What one of those pictures costs, shown before a watch starts. */
+  const lookPrice = useMemo(
+    () => estimateForAction("chatMessage", { model: MAIN_MODEL, inputChars: 12_000, imageCount: 1, planSlug }, DEFAULTS, accountCreditPriceEur ?? undefined).estimatedCredits,
+    [accountCreditPriceEur, planSlug]
+  );
+
   /** A picture or a photo the person chose, with a question about it. */
   const lookAtFile = useCallback(async (file: File, question: string) => {
     turn.current += 1;
@@ -394,19 +469,19 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
     if (timed && typeof Notification !== "undefined" && Notification.permission === "default") void Notification.requestPermission().catch(() => {});
   }, [list]);
 
-  /** What the largest team this package allows would use (lib/billing/estimate.ts, the figure its route holds by). */
-  const teamPrice = useMemo(
-    () => estimateForAction(teamAction(tier), { model: MAIN_MODEL, inputChars: 400, expectedWebSearches: TEAM_LIMITS[tier].searches, planSlug }, DEFAULTS, accountCreditPriceEur ?? undefined).estimatedCredits,
-    [accountCreditPriceEur, planSlug, tier]
-  );
-  const startTeam = useCallback(async (goal: string) => {
+  /** What the largest team of each size would use (lib/billing/estimate.ts, the figure its route holds by). */
+  const teamPrice = useMemo(() => {
+    const of = (big: boolean) => estimateForAction(teamAction(tier, big), { model: MAIN_MODEL, inputChars: 400, expectedWebSearches: teamSearches(teamLimits(tier, big)), planSlug }, DEFAULTS, accountCreditPriceEur ?? undefined).estimatedCredits;
+    return { usual: of(false), big: of(true) };
+  }, [accountCreditPriceEur, planSlug, tier]);
+  const startTeam = useCallback(async (goal: string, big = false) => {
     const mine = ++turn.current;
     setAskedGoal(null);
     setView("agents");
     add("assistant", t("team.started"));
     setPhase("working");
     void say(t("team.started")).then(() => { if (turn.current === mine && live.current.phase === "speaking") setPhase("working"); });
-    const end = await team.start(goal);
+    const end = await team.start(goal, big);
     void refreshCredits();
     if (end.ok) await news(mine, end.answer, undefined, sentences(speakable(end.answer)).slice(0, 3).join(" "));
     else if (end.code === "stopped") return;
@@ -431,6 +506,8 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
   // ------------------------------------------------------------ one sentence
   const handsRef = useRef<(open: boolean) => void>(() => {});
   const checksRef = useRef<Check[]>([]);
+  const takeUp = useRef<(n: Nudge) => void | Promise<void>>(() => {});
+  const nudge = useRef<{ dismiss: (key: string) => void }>({ dismiss: () => {} });
   const run = useCallback(async (command: string) => {
     const text = command.trim();
     if (!text) return;
@@ -449,9 +526,16 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
     const goal = live.current.askedGoal;
     if (goal) {
       const p = plain(text);
-      if (YES.test(p)) { add("you", text); return startTeam(goal); }
+      if (YES.test(p)) { add("you", text); return startTeam(goal.goal, goal.big); }
       setAskedGoal(null);
       if (NO.test(p)) { add("you", text); return reply(t("stopped")); }
+    }
+    const offered = live.current.offer;
+    if (offered) {
+      const p = plain(text);
+      setOffer(null);
+      if (YES.test(p)) { add("you", text); return takeUp.current(offered); }
+      if (NO.test(p)) { add("you", text); nudge.current.dismiss(offered.key); return reply(t("nudge.fine")); }
     }
     const skill = hearSkill(text, new Date());
     if (skill?.kind === "look") {
@@ -464,7 +548,14 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
       }
       return look(skill.at, text);
     }
-    add("you", text);
+    if (skill?.kind === "watch") {
+      add("you", text);
+      if (skill.at === "camera" || sight.open === "screen") return startWatch(skill.at, skill.goal);
+      setView("vision");
+      setWantLook({ at: "screen", question: skill.goal, watch: true });
+      return reply(t("look.press"));
+    }
+    const line = add("you", text);
     if (skill) switch (skill.kind) {
       case "task": {
         const { title, due, timed } = skill.task;
@@ -475,7 +566,9 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
       case "agenda": return reply(briefing());
       case "status": {
         const bad = checksRef.current.filter((c) => c.level === "bad" || c.level === "warn");
-        return reply(bad.length === 0 ? t("check.allOk") : bad.map((c) => sayings.check[c.say]).join(" "));
+        const l = day.computer?.load;
+        const pc = l ? ` ${t("sys.busy", { cpu: l.cpu, memory: Math.round((l.memoryUsedMb / l.memoryTotalMb) * 100) })}` : "";
+        return reply((bad.length === 0 ? t("check.allOk") : bad.map((c) => sayings.check[c.say]).join(" ")) + pc);
       }
       case "view": setView(skill.view); return reply(t("here"));
       case "core":
@@ -486,11 +579,15 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
       case "color": await savePrefs({ accent: skill.accent }); return reply(t("here"));
       case "shape": await savePrefs({ core: skill.core }); return reply(t("here"));
       case "hands": handsRef.current(skill.on); return reply(t("here"));
-      case "team":
-        if (unlimited) return startTeam(skill.goal);
+      case "unwatch": watching.end(); sight.close(); return reply(t("watch.ended"));
+      case "team": {
+        const big = skill.big && tier === "ultimate";
+        if (skill.big && !big) setNotice(t("team.bigOnly"));
+        if (unlimited) return startTeam(skill.goal, big);
         setView("agents");
-        setAskedGoal(skill.goal);
-        return reply(t("team.ask", { count: teamPrice }));
+        setAskedGoal({ goal: skill.goal, big });
+        return reply(t("team.ask", { count: big ? teamPrice.big : teamPrice.usual }));
+      }
     }
     const d = decide(text, tools, tier);
     switch (d.kind) {
@@ -502,11 +599,38 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
       case "open": await reply(t("opening", { tool: toolLabels[d.key] ?? d.key })); return router.push(d.href);
       case "make": await reply(t("making", { tool: toolLabels[d.key] ?? d.key })); return router.push(d.href);
       case "computer": return toComputer(d.text);
-      case "ask": return ask(d.text);
+      case "ask": return sight.open ? askSeeing(d.text, line) : ask(d.text);
     }
-  }, [add, addTask, ask, briefing, lang, look, reply, router, runJob, savePrefs, sayings, setFull, setScale, setView, sight.open, speech, startTeam, stopAll, t, teamPrice, tier, toComputer, toolLabels, tools, unlimited]);
+  }, [add, addTask, ask, askSeeing, briefing, day.computer, lang, look, reply, router, runJob, savePrefs, sayings, setFull, setScale, setView, sight, speech, startTeam, startWatch, stopAll, t, teamPrice, tier, toComputer, toolLabels, tools, unlimited, watching]);
+
+  /** Heard while it was talking: itself, or the person (lib/assistant/barge.ts). */
+  overRef.current = (text, final, saying) => {
+    const heard = heardOver(text, final, live.current.name, saying, waiting());
+    if (!heard) return;
+    const now = performance.now();
+    drive.current.wakeAt = now;
+    if (heard.kind === "say") { void run(heard.text); return; }
+    // A computer at work is stopped by «stop», whatever else is going on.
+    if (heard.kind === "stop" && live.current.job) { cutBy.current = now + CUT_MS; void stopAll(); return; }
+    if (final && heard.kind === "stop" && heard.rest) { void run(heard.rest); return; }
+    // It goes quiet at once and hears the sentence out: what comes next is for it.
+    turn.current += 1;
+    abort.current?.stop();
+    abort.current = null;
+    speech.hush(true);
+    if (heard.kind === "stop") { setPending(null); setAskedGoal(null); setOffer(null); }
+    cutBy.current = final ? 0 : now + CUT_MS;
+    awakeUntil.current = now + AWAKE_MS;
+    setPhase("listening");
+  };
 
   heardRef.current = (text) => {
+    if (performance.now() < cutBy.current) {
+      cutBy.current = 0;
+      const left = restOfInterruption(text, live.current.name);
+      if (left) void run(left);
+      return;
+    }
     if (!live.current.prefs.handsFree) { void run(text); return; }
     const now = performance.now();
     if (now < awakeUntil.current) { awakeUntil.current = 0; void run(heardName(text, live.current.name) || text); return; }
@@ -579,6 +703,7 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
     setPhase("thinking");
     const heard = await mic.open();
     drive.current.wakeAt = performance.now();
+    started.current = performance.now();
     if (heard === "ok" && speech.supported && live.current.prefs.handsFree) speech.listen(true);
     const who = live.current.prefs.callMe;
     const hello = sayings.greet[partOfDay(new Date())];
@@ -646,6 +771,26 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
     }
   }, [day.state?.agents, reply, t]);
 
+  // ------------------------------------------------------------ what it brings up by itself
+  const started = useRef(Infinity);
+  const suggesting = useNudges({
+    state: day.state, tasks: list.tasks, now, wanted: on && prefs.suggests,
+    free: () => ["idle", "sleeping"].includes(live.current.phase) && !live.current.pending && !live.current.askedGoal && !live.current.job && performance.now() - started.current > SETTLE_MS,
+    onSay: (n) => { setOffer(n); void reply(`${sayings.nudge(n)} ${sayings.nudgeAsk(n)}`); },
+  });
+  nudge.current = suggesting;
+  /** Yes to one of them: the one thing it said it could do. */
+  takeUp.current = async (n) => {
+    setOffer(null);
+    suggesting.dismiss(n.key);
+    if (n.act.kind === "view") { setView(n.act.view); return reply(t("here")); }
+    if (n.act.kind === "prepare") { add("you", t("nudge.prepareAsk")); return ask(t("nudge.prepareAsk")); }
+    const { href } = n.act;
+    await reply(t("here"));
+    if (href.startsWith("/")) router.push(href);
+    else window.open(href, "_blank", "noopener,noreferrer");
+  };
+
   // ------------------------------------------------------------ the core's level
   const { read } = mic;
   const { beatRef } = speech;
@@ -672,7 +817,8 @@ export function useBrain({ initialName, initialPrefs, tools, toolLabels, tier, u
   return {
     name, prefs, savePrefs, lang, phase, on, interim, lines, pending, job, notice, setNotice, muted, setMuted,
     caption: speech.caption, checks, drive, day, list, sight, team, now, credits, tier, wantLook,
-    start, off, talk, hear, run, silence: speech.hush, stop: stopAll, runJob, askedGoal, teamPrice,
+    start, off, talk, hear, run, silence: () => speech.hush(), stop: stopAll, runJob, askedGoal, teamPrice,
+    ring: ring.ring, turnOnRing: ring.turnOn, watching, startWatch, lookPrice, nudges: suggesting.list, dismissNudge: suggesting.dismiss, takeNudge: (n: Nudge) => { turn.current += 1; speech.hush(); void takeUp.current(n); }, bigTeam: tier === "ultimate" ? BIG_TEAM.agents : 0,
     cancelPending: () => { setPending(null); setAskedGoal(null); void reply(t("stopped")); },
     look, lookAtFile, setWantLook, addTask, startTeam, setCamera, handsRef, camera,
     newConversation: () => { cut(); conversation.current = null; setLines([]); if (live.current.on) rest(); },

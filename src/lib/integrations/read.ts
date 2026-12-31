@@ -5,6 +5,7 @@ import { getUsableAccessToken, recordSync } from "@/lib/integrations/store";
 import type { ProviderId } from "@/lib/integrations/providers";
 import { matchesSearch } from "@/lib/text/search-match";
 import { calendarWindow } from "@/lib/integrations/calendar-window";
+import { waitingIn, type ThreadMessage, type WaitingMail } from "@/lib/assistant/mail";
 
 // Reading the user's real data.
 //
@@ -125,6 +126,33 @@ async function readGmail(accessToken: string, query: string, limit: number): Pro
   );
 
   return { ok: true, items: items.filter((i): i is IntegrationItem => i !== null) };
+}
+
+/** How many conversations are looked into for the letters that wait. */
+const THREADS = 12;
+
+/**
+ * Letters of the last week that wait for an answer, the newest first. Headers
+ * only, as above: who, about what, when — no body and no snippet is asked for.
+ * It is shown to the person and never handed to a model.
+ */
+export async function readWaitingMail(accessToken: string): Promise<{ ok: true; waiting: WaitingMail[] } | { ok: false; reason: string }> {
+  const url = new URL("https://gmail.googleapis.com/gmail/v1/users/me/threads");
+  url.searchParams.set("maxResults", String(THREADS));
+  url.searchParams.set("q", "in:inbox newer_than:7d -from:me -category:promotions -category:social -category:updates -category:forums");
+  const list = await apiGet(url.toString(), accessToken);
+  if (!list.ok) return list;
+  const ids = Array.isArray(list.json.threads) ? (list.json.threads as { id?: string }[]).map((t) => t.id).filter((id): id is string => Boolean(id)).slice(0, THREADS) : [];
+  const now = Date.now();
+  const read = await Promise.all(ids.map(async (id) => {
+    const one = new URL(`https://gmail.googleapis.com/gmail/v1/users/me/threads/${encodeURIComponent(id)}`);
+    one.searchParams.set("format", "metadata");
+    one.searchParams.set("fields", "messages(id,labelIds,internalDate,payload/headers)");
+    for (const h of ["From", "Subject", "List-Unsubscribe", "Precedence", "Auto-Submitted"]) one.searchParams.append("metadataHeaders", h);
+    const thread = await apiGet(one.toString(), accessToken);
+    return thread.ok && Array.isArray(thread.json.messages) ? waitingIn(id, thread.json.messages as ThreadMessage[], now) : null;
+  }));
+  return { ok: true, waiting: read.filter((w): w is WaitingMail => w !== null).sort((a, b) => Date.parse(b.at) - Date.parse(a.at)) };
 }
 
 // ---------------------------------------------------------------------

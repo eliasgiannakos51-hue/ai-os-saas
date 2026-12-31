@@ -49,6 +49,8 @@ const PROOF = {
   // the privilege name is an error on Postgres 15/16, where this file does nothing.
   "20261226000000_revoke_maintain.sql": "current_setting('server_version_num')::int < 170000 or not exists (select 1 from information_schema.table_privileges where table_schema = 'public' and privilege_type = 'MAINTAIN' and grantee in ('anon', 'authenticated'))",
   "20261224000000_open_memory_import.sql": "(select audience from public.feature_flags where key = 'memory-import') = 'everyone'",
+  "20261231020000_iowork_device_load.sql": "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'iowork_devices' and column_name = 'load_at')",
+  "20261231010000_assistant_reminders.sql": "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'assistant_tasks' and column_name = 'reminded_at')",
   "20261231000000_assistant_tasks.sql": "to_regclass('public.assistant_tasks') is not null",
   "20261225000000_user_canvases.sql": "to_regclass('public.user_canvases') is not null and (select audience from public.feature_flags where key = 'avatars-tool') = 'everyone'",
 };

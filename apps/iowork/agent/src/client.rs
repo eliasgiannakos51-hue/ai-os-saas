@@ -157,17 +157,22 @@ impl Client {
     /// approval lives only in the app's memory), instead of leaving the
     /// chat waiting for it.
     pub fn poll(&self, token: &str, started: bool) -> Result<Vec<WireCommand>, ClientError> {
-        Ok(self.poll_all(token, started)?.commands)
+        Ok(self.poll_all(token, started, None)?.commands)
     }
 
     /// The poll with everything it answers: new commands, and the ids the
     /// person stopped from IONEXA (the Stop button, 2026-12-08).
-    pub fn poll_all(&self, token: &str, started: bool) -> Result<Polled, ClientError> {
+    /// `load`: how busy this computer is, when a reading is due (load.rs).
+    pub fn poll_all(&self, token: &str, started: bool, load: Option<&crate::load::Load>) -> Result<Polled, ClientError> {
+        let mut body = json!({ "started": started });
+        if let Some(load) = load {
+            body["load"] = json!(load);
+        }
         let a: Polled = self
             .agent
             .post(&format!("{}/api/iowork/device/poll", self.base))
             .set("Authorization", &format!("Bearer {token}"))
-            .send_json(json!({ "started": started }))
+            .send_json(body)
             .map_err(err)?
             .into_json()
             .map_err(|e| ClientError::Network(e.to_string()))?;

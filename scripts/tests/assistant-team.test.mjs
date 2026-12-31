@@ -31,10 +31,23 @@ check("each is told what it is, and that what it reads is data", M.TEAM_ROLES.ev
 check("a headline is the first line, without its marks", M.headline("\n## **Βρήκα** τρία\nάλλο") === "Βρήκα τρία" && M.headline("x".repeat(400)).length <= 160);
 
 console.log("\n== the hold covers what the largest team can write ==");
-const profile = E.ACTION_PROFILES.assistantTeam;
-const written = profile.auxiliaryCalls.reduce((n, c) => n + c.outputTokens, 0) + profile.baseOutputChars / 4;
-const most = M.PLAN_TOKENS + L.ultimate.agents * M.MEMBER_TOKENS + M.FINAL_TOKENS;
-check(`${written} tokens held, ${most} the most it can write`, written >= most);
+for (const [tier, big] of [["basic", false], ["ultimate", false], ["ultimate", true]]) {
+  const action = M.teamAction(tier, big), profile = E.ACTION_PROFILES[action], limits = M.teamLimits(tier, big), sizes = M.teamSizes(limits);
+  const written = profile.auxiliaryCalls.reduce((n, c) => n + c.outputTokens, 0) + profile.baseOutputChars / 4;
+  const most = sizes.plan + limits.agents * sizes.member + M.FINAL_TOKENS;
+  check(`${action}: ${written} tokens held, ${most} the most ${limits.agents} agents can write`, most > 5000 && written >= most);
+  const read = profile.auxiliaryCalls.reduce((n, c) => n + c.inputTokens, 0);
+  // Three characters to a token is Greek; the joined work is read once.
+  check(`${action}: ${read} tokens read are held, the joined work alone is ${Math.round((limits.agents * sizes.work) / 3)}`, read >= (limits.agents * Math.min(sizes.work, sizes.member * 3)) / 3);
+}
+
+console.log("\n== the big team ==");
+const crowd = (roles) => M.readAssignments({ title: "T", assignments: roles.map((role, i) => ({ role, task: `part ${i}` })) }, "the goal", M.BIG_TEAM).list;
+check("sixteen, and not one more", crowd(Array(30).fill("creative")).length === 16 && M.BIG_TEAM.agents === 16);
+check("a role may be given several parts, the researcher at most four", crowd([...Array(9).fill("research"), "coding", "coding"]).map((a) => a.role).join() === "research,research,research,research,coding,coding");
+check("it is Ultimate's alone, whatever is asked for", M.teamLimits("ultimate", true) === M.BIG_TEAM && M.teamLimits("premium", true) === L.premium && M.teamLimits("basic", true) === L.basic && M.teamAction("premium", true) === "assistantTeam" && M.teamAction("basic", true) === "assistantTeamBasic");
+check("the searches held for are every one it may make", M.teamSearches(M.BIG_TEAM) === 12 && M.teamSearches(L.ultimate) === L.ultimate.searches);
+check("the Main agent is told so", /BIG team/.test(M.mainPlanPrompt(M.BIG_TEAM)) && !/BIG team/.test(M.mainPlanPrompt(L.ultimate)) && /at most once/.test(M.mainPlanPrompt(L.ultimate)));
 
 console.log("\n== the route ==");
 const code = readFileSync("src/app/api/assistant/team/route.ts", "utf8").replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, "");

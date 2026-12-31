@@ -26,9 +26,15 @@ for (const [said, want] of [
   ["άλλαξε χρώμα σε μωβ", "color:violet"], ["γίνε πράσινο", "color:emerald"], ["change color to blue", "color:cyan"], ["κάνε τον πυρήνα μαργαριτάρι", "shape:pearl"],
   ["άνοιξε τα χέρια", "hands:true"], ["turn off hands", "hands:false"],
   ["βάλε τους agents να φτιάξουν πλάνο για καφετέρια", "team:"], ["νέα αποστολή έρευνα αγοράς για καφέ", "team:"], ["ask the team to plan a launch", "team:"],
+  ["παρακολούθα την οθόνη και πες μου όταν τελειώσει η λήψη", "watch:screen"], ["watch my screen and tell me when it finishes", "watch:screen"], ["παρακολούθησε την κάμερα", "watch:camera"], ["έχε το νου σου στην οθόνη", "watch:screen"],
+  ["σταμάτα να παρακολουθείς", "unwatch:"], ["stop watching my screen", "unwatch:"],
   ["θύμισέ μου σε 5 λεπτά το τσάι", "task:"],
 ]) check(`«${said}» → ${want}`, hear(said) === want, hear(said));
-for (const said of ["τι είναι η σχετικότητα;", "φτιάξε μου μια μπλε εικόνα με θάλασσα", "άνοιξε το Safari", "άνοιξε τις Αναρτήσεις", "ποιο είναι το χρώμα του ουρανού στον Άρη και γιατί συμβαίνει αυτό", "σταμάτα", "γεια σου", "πες μου για τους agents της αγοράς ακινήτων"]) check(`«${said}» is left for the rest of it`, hear(said) === "null", hear(said));
+for (const said of ["τι είναι η σχετικότητα;", "φτιάξε μου μια μπλε εικόνα με θάλασσα", "άνοιξε το Safari", "άνοιξε τις Αναρτήσεις", "ποιο είναι το χρώμα του ουρανού στον Άρη και γιατί συμβαίνει αυτό", "σταμάτα", "παρακολούθα τις τιμές του καφέ", "watch a film with me", "γεια σου", "πες μου για τους agents της αγοράς ακινήτων"]) check(`«${said}» is left for the rest of it`, hear(said) === "null", hear(said));
+for (const [said, want] of [["βάλε όλους τους agents να φτιάξουν πλάνο", true], ["βάλε 16 agents να φτιάξουν πλάνο", true], ["βάλε τη μεγάλη ομάδα να γράψει βιβλίο", true], ["ask all my agents to plan a launch", true], ["βάλε τους agents να φτιάξουν πλάνο", false], ["βάλε τους agents να βρουν 16 καφετέριες", false]]) {
+  const k = K.hearSkill(said, now);
+  check(`«${said}» asks for the ${want ? "big" : "usual"} team`, k?.kind === "team" && k.big === want, JSON.stringify(k));
+}
 check("a view from an address is one of the nine, or Home", K.readView("agents") === "agents" && K.readView("../x") === "home" && K.readView(undefined) === "home" && K.VIEWS.length === 9);
 
 console.log(failures.length === 0 ? `\nALL PASS: ${pass} passed, 0 failed` : `\nFAILURES: ${failures.length}\n${failures.join("\n")}`);

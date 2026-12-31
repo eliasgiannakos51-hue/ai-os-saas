@@ -18,8 +18,8 @@ import { reserveCredits, settleReservation, releaseReservation } from "@/lib/bil
 import { workSignal } from "@/lib/work/stop";
 import { assistantTierForPlan } from "@/lib/assistant/tiers";
 import {
-  ASSIGN_TOOL, FINAL_PROMPT, FINAL_TOKENS, GOAL_MAX, MAIN_MODEL, MEMBER_TOKENS, PLAN_TOKENS, ROLE_CAN, TEAM_LIMITS, WORK_CHARS,
-  headline, mainPlanPrompt, memberMessage, memberPrompt, readAssignments, teamAction, type TeamEvent,
+  ASSIGN_TOOL, FINAL_PROMPT, FINAL_TOKENS, GOAL_MAX, MAIN_MODEL, ROLE_CAN,
+  headline, mainPlanPrompt, memberMessage, memberPrompt, readAssignments, teamAction, teamLimits, teamSearches, teamSizes, type TeamEvent,
 } from "@/lib/assistant/team";
 import type { MissionPlan } from "@/types/mission";
 
@@ -48,7 +48,7 @@ export async function POST(request: Request) {
   if (!user) return NextResponse.json({ ok: false, code: "not_authenticated" }, { status: 401 });
   if (!(await isFeatureOn("assistant-tool", user))) return NextResponse.json({ ok: false, code: "not_enabled" }, { status: 404 });
 
-  const body = (await request.json().catch(() => null)) as { goal?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { goal?: unknown; big?: unknown } | null;
   const goal = typeof body?.goal === "string" ? body.goal.trim() : "";
   if (!goal) return NextResponse.json({ ok: false, code: "bad_request" }, { status: 400 });
   if (goal.length > GOAL_MAX) return NextResponse.json({ ok: false, code: "too_long", max: GOAL_MAX }, { status: 413 });
@@ -64,11 +64,14 @@ export async function POST(request: Request) {
 
   const plan = await resolveEffectivePlan(user);
   const tier = isAdmin ? "ultimate" : assistantTierForPlan(plan.slug);
-  const limits = TEAM_LIMITS[tier];
+  // The big team is the person's own choice, and only where their package has it.
+  const big = body?.big === true;
+  const limits = teamLimits(tier, big);
+  const sizes = teamSizes(limits);
   const pricing = resolvePricingConfig();
   const estimate = estimateForAction(
-    teamAction(tier),
-    { model: MAIN_MODEL, inputChars: goal.length, expectedWebSearches: limits.searches, planSlug: plan.slug },
+    teamAction(tier, big),
+    { model: MAIN_MODEL, inputChars: goal.length, expectedWebSearches: teamSearches(limits), planSlug: plan.slug },
     pricing,
     effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricing),
   );
@@ -115,7 +118,7 @@ export async function POST(request: Request) {
         const planned = await ask("classification", {
           purpose: "agent_run",
           model: MAIN_MODEL,
-          maxTokens: PLAN_TOKENS,
+          maxTokens: sizes.plan,
           system: [{ type: "text", text: mainPlanPrompt(limits) }],
           messages: [{ role: "user", content: goal }],
           tools: [ASSIGN_TOOL],
@@ -138,14 +141,14 @@ export async function POST(request: Request) {
             const done = await ask(web ? "web_search" : "generation", {
               purpose: web ? "research" : "agent_run",
               model: limits.model,
-              maxTokens: MEMBER_TOKENS,
+              maxTokens: sizes.member,
               system: [{ type: "text", text: memberPrompt(a.role) }],
               messages: [{ role: "user", content: memberMessage(goal, a) }],
               ...(web ? { serverWebSearch: { maxUses: limits.searches }, requires: ["server_web_search" as const] } : {}),
             }, 150_000);
             const text = done.text.trim();
             if (!text) throw new Error("empty");
-            record.steps[index] = { ...record.steps[index], status: "completed", output: text.slice(0, WORK_CHARS) };
+            record.steps[index] = { ...record.steps[index], status: "completed", output: text.slice(0, sizes.work) };
             tell({ type: "agent", index, status: "done", headline: headline(text), work: text, searches: done.usage.server_tool_use?.web_search_requests ?? 0, seconds: seconds(from) });
             return text;
           } catch (err) {
@@ -163,7 +166,7 @@ export async function POST(request: Request) {
         const parts = work.map((text, i) => {
           const head = `## ${list[i].role.toUpperCase()} — ${list[i].task}`;
           if (text === null) return `${head}\nThis agent failed: there is no work from it.`;
-          return `${head}\n${text.slice(0, WORK_CHARS)}`;
+          return `${head}\n${text.slice(0, sizes.work)}`;
         }).join("\n\n");
         const last = await ask("generation", {
           purpose: "agent_run",

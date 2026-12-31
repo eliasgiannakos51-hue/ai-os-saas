@@ -56,6 +56,7 @@ export default async function AssistantPage({ searchParams }: { searchParams: Pr
         toolLabels={toolLabels}
         tier={tier}
         unlimited={owner}
+        vapidPublicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? null}
       />
     );
   }

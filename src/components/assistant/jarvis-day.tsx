@@ -6,7 +6,7 @@ import { CoreView } from "@/components/assistant/core-view";
 import { Card } from "@/components/assistant/jarvis-ui";
 import { Captions } from "@/components/assistant/jarvis-talk";
 import { ClockAndSky, Greeting, StartButton } from "@/components/assistant/jarvis-home";
-import { MissionsCard, MonthCard, NextCard, RemindersCard, TasksCard, WeekCard } from "@/components/assistant/jarvis-cards";
+import { MissionsCard, MonthCard, NextCard, NudgesCard, RemindersCard, TasksCard, WeekCard } from "@/components/assistant/jarvis-cards";
 import type { Brain } from "@/components/assistant/use-brain";
 
 /** Far hills behind the greeting, drawn from the accent: the same line three times, nearer each time. */
@@ -36,6 +36,7 @@ export function JarvisDay({ brain, onAgents }: { brain: Brain; onAgents: () => v
           <div className="relative flex w-full flex-wrap items-center justify-between gap-5"><Greeting brain={brain} /><ClockAndSky brain={brain} /></div>
         </section>
         <div className="grid gap-4 md:grid-cols-2 2xl:grid-cols-3">
+          <NudgesCard brain={brain} />
           <TasksCard brain={brain} all />
           <MonthCard brain={brain} />
           <NextCard brain={brain} limit={6} />

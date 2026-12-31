@@ -6571,7 +6571,11 @@
         "credits": "Crediti",
         "voice": "Voce",
         "speed": "Risposta",
-        "minutes": "{count} min"
+        "minutes": "{count} min",
+        "cpu": "Processore",
+        "memory": "Memoria",
+        "disk": "Disco",
+        "busy": "Il tuo computer: processore {cpu}%, memoria {memory}%."
       },
       "check": {
         "brain": "Cervello",
@@ -6617,7 +6621,8 @@
         "addedAt": "Te lo ricorderò: {title}, {when}.",
         "now": "È ora: {title}.",
         "reminders": "Promemoria",
-        "rings": "Suonano finché questa pagina è aperta."
+        "rings": "Suonano finché questa pagina è aperta.",
+        "push": "Promemoria"
       },
       "missions": "Piani",
       "projects": "Progetti",
@@ -6696,7 +6701,9 @@
         "open": "Apri Agenti",
         "paused": "In pausa",
         "active": "Attivo",
-        "failing": "Da controllare"
+        "failing": "Da controllare",
+        "size": "Dimensione del team",
+        "bigOnly": "Il team grande è nel pacchetto Ultimate. Uso quello abituale."
       },
       "look": {
         "press": "Premi «Guarda il mio schermo» e scegli la finestra.",
@@ -6803,7 +6810,11 @@
         "test": "Ascolta",
         "sample": "Ciao, sono {name}. Ecco la mia voce.",
         "saved": "Salvato.",
-        "notSaved": "Non salvato. Riprova."
+        "notSaved": "Non salvato. Riprova.",
+        "interrupt": "Tace quando parli",
+        "interruptWhy": "Di’ il suo nome o «basta» mentre parla. Su computer, con «ascolta sempre» attivo.",
+        "suggests": "Propone da solo",
+        "suggestsWhy": "Al massimo una volta ogni 15 minuti, da ciò che il tuo account contiene già."
       },
       "pack": {
         "title": "Pacchetti",
@@ -6813,7 +6824,8 @@
         "fast": "Agenti veloci",
         "strong": "Agenti più riflessivi",
         "makes": "Crea: {list}",
-        "change": "Vedi i piani"
+        "change": "Vedi i piani",
+        "big": "Team grande: {count} agenti"
       },
       "weatherBy": "Meteo: MET Norway",
       "full": {
@@ -6821,7 +6833,50 @@
         "exit": "Esci da schermo intero",
         "camera": "Fotocamera sullo sfondo"
       },
-      "confirm": "Esegui"
+      "confirm": "Esegui",
+      "watch": {
+        "title": "Avvisami quando cambia qualcosa",
+        "example": "Che cosa aspetti? es. che finisca il download",
+        "any": "qualsiasi cosa importante",
+        "go": "Continua a guardare",
+        "stop": "Smetti di guardare",
+        "on": "Sto guardando. {count} sguardi su {most}.",
+        "started": "Lo tengo d’occhio. Ti avviso quando cambia qualcosa.",
+        "ended": "Ho smesso di guardare.",
+        "over": "Ho guardato {count} volte e mi sono fermato. Premi «Continua a guardare» per riprendere.",
+        "saw": "È cambiato qualcosa nell’immagine.",
+        "question": "Stai tenendo d’occhio questa immagine per me ed è appena cambiata. Aspetto: «{goal}». Dimmi in una o due frasi che cosa è cambiato e se è successo.",
+        "cost": "Un’immagine viene inviata solo quando cambia qualcosa: circa {count} crediti l’una, al massimo {most}."
+      },
+      "nudge": {
+        "title": "Suggerimenti",
+        "soon": "{count, plural, one {Tra 1 minuto hai: {title}.} other {Tra # minuti hai: {title}.}}",
+        "clash": "Due cose coincidono: {title} e {other}.",
+        "late": "{count, plural, one {Un’attività è in ritardo: {title}.} other {# attività sono in ritardo. La prima: {title}.}}",
+        "mail": "{from} aspetta una tua risposta su «{title}».",
+        "failing": "L’agente {title} continua a fallire.",
+        "action": "{count, plural, one {Un’azione di una riunione è per oggi: {title}.} other {# azioni di riunioni sono per oggi. La prima: {title}.}}",
+        "stuck": "Il piano «{title}» è rimasto a metà. {count, plural, one {Manca 1 passo.} other {Mancano # passi.}}",
+        "credits": "{count, plural, one {Ti resta 1 credito.} other {Ti restano # crediti.}}",
+        "askPrepare": "Ti preparo?",
+        "askShow": "Lo apro?",
+        "doPrepare": "Preparami",
+        "doShow": "Apri",
+        "notNow": "Non ora",
+        "fine": "Va bene.",
+        "prepareAsk": "Preparami per il prossimo appuntamento nel mio calendario: che cos’è, dove, con chi e che cosa devo avere pronto."
+      },
+      "ring": {
+        "turnOn": "Avvisa anche a pagina chiusa",
+        "looking": "Controllo se suonano qui…",
+        "on": "Suonano su questo dispositivo anche a pagina chiusa.",
+        "off": "Suonano solo mentre questa pagina è aperta.",
+        "blocked": "Le notifiche di IONEXA sono bloccate. Consentile dal lucchetto accanto all’indirizzo.",
+        "failed": "Le notifiche non si sono attivate. Riprova.",
+        "install": "Su iPhone aggiungi prima IONEXA alla schermata Home e aprilo da lì.",
+        "never": "Questo browser non può suonare a pagina chiusa.",
+        "notSet": "Suonano mentre questa pagina è aperta. Le notifiche a pagina chiusa non sono ancora configurate."
+      }
     }
   },
   "module": {

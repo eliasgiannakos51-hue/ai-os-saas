@@ -21,7 +21,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
  * run inside a press: Safari, and every browser on an iPhone, refuse to speak
  * until the page has spoken once from one. That press is «Start».
  *
- * While it speaks the ears are paused, so it never answers its own sentence.
+ * WHILE IT SPEAKS (2026-12-31): with `over` the ears stay open and everything
+ * they hear goes there, with what is being said, because most of it is its own
+ * voice coming back (lib/assistant/barge.ts tells the two apart). Without it —
+ * a phone, where listening cuts the sound, or a person who turned it off —
+ * they are paused.
+ *
+ * AFTER IT SPOKE the open ears stay open, so an answer given at once is heard
+ * (starting a new session leaves half a second deaf). A sentence that began
+ * while the voice could still be in it goes through `own` first, which leaves
+ * only the person's part.
  */
 
 type Recognition = {
@@ -45,6 +54,8 @@ export type MicProblem = "denied" | "service" | "noMic" | "silence" | "language"
 const PROBLEMS: Record<string, MicProblem> = {
   "not-allowed": "denied", "service-not-allowed": "service", network: "service", "audio-capture": "noMic", "no-speech": "silence", "language-not-supported": "language",
 };
+/** A sentence first heard this soon after the voice ended may still be the voice. */
+const TAIL_MS = 700;
 /** The recogniser has this long to say it started before it counts as dead. */
 const START_WITHIN_MS = 5000;
 
@@ -82,6 +93,10 @@ export function useSpeech(opts: {
   onProblem?: (problem: MicProblem) => void;
   /** A single listen ended and nothing was heard. */
   onQuiet?: () => void;
+  /** Hears what is said over its own voice; null keeps the ears shut while it speaks. */
+  over?: ((text: string, final: boolean, saying: string) => void) | null;
+  /** The person's part of a sentence that may have begun in its own voice; "" for none. */
+  own?: (text: string, saying: string) => string;
 }) {
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
@@ -96,6 +111,10 @@ export function useSpeech(opts: {
   /** 0..1, raised at each spoken word and falling after it; the core moves with it. */
   const beatRef = useRef(0);
   const failures = useRef(0);
+  /** The sentence it is saying and the two before it: an echo arrives late. */
+  const saying = useRef<string[]>([]);
+  /** When the voice last ended by itself. */
+  const quietAt = useRef(-Infinity);
 
   useEffect(() => {
     setSupported(recognitionClass() !== null);
@@ -111,21 +130,29 @@ export function useSpeech(opts: {
   // ------------------------------------------------------------ ears
   const begin = useCallback(() => {
     const Klass = recognitionClass();
-    if (!Klass || speakingRef.current || recRef.current) return;
+    if (!Klass || (speakingRef.current && !optsRef.current.over) || recRef.current) return;
     const rec = new Klass();
     rec.lang = optsRef.current.lang;
     rec.continuous = wantRef.current.continuous;
     rec.interimResults = true;
     let heard = false;
     let problem: MicProblem | null = null;
+    /** When each sentence still being heard was first heard. */
+    const since = new Map<number, number>();
     const watch = window.setTimeout(() => { problem = "service"; rec.abort(); if (recRef.current === rec) rec.onend?.(); }, START_WITHIN_MS);
     rec.onstart = () => { window.clearTimeout(watch); setListening(true); };
     rec.onresult = (e) => {
       window.clearTimeout(watch);
       failures.current = 0;
+      if (recRef.current !== rec) return; // a session already thrown away
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
-        const text = e.results[i][0].transcript.trim();
+        let text = e.results[i][0].transcript.trim();
+        const from = since.get(i) ?? performance.now();
+        if (e.results[i].isFinal) since.delete(i); else since.set(i, from);
+        // Asked again for each piece: the one before may just have silenced it.
+        if (speakingRef.current) { if (text) optsRef.current.over?.(text, e.results[i].isFinal, saying.current.join(" ")); continue; }
+        if (from < quietAt.current + TAIL_MS && optsRef.current.own) text = optsRef.current.own(text, saying.current.join(" "));
         if (e.results[i].isFinal) { if (text) { heard = true; optsRef.current.onFinal(text); } }
         else interim += `${text} `;
       }
@@ -147,7 +174,7 @@ export function useSpeech(opts: {
         return;
       }
       // The browser ends a session after a silence; a continuous listener starts the next one.
-      if (on && continuous && !speakingRef.current) { window.setTimeout(begin, 250); return; }
+      if (on && continuous && (!speakingRef.current || optsRef.current.over)) { window.setTimeout(begin, 250); return; }
       setListening(false);
       if (on && !continuous) { wantRef.current.on = false; if (!heard) optsRef.current.onQuiet?.(); }
     };
@@ -221,7 +248,7 @@ export function useSpeech(opts: {
     q.running = true;
     const run = q.run;
     const resume = wantRef.current.on && wantRef.current.continuous;
-    drop();
+    if (!resume || !optsRef.current.over) drop();
     speakingRef.current = true;
     while (q.run === run) {
       const text = q.items.shift();
@@ -231,6 +258,7 @@ export function useSpeech(opts: {
         continue;
       }
       setCaption({ text, said: 0 });
+      saying.current = [...saying.current.slice(-2), text];
       const url = optsRef.current.studio ? await optsRef.current.studio(text) : null;
       if (q.run !== run) { if (url) URL.revokeObjectURL(url); break; }
       if (url) await playOne(url, text); else await sayOne(text);
@@ -239,8 +267,11 @@ export function useSpeech(opts: {
     q.running = false;
     speakingRef.current = false;
     setCaption(null);
+    const kept = recRef.current !== null && Boolean(optsRef.current.over);
+    if (kept) quietAt.current = performance.now();
+    else drop();
     for (const d of q.done.splice(0)) d();
-    if (resume && wantRef.current.on) window.setTimeout(begin, 250);
+    if (resume && wantRef.current.on) { if (!kept) window.setTimeout(begin, 250); }
     else setListening(false);
   }, [begin, drop, playOne, sayOne]);
 
@@ -254,10 +285,12 @@ export function useSpeech(opts: {
     return q.running ? new Promise((r) => q.done.push(r)) : Promise.resolve();
   }, []);
 
-  /** Silence, now. */
-  const hush = useCallback(() => {
+  /** Silence, now. `mid`: the person is in the middle of a sentence that silenced it, so the ears that heard its beginning stay for the rest. */
+  const hush = useCallback((mid = false) => {
     const q = queue.current;
     const resume = q.running && wantRef.current.on && wantRef.current.continuous;
+    quietAt.current = -Infinity;
+    if (q.running && !mid) drop();
     q.run += 1;
     q.items = [];
     q.closed = true;
@@ -269,7 +302,7 @@ export function useSpeech(opts: {
     setCaption(null);
     for (const d of q.done.splice(0)) d();
     if (resume) window.setTimeout(begin, 250);
-  }, [begin]);
+  }, [begin, drop]);
 
   /** Called from a press: lets this page make sound later, without one. */
   const unlock = useCallback(() => {

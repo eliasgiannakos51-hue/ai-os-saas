@@ -11,7 +11,7 @@ import type { Brain } from "@/components/assistant/use-brain";
 import { cleanAssistantName } from "@/lib/assistant/decide";
 import { ACCENTS, CALL_ME_MAX, CORES, PITCH, RATE, STYLES, TALK_LANGS, cleanCallMe, type AssistantPrefs } from "@/lib/assistant/prefs";
 import { PALETTES } from "@/lib/assistant/theme";
-import { TEAM_LIMITS } from "@/lib/assistant/team";
+import { BIG_TEAM, TEAM_LIMITS } from "@/lib/assistant/team";
 import { ASSISTANT_TIERS, MAKER_TIER, makerVisible } from "@/lib/assistant/tiers";
 
 /** Every language by its own name, so a person finds theirs. */
@@ -67,9 +67,13 @@ export function JarvisSettings({ brain }: { brain: Brain }) {
               <Row key={key} label={`${label} ${prefs[key].toFixed(2)}`}><input type="range" min={range.min} max={range.max} step={0.05} defaultValue={prefs[key]} aria-label={label} onPointerUp={(e) => void save({ [key]: Number(e.currentTarget.value) })} onKeyUp={(e) => void save({ [key]: Number(e.currentTarget.value) })} className="jv-main h-11 w-full accent-current" /></Row>
             ))}
           </div>
-          <Row label={t("set.handsFree")} hint={t("set.handsFreeWhy")}>
-            <button type="button" role="switch" aria-checked={prefs.handsFree} aria-label={t("set.handsFree")} onClick={() => void save({ handsFree: !prefs.handsFree })} data-testid="assistant-handsfree" className="flex h-11 w-16 items-center"><span className={`flex h-7 w-12 items-center rounded-full px-1 ${prefs.handsFree ? "jv-go justify-end" : "jv-raised justify-start"}`}><span className="h-5 w-5 rounded-full bg-current" /></span></button>
-          </Row>
+          <div className="grid gap-5 sm:grid-cols-3">
+            {([["handsFree", t("set.handsFree"), t("set.handsFreeWhy"), "assistant-handsfree"], ["interrupt", t("set.interrupt"), t("set.interruptWhy"), "assistant-interrupt"], ["suggests", t("set.suggests"), t("set.suggestsWhy"), "assistant-suggests"]] as const).map(([key, label, why, testid]) => (
+              <Row key={key} label={label} hint={why}>
+                <button type="button" role="switch" aria-checked={prefs[key]} aria-label={label} onClick={() => void save({ [key]: !prefs[key] })} data-testid={testid} className="flex h-11 w-16 items-center"><span className={`flex h-7 w-12 items-center rounded-full px-1 ${prefs[key] ? "jv-go justify-end" : "jv-raised justify-start"}`}><span className="h-5 w-5 rounded-full bg-current" /></span></button>
+              </Row>
+            ))}
+          </div>
         </Card>
         <Card className="flex flex-col items-center gap-4 text-center lg:self-start">
           <div className="relative h-[230px] w-full"><CoreView drive={brain.drive} phase={brain.phase} prefs={prefs} still /></div>
@@ -85,7 +89,7 @@ export function JarvisSettings({ brain }: { brain: Brain }) {
             <article key={tier} className={`jv-card p-5 ${mine ? "jv-on" : ""}`} data-testid={`assistant-package-${tier}`} data-mine={mine}>
               <header className="mb-3 flex items-center justify-between"><h3 className="text-lg font-bold">{tierName[tier]}</h3>{mine && <span className="jv-go rounded-full px-3 py-1 text-xs">{t("pack.yours")}</span>}</header>
               <ul className="space-y-2.5 text-sm">
-                {[t("pack.agents", { count: limits.agents }), t("pack.searches", { count: limits.searches }), limits.model.includes("haiku") ? t("pack.fast") : t("pack.strong"), t("pack.makes", { list: Object.keys(MAKER_TIER).filter((k) => makerVisible(k, tier)).map((k) => names(k)).join(", ") })].map((x) => <li key={x} className="flex gap-2.5"><Check className="jv-main mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{x}</li>)}
+                {[t("pack.agents", { count: limits.agents }), ...(tier === "ultimate" ? [t("pack.big", { count: BIG_TEAM.agents })] : []), t("pack.searches", { count: limits.searches }), limits.model.includes("haiku") ? t("pack.fast") : t("pack.strong"), t("pack.makes", { list: Object.keys(MAKER_TIER).filter((k) => makerVisible(k, tier)).map((k) => names(k)).join(", ") })].map((x) => <li key={x} className="flex gap-2.5"><Check className="jv-main mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{x}</li>)}
               </ul>
             </article>
           );

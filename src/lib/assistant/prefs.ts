@@ -37,10 +37,14 @@ export type AssistantPrefs = {
   callMe: string;
   /** Keeps listening for its name after Start. */
   handsFree: boolean;
+  /** May be cut off by speaking while it talks (lib/assistant/barge.ts). */
+  interrupt: boolean;
+  /** Brings things up by itself (lib/assistant/nudges.ts). */
+  suggests: boolean;
 };
 
 export const DEFAULT_PREFS: AssistantPrefs = {
-  accent: "cyan", core: "reactor", style: "butler", lang: "auto", rate: 1, pitch: 1, callMe: "", handsFree: true,
+  accent: "cyan", core: "reactor", style: "butler", lang: "auto", rate: 1, pitch: 1, callMe: "", handsFree: true, interrupt: true, suggests: true,
 };
 
 export const RATE = { min: 0.7, max: 1.4 };
@@ -52,6 +56,8 @@ const oneOf = <T extends string>(list: readonly T[], value: unknown, fallback: T
 
 const inside = (value: unknown, { min, max }: { min: number; max: number }, fallback: number): number =>
   typeof value === "number" && Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value * 20) / 20)) : fallback;
+
+const yesNo = (value: unknown, fallback: boolean): boolean => (typeof value === "boolean" ? value : fallback);
 
 /** A name to be called by: letters, spaces, dashes, dots. Anything else is dropped, because it reaches the model's instructions. */
 export function cleanCallMe(raw: unknown): string {
@@ -69,7 +75,9 @@ export function readPrefs(raw: unknown): AssistantPrefs {
     rate: inside(p.rate, RATE, DEFAULT_PREFS.rate),
     pitch: inside(p.pitch, PITCH, DEFAULT_PREFS.pitch),
     callMe: cleanCallMe(p.callMe),
-    handsFree: typeof p.handsFree === "boolean" ? p.handsFree : DEFAULT_PREFS.handsFree,
+    handsFree: yesNo(p.handsFree, DEFAULT_PREFS.handsFree),
+    interrupt: yesNo(p.interrupt, DEFAULT_PREFS.interrupt),
+    suggests: yesNo(p.suggests, DEFAULT_PREFS.suggests),
   };
 }
 

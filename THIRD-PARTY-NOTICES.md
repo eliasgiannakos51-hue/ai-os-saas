@@ -53,6 +53,12 @@ domain. Nothing from the camera leaves the device. The version is held there on
 purpose: later ones send usage figures to Google
 (`scripts/tests/video-background.test.mjs`).
 
+## sysinfo — MIT
+
+The IOWork app reads how busy the computer is (processor, memory and disk
+totals) with the Rust crate `sysinfo`, version 0.37.2, by Guillaume Gomez, MIT
+License (load.rs in the agent crate, `apps/iowork/agent`).
+
 ## Weather — MET Norway, CC BY 4.0
 
 The Assistant's weather (`src/app/api/assistant/weather/route.ts`,

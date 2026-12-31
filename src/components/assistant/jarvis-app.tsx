@@ -16,7 +16,7 @@ import { JarvisAgents } from "@/components/assistant/jarvis-agents";
 import { JarvisComputer, JarvisMemory, JarvisResearch, JarvisStudio, JarvisVision } from "@/components/assistant/jarvis-places";
 import { JarvisSettings } from "@/components/assistant/jarvis-settings";
 import { JarvisFull, PLACES, type PanelId, type Places } from "@/components/assistant/jarvis-full";
-import { MissionsCard, NextCard, SystemCard, TasksCard } from "@/components/assistant/jarvis-cards";
+import { MissionsCard, NextCard, NudgesCard, SystemCard, TasksCard } from "@/components/assistant/jarvis-cards";
 import type { ToolName } from "@/lib/assistant/decide";
 import type { Point } from "@/lib/assistant/gestures";
 import type { AssistantPrefs } from "@/lib/assistant/prefs";
@@ -37,8 +37,8 @@ const NAV: { view: AssistantView; Icon: LucideIcon }[] = [
  * knows and does is use-brain.ts; what each screen draws is the file named
  * after it. The camera's hands are held here, because they work on all of it.
  */
-export function JarvisApp({ initialName, initialPrefs, initialView, tools, toolLabels, tier, unlimited }: {
-  initialName: string; initialPrefs: AssistantPrefs; initialView: AssistantView; tools: ToolName[]; toolLabels: Record<string, string>; tier: AssistantTier; unlimited: boolean;
+export function JarvisApp({ initialName, initialPrefs, initialView, tools, toolLabels, tier, unlimited, vapidPublicKey }: {
+  initialName: string; initialPrefs: AssistantPrefs; initialView: AssistantView; tools: ToolName[]; toolLabels: Record<string, string>; tier: AssistantTier; unlimited: boolean; vapidPublicKey: string | null;
 }) {
   const t = useTranslations("dashboard.assistant");
   const [view, setViewNow] = useState<AssistantView>(initialView);
@@ -57,7 +57,7 @@ export function JarvisApp({ initialName, initialPrefs, initialView, tools, toolL
       done?.catch?.(() => {});
     } catch { /* no fullscreen here */ }
   }, []);
-  const brain = useBrain({ initialName, initialPrefs, tools, toolLabels, tier, unlimited, view, setView, setFull });
+  const brain = useBrain({ initialName, initialPrefs, tools, toolLabels, tier, unlimited, vapidPublicKey, view, setView, setFull });
 
   useEffect(() => {
     if (!full) return;
@@ -192,6 +192,7 @@ export function JarvisApp({ initialName, initialPrefs, initialView, tools, toolL
           </div>
           {view === "home" && (
             <aside className="hidden w-[330px] shrink-0 space-y-4 overflow-y-auto py-3 pe-6 xl:block" data-testid="assistant-side">
+              <NudgesCard brain={brain} />
               <SystemCard brain={brain} /><TasksCard brain={brain} /><MissionsCard brain={brain} onAgents={() => setView("agents")} /><NextCard brain={brain} />
             </aside>
           )}

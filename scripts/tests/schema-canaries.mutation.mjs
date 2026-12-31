@@ -127,9 +127,10 @@ const MUTANTS = [
     file: CANARIES,
     // RE-ANCHORED 2026-12-19 to work_stops: the window slid past
     // automation_run_step_outputs when the IOWork migrations of 2026-12-17/18 landed.
-    from: "  {\n    kind: \"table\",\n    table: \"work_stops\",\n    migration: \"20261217000000_work_stops.sql\",\n",
-    to: "  {\n    kind: \"table\",\n    table: \"work_stops\",\n    migration: \"20261208000000_iowork_chats.sql\",\n",
-    expect: "20261217000000_work_stops.sql",
+    // RE-ANCHORED 2026-12-31 to assistant_tasks: two migrations later work_stops had left it too.
+    from: "  {\n    kind: \"table\",\n    table: \"assistant_tasks\",\n    migration: \"20261231000000_assistant_tasks.sql\",\n",
+    to: "  {\n    kind: \"table\",\n    table: \"assistant_tasks\",\n    migration: \"20261208000000_iowork_chats.sql\",\n",
+    expect: "20261231000000_assistant_tasks.sql",
   },
   {
     // 8b. AND THE CLAUSE THE OLD MUTANT WAS ACTUALLY DRIVING, kept —
@@ -147,12 +148,12 @@ const MUTANTS = [
     // that add nothing a probe can see; pointed at a file that DOES add
     // something, it is a way to make section 3 green by declaring the
     // question uninteresting.
-    // RE-ANCHORED 2026-12-19 to work_stops (the window slid past automation_run_step_outputs); 2026-11-28 to automation_run_step_outputs (the window slid past pending_deletions when two migrations landed); earlier 2026-11-04 to pending_deletions for the same reason as 8:
+    // RE-ANCHORED 2026-12-31 to assistant_tasks; 2026-12-19 to work_stops (the window slid past automation_run_step_outputs); 2026-11-28 to automation_run_step_outputs (the window slid past pending_deletions when two migrations landed); earlier 2026-11-04 to pending_deletions for the same reason as 8:
     // an excuse for a file outside the window is red on the window clause.
     name: "a migration that really does add a table is excused as unprobeable",
     file: GATE,
     from: 'const NOT_PROBEABLE = {',
-    to: 'const NOT_PROBEABLE = {\n  "20261217000000_work_stops.sql": "excused by a mutation, with a reason long enough to clear the length check",',
+    to: 'const NOT_PROBEABLE = {\n  "20261231000000_assistant_tasks.sql": "excused by a mutation, with a reason long enough to clear the length check",',
     expect: "it really adds nothing canaried",
   },
   {

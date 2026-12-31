@@ -18,6 +18,7 @@
  * refuses here too, because it is the same request on the same wire.
  */
 import type { PilotAiPlan } from "@/lib/pilot/ai-plan";
+import { LOAD_FRESH_MS, readLoad, type ComputerLoad } from "@/lib/iowork/load";
 
 /** A computer that asked for work this recently is listening (the IOWork page's own figure). */
 export const LIVE_WITHIN_MS = 90_000;
@@ -27,13 +28,16 @@ const POLL_MS = 1500;
 /** The assistant follows a job for ten minutes; IOWork's page keeps the longer watch. */
 export const FOLLOW_MS = 10 * 60 * 1000;
 
-export type Device = { id: string; label: string };
+/** `load`: how busy it is now (lib/iowork/load.ts); null from an app that does not say, or said it a while ago. */
+export type Device = { id: string; label: string; load?: ComputerLoad | null };
 
 export async function liveDevice(): Promise<Device | null> {
   const res = await fetch("/api/iowork/devices").catch(() => null);
-  const body = res ? ((await res.json().catch(() => null)) as { devices?: { id: string; label: string; last_seen_at: string }[] } | null) : null;
+  const body = res ? ((await res.json().catch(() => null)) as { devices?: { id: string; label: string; last_seen_at: string; load?: unknown; load_at?: string | null }[] } | null) : null;
   const newest = [...(body?.devices ?? [])].sort((a, b) => Date.parse(b.last_seen_at) - Date.parse(a.last_seen_at))[0];
-  return newest && Date.now() - Date.parse(newest.last_seen_at) < LIVE_WITHIN_MS ? { id: newest.id, label: newest.label } : null;
+  if (!newest || Date.now() - Date.parse(newest.last_seen_at) >= LIVE_WITHIN_MS) return null;
+  const fresh = Date.now() - Date.parse(newest.load_at ?? "") < LOAD_FRESH_MS;
+  return { id: newest.id, label: newest.label, load: fresh ? readLoad(newest.load) : null };
 }
 
 export type PlanResult =

@@ -6571,7 +6571,11 @@
         "credits": "Credits",
         "voice": "Stimme",
         "speed": "Antwortzeit",
-        "minutes": "{count} Min."
+        "minutes": "{count} Min.",
+        "cpu": "Prozessor",
+        "memory": "Speicher",
+        "disk": "Festplatte",
+        "busy": "Dein Computer: Prozessor {cpu} %, Speicher {memory} %."
       },
       "check": {
         "brain": "Gehirn",
@@ -6617,7 +6621,8 @@
         "addedAt": "Ich erinnere dich: {title}, {when}.",
         "now": "Es ist Zeit: {title}.",
         "reminders": "Erinnerungen",
-        "rings": "Sie klingeln, solange diese Seite offen ist."
+        "rings": "Sie klingeln, solange diese Seite offen ist.",
+        "push": "Erinnerung"
       },
       "missions": "Pläne",
       "projects": "Projekte",
@@ -6696,7 +6701,9 @@
         "open": "Agenten öffnen",
         "paused": "Pausiert",
         "active": "Aktiv",
-        "failing": "Braucht Aufmerksamkeit"
+        "failing": "Braucht Aufmerksamkeit",
+        "size": "Teamgröße",
+        "bigOnly": "Das große Team gehört zum Paket Ultimate. Ich nehme das übliche."
       },
       "look": {
         "press": "Drücke „Schau auf meinen Bildschirm“ und wähle das Fenster.",
@@ -6803,7 +6810,11 @@
         "test": "Anhören",
         "sample": "Hallo, ich bin {name}. So klinge ich.",
         "saved": "Gespeichert.",
-        "notSaved": "Nicht gespeichert. Versuche es erneut."
+        "notSaved": "Nicht gespeichert. Versuche es erneut.",
+        "interrupt": "Verstummt, wenn du sprichst",
+        "interruptWhy": "Sag seinen Namen oder „stopp“, während er spricht. Am Computer, wenn „hört immer zu“ an ist.",
+        "suggests": "Meldet sich von selbst",
+        "suggestsWhy": "Höchstens alle 15 Minuten, aus dem, was dein Konto schon enthält."
       },
       "pack": {
         "title": "Pakete",
@@ -6813,7 +6824,8 @@
         "fast": "Schnelle Agenten",
         "strong": "Tiefer denkende Agenten",
         "makes": "Erstellt: {list}",
-        "change": "Tarife ansehen"
+        "change": "Tarife ansehen",
+        "big": "Großes Team: {count} Agenten"
       },
       "weatherBy": "Wetter: MET Norway",
       "full": {
@@ -6821,7 +6833,50 @@
         "exit": "Vollbild beenden",
         "camera": "Kamera im Hintergrund"
       },
-      "confirm": "Ausführen"
+      "confirm": "Ausführen",
+      "watch": {
+        "title": "Sag mir, wenn sich etwas ändert",
+        "example": "Worauf wartest du? z. B. dass der Download fertig ist",
+        "any": "alles Wichtige",
+        "go": "Weiter beobachten",
+        "stop": "Beenden",
+        "on": "Ich beobachte. {count} von {most} Blicken.",
+        "started": "Ich beobachte es. Ich sage dir, wenn sich etwas ändert.",
+        "ended": "Ich schaue nicht mehr hin.",
+        "over": "Ich habe {count} Mal hingeschaut und aufgehört. Drücke „Weiter beobachten“, um fortzufahren.",
+        "saw": "Im Bild hat sich etwas geändert.",
+        "question": "Du beobachtest dieses Bild für mich, und es hat sich gerade geändert. Ich warte auf: „{goal}“. Sag mir in ein oder zwei Sätzen, was sich geändert hat und ob es passiert ist.",
+        "cost": "Ein Bild wird nur gesendet, wenn sich etwas ändert: etwa {count} Credits pro Bild, höchstens {most}."
+      },
+      "nudge": {
+        "title": "Vorschläge",
+        "soon": "{count, plural, one {In 1 Minute hast du: {title}.} other {In # Minuten hast du: {title}.}}",
+        "clash": "Zwei Dinge fallen zusammen: {title} und {other}.",
+        "late": "{count, plural, one {Eine Aufgabe ist überfällig: {title}.} other {# Aufgaben sind überfällig. Die erste: {title}.}}",
+        "mail": "{from} wartet auf deine Antwort zu „{title}“.",
+        "failing": "Der Agent {title} schlägt immer wieder fehl.",
+        "action": "{count, plural, one {Eine Aufgabe aus einem Meeting ist fällig: {title}.} other {# Aufgaben aus Meetings sind fällig. Die erste: {title}.}}",
+        "stuck": "Der Plan „{title}“ ist auf halbem Weg stehen geblieben. {count, plural, one {1 Schritt fehlt.} other {# Schritte fehlen.}}",
+        "credits": "{count, plural, one {Du hast noch 1 Credit.} other {Du hast noch # Credits.}}",
+        "askPrepare": "Soll ich dich vorbereiten?",
+        "askShow": "Soll ich es öffnen?",
+        "doPrepare": "Bereite mich vor",
+        "doShow": "Öffnen",
+        "notNow": "Nicht jetzt",
+        "fine": "In Ordnung.",
+        "prepareAsk": "Bereite mich auf den nächsten Termin in meinem Kalender vor: was es ist, wo, mit wem, und was ich bereithalten soll."
+      },
+      "ring": {
+        "turnOn": "Auch bei geschlossener Seite melden",
+        "looking": "Ich prüfe, ob sie hier klingeln…",
+        "on": "Sie klingeln auf diesem Gerät auch bei geschlossener Seite.",
+        "off": "Sie klingeln nur, solange diese Seite offen ist.",
+        "blocked": "Benachrichtigungen von IONEXA sind blockiert. Erlaube sie über das Schloss neben der Adresse.",
+        "failed": "Die Benachrichtigungen ließen sich nicht einschalten. Versuche es noch einmal.",
+        "install": "Füge IONEXA auf dem iPhone zuerst zum Home-Bildschirm hinzu und öffne es von dort.",
+        "never": "Dieser Browser kann bei geschlossener Seite nicht klingeln.",
+        "notSet": "Sie klingeln, solange diese Seite offen ist. Benachrichtigungen bei geschlossener Seite sind noch nicht eingerichtet."
+      }
     }
   },
   "module": {

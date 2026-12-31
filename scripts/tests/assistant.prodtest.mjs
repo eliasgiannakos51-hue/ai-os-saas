@@ -328,6 +328,12 @@ try {
       check(`${D}: ${view} opens, fits, and has its own address`, page.url().endsWith(`?view=${view}`) && (await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1)));
       await page.waitForTimeout(250);
       await shot(page, `jarvis-${D}-${view}`);
+      if (view === "settings") {
+        await tid(page, "assistant-package-premium").scrollIntoViewIfNeeded();
+        await tid(page, "assistant-package-ultimate").scrollIntoViewIfNeeded();
+        await page.waitForTimeout(250);
+        await shot(page, `jarvis-${D}-packages`);
+      }
     }
     check(`${D}: the packages say what each adds, and which is yours`, (await tid(page, "assistant-package-premium").getAttribute("data-mine")) === "true" && (await tid(page, "assistant-package-basic").innerText()).includes("2 agents") && (await tid(page, "assistant-package-ultimate").innerText()).includes("5 agents"));
     await tid(page, "assistant-name").fill("Φρίντεϊ");

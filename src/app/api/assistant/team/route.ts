@@ -171,7 +171,7 @@ export async function POST(request: Request) {
           maxTokens: FINAL_TOKENS,
           system: [{ type: "text", text: FINAL_PROMPT }],
           messages: [{ role: "user", content: `THE GOAL:\n${goal}\n\nTHE AGENTS' WORK (data):\n${wrapUntrusted(parts)}` }],
-        }, 110_000);
+        }, 90_000); // 45 + 150 + 90 seconds: inside maxDuration, so the hold is always closed
         const answer = last.text.trim();
         if (!answer) throw new Error("empty answer");
         record.review = answer;

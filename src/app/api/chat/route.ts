@@ -55,6 +55,7 @@ import type { PlanSlug } from "@/lib/billing/plans";
 import { CHAT_MODEL } from "@/lib/ai-models";
 import { buildCachedSystem, buildCachedMessages } from "@/lib/ai/cached-system";
 import { readWorkMode, workModeInstruction, type WorkMode } from "@/lib/chat/work-modes";
+import { assistantVoiceInstruction, readAssistantVoice, type AssistantVoice } from "@/lib/chat/assistant-voice";
 import { consumeFreeChatMessage, releaseFreeChatMessage } from "@/lib/billing/free-chat-usage";
 import { diagLog } from "@/lib/diag";
 import {
@@ -334,6 +335,7 @@ export async function POST(request: Request) {
     let mentorPreset: string | null;
     let skipClarification = false;
     let workMode: WorkMode | null = null;
+    let assistantVoice: AssistantVoice | null = null;
     let rawAttachments: unknown = undefined;
     let timeZone: string | null = null;
     try {
@@ -361,6 +363,9 @@ export async function POST(request: Request) {
       // The way of working a Home quick action chose
       // (lib/chat/work-modes.ts) — one of four, or none.
       workMode = readWorkMode(body?.workMode);
+      // The Assistant asked, and will say the answer aloud
+      // (components/assistant/use-brain.ts, lib/chat/assistant-voice.ts).
+      assistantVoice = readAssistantVoice(body?.assistant);
       rawAttachments = body?.attachments;
       // The person's time zone, from their browser: what «αύριο» means for
       // a calendar read (lib/integrations/calendar-window.ts). Only a real
@@ -809,6 +814,7 @@ export async function POST(request: Request) {
     // client, and anywhere earlier it would split the cached prefix in
     // five (lib/chat/work-modes.ts).
     const systemDynamicSuffix =
+      assistantVoiceInstruction(assistantVoice) +
       buildEntityMentionPromptAddition(mentionedEntities) + codingContext + deepDive.prompt + workModeInstruction(workMode);
     // Kept as the concatenation of the two halves, unchanged, because
     // every cost estimate below sizes the request with

@@ -2,29 +2,18 @@
 
 import { useEffect, useRef } from "react";
 import { NeuralOrb } from "@/lib/assistant/orb/neural-orb";
-import { OrbParams, resolveOrbState, type HudPhase, type Effort } from "@/lib/assistant/orb/orb-states";
-
-/** IONEXA's blue; the orb (ported red, lib/assistant/orb/neural-orb.ts) is tinted to it. */
-const ACCENT = "#38bdf8";
-
-export type OrbDrive = {
-  phase: HudPhase;
-  /** a tool or a computer job is running */
-  working: boolean;
-  effort: Effort;
-  /** 0..1: the person's voice while listening, the assistant's while speaking */
-  level: number;
-  wakeAt: number;
-  doneAt: number;
-  errorAt: number;
-};
+import { OrbParams, resolveOrbState, type HudPhase } from "@/lib/assistant/orb/orb-states";
+import type { Drive } from "@/components/assistant/use-brain";
 
 /**
- * THE ASSISTANT'S ORB on a square canvas. WebGL2 draws the neural orb; a
- * browser without it gets a soft glowing disc in the same colour, which
- * still breathes with the phase, so the page never shows an empty square.
+ * THE ASSISTANT'S "NEURAL" CORE on a square canvas. WebGL2 draws the neural
+ * orb (ported red, lib/assistant/orb/neural-orb.ts, and tinted to the person's
+ * accent); a browser without it gets a soft glowing disc in the same colour,
+ * which still breathes with the phase, so the page never shows an empty square.
  */
-export function OrbCanvas({ drive }: { drive: React.MutableRefObject<OrbDrive> }) {
+export function OrbCanvas({ drive, phase, working, accent, still }: { drive: React.MutableRefObject<Drive>; phase: HudPhase; working: boolean; accent: string; still: boolean }) {
+  const now = useRef({ phase, working, accent, still });
+  now.current = { phase, working, accent, still };
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const fallbackRef = useRef<HTMLDivElement>(null);
 
@@ -57,19 +46,22 @@ export function OrbCanvas({ drive }: { drive: React.MutableRefObject<OrbDrive> }
       const dt = last ? (ms - last) / 1000 : 0;
       last = ms;
       const d = drive.current;
-      const now = performance.now();
-      const state = resolveOrbState({ now, phase: d.phase, effort: d.effort, tools: d.working ? 1 : 0, wakeAt: d.wakeAt, doneAt: d.doneAt, errorAt: d.errorAt });
+      const at = performance.now();
+      const { phase: p0, working: w0, accent: a0, still: s0 } = now.current;
+      const grown = `scale(${(s0 ? 1 : d.pose.scale).toFixed(3)}) rotate(${(d.pose.yaw * 20).toFixed(1)}deg)`;
+      const state = resolveOrbState({ now: at, phase: p0, effort: "normal", tools: w0 ? 1 : 0, wakeAt: d.wakeAt, doneAt: d.doneAt, errorAt: d.errorAt });
       if (state !== lastState) { lastState = state; since = t; }
       const p = params.step(state, dt);
       if (orb) {
         orb.render({
           t, dt, params: p, stateAge: t - since,
-          amp: d.phase === "speaking" ? d.level : 0,
-          listen: d.phase === "listening" ? d.level : 0,
-          sinceWake: d.wakeAt ? (now - d.wakeAt) / 1000 : Infinity,
-          sinceDone: d.doneAt ? (now - d.doneAt) / 1000 : Infinity,
-          accent: ACCENT,
+          amp: p0 === "speaking" ? d.level : 0,
+          listen: p0 === "listening" ? d.level : 0,
+          sinceWake: (at - d.wakeAt) / 1000,
+          sinceDone: (at - d.doneAt) / 1000,
+          accent: a0,
         });
+        canvas.style.transform = grown;
       } else if (fallbackRef.current) {
         const scale = 1 + 0.04 * Math.sin(t * 1.6) + 0.12 * d.level;
         fallbackRef.current.style.transform = `scale(${scale.toFixed(3)})`;
@@ -90,7 +82,7 @@ export function OrbCanvas({ drive }: { drive: React.MutableRefObject<OrbDrive> }
         ref={fallbackRef}
         hidden
         className="absolute h-1/2 w-1/2 rounded-full"
-        style={{ backgroundColor: ACCENT, opacity: 0.55 }}
+        style={{ backgroundColor: accent, opacity: 0.55 }}
       />
     </div>
   );

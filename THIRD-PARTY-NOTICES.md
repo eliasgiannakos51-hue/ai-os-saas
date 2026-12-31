@@ -40,17 +40,28 @@ Assistant: each person names their own.
 
 ## MediaPipe Tasks Vision — Apache License 2.0, Google
 
-The hand landmarker that reads one hand from the camera: loaded in the browser
-by `src/components/assistant/use-hands.ts`, and placed inside the IOWork app by
-`apps/iowork/desktop/scripts/fetch-hand-tracker.mjs` (version 0.10.14, checked
-against its published checksum). Its model file is fetched from Google's own
-address at run time.
+The hand landmarker that reads both hands from the camera, in the browser, by
+`src/components/assistant/use-hands.ts`; and the same library inside the IOWork
+app, placed there by `apps/iowork/desktop/scripts/fetch-hand-tracker.mjs`
+(version 0.10.14, checked against its published checksum).
 
-The same MediaPipe Tasks Vision library (version 0.10.14) also provides the
-**selfie segmentation** that draws the glowing person outline in the Iron Man
-mode (`src/components/assistant/use-person-glow.ts`): the `selfie_segmenter`
-model is fetched from Google's own address at run time, in the browser, on the
-person's device. Nothing from the camera leaves the device.
+On the web (npm `@mediapipe/tasks-vision`, version 0.10.32 since 2026-12-31) the
+library, the hand model (`public/models/NOTICE-hand-landmarker.txt`) and the
+selfie segmentation model (`public/models/NOTICE-selfie-segmenter.txt`, also used
+by `src/components/assistant/use-person-glow.ts`) are served from IONEXA's own
+domain. Nothing from the camera leaves the device. The version is held there on
+purpose: later ones send usage figures to Google
+(`scripts/tests/video-background.test.mjs`).
+
+## Weather — MET Norway, CC BY 4.0
+
+The Assistant's weather (`src/app/api/assistant/weather/route.ts`,
+`src/lib/assistant/weather.ts`) is from the Norwegian Meteorological Institute
+(api.met.no), licensed CC BY 4.0. The credit is on the screen beside it.
+
+The place comes from the browser's time zone, through the coordinates in the IANA
+time zone database (`src/lib/assistant/zone-coords.ts`), which is in the public
+domain.
 
 ## Not used
 

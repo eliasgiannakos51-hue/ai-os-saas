@@ -150,6 +150,10 @@ const CLASSIFIED = {
     // carries no complete tool_use block: the route answers `no_answer`,
     // releases the hold, and the screen says nothing was charged.
     "src/app/api/pilot/plan/route.ts",
+    // The Assistant's team (2026-12-31): its plan is one forced tool call; its
+    // agents' notes go to the Main agent, whose answer is asked to be short
+    // and holds 3,500 tokens (lib/assistant/team.ts).
+    "src/app/api/assistant/team/route.ts",
     // IOWork's screen step (2026-12-03): 1000 tokens for one forced tool
     // call returning one action and a sentence. A cut reply carries no
     // complete tool_use block: the route answers `no_answer`, releases the

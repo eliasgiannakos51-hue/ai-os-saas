@@ -10,6 +10,7 @@
  *
  * Run: node scripts/tests/video-background.test.mjs
  */
+import { createHash } from "node:crypto";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { loadTs } from "./load-ts.mjs";
 
@@ -73,6 +74,17 @@ check(`the runtime is copied into public${runtime} on every install`, /join\("pu
 check(`the files copied are the ones the package ships (${copied.join(", ")})`, copied.every((f) => existsSync(`node_modules/@mediapipe/tasks-vision/wasm/${f}`)) && copied.includes("vision_wasm_internal.wasm"));
 check("and git does not carry them", /^\/public\/vendor\/mediapipe\/$/m.test(read(".gitignore")));
 check("the segmenter loads from those two paths, nowhere else", /FilesetResolver\.forVisionTasks\(SEGMENTER_RUNTIME\)/.test(lib) && /modelAssetPath: SEGMENTER_MODEL/.test(lib) && !/https?:\/\//.test(lib));
+// 2026-12-31: from 1.3.0 the library posts usage figures to odml.pa.googleapis.com
+// each time a camera or a clip is read, whatever the page asks. Held at the last
+// release without it, and read for the address on every build.
+const visionPkg = JSON.parse(read("package.json")).dependencies["@mediapipe/tasks-vision"];
+check(`the vision library is held at one version (${visionPkg})`, /^\d+\.\d+\.\d+$/.test(visionPkg) && JSON.parse(read("node_modules/@mediapipe/tasks-vision/package.json")).version === visionPkg);
+const bundle = read("node_modules/@mediapipe/tasks-vision/vision_bundle.mjs");
+check(`and nothing in it reports to Google (${bundle.length} characters read)`, bundle.length > 50_000 && !/odml\.pa\.googleapis|googleapis\.com\/v1\/log|play\.googleapis\.com\/log/.test(bundle));
+const hands = code(read("src/components/assistant/use-hands.ts"));
+const handModel = /MODEL = "([^"]+)"/.exec(hands)[1];
+check(`the hands load from our own domain too (${handModel})`, /RUNTIME = "\/vendor\/mediapipe"/.test(hands) && !/https?:\/\//.test(hands) && statSync("public" + handModel).size > 5_000_000);
+check("and that model has its licence notice beside it", /Apache License, Version 2\.0/.test(read("public/models/NOTICE-hand-landmarker.txt")) && read("public/models/NOTICE-hand-landmarker.txt").includes(createHash("sha256").update(readFileSync("public" + handModel)).digest("hex")));
 check("a GPU that fails falls back to the CPU", /return \(await make\("GPU"\)\)[\s\S]{0,80}catch \{\s*return \(await make\("CPU"\)\)/.test(lib));
 check("the runtime loads only when a background is asked for", /await import\("@mediapipe\/tasks-vision"\)/.test(lib) && !/^import .*tasks-vision/m.test(read("src/lib/editing/background.ts")));
 

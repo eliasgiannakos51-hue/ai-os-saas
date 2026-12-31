@@ -150,6 +150,9 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   // Notes (2026-12-03): the person's own notes, and what Pilot wrote there
   // for them (supabase/migrations/20261203000000_user_notes.sql).
   { table: "user_notes", label: "user_notes", scope: "user_content" },
+  // The Assistant's tasks and reminders (2026-12-31), what the person said or
+  // typed to it (supabase/migrations/20261231000000_assistant_tasks.sql).
+  { table: "assistant_tasks", label: "assistant_tasks", scope: "user_content" },
   // voice_live_sessions (FS1, 2026-11-11): one row per live voice call —
   // ids, times and minutes billed, never audio or words; the words are
   // chat_messages. Behind the switch "voice-live".

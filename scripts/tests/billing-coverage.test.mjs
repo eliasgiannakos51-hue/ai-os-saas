@@ -191,6 +191,9 @@ const ROUTED = {
   "src/app/api/pilot/plan/route.ts": {
     note: "Pilot's fallback (2026-12-02): a command its rules do not know becomes one address. A forced tool (open_plan) on Haiku; reserved on the textAction estimate, settled as pilot_plan, released when no tool call comes back. Commands the rules know never reach it.",
   },
+  "src/app/api/assistant/team/route.ts": {
+    note: "The Assistant's team (2026-12-31): a Main agent's plan, up to five agents at the same time, and the Main agent's answer, every one through the route's own ask(), which records onto ONE accumulator. Held on assistantTeam / assistantTeamBasic before the first call, settled as assistant_team on what all of them used, released when no answer comes out — a failed agent does not end the run.",
+  },
   "src/app/api/iowork/device/make/route.ts": {
     note: "IOWork makes a file for the person's computer (2026-12-17, the owner's «Αρχεία, έγγραφα και Office»): Word, PDF and reports through the Documents writer (write-call.ts), Excel and CSV through one forced-tool set_cells call here (lib/sheets/build.ts), PowerPoint through the Slides generator, a logo/poster/diagram (.svg/.png, 2026-12-18) through one forced-tool draw_svg call (lib/iowork/svg.ts) settled as iowork_graphic on the ioworkGraphic estimate. Reserved on THAT maker's own estimate before the model and settled under that maker's own feature (document_generate, sheet_build, presentation_generate) on the DEVICE'S account, with via: iowork_make in the metadata; an unusable answer settles (the tokens were spent), a provider failure releases.",
   },
@@ -808,6 +811,7 @@ for (const [label, file, feature] of [
   ["records/ask", "src/app/api/records/ask/route.ts", "ask_ai_record"],
   ["text-actions", "src/app/api/text-actions/route.ts", "text_action"],
   ["pilot/plan", "src/app/api/pilot/plan/route.ts", "pilot_plan"],
+  ["assistant/team", "src/app/api/assistant/team/route.ts", "assistant_team"],
   ["iowork/device/step", "src/app/api/iowork/device/step/route.ts", "iowork_step"],
   ["iowork/device/research", "src/app/api/iowork/device/research/route.ts", "iowork_research"],
   ["reflection/generate", "src/app/api/reflection/generate/route.ts", "weekly_reflection"],
@@ -1349,6 +1353,7 @@ const ROUTES_THAT_SETTLE = [
   "src/app/api/records/ask/route.ts",
   "src/app/api/text-actions/route.ts",
   "src/app/api/pilot/plan/route.ts",
+  "src/app/api/assistant/team/route.ts",
   "src/app/api/iowork/device/step/route.ts",
   "src/app/api/iowork/device/research/route.ts",
   "src/app/api/documents/[id]/pdf/route.ts",

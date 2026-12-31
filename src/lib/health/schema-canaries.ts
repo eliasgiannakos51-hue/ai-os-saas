@@ -825,4 +825,10 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     migration: "20261203000000_user_notes.sql",
     breaks: "the Notes page cannot load or save a note, and Pilot's «Save to Notes» says the note was not saved",
   },
+  {
+    kind: "table",
+    table: "assistant_tasks",
+    migration: "20261231000000_assistant_tasks.sql",
+    breaks: "the Assistant keeps tasks and reminders on the one device they were said on, and its card says so; no other device shows them",
+  },
 ];

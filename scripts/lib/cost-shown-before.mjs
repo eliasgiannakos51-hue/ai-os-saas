@@ -22,6 +22,12 @@ export const SHOWN_BEFORE = {
     file: "src/components/website-builder/website-builder-workspace.tsx",
     renders: 't("estimatedCost", { count: estimatedCost })',
   },
+  // The Assistant's team (2026-12-31): under the goal, and spoken before a
+  // goal that was itself spoken; both are use-brain.ts's teamPrice.
+  assistantTeam: {
+    file: "src/components/assistant/jarvis-agents.tsx",
+    renders: "<CostEstimateHint credits={brain.teamPrice} />",
+  },
   deepResearch: {
     file: "src/components/research/research-workspace.tsx",
     renders: 't("estimate", { credits: draft.credits })',

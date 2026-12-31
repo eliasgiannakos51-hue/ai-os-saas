@@ -88,6 +88,8 @@ export const FEATURE_MARGIN_GROUPS: Record<string, string> = {
   deep_research: "CREDIT_MARGIN_DEEP_RESEARCH",
   research_plan: "CREDIT_MARGIN_DEEP_RESEARCH",
   agent_run: "CREDIT_MARGIN_AGENT_RUN",
+  // The Assistant's team is agents working, priced as agents working.
+  assistant_team: "CREDIT_MARGIN_AGENT_RUN",
   scheduled_agent_run: "CREDIT_MARGIN_AGENT_RUN",
   // The clarifying-questions pre-check rounds, split out of their parent
   // feature so a €0.001 row and a €0.03 row stop being averaged together
@@ -242,6 +244,8 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   discordPlan: "discord_plan",
   agentBuild: "agent_build",
   agentRun: "agent_run",
+  assistantTeam: "assistant_team",
+  assistantTeamBasic: "assistant_team",
   // Voice. Both settle under one feature so CREDIT_MARGIN_VOICE governs
   // speech in and speech out together — they are the same product
   // decision, and a per-direction key would let one drift.

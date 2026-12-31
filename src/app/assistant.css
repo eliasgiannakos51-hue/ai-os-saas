@@ -1,0 +1,66 @@
+/*
+ * THE ASSISTANT'S OWN SURFACES (the owner's three pictures, 2026-12-31):
+ * near-black blue, thin borders, one accent. Imported by
+ * components/assistant/jarvis-app.tsx only, and every rule is under .jv, so
+ * nothing here reaches another screen. The accent's channels come from
+ * lib/assistant/theme.ts (assistantVars).
+ */
+.jv {
+  --jv-ground: 7 11 18;
+  --jv-card: 13 19 29;
+  --jv-raised: 20 28 41;
+  --jv-line: 38 50 68;
+  --jv-text: 236 242 250;
+  --jv-soft: 156 170 190;
+  background-color: rgb(var(--jv-ground));
+  color: rgb(var(--jv-text));
+}
+.jv-ground { background-color: rgb(var(--jv-ground)); }
+.jv-press { border: 1px solid transparent; }
+.jv-card { background-color: rgb(var(--jv-card) / 0.82); border: 1px solid rgb(var(--jv-line)); border-radius: 14px; }
+.jv-raised { background-color: rgb(var(--jv-raised)); border: 1px solid rgb(var(--jv-line)); }
+.jv-line { border-color: rgb(var(--jv-line)); }
+.jv-rail { border-bottom: 1px solid rgb(var(--jv-line)); }
+@media (min-width: 768px) { .jv-rail { border-bottom: 0; border-inline-end: 1px solid rgb(var(--jv-line)); } }
+.jv-top { border-top: 1px solid rgb(var(--jv-line)); }
+.jv-bottom { border-bottom: 1px solid rgb(var(--jv-line)); }
+.jv-soft { color: rgb(var(--jv-soft)); }
+.jv-main { color: rgb(var(--jv-main)); }
+.jv-hot { color: rgb(var(--jv-hot)); }
+.jv-press { transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease; }
+.jv-press:hover:not(:disabled) { background-color: rgb(var(--jv-raised)); border-color: rgb(var(--jv-main) / 0.55); }
+.jv-press:focus-visible, .jv :is(button, a, input, textarea, select):focus-visible { outline: 2px solid rgb(var(--jv-main)); outline-offset: 2px; }
+.jv-on { border-width: 1px; border-style: solid; background-color: rgb(var(--jv-main) / 0.13); border-color: rgb(var(--jv-main) / 0.6); color: rgb(var(--jv-text)); }
+.jv-go { background-color: rgb(var(--jv-main)); color: rgb(var(--jv-ink)); font-weight: 600; transition: opacity 140ms ease; }
+.jv-go:hover:not(:disabled) { opacity: 0.88; }
+.jv-go:disabled { opacity: 0.4; }
+.jv-bar { background-color: rgb(var(--jv-line)); border-radius: 999px; overflow: hidden; }
+.jv-fill { background-color: rgb(var(--jv-main)); height: 100%; border-radius: 999px; transition: width 500ms ease; }
+.jv-dot { width: 8px; height: 8px; border-radius: 999px; flex-shrink: 0; background-color: rgb(var(--jv-soft) / 0.6); }
+.jv-dot[data-level="ok"] { background-color: rgb(52 211 153); }
+.jv-dot[data-level="warn"] { background-color: rgb(251 191 36); }
+.jv-dot[data-level="bad"] { background-color: rgb(248 113 113); }
+.jv-dot[data-level="busy"] { background-color: rgb(var(--jv-main)); animation: jv-breathe 1.3s ease-in-out infinite; }
+.jv-field { background-color: rgb(var(--jv-ground)); border: 1px solid rgb(var(--jv-line)); border-radius: 12px; color: rgb(var(--jv-text)); }
+.jv-field::placeholder { color: rgb(var(--jv-soft)); }
+.jv-field:focus-within { border-color: rgb(var(--jv-main) / 0.7); }
+.jv-field select, select.jv-field { color-scheme: dark; }
+.jv-ring { transform: rotate(-90deg); }
+.jv-ring circle { fill: none; stroke-width: 7; stroke: rgb(var(--jv-line)); }
+.jv-ring circle + circle { stroke: rgb(var(--jv-main)); stroke-linecap: round; transition: stroke-dashoffset 600ms ease; }
+.jv-wire { fill: none; stroke: rgb(var(--jv-line)); stroke-width: 2; }
+.jv-wire[data-on="1"] { stroke: rgb(var(--jv-main)); stroke-dasharray: 7 7; animation: jv-flow 700ms linear infinite; }
+.jv-wire[data-on="2"] { stroke: rgb(52 211 153 / 0.75); }
+.jv-mark { border: 3px solid rgb(var(--jv-main)); border-radius: 999px; outline: 4px solid rgb(var(--jv-main) / 0.14); }
+.jv-said { color: rgb(var(--jv-text)); }
+.jv-unsaid { color: rgb(var(--jv-soft) / 0.75); }
+.jv-in { animation: jv-in 260ms ease both; }
+.jv-over { background-color: rgb(var(--jv-ground) / 0.72); border: 1px solid rgb(var(--jv-line) / 0.9); border-radius: 14px; }
+.jv ::-webkit-scrollbar { width: 8px; height: 8px; }
+.jv ::-webkit-scrollbar-thumb { background-color: rgb(var(--jv-line)); border-radius: 999px; }
+@keyframes jv-breathe { 50% { opacity: 0.35; } }
+@keyframes jv-flow { to { stroke-dashoffset: -14; } }
+@keyframes jv-in { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) {
+  .jv *, .jv *::before { animation: none !important; transition: none !important; }
+}

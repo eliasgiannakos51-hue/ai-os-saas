@@ -1,24 +1,34 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 /**
  * EARS AND VOICE FOR THE ASSISTANT, from the browser itself.
  *
- * Ears: the browser's own speech recognition (Chrome, Edge, Safari) —
- * free, live, and the only kind that can listen for a name between turns.
- * Where a browser has none, `supported` is false and the shell records a
- * clip for api/voice/transcribe instead (components/voice/use-recorder.ts).
+ * Ears: the browser's own speech recognition (Chrome, Edge, Safari) — free,
+ * live, and the only kind that can listen for a name between turns. Where a
+ * browser has none, `supported` is false and the brain records a clip for
+ * api/voice/transcribe instead (components/voice/use-recorder.ts).
  *
- * Voice: the browser's own speech in the page's language. It costs
- * nothing and starts at once; while it speaks the ears are paused, so the
- * assistant never hears itself and answers its own sentence.
+ * EVERY WAY THE EARS CAN FAIL IS SAID (2026-12-31). Until then only a refused
+ * permission was reported: a browser whose recogniser could not reach its
+ * service ("network"), found no microphone ("audio-capture"), heard nothing
+ * ("no-speech") or never answered at all said nothing, and the page stayed on
+ * «Ακούει» for ever — the owner's «ούτε να του μιλήσεις δεν μπορείς».
+ *
+ * Voice: the browser's own speech, a sentence at a time (lib/assistant/speakable.ts),
+ * so the first is heard while the rest is still being written. unlock() has to
+ * run inside a press: Safari, and every browser on an iPhone, refuse to speak
+ * until the page has spoken once from one. That press is «Start».
+ *
+ * While it speaks the ears are paused, so it never answers its own sentence.
  */
 
 type Recognition = {
   lang: string;
   continuous: boolean;
   interimResults: boolean;
+  onstart: (() => void) | null;
   onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null;
   onend: (() => void) | null;
   onerror: ((e: { error: string }) => void) | null;
@@ -27,158 +37,260 @@ type Recognition = {
   abort: () => void;
 };
 
+/** denied: the person or the browser refused the microphone. service: this
+ *  browser's recogniser is off, unreachable or does not answer. noMic: there is
+ *  no microphone. silence: nothing was heard. language: it cannot hear this one. */
+export type MicProblem = "denied" | "service" | "noMic" | "silence" | "language";
+
+const PROBLEMS: Record<string, MicProblem> = {
+  "not-allowed": "denied", "service-not-allowed": "service", network: "service", "audio-capture": "noMic", "no-speech": "silence", "language-not-supported": "language",
+};
+/** The recogniser has this long to say it started before it counts as dead. */
+const START_WITHIN_MS = 5000;
+
 function recognitionClass(): (new () => Recognition) | null {
   if (typeof window === "undefined") return null;
   const w = window as unknown as { SpeechRecognition?: new () => Recognition; webkitSpeechRecognition?: new () => Recognition };
   return w.SpeechRecognition ?? w.webkitSpeechRecognition ?? null;
 }
 
+const LANG_TAGS: Record<string, string> = { el: "el-GR", en: "en-US", de: "de-DE", fr: "fr-FR", es: "es-ES", it: "it-IT", pt: "pt-PT", nl: "nl-NL", tr: "tr-TR", ar: "ar-SA", ja: "ja-JP", zh: "zh-CN" };
 /** The speech-recognition language for an IONEXA locale. */
 export function speechLang(locale: string): string {
-  const map: Record<string, string> = { el: "el-GR", en: "en-US", de: "de-DE", fr: "fr-FR", es: "es-ES", it: "it-IT", pt: "pt-PT", nl: "nl-NL", tr: "tr-TR", ar: "ar-SA", ja: "ja-JP", zh: "zh-CN" };
-  return map[locale] ?? "en-US";
+  return LANG_TAGS[locale] ?? "en-US";
 }
 
-export function useSpeech(locale: string, handlers: { onFinal: (text: string) => void; onInterim?: (text: string) => void; onDenied?: (kind: "denied" | "service") => void }) {
+/** The browser's best voice for a language: a natural one before a plain one, on this device before over the network. */
+export function bestVoice(voices: readonly SpeechSynthesisVoice[], lang: string): SpeechSynthesisVoice | null {
+  const same = (a: string, b: string) => a.replace("_", "-").localeCompare(b, "en", { sensitivity: "base" }) === 0;
+  const fit = voices.filter((v) => same(v.lang.slice(0, 2), lang.slice(0, 2)));
+  const score = (v: SpeechSynthesisVoice) => (same(v.lang, lang) ? 4 : 0) + (/natural|premium|enhanced|neural|siri/i.test(v.name) ? 3 : 0) + (/google/i.test(v.name) ? 1 : 0);
+  return [...fit].sort((a, b) => score(b) - score(a))[0] ?? null;
+}
+
+export type Caption = { text: string; /** how many characters of it have been said */ said: number } | null;
+/** Fetches a sentence in the studio voice; null when it cannot, and the browser's own is used. */
+type StudioVoice = (text: string) => Promise<string | null>;
+
+export function useSpeech(opts: {
+  lang: string;
+  rate: number;
+  pitch: number;
+  studio: StudioVoice | null;
+  onFinal: (text: string) => void;
+  onInterim?: (text: string) => void;
+  onProblem?: (problem: MicProblem) => void;
+  /** A single listen ended and nothing was heard. */
+  onQuiet?: () => void;
+}) {
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
+  const [caption, setCaption] = useState<Caption>(null);
+  const [hasVoice, setHasVoice] = useState<boolean | null>(null);
+  const optsRef = useRef(opts);
+  optsRef.current = opts;
   const recRef = useRef<Recognition | null>(null);
   /** Listening wanted: keeps a continuous session alive across the browser's own pauses. */
   const wantRef = useRef<{ on: boolean; continuous: boolean }>({ on: false, continuous: false });
-  const handlersRef = useRef(handlers);
-  handlersRef.current = handlers;
   const speakingRef = useRef(false);
+  /** 0..1, raised at each spoken word and falling after it; the core moves with it. */
+  const beatRef = useRef(0);
+  const failures = useRef(0);
 
   useEffect(() => {
     setSupported(recognitionClass() !== null);
-  }, []);
+    const synth = window.speechSynthesis as SpeechSynthesis | undefined;
+    if (!synth) { setHasVoice(false); return; }
+    // The list arrives late in Chrome: asked now, and again when it says so.
+    const look = () => { const all = synth.getVoices(); if (all.length > 0) setHasVoice(bestVoice(all, opts.lang) !== null); };
+    look();
+    synth.addEventListener?.("voiceschanged", look);
+    return () => synth.removeEventListener?.("voiceschanged", look);
+  }, [opts.lang]);
 
+  // ------------------------------------------------------------ ears
   const begin = useCallback(() => {
     const Klass = recognitionClass();
-    if (!Klass || speakingRef.current) return;
+    if (!Klass || speakingRef.current || recRef.current) return;
     const rec = new Klass();
-    rec.lang = speechLang(locale);
+    rec.lang = optsRef.current.lang;
     rec.continuous = wantRef.current.continuous;
     rec.interimResults = true;
+    let heard = false;
+    let problem: MicProblem | null = null;
+    const watch = window.setTimeout(() => { problem = "service"; rec.abort(); if (recRef.current === rec) rec.onend?.(); }, START_WITHIN_MS);
+    rec.onstart = () => { window.clearTimeout(watch); setListening(true); };
     rec.onresult = (e) => {
+      window.clearTimeout(watch);
+      failures.current = 0;
       let interim = "";
       for (let i = e.resultIndex; i < e.results.length; i++) {
-        const r = e.results[i];
-        const text = r[0].transcript.trim();
-        if (r.isFinal) { if (text) handlersRef.current.onFinal(text); }
+        const text = e.results[i][0].transcript.trim();
+        if (e.results[i].isFinal) { if (text) { heard = true; optsRef.current.onFinal(text); } }
         else interim += `${text} `;
       }
-      handlersRef.current.onInterim?.(interim.trim());
+      optsRef.current.onInterim?.(interim.trim());
     };
-    rec.onerror = (e) => {
-      if (e.error === "not-allowed" || e.error === "service-not-allowed") {
-        wantRef.current.on = false;
-        // "not-allowed": the person (or the site) refused the microphone.
-        // "service-not-allowed": the browser's own recogniser is off (Safari
-        // with Dictation off, a managed Chrome) — the mic itself may be fine.
-        handlersRef.current.onDenied?.(e.error === "not-allowed" ? "denied" : "service");
-      }
-    };
+    rec.onerror = (e) => { if (e.error !== "aborted") problem = PROBLEMS[e.error] ?? "service"; };
     rec.onend = () => {
+      window.clearTimeout(watch);
+      if (recRef.current !== rec) return; // replaced or stopped by us
       recRef.current = null;
+      const { on, continuous } = wantRef.current;
+      if (problem && problem !== "silence") {
+        // A dropped line comes back by itself twice; after that it is said.
+        failures.current += 1;
+        if (problem === "service" && on && continuous && failures.current <= 2) { window.setTimeout(begin, 800 * failures.current); return; }
+        wantRef.current.on = false;
+        setListening(false);
+        optsRef.current.onProblem?.(problem);
+        return;
+      }
       // The browser ends a session after a silence; a continuous listener starts the next one.
-      if (wantRef.current.on && wantRef.current.continuous && !speakingRef.current) window.setTimeout(begin, 250);
-      else setListening(false);
-    };
-    try {
-      rec.start();
-      recRef.current = rec;
-      setListening(true);
-    } catch {
+      if (on && continuous && !speakingRef.current) { window.setTimeout(begin, 250); return; }
       setListening(false);
-    }
-  }, [locale]);
+      if (on && !continuous) { wantRef.current.on = false; if (!heard) optsRef.current.onQuiet?.(); }
+    };
+    recRef.current = rec;
+    try { rec.start(); } catch { window.clearTimeout(watch); recRef.current = null; setListening(false); optsRef.current.onProblem?.("service"); }
+  }, []);
+
+  const drop = useCallback(() => {
+    const rec = recRef.current;
+    recRef.current = null;
+    try { rec?.abort(); } catch { /* already over */ }
+  }, []);
 
   const listen = useCallback((continuous: boolean) => {
     wantRef.current = { on: true, continuous };
-    recRef.current?.abort();
+    failures.current = 0;
+    drop();
     begin();
-  }, [begin]);
+  }, [begin, drop]);
 
   const stopListening = useCallback(() => {
     wantRef.current.on = false;
-    recRef.current?.stop();
-    recRef.current = null;
+    drop();
     setListening(false);
-  }, []);
+  }, [drop]);
 
+  // ------------------------------------------------------------ voice
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const urlRef = useRef<string | null>(null);
+  const utterRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const queue = useRef<{ items: string[]; closed: boolean; running: boolean; run: number; done: (() => void)[] }>({ items: [], closed: true, running: false, run: 0, done: [] });
 
-  const hush = useCallback(() => {
-    if (typeof window !== "undefined") window.speechSynthesis?.cancel();
-    if (audioRef.current) { audioRef.current.pause(); audioRef.current = null; }
+  /** One sentence in the browser's voice; resolves when it ended, was cut, or never reported back. */
+  const sayOne = useCallback((text: string): Promise<void> => new Promise((resolve) => {
+    const synth = window.speechSynthesis as SpeechSynthesis | undefined;
+    if (!synth) return resolve();
+    const u = new SpeechSynthesisUtterance(text);
+    utterRef.current = u; // kept: a collected utterance never says it ended
+    const { lang, rate, pitch } = optsRef.current;
+    u.lang = lang; u.rate = rate; u.pitch = pitch;
+    const voice = bestVoice(synth.getVoices(), lang);
+    if (voice) u.voice = voice;
+    let over = false;
+    const end = () => { if (over) return; over = true; window.clearTimeout(guard); resolve(); };
+    const guard = window.setTimeout(end, 2500 + (text.length * 110) / rate);
+    u.onboundary = (e) => { beatRef.current = 1; setCaption({ text, said: Math.min(text.length, e.charIndex + (e.charLength || 4)) }); };
+    u.onend = end;
+    u.onerror = end;
+    synth.resume(); // Chrome can be left paused by an earlier cancel
+    synth.speak(u);
+  }), []);
+
+  /** One sentence as a clip from the studio voice. */
+  const playOne = useCallback((url: string, text: string): Promise<void> => new Promise((resolve) => {
+    const a = audioRef.current ?? new Audio();
+    audioRef.current = a;
+    urlRef.current = url;
+    let over = false;
+    const end = () => { if (over) return; over = true; window.clearTimeout(guard); a.onended = a.onerror = a.ontimeupdate = null; URL.revokeObjectURL(url); resolve(); };
+    const guard = window.setTimeout(end, 60_000);
+    a.ontimeupdate = () => { beatRef.current = 0.9; if (a.duration > 0) setCaption({ text, said: Math.round((text.length * a.currentTime) / a.duration) }); };
+    a.onended = end;
+    a.onerror = end;
+    a.src = url;
+    a.play().catch(end);
+  }), []);
+
+  const pump = useCallback(async () => {
+    const q = queue.current;
+    if (q.running) return;
+    q.running = true;
+    const run = q.run;
+    const resume = wantRef.current.on && wantRef.current.continuous;
+    drop();
+    speakingRef.current = true;
+    while (q.run === run) {
+      const text = q.items.shift();
+      if (text === undefined) {
+        if (q.closed) break;
+        await new Promise((r) => window.setTimeout(r, 40));
+        continue;
+      }
+      setCaption({ text, said: 0 });
+      const url = optsRef.current.studio ? await optsRef.current.studio(text) : null;
+      if (q.run !== run) { if (url) URL.revokeObjectURL(url); break; }
+      if (url) await playOne(url, text); else await sayOne(text);
+    }
+    if (q.run !== run) return; // hushed: hush() has already tidied up
+    q.running = false;
     speakingRef.current = false;
-    setSpeaking(false);
+    setCaption(null);
+    for (const d of q.done.splice(0)) d();
+    if (resume && wantRef.current.on) window.setTimeout(begin, 250);
+    else setListening(false);
+  }, [begin, drop, playOne, sayOne]);
+
+  /** Start saying something whose end is not known yet. */
+  const open = useCallback(() => { queue.current.closed = false; void pump(); }, [pump]);
+  const push = useCallback((parts: string[]) => { queue.current.items.push(...parts); }, []);
+  /** No more is coming; resolves when the last of it was said or cut off. */
+  const close = useCallback((): Promise<void> => {
+    const q = queue.current;
+    q.closed = true;
+    return q.running ? new Promise((r) => q.done.push(r)) : Promise.resolve();
   }, []);
 
-  /**
-   * The ears pause while the assistant speaks and come back as they were, so
-   * it never hears itself. `start` begins the playback (a browser utterance or
-   * an audio clip) and calls `done` when it ends; `estMs` is the fallback
-   * timer for a playback that never reports its end.
-   */
-  const speakWrap = useCallback((start: (done: () => void) => void, estMs: number): Promise<void> => {
-    return new Promise((resolve) => {
-      const resume = wantRef.current.on && wantRef.current.continuous;
-      recRef.current?.abort();
-      recRef.current = null;
-      speakingRef.current = true;
-      setSpeaking(true);
-      let finished = false;
-      const done = () => {
-        if (finished) return;
-        finished = true;
-        window.clearTimeout(guard);
-        speakingRef.current = false;
-        setSpeaking(false);
-        if (resume && wantRef.current.on) window.setTimeout(begin, 200);
-        resolve();
-      };
-      const guard = window.setTimeout(done, estMs);
-      try { start(done); } catch { done(); }
-    });
+  /** Silence, now. */
+  const hush = useCallback(() => {
+    const q = queue.current;
+    const resume = q.running && wantRef.current.on && wantRef.current.continuous;
+    q.run += 1;
+    q.items = [];
+    q.closed = true;
+    q.running = false;
+    speakingRef.current = false;
+    window.speechSynthesis?.cancel();
+    audioRef.current?.pause();
+    audioRef.current?.onended?.(new Event("ended"));
+    setCaption(null);
+    for (const d of q.done.splice(0)) d();
+    if (resume) window.setTimeout(begin, 250);
   }, [begin]);
 
-  /** Says it aloud with the browser's own voice; resolves when done or cut off. */
-  const say = useCallback((text: string): Promise<void> => {
-    const synth = typeof window !== "undefined" ? window.speechSynthesis : undefined;
-    if (!synth || !text.trim()) return Promise.resolve();
-    return speakWrap((done) => {
-      synth.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      const lang = speechLang(locale);
-      u.lang = lang;
-      const voice = synth.getVoices().find((v) => v.lang === lang) ?? synth.getVoices().find((v) => v.lang.startsWith(lang.slice(0, 2)));
-      if (voice) u.voice = voice;
-      u.onend = done;
-      u.onerror = done;
-      synth.speak(u);
-    }, Math.min(30_000, 1500 + text.length * 90));
-  }, [speakWrap, locale]);
-
-  /** Plays a ready audio clip (the high-quality voice from api/voice/speak). */
-  const playClip = useCallback((url: string, estMs = 30_000): Promise<void> => {
-    return speakWrap((done) => {
-      const a = new Audio(url);
+  /** Called from a press: lets this page make sound later, without one. */
+  const unlock = useCallback(() => {
+    try {
+      const synth = window.speechSynthesis as SpeechSynthesis | undefined;
+      if (synth) { synth.cancel(); const u = new SpeechSynthesisUtterance(" "); u.volume = 0; synth.speak(u); }
+      const a = audioRef.current ?? new Audio();
       audioRef.current = a;
-      a.onended = () => { audioRef.current = null; done(); };
-      a.onerror = () => { audioRef.current = null; done(); };
-      void a.play().catch(() => { audioRef.current = null; done(); });
-    }, estMs);
-  }, [speakWrap]);
+      a.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+      void a.play().catch(() => {});
+    } catch { /* a browser with no sound at all still shows its words */ }
+  }, []);
 
   useEffect(() => () => {
     wantRef.current.on = false;
-    recRef.current?.abort();
-    if (audioRef.current) audioRef.current.pause();
+    queue.current.run += 1;
+    drop();
+    audioRef.current?.pause();
     if (typeof window !== "undefined") window.speechSynthesis?.cancel();
-  }, []);
+  }, [drop]);
 
-  return { supported, listening, speaking, listen, stopListening, say, playClip, hush };
+  return useMemo(() => ({ supported, listening, caption, hasVoice, beatRef, listen, stopListening, open, push, close, hush, unlock }),
+    [supported, listening, caption, hasVoice, listen, stopListening, open, push, close, hush, unlock]);
 }

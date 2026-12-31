@@ -123,3 +123,33 @@ jobs:
           gh release create iowork-test dist/* --prerelease --target "${{ github.sha }}" \
             --title "IOWork — test build (unsigned, owner only)" \
             --notes "Unsigned test build of ${{ github.sha }}. Mac: open the .dmg, drag IOWork to Applications, then right-click IOWork → Open (once). Windows: run the setup; if SmartScreen appears, More info → Run anyway. Not for customers (docs/IOWORK-SECURITY-PLAN.md §9)."
+
+  # A build that fails publishes nothing, and nothing said so: from 2026-12-29
+  # to 2026-12-31 the owner kept downloading the app of 2026-12-19. One issue
+  # is opened, and closed by the next app that comes out.
+  report:
+    name: say so when no new app came out
+    needs: [build, publish]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Open or close the issue
+        timeout-minutes: 3
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: "IOWork: no new app came out"
+          PUBLISHED: ${{ needs.publish.result == 'success' }}
+          RUN: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          open=$(gh issue list --state open --limit 100 --json number,title --jq '[.[] | select(.title == env.TITLE)][0].number // empty')
+          if [ "$PUBLISHED" = "true" ]; then
+            if [ -n "$open" ]; then gh issue close "$open" --comment "A new app came out: $RUN"; fi
+          elif [ -n "$open" ]; then
+            gh issue comment "$open" --body "Again: $RUN"
+          else
+            gh issue create --title "$TITLE" --body "The app for download is still the old one, on Mac and Windows both. What stopped it: $RUN"
+          fi

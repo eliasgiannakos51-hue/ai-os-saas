@@ -120,10 +120,16 @@ export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" 
     setLines((all) => [...all.slice(-40), { id, who, text }]);
   }, []);
 
+  // When the browser's own recogniser refuses, the server's transcription
+  // (the recorder below) takes over if this deployment has it; the ref is
+  // filled once the recorder exists, further down.
+  const micFallback = useRef<() => void>(() => {});
+  const [recorderMode, setRecorderMode] = useState(false);
   const speech = useSpeech(locale, {
     onFinal: (text) => { setInterim(""); handleRef.current(text, true); },
     onInterim: (text) => setInterim(text),
-    onDenied: () => setNotice(t("noMic")),
+    // A refusal says WHICH refusal and what to press — not «no microphone».
+    onDenied: (kind) => (kind === "service" ? micFallback.current() : setNotice(t("micDenied"))),
   });
 
   const rest = useCallback(() => setPhase(alwaysOn ? "sleeping" : "idle"), [alwaysOn]);
@@ -326,10 +332,20 @@ export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" 
   });
 
   const canRecord = voice.transcribeAvailable;
+  micFallback.current = () => {
+    if (canRecord) {
+      setRecorderMode(true);
+      void recorder.start();
+      setPhase("listening");
+    } else {
+      setNotice(t("micService"));
+      rest();
+    }
+  };
   const talk = () => {
     setNotice(null);
     if (phase === "speaking") speech.hush();
-    if (speech.supported) {
+    if (speech.supported && !recorderMode) {
       if (speech.listening && !alwaysOn) { speech.stopListening(); rest(); return; }
       speech.listen(false);
       setPhase("listening");
@@ -483,7 +499,6 @@ export function AssistantShell({ initialName, tools, toolLabels, tier = "basic" 
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
-            <p className="text-xs text-muted">{t("subtitle")}</p>
           </div>
           <div className="flex items-center gap-1">
           <button type="button" onClick={enterImmersive} aria-label={t("immersive.enter")} title={t("immersive.enter")} data-testid="assistant-immersive" className="rounded-item p-2 text-muted hover:bg-panel-hover hover:text-foreground">

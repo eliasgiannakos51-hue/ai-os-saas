@@ -148,6 +148,14 @@ export function Sidebar({
     return key ? t(`items.${key}`) : item.label;
   };
 
+  // THE ASSISTANT IS A FULL SCREEN (the owner, 2026-12-31: «πάνω αριστερά
+  // έχει All tools — βγάλ' τα να μην φαίνονται»). On its page the rail is not
+  // drawn at all, so the Assistant takes the whole width like a JARVIS
+  // screen; the top bar stays (search, Make anything, the account), and on a
+  // phone the bottom bar does. Every hook above has already run, so returning
+  // here keeps the hook order the same on every page.
+  if (pathname === "/dashboard/assistant" || pathname.startsWith("/dashboard/assistant/")) return null;
+
   const row = (href: string, label: string, Icon: LucideIcon, isActive: boolean, extra?: React.ReactNode) => {
     const link = (
       <Link

@@ -39,7 +39,7 @@ export function speechLang(locale: string): string {
   return map[locale] ?? "en-US";
 }
 
-export function useSpeech(locale: string, handlers: { onFinal: (text: string) => void; onInterim?: (text: string) => void; onDenied?: () => void }) {
+export function useSpeech(locale: string, handlers: { onFinal: (text: string) => void; onInterim?: (text: string) => void; onDenied?: (kind: "denied" | "service") => void }) {
   const [supported, setSupported] = useState(false);
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
@@ -74,7 +74,10 @@ export function useSpeech(locale: string, handlers: { onFinal: (text: string) =>
     rec.onerror = (e) => {
       if (e.error === "not-allowed" || e.error === "service-not-allowed") {
         wantRef.current.on = false;
-        handlersRef.current.onDenied?.();
+        // "not-allowed": the person (or the site) refused the microphone.
+        // "service-not-allowed": the browser's own recogniser is off (Safari
+        // with Dictation off, a managed Chrome) — the mic itself may be fine.
+        handlersRef.current.onDenied?.(e.error === "not-allowed" ? "denied" : "service");
       }
     };
     rec.onend = () => {

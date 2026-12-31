@@ -6455,7 +6455,6 @@
     },
     "assistant": {
       "title": "Assistente",
-      "subtitle": "Parlagli. Apre strumenti, crea, cerca e lavora sul tuo computer.",
       "nameLabel": "Come deve chiamarsi?",
       "namePlaceholder": "es. Max",
       "nameSave": "Salva",
@@ -6542,7 +6541,9 @@
         "on": "Bagliore",
         "off": "Bagliore"
       },
-      "make": "Crea"
+      "make": "Crea",
+      "micDenied": "Il microfono è bloccato per questa pagina. Clicca il lucchetto accanto all'indirizzo → Microfono: Consenti, poi ricarica.",
+      "micService": "Il riconoscimento vocale di questo browser è disattivato. Su Mac in Safari: Impostazioni di Sistema → Tastiera → Dettatura: attiva — oppure apri IONEXA in Chrome. Puoi anche scrivere qui sotto."
     }
   },
   "module": {

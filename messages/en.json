@@ -6455,7 +6455,6 @@
     },
     "assistant": {
       "title": "Assistant",
-      "subtitle": "Talk to it. It opens tools, makes things, searches and works on your computer.",
       "nameLabel": "What should it be called?",
       "namePlaceholder": "e.g. Max",
       "nameSave": "Save",
@@ -6542,7 +6541,9 @@
         "on": "Glow",
         "off": "Glow"
       },
-      "make": "Make"
+      "make": "Make",
+      "micDenied": "The microphone is blocked for this page. Click the lock next to the address → Microphone: Allow, then reload.",
+      "micService": "This browser's own speech recognition is off. On a Mac in Safari: System Settings → Keyboard → Dictation: on — or open IONEXA in Chrome. You can also type below."
     }
   },
   "module": {

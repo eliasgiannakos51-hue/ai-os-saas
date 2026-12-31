@@ -6543,7 +6543,18 @@
       },
       "make": "创建",
       "micDenied": "此页面的麦克风被阻止。点击地址旁的锁 → 麦克风：允许，然后刷新。",
-      "micService": "此浏览器的语音识别已关闭。在 Mac 的 Safari 中：系统设置 → 键盘 → 听写：开启——或在 Chrome 中打开 IONEXA。你也可以在下方输入。"
+      "micService": "此浏览器的语音识别已关闭。在 Mac 的 Safari 中：系统设置 → 键盘 → 听写：开启——或在 Chrome 中打开 IONEXA。你也可以在下方输入。",
+      "hud": {
+        "time": "时间",
+        "date": "日期",
+        "state": "状态",
+        "tier": "方案",
+        "computer": "电脑",
+        "noComputer": "未连接",
+        "tierBasic": "Basic",
+        "tierPremium": "Premium",
+        "tierUltimate": "Ultimate"
+      }
     }
   },
   "module": {

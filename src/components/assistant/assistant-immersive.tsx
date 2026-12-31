@@ -2,7 +2,8 @@
 
 import type { ReactNode } from "react";
 import { Expand, Hand, Mic, MicOff, Send, Square } from "lucide-react";
-import { OrbCanvas, type OrbDrive } from "@/components/assistant/orb-canvas";
+import { type OrbDrive } from "@/components/assistant/orb-canvas";
+import { JarvisCore } from "@/components/assistant/jarvis-core";
 
 type Line = { id: number; who: "you" | "assistant"; text: string };
 type Pending = { command: { kind: string; args: unknown }; steps: string[]; device: { id: string; label: string } };
@@ -16,8 +17,9 @@ type T = (key: string, vars?: Record<string, string | number>) => string;
  * the camera behind this). The brain is the shell's; this only draws.
  *
  * Panels sit at a fractional top-left on a wide screen, draggable; on a
- * narrow one they stack and the orb shrinks, so a phone is not an empty
- * black square.
+ * narrow one nothing overlaps: the clock and the credits side by side on
+ * top, the core in the space between, the state and the answer below it
+ * (2026-12-31: stacked over the core, they covered it).
  */
 function Panel({
   id, title, children, panels, wide, onDrag,
@@ -57,15 +59,19 @@ export function ImmersiveHud({
     ? job.status === "approve" ? t("computer.approve") : job.status === "running" ? t("computer.running") : job.status === "notPicked" ? t("computer.notPicked") : t("computer.waiting")
     : null;
 
-  const panelList = (
+  const topPanels = (
     <>
       <Panel id="clock" title={name} panels={panels} wide={wide} onDrag={onDrag}>
-        <p className="text-2xl font-semibold tabular-nums text-foreground">{now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit" })}</p>
+        <p className="text-2xl font-semibold tabular-nums text-foreground">{now.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}</p>
         <p className="text-xs text-muted">{now.toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" })}</p>
       </Panel>
       <Panel id="credits" title={t("immersive.panels.credits")} panels={panels} wide={wide} onDrag={onDrag}>
         <p className="text-2xl font-semibold tabular-nums text-foreground">{credits === null ? "—" : credits.toLocaleString(locale)}</p>
       </Panel>
+    </>
+  );
+  const livePanels = (
+    <>
       <Panel id="now" title={t("immersive.panels.now")} panels={panels} wide={wide} onDrag={onDrag}>
         <p className="text-sm text-foreground" data-testid="immersive-status">{interim ? `“${interim}”` : status}</p>
         {pending && (
@@ -84,18 +90,28 @@ export function ImmersiveHud({
 
   return (
     <div className="fixed inset-0 z-[70] flex flex-col" data-testid="assistant-hud" data-phase={phase}>
-      {/* THE ORB, centred and large. */}
-      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[62vmin] w-[62vmin] -translate-x-1/2 -translate-y-1/2">
-        <OrbCanvas drive={drive} />
-      </div>
-
-      {wide ? panelList : (
-        <div className="z-10 space-y-2 overflow-y-auto p-4 pt-16">{panelList}</div>
+      {/* THE JARVIS CORE, centred and large; on a phone, between the panels. */}
+      {wide ? (
+        <>
+          <div className="pointer-events-none absolute left-1/2 top-1/2 h-[62vmin] w-[62vmin] -translate-x-1/2 -translate-y-1/2">
+            <JarvisCore drive={drive} />
+          </div>
+          {topPanels}
+          {livePanels}
+        </>
+      ) : (
+        <>
+          <div className="z-10 grid grid-cols-2 gap-2 px-4 pt-[max(1rem,env(safe-area-inset-top))]">{topPanels}</div>
+          <div className="pointer-events-none relative mx-4 my-3 min-h-[180px] flex-1" data-testid="immersive-core">
+            <JarvisCore drive={drive} />
+          </div>
+          <div className="z-10 max-h-[32dvh] space-y-2 overflow-y-auto px-4 py-0.5">{livePanels}</div>
+        </>
       )}
 
       {/* THE CONTROLS, along the bottom. */}
-      <div className="z-10 mt-auto flex flex-col items-center gap-2 p-4">
-        <p className="text-center text-xs text-muted">{t("immersive.hint")}</p>
+      <div className="z-10 mt-auto flex flex-col items-center gap-2 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+        {wide && <p className="text-center text-xs text-muted">{t("immersive.hint")}</p>}
         <div className="flex flex-wrap items-center justify-center gap-2">
           <button type="button" onClick={onTalk} data-testid="immersive-talk" aria-pressed={listeningNow} className={`flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium ring-1 ${listeningNow ? "bg-panel-hover text-foreground ring-foreground" : "bg-panel text-foreground ring-border"}`}>
             {listeningNow ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}

@@ -6543,7 +6543,18 @@
       },
       "make": "Crear",
       "micDenied": "El micrófono está bloqueado para esta página. Pulsa el candado junto a la dirección → Micrófono: Permitir, y recarga.",
-      "micService": "El reconocimiento de voz de este navegador está desactivado. En Mac con Safari: Ajustes del Sistema → Teclado → Dictado: activado — o abre IONEXA en Chrome. También puedes escribir abajo."
+      "micService": "El reconocimiento de voz de este navegador está desactivado. En Mac con Safari: Ajustes del Sistema → Teclado → Dictado: activado — o abre IONEXA en Chrome. También puedes escribir abajo.",
+      "hud": {
+        "time": "Hora",
+        "date": "Fecha",
+        "state": "Estado",
+        "tier": "Tarifa",
+        "computer": "Ordenador",
+        "noComputer": "No conectado",
+        "tierBasic": "Basic",
+        "tierPremium": "Premium",
+        "tierUltimate": "Ultimate"
+      }
     }
   },
   "module": {

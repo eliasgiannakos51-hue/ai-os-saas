@@ -1836,3 +1836,10 @@ html[data-motion="reduce"] .voice-orb-ring {
  *     direction. So the rule is absent because the catalogue says it
  *     should be, not because it was forgotten.
  */
+
+/* The Assistant's full screen (components/assistant/assistant-shell.tsx sets
+   the attribute): the phone's bottom bar is a later layer than the page and
+   would sit over the field, so it steps aside while the full screen is open. */
+html[data-full-screen-tool] [data-testid="mobile-tab-bar"] {
+  display: none;
+}

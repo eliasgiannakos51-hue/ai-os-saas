@@ -6543,7 +6543,18 @@
       },
       "make": "作成",
       "micDenied": "このページではマイクがブロックされています。アドレスの横の鍵 → マイク: 許可 にして、再読み込みしてください。",
-      "micService": "このブラウザの音声認識がオフです。MacのSafariなら: システム設定 → キーボード → 音声入力: オン。またはChromeでIONEXAを開いてください。下に入力もできます。"
+      "micService": "このブラウザの音声認識がオフです。MacのSafariなら: システム設定 → キーボード → 音声入力: オン。またはChromeでIONEXAを開いてください。下に入力もできます。",
+      "hud": {
+        "time": "時刻",
+        "date": "日付",
+        "state": "状態",
+        "tier": "プラン",
+        "computer": "コンピューター",
+        "noComputer": "未接続",
+        "tierBasic": "Basic",
+        "tierPremium": "Premium",
+        "tierUltimate": "Ultimate"
+      }
     }
   },
   "module": {

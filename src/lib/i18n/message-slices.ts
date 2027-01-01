@@ -111,6 +111,8 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       "business",
       // The desk of a card, on «Η επιχείρησή μου», and a booking that waits (2027-01-01).
       "cardDesk",
+      // A receipt by photograph, on Finances (2027-01-01).
+      "receipt",
       // A link for the customer: the panel in four tools' bars (2027-01-01).
       "clientLink",
       // The morning note, in Settings (components/settings/morning-settings.tsx, 2027-01-01).

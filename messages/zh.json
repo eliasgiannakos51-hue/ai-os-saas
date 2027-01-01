@@ -11233,7 +11233,11 @@
     },
     "check": {
       "says": "{name}：这里是 {was}，资料中是 {now}",
-      "title": "发布之前"
+      "title": "发布之前",
+      "link": "此链接已无法打开：{url}",
+      "hours": "{day}：此处 {said}，你的资料中 {real}",
+      "phone": "电话：此处 {said}，你的资料中 {real}",
+      "email": "邮箱：此处 {said}，你的资料中 {real}"
     },
     "languages": {
       "title": "其他语言",
@@ -11625,5 +11629,33 @@
       "one": "{count} 人",
       "other": "{count} 人"
     }
+  },
+  "receipt": {
+    "title": "拍照记录收据",
+    "why": "读取开具方、日期和金额。在你确认并点击“记录”之前不会写入。每张照片约 {credits} 积分。",
+    "take": "拍照或选择照片",
+    "reading": "正在读取…",
+    "look": "请检查是否读取正确。不清楚的内容已留空。",
+    "what": "事项",
+    "amount": "金额（欧元）",
+    "other": "收据上写的是 {amount}。请填写折合欧元的金额。",
+    "day": "日期",
+    "kind": "支出或收入",
+    "expense": "支出",
+    "income": "收入",
+    "save": "记录",
+    "leave": "放弃",
+    "open": "打开",
+    "savedExpense": "已记录支出 {amount}：{what}",
+    "savedIncome": "已记录收入 {amount}：{what}",
+    "same": "当天已有相同金额的记录。",
+    "again": "是另一张，记录",
+    "unread": "这张照片中无法读取收据。请在光线充足处靠近拍摄。",
+    "noCredits": "积分不足，无法读取。你可以在上方用文字填写。",
+    "failed": "未能读取，请重试。",
+    "notSaved": "未记录。内容仍在，请重试。",
+    "wrongAmount": "请填写金额，例如 24.50。",
+    "wrongDay": "请选择收据上的日期。",
+    "wrongWhat": "请填写事项。"
   }
 }

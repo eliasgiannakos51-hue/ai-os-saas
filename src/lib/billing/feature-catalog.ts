@@ -1556,6 +1556,20 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     cell: () => ({ type: "cross" }),
   },
   {
+    // A RECEIPT BY PHOTOGRAPH (2027-01-01, docs/MASTER.md Part 18 §5.3): reading one is charged, writing it into the finances is free.
+    id: "receiptPhoto",
+    group: "make",
+    minPlan: "free",
+    pages: [],
+    sidebar: [],
+    routes: ["finance/receipt"],
+    charges: true,
+    notSold: "Not sold and not reachable: the button is not drawn and the address answers 404 for anyone the switch 'receipt-photo' is not open to, which starts with the owner and the test account.",
+    enforcedIn: "src/app/api/finance/receipt/route.ts",
+    enforcedSymbol: 'if (!(await isFeatureOn("receipt-photo", user)))',
+    cell: () => ({ type: "cross" }),
+  },
+  {
     // THE DESK OF A CARD (2027-01-01, docs/MASTER.md Part 18 §5.2 and §4.10): bookings cost nothing; an answered question is paid by the card's owner, up to as many a day as they set.
     id: "cardDesk",
     group: "make",

@@ -11233,7 +11233,11 @@
     },
     "check": {
       "says": "{name}: qui {was}, nel tuo profilo {now}",
-      "title": "Prima di pubblicarlo"
+      "title": "Prima di pubblicarlo",
+      "link": "Questo link non si apre più: {url}",
+      "hours": "{day}: qui {said}, nel tuo profilo {real}",
+      "phone": "Telefono: qui {said}, nel tuo profilo {real}",
+      "email": "Email: qui {said}, nel tuo profilo {real}"
     },
     "languages": {
       "title": "In altre lingue",
@@ -11625,5 +11629,33 @@
       "one": "{count} persona",
       "other": "{count} persone"
     }
+  },
+  "receipt": {
+    "title": "Una ricevuta con foto",
+    "why": "Legge di chi è, quando e quanto. Non si scrive niente finché non lo vedi e premi «Scrivilo». Circa {credits} crediti a foto.",
+    "take": "Scatta o scegli una foto",
+    "reading": "La sto leggendo…",
+    "look": "Controlla se ha letto bene. Quello che non era chiaro è rimasto vuoto.",
+    "what": "Che cos’era",
+    "amount": "Importo in euro",
+    "other": "La ricevuta dice {amount}. Scrivi quanto era in euro.",
+    "day": "Giorno",
+    "kind": "Uscita o entrata",
+    "expense": "Uscita",
+    "income": "Entrata",
+    "save": "Scrivilo",
+    "leave": "Lascia stare",
+    "open": "Apri",
+    "savedExpense": "Uscita registrata, {amount}: {what}",
+    "savedIncome": "Entrata registrata, {amount}: {what}",
+    "same": "Hai già lo stesso importo quel giorno.",
+    "again": "È un’altra, scrivila",
+    "unread": "In questa foto non si legge una ricevuta. Scattala più da vicino, con luce.",
+    "noCredits": "Non bastano i crediti per leggerla. Puoi scriverla a parole qui sopra.",
+    "failed": "Non è stata letta. Riprova.",
+    "notSaved": "Non è stata registrata. I dati sono ancora qui: riprova.",
+    "wrongAmount": "Scrivi l’importo, per esempio 24,50.",
+    "wrongDay": "Scegli il giorno scritto sulla ricevuta.",
+    "wrongWhat": "Scrivi che cos’era."
   }
 }

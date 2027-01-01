@@ -191,6 +191,9 @@ const CLASSIFIED = {
     // Whether something may be made (2027-01-01): 200 tokens of one forced tool call whose answer is a yes
     // or one word; a cut answer is no whole input, readJudgement returns null, and the work goes on.
     "src/lib/safety/content-check.ts",
+    // A receipt (2027-01-01): 500 tokens of one forced tool call of six short fields; a cut answer has no
+    // whole input, readReceipt returns null, and the page says that it could not be read.
+    "src/lib/finance/receipt-read.ts",
     // A question on a business card (2027-01-01): 400 tokens where one to three sentences are asked for;
     // a cut answer is shown to its last whole sentence (lib/business/desk.ts, readAnswer).
     "src/lib/business/desk-answer.ts",

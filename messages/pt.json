@@ -11233,7 +11233,11 @@
     },
     "check": {
       "says": "{name}: aqui {was}, no teu perfil {now}",
-      "title": "Antes de publicar"
+      "title": "Antes de publicar",
+      "link": "Esta ligação já não abre: {url}",
+      "hours": "{day}: aqui {said}, no teu perfil {real}",
+      "phone": "Telefone: aqui {said}, no teu perfil {real}",
+      "email": "Email: aqui {said}, no teu perfil {real}"
     },
     "languages": {
       "title": "Noutras línguas",
@@ -11625,5 +11629,33 @@
       "one": "{count} pessoa",
       "other": "{count} pessoas"
     }
+  },
+  "receipt": {
+    "title": "Um recibo por fotografia",
+    "why": "Lê de quem é, quando e quanto. Nada é registado antes de veres e carregares em «Registar». Cerca de {credits} créditos por fotografia.",
+    "take": "Tirar ou escolher uma fotografia",
+    "reading": "A ler…",
+    "look": "Vê se leu bem. O que não estava claro ficou vazio.",
+    "what": "O que era",
+    "amount": "Valor em euros",
+    "other": "O recibo diz {amount}. Escreve quanto foi em euros.",
+    "day": "Dia",
+    "kind": "Despesa ou receita",
+    "expense": "Despesa",
+    "income": "Receita",
+    "save": "Registar",
+    "leave": "Deixar",
+    "open": "Abrir",
+    "savedExpense": "Despesa registada, {amount}: {what}",
+    "savedIncome": "Receita registada, {amount}: {what}",
+    "same": "Já tens o mesmo valor nesse dia.",
+    "again": "É outro, registar",
+    "unread": "Não se lê nenhum recibo nesta fotografia. Tira-a mais de perto, com luz.",
+    "noCredits": "Não há créditos suficientes para o ler. Podes escrevê-lo por palavras acima.",
+    "failed": "Não foi lido. Tenta de novo.",
+    "notSaved": "Não foi registado. Os dados continuam aqui: tenta de novo.",
+    "wrongAmount": "Escreve o valor, por exemplo 24,50.",
+    "wrongDay": "Escolhe o dia que está no recibo.",
+    "wrongWhat": "Escreve o que era."
   }
 }

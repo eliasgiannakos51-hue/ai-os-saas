@@ -11233,7 +11233,11 @@
     },
     "check": {
       "says": "{name}: hier {was}, in deinem Profil {now}",
-      "title": "Bevor du es veröffentlichst"
+      "title": "Bevor du es veröffentlichst",
+      "link": "Dieser Link öffnet sich nicht mehr: {url}",
+      "hours": "{day}: hier {said}, in deinem Profil {real}",
+      "phone": "Telefon: hier {said}, in deinem Profil {real}",
+      "email": "E-Mail: hier {said}, in deinem Profil {real}"
     },
     "languages": {
       "title": "In anderen Sprachen",
@@ -11625,5 +11629,33 @@
       "one": "{count} Person",
       "other": "{count} Personen"
     }
+  },
+  "receipt": {
+    "title": "Beleg per Foto",
+    "why": "Liest, von wem, wann und wie viel. Nichts wird eingetragen, bevor du es siehst und „Eintragen“ drückst. Etwa {credits} Credits pro Foto.",
+    "take": "Foto aufnehmen oder wählen",
+    "reading": "Wird gelesen…",
+    "look": "Prüfe, ob alles richtig gelesen wurde. Was nicht klar war, ist leer.",
+    "what": "Was es war",
+    "amount": "Betrag in Euro",
+    "other": "Auf dem Beleg steht {amount}. Schreib, wie viel es in Euro war.",
+    "day": "Tag",
+    "kind": "Ausgabe oder Einnahme",
+    "expense": "Ausgabe",
+    "income": "Einnahme",
+    "save": "Eintragen",
+    "leave": "Verwerfen",
+    "open": "Öffnen",
+    "savedExpense": "Ausgabe eingetragen, {amount}: {what}",
+    "savedIncome": "Einnahme eingetragen, {amount}: {what}",
+    "same": "An dem Tag gibt es schon denselben Betrag.",
+    "again": "Ein anderer Beleg, eintragen",
+    "unread": "Auf diesem Foto ist kein Beleg lesbar. Nimm es näher und mit Licht auf.",
+    "noCredits": "Die Credits reichen nicht zum Lesen. Du kannst es oben in Worten eintragen.",
+    "failed": "Nicht gelesen. Versuch es noch einmal.",
+    "notSaved": "Nicht eingetragen. Die Angaben sind noch da: Versuch es noch einmal.",
+    "wrongAmount": "Schreib den Betrag, zum Beispiel 24,50.",
+    "wrongDay": "Wähle den Tag, der auf dem Beleg steht.",
+    "wrongWhat": "Schreib, was es war."
   }
 }

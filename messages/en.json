@@ -11180,7 +11180,11 @@
     },
     "check": {
       "says": "{name}: {was} here, {now} on your profile",
-      "title": "Before you publish it"
+      "title": "Before you publish it",
+      "link": "This link no longer opens: {url}",
+      "hours": "{day}: here {said}, in your profile {real}",
+      "phone": "Phone: here {said}, in your profile {real}",
+      "email": "Email: here {said}, in your profile {real}"
     },
     "languages": {
       "title": "In other languages",
@@ -11572,5 +11576,33 @@
       "one": "{count} person",
       "other": "{count} people"
     }
+  },
+  "receipt": {
+    "title": "A receipt by photograph",
+    "why": "It reads who it is from, when and how much. Nothing is written before you see it and press “Write it”. About {credits} credits a photograph.",
+    "take": "Take or choose a photograph",
+    "reading": "Reading it…",
+    "look": "See whether it read them right. What was not clear was left empty.",
+    "what": "What it was",
+    "amount": "Amount in euro",
+    "other": "The receipt says {amount}. Write how much it was in euro.",
+    "day": "Day",
+    "kind": "Expense or income",
+    "expense": "Expense",
+    "income": "Income",
+    "save": "Write it",
+    "leave": "Leave it",
+    "open": "Open it",
+    "savedExpense": "Expense written, {amount}: {what}",
+    "savedIncome": "Income written, {amount}: {what}",
+    "same": "You already have the same amount on that day.",
+    "again": "It is another one, write it",
+    "unread": "No receipt can be read in this photograph. Take it from closer, with light.",
+    "noCredits": "There are not enough credits to read it. You can write it in words above.",
+    "failed": "It was not read. Try again.",
+    "notSaved": "It was not written. The details are still here: try again.",
+    "wrongAmount": "Write the amount, for example 24.50.",
+    "wrongDay": "Choose the day that the receipt says.",
+    "wrongWhat": "Write what it was."
   }
 }

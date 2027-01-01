@@ -8,6 +8,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { ErrorMessage } from "@/components/error-message";
 import { GenericList } from "@/components/modules/generic-list";
 import { FinanceQuickEntry } from "@/components/finance/finance-quick-entry";
+import { ReceiptPhoto } from "@/components/finance/receipt-photo";
 import { SalesStages, type StagedLead } from "@/components/sales/sales-stages";
 import { getModule } from "@/lib/modules";
 import { RECORD_CAP } from "@/lib/record-cap";
@@ -168,6 +169,7 @@ export default async function ModulePage(
         {isAutomationModule && <AutomationActiveList automations={userAutomations} />}
         {isAutomationModule && <AutomationRealizeList records={(records as ModuleRecord[]) ?? []} />}
         {financeSales && moduleConfig.slug === "finance" ? <FinanceQuickEntry /> : null}
+        {moduleConfig.slug === "finance" && (await isFeatureOn("receipt-photo", user)) ? <ReceiptPhoto /> : null}
         {financeSales && moduleConfig.slug === "sales" ? (
           <SalesStages
             leads={((records as ModuleRecord[] | null) ?? []).map((r) => ({

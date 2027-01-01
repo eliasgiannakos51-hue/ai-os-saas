@@ -11233,7 +11233,11 @@
     },
     "check": {
       "says": "{name}: aquí {was}, en tu perfil {now}",
-      "title": "Antes de publicarlo"
+      "title": "Antes de publicarlo",
+      "link": "Este enlace ya no se abre: {url}",
+      "hours": "{day}: aquí {said}, en tu perfil {real}",
+      "phone": "Teléfono: aquí {said}, en tu perfil {real}",
+      "email": "Correo: aquí {said}, en tu perfil {real}"
     },
     "languages": {
       "title": "En otros idiomas",
@@ -11625,5 +11629,33 @@
       "one": "{count} persona",
       "other": "{count} personas"
     }
+  },
+  "receipt": {
+    "title": "Un recibo con foto",
+    "why": "Lee de quién es, cuándo y cuánto. No se anota nada hasta que lo veas y pulses «Anotar». Unos {credits} créditos por foto.",
+    "take": "Hacer o elegir una foto",
+    "reading": "Leyéndola…",
+    "look": "Mira si lo ha leído bien. Lo que no se veía claro está vacío.",
+    "what": "Qué era",
+    "amount": "Importe en euros",
+    "other": "El recibo dice {amount}. Escribe cuánto fue en euros.",
+    "day": "Día",
+    "kind": "Gasto o ingreso",
+    "expense": "Gasto",
+    "income": "Ingreso",
+    "save": "Anotar",
+    "leave": "Dejarlo",
+    "open": "Abrir",
+    "savedExpense": "Gasto anotado, {amount}: {what}",
+    "savedIncome": "Ingreso anotado, {amount}: {what}",
+    "same": "Ya tienes el mismo importe ese día.",
+    "again": "Es otro, anotar",
+    "unread": "En esta foto no se lee ningún recibo. Hazla más de cerca y con luz.",
+    "noCredits": "No hay créditos suficientes para leerlo. Puedes escribirlo con palabras arriba.",
+    "failed": "No se ha leído. Inténtalo de nuevo.",
+    "notSaved": "No se ha anotado. Los datos siguen aquí: inténtalo de nuevo.",
+    "wrongAmount": "Escribe el importe, por ejemplo 24,50.",
+    "wrongDay": "Elige el día que dice el recibo.",
+    "wrongWhat": "Escribe qué era."
   }
 }

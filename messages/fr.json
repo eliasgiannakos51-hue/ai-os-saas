@@ -11233,7 +11233,11 @@
     },
     "check": {
       "says": "{name} : ici {was}, {now} dans ton profil",
-      "title": "Avant de publier"
+      "title": "Avant de publier",
+      "link": "Ce lien ne s’ouvre plus : {url}",
+      "hours": "{day} : ici {said}, dans ton profil {real}",
+      "phone": "Téléphone : ici {said}, dans ton profil {real}",
+      "email": "E-mail : ici {said}, dans ton profil {real}"
     },
     "languages": {
       "title": "Dans d’autres langues",
@@ -11625,5 +11629,33 @@
       "one": "{count} personne",
       "other": "{count} personnes"
     }
+  },
+  "receipt": {
+    "title": "Un reçu en photo",
+    "why": "Lit de qui il vient, quand et combien. Rien n’est inscrit avant que tu le voies et appuies sur « Inscrire ». Environ {credits} crédits par photo.",
+    "take": "Prendre ou choisir une photo",
+    "reading": "Lecture…",
+    "look": "Vérifie que tout est bien lu. Ce qui n’était pas net est resté vide.",
+    "what": "Ce que c’était",
+    "amount": "Montant en euros",
+    "other": "Le reçu indique {amount}. Écris combien c’était en euros.",
+    "day": "Jour",
+    "kind": "Dépense ou recette",
+    "expense": "Dépense",
+    "income": "Recette",
+    "save": "Inscrire",
+    "leave": "Laisser",
+    "open": "Ouvrir",
+    "savedExpense": "Dépense inscrite, {amount} : {what}",
+    "savedIncome": "Recette inscrite, {amount} : {what}",
+    "same": "Tu as déjà le même montant ce jour-là.",
+    "again": "C’en est un autre, inscrire",
+    "unread": "Aucun reçu lisible sur cette photo. Reprends-la de plus près, avec de la lumière.",
+    "noCredits": "Pas assez de crédits pour le lire. Tu peux l’écrire avec des mots ci-dessus.",
+    "failed": "La lecture a échoué. Réessaie.",
+    "notSaved": "Ce n’est pas inscrit. Les données sont toujours là : réessaie.",
+    "wrongAmount": "Écris le montant, par exemple 24,50.",
+    "wrongDay": "Choisis le jour indiqué sur le reçu.",
+    "wrongWhat": "Écris ce que c’était."
   }
 }

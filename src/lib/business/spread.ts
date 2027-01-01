@@ -6,7 +6,9 @@ import { keepVersion, type VersionTool } from "@/lib/work/versions";
 import { nextVersionNumber } from "@/lib/website-versioning";
 import { normalisePages } from "@/lib/publishing/website-pages";
 import { disagreements, eachString, withPrices, wordsOf, type Change, type Disagreement } from "@/lib/business/prices";
-import type { Product } from "@/lib/business/profile";
+import { apart, linksOut, type Apart } from "@/lib/business/before";
+import type { Product, Profile } from "@/lib/business/profile";
+import { publicPageState } from "@/lib/rebuild/reference";
 
 /**
  * WHERE ELSE A PRICE IS WRITTEN, AND CHANGING IT THERE (docs/MASTER.md, Part 18 §5.1). The sites,
@@ -45,6 +47,17 @@ export async function placesOf(supabase: SupabaseClient, userId: string, product
     }),
   );
   return found.flat();
+}
+
+/** What one site or one set of posts says apart from the profile, besides its prices (lib/business/before.ts), and which of its links no longer open. Looks only; null when it is not theirs. */
+export async function apartIn(supabase: SupabaseClient, userId: string, tool: "site" | "posts", id: string, p: Profile): Promise<Apart[] | null> {
+  const { data, error } = await supabase.from(TOOLS[tool].table).select(columns(tool)).eq("id", id).eq("user_id", userId).maybeSingle();
+  if (error) throw error;
+  if (!data) return null;
+  const text = wordsOf(bodyOf(tool, data as unknown as Row)), said = apart(text, p);
+  // «Gone» is what the page itself says; one that is slow or turns programs away may well open for a visitor.
+  const gone = tool === "site" ? await Promise.all(linksOut(text).map(async (url) => ((await publicPageState(url)) === "gone" ? [{ what: "link" as const, said: url }] : []))) : [];
+  return [...said, ...gone.flat()];
 }
 
 /** The profile's prices, written into one piece of work wherever it has another one. How many were changed; null when it is not theirs or is being written at this moment. */

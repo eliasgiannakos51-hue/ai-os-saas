@@ -5,7 +5,11 @@ import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { ComingSoonShell } from "@/components/tools/coming-soon-shell";
 import { VideoShell } from "@/components/video/video-shell";
+import { VideoStage } from "@/components/video/video-stage";
 import { isFeatureOn } from "@/lib/flags/flags";
+import { footageStart } from "@/lib/footage/page-data";
+import { readRequestedId } from "@/lib/library/requested";
+import { readExampleParam } from "@/lib/overview/first-screen-examples";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +23,24 @@ export function generateMetadata(): Promise<Metadata> {
  * (components/video/video-shell.tsx). Behind the switch "video-tool";
  * anyone it is not open to gets the Coming Soon screen, and the All tools
  * tile follows the same switch (src/lib/nav/all-tools.ts).
+ *
+ * THE APPROVED SCREEN (docs/design/approved/15-Video.png) for whoever "video-stage" is
+ * open to, once there is a provider's key and its table: a video that is filmed, scene by
+ * scene, with the one above as its other kind (components/video/video-stage.tsx).
  */
-export default async function VideoStudioPage() {
+export default async function VideoStudioPage(props: { searchParams: Promise<{ record?: string; ask?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (await isFeatureOn("video-tool", user)) {
+    const [stage, params] = await Promise.all([isFeatureOn("video-stage", user), props.searchParams]);
+    const start = stage ? await footageStart(user, "video") : null;
+    if (start) {
+      return (
+        <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
+          <VideoStage prices={start.prices} initialList={start.list} initialId={readRequestedId(params.record)} initialText={readExampleParam(params.ask)} />
+        </div>
+      );
+    }
     return (
       <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
         <VideoShell />

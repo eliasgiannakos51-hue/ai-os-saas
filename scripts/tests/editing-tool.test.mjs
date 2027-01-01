@@ -46,7 +46,8 @@ check("Graphics is inert too", /disabled data-testid="editing-tool-graphics"/.te
 check("no model/provider call wired to either yet", !/data-testid="editing-tool-(?:zoom|graphics)"[\s\S]{0,400}fetch\(/.test(shell));
 // Since 2026-12-21 the shell has ONE request: «τι δείχνει» sends a few frames to api/editing/watch
 // (lib/editing/watch.ts). Zoom and Graphics are still wired to nothing.
-check("the shell's only request is the frames for «τι δείχνει», sent from watch()", (shell.match(/fetch\(/g) ?? []).length === 1 && /async function watch\([\s\S]{0,1500}fetch\("\/api\/editing\/watch"/.test(shell));
+// 2027-01-03: and a GET of a video or film sent here from its own tool (?footage=), which sends nothing.
+check("all the shell sends is the frames for «τι δείχνει», from watch()", (shell.match(/fetch\(/g) ?? []).length === 2 && /fetch\(`\/api\/footage\/\$\{encodeURIComponent\(id\)\}`\)\.then/.test(shell) && /async function watch\([\s\S]{0,1500}fetch\("\/api\/editing\/watch"/.test(shell));
 // 2026-12-30: a THIRD rail tool, «Αυτόματο μοντάζ», shown only when its own
 // switch "cine-edit" is open — the two originals stay inert chrome.
 check("the only other rail tool is the auto edit, behind cineAuto", (shell.match(/data-testid="editing-tool-/g) ?? []).length === 3 && /cineAuto && \(\s*<button[\s\S]{0,200}data-testid="editing-tool-cine"/.test(shell));

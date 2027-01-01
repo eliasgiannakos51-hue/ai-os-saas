@@ -10,7 +10,8 @@
  * Pure: scripts/tests/image-stage.test.mjs runs it.
  */
 const SOURCE = { made: "trainedAlgorithmicMedia", edited: "compositeWithTrainedAlgorithmicMedia" } as const;
-const xmp = (kind: keyof typeof SOURCE) =>
+/** The label itself; a video carries the same one (lib/footage/ai-video-mark.ts). */
+export const aiLabel = (kind: keyof typeof SOURCE) =>
   `<?xpacket begin="\ufeff" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:Iptc4xmpExt="http://iptc.org/std/Iptc4xmpExt/2008-02-29/" xmlns:xmp="http://ns.adobe.com/xap/1.0/" xmp:CreatorTool="IONEXA"><Iptc4xmpExt:DigitalSourceType>http://cv.iptc.org/newscodes/digitalsourcetype/${SOURCE[kind]}</Iptc4xmpExt:DigitalSourceType></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="r"?>`;
 
 const ascii = (s: string) => Uint8Array.from(s, (c) => c.charCodeAt(0) & 0xff);
@@ -34,7 +35,7 @@ const u32 = (n: number) => Uint8Array.from([n >>> 24, (n >>> 16) & 255, (n >>> 8
 
 /** The picture with its label. A kind of file it does not know comes back as it was. */
 export function markAiMade(bytes: Uint8Array, kind: keyof typeof SOURCE = "made"): Uint8Array<ArrayBuffer> {
-  const packet = new TextEncoder().encode(xmp(kind));
+  const packet = new TextEncoder().encode(aiLabel(kind));
   const png = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
   if (png) {
     // After the head (always 8 + 25 bytes): an iTXt piece under the name XMP has in a PNG.

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ClipEditor, type ClipEditorHandle } from "@/components/editing/clip-editor";
 import { useLocale, useTranslations } from "next-intl";
 import { useCredits } from "@/components/credits/credits-context";
@@ -11,6 +11,9 @@ import { LayoutGrid, Shapes, ZoomIn, Film, Clapperboard } from "lucide-react";
 import { Earth } from "@/components/brand/earth";
 import { CineEditor } from "@/components/editing/cine-editor";
 import { ACTION, OPTION, ToolShell, type ShellTurn } from "@/components/shell/tool-shell";
+import { joinScenes } from "@/lib/footage/join";
+import { stateOf, wordsOn } from "@/lib/footage/plan";
+import type { Project } from "@/components/video/use-footage";
 
 type Turn = { id: string; role: "user" | "tool"; text: string };
 
@@ -60,6 +63,33 @@ export function EditingShell({ cineAuto = false, cineOpen = false, cineFromCompu
     say("user", chosen.name);
     say("tool", t("clips.loaded"));
   }
+  // «SEND TO EDITING», from Video or Films: ?footage=<its id>, asked for as the person's
+  // own, put together here as one file, and opened as if it had been chosen.
+  const tFootage = useTranslations("dashboard.footage");
+  const [bringing, setBringing] = useState<number | null>(null);
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get("footage");
+    if (!id) return;
+    window.history.replaceState(null, "", window.location.pathname);
+    let live = true;
+    void (async () => {
+      setBringing(0);
+      try {
+        const data = (await fetch(`/api/footage/${encodeURIComponent(id)}`).then((r) => r.json())) as { ok?: boolean; project?: Project };
+        if (!data.ok || !data.project) throw new Error("not found");
+        const { plan, takes, title } = data.project;
+        const scenes = plan.scenes.filter((s) => !s.off).map((s) => { const now = stateOf(s, takes); return { picture: now.picture?.url ?? null, clip: now.clip?.url ?? null, seconds: s.seconds, words: wordsOn(plan, s) }; }).filter((s) => s.picture || s.clip);
+        const made = await joinScenes({ scenes, ratio: plan.ratio, size: plan.size, sound: plan.sound, music: plan.music, onProgress: (share) => { if (live) setBringing(share); } });
+        if (live) take(new File([made.blob], `${title}.${made.ext}`, { type: made.blob.type }));
+      } catch {
+        if (live) say("tool", tFootage("errors.join"));
+      } finally {
+        if (live) setBringing(null);
+      }
+    })();
+    return () => { live = false; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the address it was opened with
+  }, []);
   function send(text: string) {
     say("user", text);
     if (!file) {
@@ -139,7 +169,7 @@ export function EditingShell({ cineAuto = false, cineOpen = false, cineFromCompu
               ) : (
                 <div className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 text-center" data-testid="editing-no-material">
                   <Earth variant="small" px={72} />
-                  <p className="max-w-xs text-sm text-muted">{t("noMaterial")}</p>
+                  <p className="max-w-xs text-sm text-muted" role={bringing === null ? undefined : "status"} data-testid="editing-bringing" data-busy={bringing !== null}>{bringing === null ? t("noMaterial") : tFootage("working.join", { percent: Math.round(bringing * 100) })}</p>
                   {/* THE FIRST THING TO DO, ON THE FIRST SCREEN (2026-12-20): the
                       workspace opens straight in (the owner's directive), so it
                       carries the way to fill it instead of only saying it is empty. */}

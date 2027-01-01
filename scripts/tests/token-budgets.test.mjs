@@ -264,6 +264,10 @@ const CLASSIFIED = {
     // (lib/coding/project.ts). One cut at the ceiling is refused as
     // "unusable", because its last piece would be half a piece.
     "src/lib/coding/change-call.ts",
+    // Video and Films (2027-01-03). One forced tool call with every scene, or the
+    // ones that change, at WRITER_MAX_TOKENS (lib/footage/words.ts); one cut at the
+    // ceiling is "unusable", because scenes would be missing and nothing would say so.
+    "src/lib/footage/write.ts",
     // Discord server plans (agent/discord, 2026-11-07). The same shape as
     // app-call/game-call above: one forced tool call (set_server)
     // returning the whole plan or one changed box, and a reply cut at

@@ -113,6 +113,9 @@ const DECLARED = {
  * naming a file that no longer calls runCompletion fails too.
  */
 const ROUTED = {
+  "src/lib/footage/write.ts": {
+    note: "Video and Films (2027-01-03). Two forced-tool-use call sites: writeFootage writes every scene (write_video, footageVideo; write_film, footageFilm; from api/footage) and changeFootage the ones that change (change_scenes, footageChange; from api/footage/[id]/change). Both run inside lib/billing/charged-step.ts chargedStep, held on every character sent and 6,400 more for each photo. Recorded BEFORE the answer is read, so scenes that cannot be used still SETTLE; a Stop and a provider failure release. A request that may not be made settles too: the model answered it. The pictures and clips are not language-model calls: lib/footage/make.ts holds and charges each one at the provider's list price.",
+  },
   "src/lib/website-security-review.ts": {
     note: "recorded onto the generation's accumulator — it is folded into an already-reserved generation or edit, not a separate credit-gated call. Moved onto runCompletion 2026-10-15. It fails OPEN by design, and that now includes a provider failure and a Stop, which used to arrive as a thrown error: written out in the file rather than inherited from the catch, because \"the security review returns safe\" has to be a deliberate sentence.",
   },

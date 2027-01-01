@@ -184,6 +184,7 @@ const FAILOVER_NAMES = {
   "src/app/api/iowork/device/research/route.ts": "η έρευνα του IOWork στο web",
   "src/app/api/sheets/build/route.ts": "τα Φύλλα από περιγραφή",
   "src/app/api/iowork/device/make/route.ts": "τα αρχεία που φτιάχνει το IOWork",
+  "src/lib/footage/write.ts": "τα Βίντεο και οι Ταινίες",
   "src/lib/images/image-design.ts": "τα σχέδια της Εικόνας (λογότυπα, αφίσες)",
   "src/app/api/audio/compose/route.ts": "η μουσική και τα ηχητικά εφέ του Ήχου",
   "src/app/api/editing/watch/route.ts": "η ανάλυση βίντεο της Επεξεργασίας",

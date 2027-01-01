@@ -55,8 +55,9 @@ const editor = code("src/components/editing/clip-editor.tsx");
 const shell = code("src/components/editing/editing-shell.tsx");
 ok("recorded from its own element, so the preview keeps its sound", /const video = document\.createElement\("video"\);/.test(rec) && /createMediaElementSource\(video\)/.test(rec));
 ok("the clip stops at its end", /video\.currentTime >= clip\.end\) return resolve\(\)/.test(rec));
-// The shell's one request (2026-12-21) is «τι δείχνει»: a few frames to api/editing/watch, asked for in words. A clip never leaves.
-ok("a clip is never fetched or uploaded; the shell's only request is the frames for «τι δείχνει»", !/fetch\(/.test(rec) && !/fetch\(/.test(editor) && (shell.match(/fetch\(/g) ?? []).length === 1 && /fetch\("\/api\/editing\/watch"/.test(shell));
+// Two requests in the shell: «τι δείχνει» (2026-12-21), a few frames to api/editing/watch, asked for in words; and, for a
+// video or film sent here from its own tool (2027-01-03), a GET of it, which sends nothing. A clip never leaves.
+ok("a clip is never uploaded; the shell sends only the frames for «τι δείχνει»", !/fetch\(/.test(rec) && !/fetch\(/.test(editor) && (shell.match(/fetch\(/g) ?? []).length === 2 && /fetch\("\/api\/editing\/watch"/.test(shell) && /fetch\(`\/api\/footage\/\$\{encodeURIComponent\(id\)\}`\)\.then/.test(shell));
 ok("a video is attached with the field's «+»", /attach=\{\{\s*accept: "video\/\*,audio\/\*"/.test(shell));
 ok("a change to the look or the clips throws away files made the old way", (editor.match(/setMade\(\{\}\)/g) ?? []).length >= 5);
 

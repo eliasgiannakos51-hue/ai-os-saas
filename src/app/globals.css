@@ -584,6 +584,67 @@ body {
     @apply inline-block h-6 w-6 rounded-full aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-panel;
     border: 1px solid rgb(var(--divider));
   }
+  /* VIDEO AND FILMS (docs/design/approved/15-Video.png, 16-Films.png; components/video, components/films). */
+  .footage-player { /* .player: the video in the white ring, its bar and its clock under it. As tall as leaves room for the scenes and the field. */
+    @apply relative mx-auto flex max-w-full flex-col overflow-hidden rounded-card bg-panel ring-2 ring-foreground ring-offset-4 ring-offset-workspace;
+    container-type: inline-size;
+    width: min(100%, calc((100dvh - 30rem) * (var(--shape))));
+    min-width: min(100%, 15rem);
+  }
+  .footage-controls {
+    @apply absolute inset-x-0 bottom-0 flex flex-col gap-1 bg-background/70 px-4 pb-2 pt-3;
+  }
+  .footage-seek {
+    @apply h-1.5 w-full cursor-pointer;
+    accent-color: rgb(var(--foreground));
+  }
+  .footage-press {
+    @apply inline-flex h-8 w-8 items-center justify-center rounded-item text-foreground transition-colors duration-150 hover:bg-panel-hover;
+  }
+  .footage-words { /* a scene's words, where the file will have them (lib/footage/join.ts) */
+    @apply absolute inset-x-0 px-[7%] text-center font-bold text-foreground;
+    bottom: calc(10% + 2.5rem);
+    font-size: 6.5cqw;
+    line-height: 1.2;
+    -webkit-text-stroke: 0.12em rgb(var(--background) / 0.7);
+    paint-order: stroke fill;
+    overflow-wrap: anywhere;
+  }
+  .footage-strip { /* .scenes */
+    @apply flex w-full max-w-full justify-start gap-3 overflow-x-auto px-1 py-2 lg:justify-center;
+  }
+  .footage-card {
+    @apply flex h-full w-[200px] items-center gap-3 rounded-card bg-panel p-2 transition-colors duration-150 hover:bg-panel-hover disabled:opacity-60
+           aria-pressed:ring-2 aria-pressed:ring-foreground;
+    border: 1px solid rgb(var(--divider));
+  }
+  .editor-warning { /* .warn: the credits do not reach */
+    border: 1px solid rgb(var(--warning) / 0.25);
+    background: rgb(var(--warning) / 0.07);
+  }
+  .film-steps { /* .steps */
+    @apply flex flex-wrap items-center gap-x-2 gap-y-2 text-[13px];
+  }
+  .film-step {
+    @apply inline-flex min-h-[36px] items-center gap-2 rounded-item px-3 text-body transition-colors duration-150 hover:text-foreground disabled:text-muted aria-[current=step]:text-foreground;
+    border: 1px solid rgb(var(--divider));
+  }
+  .film-step[aria-current="step"] { border-color: rgb(var(--foreground)); }
+  .film-step:disabled { border-style: dashed; }
+  .film-added { /* what Ionexa wrote, beside what the person did */
+    text-decoration: underline dotted rgb(var(--muted));
+    text-underline-offset: 0.3em;
+    text-decoration-thickness: 1px;
+  }
+  .film-cost { border-top: 1px solid rgb(var(--divider)); } /* a line of what a film comes to */
+  .film-person { /* .cast: somebody, or somewhere, in the film */
+    @apply flex w-full items-center gap-3 rounded-card bg-panel p-3 text-start transition-colors duration-150 hover:bg-panel-hover aria-pressed:ring-2 aria-pressed:ring-foreground;
+    border: 1px solid rgb(var(--divider));
+  }
+  .film-shot { /* .shot: one of the storyboard */
+    @apply relative block w-full overflow-hidden rounded-item bg-panel text-start transition-opacity duration-150 aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-workspace;
+  }
+  .film-shot[data-state="making"] { outline: 1px dashed rgb(var(--foreground)); }
   .image-toolbox { /* what the open tool asks, under the picture */
     @apply flex w-full max-w-xl flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-card bg-panel px-4 py-3 text-[13px];
   }

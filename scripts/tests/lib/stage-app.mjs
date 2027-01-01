@@ -184,8 +184,8 @@ export async function startStage({ store, answer = () => null, handle = null, en
       await field.fill(text);
       await press(page.locator('button[type="submit"]').last());
     }
-    async function download(what) {
-      const [file] = await Promise.all([page.waitForEvent("download", { timeout: 60_000 }), press(what)]);
+    async function download(what, ms = 60_000) {
+      const [file] = await Promise.all([page.waitForEvent("download", { timeout: ms }), press(what)]);
       return { name: file.suggestedFilename(), path: await file.path() };
     }
     async function shot(name) {

@@ -21,9 +21,9 @@ import { doubled, forModel, sizeOf, type Picture } from "@/lib/images/picture-pi
 export function pictureKeys(): Keys {
   return { google: Boolean(imageApiKey()), bfl: Boolean(bflKey()) };
 }
-const bflKey = () => (process.env.BFL_API_KEY ?? "").trim();
+export const bflKey = () => (process.env.BFL_API_KEY ?? "").trim();
 /** For the tests on this machine only: an address on this computer, and never on Vercel. */
-const stand = (v = "") => (!process.env.VERCEL && /^http:\/\/127\.0\.0\.1:\d+$/.test(v) ? v : null);
+export const stand = (v = "") => (!process.env.VERCEL && /^http:\/\/127\.0\.0\.1:\d+$/.test(v) ? v : null);
 
 export type Ask = { prompt: string | ((step: Step) => string); images?: readonly Picture[]; /** Null: as the first picture is. */ aspect: string | null; signal?: AbortSignal };
 export type Made = (Extract<ImageOutcome, { ok: true }> & { step: Step }) | Extract<ImageOutcome, { ok: false }>;
@@ -51,7 +51,7 @@ async function fromGoogle(step: Step, ask: Ask, images: readonly Picture[], limi
 
 const LARGEST = 60 * 1024 * 1024;
 /** Their own addresses and no other: what an answer names is not fetched from anywhere it likes. */
-function theirs(raw: unknown, base: string | null): URL | null {
+export function theirs(raw: unknown, base: string | null): URL | null {
   try {
     const url = new URL(String(raw));
     if (base && url.origin === base) return url;

@@ -175,3 +175,18 @@ ai.google.dev/platform.openai.com σε αυτό το περιβάλλον):
 - Together AI: together.ai/pricing, together.ai/models/flux-1-schnell, docs.together.ai/docs/inference/images/reference-images, docs.together.ai/docs/quickstart-flux.
 - Gemini: ai.google.dev/gemini-api/docs/models/gemini-3-pro-image, ai.google.dev/gemini-api/docs/pricing, ai.google.dev/gemini-api/docs/deprecations, docs.cloud.google.com/vertex-ai/generative-ai/docs/models/gemini/3-pro-image, ai.google.dev/gemini-api/docs/google-search.
 - OpenAI: developers.openai.com/api/docs/models/gpt-image-1, github.com/openai/openai-python (όριο 16 εικόνων αναφοράς, από τον ίδιο τον πηγαίο κώδικα).
+
+## Και το βίντεο, με το ίδιο κλειδί (2027-01-01)
+
+**FLUX 3.1 Video** της Black Forest Labs, από τις 9 Δεκεμβρίου 2026 (`POST /v1/flux-3.1-video`): 5 έως 20 ακέραια δευτερόλεπτα, 24 καρέ, ήχος πάντα μαζί. Τιμές καταλόγου ανά δευτερόλεπτο, σε δολάρια, όπως ήταν στο bfl.ai/pricing την 1η Ιανουαρίου 2027 (έκπτωση 25% έως τις 6 Ιανουαρίου δεν υπολογίζεται):
+
+| | 720p | 1080p | 2K | 4K |
+|---|---|---|---|---|
+| Κανονική (`fast`), από εικόνα | 0,10 | 0,20 | 0,26 | 0,39 |
+| Υψηλή (`quality`), από εικόνα | 0,12 | 0,22 | 0,28 | 0,41 |
+| Κανονική, με αναφορές (εικόνα και φωνή) | 0,11 | 0,21 | 0,28 | 0,42 |
+| Υψηλή, με αναφορές | 0,13 | 0,23 | 0,30 | 0,44 |
+
+Πάνω από τα 720p το τελειώνει μεγεθυντής του παρόχου, και η οθόνη το λέει. Στον κώδικα οι τιμές είναι στο `src/lib/footage/clip-models.ts`. **Δεν μετρήθηκαν σε λογαριασμό:** ο πρώτος λογαριασμός τις επιβεβαιώνει.
+
+Πηγές: bfl.ai/pricing, docs.bfl.ai/flux_3_1/flux31_video_overview, docs.bfl.ai/api-reference/utility/generate-a-video-with-flux-3-1.

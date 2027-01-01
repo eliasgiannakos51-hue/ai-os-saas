@@ -104,8 +104,9 @@ export async function releaseImage(userId: string, id: string): Promise<void> {
   await createAdminClient().from("generated_images").update({ busy_since: null }).eq("id", id).eq("user_id", userId);
 }
 
-export async function storePicture(path: string, data: Buffer, mime: string): Promise<boolean> {
-  const { error } = await createAdminClient().storage.from(IMAGE_BUCKET).upload(path, data, { contentType: mime, upsert: false });
+/** `again`: a clip that was being kept when its turn was cut short is kept over what is there (lib/footage/make.ts). */
+export async function storePicture(path: string, data: Buffer, mime: string, again = false): Promise<boolean> {
+  const { error } = await createAdminClient().storage.from(IMAGE_BUCKET).upload(path, data, { contentType: mime, upsert: again });
   return !error;
 }
 

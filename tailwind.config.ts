@@ -52,6 +52,7 @@ const config: Config = {
       // A user's own content (a generated site, a document page) on the
       // white it will be published on.
       paper: "rgb(var(--paper) / <alpha-value>)",
+      "paper-lit": "rgb(var(--paper-lit) / <alpha-value>)",
       input: "var(--input-bg)",
     },
     extend: {

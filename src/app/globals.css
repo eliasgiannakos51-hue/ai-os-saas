@@ -57,6 +57,8 @@
      shown on white, because that is what it will look like when it is
      published. It is the page's paper, not part of the app's palette. */
   --paper: 255 255 255;
+  /* A paragraph that is chosen on that page (docs/design/approved/06-Translate.png). */
+  --paper-lit: 253 240 204;
 
   /* Charts: shades of the text colour, never hues (the design has no
      accent colour to give a series). */

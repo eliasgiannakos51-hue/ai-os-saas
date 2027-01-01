@@ -82,8 +82,8 @@ const MUTANTS = [
     // ...and the other half: the blob reaches storage.
     name: "the upload is written to a bucket first",
     file: TRANSCRIBE,
-    from: "    const result = await transcribeAudio({",
-    to: "    await supabase.storage.from(\"user-files\").upload(`m/${user.id}`, audio);\n    const result = await transcribeAudio({",
+    from: "    const result = stage ? await hearMeeting(audio, seconds) : await transcribeAudio({",
+    to: "    await supabase.storage.from(\"user-files\").upload(`m/${user.id}`, audio);\n    const result = stage ? await hearMeeting(audio, seconds) : await transcribeAudio({",
     expect: "the route never puts the upload in storage",
   },
   {
@@ -240,7 +240,7 @@ const MUTANTS = [
     // same tab even though the clip is still sitting right there.
     name: "the unsaved-fallback response drops the per-line seek times",
     file: TRANSCRIBE,
-    from: "        lines: transcriptLines,",
+    from: "        lines: heard?.lines ?? transcriptLines,",
     to: "",
     expect: "returned on BOTH outcomes",
   },

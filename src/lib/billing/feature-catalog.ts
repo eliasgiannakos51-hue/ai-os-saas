@@ -434,6 +434,10 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       // Κομμάτι 4, "Remind me": no model, no charge — a time the person
       // picked, and the cron that sends it (same shape as cron/lead-reminders).
       "meetings/[id]/actions/[actionId]/remind",
+      // The approved screen (2027-01-06): an action ticked, and the minutes as a
+      // document of the person's own. No model, no charge.
+      "meetings/[id]/actions/[actionId]",
+      "meetings/[id]/document",
       "cron/meeting-action-reminders",
       // Κομμάτι 6, a question about one meeting: settles under the same
       // feature the meeting's own analysis does (lib/billing/margin-policy.ts).

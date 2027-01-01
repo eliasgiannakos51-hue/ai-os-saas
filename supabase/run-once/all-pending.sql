@@ -1,5 +1,5 @@
 -- ============================================================================
--- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (22, από 20261208000000).
+-- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (23, από 20261208000000).
 -- Επικόλλησέ το όλο στο Supabase SQL editor και πάτα Run, μία φορά.
 -- Τρέχει όλο ή τίποτα (begin … commit). Στο τέλος βγαίνει ένας πίνακας:
 -- μία γραμμή ανά migration, με «ok» δίπλα σε όσα είναι πια στη βάση.
@@ -1176,6 +1176,32 @@ comment on table public.footage_projects is
 comment on table public.footage_takes is
   'One picture, clip or spoken line asked for, from waiting to ready; written by the server alone (src/lib/footage/make.ts).';
 
+-- ───────────────────────────── 20270104000000_meeting_lines.sql ─────────────────────────────
+-- WHO SAID WHAT AND WHEN, KEPT WITH THE MEETING (docs/design/approved/03-Meetings.png,
+-- the switch "meeting-stage"). Until now the seconds of each line lived only in the tab
+-- that had just transcribed it, and a speaker was a letter for ever.
+--
+-- lines     [{ who, start, end, text }]: `who` is a number, and the seconds are of the
+--           recording. The sound itself is still stored nowhere here.
+-- speakers  the names the person gave, by that number; '' until one is given.
+-- told      whether the person said, before it was transcribed, that everybody in the
+--           recording knows of it.
+--
+-- RLS: public.meetings has its four own-row policies and its grants already
+-- (20261006000000_meetings.sql); new columns fall under them.
+--
+-- How to undo: alter table public.meetings drop column if exists lines, drop column if
+-- exists speakers, drop column if exists told; — the text of each meeting stays in
+-- `transcript`, which is written as before.
+
+alter table public.meetings add column if not exists lines jsonb not null default '[]'::jsonb;
+alter table public.meetings add column if not exists speakers jsonb not null default '[]'::jsonb;
+alter table public.meetings add column if not exists told boolean not null default false;
+
+alter table public.meetings drop constraint if exists meetings_lines_check;
+alter table public.meetings add constraint meetings_lines_check
+  check (jsonb_typeof(lines) = 'array' and jsonb_typeof(speakers) = 'array');
+
 commit;
 
 -- Ο ΕΛΕΓΧΟΣ: μία γραμμή ανά migration.
@@ -1201,4 +1227,5 @@ union all select 19 as n, '20270102010000_mcp_sign_in.sql' as migration, case wh
 union all select 20 as n, '20270102020000_code_project.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'code_sessions' and column_name = 'files') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 21 as n, '20270102030000_user_translations.sql' as migration, case when to_regclass('public.user_translations') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 22 as n, '20270103000000_footage.sql' as migration, case when to_regclass('public.footage_takes') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 23 as n, '20270104000000_meeting_lines.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'meetings' and column_name = 'lines') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 order by n;

@@ -19,7 +19,9 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { logApiError } from "@/lib/log-error";
 import { transcribeCostUsd, voiceCredits, voiceMinutesForPlan } from "@/lib/voice/voice-pricing";
 import { consumeVoiceSeconds, readVoiceUsage, recordExtraVoiceSeconds } from "@/lib/voice/voice-usage";
-import { transcribeAudio } from "@/lib/voice/voice-providers";
+import { speechConfigured, transcribeAudio } from "@/lib/voice/voice-providers";
+import { isFeatureOn } from "@/lib/flags/flags";
+import { hearMeeting } from "@/lib/meetings/hear";
 import {
   checkMeetingUpload,
   isMeetingAudioType,
@@ -254,7 +256,10 @@ export async function POST(request: Request) {
     // point of this feature is that the summary comes back in the
     // language of the ROOM. A user reading a Greek interface who recorded
     // an English call must not have the transcript biased towards Greek.
-    const result = await transcribeAudio({
+    // THE APPROVED SCREEN (docs/design/approved/03-Meetings.png): word by word with its
+    // seconds and its speakers (lib/meetings/hear.ts), in one piece up to an hour.
+    const stage = speechConfigured() && (await isFeatureOn("meeting-stage", user));
+    const result = stage ? await hearMeeting(audio, seconds) : await transcribeAudio({
       audio,
       filename: `meeting.${audio.type.includes("mp4") || audio.type.includes("m4a") ? "mp4" : audio.type.includes("mpeg") ? "mp3" : "webm"}`,
       durationSeconds: seconds,
@@ -285,7 +290,7 @@ export async function POST(request: Request) {
 
     const costs = new CostAccumulator();
     costs.recordExternal("transcribe", {
-      provider: "openai",
+      provider: stage ? "elevenlabs" : "openai",
       usdCost: result.usdCost,
       units: billedSeconds,
       unit: "seconds",
@@ -323,9 +328,7 @@ export async function POST(request: Request) {
     // write, so a settlement that throws cannot leave a meeting on the
     // screen that was never paid for.
     const fallbackTitle = String(form.get("title") ?? "").replace(/\s+/g, " ").trim();
-    const { data: row, error } = await supabase
-      .from("meetings")
-      .insert({
+    const own = {
         user_id: user.id,
         // NEVER THE FILENAME. Recordings are called things like
         // "Σύσκεψη με Παπαδόπουλο 14-03.m4a" — a person's name and a
@@ -339,9 +342,13 @@ export async function POST(request: Request) {
         transcript: transcriptText,
         duration_seconds: billedSeconds,
         credits_charged: settlement.creditsCharged,
-      })
-      .select("id, title, language, transcript, duration_seconds, credits_charged, created_at")
-      .single();
+    };
+    const save = (more: Record<string, unknown>) =>
+      supabase.from("meetings").insert({ ...own, ...more }).select("id, title, language, transcript, duration_seconds, credits_charged, created_at").single();
+    const heard = "lines" in result ? { lines: result.lines, told: form.get("told") === "true" } : null;
+    let { data: row, error } = await save(heard ?? {});
+    // 20270104000000_meeting_lines.sql not run: the meeting is kept without its seconds, never lost.
+    if (error && heard) ({ data: row, error } = await save({}));
 
     if (error || !row) {
       logApiError("/api/meetings/transcribe", error, { stage: "insert" });
@@ -354,7 +361,7 @@ export async function POST(request: Request) {
         saved: false,
         meeting: null,
         transcript: transcriptText,
-        lines: transcriptLines,
+        lines: heard?.lines ?? transcriptLines,
         // A CODE, NEVER THE PROVIDER'S WORD. Whisper answers "greek";
         // the column and the screen both want "el". See normaliseLanguage.
         language: detectedLanguageCode,
@@ -372,7 +379,7 @@ export async function POST(request: Request) {
       saved: true,
       meeting: row,
       transcript: transcriptText,
-      lines: transcriptLines,
+      lines: heard?.lines ?? transcriptLines,
       language: detectedLanguageCode,
       seconds: billedSeconds,
       usage: buildUsageReceipt({

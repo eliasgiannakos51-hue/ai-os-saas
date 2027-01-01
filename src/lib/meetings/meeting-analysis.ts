@@ -424,7 +424,8 @@ export function normaliseLanguage(raw: string | null | undefined): string | null
     const name = new Intl.DisplayNames(["en"], { type: "language" }).of(bare);
     // `of()` echoes the input back when it does not know it, so an echo
     // means "not a code" rather than "a code named after itself".
-    if (name && name !== "root" && foldForMatch(name) !== bare) return bare;
+    // The short code of it: one listener says "ell" for what the rest of the product calls "el".
+    if (name && name !== "root" && foldForMatch(name) !== bare) return Intl.getCanonicalLocales(bare)[0].split("-")[0];
   } catch {
     /* fall through to the name lookup */
   }

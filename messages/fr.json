@@ -11741,5 +11741,22 @@
         "b": "Raccourcis ce texte :"
       }
     }
+  },
+  "meetingContact": {
+    "send": "À un contact, dans Ventes",
+    "title": "Avec qui était la réunion ?",
+    "who": "Tes contacts",
+    "find": "Chercher un contact",
+    "newName": "Ou écris le nom d’un nouveau contact",
+    "note": "Ce qui ira sur sa fiche. Ce qui y était reste en dessous.",
+    "remind": "Rappelle-moi de le recontacter :",
+    "write": "Écris-le",
+    "close": "Fermer",
+    "see": "Voir les Ventes",
+    "done": "Écrit sur la fiche de {name}",
+    "loading": "Je lis tes contacts…",
+    "noContact": "Choisis un contact, ou écris un nom.",
+    "noNote": "Il n’y a rien à écrire.",
+    "failed": "Ça n’a pas marché. Ton texte est toujours là : réessaie."
   }
 }

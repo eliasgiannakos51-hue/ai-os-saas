@@ -11741,5 +11741,22 @@
         "b": "Accorcia questo testo:"
       }
     }
+  },
+  "meetingContact": {
+    "send": "A un contatto, nelle Vendite",
+    "title": "Con chi era la riunione?",
+    "who": "I tuoi contatti",
+    "find": "Cerca un contatto",
+    "newName": "Oppure scrivi il nome di un nuovo contatto",
+    "note": "Cosa va sulla scheda. Quello che c’era resta sotto.",
+    "remind": "Ricordami di risentirci:",
+    "write": "Scrivilo",
+    "close": "Chiudi",
+    "see": "Vedi le Vendite",
+    "done": "Scritto sulla scheda di {name}",
+    "loading": "Leggo i contatti…",
+    "noContact": "Scegli un contatto o scrivi un nome.",
+    "noNote": "Non c’è niente da scrivere.",
+    "failed": "Non ha funzionato. Quello che hai scritto è ancora qui: riprova."
   }
 }

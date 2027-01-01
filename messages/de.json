@@ -11741,5 +11741,22 @@
         "b": "Mach diesen Text kürzer:"
       }
     }
+  },
+  "meetingContact": {
+    "send": "An einen Kontakt im Vertrieb",
+    "title": "Mit wem war das Treffen?",
+    "who": "Deine Kontakte",
+    "find": "Kontakt suchen",
+    "newName": "Oder den Namen eines neuen Kontakts schreiben",
+    "note": "Was auf die Karte kommt. Was schon da war, bleibt darunter.",
+    "remind": "Erinnere mich daran:",
+    "write": "Eintragen",
+    "close": "Schließen",
+    "see": "Zum Vertrieb",
+    "done": "Auf der Karte von {name} eingetragen",
+    "loading": "Kontakte werden gelesen…",
+    "noContact": "Wähle einen Kontakt oder schreib einen Namen.",
+    "noNote": "Es gibt nichts einzutragen.",
+    "failed": "Das hat nicht geklappt. Dein Text ist noch da: Versuch es noch einmal."
   }
 }

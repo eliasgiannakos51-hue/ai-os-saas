@@ -11741,5 +11741,22 @@
         "b": "Encurta este texto:"
       }
     }
+  },
+  "meetingContact": {
+    "send": "A um contacto, nas Vendas",
+    "title": "Com quem foi a reunião?",
+    "who": "Os teus contactos",
+    "find": "Procurar um contacto",
+    "newName": "Ou escreve o nome de um contacto novo",
+    "note": "O que vai para a ficha. O que lá estava fica por baixo.",
+    "remind": "Lembra-me de voltar a falar:",
+    "write": "Escreve",
+    "close": "Fechar",
+    "see": "Ver as Vendas",
+    "done": "Escrito na ficha de {name}",
+    "loading": "A ler os contactos…",
+    "noContact": "Escolhe um contacto ou escreve um nome.",
+    "noNote": "Não há nada para escrever.",
+    "failed": "Não funcionou. O que escreveste ainda está aqui: tenta outra vez."
   }
 }

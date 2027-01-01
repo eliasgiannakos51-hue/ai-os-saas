@@ -11688,5 +11688,22 @@
         "b": "Make this text shorter:"
       }
     }
+  },
+  "meetingContact": {
+    "send": "To a contact in Sales",
+    "title": "Who was the meeting with?",
+    "who": "Your contacts",
+    "find": "Find a contact",
+    "newName": "Or write the name of a new contact",
+    "note": "What goes on their card. What was there stays below.",
+    "remind": "Remind me to follow up:",
+    "write": "Write it",
+    "close": "Close",
+    "see": "See Sales",
+    "done": "Written on the card of {name}",
+    "loading": "Reading your contacts…",
+    "noContact": "Choose a contact, or write a name.",
+    "noNote": "There is nothing to write.",
+    "failed": "That did not work. What you wrote is still here: try again."
   }
 }

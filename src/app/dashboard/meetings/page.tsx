@@ -167,7 +167,7 @@ export default async function MeetingsPage(props: { searchParams: Promise<{ reco
     const rows = ((data ?? []) as MeetingRow[]).map((m): StageMeeting => ({ ...m, lines: readLines(more.get(m.id)?.lines), speakers: readNames(more.get(m.id)?.speakers), told: more.get(m.id)?.told === true }));
     return (
       <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
-        <MeetingStage limits={meetingLimits()} price={price} meetings={rows} keptActions={actions ?? []} questions={questions ?? []} projects={goals?.projects ?? null} openId={readRequestedId((await props.searchParams).record)} />
+        <MeetingStage limits={meetingLimits()} price={price} meetings={rows} keptActions={actions ?? []} questions={questions ?? []} projects={goals?.projects ?? null} contact={(await isFeatureOn("meeting-contact", user)) && (await isFeatureOn("finance-sales", user))} openId={readRequestedId((await props.searchParams).record)} />
       </div>
     );
   }

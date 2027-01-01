@@ -473,6 +473,14 @@ export const ACTION_PROFILES = {
     baseOutputChars: 5500,
     outputCharsPerInputChar: 0,
   },
+  // A montage in words (api/editing/cut): the list of its shots, whole when any of them
+  // changes. The caller counts everything it sends, the small pictures too.
+  videoCut: {
+    systemPromptTokens: 1100,
+    auxiliaryCalls: [],
+    baseOutputChars: 3000,
+    outputCharsPerInputChar: 0,
+  },
   speechChange: {
     systemPromptTokens: 500,
     auxiliaryCalls: [],

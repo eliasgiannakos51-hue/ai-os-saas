@@ -1,7 +1,7 @@
 "use client";
 
 import { isOwnStorage } from "@/lib/video/own-storage";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Download, Film, Pause, Play } from "lucide-react";
 import { ToolShell, OPTION, type ShellTurn } from "@/components/shell/tool-shell";
@@ -24,7 +24,7 @@ const PREVIEW_SCALE = 1 / 3;
  * same drawing with its music into a video file (lib/video/render.ts).
  * The next message changes the same storyboard.
  */
-export function VideoShell() {
+export function VideoShell({ leading }: { /** The way back to the other kind, on the approved screen (components/video/video-stage.tsx). */ leading?: ReactNode } = {}) {
   const t = useTranslations("dashboard.video");
   const tNames = useTranslations("dashboard.tools.names");
   const locale = useLocale();
@@ -203,11 +203,11 @@ export function VideoShell() {
       onSend={send}
       onStop={() => stopWork(abortRef.current)}
       onLengthChange={setLength}
-      options={(Object.keys(ASPECTS) as VideoAspect[]).map((a) => (
+      options={[...(leading ? [leading] : []), ...(Object.keys(ASPECTS) as VideoAspect[]).map((a) => (
         <button key={a} type="button" aria-pressed={aspect === a} onClick={() => setAspect(a)} data-testid="video-aspect" className={`${OPTION} ${aspect === a ? "ring-1 ring-foreground" : ""}`}>
           {a === "16:9" ? t("aspect.wide") : a === "9:16" ? t("aspect.tall") : t("aspect.square")}
         </button>
-      ))}
+      ))]}
       attach={{
         accept: "image/png,image/jpeg,image/webp",
         label: t("photos.attach"),

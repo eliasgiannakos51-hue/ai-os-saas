@@ -759,6 +759,10 @@ const LOCALE_ALLOWED = new Set([
   // The same loanword, in the price box at the foot of Image's settings
   // panel in the approved editor layout (components/images/image-shell.tsx).
   "el:dashboard.images.panel.credits",
+  // Video and Films (2027-01-03): the same unit, beside the same numbers.
+  "el:dashboard.footage.credits",
+  "el:dashboard.footage.film.credits",
+  "de:dashboard.footage.film.credits",
   // Autonomous Agents (V3). Same loanword/cognate cases as everywhere else
   // in this list, verified one by one rather than waved through:
   // "credits" is the word the Greek UI already uses verbatim; "Name" is

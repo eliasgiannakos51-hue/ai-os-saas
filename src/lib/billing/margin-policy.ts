@@ -302,6 +302,11 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   model3d: "model_3d",
   // A video written as a storyboard, drawn and recorded in the browser.
   videoCompose: "video_compose",
+  // Videos and films shot by shot: writing the scenes is one decision, whichever tool asks
+  // (a clip itself is charged as video_clip, lib/footage/make.ts).
+  footageVideo: "footage_write",
+  footageFilm: "footage_write",
+  footageChange: "footage_write",
   // Personal emails to a list IOWork opens in the computer's mail app.
   ioworkEmails: "iowork_emails",
   // A PDF download translated into another language: its own feature so

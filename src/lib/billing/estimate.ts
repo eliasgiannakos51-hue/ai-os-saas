@@ -537,6 +537,13 @@ export const ACTION_PROFILES = {
     baseOutputChars: 2500,
     outputCharsPerInputChar: 0,
   },
+  // A BUSINESS READ FROM WORDS, A PHOTOGRAPH, A FILE OR A PAGE (api/business/read, 2027-01-01): one forced call; a price list is what makes it long.
+  businessRead: {
+    systemPromptTokens: 1_300,
+    auxiliaryCalls: [],
+    baseOutputChars: 3500,
+    outputCharsPerInputChar: 0.25,
+  },
   memoryImport: {
     systemPromptTokens: 350,
     auxiliaryCalls: [],

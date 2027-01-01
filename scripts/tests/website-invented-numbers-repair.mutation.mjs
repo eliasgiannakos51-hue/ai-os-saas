@@ -67,8 +67,8 @@ const MUTANTS = [
   {
     name: "the generate route computes the repair and never writes it back",
     file: PROCESS,
-    from: "        const repaired = repairInventedNumbers(documents[i], description);\n        documents[i] = repaired.html;",
-    to: "        const repaired = repairInventedNumbers(documents[i], description);",
+    from: "        const repaired = repairInventedNumbers(documents[i], description + business);\n        documents[i] = repaired.html;",
+    to: "        const repaired = repairInventedNumbers(documents[i], description + business);",
     expect: "the generate route writes the repaired html back into the document array it persists",
   },
   {

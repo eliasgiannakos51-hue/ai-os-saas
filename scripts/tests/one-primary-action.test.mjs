@@ -413,6 +413,8 @@ const BASELINE = {
   // Run now beside it is a 44px icon action (ACTION), not a filled
   // control, exactly so this stays at two.
   "dashboard/agents/page.tsx": 2,
+  // «Η επιχείρησή μου» (2027-01-01): the field's own send, as in every tool; keeping, publishing and correcting are quiet.
+  "dashboard/my-business/page.tsx": 1,
   "dashboard/apps/page.tsx": 1,
   "dashboard/business-health/page.tsx": 1,
   "dashboard/campaigns/page.tsx": 1,

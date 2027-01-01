@@ -15,6 +15,7 @@ import { resolveEffectivePlan } from "@/lib/billing/credits";
 import { consumeFreeChatMessage, releaseFreeChatMessage } from "@/lib/billing/free-chat-usage";
 import { CostAccumulator } from "@/lib/billing/cost-accumulator";
 import { FREE_CHAT_LIMITS } from "@/lib/billing/free-chat";
+import { businessBlock } from "@/lib/business/store";
 import { chatMemoryActive, extractAndStoreMemory, isChatMemoryEnabled, loadRecentMemories, buildMemoryPromptAddition } from "@/lib/chat/memory";
 import { IMAGE_INPUT_CHARS } from "@/lib/chat/attachments";
 import { autoTitleFromMessage } from "@/lib/chat/conversation-title";
@@ -53,13 +54,14 @@ const PERSONA = `Είσαι ο Ionexa, ο βοηθός αυτού του ανθ�
 export async function answerInTelegram(user: User, link: { conversationId: string | null }, ask: TelegramAsk): Promise<TelegramAnswer> {
   const admin = createAdminClient(), userId = user.id;
   const plan = await resolveEffectivePlan(user), memoryWindow = plan?.capabilities.chatMemoryLimit ?? 0, remembers = chatMemoryActive({ userEnabled: isChatMemoryEnabled(user), planLimit: memoryWindow });
-  const [memories, context, skills, past] = await Promise.all([
+  const [memories, context, skills, past, business] = await Promise.all([
     remembers ? loadRecentMemories(admin, userId, memoryWindow) : [],
     getUserFullContext(admin, userId).catch((err) => { logApiError("telegram:context", err, { userId }); return null; }),
     isFeatureOn("skills-stage", user).then((on) => (on ? loadSkills(admin, userId) : [])),
     link.conversationId
       ? admin.from("chat_messages").select("role, content").eq("conversation_id", link.conversationId).eq("user_id", userId).order("created_at", { ascending: false }).limit(PAST_MESSAGES).then((r) => ((r.data ?? []) as { role: string; content: string }[]).reverse())
       : Promise.resolve([] as { role: string; content: string }[]),
+    businessBlock(admin, userId),
   ]);
 
   const given = ask.given.map((g) => wrapUntrusted(`${g.what}:\n${g.text.slice(0, GIVEN_CHARS)}`)).join("\n\n");
@@ -76,7 +78,7 @@ export async function answerInTelegram(user: User, link: { conversationId: strin
   while (history[0]?.role === "assistant") history.shift();
   if (history.at(-1)?.role === "user") history.push({ role: "assistant", content: "…" });
 
-  const steady = `${PERSONA}${AI_CONDUCT_EL}`, own = `${buildMemoryPromptAddition(memories)}${context ? buildUserContextPromptAdditionGreek(context) : ""}${skillsForTask(skills, ask.text)}\n\nΣήμερα είναι ${new Date().toLocaleDateString("el", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Athens" })}.`;
+  const steady = `${PERSONA}${AI_CONDUCT_EL}`, own = `${buildMemoryPromptAddition(memories)}${business}${context ? buildUserContextPromptAdditionGreek(context) : ""}${skillsForTask(skills, ask.text)}\n\nΣήμερα είναι ${new Date().toLocaleDateString("el", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "Europe/Athens" })}.`;
   const inputChars = steady.length + own.length + words.length + history.reduce((n, m) => n + m.content.length, 0) + ask.images.length * IMAGE_INPUT_CHARS;
   const run = async (costs: CostAccumulator): Promise<StepOutcome<string>> => {
     const outcome = await runCompletion({

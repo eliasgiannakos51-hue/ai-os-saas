@@ -340,6 +340,7 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   // what they would need to recognise the row. An erasure takes the whole
   // row, and with it the chat's ability to command the account.
   { table: "billing_problems", label: "billing_problems", scope: "user_content" },
+  { table: "business_profiles", label: "business_profiles", scope: "user_content" },
   { table: "telegram_links", label: "telegram_links", scope: "user_content" },
   // Redesign phase 2: the folder and its goal, both written by the person.
   // The MEMBERSHIP rows are entity_links, already listed elsewhere in this

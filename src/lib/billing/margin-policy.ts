@@ -294,6 +294,7 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   memoryImport: "memory_import",
   // A skill written from words or from a conversation, or changed with words.
   skillDraft: "skill_draft",
+  businessRead: "business_read",
   // A whiteboard drawn or changed from words.
   whiteboard: "whiteboard",
   // A dashboard planned from a table's profile.

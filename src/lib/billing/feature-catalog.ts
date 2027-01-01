@@ -1542,6 +1542,21 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     cell: () => ({ type: "cross" }),
   },
   {
+    // «Η ΕΠΙΧΕΙΡΗΣΗ ΜΟΥ» (2027-01-01, docs/MASTER.md Part 18 §5.1): what every other tool writes with.
+    id: "businessProfile",
+    group: "make",
+    minPlan: "free",
+    pages: ["my-business"],
+    sidebar: ["/dashboard/my-business"],
+    routes: ["business", "business/read", "business/prices", "business/card"],
+    // Reading one from a photograph, a file or a page (api/business/read) is one model call and is charged; writing it, correcting prices elsewhere and the card are not.
+    charges: true,
+    notSold: "Not sold and not reachable: the page is the Coming soon screen for anyone the switch 'business-profile' is not open to, which starts with the owner and the test account.",
+    enforcedIn: "src/app/dashboard/my-business/page.tsx",
+    enforcedSymbol: 'if (!(await isFeatureOn("business-profile", user))) {',
+    cell: () => ({ type: "cross" }),
+  },
+  {
     // DISCORD IS THE SAME SHAPE AS imageStudio AND documentWriter BELOW —
     // it DOES charge (discordPlan and discordAsk settle through the same
     // reserve/estimate/settle path as every other feature, see

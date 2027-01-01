@@ -241,7 +241,8 @@
       "pilot": "IOWork",
       "footage": "Video e suono",
       "translations": "Traduzioni",
-      "sheets": "Fogli"
+      "sheets": "Fogli",
+      "business": "La mia attività"
     },
     "hints": {
       "chat": "Chiedi qualsiasi cosa — non legato a nessun modulo.",
@@ -309,7 +310,8 @@
       "games": "Descrivi un gioco, cambia il suo piano a parole e giocaci qui, isolato dal tuo account.",
       "skills": "Procedure che hai insegnato a Ionexa una volta, così segue gli stessi passaggi ogni volta. Per ora questo le mostra soltanto.",
       "payments": "Accetta pagamenti dai tuoi clienti. Collega, crea prodotti, incassa.",
-      "pilot": "Controlla il tuo dispositivo con linguaggio naturale — di a IOWork cosa fare."
+      "pilot": "Controlla il tuo dispositivo con linguaggio naturale — di a IOWork cosa fare.",
+      "business": "Nome, prezzi, orari e colori della tua attività, una volta per tutti gli strumenti, e una scheda per i tuoi clienti."
     },
     "closeMenu": "Chiudi il menu",
     "rail": {
@@ -3707,7 +3709,8 @@
         "contracts": "Contratti",
         "whiteboard": "Lavagna",
         "dashboards": "Dashboard",
-        "assistant": "Assistant"
+        "assistant": "Assistant",
+        "business": "La mia attività"
       },
       "lines": {
         "site": "Un sito da una descrizione",
@@ -3749,7 +3752,8 @@
         "contracts": "Rivedi, confronta e verifica con una lista",
         "whiteboard": "Flussi, organigrammi e idee su foglietti",
         "dashboards": "Numeri e grafici dai tuoi dati",
-        "assistant": "Parlagli e lavora per te"
+        "assistant": "Parlagli e lavora per te",
+        "business": "Prezzi, orari e la tua scheda"
       },
       "comingSoonBadge": "Presto"
     },
@@ -5844,6 +5848,11 @@
           "a": "Apri i miei post",
           "b": "Crea un’immagine per un bar sul mare",
           "c": "Abbassa il volume a 20"
+        },
+        "business": {
+          "a": "Una foto del menu, e i prezzi entrano da soli",
+          "b": "Cambi un prezzo e si corregge anche sul sito",
+          "c": "Una pagina per i tuoi clienti, con un codice per la vetrina"
         }
       }
     },
@@ -8909,6 +8918,16 @@
       "is": "La dashboard di amministrazione del proprietario.",
       "does": "Mostra gli account utente, la fatturazione, il costo e i ricavi della piattaforma, con una voce nel registro di controllo a ogni apertura.",
       "doesNot": "Non mostra ciò che un utente ha scritto: le sue chat, i documenti e i record restano privati."
+    },
+    "myBusiness": {
+      "is": "Quello che ogni strumento deve sapere della tua attività: nome, prezzi, orari, domande dei clienti, colori.",
+      "does": "Legge una foto, un file o una pagina e propone cosa aggiungere. Quando un prezzo cambia, trova dove altro l’hai scritto e lo corregge con un clic. Crea anche una pagina per i tuoi clienti.",
+      "doesNot": "Non aggiunge niente da solo, non indovina prezzi e non cambia quello che hai già inviato o pubblicato altrove, come un post su Instagram."
+    },
+    "skillStudio": {
+      "is": "Una procedura che insegni a Ionexa una volta, così segue gli stessi passi ogni volta che serve.",
+      "does": "Scrive i passi dalla tua descrizione o da una conversazione, li cambi come vuoi, e la Chat e gli agenti li seguono quando chiedi quel lavoro o scrivi / e il nome.",
+      "doesNot": "Non tiene password né chiavi: se vengono scritte, vengono tolte. E non invia, compra o cancella niente perché lo dice un passo; te lo chiederà."
     }
   },
   "helpCentre": {
@@ -10943,5 +10962,174 @@
     "see": "Vai alla Fatturazione",
     "closedTitle": "Temporaneamente non disponibile",
     "closedBody": "Riprova più tardi."
+  },
+  "business": {
+    "title": "La mia attività",
+    "why": "Scrivilo qui una volta. Chat, Sito, Documenti, Presentazioni e Post usano questi prezzi e questi orari.",
+    "state": {
+      "saving": "Salvataggio",
+      "saved": "Salvato",
+      "unsaved": "Non salvato"
+    },
+    "read": {
+      "placeholder": "Parlami della tua attività, o aggiungi una foto del menu",
+      "attach": "Foto o file",
+      "price": "La lettura costa circa {credits, plural, one {# credito} other {# crediti}}. Puoi scrivere anche l’indirizzo del tuo sito. A mano è gratis.",
+      "files": "Leggili",
+      "site": "Dal sito «{name}»",
+      "chats": "Da quello che hai detto in Chat",
+      "reading": "Sto leggendo. Niente entra senza il tuo «sì»."
+    },
+    "found": {
+      "title": "{count, plural, one {Ho trovato una cosa} other {Ho trovato # cose}}",
+      "why": "Controllali, soprattutto i prezzi. Togli quello che non è giusto.",
+      "keep": "{count, plural, one {Tienilo} other {Tieni i #}}",
+      "leave": "Lasciali",
+      "none": "Non ho trovato niente che non sia già qui.",
+      "kept": "{count, plural, one {Aggiunto al profilo} other {# aggiunti al profilo}}"
+    },
+    "places": {
+      "title": "Altrove c’è un altro prezzo",
+      "why": "Cambiano solo le cifre, senza crediti. La versione di prima resta nella cronologia.",
+      "says": "{name}: {was}, qui {now}",
+      "put": "Correggilo",
+      "all": "Correggili tutti ({count})",
+      "open": "Apri: {title}",
+      "done": "{count, plural, one {Un prezzo cambiato} other {# prezzi cambiati}}",
+      "busy": "{count, plural, one {Uno si sta scrivendo adesso. Riprova tra poco.} other {# si stanno scrivendo adesso. Riprova tra poco.}}",
+      "note": "Prezzi dal profilo",
+      "site": "Sito",
+      "document": "Documento",
+      "slides": "Presentazione",
+      "posts": "Post"
+    },
+    "basics": "Le basi",
+    "fields": {
+      "name": "Nome",
+      "kind": "Che cos’è",
+      "kindExample": "Panificio, parrucchiere, campeggio",
+      "about": "In poche parole",
+      "tone": "Come parli ai tuoi clienti",
+      "toneExample": "Caldo, dando del tu, senza punti esclamativi",
+      "phone": "Telefono",
+      "email": "Email",
+      "address": "Indirizzo",
+      "link": "Link",
+      "linkName": "Nome del link",
+      "linkExample": "Prenotazioni, Instagram",
+      "linkUrl": "Indirizzo del link",
+      "linkRemove": "Togli il link {name}",
+      "linkAdd": "Link"
+    },
+    "prices": {
+      "title": "Prodotti, servizi e prezzi",
+      "why": "Quando un prezzo cambia, ti mostro dove altro è scritto.",
+      "currency": "Valuta",
+      "search": "Cerca nella lista",
+      "name": "Nome del prodotto",
+      "priceOf": "Prezzo: {name}",
+      "noteOf": "Nota: {name}",
+      "note": "Nota: formato, peso, cosa contiene",
+      "remove": "Togli {name}",
+      "newName": "Nuovo prodotto o servizio",
+      "newPrice": "Prezzo",
+      "add": "Aggiungi",
+      "one": "Prodotto"
+    },
+    "hours": {
+      "title": "Orari",
+      "start": "Aggiungi i tuoi orari",
+      "from": "{day}, dalle",
+      "to": "{day}, alle",
+      "more": "{day}: riapre più tardi",
+      "less": "{day}: togli queste ore",
+      "closedOn": "Chiuso anche il",
+      "openOn": "Di nuovo aperto il {day}"
+    },
+    "contact": "Dove ti trovano",
+    "faq": {
+      "title": "Cosa chiedono i clienti",
+      "why": "Le risposte vanno anche sulla tua scheda.",
+      "one": "Domanda",
+      "q": "Domanda",
+      "qExample": "Avete il parcheggio?",
+      "a": "Risposta",
+      "aExample": "Sì, tre posti dietro il negozio.",
+      "add": "Domanda",
+      "remove": "Togli la domanda: {q}"
+    },
+    "look": {
+      "title": "Logo e colori",
+      "why": "Sito, Immagine e la tua scheda li usano.",
+      "logo": "Il tuo logo",
+      "logoAdd": "Aggiungi un logo",
+      "logoChange": "Cambialo",
+      "colours": "Colori",
+      "colour": "Colore {n}",
+      "colourRemove": "Togli il colore {n}",
+      "colourAdd": "Colore"
+    },
+    "make": {
+      "title": "Crea qualcosa con questo",
+      "why": "Apre lo strumento con la prima frase scritta. La cambi e la invii tu.",
+      "whyBlank": "Scrivi prima il nome e qualche prezzo, così viene giusto.",
+      "offer": {
+        "name": "Preventivo per un cliente",
+        "ask": "Scrivi un preventivo per un cliente con i miei prezzi. Il cliente chiede: "
+      },
+      "menu": {
+        "name": "Menu o listino",
+        "ask": "Crea il mio listino da stampare, con tutti i miei prodotti e prezzi, per categorie"
+      },
+      "site": {
+        "name": "Sito",
+        "ask": "Crea il sito della mia attività, con i miei prezzi, i miei orari e i miei contatti"
+      },
+      "post": {
+        "name": "Post per una festa",
+        "ask": "Un post per la prossima festa, con uno dei miei prodotti e gli orari di apertura"
+      },
+      "reply": {
+        "name": "Un cliente ha chiesto",
+        "ask": "Scrivi solo la risposta al mio cliente, pronta da inviare, con i miei prezzi e orari e nel mio tono. Il suo messaggio: "
+      },
+      "review": {
+        "name": "Risposta a una recensione",
+        "ask": "Scrivi una risposta gentile a questa recensione, in italiano e in inglese, senza promettere cose che non sai. La recensione: "
+      }
+    },
+    "card": {
+      "title": "La tua scheda",
+      "what": "Una pagina per i tuoi clienti, con quello che hai scritto qui. Metti l’indirizzo su Instagram e il codice in vetrina. L’indirizzo resta lo stesso, anche se la chiudi e la riapri.",
+      "see": "Vedi la scheda",
+      "back": "Torna ai dati",
+      "publish": "Pubblicala",
+      "isPublished": "Pubblica",
+      "noName": "Il tuo nome qui",
+      "openUntil": "Aperto fino alle {time}",
+      "closedNow": "Chiuso ora",
+      "contact": "Contatti",
+      "call": "Chiama",
+      "map": "Sulla mappa",
+      "prices": "Prezzi",
+      "hours": "Orari",
+      "closed": "Chiuso",
+      "alsoClosed": "Chiuso anche il: {days}",
+      "faq": "Domande frequenti",
+      "madeWith": "Creata con Ionexa"
+    },
+    "fail": {
+      "credits": "Non ci sono abbastanza crediti per leggerlo. Puoi scriverlo a mano.",
+      "slow": "Troppe volte in poco tempo. Riprova più tardi.",
+      "short": "Scrivi ancora qualcosa, o aggiungi una foto o un file.",
+      "page": "Non sono riuscito ad aprire quella pagina. Non è stato addebitato niente.",
+      "file": "Un file non si può leggere. Toglilo e riprova. Non è stato addebitato niente.",
+      "notReady": "La lettura non è disponibile adesso. Scrivilo a mano.",
+      "table": "Questa pagina non può ancora tenere niente: manca un passaggio nel database.",
+      "name": "Scrivi prima il nome dell’attività.",
+      "nothing": "Lì dentro non ho trovato niente su un’attività.",
+      "logo": "Quell’immagine non si apre. Prova un PNG o un JPG.",
+      "other": "Qualcosa è andato storto. Quello che vedi qui è rimasto."
+    }
   }
 }

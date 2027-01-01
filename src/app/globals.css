@@ -787,6 +787,22 @@ body {
   .app-face-dot { @apply block h-5 w-5 shrink-0 rounded-full; border: 1.5px solid var(--app-soft); }
   .app-face-choice[aria-checked="true"] .app-face-dot { border: 6px solid var(--app-accent); }
   .app-face-pills { @apply flex gap-2 outline-none; }
+  /* The parts of «Η επιχείρησή μου», one rule between each two. */
+  .business-parts > * + * { border-top: 1px solid rgb(var(--divider)); }
+  /* THE CARD OF A BUSINESS (components/business/business-card.tsx): a customer's page, light, with the
+     business's own colour. The same names as the app's, with the values of paper, so its parts are
+     drawn with the classes every other part is; each grey is at least 4.5 to 1 on both grounds. */
+  .business-card {
+    --background: 255 255 255;
+    --panel: 243 244 247;
+    --divider: 226 229 235;
+    --border: 200 205 215;
+    --foreground: 20 24 34;
+    --body: 52 58 72;
+    --muted: 92 99 114;
+    color-scheme: light;
+  }
+  .business-card-band, .business-card-main { background: var(--card-accent); color: var(--card-ink); }
   .app-face-pill { @apply min-h-[46px] min-w-0 flex-1 px-1 text-[15px]; }
   .app-face-pill[aria-checked="true"] { background: var(--app-ink); border-color: var(--app-ink); color: var(--app-paper); }
   .app-face-check { @apply flex min-h-[46px] cursor-pointer items-center gap-3 text-[15px]; }

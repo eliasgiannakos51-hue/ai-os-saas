@@ -26,6 +26,7 @@ import {
   Lightbulb,
   LineChart,
   ListChecks,
+  IdCard,
   Megaphone,
   MessageCircle,
   MessageSquare,
@@ -282,6 +283,9 @@ export const HELD_POSITION_ICON: LucideIcon = CircleDashed;
 // A checklist, because what a skill IS is an ordered list of steps
 // followed the same way every time (directive 29, 2026-10-31).
 export const SKILLS_ICON: LucideIcon = ListChecks;
+
+// A card with a face on it: who the business is (2027-01-01).
+export const BUSINESS_ICON: LucideIcon = IdCard;
 
 // Pilot — device control agent. The pointer conveys "I act on your screen".
 export const PILOT_ICON: LucideIcon = MousePointer2;

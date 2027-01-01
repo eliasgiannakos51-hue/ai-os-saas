@@ -11,12 +11,12 @@ import { checkRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
-/** THE BRAND KIT of the Image tool (lib/images/brand-kit.ts), behind the switch "image-stage": the name and colours Ionexa remembers, and the logo. Reads and stores; charges nothing. */
+/** THE BRAND KIT of the Image tool (lib/images/brand-kit.ts), behind the switch "image-stage", or "business-profile", whose page keeps the same logo: the name and colours Ionexa remembers, and the logo. Reads and stores; charges nothing. */
 async function who() {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) return { refused: refuse("not_signed_in", 401) };
-  if (!(await isFeatureOn("image-stage", user))) return { refused: refuse("not_enabled", 404) };
+  if (!(await isFeatureOn("image-stage", user)) && !(await isFeatureOn("business-profile", user))) return { refused: refuse("not_enabled", 404) };
   return { supabase, user };
 }
 

@@ -50,6 +50,7 @@ const PROOF = {
   "20261226000000_revoke_maintain.sql": "current_setting('server_version_num')::int < 170000 or not exists (select 1 from information_schema.table_privileges where table_schema = 'public' and privilege_type = 'MAINTAIN' and grantee in ('anon', 'authenticated'))",
   "20261224000000_open_memory_import.sql": "(select audience from public.feature_flags where key = 'memory-import') = 'everyone'",
   "20270107000000_billing_problems.sql": "to_regclass('public.billing_problems') is not null",
+  "20270108000000_business_profile.sql": "to_regclass('public.business_profiles') is not null",
   "20270106000000_telegram_talk.sql": "to_regclass('public.telegram_asks') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'telegram_links' and column_name = 'daily_credits')",
   "20270105000000_skills_write.sql": "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'user_skills' and column_name = 'versions')",
   "20270104000000_meeting_lines.sql": "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'meetings' and column_name = 'lines')",

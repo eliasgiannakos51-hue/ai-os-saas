@@ -7,6 +7,7 @@ import { resolveEffectivePlan } from "@/lib/billing/credits";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { logApiError } from "@/lib/log-error";
 import { loadRecentMemories } from "@/lib/chat/memory";
+import { businessBlock } from "@/lib/business/store";
 import { isChatMemoryEnabled, chatMemoryActive } from "@/lib/chat/memory-policy";
 import { memoryActiveFor } from "@/lib/memory/memory-policy";
 import { memoryWindowFor } from "@/lib/memory/memory-window";
@@ -137,7 +138,7 @@ export async function POST(request: Request) {
 
     const call = await openLiveCall({
       offerSdp,
-      instructions: liveInstructions({ personaName, memories }),
+      instructions: liveInstructions({ personaName, memories }) + (await businessBlock(supabase, user.id)),
       language: locale,
     });
     if (!call.ok) {

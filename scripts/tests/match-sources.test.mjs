@@ -331,6 +331,10 @@ console.log("\n== 5. no matcher was added without an entry above ==");
     // A miss sends another file, and the screen says how many stayed behind;
     // coding-stage.test.mjs runs it.
     "src/lib/coding/project.ts",
+    // ONE PRODUCT ONCE (2027-01-01): a product's name against the names of the same
+    // person's own list, whole, so «ΚΑΦΕΣ» read from a photograph is the «Καφές» that is
+    // there. A miss adds a row they can see and delete; business-profile.test.mjs runs it.
+    "src/lib/business/profile.ts",
   ]);
   const unaccounted = users.filter((f) => !ACCOUNTED.has(f));
 

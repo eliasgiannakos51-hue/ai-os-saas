@@ -151,7 +151,7 @@ console.log("\n== 4. EVERY page goes through EVERY check ==");
     // written BACK into documents[i] (the repair, not just the detection,
     // is per-page) — a flatMap over doc would read documents[i] without
     // ever being able to assign into it.
-    ["invented numbers", /for \(let i = 0; i < documents\.length; i \+= 1\) \{\s*const repaired = repairInventedNumbers\(documents\[i\], description\);/],
+    ["invented numbers", /for \(let i = 0; i < documents\.length; i \+= 1\) \{\s*const repaired = repairInventedNumbers\(documents\[i\], description \+ business\);/],
     // AND WITH THE SITE'S OWN PAGES. Without that argument a nav link to
     // another page of this site is indistinguishable from the broken
     // /about form this pass rewrites, and every one of them became "#".

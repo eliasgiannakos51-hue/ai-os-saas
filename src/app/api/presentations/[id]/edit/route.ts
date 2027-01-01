@@ -35,6 +35,7 @@ import {
 import { keepVersion } from "@/lib/work/versions";
 import { anyProviderConfigured } from "@/lib/ai/providers/registry";
 import { editDeck } from "@/lib/presentations/generate";
+import { businessBlock } from "@/lib/business/store";
 import { memoryPromptFor } from "@/lib/memory/store";
 import { memoryActiveFor } from "@/lib/memory/memory-policy";
 import { PRESENTATION_MODEL } from "@/lib/presentations/prompt";
@@ -199,13 +200,14 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     const locale = typeof row.locale === "string" && row.locale ? row.locale : "en";
     const costs = new CostAccumulator();
     void recordAiCallForDailySpend(estimate.estimatedCredits);
-    const memoryBlock = memoryActiveFor({
+    // What they wrote on «Η επιχείρησή μου» is not memory: it is there whether or not memory is on (lib/business/store.ts).
+    const memoryBlock = (memoryActiveFor({
       surface: "presentation",
       user,
       planLimit: memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin),
     })
       ? await memoryPromptFor(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin))
-      : "";
+      : "") + (await businessBlock(supabase, user.id));
 
     const outcome = await editDeck({
       deck: stored,

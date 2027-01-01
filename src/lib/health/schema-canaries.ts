@@ -924,4 +924,10 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     migration: "20270107000000_billing_problems.sql",
     breaks: "a payment that failed is Stripe's alone again: it is not tried at ten in the morning, nobody is told by IONEXA, and nothing is paused",
   },
+  {
+    kind: "table",
+    table: "business_profiles",
+    migration: "20270108000000_business_profile.sql",
+    breaks: "«Η επιχείρησή μου» opens and says that it cannot keep anything: no tool learns the prices and the hours, and there is no card",
+  },
 ];

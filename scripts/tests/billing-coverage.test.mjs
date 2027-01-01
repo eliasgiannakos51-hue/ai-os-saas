@@ -231,6 +231,9 @@ const ROUTED = {
   "src/lib/telegram/answer.ts": {
     note: "An answer in Telegram (2027-01-01): one chat call, reached only through api/telegram/webhook. A short message is one of the month's free Chat messages; any other reserves on the chatMessage estimate before the model and settles as chat_message on what was used (lib/billing/charged-step.ts).",
   },
+  "src/lib/business/read.ts": {
+    note: "A business read from words, a photograph, a file, a page or the person's own site (2027-01-01): one forced-tool business call, reached only through api/business/read, which reserves on the businessRead estimate before the model and settles as business_read on what was used (lib/billing/charged-step.ts); a page or a file that does not open is refused before the hold, and keeping what was found spends nothing.",
+  },
   "src/lib/skills/draft.ts": {
     note: "A skill drafted from words, from a conversation, or changed with words (2027-01-01): one forced-tool skill call, reached only through api/skills/draft, which reserves on the skillDraft estimate before the model and settles as skill_draft on what was used (lib/billing/charged-step.ts); keeping it spends nothing.",
   },

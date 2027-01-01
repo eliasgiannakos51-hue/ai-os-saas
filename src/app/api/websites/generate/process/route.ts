@@ -2,6 +2,7 @@ import { injectMotionRuntime } from "@/lib/website-motion";
 import { NextResponse } from "next/server";
 import { scrubSecrets } from "@/lib/scrub-secrets";
 import { loadMemories, memoryPromptFor } from "@/lib/memory/store";
+import { businessBlock, withProfileBrand } from "@/lib/business/store";
 import { brandBriefFor, readBrand } from "@/lib/memory/brand";
 import { memoryActiveFor } from "@/lib/memory/memory-policy";
 import { createClient } from "@/lib/supabase/server";
@@ -540,13 +541,15 @@ export async function POST(request: Request) {
       // between the cached SYSTEM_PROMPT and the per-site form block — see
       // buildGenerateSystemBlocks, where the ordering is the cost.
       await markStep("writing");
-      const memoryBlock = memoryActiveFor({
+      // What they wrote on «Η επιχείρησή μου» is not memory: it is there whether or not memory is on (lib/business/store.ts).
+      const business = await businessBlock(supabase, user.id);
+      const memoryBlock = (memoryActiveFor({
         surface: "website",
         user,
         planLimit: memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin),
       })
         ? await memoryPromptFor(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin))
-        : "";
+        : "") + business;
       // THE BUSINESS, REMEMBERED (package 6, unconditional since
       // 2026-10-22, verified end-to-end 2026-10-08/09): a name and
       // colours said in Chat reach this brief as values, the way the
@@ -554,15 +557,16 @@ export async function POST(request: Request) {
       // memory rule as the block above. What was used is a note on the
       // row, so the screen says it. Not in the hold above: at most four
       // short lines, like the memory block beside it.
-      const brand = memoryActiveFor({ surface: "website", user, planLimit: memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin) })
-        ? brandBriefFor(readBrand(await loadMemories(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin))), description)
-        : null;
-      if (brand && (brand.used.name !== null || brand.used.colours.length > 0)) {
+      const remembered = memoryActiveFor({ surface: "website", user, planLimit: memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin) })
+        ? readBrand(await loadMemories(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin)))
+        : { name: null, colours: [] };
+      const brand = brandBriefFor(await withProfileBrand(supabase, user.id, remembered), description);
+      if (brand.used.name !== null || brand.used.colours.length > 0) {
         notes.push({ kind: "fromMemory", name: brand.used.name, colours: brand.used.colours });
       }
       htmlContent = await speakingFor(user.id, () => generateWebsiteHtml(
         apiKey,
-        `${description}${brand?.brief ?? ""}`,
+        `${description}${brand.brief}`,
         referenceImages,
         onDelta,
         formEndpointUrl,
@@ -723,7 +727,7 @@ export async function POST(request: Request) {
       let placeholderedCount = 0;
       const stillInvented: ReturnType<typeof repairInventedNumbers>["remaining"] = [];
       for (let i = 0; i < documents.length; i += 1) {
-        const repaired = repairInventedNumbers(documents[i], description);
+        const repaired = repairInventedNumbers(documents[i], description + business);
         documents[i] = repaired.html;
         placeholderedCount += repaired.repairedCount;
         stillInvented.push(...repaired.remaining);

@@ -102,6 +102,14 @@ export function statefulTables(store, { rpc = {}, defaults = {} } = {}) {
       let input = [];
       try { input = JSON.parse(body || "[]"); } catch {}
       const now = new Date().toISOString();
+      // «Write it, or write over it» (upsert): the row that has the same key already is the one that changes.
+      const key = (url.searchParams.get("on_conflict") ?? "").split(",").filter(Boolean), over = key.length > 0 && /resolution=merge-duplicates/.test(String(req.headers.prefer ?? ""));
+      const there = over ? (Array.isArray(input) ? input : [input]).map((r) => rows.find((x) => key.every((k) => x[k] === r[k]))) : [];
+      if (over && there.every(Boolean)) {
+        (Array.isArray(input) ? input : [input]).forEach((r, i) => Object.assign(there[i], r));
+        writes.push({ table, method: "POST", rows: there });
+        return answer(there);
+      }
       const made = (Array.isArray(input) ? input : [input]).map((r) => ({ id: randomUUID(), created_at: now, updated_at: now, ...structuredClone(defaults[table] ?? {}), ...r }));
       rows.push(...made);
       writes.push({ table, method: "POST", rows: made });

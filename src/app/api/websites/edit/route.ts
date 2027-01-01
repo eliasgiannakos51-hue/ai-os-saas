@@ -19,6 +19,7 @@ import { reviewWebsiteContentSafety } from "@/lib/website-security-review";
 import { logSecurityCheck } from "@/lib/security-check-log";
 import { getSiteUrl, getSiteHostname } from "@/lib/site-url";
 import { nextVersionNumber } from "@/lib/website-versioning";
+import { businessBlock } from "@/lib/business/store";
 import { isAdminEmail } from "@/lib/auth/admin-emails";
 import { accountHasCapability } from "@/lib/billing/capability-gate";
 import { hasActiveBetaBypass } from "@/lib/beta";
@@ -371,12 +372,14 @@ export async function POST(request: Request) {
     // any change — the edit prompt is not the generation prompt, and the
     // resolver would happily fill a placeholder the model invented.
     const photoSource = parsePhotoSource(website.description ?? "");
+    let business = "";
     try {
       void recordAiCallForDailySpend(estimate.estimatedCredits);
+      business = await businessBlock(supabase, user.id);
       const editResult = await speakingFor(user.id, () => editWebsiteHtml(
         apiKey,
         section === null ? sourceHtml : (markBoxForEdit(sourceHtml, section) ?? sourceHtml),
-        section === null ? changeRequest : scopeChangeToBox(changeRequest),
+        (section === null ? changeRequest : scopeChangeToBox(changeRequest)) + (business && `\n\nFOR REFERENCE, used only where the change asks for something about the business:${business}`),
         referenceImages,
         formEndpointUrl,
         costs
@@ -558,6 +561,7 @@ export async function POST(request: Request) {
       website.description ?? "",
       changeRequest,
       ...(priorChanges ?? []).map((v) => (v.change_description as string | null) ?? ""),
+      business,
     ].join("\n");
     const inventedRepair = repairInventedNumbers(updatedHtml, editBrief);
     updatedHtml = inventedRepair.html;

@@ -188,6 +188,9 @@ const CLASSIFIED = {
     // A skill (2027-01-01): 2000 tokens of one forced tool call; a cut answer has no
     // whole input, cleanSkill returns null, and the page says it did not work.
     "src/lib/skills/draft.ts",
+    // A business read from a menu (2027-01-01): 8000 tokens of one forced tool call, a price list of
+    // two hundred lines; a cut answer has no whole input, cleanProfile is blank, and the page says so.
+    "src/lib/business/read.ts",
     // Telegram (2027-01-01): 2500 tokens of prose for a phone, where 120 words are asked for;
     // a cut answer is read as it is, and the next message goes on from it.
     "src/lib/telegram/answer.ts",

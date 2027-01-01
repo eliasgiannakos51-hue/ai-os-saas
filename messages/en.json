@@ -241,7 +241,8 @@
       "pilot": "IOWork",
       "footage": "Videos and sound",
       "translations": "Translations",
-      "sheets": "Sheets"
+      "sheets": "Sheets",
+      "business": "My business"
     },
     "hints": {
       "chat": "Ask anything — not tied to any module.",
@@ -309,7 +310,8 @@
       "games": "Describe a game, change its plan in words, and play it here, sealed off from your account.",
       "skills": "Procedures you taught Ionexa once, so it follows the same steps every time. For now this only shows them.",
       "payments": "Accept payments from your customers. Connect, create products, get paid.",
-      "pilot": "Control your device with natural language — tell IOWork what to do and watch it happen."
+      "pilot": "Control your device with natural language — tell IOWork what to do and watch it happen.",
+      "business": "The name, prices, hours and colours of your business, once for every tool, and a card for your customers."
     },
     "closeMenu": "Close menu",
     "rail": {
@@ -3707,7 +3709,8 @@
         "contracts": "Contracts",
         "whiteboard": "Whiteboard",
         "dashboards": "Dashboards",
-        "assistant": "Assistant"
+        "assistant": "Assistant",
+        "business": "My business"
       },
       "lines": {
         "site": "A website from a description",
@@ -3749,7 +3752,8 @@
         "contracts": "Review, compare and check against a list",
         "whiteboard": "Flows, org charts and ideas on sticky notes",
         "dashboards": "Numbers and charts from your data",
-        "assistant": "Talk to it and it works for you"
+        "assistant": "Talk to it and it works for you",
+        "business": "Prices, hours and your card"
       },
       "comingSoonBadge": "Coming soon"
     },
@@ -5844,6 +5848,11 @@
           "a": "Open Posts",
           "b": "Make an image for a seaside café",
           "c": "Turn the volume down to 20"
+        },
+        "business": {
+          "a": "A photo of your menu, and the prices go in by themselves",
+          "b": "You change a price and it is corrected on your site too",
+          "c": "One page for your customers, with a code for your window"
         }
       }
     },
@@ -8909,6 +8918,16 @@
       "is": "The owner's admin dashboard.",
       "does": "Shows user accounts, billing, platform cost and revenue, with an audit log entry on every open.",
       "doesNot": "It does not show what a user wrote — their chats, documents and records stay private."
+    },
+    "myBusiness": {
+      "is": "What every tool needs to know about your business: name, prices, hours, customers’ questions, colours.",
+      "does": "It reads a photo, a file or a page and proposes what to add. When a price changes, it finds where else you wrote it and corrects it with one press. It also makes a page for your customers.",
+      "doesNot": "It adds nothing by itself, guesses no prices, and does not change what you have already sent or published elsewhere, like a post on Instagram."
+    },
+    "skillStudio": {
+      "is": "The way you do a job, written once, so that Ionexa follows it every time.",
+      "does": "It writes the steps from your description or from a conversation, you change them as you like, and Chat and the agents follow them when you ask for such work or type / and the name.",
+      "doesNot": "It does not keep passwords or keys: if they are written, they are taken out. And it does not send, buy or delete anything because a step says so; it will ask you."
     }
   },
   "helpCentre": {
@@ -10890,5 +10909,174 @@
     "see": "See Billing",
     "closedTitle": "Temporarily unavailable",
     "closedBody": "Please try again later."
+  },
+  "business": {
+    "title": "My business",
+    "why": "Write it here once. Chat, Site, Documents, Slides and Posts write with these prices and these hours.",
+    "state": {
+      "saving": "Saving",
+      "saved": "Saved",
+      "unsaved": "Not saved"
+    },
+    "read": {
+      "placeholder": "Tell me about your business, or add a photo of the menu",
+      "attach": "Photo or file",
+      "price": "Reading costs about {credits, plural, one {# credit} other {# credits}}. You can also write the address of your site. By hand it is free.",
+      "files": "Read them",
+      "site": "From the site “{name}”",
+      "chats": "From what you have said in Chat",
+      "reading": "Reading. Nothing goes in without your “yes”."
+    },
+    "found": {
+      "title": "{count, plural, one {I found one thing} other {I found # things}}",
+      "why": "Check them, the prices above all. Untick what is not right.",
+      "keep": "{count, plural, one {Keep it} other {Keep the #}}",
+      "leave": "Leave them",
+      "none": "I found nothing that is not here already.",
+      "kept": "{count, plural, one {Added to the profile} other {# added to the profile}}"
+    },
+    "places": {
+      "title": "Another price is written elsewhere",
+      "why": "Only the digits change, for no credits. What was there before stays in the history.",
+      "says": "{name}: {was}, here {now}",
+      "put": "Correct it",
+      "all": "Correct them all ({count})",
+      "open": "Open: {title}",
+      "done": "{count, plural, one {One price changed} other {# prices changed}}",
+      "busy": "{count, plural, one {One is being written right now. Try again in a moment.} other {# are being written right now. Try again in a moment.}}",
+      "note": "Prices from the profile",
+      "site": "Site",
+      "document": "Document",
+      "slides": "Slides",
+      "posts": "Posts"
+    },
+    "basics": "The basics",
+    "fields": {
+      "name": "Name",
+      "kind": "What it is",
+      "kindExample": "Bakery, hairdresser, camping site",
+      "about": "In a few words",
+      "tone": "How you speak to your customers",
+      "toneExample": "Warmly, first names, no exclamation marks",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "link": "Link",
+      "linkName": "Name of the link",
+      "linkExample": "Bookings, Instagram",
+      "linkUrl": "Address of the link",
+      "linkRemove": "Remove the link {name}",
+      "linkAdd": "Link"
+    },
+    "prices": {
+      "title": "Products, services and prices",
+      "why": "When a price changes, I show you where else it is written.",
+      "currency": "Currency",
+      "search": "Search the list",
+      "name": "Product name",
+      "priceOf": "Price: {name}",
+      "noteOf": "Note: {name}",
+      "note": "Note: size, weight, what is in it",
+      "remove": "Remove {name}",
+      "newName": "New product or service",
+      "newPrice": "Price",
+      "add": "Add it",
+      "one": "Product"
+    },
+    "hours": {
+      "title": "Hours",
+      "start": "Add your hours",
+      "from": "{day}, from",
+      "to": "{day}, until",
+      "more": "{day}: open again later",
+      "less": "{day}: remove these hours",
+      "closedOn": "Also closed on",
+      "openOn": "Open again on {day}"
+    },
+    "contact": "Where they find you",
+    "faq": {
+      "title": "What customers ask",
+      "why": "The answers go on your card too.",
+      "one": "Question",
+      "q": "Question",
+      "qExample": "Do you have parking?",
+      "a": "Answer",
+      "aExample": "Yes, three spaces behind the shop.",
+      "add": "Question",
+      "remove": "Remove the question: {q}"
+    },
+    "look": {
+      "title": "Logo and colours",
+      "why": "Site, Image and your card use them.",
+      "logo": "Your logo",
+      "logoAdd": "Add a logo",
+      "logoChange": "Change it",
+      "colours": "Colours",
+      "colour": "Colour {n}",
+      "colourRemove": "Remove colour {n}",
+      "colourAdd": "Colour"
+    },
+    "make": {
+      "title": "Make something with it",
+      "why": "It opens the tool with the first sentence written. You change it and send it.",
+      "whyBlank": "Write the name and a few prices first, so that it comes out right.",
+      "offer": {
+        "name": "Offer to a customer",
+        "ask": "Write an offer to a customer with my prices. The customer asks for: "
+      },
+      "menu": {
+        "name": "Menu or price list",
+        "ask": "Make my price list to print, with all my products and prices, in categories"
+      },
+      "site": {
+        "name": "Site",
+        "ask": "Make the website of my business, with my prices, my hours and how to reach me"
+      },
+      "post": {
+        "name": "Holiday post",
+        "ask": "A post for the coming holiday, with one of my products and the hours I will be open"
+      },
+      "reply": {
+        "name": "A customer asked",
+        "ask": "Write only the reply to my customer, ready to send, with my prices and hours and in my tone. Their message: "
+      },
+      "review": {
+        "name": "Reply to a review",
+        "ask": "Write a polite reply to this review, without promising anything you do not know. The review: "
+      }
+    },
+    "card": {
+      "title": "Your card",
+      "what": "One page for your customers, with what you wrote here. Put the address on Instagram and the code on your window. The address stays the same, even if you close it and open it again.",
+      "see": "See the card",
+      "back": "Back to the details",
+      "publish": "Publish it",
+      "isPublished": "Public",
+      "noName": "Your name here",
+      "openUntil": "Open until {time}",
+      "closedNow": "Closed now",
+      "contact": "Contact",
+      "call": "Call",
+      "map": "On the map",
+      "prices": "Prices",
+      "hours": "Hours",
+      "closed": "Closed",
+      "alsoClosed": "Also closed on: {days}",
+      "faq": "Common questions",
+      "madeWith": "Made with Ionexa"
+    },
+    "fail": {
+      "credits": "There are not enough credits to read it. You can write it by hand.",
+      "slow": "Too many times in a short while. Try again later.",
+      "short": "Write a little more, or add a photo or a file.",
+      "page": "I could not open that page. Nothing was charged.",
+      "file": "One file cannot be read. Remove it and try again. Nothing was charged.",
+      "notReady": "Reading is not available right now. Write it by hand.",
+      "table": "This page cannot keep anything yet: a step in the database is missing.",
+      "name": "Write the name of the business first.",
+      "nothing": "I found nothing about a business in there.",
+      "logo": "That picture does not open. Try a PNG or a JPG.",
+      "other": "Something went wrong. What you see here is still here."
+    }
   }
 }

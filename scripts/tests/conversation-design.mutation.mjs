@@ -81,8 +81,8 @@ const MUTANTS = [
   {
     name: "a failed model stops saying the free message is back",
     file: ROUTE,
-    from: "              freeRemaining: isFreeMessage && freeGrant?.granted ? freeGrant.remaining + 1 : undefined,\n            })\n          );\n          controller.close();\n          return;\n        }\n\n        // The held tail",
-    to: "            })\n          );\n          controller.close();\n          return;\n        }\n\n        // The held tail",
+    from: "              freeRemaining: isFreeMessage && freeGrant?.granted ? freeGrant.remaining + 1 : undefined,\n            })\n          );\n          controller.close();\n          return;\n        }\n\n        // An answer shorter",
+    to: "            })\n          );\n          controller.close();\n          return;\n        }\n\n        // An answer shorter",
     expect: "a model that fails is said as the AI service",
   },
   {

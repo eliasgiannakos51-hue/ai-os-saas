@@ -292,6 +292,8 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   videoWatch: "video_watch",
   // A memory brought from another assistant, read into lines to review.
   memoryImport: "memory_import",
+  // A skill written from words or from a conversation, or changed with words.
+  skillDraft: "skill_draft",
   // A whiteboard drawn or changed from words.
   whiteboard: "whiteboard",
   // A dashboard planned from a table's profile.

@@ -19,11 +19,13 @@ export type SkillFile = {
   url: string;
 };
 
-export type Skill = {
+/** What a person writes: the part that has versions, a draft and a link. */
+export type SkillBody = { name: string; whenUsed: string; steps: string[] };
+
+export type Skill = SkillBody & {
   id: string;
-  name: string;
-  whenUsed: string;
-  steps: string[];
   files: SkillFile[];
   createdAt: string;
+  /** Off: it stays here and is not followed. True on a table that has no such column yet. */
+  enabled: boolean;
 };

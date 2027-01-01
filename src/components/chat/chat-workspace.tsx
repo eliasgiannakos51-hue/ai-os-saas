@@ -41,6 +41,8 @@ import { openSiteFor } from "@/lib/chat/open-tool";
 import { workItemFrom, type WorkItem } from "@/lib/chat/work-area";
 import type { Provenance } from "@/lib/chat/provenance";
 import { AttachmentTray, MemoriesUsed, SentAttachments, useChatAttachments } from "@/components/chat/chat-attachments";
+import { SkillLine, SkillOffer } from "@/components/skills/skill-line";
+import { readSkillUsed, type SkillUsed } from "@/lib/skills/use";
 import { KeepOffered } from "@/components/chat/answer-block";
 import { CHAT_ACCEPT, CHAT_ACCEPT_ALL, discardChatImages } from "@/lib/chat/attach-client";
 import { parseStoredAttachments, type ChatAttachment } from "@/lib/chat/attachment-types";
@@ -91,6 +93,7 @@ export function ChatWorkspace({
   siteWall = null,
   attachments = false,
   stage = false,
+  skills = false,
   greeting = null,
   projects = [],
 }: {
@@ -139,6 +142,8 @@ export function ChatWorkspace({
   attachments?: boolean;
   /** The switch "chat-stage": any photo or Word file, drawings and cards in an answer, «Διάβασέ το» in its row. */
   stage?: boolean;
+  /** The switch "skills-stage": «/» in the field, which skill was followed, «Κάν' το δεξιότητα». */
+  skills?: boolean;
   /** The name the empty Chat greets with (lib/greeting.ts, greetingName),
    *  or null when it is not known — then the greeting has no name. */
   greeting?: string | null;
@@ -241,6 +246,9 @@ export function ChatWorkspace({
       /** On-page pictures of images just sent, by stored path. */
       previews?: Record<string, string>;
       memoriesUsed?: MemoryUsed[];
+      /** The skill this answer followed, and whether its work is worth one. */
+      skill?: SkillUsed | null;
+      suggestSkill?: boolean;
     })[]
   >([]);
   const { addToast } = useToast();
@@ -483,6 +491,7 @@ export function ChatWorkspace({
             attachments: parseStoredAttachments(storedAttachments),
             provenance: basis.modules ?? undefined,
             memoriesUsed: basis.memories,
+            skill: readSkillUsed((stored as { skill?: unknown } | null)?.skill),
           };
         })
       );
@@ -783,6 +792,7 @@ export function ChatWorkspace({
       let finishedTimeline: ClientStep[] | undefined;
       let savedId: string | null = null;
       let memoriesUsed: MemoryUsed[] = [];
+      let skill: SkillUsed | null = null, suggestSkill = false;
       const { interrupted } = await readNdjsonStream(res.body, (event) => {
         if (event.type === "done") {
           usageEvent = event;
@@ -792,6 +802,8 @@ export function ChatWorkspace({
           finishedTimeline = keepChatSteps(event.timeline);
           if (typeof event.messageId === "string" && PERSISTED_ID.test(event.messageId)) savedId = event.messageId;
           memoriesUsed = readMemoriesUsed(event.memoriesUsed);
+          skill = readSkillUsed(event.skill);
+          suggestSkill = event.suggestSkill === true;
         }
         if (event.type === "timeline") {
           setLiveTimeline(keepChatSteps(event.steps) ?? []);
@@ -877,6 +889,8 @@ export function ChatWorkspace({
             provenance: provenance ?? undefined,
             timeline: finishedTimeline,
             memoriesUsed,
+            skill,
+            suggestSkill,
           },
         ]);
         if (resolvedConversationId) {
@@ -1233,6 +1247,7 @@ export function ChatWorkspace({
                         persisted={PERSISTED_ID.test(msg.id)}
                         still={sending || msg.id !== lastAnswerId}
                         aloud={stage}
+                        skillFrom={skills && msg.id === lastAnswerId && !sending && PERSISTED_ID.test(msg.id) ? msg.conversation_id : undefined}
                         onRetry={!sending && msg.id === lastAnswerId && retryText ? () => void handleSend(retryText) : undefined}
                         onRated={(rating) => setMessages((m) => m.map((x) => (x.id === msg.id ? { ...x, rating } : x)))}
                       />
@@ -1270,6 +1285,10 @@ export function ChatWorkspace({
                           ones the answer named, not all that were in front
                           of it (lib/chat/memory-citations.ts). */}
                       <MemoriesUsed memories={msg.memoriesUsed} />
+                      {/* WHICH SKILL IT FOLLOWED, and the offer to keep this work
+                          as one (components/skills/skill-line.tsx). */}
+                      <SkillLine skill={msg.skill} />
+                      {skills && msg.suggestSkill && msg.id === lastAnswerId && msg.conversation_id ? <SkillOffer conversationId={msg.conversation_id} /> : null}
                       {/* What the answer did, step by step — only on an
                           answer that searched, and only in this page:
                           a reloaded conversation has none (not stored). */}
@@ -1424,6 +1443,7 @@ export function ChatWorkspace({
               attach={attachments ? { accept: stage ? CHAT_ACCEPT_ALL : CHAT_ACCEPT, label: stage ? t("attach.labelAll") : t("attach.label"), onFiles: attach.add } : undefined}
               tray={attachments ? <AttachmentTray items={attach.items} onRemove={attach.remove} holdReason={attach.holdReason} /> : undefined}
               holdSend={attachments && attach.hold}
+              slash={skills}
               beside={
                 /* PRESS ONCE, THEN TALK (#2), INSIDE THE FIELD beside the
                    microphone since 2026-10-07 (MASTER 13.2: «Δεύτερο

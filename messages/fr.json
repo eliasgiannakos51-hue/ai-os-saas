@@ -6204,6 +6204,91 @@
         "stepsEmpty": "Aucune étape pour l'instant",
         "filesLabel": "Fichiers",
         "filesEmpty": "Aucun fichier joint"
+      },
+      "stage": {
+        "used": "J’ai suivi votre compétence « {name} »",
+        "offer": "Vous l’avez demandé plusieurs fois. Je garde la façon de faire comme compétence ?",
+        "offerYes": "En faire une compétence",
+        "offerNo": "Pas maintenant",
+        "make": "En faire une compétence",
+        "new": "Nouvelle compétence",
+        "follow": "Suivre « {name} »",
+        "title": "Apprenez-le une fois",
+        "why": "Dites comment vous faites un travail, comme à un nouveau collègue. Ensuite il est fait chaque fois de la même façon, tout seul ou quand vous écrivez / et son nom.",
+        "byHand": "L’écrire à la main",
+        "readyTitle": "Ou partez d’une compétence prête",
+        "describe": "Comment faites-vous ce travail ?",
+        "changeThis": "Que faut-il y changer ?",
+        "price": "Environ {credits, plural, one {# crédit} other {# crédits}}",
+        "draft": "Un brouillon. Rien n’est gardé tant que vous ne le dites pas.",
+        "fromLink": "Quelqu’un vous a envoyé cette compétence. Lisez-la avant de la garder.",
+        "share": "Partager",
+        "delete": "Supprimer",
+        "sure": "Appuyez encore pour la supprimer",
+        "linkSays": "Toute personne qui a ce lien et un compte peut en garder une copie. Il s’arrête dans 30 jours.",
+        "linkCopied": "Le lien est copié.",
+        "linkGone": "Ce lien est terminé, ou la compétence a été supprimée.",
+        "nameLabel": "Nom",
+        "step": "Étape {n}",
+        "up": "Monter l’étape {n}",
+        "down": "Descendre l’étape {n}",
+        "drop": "Retirer l’étape {n}",
+        "addStep": "Ajouter une étape",
+        "keep": "La garder",
+        "keepChange": "Garder la modification",
+        "undo": "Annuler",
+        "howToUse": "Elle est suivie toute seule quand vous la demandez dans le Chat. Ou écrivez d’abord /{name}.",
+        "versions": "{count, plural, one {# version précédente} other {# versions précédentes}}",
+        "stepsCount": "{count, plural, one {# étape} other {# étapes}}",
+        "talkTitle": "Une compétence à partir de cette conversation",
+        "talkWhy": "Je lis comment le travail a été fait et je l’écris en étapes, sans noms, dates ni montants. Vous la lisez avant qu’elle soit gardée.",
+        "talkGo": "L’écrire · {credits, plural, one {# crédit} other {# crédits}}",
+        "saved": "« {name} » est gardée.",
+        "removed": "{count, plural, one {# ligne ressemblait à un mot de passe ou à une clé et a été retirée.} other {# lignes ressemblaient à un mot de passe ou à une clé et ont été retirées.}}",
+        "tooMany": "Vous avez 50 compétences, c’est le maximum. Supprimez-en une d’abord.",
+        "noCredits": "Pas assez de crédits.",
+        "slow": "Trop de changements en peu de temps. Réessayez dans un moment.",
+        "short": "Dites-en un peu plus.",
+        "notReady": "Ce n’est pas encore configuré ici.",
+        "invalid": "Il faut un nom et au moins une étape.",
+        "failed": "Cela n’a pas marché. Réessayez."
+      },
+      "ready": {
+        "offer": {
+          "name": "Devis",
+          "when": "Quand je demande un devis ou un prix pour un client.",
+          "steps": "Demande pour qui c’est, ce qu’il veut et jusqu’à quand le prix est valable, si je ne l’ai pas dit.|Commence par une phrase qui montre que nous avons compris son besoin.|Mets chaque élément avec quantité, prix unitaire et total, et la TVA sur sa propre ligne.|Écris ce qui n’est pas compris et comment on paie.|Termine par la date de fin du devis et la façon de dire oui."
+        },
+        "reply": {
+          "name": "Réponse à un client",
+          "when": "Quand je te donne le message d’un client et demande une réponse.",
+          "steps": "Dis en une ligne ce que le client demande vraiment.|Réponds d’abord à cela, puis au reste.|Si nous avons fait une erreur, dis-le une fois et dis ce que nous faisons.|Moins de 120 mots, poli et sans grandes promesses.|Laisse un blanc entre crochets pour ce que tu ne sais pas."
+        },
+        "meeting": {
+          "name": "Compte rendu",
+          "when": "Quand je te donne des notes ou la transcription d’une réunion et demande un compte rendu.",
+          "steps": "Écris en deux phrases de quoi il s’agissait.|Liste ce qui a été décidé.|Liste qui fait quoi et pour quand ; sans date annoncée, écris « sans date ».|Liste les questions restées ouvertes.|N’ajoute rien qui n’ait été dit."
+        },
+        "post": {
+          "name": "Publication",
+          "when": "Quand je demande une publication sur notre entreprise pour les réseaux sociaux.",
+          "steps": "Demande le sujet et le réseau, si je ne l’ai pas dit.|Commence par le plus intéressant, pas par le nom de l’entreprise.|Écris des lignes courtes et un appel clair à la fin.|Donne-moi deux versions avec un début différent.|Trois hashtags au plus, seulement s’ils aident."
+        },
+        "week": {
+          "name": "Bilan de la semaine",
+          "when": "Quand je demande un bilan de la semaine.",
+          "steps": "Demande-moi ce que j’ai : chiffres, notes, messages.|Commence par les trois choses qui comptent le plus.|Compare avec la semaine d’avant là où il y a des chiffres pour les deux.|Dis simplement ce qui n’a pas marché.|Termine par ce qu’il faut faire la semaine prochaine, dans l’ordre."
+        },
+        "check": {
+          "name": "Relecture avant envoi",
+          "when": "Quand je te donne un texte à moi et demande de le vérifier avant de l’envoyer.",
+          "steps": "Corrige l’orthographe et la grammaire sans changer ma façon d’écrire.|Signale ce qui n’est pas clair ou peut être mal compris.|Liste chaque chiffre, nom et date pour que je les vérifie moi-même.|Dis-moi si le ton ne convient pas à la personne qui lira.|Donne à la fin le texte corrigé, en entier."
+        },
+        "simple": {
+          "name": "Dis-le simplement",
+          "when": "Quand je demande d’expliquer simplement un document ou un terme difficile.",
+          "steps": "Dis en une phrase de quoi il s’agit.|Explique-le comme à quelqu’un qui le voit pour la première fois, sans jargon.|Donne un exemple de tous les jours.|Dis ce que cela change pour moi et ce que je dois peut-être faire.|Dis ce dont tu n’es pas sûr."
+        }
       }
     },
     "discord": {

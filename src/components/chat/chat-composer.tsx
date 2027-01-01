@@ -22,6 +22,7 @@ import { VoiceInput } from "@/components/voice/voice-input";
 import { VoiceDictation, type DictationHandle } from "@/components/voice/voice-dictation";
 import { useVoiceAvailability } from "@/components/voice/voice-availability";
 import { joinHeard } from "@/lib/voice/dictation";
+import { SlashList, useSlash } from "@/components/skills/skill-slash";
 
 /**
  * The chat's text box, owning its own keystrokes.
@@ -107,8 +108,10 @@ export const ChatComposer = forwardRef<
     /** The selected piece's chip: after «+» in the "inline" shape, a row
      *  of its own above the text in the "landing" one. */
     leading?: React.ReactNode;
+    /** «/» lists the person's skills (components/skills/skill-slash.tsx). The Chat's alone. */
+    slash?: boolean;
   }
->(function ChatComposer({ sending, onSend, onStop, initialText = "", children, beside, trailingBeside, placeholder, onLengthChange, attach, tray, holdSend = false, shape = "chat", leading }, ref) {
+>(function ChatComposer({ sending, onSend, onStop, initialText = "", children, beside, trailingBeside, placeholder, onLengthChange, attach, tray, holdSend = false, shape = "chat", leading, slash = false }, ref) {
   const editor = shape !== "chat";
   const t = useTranslations("dashboard.chat");
   const tRail = useTranslations("sidebar.rail");
@@ -226,6 +229,15 @@ export const ChatComposer = forwardRef<
     resize(e.target);
   }
 
+  const named = useSlash(slash, input);
+  function pickSkill(name: string) {
+    const next = `/${name} `;
+    written.current = next;
+    setInput(next);
+    onLengthChange?.(next.length);
+    textareaRef.current?.focus();
+  }
+
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (settling) return;
@@ -260,6 +272,11 @@ export const ChatComposer = forwardRef<
   }
 
   function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
+    if (named.list.length > 0) {
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); return named.move(e.key === "ArrowDown" ? 1 : -1); }
+      if (e.key === "Escape") { e.preventDefault(); return named.close(); }
+      if ((e.key === "Enter" && !e.shiftKey) || e.key === "Tab") { e.preventDefault(); return pickSkill(named.list[named.at].name); }
+    }
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       void submit(e as unknown as FormEvent);
@@ -279,8 +296,10 @@ export const ChatComposer = forwardRef<
         onDragLeave={attach ? () => setDragging(false) : undefined}
         onDrop={attach ? handleDrop : undefined}
       >
+        {slash && <SlashList list={named.list} at={named.at} onPick={(s) => pickSkill(s.name)} />}
         <textarea
           ref={textareaRef}
+          {...(named.list.length > 0 ? { "aria-controls": "skill-slash", "aria-activedescendant": `skill-slash-${named.at}` } : {})}
           value={input}
           onChange={handleInput}
           onKeyDown={handleKeyDown}

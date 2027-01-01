@@ -5,6 +5,10 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { createClient } from "@/lib/supabase/server";
 import { loadSkills } from "@/lib/skills/load";
+import { sharedSkill } from "@/lib/skills/shared";
+import { skillLinksReady } from "@/lib/skills/share";
+import { isUuid } from "@/lib/projects/project";
+import { SkillStudio } from "@/components/skills/skill-studio";
 import { SkillsWorkspace } from "@/components/skills/skills-workspace";
 
 export const dynamic = "force-dynamic";
@@ -33,17 +37,29 @@ export function generateMetadata(): Promise<Metadata> {
  * param and no client refetch to wire — pressing a row only shows what is
  * already here.
  */
-export default async function SkillsPage() {
+export default async function SkillsPage(props: { searchParams: Promise<{ from?: string; record?: string; talk?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  if (!(await isFeatureOn("skills-tool", user))) notFound();
+  // "skills-stage" (2027-01-01) is the page where a skill is taught and changed;
+  // without it, the one of before for whoever has "skills-tool".
+  const stage = await isFeatureOn("skills-stage", user);
+  if (!stage && !(await isFeatureOn("skills-tool", user))) notFound();
 
   const supabase = await createClient();
   const skills = await loadSkills(supabase, user.id);
+  if (!stage) {
+    return (
+      <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
+        <SkillsWorkspace initialSkills={skills} />
+      </div>
+    );
+  }
 
+  const q = await props.searchParams, one = (v: unknown) => (typeof v === "string" ? v : null);
+  const from = one(q.from), shared = from ? await sharedSkill(from) : null;
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
-      <SkillsWorkspace initialSkills={skills} />
+      <SkillStudio initialSkills={skills} openId={one(q.record)} talk={isUuid(one(q.talk)) ? one(q.talk) : null} shared={shared} sharedGone={from !== null && shared === null} links={skillLinksReady()} />
     </div>
   );
 }

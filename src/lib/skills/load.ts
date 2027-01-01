@@ -3,11 +3,16 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { logApiError } from "@/lib/log-error";
 import type { Skill, SkillFile } from "@/lib/skills/types";
 
-/** Every skill it finds, newest first, read through RLS (select_own_user_skills). */
+/**
+ * Every skill it finds, newest first, read through RLS (select_own_user_skills). Every column is
+ * asked for, and not by name: `enabled` and `versions` came later
+ * (20270105000000_skills_write.sql), and a list of names would be refused whole by a database
+ * that has not run it yet, which reads as «no skills».
+ */
 export async function loadSkills(supabase: SupabaseClient, userId: string): Promise<Skill[]> {
   const { data, error } = await supabase
     .from("user_skills")
-    .select("id, name, when_used, steps, files, created_at")
+    .select("*")
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
 
@@ -26,14 +31,7 @@ export async function loadSkills(supabase: SupabaseClient, userId: string): Prom
  * rather than throwing, the same defensive read my-stuff/load.ts already
  * uses for its own jsonb columns.
  */
-function toSkill(row: {
-  id: unknown;
-  name: unknown;
-  when_used: unknown;
-  steps: unknown;
-  files: unknown;
-  created_at: unknown;
-}): Skill {
+export function toSkill(row: Record<string, unknown>): Skill {
   return {
     id: String(row.id),
     name: String(row.name ?? ""),
@@ -41,6 +39,7 @@ function toSkill(row: {
     steps: Array.isArray(row.steps) ? row.steps.filter((s): s is string => typeof s === "string") : [],
     files: Array.isArray(row.files) ? row.files.filter(isSkillFile) : [],
     createdAt: String(row.created_at ?? ""),
+    enabled: row.enabled !== false,
   };
 }
 

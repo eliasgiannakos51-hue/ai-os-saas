@@ -181,8 +181,7 @@ console.log("\n== 3. every migration in the window has a canary, or says why it 
 // object exist"; a file that only revokes, grants, or replaces the body of
 // a function that already existed cannot be seen that way, by anybody.
 const NOT_PROBEABLE = {
-  "20261226000000_revoke_maintain.sql":
-    "privileges only, and only on Postgres 17 or newer: it creates nothing a probe could find. role-grants.dbtest.mjs is what sees it (MAINTAIN held by anon or authenticated is off the named list).",
+  // 20261226000000_revoke_maintain.sql was here until it fell out of the window (2027-01-05).
   // 20261224000000_open_memory_import.sql was here until it fell out of the window (2027-01-03).
   // 20261223000000_open_new_tools.sql was here until it fell out of the window (2027-01-02).
   // 20261221000000_open_510_switches.sql was here until it fell out of the window (2027-01-02).

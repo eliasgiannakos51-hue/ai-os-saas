@@ -99,14 +99,14 @@ const MUTANTS = [
   {
     name: "the page forgets its switch, so an unfinished screen is public",
     file: PAGE,
-    from: '  if (!(await isFeatureOn("skills-tool", user))) notFound();\n',
+    from: '  if (!stage && !(await isFeatureOn("skills-tool", user))) notFound();\n',
     to: "",
     expect: "it is behind the switch, and notFound() for everyone else",
   },
   {
     name: "the Settings card is drawn for everyone, over a page that 404s for them",
     file: SETTINGS,
-    from: '        {(await isFeatureOn("skills-tool", user)) && (',
+    from: '        {((await isFeatureOn("skills-tool", user)) || (await isFeatureOn("skills-stage", user))) && (',
     to: "        {Boolean(user) && (",
     expect: "the Settings card renders only when the switch is on for the reader",
   },

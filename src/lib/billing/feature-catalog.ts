@@ -1529,10 +1529,12 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     minPlan: "starter",
     pages: ["skills"],
     sidebar: ["/dashboard/skills"],
-    charges: false,
-    notSold: "Not sold and not reachable: the screen is built behind the switch 'skills-tool' (the owner's «29. SKILLS: ΤΟ ΜΑΘΑΙΝΕΙΣ ΜΙΑ ΦΟΡΑ», 2026-10-31, Κομμάτι 1) and the page is notFound() for anyone it is not open to, so only the owner and the test account can open it at all. Κομμάτι 1 is read-only — the migration grants select only — so there is no way yet to teach Ionexa a first skill. Published piece by piece as Κομμάτια 2-7 land.",
+    routes: ["skills", "skills/draft", "skills/[id]", "skills/[id]/share"],
+    // A draft (api/skills/draft) is one model call and is charged; keeping, changing by hand, switching and sharing are not.
+    charges: true,
+    notSold: "Not sold and not reachable: the screen is built behind the switch 'skills-tool' (the owner's «29. SKILLS: ΤΟ ΜΑΘΑΙΝΕΙΣ ΜΙΑ ΦΟΡΑ», 2026-10-31, Κομμάτι 1) and the page is notFound() for anyone it is not open to. Teaching, changing and following one (parts 2 to 7, 2027-01-01) is behind 'skills-stage', which starts with the owner and the test account.",
     enforcedIn: "src/app/dashboard/skills/page.tsx",
-    enforcedSymbol: 'if (!(await isFeatureOn("skills-tool", user))) notFound();',
+    enforcedSymbol: 'if (!stage && !(await isFeatureOn("skills-tool", user))) notFound();',
     cell: () => ({ type: "cross" }),
   },
   {

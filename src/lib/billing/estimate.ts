@@ -530,6 +530,13 @@ export const ACTION_PROFILES = {
     baseOutputChars: 5000,
     outputCharsPerInputChar: 0,
   },
+  // A SKILL DRAFTED (api/skills/draft, 2027-01-01): one forced call; a name, when, and up to fifteen steps.
+  skillDraft: {
+    systemPromptTokens: 350,
+    auxiliaryCalls: [],
+    baseOutputChars: 2500,
+    outputCharsPerInputChar: 0,
+  },
   memoryImport: {
     systemPromptTokens: 350,
     auxiliaryCalls: [],

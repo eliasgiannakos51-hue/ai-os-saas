@@ -620,7 +620,7 @@ try {
         asked.length === 4 && JSON.stringify(asked.map((c) => c.version).sort()) === "[1,2,3,4]" && asked.every((c) => c.aspect === "16:9" && c.size === null && c.text.includes(DESCRIPTION) && !c.source),
         JSON.stringify(asked.map(({ version, aspect, size }) => ({ version, aspect, size }))));
       check("...a picture asked for, the key in a header and never in the address",
-        asked.every((c) => c.keyInHeader && !c.keyInAddress && JSON.stringify(c.modalities) === '["IMAGE"]' && c.model === "gemini-2.5-flash-image"));
+        asked.every((c) => c.keyInHeader && !c.keyInAddress && JSON.stringify(c.modalities) === '["IMAGE"]' && c.model === "gemini-nano-banana-3"));
       let shown = await shownPictures(page);
       const firstBytes = await Promise.all(shown.map((s) => bytesOf(s.src)));
       check("four pictures open beside the conversation, each drawn, each the provider's own version in its place",
@@ -680,7 +680,7 @@ try {
       let download = await downloadP;
       const big = gemini.calls.slice(since);
       check("the largest size is asked for by name, from the CHANGED picture, at the 4K model",
-        big.length === 1 && big[0].size === "4K" && big[0].source === sha(changedBytes) && big[0].model === "gemini-3-pro-image-preview",
+        big.length === 1 && big[0].size === "4K" && big[0].source === sha(changedBytes) && big[0].model === "gemini-3-pro-image",
         JSON.stringify(big.map(({ model, size, source }) => ({ model, size, source }))));
       const saved = download ? readFileSync(await download.path()) : Buffer.alloc(0);
       const meta = saved.length ? await sharp(saved).metadata() : {};

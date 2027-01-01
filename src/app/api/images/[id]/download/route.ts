@@ -48,6 +48,8 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
     if (full && !variant.fullPath) return refuse("not_made", 404);
     const url = await downloadUrl(row, variant, full);
     if (!url) return refuse("sign_failed", 502);
+    // The approved screen puts the words and the logo on it first, and asks where it is (components/images/image-stage.tsx).
+    if (search.get("as") === "json") return NextResponse.json({ ok: true, url }, { headers: { "Cache-Control": "no-store" } });
     const response = NextResponse.redirect(url, 302);
     // The signed address is a bearer token: never cached.
     response.headers.set("Cache-Control", "no-store");

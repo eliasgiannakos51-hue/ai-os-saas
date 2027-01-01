@@ -1,3 +1,6 @@
+import { readLayers, type Layer } from "@/lib/images/layers";
+import { isSize, type PictureSize } from "@/lib/images/picture-models";
+
 /**
  * IMAGE (MASTER 16, package 19: «παίρνω 4 παραλλαγές, αλλάζω μία με
  * λόγια, και την κατεβάζω στην υψηλότερη ανάλυση»), behind the switch
@@ -38,6 +41,13 @@ export type ImageAspect = (typeof IMAGE_ASPECTS)[number];
  * sent to a provider yet; that wiring is Κομμάτι 6.
  */
 export const MAX_SAME_PRODUCT_IMAGES = 4;
+
+/** The shapes of the approved screen (docs/design/approved/14-Image.png), 3:2 among them. */
+export const STAGE_ASPECTS = ["1:1", "4:5", "9:16", "16:9", "3:2"] as const;
+export type StageAspect = (typeof STAGE_ASPECTS)[number];
+export const isStageAspect = (v: unknown): v is StageAspect => STAGE_ASPECTS.includes(v as StageAspect);
+/** The table's own column knows four (20261019000000_generated_images.sql): 3:2 is kept on the picture itself, and the row says the nearest. */
+export const rowAspect = (a: StageAspect): ImageAspect => (a === "3:2" ? "16:9" : a);
 
 export function readAspect(value: unknown): ImageAspect {
   return (IMAGE_ASPECTS as readonly unknown[]).includes(value) ? (value as ImageAspect) : IMAGE_ASPECTS[0];
@@ -101,7 +111,19 @@ export const FULL_SIZE_PROMPT =
  * charged only then; `previous` keeps every picture a change replaced, so
  * changing one never loses the one before it.
  */
-export type ImageVariant = { index: number; path: string; mime: string; fullPath: string | null; previous: string[] };
+export type ImageVariant = {
+  index: number;
+  path: string;
+  mime: string;
+  fullPath: string | null;
+  previous: string[];
+  /** The approved screen's own (image-stage): the shape where the row cannot say it, the size `fullPath` was made at, and the words and logo on top. */
+  aspect?: StageAspect;
+  fullSize?: PictureSize;
+  layers?: Layer[];
+};
+/** The pictures a change replaced, oldest first, that can be gone back to: not their large copies. */
+export const earlierOf = (v: Pick<ImageVariant, "previous">) => v.previous.filter((p) => !/-full-|\.svg$/.test(p));
 
 export function readVariants(raw: unknown, ownerId?: string): ImageVariant[] {
   if (!Array.isArray(raw)) return [];
@@ -120,6 +142,9 @@ export function readVariants(raw: unknown, ownerId?: string): ImageVariant[] {
       mime: typeof v.mime === "string" && /^image\/(png|jpeg|webp)$/.test(v.mime) ? v.mime : "image/png",
       fullPath: own(v.fullPath) ? v.fullPath : null,
       previous: Array.isArray(v.previous) ? v.previous.filter(own).slice(-20) : [],
+      ...(isStageAspect(v.aspect) ? { aspect: v.aspect } : {}),
+      ...(isSize(v.fullSize) ? { fullSize: v.fullSize } : {}),
+      ...(Array.isArray(v.layers) ? { layers: readLayers(v.layers) ?? [] } : {}),
     });
   }
   return out.sort((a, b) => a.index - b.index);
@@ -156,5 +181,5 @@ export type ShownImage = {
   aspect: ImageAspect;
   createdAt: string;
   /** `design`: drawn as SVG (lib/images/image-design.ts) — its largest size is the SVG. */
-  variants: { index: number; url: string; full: boolean; design?: boolean }[];
+  variants: { index: number; url: string; full: boolean; design?: boolean; aspect?: StageAspect; fullSize?: PictureSize; layers?: Layer[]; /** Addresses of the pictures it was before, oldest first (image-stage). */ earlier?: string[] }[];
 };

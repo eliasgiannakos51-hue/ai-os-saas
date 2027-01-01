@@ -85,7 +85,7 @@ export async function remake(params: {
         : job.kind === "full"
           ? { ...v, fullPath: path }
           : // The picture a change replaces, and its largest size, are kept.
-            { index, path, mime: outcome.mime, fullPath: null, previous: [...v.previous, v.path, ...(v.fullPath ? [v.fullPath] : [])] }
+            { ...v, path, mime: outcome.mime, fullPath: null, fullSize: undefined, previous: [...v.previous, v.path, ...(v.fullPath ? [v.fullPath] : [])] }
     );
 
     const admin = createAdminClient();

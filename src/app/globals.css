@@ -555,6 +555,43 @@ body {
   .doc-paper { /* .paper in docs/design/approved/src/11-Document.html: the page, centred, white, its ink */
     @apply mx-auto w-full max-w-[740px] flex-1 rounded-t-item bg-paper px-5 pb-10 pt-7 text-button-ink sm:px-[52px] sm:pt-9;
   }
+  /* IMAGE (docs/design/approved/14-Image.png, M14-Image.png; components/images/image-stage.tsx). */
+  .image-rail { /* .rail: what can be done to the picture — a column beside it, a row under it on a phone */
+    @apply grid w-full grid-cols-5 gap-1 rounded-card bg-panel p-1.5 lg:flex lg:w-[86px] lg:flex-col;
+    border: 1px solid rgb(var(--divider));
+  }
+  .image-rail-tool {
+    @apply flex min-h-[56px] min-w-0 flex-col items-center justify-center gap-1.5 rounded-item px-1 py-2 text-center text-[11px] leading-tight text-body
+           transition-colors duration-150 hover:bg-panel-hover hover:text-foreground disabled:opacity-40 aria-pressed:bg-tag aria-pressed:text-foreground;
+  }
+  .image-hero { /* .hero: the picture that is changed, in the white ring */
+    @apply relative mx-auto w-full overflow-hidden rounded-card ring-2 ring-foreground ring-offset-4 ring-offset-workspace;
+  }
+  .image-clear { /* the ground that says «nothing here», under a picture with no background */
+    background: rgb(var(--paper)) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M0 0h8v8H0zM8 8h8v8H8z' fill='black' fill-opacity='.12'/%3E%3C/svg%3E");
+  }
+  .image-layer { /* a word or a logo on it: taken with the finger and moved */
+    @apply absolute cursor-move touch-none rounded-item outline-dashed outline-1 outline-transparent hover:outline-foreground aria-pressed:outline-foreground;
+  }
+  .image-thumb {
+    @apply relative shrink-0 overflow-hidden rounded-item bg-panel transition-opacity duration-150 disabled:opacity-50
+           aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-workspace;
+  }
+  .image-number { /* «1» in the corner of a phone's square */
+    @apply absolute bottom-2 start-2 inline-flex h-6 min-w-6 items-center justify-center rounded-item bg-background/70 px-1.5 text-xs font-semibold text-foreground;
+  }
+  .image-dot { /* a colour */
+    @apply inline-block h-6 w-6 rounded-full aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-panel;
+    border: 1px solid rgb(var(--divider));
+  }
+  .image-toolbox { /* what the open tool asks, under the picture */
+    @apply flex w-full max-w-xl flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-card bg-panel px-4 py-3 text-[13px];
+  }
+  .editor-switch-input { /* on or off, drawn from the checkbox itself */
+    @apply relative inline-block h-6 w-10 shrink-0 cursor-pointer appearance-none rounded-full bg-tag transition-colors duration-150 checked:bg-foreground disabled:cursor-not-allowed disabled:opacity-40
+           before:absolute before:start-1 before:top-1 before:h-4 before:w-4 before:rounded-full before:bg-muted before:transition-transform before:duration-150 before:content-['']
+           checked:before:translate-x-4 checked:before:bg-background rtl:checked:before:-translate-x-4;
+  }
   .paper-cell { /* a sheet's cell on its page (components/translate/pages.tsx): the line under each row */
     border-bottom: 1px solid rgb(var(--button-ink) / 0.08);
   }

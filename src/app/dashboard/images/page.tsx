@@ -2,6 +2,7 @@ import { pageTitle } from "@/lib/page-title";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { ImageStage } from "@/components/images/image-stage";
 import { ImageShell } from "@/components/images/image-shell";
 import { UpgradeRequired } from "@/components/billing/upgrade-required";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -10,7 +11,10 @@ import { createClient } from "@/lib/supabase/server";
 import { getPurchasedPackCreditPriceEur, resolveEffectivePlan } from "@/lib/billing/credits";
 import { getPlan, planMeetsMinimum } from "@/lib/billing/plans";
 import { imageApiKey } from "@/lib/images/gemini-image";
-import { imagePrices } from "@/lib/images/image-pricing";
+import { imageCreditsOnAccount, imagePrices } from "@/lib/images/image-pricing";
+import { isFeatureOn } from "@/lib/flags/flags";
+import { pictureKeys } from "@/lib/images/make-picture";
+import { picturePrices } from "@/lib/images/picture-models";
 import { DESIGN_VARIANTS, designCredits } from "@/lib/images/image-design";
 import { IMAGE_MIN_PLAN, IMAGE_ROW_COLUMNS, showImages, type ImageRow } from "@/lib/images/image-access";
 import { readRequestedId } from "@/lib/library/requested";
@@ -39,7 +43,7 @@ export default async function ImagesPage(props: { searchParams: Promise<{ record
   // size downloaded. Below the plan's tier the wall below; without the
   // provider's key the shell says so (`configured`) and the All tools tile
   // is not drawn (lib/nav/all-tools.ts, availableTools).
-  const plan = await resolveEffectivePlan(user);
+  const [plan, stage] = await Promise.all([resolveEffectivePlan(user), isFeatureOn("image-stage", user)]);
   const included = isAdminEmail(user.email) || planMeetsMinimum(plan?.slug ?? "free", IMAGE_MIN_PLAN);
   // A PLAN BELOW THE TOOL'S: the wall names the tool and the plan it
   // comes with, under the same name as the tab.
@@ -72,9 +76,23 @@ export default async function ImagesPage(props: { searchParams: Promise<{ record
     .order("created_at", { ascending: false })
     .limit(RECENT_IMAGES);
   // The pictures and the account's prices, side by side (navigation-cost.test.mjs: at most four waits in a row).
-  const [images, packPriceEur] = await Promise.all([showImages((data ?? []) as ImageRow[], user.id), getPurchasedPackCreditPriceEur(user.id)]);
+  const [images, packPriceEur] = await Promise.all([showImages((data ?? []) as ImageRow[], user.id, stage), getPurchasedPackCreditPriceEur(user.id)]);
   const designPrice = (await designCredits(plan, packPriceEur)) * DESIGN_VARIANTS;
   const searchParams = await props.searchParams;
+  // THE APPROVED SCREEN (docs/design/approved/14-Image.png), for whoever the switch is open to.
+  if (stage) {
+    return (
+      <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
+        <ImageStage
+          initialImages={images}
+          initialOpenId={readRequestedId(searchParams.record)}
+          prices={picturePrices(pictureKeys(), (usd) => imageCreditsOnAccount(usd, plan, packPriceEur))}
+          designPrice={designPrice}
+          initialText={readExampleParam(searchParams.ask)}
+        />
+      </div>
+    );
+  }
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
       <ImageShell

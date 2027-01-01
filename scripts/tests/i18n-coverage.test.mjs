@@ -1028,7 +1028,9 @@ const LEGAL_BASELINE = {
   // Mistral AI — the «Μόνο Ευρώπη» provider — a real, named company the
   // same way every other row in that list is, per legal-pages.test.mjs
   // §5b's own derivation from lib/env-check.ts.
-  "src/app/privacy/page.tsx": 26,
+  // 26 -> 28 (2027-01-02): Black Forest Labs, who draw the Image tool's pictures: the
+  // same kind of row, whose sentence says what they receive.
+  "src/app/privacy/page.tsx": 28,
   "src/app/terms/page.tsx": 10,
 };
 

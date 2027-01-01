@@ -46,6 +46,12 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // No is «No» in Spanish and in Italian.
+  "es:chatApps.no", "it:chatApps.no",
+  // A message for a contact (2027-01-01): an email is an «Email» in these three.
+  "el:salesMessage.shape.email", "it:salesMessage.shape.email", "pt:salesMessage.shape.email",
+  // A team's space (2027-01-01): a team is a «Team» in German and in Italian, a document a «document» in French, and the tool is called Dashboard.
+  "de:teamSpace.ofOwner", "it:teamSpace.ofOwner", "fr:teamSpace.kinds.document", "de:teamSpace.kinds.dashboard", "it:teamSpace.kinds.dashboard",
   // Dashboards from one's own data (2027-01-01): a contact is «contact» and finances are «finances» in French.
   "fr:dashboardLive.columns.contact", "fr:dashboardLive.finance",
   // Whiteboard and Dashboards in My Stuff (2027-01-01): the names of the tools, which are these in German.

@@ -78,8 +78,16 @@ const base = `http://127.0.0.1:${providers.address().port}`;
 
 const store = { generated_images: [], chat_memory: [] };
 const objects = new Map();
+/** What the one who looks at a made picture says of each, in the order they are shown to it (lib/safety/seen.ts). */
+const looks = [];
+let wrong = () => false;
 const app = await startStage({
   store,
+  answer: (body) => {
+    if (body.tools?.[0]?.name !== "seen") return null;
+    looks.push(body);
+    return { tool: "seen", input: wrong(looks.length) ? { show: false, reason: "copied" } : { show: true } };
+  },
   env: { GEMINI_API_KEY: "", GOOGLE_API_KEY: "", BFL_API_KEY: "", BFL_TEST_BASE: base, GEMINI_TEST_BASE: base, VERCEL: "" },
   defaults: { generated_images: { status: "done", busy_since: null, error: null, created_at: "2027-01-02T09:00:00.000Z" } },
   handle: ({ req, res, url, raw, json }) => {
@@ -331,6 +339,31 @@ try {
     check("one provider down: another makes it, and it costs no more", Boolean(await until(() => store.generated_images.length === rows + 1, 30_000)) && calls.at(-1).who === "google" && calls.at(-1).model === "gemini-nano-banana-3", calls.slice(-3).map((c) => c.model));
     down = null;
     await q.context.close();
+
+    // ---- looked at before anybody has it: the switch "made-check"
+    app.setFlags({ "made-check": "everyone" });
+    looks.length = 0;
+    const s = await app.open(BOTH, DESKTOP);
+    await s.page.goto(`${BOTH}/dashboard/images`, { waitUntil: "networkidle" });
+    wrong = (n) => n === 2;
+    const before = store.generated_images.length, kept = objects.size;
+    await s.say("Μια κούπα καφέ");
+    await until(() => store.generated_images.length === before + 1 && store.generated_images.at(-1).credits_charged > 0, 40_000);
+    const three = store.generated_images.at(-1), small = await sharp(Buffer.from(looks[0]?.messages[0].content[0].source.data ?? "", "base64")).metadata();
+    check("one of four held back: three are kept and shown, and the fourth is nowhere", looks.length === 4 && three.variants.length === 3 && objects.size === kept + 3 && Boolean(await until(async () => (await s.page.locator('[data-testid="image-variant"]:visible').count()) === 3)), [looks.length, three.variants.length, objects.size - kept]);
+    check("it was shown a small one, on the smallest model", Math.max(small.width, small.height) === 768 && /haiku/.test(looks[0].model), [small.width, small.height, looks[0].model]);
+    await until(async () => (await s.page.getByTestId("image-working").count()) === 0);
+    await s.shot("image-stage-desktop-three");
+    wrong = () => true;
+    await s.page.goto(`${BOTH}/dashboard/images`, { waitUntil: "networkidle" });
+    const rowsNow = store.generated_images.length, filesNow = objects.size, creditsNow = app.credits[0].credits_remaining;
+    await s.say("Μια κούπα καφέ με ένα σήμα");
+    check("all held back: said kindly, nothing kept and nothing taken", Boolean(await until(async () => (await s.page.locator("body").innerText()).includes(EL.errors.refused), 40_000)) && store.generated_images.length === rowsNow && objects.size === filesNow && app.credits[0].credits_remaining === creditsNow);
+    await s.shot("image-stage-desktop-held-back");
+    check("no fault on the page", s.errors.length === 0, s.errors);
+    wrong = () => false;
+    app.setFlags({ "made-check": "off" });
+    await s.context.close();
   }
 
   console.log("\n== no key, right to left, and the switch ==");

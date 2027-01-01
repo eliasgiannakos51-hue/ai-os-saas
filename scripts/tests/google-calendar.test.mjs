@@ -179,7 +179,7 @@ check("Chat takes the person's zone from the browser, only a real one, and hands
     /searchToolInstruction\(\s*integrations\.filter\(\(i\) => i\.status === "connected"\)\.map\(\(i\) => i\.provider\),\s*timeZone\s*\)/.test(chat) &&
     /executeSearchTool\(\{ userId: user\.id, input: toolUse\.input, timeZone \}\)/.test(chat));
 check("...the Chat screen and the voice conversation send it",
-  /timeZone: resolveBrowserTimeZone\(\),/.test(code("src/components/chat/chat-workspace.tsx")) && /timeZone: resolveBrowserTimeZone\(\) \}\)/.test(code("src/components/voice/voice-conversation.tsx")));
+  /timeZone: resolveBrowserTimeZone\(\),/.test(code("src/components/chat/chat-workspace.tsx")) && /timeZone: resolveBrowserTimeZone\(\)[,\s}]/.test(code("src/components/voice/voice-conversation.tsx")));
 check("...and an automation reads its days in its own zone", /period: \{ \.\.\.periodFor\(box\.source, ctx\.flow\.time_zone\), timeZone: ctx\.flow\.time_zone \}/.test(runner));
 
 console.log(`\n${failures.length === 0 ? "ALL PASS" : "FAILED"}: ${pass} passed, ${failures.length} failed`);

@@ -22,6 +22,8 @@ const MUTANTS = [
   { name: "the least first", file: R, from: "b.credits - a.credits ||", to: "a.credits - b.credits ||", expect: "by tool, the most first" },
   { name: "a day is London's", file: R, from: 'new Intl.DateTimeFormat("en-CA", { timeZone: timezone,', to: 'new Intl.DateTimeFormat("en-CA", { timeZone: "UTC",', expect: "by day where the person is" },
   { name: "whoever gives back once is named to the owner", file: R, from: "times >= 5 &&", to: "times >= 1 &&", expect: "who gives back most" },
+  { name: "receipts pile up over the answer", file: TOAST, from: "current.filter((t) => !about || t.about !== about)", to: "current", expect: "what is left is said once" },
+  { name: "one receipt of them stands beside the newest", file: CTX, from: '"success", undefined, BALANCE);', to: '"success");', expect: "what is left is said once" },
   { name: "it is offered to nobody", file: CTX, from: 'addToast(said, "success", charge ?', to: 'addToast(said, "success", false ?', expect: "beside what was spent" },
   { name: "half the tools never say what they cost", file: CTX, from: "readUsageReceipt(payload) ?? (returns ? readPlainCharge(payload) : null)", to: "readUsageReceipt(payload)", expect: "a route that answers only how many" },
   { name: "a tool that only refreshes is never heard", file: CTX, from: "if (returns && before !== null && now !== null && now < before) void say(before - now, now);", to: "", expect: "a tool that only asks for its balance" },

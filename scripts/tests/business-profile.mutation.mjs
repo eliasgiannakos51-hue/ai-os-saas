@@ -35,7 +35,7 @@ const MUTANTS = [
   { name: "a product with no price disagrees with everything", file: W, from: "r == null || r === w.price ? []", to: "r === w.price ? []", expect: "a product with no price of its own" },
   { name: "what a document was is not kept", file: S, from: "    await keepVersion(supabase,", to: "    void (supabase,", expect: "what it was is kept before" },
   { name: "a site is written while another hand writes it", file: S, from: "  if (!written?.length) return null;\n", to: "", expect: "a site that is being written at this moment" },
-  { name: "it is used with the switch closed", file: ST, from: "return !isBlank(profile) && (await isOn(userId)) ? profile : null;", to: "return !isBlank(profile) ? profile : null;", expect: "only while the switch is open" },
+  { name: "it is used with the switch closed", file: ST, from: "return (await isOn(userId)) ? profile : null;", to: "return profile;", expect: "only while the switch is open" },
   { name: "Posts are not told", file: "src/app/api/posts/generate/route.ts", from: ' + (await businessBlock(supabase, user.id));', to: ";", expect: "is told the business" },
   { name: "Telegram is not told", file: "src/lib/telegram/answer.ts", from: "    businessBlock(admin, userId),\n", to: '    Promise.resolve(""),\n', expect: "is told the business" },
   { name: "Image goes by what Chat was told long ago", file: "src/lib/images/brand-kit.ts", from: "return withProfileBrand(supabase, userId, readBrand(await loadMemories(supabase, userId, MEMORY_WINDOW).catch(() => [])));", to: "return readBrand(await loadMemories(supabase, userId, MEMORY_WINDOW).catch(() => []));", expect: "asks the profile first" },

@@ -48,3 +48,12 @@ export function useCostEstimate(
     needsConfirmation: needsLargeActionConfirmation(estimate.estimatedCredits, DEFAULTS),
   };
 }
+
+/** The same for a list whose length is not known beforehand: a function, for one price at a time. `hold` is the most it may come to. */
+export function useCostOf(action: ActionProfileKey): (params: { inputChars: number; model: string }) => { credits: number; hold: number } {
+  const { accountCreditPriceEur, planSlug } = useCredits();
+  return (params) => {
+    const estimate = estimateForAction(action, { ...params, planSlug }, DEFAULTS, accountCreditPriceEur ?? undefined);
+    return { credits: estimate.estimatedCredits, hold: estimate.reserveCredits };
+  };
+}

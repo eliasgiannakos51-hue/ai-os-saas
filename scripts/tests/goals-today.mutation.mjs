@@ -19,7 +19,7 @@ const MUTANTS = [
   { name: "another step is ticked", file: ROUTE, from: "planSteps.steps[part]?.text?.trim() === body.what ? stepDone(", to: "true ? stepDone(", expect: "only while it still says" },
   { name: "in anybody's row", file: ROUTE, from: 'write.eq("id", id).eq("user_id", a.userId)', to: 'write.eq("id", id)', expect: "only in their own rows" },
   { name: "the contact is closed", file: ROUTE, from: ".update({ remind_at: null, reminded_at: now })", to: '.update({ remind_at: null, stage: "won" })', expect: "a contact's reminder goes" },
-  { name: "for everybody", file: PAGE, from: '(await isFeatureOn("goals-today", user)) && <TodayBand />', to: "<TodayBand />", expect: "behind its switch" },
+  { name: "for everybody", file: PAGE, from: '{withToday && <TodayBand />}', to: "<TodayBand />", expect: "behind its switch" },
 ];
 
 runMutations({ name: "goals-today", gate: "scripts/tests/goals-today.test.mjs", targets: [RULES, LOAD, ROUTE, PAGE], mutants: MUTANTS });

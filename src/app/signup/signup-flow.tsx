@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations, useLocale } from "next-intl";
+import { backTo } from "@/lib/nav/after-sign-in";
 import { Check, ChevronLeft, X } from "lucide-react";
 import { getErrorMessage } from "@/lib/get-error-message";
 import { isPasswordStrong } from "@/lib/password-strength";
@@ -83,6 +84,8 @@ export function SignupFlow({ capabilityRows }: { capabilityRows: PlanCapabilityR
   // the existing default when absent, so every other entry into signup is
   // unaffected.
   const [successPath, setSuccessPath] = useState<string | undefined>(undefined);
+  // Somebody who was asked into a team and has no account yet comes back to that link (lib/nav/after-sign-in.ts).
+  const [nextPath, setNextPath] = useState<string | undefined>(undefined);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [country, setCountry] = useState("");
@@ -111,6 +114,7 @@ export function SignupFlow({ capabilityRows }: { capabilityRows: PlanCapabilityR
     // What was written on the front page is shown here and kept for after the welcome (lib/landing/first-ask.ts).
     const askParam = cleanAsk(params.get("ask"));
     if (askParam) { setAsk(askParam); keepAsk(askParam); }
+    setNextPath(backTo(params.get("next")));
     const successPathParam = params.get("successPath");
     if (successPathParam) {
       setSuccessPath(successPathParam);
@@ -167,7 +171,7 @@ export function SignupFlow({ capabilityRows }: { capabilityRows: PlanCapabilityR
           // Where the confirmation link lands: someone who chose a paid plan
           // resumes on the pricing page, signed in, and starts checkout
           // there themselves — nothing charges on arrival.
-          next: isPaidPlanSlug(selectedPlan) ? "/pricing" : "/dashboard/overview",
+          next: isPaidPlanSlug(selectedPlan) ? "/pricing" : (nextPath ?? "/dashboard/overview"),
         }),
       });
       const signupData = (await readRawResponse(signupRes, "/api/signup")) as {
@@ -241,7 +245,7 @@ export function SignupFlow({ capabilityRows }: { capabilityRows: PlanCapabilityR
   }
 
   function goToDashboard() {
-    router.push("/dashboard/overview");
+    router.push(nextPath ?? "/dashboard/overview");
     router.refresh();
   }
 
@@ -469,7 +473,7 @@ export function SignupFlow({ capabilityRows }: { capabilityRows: PlanCapabilityR
 
             <p className="mt-4 text-center text-xs text-muted">
               {t("alreadyHaveAccount")}{" "}
-              <Link href="/login" className="text-foreground underline underline-offset-2">
+              <Link href={nextPath ? `/login?next=${encodeURIComponent(nextPath)}` : "/login"} className="text-foreground underline underline-offset-2">
                 {t("logIn")}
               </Link>
             </p>
@@ -496,7 +500,7 @@ export function SignupFlow({ capabilityRows }: { capabilityRows: PlanCapabilityR
                 handleSubmit. A social signup that picked a paid plan
                 therefore lands on Free and upgrades from Settings > Billing,
                 rather than being silently charged or silently downgraded. */}
-            <SocialAuthButtons />
+            <SocialAuthButtons next={nextPath} />
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>

@@ -5,6 +5,7 @@ import { AI_QUALITY_CHECKLIST_EL } from "@/lib/ai-quality-checklist";
 import { AI_CONDUCT_EL } from "@/lib/ai-conduct";
 import { buildCachedSystem } from "@/lib/ai/cached-system";
 import type { CostAccumulator } from "@/lib/billing/cost-accumulator";
+import { isDay } from "@/lib/goals/dates";
 
 const MISSION_MODEL = "claude-sonnet-4-6";
 // Exported so the routes' billing estimates price the same model these
@@ -139,6 +140,9 @@ const PLAN_MISSION_TOOL: AiToolSpec = {
   },
 };
 
+/** The same, asked also for the day that the goal itself names. */
+const DATED_TOOL: AiToolSpec = { ...PLAN_MISSION_TOOL, inputSchema: { ...PLAN_MISSION_TOOL.inputSchema, properties: { ...(PLAN_MISSION_TOOL.inputSchema.properties as Record<string, unknown>), deadline: { type: "string", description: "YYYY-MM-DD, only when the goal itself says when it has to be done. Empty string otherwise; never a guess." } } } };
+
 /** What the Planner produces for one step, before it becomes a MissionStep. */
 export type PlannedStep = {
   text: string;
@@ -150,7 +154,7 @@ export type PlannedStep = {
 };
 
 export type PlanMissionResult =
-  | { clarificationNeeded: false; steps: PlannedStep[] }
+  | { clarificationNeeded: false; steps: PlannedStep[]; /** The day the goal itself says it has to be done by; never one that it does not say. */ deadline?: string }
   | { clarificationNeeded: true; clarificationQuestion: string };
 
 const DEFAULT_CLARIFICATION_QUESTION =
@@ -165,6 +169,7 @@ export function parsePlanMissionToolInput(input: {
   clarificationNeeded?: unknown;
   clarificationQuestion?: unknown;
   steps?: unknown;
+  deadline?: unknown;
 }): PlanMissionResult {
   if (input.clarificationNeeded === true) {
     const question =
@@ -243,7 +248,7 @@ export function parsePlanMissionToolInput(input: {
     return { clarificationNeeded: true, clarificationQuestion: DEFAULT_CLARIFICATION_QUESTION };
   }
 
-  return { clarificationNeeded: false, steps: steps.slice(0, MAX_STEPS) };
+  return { clarificationNeeded: false, steps: steps.slice(0, MAX_STEPS), ...(isDay(input.deadline) ? { deadline: input.deadline } : {}) };
 }
 
 // THE SERVER-SIDE SEARCH, ASKED FOR AS A CAPABILITY RATHER THAN BUILT
@@ -331,7 +336,9 @@ export async function planMission(
   /** Findings from researchGoal(), if it ran and found anything. */
   researchFindings = "",
   /** For the provider log only. Never sent to any provider. */
-  userId?: string
+  userId?: string,
+  /** The person's day, when the steps are to have days: the goal's own end is then read out of its words. */
+  today?: string
 ): Promise<PlanMissionResult> {
   const researchBlock = researchFindings
     ? `\n\nΕΥΡΗΜΑΤΑ ΑΝΑΖΗΤΗΣΗΣ (πραγματικά, πρόσφατα στοιχεία — χρησιμοποίησέ τα για να κάνεις τα βήματα συγκεκριμένα):\n${researchFindings}`
@@ -348,11 +355,11 @@ export async function planMission(
     // bytes — only the block boundary is new. See lib/ai/cached-system.ts.
     system: buildCachedSystem({
       staticPrefix: PLANNER_SYSTEM_PROMPT,
-      dynamicSuffix: userContext + researchBlock,
+      dynamicSuffix: userContext + researchBlock + (today ? `\n\nΣΗΜΕΡΑ ΕΙΝΑΙ ${today}. Αν ο στόχος λέει ο ίδιος πότε πρέπει να έχει γίνει, γράψε εκείνη την ημερομηνία στο "deadline". Αν δεν το λέει, άφησέ το κενό· μη μαντέψεις.` : ""),
       model: MISSION_MODEL,
     }),
     messages: [{ role: "user", content: goal }],
-    tools: [PLAN_MISSION_TOOL],
+    tools: [today ? DATED_TOOL : PLAN_MISSION_TOOL],
     // The tool's input IS the plan. A forced choice is also why the
     // research pass above is a separate call: a model with no free turn
     // cannot search first.
@@ -374,7 +381,7 @@ export async function planMission(
   }
 
   return parsePlanMissionToolInput(
-    toolUse.input as { clarificationNeeded?: unknown; clarificationQuestion?: unknown; steps?: unknown }
+    toolUse.input as { clarificationNeeded?: unknown; clarificationQuestion?: unknown; steps?: unknown; deadline?: unknown }
   );
 }
 

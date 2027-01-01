@@ -59,6 +59,8 @@ export type MissionStep = {
   // The Planner's own rough estimate, in minutes. Shown as a range-ish
   // hint next to the step, never as a countdown.
   estimatedMinutes?: number;
+  /** The day it is for, YYYY-MM-DD, when its person said when the goal has to be done (lib/goals/dates.ts). */
+  due?: string;
   // Which of the Assistant's agents did this step (lib/assistant/team.ts);
   // present only on a mission its team ran.
   teamRole?: string;
@@ -83,6 +85,8 @@ export type Mission = {
   goal: string;
   status: MissionStatus;
   plan_steps: MissionPlan | null;
+  /** Which writing of the plan this is (lib/mission-plan-steps.ts). */
+  plan_steps_version?: number;
   created_at: string;
   updated_at: string;
 };

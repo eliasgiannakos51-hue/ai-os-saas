@@ -203,6 +203,22 @@ export const DELIBERATE = [
       "the screen is not showing — the one mis-attribution in the ten files it found.",
   },
   {
+    file: "scripts/tests/chat-apps.prodtest.mjs",
+    literal: "NOT DONE",
+    reason:
+      "Not on any screen. It is what lib/mcp/chat-use.ts tells the MODEL about an action that " +
+      "still waits for a press, read here out of the request the stand-in model received; " +
+      "what the person sees of the same card is read from messages/el.json beside it.",
+  },
+  {
+    file: "scripts/tests/read-scan.prodtest.mjs",
+    literal: "no text layer",
+    reason:
+      "Not on any screen. It is the reason lib/files/extract.ts gives in code for a PDF with no " +
+      "words in it, asked of the extractor itself before the app is opened, to prove that the " +
+      "file this walk made really is a scan.",
+  },
+  {
     file: "scripts/tests/connections-automations-edges.prodtest.mjs",
     literal: "Weekly report",
     reason:

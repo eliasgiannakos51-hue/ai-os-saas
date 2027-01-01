@@ -103,7 +103,7 @@ check("the budget is the SMALLER of the two ceilings", /Math\.min\(functionBudge
 check("synthesis is only started if it fits", /hasBudgetFor\(Date\.now\(\) - startedAt, RESEARCH_SYNTHESIS_RESERVE_MS, budgetMs\)/.test(workerSrc));
 check(
   "unanswered questions are still carried into the synthesis at the ceiling",
-  /for \(const remaining of questions\.slice\(answered\)\)/.test(workerSrc)
+  /for \(const remaining of leftOf\(questions, findings\)\)/.test(workerSrc)
 );
 check(
   "so they are reported rather than silently dropped",
@@ -204,9 +204,9 @@ console.log("\n== 6. progress is real, not a spinner ==");
 // persisted straight after.
 check(
   "the worker persists progress after each question",
-  /findings\.push\(\{\s*\.\.\.result\.finding,[\s\S]{0,160}?\}\);[\s\S]{0,400}await persist\(\);/.test(workerSrc)
+  /findings\.push\(\{\s*\.\.\.result\.finding,[\s\S]{0,160}?\}\);[\s\S]{0,500}writing = writing\.then\(\(\) => persist\(\)\);\s*await writing;/.test(workerSrc)
 );
-check("progress carries the current question", /current_question: questions\[answered\]\?\.question/.test(workerSrc));
+check("progress carries the current question", /current_question: leftOf\(questions, findings\)\[0\]\?\.question/.test(workerSrc));
 check("the UI renders which question it is on", /progressStep/.test(uiSrc));
 check("and the question text", /report\.current_question/.test(uiSrc));
 check("with an accessible progress bar", /role="progressbar"/.test(uiSrc));

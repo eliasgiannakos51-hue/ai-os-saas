@@ -168,6 +168,9 @@ const ROUTED = {
   "src/lib/games/game-call.ts": {
     note: "MASTER 16, package 26 Games. ONE forced-tool-use call site, shared by the four things it does: plan a game (plan_game, from api/games, reserved against gamePlan), rewrite one box (rewrite_box, gameBoxEdit), write the game (write_game, gameWrite) and change it (write_game again, gameChange) — the last three from api/games/[id]. Every one goes through lib/games/charge.ts chargedGameStep, which holds before the call on every character sent (the system prompt included). Recorded onto the accumulator BEFORE the answer is read, so a plan with a box missing or a game the check refuses still SETTLES — the tokens were spent — and nothing is kept; only the Stop button and a provider failure release the hold. Restoring a version and downloading the code are no model call and cost nothing. Moved onto runCompletion 2026-10-15; the forced tool, the truncation refusal and the Stop button came with it, the second now in the router's one spelling so a game cut short by a failover provider is refused exactly as one cut by Anthropic.",
   },
+  "src/lib/coding/job-call.ts": {
+    note: "A big job in Coding divided among helpers (2027-01-02, docs/QUEUE.md CD52), behind the switch coding-helpers. ONE forced-tool-use call site, asked twice at most for a job by a press each: the plan (plan_work) and the look of somebody who wrote none of it (review_changes), each through lib/billing/charged-step.ts as codeChange, held before and charged as spent. The helpers' own pieces are change-call.ts, one charge for each, never more than six, and none past the credits that the person allowed.",
+  },
   "src/lib/coding/change-call.ts": {
     note: "Coding over a project's files (the owner's «13. CODING: ΤΕΛΙΚΗ ΟΘΟΝΗ»), behind the switch coding-stage. ONE forced-tool-use call site, from api/coding/change through lib/billing/charged-step.ts: held against the codeChange profile on every character sent (the system prompt, the memory and the files picked), recorded onto the step's accumulator BEFORE the answer is read, so an answer that changes nothing usable still SETTLES; only the Stop button and a provider failure release the hold. Accepting, rejecting, typing, restoring and the project's own tests are no model call and cost nothing.",
   },
@@ -233,6 +236,18 @@ const ROUTED = {
   },
   "src/lib/safety/content-check.ts": {
     note: "Whether a picture, a video, a film, a presenter or a recording may be made (2027-01-01, docs/QUEUE.md CM43.1): one forced-tool judge call of at most 200 tokens on the smallest model, before the hold. It is never charged, whether the answer is yes or no: the owner asked that a refusal costs nothing, and a charge for being asked would be a charge for nothing. What bounds it is what bounds the nine routes that call it: each has the account's own rate limit or breaker, and a plan, in front of it.",
+  },
+  "src/lib/safety/seen.ts": {
+    note: "Whether a picture that was just made may be shown (2027-01-01, docs/QUEUE.md CM43.2): one forced-tool look of at most 120 tokens on the smallest model, after the picture and before it is kept. Never charged, whether it is shown or held back: it is ours to pay, as the question before the picture is. What bounds it is what bounds the picture: one look for each one that was made and would have been paid for.",
+  },
+  "src/lib/files/scan-read.ts": {
+    note: "Up to three pages of a scanned PDF (2027-01-01): one forced-tool write_pages call with the pages' pictures, reached only through POST api/files/[id]/scan, which reserves on the readScan estimate before the model and settles as file_scan on what was used (lib/billing/charged-step.ts). Counting the pages is done in the browser and spends nothing.",
+  },
+  "src/lib/sales/write-message.ts": {
+    note: "A message for a contact (2027-01-01): one forced-tool write_message call, reached only through POST api/sales/[id]/message, which reserves on the salesMessage estimate before the model and settles as sales_message on what was used (lib/billing/charged-step.ts). Keeping it on the contact is PUT on the same route and spends nothing; nothing is sent by either.",
+  },
+  "src/lib/goals/change.ts": {
+    note: "A goal's plan changed with a sentence (2027-01-01): one forced-tool change_plan call, reached only through POST api/goals/plan, which reserves on the goalChange estimate before the model and settles as mission_change on what was used (lib/billing/charged-step.ts). Dealing the days and making the changes are PATCH and PUT on the same route, ask no model and spend nothing.",
   },
   "src/lib/finance/receipt-read.ts": {
     note: "A receipt read from a photograph (2027-01-01): one forced-tool receipt call, reached only through POST api/finance/receipt, which reserves on the receiptRead estimate before the model and settles as business_receipt on what was used (lib/billing/charged-step.ts). Writing the entry is PUT on the same route, asks no model and spends nothing.",

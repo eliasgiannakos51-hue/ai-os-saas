@@ -28,7 +28,7 @@ const TOOL_OF: readonly (readonly [RegExp, string])[] = [
   [/^(?:document_translate|text_translate|translate)/, "translate"], [/^document_/, "document"], [/^sheet_/, "sheets"], [/^game_/, "games"], [/^app_/, "apps"], [/^rebuild_/, "rebuild"],
   [/^image_/, "image"], [/^(?:video_cut|video_watch|subtitles)/, "editing"], [/^(?:video_|footage_)/, "video"], [/^film/, "films"], [/^(?:audio_|speech_|voice$)/, "audio"], [/^avatar/, "avatars"], [/^model_3d/, "threeD"],
   [/^code_/, "coding"], [/^meeting_/, "meetings"], [/^(?:agent_|scheduled_agent)/, "agents"], [/^automation_/, "automations"], [/^(?:iowork_|pilot_)/, "iowork"], [/^assistant_/, "assistant"],
-  [/^contract_/, "contracts"], [/^learn_/, "learn"], [/^whiteboard/, "whiteboard"], [/^dashboards/, "dashboards"], [/^business_/, "business"], [/^(?:mission_|weekly_reflection)/, "goals"], [/^my_stuff_/, "myStuff"], [/^memory_/, "memory"], [/^(?:skill_)/, "skills"], [/^discord_/, "discord"], [/^mcp_/, "connect"],
+  [/^contract_/, "contracts"], [/^learn_/, "learn"], [/^whiteboard/, "whiteboard"], [/^dashboards/, "dashboards"], [/^business_/, "business"], [/^sales_/, "sales"], [/^(?:mission_|weekly_reflection)/, "goals"], [/^my_stuff_/, "myStuff"], [/^memory_/, "memory"], [/^(?:skill_)/, "skills"], [/^discord_/, "discord"], [/^mcp_/, "connect"],
   [/^(?:chat_|ask_ai|create_|text_action|transition_|clarification_|lead_)/, "chat"],
 ];
 export const toolOfFeature = (feature: string): string | null => TOOL_OF.find(([re]) => re.test(feature))?.[1] ?? null;

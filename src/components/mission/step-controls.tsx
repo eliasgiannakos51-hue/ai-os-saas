@@ -62,7 +62,7 @@ export function StepControls({
 
   if (editing) {
     return (
-      <div className="mt-1.5 flex flex-col gap-1.5">
+      <div className="mt-1.5 flex w-full flex-col gap-1.5 sm:w-auto">
         <textarea
           ref={inputRef}
           value={draft}
@@ -119,7 +119,7 @@ export function StepControls({
   }
 
   return (
-    <div className="flex shrink-0 items-center gap-0.5">
+    <div className="flex shrink-0 items-center sm:gap-0.5">
       <button
         type="button"
         data-testid="step-move-up"
@@ -127,7 +127,7 @@ export function StepControls({
         onClick={() => onMove("up")}
         aria-label={t("moveStepUp")}
         title={t("moveStepUp")}
-        className="rounded-item p-1 text-muted transition-colors duration-150 hover:bg-panel hover:text-foreground disabled:opacity-30"
+        className="flex h-11 w-11 items-center justify-center rounded-item text-muted sm:h-auto sm:w-auto sm:p-1 transition-colors duration-150 hover:bg-panel hover:text-foreground disabled:opacity-30"
       >
         <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
@@ -138,7 +138,7 @@ export function StepControls({
         onClick={() => onMove("down")}
         aria-label={t("moveStepDown")}
         title={t("moveStepDown")}
-        className="rounded-item p-1 text-muted transition-colors duration-150 hover:bg-panel hover:text-foreground disabled:opacity-30"
+        className="flex h-11 w-11 items-center justify-center rounded-item text-muted sm:h-auto sm:w-auto sm:p-1 transition-colors duration-150 hover:bg-panel hover:text-foreground disabled:opacity-30"
       >
         <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
@@ -149,7 +149,7 @@ export function StepControls({
         onClick={() => setEditing(true)}
         aria-label={t("editStep")}
         title={t("editStep")}
-        className="rounded-item p-1 text-muted transition-colors duration-150 hover:bg-panel hover:text-foreground disabled:opacity-30"
+        className="flex h-11 w-11 items-center justify-center rounded-item text-muted sm:h-auto sm:w-auto sm:p-1 transition-colors duration-150 hover:bg-panel hover:text-foreground disabled:opacity-30"
       >
         <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
       </button>
@@ -160,7 +160,7 @@ export function StepControls({
         onClick={onDelete}
         aria-label={t("deleteStep")}
         title={t("deleteStep")}
-        className="rounded-item p-1 text-muted transition-colors duration-150 hover:bg-danger/10 hover:text-danger disabled:opacity-30"
+        className="flex h-11 w-11 items-center justify-center rounded-item text-muted sm:h-auto sm:w-auto sm:p-1 transition-colors duration-150 hover:bg-danger/10 hover:text-danger disabled:opacity-30"
       >
         {busy ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

@@ -16,6 +16,7 @@ import { OutOfCreditsNotice } from "@/components/credits/out-of-credits-notice";
 import { useToast } from "@/components/toast/toast-context";
 import { ExamplePrompts } from "@/components/ai/example-prompts";
 import { VoiceInput } from "@/components/voice/voice-input";
+import { resolveBrowserTimeZone } from "@/lib/agents/cron-expression";
 
 const MAX_GOAL_LENGTH = 20000;
 
@@ -94,7 +95,7 @@ export function MissionForm({
       // but the work is no longer attached to the request: closing the page
       // here leaves the worker running, and the mission is waiting on the
       // missions list when the user comes back.
-      const outcome = await startAndWatchJob("/api/mission/plan", { goal: trimmed }, {
+      const outcome = await startAndWatchJob("/api/mission/plan", { goal: trimmed, zone: resolveBrowserTimeZone() }, {
         onProgress: setJob,
       });
       void refreshCredits();

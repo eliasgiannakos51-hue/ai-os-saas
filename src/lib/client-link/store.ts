@@ -73,10 +73,10 @@ const blocksOf = (row: Record<string, unknown>): PdfBlock[] => {
 };
 const pictureAt = (token: string, part: string) => `/c/${token}/picture?part=${part}`;
 /** A section's words, every character escaped (lib/documents/writer.ts). A picture's own path starts with the account's number, so here it is known by its place. */
-function sectionHtml(blocks: readonly PdfBlock[], from: number, to: number, token: string): string {
+function sectionHtml(blocks: readonly PdfBlock[], from: number, to: number, at: (part: string) => string): string {
   const section = blocks.slice(from, to + 1), places = section.flatMap((b, i) => (b.kind === "image" && isImagePath(b.path) ? [from + i] : []));
   let n = 0;
-  return blocksToHtml(section).replace(/<img data-file="[^"]*" src="[^"]*"/g, () => `<img src="${pictureAt(token, String(places[n++]))}"`);
+  return blocksToHtml(section).replace(/<img data-file="[^"]*" src="[^"]*"/g, () => `<img src="${at(String(places[n++]))}"`);
 }
 
 /** What was said in a talk until its link was made, and never after: what is written next is not for whoever has the address. */
@@ -87,7 +87,7 @@ async function saidIn(admin: Admin, link: LinkRow): Promise<{ role: string; cont
 }
 
 /** The result, in the parts a customer can speak about. What was written for its owner alone (a slide's notes, the words a picture was asked with) is not in it. */
-export async function itemOf(admin: Admin, link: LinkRow): Promise<SharedItem | null> {
+export async function itemOf(admin: Admin, link: LinkRow, at: (part: string) => string = (part) => pictureAt(link.token, part)): Promise<SharedItem | null> {
   const row = await rowOf(admin, link);
   if (!row) return null;
   if (link.kind === "chat") {
@@ -105,19 +105,19 @@ export async function itemOf(admin: Admin, link: LinkRow): Promise<SharedItem | 
   }
   if (link.kind === "document") {
     const blocks = blocksOf(row);
-    return { title: String(row.title ?? ""), deck: null, parts: sectionsOf(blocks).map((s): SharedPart => ({ key: String(s.from), name: s.name, is: "words", html: sectionHtml(blocks, s.from, s.to, link.token) })) };
+    return { title: String(row.title ?? ""), deck: null, parts: sectionsOf(blocks).map((s): SharedPart => ({ key: String(s.from), name: s.name, is: "words", html: sectionHtml(blocks, s.from, s.to, at) })) };
   }
   if (link.kind === "slides") {
     const deck = parseStoredDeck(row.slides);
     if (!deck) return null;
-    const slides = deck.slides.map((s, i) => ({ ...s, notes: "", imageQuery: null, image: s.image?.kind === "own" ? { ...s.image, path: pictureAt(link.token, String(i)) } : s.image }));
+    const slides = deck.slides.map((s, i) => ({ ...s, notes: "", imageQuery: null, image: s.image?.kind === "own" ? { ...s.image, path: at(String(i)) } : s.image }));
     return { title: deck.title, deck: { ...deck, slides }, parts: slides.map((s, i): SharedPart => ({ key: String(i), name: s.title, is: "slide", index: i })) };
   }
   if (link.kind === "posts") {
     const set = parseStoredPostSet(row.posts);
-    return set && { title: "", deck: null, parts: set.posts.map((p): SharedPart => ({ key: p.platform, name: PLATFORMS[p.platform].label, is: "post", text: postClipboardText(p), at: p.at ?? null, picture: set.image ? pictureAt(link.token, p.platform) : null })) };
+    return set && { title: "", deck: null, parts: set.posts.map((p): SharedPart => ({ key: p.platform, name: PLATFORMS[p.platform].label, is: "post", text: postClipboardText(p), at: p.at ?? null, picture: set.image ? at(p.platform) : null })) };
   }
-  return { title: "", deck: null, parts: readVariants(row.variants, link.user_id).map((v): SharedPart => ({ key: String(v.index), name: "", is: "picture", src: pictureAt(link.token, String(v.index)), layers: v.layers ?? [] })) };
+  return { title: "", deck: null, parts: readVariants(row.variants, link.user_id).map((v): SharedPart => ({ key: String(v.index), name: "", is: "picture", src: at(String(v.index)), layers: v.layers ?? [] })) };
 }
 
 /** What the result is now, as a mark. An approval is of what was seen: after a change it is asked for again. */

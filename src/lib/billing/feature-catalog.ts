@@ -364,7 +364,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     minPlan: "free",
     sidebar: ["/dashboard/coding"],
     pages: ["coding"],
-    routes: ["coding/run", "coding/change", "coding/sessions/[id]", "github/branches", "github/callback", "github/commit", "github/connect", "github/create-branch", "github/disconnect", "github/files", "github/merge", "github/pr-status", "github/repos", "github/status"],
+    routes: ["coding/run", "coding/change", "coding/helpers", "coding/sessions/[id]", "github/branches", "github/callback", "github/commit", "github/connect", "github/create-branch", "github/disconnect", "github/files", "github/merge", "github/pr-status", "github/repos", "github/status"],
     charges: true,
     enforcedIn: "src/app/api/coding/run/route.ts",
     enforcedSymbol: "reserveCredits",
@@ -484,7 +484,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     // said is not a feature anybody is sold. minPlan stays `free` and
     // `charges` stays about the MESSAGES, which is what costs.
     pages: ["chat", "chats"],
-    routes: ["chat", "chat/private", "chat/keep", "chat/messages/[id]/rating", "conversations/[id]", "conversations/search"],
+    routes: ["chat", "chat/app", "chat/private", "chat/keep", "chat/messages/[id]/rating", "conversations/[id]", "conversations/search"],
     charges: true,
     enforcedIn: "src/app/api/chat/route.ts",
     enforcedSymbol: "resolveEffectivePlan",
@@ -565,7 +565,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     pages: ["data-analysis"],
     routes: [
       "records/ask",
-      "files/ask",
+      "files/ask", "files/[id]/scan",
       "data-analysis/upload",
       "data-analysis/[id]/analyse",
       // What the analysis will hold, quoted before (a flow's step, package 36).
@@ -757,6 +757,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       "finance/month",
       "finance/month/export",
       "sales/[id]/stage",
+      "sales/[id]/message",
       "cron/lead-reminders",
     ],
     charges: true,
@@ -919,6 +920,8 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     pages: ["mission", "reflection"],
     routes: [
       "goals/today",
+      "goals/plan",
+      "goals/month",
       "mission/plan",
       "mission/review",
       "mission/schedule-step",
@@ -939,7 +942,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     minPlan: "professional",
     sidebar: ["/dashboard/team"],
     pages: ["team"],
-    routes: ["team/invite", "team/remove"],
+    routes: ["team/invite", "team/remove", "team/space", "team/join", "team/copy", "team/picture", "team/comments"],
     charges: false,
     capability: "teamCollaboration",
     enforcedIn: "src/app/api/team/invite/route.ts",
@@ -1397,7 +1400,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     id: "documentWriter",
     group: "make",
     minPlan: "starter",
-    routes: ["documents/generate", "documents/[id]/edit"],
+    routes: ["documents/generate", "documents/[id]/edit", "team/comments/proposal"],
     charges: true,
     notSold:
       "open to everyone since 2026-10-23 (starter and up is enforced in src/lib/documents/writer-access.ts); " +

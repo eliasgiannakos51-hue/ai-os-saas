@@ -13,11 +13,13 @@ export type Toast = {
   leaving: boolean;
   /** One thing that can be done about it, for as long as it is there. */
   action?: ToastAction;
+  /** What it is about: a newer one about the same takes its place, and they do not pile up over what is being read. */
+  about?: string;
 };
 
 type ToastContextValue = {
   toasts: Toast[];
-  addToast: (message: string, type?: ToastType, action?: ToastAction) => void;
+  addToast: (message: string, type?: ToastType, action?: ToastAction, about?: string) => void;
   dismissToast: (id: number) => void;
 };
 
@@ -47,9 +49,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 
   const addToast = useCallback(
-    (message: string, type: ToastType = "success", action?: ToastAction) => {
+    (message: string, type: ToastType = "success", action?: ToastAction, about?: string) => {
       const id = nextId.current++;
-      setToasts((current) => [...current, { id, message, type, leaving: false, ...(action ? { action } : {}) }]);
+      setToasts((current) => [...current.filter((t) => !about || t.about !== about), { id, message, type, leaving: false, ...(action ? { action } : {}), ...(about ? { about } : {}) }]);
       setTimeout(() => dismissToast(id), action ? ACTION_DURATION_MS : VISIBLE_DURATION_MS);
     },
     [dismissToast]

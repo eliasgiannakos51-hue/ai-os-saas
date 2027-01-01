@@ -8,7 +8,8 @@ import { brandColours } from "@/lib/images/brand-kit";
 import { IMAGE_ROW_COLUMNS, UUID, imageGate, readPicture, refuse, removePictures, showImages, storePicture, type ImageRow } from "@/lib/images/image-access";
 import { MAX_IMAGE_DESCRIPTION_CHARS, MAX_SAME_PRODUCT_IMAGES, checkImageText, imagePath, isStageAspect, readVariants, rowAspect, type ImageVariant } from "@/lib/images/image-studio";
 import { readLayers } from "@/lib/images/layers";
-import { makePicture, pictureKeys, readReferences, type Made } from "@/lib/images/make-picture";
+import { madeAndSeen } from "@/lib/safety/seen";
+import { pictureKeys, readReferences, type Made } from "@/lib/images/make-picture";
 import { paidPicture } from "@/lib/images/paid-picture";
 import { isCount, isPictureStyle, isQuality, makeSteps, stepUsd } from "@/lib/images/picture-models";
 import { forModel, type Picture } from "@/lib/images/picture-pixels";
@@ -78,7 +79,7 @@ export async function POST(request: Request) {
         const id = crypto.randomUUID();
         const made: Made[] = await Promise.all(
           Array.from({ length: count }, (_, index) =>
-            makePicture(steps, { prompt: makePrompt({ description, style, index, count, references: references.length, colours, ad }), images: references, aspect, signal: work }, costs)
+            madeAndSeen(user, "image", steps, { prompt: makePrompt({ description, style, index, count, references: references.length, colours, ad }), images: references, aspect, signal: work }, costs)
           )
         );
         const variants: ImageVariant[] = [];

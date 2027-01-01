@@ -15,6 +15,8 @@ import { aiGeneratedNotice } from "@/lib/agents/ai-disclosure";
 import { researchReportToDocumentHtml } from "@/lib/research/report-to-html";
 import { checkCitations, annotateDanglingCitations } from "@/lib/verification/citations";
 import { loadResearchContext } from "@/lib/research/research-context";
+import { QUESTIONS_AT_ONCE, askTogether, inPlanOrder, leftOf } from "@/lib/research/together";
+import { isFeatureOn } from "@/lib/flags/flags";
 import { truncationNotice } from "@/lib/verification/truncation";
 import {
   functionBudgetMs,
@@ -277,7 +279,7 @@ async function runResearchChunkInner(
       .update({
         questions_done: answered,
         questions_total: questions.length,
-        current_question: questions[answered]?.question ?? null,
+        current_question: leftOf(questions, findings)[0]?.question ?? null,
         partial_findings: findings,
         usage_entries: costs.snapshot(),
         ...extra,
@@ -302,7 +304,7 @@ async function runResearchChunkInner(
       answered,
       asked: questions.length,
     });
-    for (const remaining of questions.slice(answered)) {
+    for (const remaining of leftOf(questions, findings)) {
       findings.push({
         question: remaining.question,
         summary: "",
@@ -315,72 +317,89 @@ async function runResearchChunkInner(
     await persist();
   }
 
-  while (answered < questions.length) {
-    // THE STOP BUTTON — V4.6. Read before each question, because a
-    // question is the unit of work here: the ones already answered are
-    // saved and paid for, the one about to start has cost nothing yet.
-    // Settled for exactly that, and the row says it was stopped rather
-    // than that it failed.
-    if (await isStopRequested(admin, "research_reports", reportId)) {
-      const settlement = await settleReservation({
+  // Several at once where the switch "research-parallel" is open (lib/research/together.ts), and otherwise one after the other.
+  const atOnce = reportOwner?.user && (await isFeatureOn("research-parallel", reportOwner.user)) ? QUESTIONS_AT_ONCE : 1;
+  // Two that finish together write the same row: one after the other, so that the last to write is the one that knows the most.
+  let writing: Promise<void> = Promise.resolve();
+  const paused = await askTogether({
+    questions,
+    findings,
+    atOnce,
+    before: async (): Promise<ChunkOutcome | null> => {
+      // THE STOP BUTTON — V4.6. Read before each round, because the ones
+      // already answered are saved and paid for, and the ones about to
+      // start have cost nothing yet.
+      // Settled for exactly that, and the row says it was stopped rather
+      // than that it failed.
+      if (await isStopRequested(admin, "research_reports", reportId)) {
+        const settlement = await settleReservation({
+          userId: report.user_id,
+          reservationId: report.reservation_id ?? "",
+          feature: "deep_research",
+          costs,
+          plan: await planFor(report.user_id),
+          bypassCharge: await isBypass(report.user_id),
+          metadata: { reportId, outcome: "stopped", questionsDone: answered, questionsTotal: questions.length, chunks: (report.chunk_count ?? 0) + 1 },
+        });
+        await admin
+          .from("research_reports")
+          .update({
+            status: "failed" satisfies ResearchStatus,
+            error: STOPPED_MESSAGE,
+            partial_findings: findings,
+            credits_charged: settlement.creditsCharged,
+            completed_at: new Date().toISOString(),
+            chunk_running: false,
+          })
+          .eq("id", reportId);
+        return { done: true, status: "failed", reason: "stopped" };
+      }
+      if (!questionFits(Date.now() - startedAt, budgetMs)) {
+        // Out of room. Save, release the chunk lock, hand the rest on.
+        await persist({ chunk_running: false });
+        const handedOff = await handOff(reportId);
+        diagLog(
+          `[research] chunk paused: ${JSON.stringify({
+            reportId,
+            answered,
+            total: questions.length,
+            chunk: (report.chunk_count ?? 0) + 1,
+            handedOff,
+          })}`
+        );
+        return { done: false, handedOff, questionsDone: answered, questionsTotal: questions.length };
+      }
+      return null;
+    },
+    ask: async (question) => {
+      // Its own account of what it cost, put on the report's when it is done: two at once would mix theirs, and each step of
+      // the timeline is priced by what lies between two answers.
+      const own = new CostAccumulator();
+      const result = await researchQuestion({
+        topic: String(report.topic),
+        question,
+        language,
+        costs: own,
         userId: report.user_id,
-        reservationId: report.reservation_id ?? "",
-        feature: "deep_research",
-        costs,
-        plan: await planFor(report.user_id),
-        bypassCharge: await isBypass(report.user_id),
-        metadata: { reportId, outcome: "stopped", questionsDone: answered, questionsTotal: questions.length, chunks: (report.chunk_count ?? 0) + 1 },
       });
-      await admin
-        .from("research_reports")
-        .update({
-          status: "failed" satisfies ResearchStatus,
-          error: STOPPED_MESSAGE,
-          partial_findings: findings,
-          credits_charged: settlement.creditsCharged,
-          completed_at: new Date().toISOString(),
-          chunk_running: false,
-        })
-        .eq("id", reportId);
-      return { done: true, status: "failed", reason: "stopped" };
-    }
-    if (!questionFits(Date.now() - startedAt, budgetMs)) {
-      // Out of room. Save, release the chunk lock, hand the rest on.
-      await persist({ chunk_running: false });
-      const handedOff = await handOff(reportId);
-      diagLog(
-        `[research] chunk paused: ${JSON.stringify({
-          reportId,
-          answered,
-          total: questions.length,
-          chunk: (report.chunk_count ?? 0) + 1,
-          handedOff,
-        })}`
-      );
-      return { done: false, handedOff, questionsDone: answered, questionsTotal: questions.length };
-    }
-
-    const result = await researchQuestion({
-      topic: String(report.topic),
-      question: questions[answered],
-      language,
-      costs,
-      userId: report.user_id,
-    });
-    // Stamped with when it finished and how many cost entries the report
-    // had by then — a count, never money, because partial_findings is
-    // returned to the browser. lib/research/research-timeline.ts turns the
-    // two into the report's timeline, pricing each step on the server.
-    findings.push({ ...result.finding, finishedAt: new Date().toISOString(), usageCount: costs.snapshot().length });
-    answered = findings.length;
-    // Written after every question, not at the end of the chunk: a kill
-    // between two questions must not lose the one that just finished and
-    // was already paid for.
-    await persist();
-  }
+      for (const e of own.snapshot()) costs.addBreakdown(e.stage, e.model, e.usage);
+      // Stamped with when it finished and how many cost entries the report
+      // had by then — a count, never money, because partial_findings is
+      // returned to the browser. lib/research/research-timeline.ts turns the
+      // two into the report's timeline, pricing each step on the server.
+      findings.push({ ...result.finding, finishedAt: new Date().toISOString(), usageCount: costs.snapshot().length });
+      answered = findings.length;
+      // Written after every question, not at the end of the chunk: a kill
+      // between two questions must not lose the one that just finished and
+      // was already paid for.
+      writing = writing.then(() => persist());
+      await writing;
+    },
+  });
+  if (paused) return paused;
 
   // ---- synthesis ------------------------------------------------------
-  const usable = findings.filter((f) => f.summary.trim().length > 0);
+  const usable = inPlanOrder(questions, findings).filter((f) => f.summary.trim().length > 0);
   if (usable.length === 0) {
     const settlement = await settleReservation({
       userId: report.user_id,
@@ -449,7 +468,7 @@ async function runResearchChunkInner(
 
   const synthesis = await synthesiseReport({
     topic: String(report.topic),
-    findings,
+    findings: inPlanOrder(questions, findings),
     sources,
     entries: context.entries,
     accountSummary: context.accountSummary,

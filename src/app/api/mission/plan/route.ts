@@ -15,6 +15,9 @@ import { estimateForAction } from "@/lib/billing/estimate";
 import { resolvePricingConfig } from "@/lib/billing/pricing-config";
 import { effectiveCreditPriceEurForAccount } from "@/lib/billing/credit-formula";
 import { diagLog } from "@/lib/diag";
+import { isFeatureOn } from "@/lib/flags/flags";
+import { isValidTimeZone } from "@/lib/agents/cron-expression";
+import { localNow } from "@/lib/business/profile";
 
 import { isAdminEmail } from "@/lib/auth/admin-emails";
 import { hasActiveBetaBypass } from "@/lib/beta";
@@ -57,10 +60,11 @@ export async function POST(request: Request) {
       );
     }
 
-    let goal: string;
+    let goal: string, zone = "Europe/Athens";
     try {
       const body = await request.json();
       goal = typeof body?.goal === "string" ? body.goal.trim() : "";
+      if (typeof body?.zone === "string" && isValidTimeZone(body.zone)) zone = body.zone;
     } catch {
       return NextResponse.json({ ok: false, error: "Invalid request body." }, { status: 400 });
     }
@@ -151,7 +155,8 @@ export async function POST(request: Request) {
       kind: "mission_plan",
       reserve: bypassCredits || !plan ? 0 : estimate.reserveCredits,
       reserveMetadata: { goalChars: goal.length, estimatedCredits: estimate.estimatedCredits },
-      input: { goal },
+      // With "goal-dates" a goal that says when it has to be done gets a day for each step (lib/goals/dates.ts).
+      input: { goal, ...((await isFeatureOn("goal-dates", user)) ? { today: localNow(new Date(), zone).date } : {}) },
     });
 
     if (!started.ok) {

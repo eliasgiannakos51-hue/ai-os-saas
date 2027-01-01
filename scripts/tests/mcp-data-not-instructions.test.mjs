@@ -80,8 +80,11 @@ check(`the scan found the cron routes (${cronFiles.length})`, cronFiles.length >
 const cronReaders = cronFiles.filter((p) => /lib\/mcp|api\/mcp|callMcpTool/.test(readFileSync(p, "utf8")));
 check("no cron route calls an app", cronReaders.length === 0, cronReaders.join(", "));
 const callers = walk("src").filter((p) => /callMcpTool\(/.test(code(p)) && !p.startsWith("src/lib/mcp/")).map((p) => p.replace("src/", "")).sort();
-check("callMcpTool is called from exactly two places: the ask (read-only) and the press", callers.join(",") === "app/api/mcp/[id]/call/route.ts,app/api/mcp/[id]/run/route.ts", callers.join(","));
-check("Chat does not use these apps yet (a separate round)", !/lib\/mcp|api\/mcp/.test(readFileSync("src/app/api/chat/route.ts", "utf8")));
+check("callMcpTool is called from exactly three places outside its library: the ask (read-only), the press on Connect, and the press on a card in Chat", callers.join(",") === "app/api/chat/app/route.ts,app/api/mcp/[id]/call/route.ts,app/api/mcp/[id]/run/route.ts", callers.join(","));
+// Chat, since 2027-01-01 (docs/QUEUE.md PAR-5; chat-apps.test.mjs runs the rules themselves).
+const use = code("src/lib/mcp/chat-use.ts"), chatRoute = code("src/app/api/chat/route.ts");
+check("inside Chat an app is only read: what changes something goes back as a card before anything is called", use.indexOf('call.kind === "ask"') > 0 && use.indexOf('call.kind === "ask"') < use.indexOf("callMcpTool(") && (use.match(/callMcpTool\(/g) ?? []).length === 1 && !/callMcpTool/.test(chatRoute));
+check("and what an app answers goes to the model inside its fence", /wrapUntrusted|UNTRUSTED/.test(use));
 
 console.log("\n== 3. the address guard is in the one road every request takes ==");
 check("the client opens every connection through the guarded lookup", /lookup: guardedLookup as never/.test(client));

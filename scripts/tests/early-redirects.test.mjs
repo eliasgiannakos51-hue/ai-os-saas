@@ -34,7 +34,7 @@ function check(name, cond, detail) {
   }
 }
 
-const { onboardingRedirectTarget, teamRedirectTarget, PERMANENT_MOVES } = await loadTsLinked("src/lib/nav/early-redirects.ts");
+const { onboardingRedirectTarget, ownsTeamPlan, teamRedirectTarget, PERMANENT_MOVES } = await loadTsLinked("src/lib/nav/early-redirects.ts");
 
 console.log("== 1. the decisions ==");
 check("not onboarded → /onboarding", onboardingRedirectTarget({ error: null, state: null }) === "/onboarding");
@@ -45,6 +45,8 @@ check("a FAILED read never sends anyone to onboarding", onboardingRedirectTarget
 const owner = { subscription_tier: "pro", stripe_subscription_id: "sub_1" };
 check("a free account is sent to Settings", teamRedirectTarget({ isAdmin: false, userMetadata: {}, setupParam: null }) === "/dashboard/settings");
 check("an admin stays", teamRedirectTarget({ isAdmin: true, userMetadata: {}, setupParam: null }) === null);
+check("somebody who was asked into a team reaches its page, and so does who holds a link into one", teamRedirectTarget({ isAdmin: false, userMetadata: { team_owner_id: "u1" }, setupParam: null }) === null && teamRedirectTarget({ isAdmin: false, userMetadata: {}, setupParam: null, joinParam: "t" }) === null);
+check("and neither of the two makes a team theirs", !ownsTeamPlan({ isAdmin: false, userMetadata: { team_owner_id: "u1", team_granted_tier: "professional", subscription_tier: "professional" } }) && ownsTeamPlan({ isAdmin: true, userMetadata: {} }));
 check("the return from the team checkout stays, once", teamRedirectTarget({ isAdmin: false, userMetadata: {}, setupParam: "success" }) === null);
 const plans = await loadTsLinked("src/lib/billing/plans.ts");
 const withTeams = plans.PLANS.filter((p) => p.capabilities?.teamCollaboration).map((p) => p.slug);

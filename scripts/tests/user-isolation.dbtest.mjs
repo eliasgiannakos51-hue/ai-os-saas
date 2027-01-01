@@ -189,6 +189,12 @@ const SEALED_ON_PURPOSE = [
   // 2027-01-01, 20270111000000_reports.sql: who asked for what is not made, and for what. Read by
   // the server for the owner's list; telling an account how often it is counted would only teach it to count.
   "content_refusals",
+  // 2027-01-01, 20270119000000_team_space.sql: a team's space is read and written by the server alone, which asks who
+  // the person is in that team on every request (src/lib/team/space-store.ts).
+  "team_items",
+  "team_invite_links",
+  "team_log",
+  "team_comments",
   "account_deletion_requests",
   // 2026-10-05, 20261012000000_cost_log_server_reads.sql: the cost log and
   // the provider log carry our cost, margin and model names, so the server
@@ -235,7 +241,8 @@ const SEALED_ON_PURPOSE = [
   // does (20270106000000_telegram_talk.sql).
   "telegram_asks",
 ];
-const sealed = owned.filter(([t]) => !readable.has(t)).map(([t]) => t).sort();
+// Once each: a table that names two people (a team's comment: whose team, and who wrote) is owned by two columns.
+const sealed = [...new Set(owned.filter(([t]) => !readable.has(t)).map(([t]) => t))].sort();
 check(
   `the sealed set is exactly the ${SEALED_ON_PURPOSE.length} tables meant to be sealed`,
   JSON.stringify(sealed) === JSON.stringify([...SEALED_ON_PURPOSE].sort()),

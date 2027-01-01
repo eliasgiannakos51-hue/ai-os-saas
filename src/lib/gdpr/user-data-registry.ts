@@ -318,6 +318,9 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   { table: "user_sheets", label: "user_sheets", scope: "user_content" },
   // Whiteboards and dashboards (2026-12-23): the pieces of a board, and a dashboard's tiles with the table it was made from.
   { table: "user_canvases", label: "user_canvases", scope: "user_content" },
+  // What somebody wrote beside something their team has in common (2027-01-01): their own words and where they stand. The server
+  // reads it: the table has no policy (20270119000000_team_space.sql).
+  { table: "team_comments", label: "team_comments", scope: "user_content", serverExportColumns: ["id", "part_name", "body", "created_at", "done_at"] },
   { table: "dashboard_alerts", label: "dashboard_alerts", scope: "user_content" },
   // Earlier versions of their documents, decks, posts and reports (2027-01-01).
   { table: "work_versions", label: "work_versions", scope: "user_content" },
@@ -746,6 +749,14 @@ export const NON_PERSONAL_TABLES = [
   // Keyed by team + invited email; rows belong to the team owner's
   // account and are covered via the team tables' own cascade.
   "team_members",
+  // A team's space (20270119000000_team_space.sql). What somebody put in it is a
+  // document, a presentation, a sheet or a dashboard of theirs, exported
+  // where it lives; these three name it, hold the hash of an invitation link, and
+  // say who did what. They go with the account of the team's owner or of whoever wrote
+  // the row, by their own cascades.
+  "team_items",
+  "team_invite_links",
+  "team_log",
   // V4 #26. Both carry a user_id and NEITHER is exported, which needs
   // saying rather than assuming.
   //

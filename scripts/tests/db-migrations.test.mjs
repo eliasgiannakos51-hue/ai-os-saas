@@ -654,6 +654,10 @@ if (!DB) {
   // createAdminClient(), and production_errors is additionally behind an
   // isAdminEmail() gate on the page that shows it.
   const DENY_ALL_BY_DESIGN = {
+    team_items: "what a team has in common, by name (20270119000000_team_space.sql): read and written by src/lib/team/space-store.ts after it asked who the person is in that team at this moment. A policy would have to answer that by itself, and somebody taken off a team a second ago would still be reading",
+    team_invite_links: "the hash, the role and the end of a link into a team (20270119000000_team_space.sql); a row that an account could write would be a way into somebody else's team",
+    team_comments: "what was written beside something a team has in common (20270119000000_team_space.sql): read and written by src/lib/team/comments-store.ts after it asked who the person is in that team; an account that could write a row could sign it with another's name",
+    team_log: "who did what in a team (20270119000000_team_space.sql), shown to its people by src/app/api/team/space/route.ts; a person who could write or delete a line could hide what they did",
     // Added 2026-12-19, the same tables and reasons as user-isolation.dbtest.mjs
     // SEALED_ON_PURPOSE, which this copy had not caught up with.
     discord_guilds: "Discord servers connected to an account: «server-written and server-read only» (20261119000000_discord_bot.sql)",

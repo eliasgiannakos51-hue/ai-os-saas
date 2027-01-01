@@ -33,6 +33,9 @@ const SOURCE_BY_PROVIDER: Record<ProviderId, SearchSource> = {
   google_calendar: "calendar",
   slack: "slack",
 };
+/** What each account is called when somebody names it: «κοίτα στο Gmail», «τι έχει το Drive». One that is called so in a message is looked in (app/api/chat/route.ts). */
+const NAME_BY_PROVIDER: Record<ProviderId, string> = { gmail: "Gmail", google_drive: "Drive", google_calendar: "Calendar", slack: "Slack" };
+export const accountNames = (integrations: IntegrationSummary[]): string[] => [...new Set(integrations.filter((i) => i.status === "connected").map((i) => NAME_BY_PROVIDER[i.provider]).filter(Boolean))];
 const SOURCES = new Set<unknown>(Object.values(SOURCE_BY_PROVIDER));
 
 /**

@@ -18,7 +18,8 @@ import { personPicture, placePicture, presenterClip, sceneClip, scenePicture } f
 import { imageGate, readPicture, spendingAllowed, storePicture, type ImageGate } from "@/lib/images/image-access";
 import { imageCreditsOnAccount } from "@/lib/images/image-pricing";
 import { IMAGE_BUCKET, IMAGE_URL_TTL_SECONDS } from "@/lib/images/image-studio";
-import { bflKey, makePicture, pictureKeys, stand, theirs } from "@/lib/images/make-picture";
+import { bflKey, pictureKeys, stand, theirs } from "@/lib/images/make-picture";
+import { madeAndSeen } from "@/lib/safety/seen";
 import { mediaCredits, paidPicture } from "@/lib/images/paid-picture";
 import { makeSteps, stepUsd } from "@/lib/images/picture-models";
 import { forModel } from "@/lib/images/picture-pixels";
@@ -155,7 +156,7 @@ async function drawPicture(user: User, gate: FootageGate, project: ProjectRow, p
     user, gate, endpoint: "footage_picture", fingerprint: `${project.id}:${row.scene}:${row.rev}:${row.id}`, usd: stepUsd(steps[0]), route: "footage",
     metadata: { kind: "footage_picture", project: project.id, scene: row.scene, model: steps[0].model },
     run: async (costs) => {
-      const made = await makePicture(steps, { prompt, images: images.map((i) => i.picture), aspect: scene ? plan.ratio : person ? "4:5" : "16:9" }, costs);
+      const made = await madeAndSeen(user, "video", steps, { prompt, images: images.map((i) => i.picture), aspect: scene ? plan.ratio : person ? "4:5" : "16:9" }, costs);
       if (!made.ok) return made;
       const path = `${footageFolder(row.user_id, project.id)}/${row.id}.${made.mime === "image/png" ? "png" : made.mime === "image/webp" ? "webp" : "jpg"}`;
       return (await storePicture(path, Buffer.from(markAiMade(made.data)), made.mime)) ? { ok: true, value: path } : { ok: false, kind: "save", detail: "the picture could not be kept" };

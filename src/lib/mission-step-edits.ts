@@ -1,7 +1,8 @@
 import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { updateMissionPlanSteps, type PlanStepsUpdateResult } from "@/lib/mission-plan-steps";
-import type { MissionStep } from "@/types/mission";
+import type { MissionPlan, MissionStep } from "@/types/mission";
 
 /**
  * Removing, editing and reordering the steps of a mission.
@@ -27,6 +28,15 @@ import type { MissionStep } from "@/types/mission";
  * still exists (harmless: the run executes the step it was always meant
  * to), rather than runs pointing past the end of a shortened array.
  */
+
+/**
+ * THE RUNS ARE WRITTEN BY THE SERVER'S CLIENT, and this is why (found 2027-01-01): the table has policies to read, insert and
+ * delete one's own and NONE to update (20260803000000_baseline_schema.sql), so a shift through the person's own client
+ * changed no row, returned no error, and left tomorrow's run on a neighbour's step: the very thing this file is
+ * here to prevent. Every write below names the person and the goal; the routes have asked first whose the goal is.
+ */
+// @service-role-justified the routes read the goal through the person's own client and by user_id first; each write here carries both ids.
+const runsOf = (server: SupabaseClient = createAdminClient()) => server.from("scheduled_agent_runs");
 
 /** A scheduled run, as much of it as restoring one needs. Declared in a
  *  client-safe file and re-exported here, because the UI needs the shape
@@ -57,8 +67,7 @@ export async function deleteMissionStep(
   userId: string,
   index: number
 ): Promise<StepMutationResult> {
-  const { data: runs, error: runsError } = await supabase
-    .from("scheduled_agent_runs")
+  const { data: runs, error: runsError } = await runsOf()
     .select("step_index, step_text, agent_role, scheduled_for")
     .eq("mission_id", missionId)
     .eq("user_id", userId)
@@ -70,8 +79,7 @@ export async function deleteMissionStep(
 
   // A run that pointed AT this step has nothing left to execute.
   if (removedRuns.length > 0) {
-    const { error } = await supabase
-      .from("scheduled_agent_runs")
+    const { error } = await runsOf()
       .delete()
       .eq("mission_id", missionId)
       .eq("user_id", userId)
@@ -82,8 +90,7 @@ export async function deleteMissionStep(
   // Everything after it shifts one to the left, or it executes its
   // neighbour's step tomorrow morning.
   for (const run of pending.filter((r) => r.step_index > index)) {
-    const { error } = await supabase
-      .from("scheduled_agent_runs")
+    const { error } = await runsOf()
       .update({ step_index: run.step_index - 1 })
       .eq("mission_id", missionId)
       .eq("user_id", userId)
@@ -120,16 +127,14 @@ export async function restoreMissionStep(
   if (!result.ok) return result;
 
   // Shift the later runs back out of the way before re-inserting.
-  const { data: laterRuns } = await supabase
-    .from("scheduled_agent_runs")
+  const { data: laterRuns } = await runsOf()
     .select("step_index")
     .eq("mission_id", missionId)
     .eq("user_id", userId)
     .eq("status", "pending")
     .gte("step_index", index);
   for (const run of ((laterRuns ?? []) as { step_index: number }[]).sort((a, b) => b.step_index - a.step_index)) {
-    await supabase
-      .from("scheduled_agent_runs")
+    await runsOf()
       .update({ step_index: run.step_index + 1 })
       .eq("mission_id", missionId)
       .eq("user_id", userId)
@@ -140,7 +145,7 @@ export async function restoreMissionStep(
   if (runs.length > 0) {
     // user_id and mission_id come from the SERVER's own values, never the
     // request body: an undo may only put back the caller's own work.
-    const { error } = await supabase.from("scheduled_agent_runs").insert(
+    const { error } = await runsOf().insert(
       runs.map((r) => ({
         user_id: userId,
         mission_id: missionId,
@@ -176,8 +181,7 @@ export async function editMissionStepText(
   // schedule list and fed to the model at execution time. Leaving it
   // stale is how tomorrow's run does the old wording of a step the user
   // deliberately rewrote.
-  const { error } = await supabase
-    .from("scheduled_agent_runs")
+  const { error } = await runsOf()
     .update({ step_text: text })
     .eq("mission_id", missionId)
     .eq("user_id", userId)
@@ -214,8 +218,7 @@ export async function moveMissionStep(
   // parking value, because the pair would otherwise collide mid-swap.
   const PARK = -1;
   const at = (i: number) =>
-    supabase
-      .from("scheduled_agent_runs")
+    runsOf()
       .update({ step_index: PARK })
       .eq("mission_id", missionId)
       .eq("user_id", userId)
@@ -223,16 +226,14 @@ export async function moveMissionStep(
       .eq("step_index", i);
   const park = await at(index);
   if (park.error) return { ok: false, conflict: false, error: park.error };
-  const shift = await supabase
-    .from("scheduled_agent_runs")
+  const shift = await runsOf()
     .update({ step_index: index })
     .eq("mission_id", missionId)
     .eq("user_id", userId)
     .eq("status", "pending")
     .eq("step_index", target);
   if (shift.error) return { ok: false, conflict: false, error: shift.error };
-  const unpark = await supabase
-    .from("scheduled_agent_runs")
+  const unpark = await runsOf()
     .update({ step_index: target })
     .eq("mission_id", missionId)
     .eq("user_id", userId)
@@ -240,4 +241,38 @@ export async function moveMissionStep(
     .eq("step_index", PARK);
   if (unpark.error) return { ok: false, conflict: false, error: unpark.error };
   return fromPlanResult({ ok: true });
+}
+
+/**
+ * A whole plan with its changes made (lib/goals/dates.ts applyChanges), and the scheduled runs taken along: `from` says,
+ * for each step of the new plan, which place it had. Written only over the version that the person saw.
+ *
+ * The runs are PARKED first, at places that no plan has, and given their new ones after the plan is written.
+ * A crash in between leaves a run that points at nothing, which the cron closes; never one that does another step.
+ */
+export async function rewriteMissionSteps(
+  supabase: SupabaseClient,
+  missionId: string,
+  userId: string,
+  version: number,
+  next: MissionPlan,
+  from: readonly number[],
+  server?: SupabaseClient
+): Promise<StepMutationResult> {
+  const mine = () => runsOf(server);
+  const { data, error: runsError } = await mine().select("step_index").eq("mission_id", missionId).eq("user_id", userId).eq("status", "pending");
+  if (runsError) return { ok: false, conflict: false, error: runsError };
+  const runs = [...new Set((data ?? []).map((r) => Number(r.step_index)).filter((i) => i >= 0))], PARK = (i: number) => -1000 - i;
+  const put = async (at: number, to: number | null, text?: string): Promise<unknown> => {
+    const asked = to === null ? mine().delete() : mine().update({ step_index: to, ...(text === undefined ? {} : { step_text: text }) });
+    return (await asked.eq("mission_id", missionId).eq("user_id", userId).eq("status", "pending").eq("step_index", at)).error;
+  };
+  for (const i of runs) { const error = await put(i, PARK(i)); if (error) return { ok: false, conflict: false, error }; }
+  const { data: written, error } = await supabase.from("ai_missions").update({ plan_steps: next, plan_steps_version: version + 1 }).eq("id", missionId).eq("user_id", userId).eq("plan_steps_version", version).select("id");
+  const kept = !error && Boolean(written?.length);
+  for (const i of runs) {
+    const to = from.indexOf(i), wrong = kept ? await put(PARK(i), to < 0 ? null : to, to < 0 ? undefined : next.steps[to].text) : await put(PARK(i), i);
+    if (wrong) return { ok: false, conflict: false, error: wrong };
+  }
+  return error ? { ok: false, conflict: false, error } : kept ? { ok: true } : { ok: false, conflict: true };
 }

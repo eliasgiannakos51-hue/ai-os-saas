@@ -39,7 +39,7 @@ const freePort = () => new Promise((resolve) => {
   probe.listen(0, "127.0.0.1", () => { const { port } = probe.address(); probe.close(() => resolve(port)); });
 });
 
-/** The provider's non-streaming answer to whatever `answer(body)` returns: { tool, input } or { text } or { error: status }. A `text` that is a list is streamed piece by piece, `pause` milliseconds apart. */
+/** The provider's non-streaming answer to whatever `answer(body)` returns: { tool, input } or { text } or { error: status }. { content } is its blocks as the provider writes them, for an answer that searched. A `text` that is a list is streamed piece by piece, `pause` milliseconds apart. */
 async function startModel(answer) {
   const asked = [];
   const server = http.createServer((req, res) => {
@@ -55,7 +55,7 @@ async function startModel(answer) {
       const pieces = Array.isArray(out.text) ? out.text : [out.text];
       if (Array.isArray(out.text)) out.text = pieces.join("");
       if (out.error) return reply(out.error, { type: "error", error: { type: "overloaded_error", message: "Overloaded" } });
-      const content = out.tool ? [{ type: "tool_use", id: "t", name: out.tool, input: out.input }] : [{ type: "text", text: out.text }];
+      const content = out.content ?? (out.tool ? [{ type: "tool_use", id: "t", name: out.tool, input: out.input }] : [{ type: "text", text: out.text }]);
       const usage = { input_tokens: 900, output_tokens: 300, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
       const head = { id: "msg_stage", type: "message", role: "assistant", model: body.model ?? "claude-sonnet-4-6", stop_sequence: null, usage };
       if (!body.stream) return reply(200, { ...head, content, stop_reason: out.tool ? "tool_use" : "end_turn" });

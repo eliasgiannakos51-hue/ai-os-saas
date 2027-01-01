@@ -58,8 +58,8 @@ const MUTANTS = [
   {
     name: "the worker stops stamping answered questions",
     file: RUNNER,
-    from: "    findings.push({ ...result.finding, finishedAt: new Date().toISOString(), usageCount: costs.snapshot().length });",
-    to: "    findings.push(result.finding);",
+    from: "      findings.push({ ...result.finding, finishedAt: new Date().toISOString(), usageCount: costs.snapshot().length });",
+    to: "      findings.push(result.finding);",
     expect: "stored with when it finished",
   },
   {

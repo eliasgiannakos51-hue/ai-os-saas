@@ -112,13 +112,16 @@ export function readStored(raw: unknown): WorkFile[] | null {
 
 /** One line of what was done, said in the reader's language by the screen. */
 export type Step = { kind: "read"; count: number } | { kind: "found"; path: string } | { kind: "changed"; count: number } | { kind: "refused"; path: string; why: string } | { kind: "tests"; passed: number; failed: number; broken: number };
-export type Talk = { role: "user" | "tool"; text: string; steps?: Step[] };
+/** `job` and `review`: what a turn carries of the helpers' work, kept as it is and read by lib/coding/job.ts alone. */
+export type Talk = { role: "user" | "tool"; text: string; steps?: Step[]; job?: unknown; review?: unknown };
+const MAX_CARRIED_CHARS = 60_000;
+const carried = (v: unknown): boolean => v !== undefined && v !== null && typeof v === "object" && JSON.stringify(v).length <= MAX_CARRIED_CHARS;
 
 export function readTalk(raw: unknown): Talk[] {
   return (Array.isArray(raw) ? raw : [])
     .filter((t): t is Talk => (t?.role === "user" || t?.role === "tool") && typeof t.text === "string")
     .slice(-MAX_TALK)
-    .map((t) => ({ role: t.role, text: t.text.slice(0, 24_000), ...(Array.isArray(t.steps) ? { steps: t.steps.filter((s) => typeof s?.kind === "string").slice(0, 12) } : {}) }));
+    .map((t) => ({ role: t.role, text: t.text.slice(0, 24_000), ...(Array.isArray(t.steps) ? { steps: t.steps.filter((s) => typeof s?.kind === "string").slice(0, 12) } : {}), ...(carried(t.job) ? { job: t.job } : {}), ...(carried(t.review) ? { review: t.review } : {}) }));
 }
 
 /** A branch of its own for the task, in letters git takes: «ionexa/cart-fix». */

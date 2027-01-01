@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Plus, Rocket, SearchX, X } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { EmptyState } from "@/components/empty-state";
@@ -14,6 +14,7 @@ import { MissionForm } from "@/components/mission/mission-form";
 import { ResumedWorkNotice } from "@/components/jobs/resumed-work-notice";
 import { useSortAndPaginate } from "@/lib/use-sort-and-paginate";
 import { isActiveMission } from "@/lib/mission-progress";
+import { OPEN_GOAL } from "@/lib/goals/today";
 import type { Mission, MissionStatus } from "@/types/mission";
 import { matchesSearch } from "@/lib/text/search-match";
 
@@ -31,6 +32,7 @@ export function MissionList({
   scheduledStepIndicesByMission = {},
   favoritedIds = [],
   energyLevel = null,
+  withDates = false,
 }: {
   missions: Mission[];
   // Keyed by mission id — see dashboard/mission/page.tsx, passed straight
@@ -42,6 +44,8 @@ export function MissionList({
   favoritedIds?: string[];
   /** Latest energy check-in (1-5), resolved server-side on the page. */
   energyLevel?: number | null;
+  /** The switch "goal-dates". */
+  withDates?: boolean;
 }) {
   const t = useTranslations("dashboard.mission");
   const tModule = useTranslations("module");
@@ -51,6 +55,7 @@ export function MissionList({
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("");
   const [selected, setSelected] = useState<{ id: string; tab: MissionDetailTab } | null>(null);
+  const panel = useRef<HTMLDivElement | null>(null);
   const favoritedSet = useMemo(() => new Set(favoritedIds), [favoritedIds]);
 
   // DEEP LINK FOR ?mission=<id> — V4.6 #11.2/#11.3.
@@ -73,9 +78,24 @@ export function MissionList({
     if (requested && missions.some((m) => m.id === requested)) {
       setSelected({ id: requested, tab: "steps" });
       setShowForm(false);
+      // With the calendar above it, the goal that was asked for would open under the fold.
+      if (withDates) requestAnimationFrame(() => panel.current?.scrollIntoView({ block: "start" }));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // A link to a goal on this same page (today's band, the calendar) changes the address and mounts nothing: it says so itself.
+  useEffect(() => {
+    const open = (e: Event) => {
+      const id = String((e as CustomEvent).detail ?? "");
+      if (!missions.some((m) => m.id === id)) return;
+      setSelected({ id, tab: "steps" });
+      setShowForm(false);
+      requestAnimationFrame(() => panel.current?.scrollIntoView({ block: "start", behavior: "smooth" }));
+    };
+    window.addEventListener(OPEN_GOAL, open);
+    return () => window.removeEventListener(OPEN_GOAL, open);
+  }, [missions]);
 
   const filtered = useMemo(() => {
     const q = query.trim();
@@ -105,15 +125,18 @@ export function MissionList({
   return (
     <div className="space-y-6">
       {selectedMission && (
-        <MissionDetail
-          key={selectedMission.id}
-          mission={selectedMission}
-          scheduledStepIndices={scheduledStepIndicesByMission[selectedMission.id] ?? []}
-          initialFavorited={favoritedSet.has(selectedMission.id)}
-          initialTab={selected?.tab ?? "steps"}
-          energyLevel={energyLevel}
-          onClose={() => setSelected(null)}
-        />
+        <div ref={panel} className="scroll-mt-20">
+          <MissionDetail
+            key={selectedMission.id}
+            mission={selectedMission}
+            scheduledStepIndices={scheduledStepIndicesByMission[selectedMission.id] ?? []}
+            initialFavorited={favoritedSet.has(selectedMission.id)}
+            initialTab={selected?.tab ?? "steps"}
+            energyLevel={energyLevel}
+            withDates={withDates}
+            onClose={() => setSelected(null)}
+          />
+        </div>
       )}
 
       <ListLayout

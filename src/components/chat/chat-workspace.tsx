@@ -47,6 +47,8 @@ import { workItemFrom, type WorkItem } from "@/lib/chat/work-area";
 import type { Provenance } from "@/lib/chat/provenance";
 import { AttachmentTray, MemoriesUsed, SentAttachments, useChatAttachments } from "@/components/chat/chat-attachments";
 import { SkillLine, SkillOffer } from "@/components/skills/skill-line";
+import { AppAskCard } from "@/components/chat/app-ask";
+import { readAsk, type AppAsk } from "@/lib/mcp/chat-app";
 import { readSkillUsed, type SkillUsed } from "@/lib/skills/use";
 import { KeepOffered } from "@/components/chat/answer-block";
 import { CHAT_ACCEPT, CHAT_ACCEPT_ALL, discardChatImages } from "@/lib/chat/attach-client";
@@ -100,6 +102,7 @@ export function ChatWorkspace({
   opensTools = false,
   siteWall = null,
   attachments = false,
+  sees = false,
   stage = false,
   skills = false,
   askWhy = false,
@@ -155,6 +158,8 @@ export function ChatWorkspace({
   /** The switch "chat-attachments" (package 9): PDFs and images given to a
    *  message, and under each answer the remembered facts it used. */
   attachments?: boolean;
+  /** The camera or the screen beside the voice conversation: the switch "voice-sight". */
+  sees?: boolean;
   /** The switch "chat-stage": any photo or Word file, drawings and cards in an answer, «Διάβασέ το» in its row. */
   stage?: boolean;
   /** The switch "skills-stage": «/» in the field, which skill was followed, «Κάν' το δεξιότητα». */
@@ -273,6 +278,8 @@ export function ChatWorkspace({
       /** The skill this answer followed, and whether its work is worth one. */
       skill?: SkillUsed | null;
       suggestSkill?: boolean;
+      /** What waits for a press in an app they connected (lib/mcp/chat-app.ts). */
+      app?: AppAsk | null;
     })[]
   >([]);
   const { addToast } = useToast();
@@ -516,6 +523,7 @@ export function ChatWorkspace({
             provenance: basis.modules ?? undefined,
             memoriesUsed: basis.memories,
             skill: readSkillUsed((stored as { skill?: unknown } | null)?.skill),
+            app: readAsk((stored as { app?: unknown } | null)?.app),
           };
         })
       );
@@ -818,7 +826,7 @@ export function ChatWorkspace({
       let finishedTimeline: ClientStep[] | undefined;
       let savedId: string | null = null;
       let memoriesUsed: MemoryUsed[] = [];
-      let skill: SkillUsed | null = null, suggestSkill = false;
+      let skill: SkillUsed | null = null, suggestSkill = false, app: AppAsk | null = null;
       const { interrupted } = await readNdjsonStream(res.body, (event) => {
         if (event.type === "done") {
           usageEvent = event;
@@ -830,6 +838,7 @@ export function ChatWorkspace({
           memoriesUsed = readMemoriesUsed(event.memoriesUsed);
           skill = readSkillUsed(event.skill);
           suggestSkill = event.suggestSkill === true;
+          app = readAsk(event.app);
         }
         if (event.type === "timeline") {
           setLiveTimeline(keepChatSteps(event.steps) ?? []);
@@ -918,6 +927,7 @@ export function ChatWorkspace({
             memoriesUsed,
             skill,
             suggestSkill,
+            app,
           },
         ]);
         if (resolvedConversationId) {
@@ -1138,7 +1148,8 @@ export function ChatWorkspace({
                 editing={headerRenaming}
                 onEditingChange={setHeaderRenaming}
                 onRename={(next) => void renameConversation(activeConversation.id, next)}
-                className="min-w-0 break-words text-sm font-medium text-foreground"
+                // Two lines are what this row has room for; the list has the name whole.
+                className="line-clamp-2 min-w-0 break-words text-sm font-medium text-foreground"
               />
             </div>
           )}
@@ -1323,6 +1334,8 @@ export function ChatWorkspace({
                       {/* WHICH SKILL IT FOLLOWED, and the offer to keep this work
                           as one (components/skills/skill-line.tsx). */}
                       <SkillLine skill={msg.skill} />
+                      {/* WHAT WOULD BE DONE in an app they connected, until they press (components/chat/app-ask.tsx). */}
+                      {msg.app && PERSISTED_ID.test(msg.id) ? <AppAskCard messageId={msg.id} ask={msg.app} /> : null}
                       {skills && msg.suggestSkill && msg.id === lastAnswerId && msg.conversation_id ? <SkillOffer conversationId={msg.conversation_id} /> : null}
                       {/* What the answer did, step by step — only on an
                           answer that searched, and only in this page:
@@ -1573,11 +1586,12 @@ export function ChatWorkspace({
         <VoiceConversation
           conversationId={activeId}
           onConversationId={(id) => setActiveId(id)}
+          sees={attachments && sees}
           onClose={() => setTalking(false)}
-          onExchange={({ question, answer }) => {
+          onExchange={({ question, answer, attachments: shown }) => {
             setMessages((m) => [
               ...m,
-              { id: nextLocalId("user"), role: "user", content: question } as ChatMessage,
+              { id: nextLocalId("user"), role: "user", content: question, ...(shown ? { attachments: shown } : {}) } as ChatMessage,
               { id: nextLocalId("assistant"), role: "assistant", content: answer } as ChatMessage,
             ]);
             refreshCredits();

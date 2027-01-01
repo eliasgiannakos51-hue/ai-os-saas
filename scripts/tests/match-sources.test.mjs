@@ -335,6 +335,11 @@ console.log("\n== 5. no matcher was added without an entry above ==");
     // person's own list, whole, so «ΚΑΦΕΣ» read from a photograph is the «Καφές» that is
     // there. A miss adds a row they can see and delete; business-profile.test.mjs runs it.
     "src/lib/business/profile.ts",
+    // A name that somebody wrote in their own sentence: «@Άννα Μαρία» in a team's comment, and a connected app or account named in
+    // Chat (2027-01-01). Each folds both sides alike and then looks at the letters beside what it found, and each is measured
+    // where its cases are: team-comments.test.mjs («@Ανναμπέλα» is not Άννα) and chat-apps.test.mjs.
+    "src/lib/team/comments.ts",
+    "src/lib/mcp/chat-app.ts",
   ]);
   const unaccounted = users.filter((f) => !ACCOUNTED.has(f));
 

@@ -12,6 +12,14 @@ import { TeamMembersList, type TeamMember } from "@/components/team/team-members
 import { getPlan, TEAM_SEAT_PRICE, CURRENCY_SYMBOL } from "@/lib/billing/plans";
 import { isAdminEmail } from "@/lib/auth/admin-emails";
 import { teamRedirectTarget } from "@/lib/nav/early-redirects";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { JOIN_TOKEN, linkOpen, may } from "@/lib/team/space";
+import { drawn, hasTeamPlan, itemIn, linkOf, nameFor, teamOf } from "@/lib/team/space-store";
+import { commentsOn, peopleOf } from "@/lib/team/comments-store";
+import { proposalsOn } from "@/lib/team/propose";
+import { TeamItemView } from "@/components/team/team-item-view";
+import { TeamJoin } from "@/components/team/team-join";
+import { TeamSpace } from "@/components/team/team-space";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageTitle("sidebar.items.team");
@@ -19,7 +27,7 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default async function TeamPage(
   props: {
-    searchParams: Promise<{ setup?: string }>;
+    searchParams: Promise<{ setup?: string; join?: string; item?: string }>;
   }
 ) {
   const searchParams = await props.searchParams;
@@ -65,7 +73,26 @@ export default async function TeamPage(
   // (lib/nav/early-redirects.ts): a redirect from here arrives after the
   // page began streaming, as the client-side navigation behind issue #61.
   // This is the fallback.
-  if (teamRedirectTarget({ isAdmin, userMetadata: user.user_metadata, setupParam: searchParams?.setup })) {
+  const joining = typeof searchParams?.join === "string" && JOIN_TOKEN.test(searchParams.join) ? searchParams.join : null, mine = hasTeamPlan(user);
+  // THE TEAM'S SPACE (docs/QUEUE.md TM46; lib/team/space.ts), for its owner and for whoever is in it at this moment.
+  const admin = createAdminClient(), team = await teamOf(admin, user, mine);
+  const asked = typeof searchParams?.item === "string" && /^[0-9a-f-]{36}$/i.test(searchParams.item) ? searchParams.item : null;
+  if (asked && team && may(team.standing, "see")) {
+    const named = await itemIn(admin, team.ownerId, asked), [first, people, proposed] = named ? await Promise.all([commentsOn(admin, team.ownerId, asked, user.id), peopleOf(admin, team.ownerId), proposalsOn(admin, named)]) : [[], [], { by: {}, chars: 0 }];
+    const sharer = named && named.shared_by !== user.id ? await nameFor(admin, named.shared_by) : "";
+    return <TeamItemView id={asked} kind={named?.kind ?? "document"} title={named?.title ?? ""} by={sharer} item={named && (await drawn(admin, named))} mayCopy={may(team.standing, "copy")} talk={{ first, people: people.filter((p) => p.id !== user.id).map((p) => p.name), me: people.find((p) => p.id === user.id)?.name ?? "", mayWrite: may(team.standing, "comment"), mayTakeAny: may(team.standing, "take_back_any"), proposals: named?.kind === "document" ? { ...proposed, has: named.shared_by === user.id, owner: sharer } : null }} />;
+  }
+  if (!mine && (joining || team || typeof user.user_metadata?.team_owner_id === "string")) {
+    const link = joining ? await linkOf(admin, joining) : null, s = await getTranslations("teamSpace");
+    return (
+      <div className="mx-auto min-h-full max-w-2xl px-4 py-8 sm:px-6">
+        <PageHeader helpKey="help.team" helpArticle="team-members" icon={Users} title={t("title")} description={team ? s("ofOwner", { name: await nameFor(admin, team.ownerId) }) : undefined} />
+        {joining && !team && (link && linkOpen(link, Date.now()) ? <TeamJoin token={joining} name={await nameFor(admin, link.owner_id)} /> : <p data-testid="team-link-gone" className="mb-6 text-sm text-body">{s("linkGone")}</p>)}
+        {team ? <TeamSpace /> : !joining && <p data-testid="team-none" className="text-sm text-body">{s("none")}</p>}
+      </div>
+    );
+  }
+  if (teamRedirectTarget({ isAdmin, userMetadata: user.user_metadata, setupParam: searchParams?.setup, joinParam: joining })) {
     diagLog(`[team-page-diag] userId=${user.id} REDIRECTING to /dashboard/settings (gate failed)`);
     redirect("/dashboard/settings");
   }
@@ -114,11 +141,12 @@ export default async function TeamPage(
           </div>
         )}
 
+        {team && <TeamSpace />}
         <div className="mb-6">
           <InviteForm />
         </div>
 
-        <TeamMembersList members={(members as TeamMember[] | null) ?? []} />
+        {!team && <TeamMembersList members={(members as TeamMember[] | null) ?? []} />}
       </div>
     </div>
   );

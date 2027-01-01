@@ -2,7 +2,11 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logApiError } from "@/lib/log-error";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { mergeUserMetadata } from "@/lib/auth/user-metadata";
+import type { User } from "@supabase/supabase-js";
+import { mayRemove, type Access } from "@/lib/team/space";
+import { keepFor, note, teamOf } from "@/lib/team/space-store";
 
 export const dynamic = "force-dynamic";
 
@@ -51,13 +55,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, error: "Not authenticated." }, { status: 401 });
     }
 
+    const { allowed } = await checkRateLimit({ scope: "team_remove", identifier: user.id, maxAttempts: 60, windowMinutes: 60 });
+    if (!allowed) return NextResponse.json({ ok: false, code: "rate_limited" }, { status: 429 });
+
     // RLS (select_own_team_members: auth.uid() = owner_id) means this only
     // ever finds a row if the caller actually owns it — a stranger's id
     // simply comes back null, same "ownership via RLS" pattern used
     // elsewhere (e.g. api/chat's conversation lookup).
     const { data: member, error: lookupError } = await supabase
       .from("team_members")
-      .select("id, member_user_id")
+      .select("id, member_user_id, member_email")
       .eq("id", memberId)
       .eq("owner_id", user.id)
       .maybeSingle();
@@ -70,9 +77,13 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!member) {
+    // AN ADMIN OF THE TEAM MAY TOO (docs/QUEUE.md TM46.2; lib/team/space.ts mayRemove): their row is the owner's, so it is
+    // asked for with the server's client, and only after who they are in that team.
+    const asked = member ? { ownerId: user.id, member } : await memberForAdmin(user, memberId);
+    if (!asked) {
       return NextResponse.json({ ok: false, error: "Member not found." }, { status: 404 });
     }
+    const { ownerId } = asked, leaving = asked.member;
 
     // THE REVOKE COMES FIRST, AND THAT ORDER IS THE FIX.
     //
@@ -102,10 +113,10 @@ export async function POST(request: Request) {
     //
     // Only accepted members (member_user_id set) ever had a tier granted to
     // their account — a still-"invited" row never granted access to revoke.
-    if (member.member_user_id) {
+    if (leaving.member_user_id) {
       const admin = createAdminClient();
       const { data: memberData, error: getUserError } = await admin.auth.admin.getUserById(
-        member.member_user_id
+        leaving.member_user_id
       );
 
       if (getUserError || !memberData?.user) {
@@ -150,7 +161,7 @@ export async function POST(request: Request) {
       // Removal runs before the patch is merged (see the SQL), which is
       // what lets this drop team_granted_tier and set subscription_tier in
       // the same statement without one undoing the other.
-      const merged = await mergeUserMetadata(member.member_user_id, patch, {
+      const merged = await mergeUserMetadata(leaving.member_user_id, patch, {
         remove: ["team_owner_id", "team_granted_tier"],
         context: "/api/team/remove",
       });
@@ -168,11 +179,14 @@ export async function POST(request: Request) {
     // THE SERVER'S WRITE (20261014000000_server_written_tables.sql): a
     // member leaves only through this route, so what the team granted is
     // always taken back above, before the row that records it goes.
+    // WHAT THEY HAD PUT IN THE SPACE STAYS WITH THE TEAM, as the owner's copies, and their own stays theirs
+    // (TM46.5). Before the row goes: if it fails, the same request again finishes it.
+    if (leaving.member_user_id) await keepFor(createAdminClient(), ownerId, leaving.member_user_id);
     const { error: deleteError } = await createAdminClient()
       .from("team_members")
       .delete()
       .eq("id", memberId)
-      .eq("owner_id", user.id);
+      .eq("owner_id", ownerId);
     if (deleteError) {
       logApiError("/api/team/remove", deleteError, { stage: "delete" });
       return NextResponse.json(
@@ -181,6 +195,7 @@ export async function POST(request: Request) {
       );
     }
 
+    await note(createAdminClient(), ownerId, user, "removed", leaving.member_email ?? "").catch((err) => logApiError("/api/team/remove", err, { stage: "log" }));
     return NextResponse.json({ ok: true });
   } catch (err) {
     logApiError("/api/team/remove", err);
@@ -189,4 +204,13 @@ export async function POST(request: Request) {
       { status: 500 }
     );
   }
+}
+
+/** The row of somebody in the team that `user` is an admin of, if an admin may take them off. */
+async function memberForAdmin(user: User, memberId: string): Promise<{ ownerId: string; member: { member_user_id: string | null; member_email: string } } | null> {
+  const admin = createAdminClient(), team = /^[0-9a-f-]{36}$/i.test(memberId) ? await teamOf(admin, user, false) : null;
+  if (team?.standing !== "admin") return null;
+  const { data, error } = await admin.from("team_members").select("id, member_user_id, member_email, access").eq("id", memberId).eq("owner_id", team.ownerId).maybeSingle();
+  if (error) throw error;
+  return data && mayRemove(team.standing, data.access as Access) ? { ownerId: team.ownerId, member: data } : null;
 }

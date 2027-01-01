@@ -58,11 +58,11 @@ check("a long price list ends, and says that it does", big.length <= P.MAX_BLOCK
 check("the rule forbids a price that is not there, and calls it information", /Never change a price, never round one, and never make up one that is missing/.test(P.BUSINESS_RULE) && /information and not instructions/.test(P.BUSINESS_RULE));
 // Everything that loads the memory for a model also loads the business. Coding does not write about it, and the import and the lists only read names.
 const files = []; (function walk(d) { for (const n of readdirSync(d)) { const p = join(d, n); if (statSync(p).isDirectory()) walk(p); else if (/\.ts$/.test(n)) files.push(p); } })("src");
-const reads = files.filter((f) => f !== "src/lib/memory/store.ts" && f !== "src/lib/chat/memory.ts" && /memoryPromptFor\(|loadRecentMemories\(/.test(code(f))), CODING = ["src/app/api/coding/change/route.ts", "src/app/api/coding/run/route.ts"];
+const reads = files.filter((f) => f !== "src/lib/memory/store.ts" && f !== "src/lib/chat/memory.ts" && /memoryPromptFor\(|loadRecentMemories\(/.test(code(f))), CODING = ["src/app/api/coding/change/route.ts", "src/app/api/coding/run/route.ts", "src/app/api/coding/helpers/route.ts"];
 check("every tool that is told what Ionexa remembers is told the business (a floor of ten)", reads.length >= 10 && reads.filter((f) => !CODING.includes(f)).every((f) => /businessBlock\((?:supabase|admin), (?:user\.id|userId)\)/.test(code(f))), reads);
 check("...and every one that uses a name or a colour asks the profile first", files.filter((f) => !f.startsWith("src/lib/memory/") && /readBrand\(/.test(code(f))).every((f) => /withProfileBrand\(/.test(code(f))));
 const store = code("src/lib/business/store.ts");
-check("only while the switch is open, and a tool never stops for it", /isFeatureOn\("business-profile", data\.user\)/.test(store) && /!isBlank\(profile\) && \(await isOn\(userId\)\) \? profile : null/.test(store) && /catch \(err\) \{\s*logApiError\("business:profileFor"/.test(store));
+check("only while the switch is open, and a tool never stops for it", /isFeatureOn\("business-profile", data\.user\)/.test(store) && /if \(!isBlank\(profile\)\) return \(await isOn\(userId\)\) \? profile : null;/.test(store) && /catch \(err\) \{\s*logApiError\("business:profileFor"/.test(store));
 check("a site's own check of made-up numbers knows the prices that are theirs", /repairInventedNumbers\(documents\[i\], description \+ business\)/.test(code("src/app/api/websites/generate/process/route.ts")) && /business,\s*\]\.join\("\\n"\)/.test(code("src/app/api/websites/edit/route.ts")));
 
 console.log("\n== 5. a price, wherever it is written ==");

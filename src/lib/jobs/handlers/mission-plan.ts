@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { logApiError } from "@/lib/log-error";
 import { getUserFullContext, buildUserContextPromptAdditionGreek } from "@/lib/user-context";
 import { planMission, researchGoal } from "@/lib/mission-agents";
+import { isDay, spread } from "@/lib/goals/dates";
 import type { MissionPlan } from "@/types/mission";
 import { logSecurityCheck } from "@/lib/security-check-log";
 import { JOB_STEPS } from "@/lib/jobs/job-types";
@@ -26,6 +27,8 @@ export const missionPlanHandler: JobHandler = async (ctx: JobContext): Promise<J
   const steps = JOB_STEPS.mission_plan;
   const goal = String(ctx.input.goal ?? "").trim();
   const admin = createAdminClient();
+  // The person's own day, when their steps are to have days (the switch "goal-dates").
+  const today = isDay(ctx.input.today) ? ctx.input.today : undefined;
 
   await ctx.progress(1, steps[0]);
 
@@ -47,7 +50,7 @@ export const missionPlanHandler: JobHandler = async (ctx: JobContext): Promise<J
   // goal depends on external facts, caps itself at 3 searches, and returns
   // nothing on any failure.
   const research = await researchGoal(goal, ctx.costs, ctx.userId);
-  const planResult = await planMission(goal, userContext, ctx.costs, research.findings, ctx.userId);
+  const planResult = await planMission(goal, userContext, ctx.costs, research.findings, ctx.userId, today);
 
   // A vague goal: the Planner asked for clarification instead of inventing
   // generic filler steps. No mission is created, but a real model call
@@ -77,9 +80,10 @@ export const missionPlanHandler: JobHandler = async (ctx: JobContext): Promise<J
     })),
   };
 
+  const dated = today && planResult.deadline && planResult.deadline >= today ? spread(planSteps, today, planResult.deadline) : planSteps;
   const { data: mission, error: insertError } = await admin
     .from("ai_missions")
-    .insert({ user_id: ctx.userId, goal, status: "planning", plan_steps: planSteps })
+    .insert({ user_id: ctx.userId, goal, status: "planning", plan_steps: dated })
     .select("*")
     .single();
 

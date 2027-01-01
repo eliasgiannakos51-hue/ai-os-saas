@@ -40,7 +40,7 @@ check("no search engine keeps it, and no other site is told where from", /robots
 
 console.log("\n== 3. what is only its owner's ==");
 check("no notes, no words a picture was asked with, no other column", /notes: "", imageQuery: null/.test(store) && /document: "title, content", slides: "slides", posts: "posts", image: "variants"/.test(store));
-check("a picture's own path is never in the page", /replace\(\/<img data-file="\[\^"\]\*" src="\[\^"\]\*"\/g/.test(store) && /path: pictureAt\(link\.token, String\(i\)\)/.test(store) && /src: pictureAt\(link\.token, String\(v\.index\)\)/.test(store) && !/createSignedUrl/.test(store));
+check("a picture's own path is never in the page", /replace\(\/<img data-file="\[\^"\]\*" src="\[\^"\]\*"\/g/.test(store) && /= \(part\) => pictureAt\(link\.token, part\)\): Promise<SharedItem/.test(store) && /path: at\(String\(i\)\)/.test(store) && /src: at\(String\(v\.index\)\)/.test(store) && !/createSignedUrl/.test(store));
 check("the page is given no row and no number of the account", !/user_id|owner/.test(page) && /kind=\{link\.kind\}/.test(page) && !/link=\{/.test(page));
 check("a picture comes only from its owner's folder", /if \(!path\.startsWith\(`\$\{link\.user_id\}\/`\) \|\| path\.includes\("\.\."\)\) return null;/.test(store) && /!set\.image\.path\.startsWith\(`\$\{link\.user_id\}\/`\)\) return null;/.test(store));
 

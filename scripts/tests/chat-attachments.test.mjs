@@ -185,7 +185,7 @@ const notReady = route.indexOf('reason: "attachment_not_ready"');
 check("an attachment that cannot be read is said (409) before anything is held or free-counted",
   notReady > 0 && notReady < route.indexOf("consumeFreeChatMessage(") && notReady < route.indexOf("await reserveCredits(") &&
   /if \(currentAttachmentContent && currentAttachmentContent\.missing\.length > 0\) \{\s*return NextResponse\.json\(\s*\{ ok: false, reason: "attachment_not_ready"[\s\S]{0,120}\{ status: 409 \}/.test(route));
-check("a message with attachments is never a free one", /withinFreeCost && currentAttachments\.length === 0\s*\? await consumeFreeChatMessage/.test(route));
+check("a message with attachments is never a free one", /withinFreeCost && currentAttachments\.length === 0 && !asksOneOfThem\s*\? await consumeFreeChatMessage/.test(route));
 check("the price check counts them", /inputChars: message\.length \+ systemPrompt\.length \+ \(currentAttachmentContent \? attachmentInputChars\(currentAttachmentContent\) : 0\)/.test(route));
 check("...and so does the hold, earlier ones included", /inputChars: message\.length \+ historyChars \+ systemPrompt\.length \+ attachmentChars,/.test(route));
 // The question is the person's own message, with the Greek reading of a
@@ -203,7 +203,7 @@ check("...taking it off the answer that is kept", /assistantText = takeMemoryMar
 check("...releasing a held tail that was not a marker", /if \(finished\.release\) safeEnqueue\(controller, ndjsonLine\(\{ type: "delta", text: finished\.release \}\)\);/.test(route));
 check("a stopped answer is kept without a half-written marker", /assistantText: memoryHoldback \? assistantText\.split\(MEMORY_MARK_OPEN\)\[0\]\.trimEnd\(\) : assistantText,/.test(route));
 check("the user's row keeps what it carried", /\.insert\(currentAttachments\.length > 0 \? \{ \.\.\.userRow, attachments: currentAttachments \} : userRow\)/.test(route));
-check("the answer's row keeps what it stood on", /attachmentsOn \? \{ \.\.\.assistantInsert, provenance: \{ modules: hasProvenance\(provenance\) \? provenance : null, memories: memoriesUsed, \.\.\.\(skillUsed \? \{ skill: skillUsed \} : \{\}\) \} \} : assistantInsert/.test(route));
+check("the answer's row keeps what it stood on", /attachmentsOn \? \{ \.\.\.assistantInsert, provenance: \{ modules: hasProvenance\(provenance\) \? provenance : null, memories: memoriesUsed, \.\.\.\(skillUsed \? \{ skill: skillUsed \} : \{\}\), \.\.\.\(waits\.ask \? \{ app: waits\.ask \} : \{\}\) \} \} : assistantInsert/.test(route));
 check("a database without the columns still saves both messages (and reads history)",
   (route.match(/isMissingColumn\(/g) ?? []).length === 3);
 check("`done` says which memories were used", /memoriesUsed: memoriesUsed\.length > 0 \? memoriesUsed : undefined,/.test(route));

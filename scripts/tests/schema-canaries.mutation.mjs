@@ -23,13 +23,14 @@
  *
  * Run: node scripts/tests/schema-canaries.mutation.mjs
  */
-import { readFileSync } from "node:fs";
-import { writeFileSync } from "./lib/sidecar-write.mjs";
-import { execFileSync } from "node:child_process";
+import { runMutations } from "./lib/mutation-runner.mjs";
 
 const GATE = "scripts/tests/schema-canaries.test.mjs";
 const ROUTE = "src/app/api/health/route.ts";
 const CANARIES = "src/lib/health/schema-canaries.ts";
+const canaryOf = (table, migration) => `  {\n    kind: "table",\n    table: "${table}",\n    migration: "${migration}",\n`;
+/** The newest migration whose one canary is a table. On one line and by itself, because lib/mutant-list.mjs evaluates a suite's one-line constants to read its anchors. */
+const NEWEST = ((src) => [...src.matchAll(/ {2}\{\n {4}kind: "table",\n {4}table: "(\w+)",\n {4}migration: "([^"]+)",\n/g)].map((m) => ({ table: m[1], migration: m[2] })).filter((c) => src.split(`migration: "${c.migration}"`).length === 2).sort((a, b) => a.migration.localeCompare(b.migration)).at(-1))(process.getBuiltinModule("node:fs").readFileSync(CANARIES, "utf8"));
 const TARGETS = [GATE, ROUTE, CANARIES];
 
 const MUTANTS = [
@@ -119,18 +120,13 @@ const MUTANTS = [
     // RE-ANCHORED 2026-10-07: the Image tool's migration (package 19)
     // pushed meetings out in turn. The canary taken away is now the
     // generated_images one, the newest file of all; still a deletion.
-    // RE-ANCHORED 2026-11-04: generated_images (20261019) had left the
-    // window, so deleting its canary turned nothing red and this mutant
-    // was MISSED. The canary taken away is now pending_deletions
-    // (20261108), a file with a table well inside the window.
+    // THE NEWEST ONE THERE IS, found and not named (NEWEST above): a name written here
+    // left the window of the newest twelve six times, and each time the mutant was missed.
     name: "a migration in the window loses its canary — the state all three new screens were in",
     file: CANARIES,
-    // RE-ANCHORED 2026-12-19 to work_stops: the window slid past
-    // automation_run_step_outputs when the IOWork migrations of 2026-12-17/18 landed.
-    // RE-ANCHORED 2026-12-31 to assistant_tasks: two migrations later work_stops had left it too.
-    from: "  {\n    kind: \"table\",\n    table: \"assistant_tasks\",\n    migration: \"20261231000000_assistant_tasks.sql\",\n",
-    to: "  {\n    kind: \"table\",\n    table: \"assistant_tasks\",\n    migration: \"20261208000000_iowork_chats.sql\",\n",
-    expect: "20261231000000_assistant_tasks.sql",
+    from: canaryOf(NEWEST.table, NEWEST.migration),
+    to: canaryOf(NEWEST.table, "20261208000000_iowork_chats.sql"),
+    expect: NEWEST.migration,
   },
   {
     // 8b. AND THE CLAUSE THE OLD MUTANT WAS ACTUALLY DRIVING, kept —
@@ -148,12 +144,12 @@ const MUTANTS = [
     // that add nothing a probe can see; pointed at a file that DOES add
     // something, it is a way to make section 3 green by declaring the
     // question uninteresting.
-    // RE-ANCHORED 2026-12-31 to assistant_tasks; 2026-12-19 to work_stops (the window slid past automation_run_step_outputs); 2026-11-28 to automation_run_step_outputs (the window slid past pending_deletions when two migrations landed); earlier 2026-11-04 to pending_deletions for the same reason as 8:
+    // The newest one again:
     // an excuse for a file outside the window is red on the window clause.
     name: "a migration that really does add a table is excused as unprobeable",
     file: GATE,
     from: 'const NOT_PROBEABLE = {',
-    to: 'const NOT_PROBEABLE = {\n  "20261231000000_assistant_tasks.sql": "excused by a mutation, with a reason long enough to clear the length check",',
+    to: `const NOT_PROBEABLE = {\n  "${NEWEST.migration}": "excused by a mutation, with a reason long enough to clear the length check",`,
     expect: "it really adds nothing canaried",
   },
   {
@@ -168,83 +164,4 @@ const MUTANTS = [
   },
 ];
 
-function runGate() {
-  try {
-    execFileSync(process.execPath, [GATE], { encoding: "utf8", stdio: "pipe" });
-    return { green: true, failed: [] };
-  } catch (e) {
-    const out = String(e.stdout ?? "") + String(e.stderr ?? "");
-    return {
-      green: false,
-      failed: [...out.matchAll(/^ {2}FAIL {2}(.+)$/gm)].map((m) => m[1].trim()),
-    };
-  }
-}
-
-console.log("schema-canaries mutations\n");
-
-const originals = new Map(TARGETS.map((f) => [f, readFileSync(f, "utf8")]));
-const restoreAll = () => {
-  for (const [file, text] of originals) writeFileSync(file, text);
-};
-
-let caught = 0;
-const missed = [];
-try {
-  const base = runGate();
-  console.log(`baseline: the gate is ${base.green ? "GREEN" : "RED"} on the unmutated tree`);
-  if (!base.green) {
-    console.log(`\nBASELINE IS RED — no mutation result below would mean anything.\n  ${base.failed.join("\n  ")}`);
-    process.exit(1);
-  }
-
-  for (const m of MUTANTS) {
-    if (!originals.get(m.file).includes(m.from)) {
-      missed.push({ ...m, why: `the mutation target no longer exists in ${m.file}` });
-      console.log(`  STALE   ${m.name}`);
-      continue;
-    }
-    writeFileSync(m.file, originals.get(m.file).replace(m.from, m.to));
-    let result;
-    try {
-      result = runGate();
-    } finally {
-      restoreAll();
-    }
-    if (result.green) {
-      missed.push({ ...m, why: "the gate stayed green — nothing here is load-bearing" });
-      console.log(`  MISSED  ${m.name}`);
-      continue;
-    }
-    const onTarget = result.failed.filter((f) => f.includes(m.expect));
-    if (onTarget.length === 0) {
-      missed.push({
-        ...m,
-        why: `the gate went red, but on "${result.failed.slice(0, 4).join('", "')}" — nothing matching "${m.expect}"`,
-      });
-      console.log(`  WRONG   ${m.name}\n          -> red on: ${result.failed.slice(0, 4).join(" | ")}`);
-      continue;
-    }
-    caught++;
-    console.log(`  CAUGHT  ${m.name}\n          -> ${onTarget[0]}`);
-  }
-} finally {
-  restoreAll();
-}
-
-const after = runGate();
-console.log(
-  after.green
-    ? "\nbaseline: the gate is green again on the restored tree"
-    : "\nBASELINE IS RED — a mutation was not restored. Check `git diff`."
-);
-
-console.log(`\n${caught} of ${MUTANTS.length} mutations caught.`);
-if (missed.length > 0 || !after.green) {
-  if (missed.length > 0) {
-    console.log("\nHOLES:");
-    for (const m of missed) console.log(`  - ${m.name}\n    ${m.why}`);
-  }
-  process.exit(1);
-}
-console.log("Every clause in schema-canaries.test.mjs sections 3 and 4 is load-bearing.");
+runMutations({ name: "schema-canaries", gate: GATE, targets: TARGETS, mutants: MUTANTS });

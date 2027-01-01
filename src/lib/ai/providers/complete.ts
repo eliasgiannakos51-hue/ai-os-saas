@@ -7,6 +7,7 @@ import { recordProviderAttempts } from "@/lib/ai/providers/provider-log";
 import { resolveAccountEuOnly } from "@/lib/ai/providers/eu-only";
 import type { Adapter, AiAttempt, AiOutcome, AiProvider, AiRequest } from "@/lib/ai/providers/types";
 import { withGreekKeyboardNote } from "@/lib/text/greek-keyboard";
+import { logApiError } from "@/lib/log-error";
 
 /**
  * THE ONE CALL. Everything above this line is a rule; this is where a
@@ -283,6 +284,8 @@ export async function runCompletion(
         reason,
         cacheKept: impact.keptCache,
       });
+      // A model its provider no longer serves: the next one is asked, and this is said out loud.
+      if (classified.status === 404) logApiError("ai:model-gone", new Error(`${model.id} is not served any more`), { provider, purpose: request.purpose });
       if (!classified.failover) {
         // OUR BUG, NOT THE VENDOR'S. Stop, and say so, instead of paying
         // three providers to reject the same malformed request.

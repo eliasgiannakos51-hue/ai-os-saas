@@ -60,11 +60,11 @@ console.log("\n== 2. SCENARIO 6: A NEW MODEL IS ONE ROW ==");
 const withRow = {
   ...DEFAULT,
   version: "test-2026-10-05",
-  overrides: { "translation:simple": { primary: "openai/gpt-5-mini", fallback: "claude-haiku-4-5", maxWaitMs: 20000, quality: { score: 0.93, measuredAt: "2026-10-05" } } },
+  overrides: { "translation:simple": { primary: "openai/gpt-6-luna", fallback: "claude-haiku-4-5", maxWaitMs: 20000, quality: { score: 0.93, measuredAt: "2026-10-05" } } },
 };
 const viaEnv = mt.loadModelTable({ [mt.MODEL_TABLE_ENV_VAR]: JSON.stringify(withRow) });
 ok("AI_MODEL_TABLE replaces the table without a code change", viaEnv.source === "env" && viaEnv.rejected === null && viaEnv.table.version === "test-2026-10-05");
-ok("the row serves its own combination", mt.rowFor(viaEnv.table, "translation", "simple").primary === "openai/gpt-5-mini");
+ok("the row serves its own combination", mt.rowFor(viaEnv.table, "translation", "simple").primary === "openai/gpt-6-luna");
 ok("...and no other", mt.rowFor(viaEnv.table, "translation", "complex").primary === DEFAULT.tiers.complex.primary && mt.rowFor(viaEnv.table, "chat", "simple").primary === DEFAULT.tiers.simple.primary);
 
 // =====================================================================
@@ -77,7 +77,7 @@ const refuse = (name, table, pattern) => {
 };
 refuse("not JSON", "{ nope", /not valid JSON/);
 refuse("a primary the catalog does not know", { ...DEFAULT, tiers: { ...DEFAULT.tiers, simple: { ...DEFAULT.tiers.simple, primary: "claude-imaginary-9" } } }, /not in the catalog/);
-refuse("a fallback weaker than its primary", { ...DEFAULT, tiers: { ...DEFAULT.tiers, expert: { ...DEFAULT.tiers.expert, fallback: "openai/gpt-5-mini" } } }, /weaker than primary/);
+refuse("a fallback weaker than its primary", { ...DEFAULT, tiers: { ...DEFAULT.tiers, expert: { ...DEFAULT.tiers.expert, fallback: "openai/gpt-6-luna" } } }, /weaker than primary/);
 refuse("a wait outside 5–120 s", { ...DEFAULT, tiers: { ...DEFAULT.tiers, complex: { ...DEFAULT.tiers.complex, maxWaitMs: 600000 } } }, /maxWaitMs/);
 refuse("an override key that is not category:tier", { ...DEFAULT, overrides: { "poetry:simple": DEFAULT.tiers.simple } }, /category:tier/);
 refuse("a quality score without its date", { ...DEFAULT, overrides: { "code:simple": { ...DEFAULT.tiers.simple, quality: { score: 0.9 } } } }, /measuredAt/);
@@ -86,8 +86,8 @@ refuse("a quality score without its date", { ...DEFAULT, overrides: { "code:simp
 console.log("\n== 4. EVERY MODEL THE APP NAMES IS IN THE CATALOG ==");
 // =====================================================================
 // The files that LIST models rather than use them: the price list, the
-// cache minimums, and the catalog itself.
-const LISTS = new Set(["src/lib/billing/model-pricing.ts", "src/lib/ai/cached-system.ts", "src/lib/ai/providers/catalog.ts"]);
+// cache minimums, the days they close, and the catalog itself.
+const LISTS = new Set(["src/lib/billing/model-pricing.ts", "src/lib/ai/cached-system.ts", "src/lib/ai/providers/catalog.ts", "src/lib/ai/model-retirements.ts"]);
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = path.join(dir, name);
@@ -122,7 +122,7 @@ console.log("\n== 5. SCENARIO 7, BEFORE THE QUALITY SET ==");
 const unmeasured = (table) =>
   mt.expandModelTable(table).filter((r) => r.quality === null && r.primary !== tiers.TIER_MODELS[r.tier]);
 ok("in the shipped table every unmeasured primary is the incumbent", unmeasured(loaded.table).length === 0, JSON.stringify(unmeasured(loaded.table).map((r) => `${r.category}:${r.tier}`)));
-const sneaky = { ...DEFAULT, overrides: { "chat:complex": { ...DEFAULT.tiers.complex, primary: "groq/llama-3.3-70b-versatile", fallback: "claude-sonnet-4-6" } } };
+const sneaky = { ...DEFAULT, overrides: { "chat:complex": { ...DEFAULT.tiers.complex, primary: "groq/openai/gpt-oss-120b", fallback: "claude-sonnet-4-6" } } };
 ok("a cheaper primary with no score is caught", unmeasured(sneaky).length === 1);
 ok("the check is exported for E.4 to use", typeof mt.unmeasuredChallengers === "function" && mt.unmeasuredChallengers(sneaky).length === 1);
 refuse("...and such a table is refused at load", sneaky, /no measured quality/);

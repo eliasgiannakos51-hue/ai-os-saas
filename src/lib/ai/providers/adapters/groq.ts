@@ -56,6 +56,8 @@ export async function callGroq(call: AdapterCall): Promise<AdapterResponse> {
     ],
   };
   if (request.temperature !== undefined) body.temperature = request.temperature;
+  // gpt-oss thinks inside max_tokens, and cannot be told not to: as little as it takes.
+  body.reasoning_effort = "low";
   if (request.tools?.length) {
     body.tools = request.tools.map((t) => ({
       type: "function",

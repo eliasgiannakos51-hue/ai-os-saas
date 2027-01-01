@@ -243,9 +243,9 @@ console.log("\n== 2. THE CACHE MINIMUM: the trap the brief names, in money ==");
 ok("Sonnet's minimum is 1,024 and Haiku's is 4,096 — the cheaper model needs FOUR TIMES the prefix",
   cacheMinimumTokens("claude-sonnet-4-6") === 1024 && cacheMinimumTokens("claude-haiku-4-5") === 4096);
 ok("Groq has no prompt cache at all, and that is null rather than zero",
-  cacheMinimumTokens("groq/llama-3.3-70b-versatile") === null);
+  cacheMinimumTokens("groq/openai/gpt-oss-120b") === null);
 ok("null is not zero: a zero minimum would mean everything caches",
-  cachesOn(0, "groq/llama-3.3-70b-versatile") === false && cachesOn(1e9, "groq/llama-3.3-70b-versatile") === false);
+  cachesOn(0, "groq/openai/gpt-oss-120b") === false && cachesOn(1e9, "groq/openai/gpt-oss-120b") === false);
 ok("an unknown model is assumed to have NO cache — the least favourable assumption",
   cacheMinimumTokens("who-knows") === null);
 
@@ -287,7 +287,7 @@ ok("an unknown model is assumed to have NO cache — the least favourable assump
 {
   const impact = cacheImpactOfRoute({
     fromModel: "claude-sonnet-4-6",
-    toModel: "groq/llama-3.3-70b-versatile",
+    toModel: "groq/openai/gpt-oss-120b",
     cachedPrefixTokens: 20_000,
   });
   ok("a 20,000-token cached prefix routed to Groq loses the whole cache",
@@ -299,14 +299,14 @@ ok("an unknown model is assumed to have NO cache — the least favourable assump
     /no prompt cache/.test(impact.reason), impact.reason);
 }
 
-// The same-family trap: Gemini Flash caches at 1,024, Pro at 2,048.
+// The same-family trap: Sonnet caches at 1,024, Opus at 4,096.
 {
   const impact = cacheImpactOfRoute({
-    fromModel: "google/gemini-2.5-flash",
-    toModel: "google/gemini-2.5-pro",
+    fromModel: "claude-sonnet-4-6",
+    toModel: "claude-opus-4-6",
     cachedPrefixTokens: 1500,
   });
-  ok("even within one vendor's family a route can lose the cache (Flash 1,024 -> Pro 2,048)",
+  ok("even within one vendor's family a route can lose the cache (Sonnet 1,024 -> Opus 4,096)",
     impact.keptCache === false && impact.lostTokens === 1500, JSON.stringify(impact));
 }
 
@@ -335,7 +335,7 @@ ok("a request with no cached prefix reports null rather than false",
 {
   const compared = comparedRequestCostUsd({
     fromModel: "claude-sonnet-4-6",
-    toModel: "groq/llama-3.1-8b-instant",
+    toModel: "groq/openai/gpt-oss-20b",
     cachedPrefixTokens: 20_000,
     freshInputTokens: 500,
     expectedOutputTokens: 800,
@@ -464,7 +464,7 @@ ok("substituteModel never drops to a WEAKER tier",
 ok("...and returns null rather than serving a request a provider cannot",
   substituteModel("groq", "small", ["server_web_search"]) === null);
 ok("...choosing the cheapest adequate model when there is a choice",
-  substituteModel("openai", "small", [])?.id === "openai/gpt-5-mini");
+  substituteModel("openai", "small", [])?.id === "openai/gpt-6-luna");
 
 // ===========================================================================
 console.log("\n== 4. what fails over, and what must not ==");
@@ -481,7 +481,7 @@ const CASES = [
   [401, "auth_error", true],
   [403, "auth_error", true],
   [400, "bad_request", false],
-  [404, "bad_request", false],
+  [404, "bad_request", true],
   [413, "bad_request", false],
   [422, "bad_request", false],
 ];
@@ -516,7 +516,7 @@ console.log("\n== 5. the adapters: the traps that would over-charge or lie ==");
 // ===========================================================================
 
 ok("wireModelId strips the namespace and leaves Anthropic ids alone",
-  wireModelId("openai/gpt-5") === "gpt-5" && wireModelId("claude-sonnet-4-6") === "claude-sonnet-4-6");
+  wireModelId("openai/gpt-6-sol") === "gpt-6-sol" && wireModelId("claude-sonnet-4-6") === "claude-sonnet-4-6");
 
 // THE DOUBLE-COUNT. OpenAI's prompt_tokens INCLUDES cached_tokens;
 // Anthropic's input_tokens EXCLUDES cache reads.
@@ -544,7 +544,7 @@ ok("wireModelId strips the namespace and leaves Anthropic ids alone",
 
 // The over-charge that subtraction prevents, in money.
 {
-  const rate = pricingForModel("openai/gpt-5");
+  const rate = pricingForModel("openai/gpt-6-sol");
   const correct = (2000 / 1e6) * rate.inputPerMTok + (8000 / 1e6) * rate.cacheReadPerMTok;
   const doubled = (10_000 / 1e6) * rate.inputPerMTok + (8000 / 1e6) * rate.cacheReadPerMTok;
   ok(`not subtracting would over-charge this call by ${((doubled / correct - 1) * 100).toFixed(0)}%`,
@@ -740,11 +740,11 @@ console.log("\n== 5c. \"IT RAN OUT OF ROOM\" MEANS THE SAME THING FROM ALL FOUR 
   ok("and a missing reason stays missing", normaliseStopReason(null) === null && normaliseStopReason(undefined) === null);
 
   const CUT = [
-    ["google", "src/lib/ai/providers/adapters/google.ts", "callGoogle", "google/gemini-2.5-flash",
+    ["google", "src/lib/ai/providers/adapters/google.ts", "callGoogle", "google/gemini-3.5-flash-lite",
       { candidates: [{ content: { parts: [{ text: "half an ans" }] }, finishReason: "MAX_TOKENS" }], usageMetadata: {} }],
-    ["openai", "src/lib/ai/providers/adapters/openai.ts", "callOpenAi", "openai/gpt-5",
+    ["openai", "src/lib/ai/providers/adapters/openai.ts", "callOpenAi", "openai/gpt-6-sol",
       { choices: [{ message: { content: "half an ans" }, finish_reason: "length" }], usage: {} }],
-    ["groq", "src/lib/ai/providers/adapters/groq.ts", "callGroq", "groq/llama-3.3-70b-versatile",
+    ["groq", "src/lib/ai/providers/adapters/groq.ts", "callGroq", "groq/openai/gpt-oss-120b",
       { choices: [{ message: { content: "half an ans" }, finish_reason: "length" }], usage: {} }],
   ];
   for (const [name, file, exportName, model, reply] of CUT) {
@@ -986,11 +986,11 @@ console.log("\n== 5b. FORCING A TOOL: the field 21 call sites depend on ==");
 
   // --- the bytes each fetch adapter actually sends -----------------------
   const ADAPTERS = [
-    ["google", "src/lib/ai/providers/adapters/google.ts", "callGoogle", "google/gemini-2.5-flash",
+    ["google", "src/lib/ai/providers/adapters/google.ts", "callGoogle", "google/gemini-3.5-flash-lite",
       { candidates: [{ content: { parts: [{ text: "hi" }] } }], usageMetadata: {} }],
-    ["openai", "src/lib/ai/providers/adapters/openai.ts", "callOpenAi", "openai/gpt-5",
+    ["openai", "src/lib/ai/providers/adapters/openai.ts", "callOpenAi", "openai/gpt-6-sol",
       { choices: [{ message: { content: "hi" } }], usage: {} }],
-    ["groq", "src/lib/ai/providers/adapters/groq.ts", "callGroq", "groq/llama-3.3-70b-versatile",
+    ["groq", "src/lib/ai/providers/adapters/groq.ts", "callGroq", "groq/openai/gpt-oss-120b",
       { choices: [{ message: { content: "hi" } }], usage: {} }],
   ];
 
@@ -1246,7 +1246,7 @@ console.log("\n== 5e. THE IMAGE DOOR, AND THE CAPABILITY THAT WAS DECLARED WITHO
   }
 
   {
-    const sent = await bodyFor("src/lib/ai/providers/adapters/openai.ts", "callOpenAi", "openai/gpt-5",
+    const sent = await bodyFor("src/lib/ai/providers/adapters/openai.ts", "callOpenAi", "openai/gpt-6-sol",
       { choices: [{ message: { content: "a cat" } }], usage: {} }, withImage());
     ok("openai: the probe captured a body", sent !== null, "the adapter did not call fetch");
     const parts = sent?.messages?.[sent.messages.length - 1]?.content;
@@ -1257,14 +1257,14 @@ console.log("\n== 5e. THE IMAGE DOOR, AND THE CAPABILITY THAT WAS DECLARED WITHO
       JSON.stringify(parts?.find((p) => p.type === "image_url")));
     ok("openai: ...and the question travels with it, in the order it was given",
       parts?.map((p) => p.type).join(",") === "image_url,text", JSON.stringify(parts?.map((p) => p.type)));
-    const plain = await bodyFor("src/lib/ai/providers/adapters/openai.ts", "callOpenAi", "openai/gpt-5",
+    const plain = await bodyFor("src/lib/ai/providers/adapters/openai.ts", "callOpenAi", "openai/gpt-6-sol",
       { choices: [{ message: { content: "hi" } }], usage: {} }, textOnly);
     ok("openai: a text-only message is still a plain string, byte-for-byte as before",
       plain?.messages?.[plain.messages.length - 1]?.content === "hello",
       JSON.stringify(plain?.messages?.[plain.messages.length - 1]));
   }
   {
-    const sent = await bodyFor("src/lib/ai/providers/adapters/google.ts", "callGoogle", "google/gemini-2.5-flash",
+    const sent = await bodyFor("src/lib/ai/providers/adapters/google.ts", "callGoogle", "google/gemini-3.5-flash-lite",
       { candidates: [{ content: { parts: [{ text: "a cat" }] } }], usageMetadata: {} }, withImage());
     ok("google: the probe captured a body", sent !== null, "the adapter did not call fetch");
     const parts = sent?.contents?.[0]?.parts;
@@ -1274,7 +1274,7 @@ console.log("\n== 5e. THE IMAGE DOOR, AND THE CAPABILITY THAT WAS DECLARED WITHO
       parts?.find((p) => p.inlineData)?.inlineData?.mimeType === "image/png" &&
         parts?.find((p) => p.inlineData)?.inlineData?.data === "AAAA",
       JSON.stringify(parts?.find((p) => p.inlineData)));
-    const plain = await bodyFor("src/lib/ai/providers/adapters/google.ts", "callGoogle", "google/gemini-2.5-flash",
+    const plain = await bodyFor("src/lib/ai/providers/adapters/google.ts", "callGoogle", "google/gemini-3.5-flash-lite",
       { candidates: [{ content: { parts: [{ text: "hi" }] } }], usageMetadata: {} }, textOnly);
     ok("google: a text-only message is still exactly one text part",
       JSON.stringify(plain?.contents?.[0]?.parts) === JSON.stringify([{ text: "hello" }]),
@@ -1283,7 +1283,7 @@ console.log("\n== 5e. THE IMAGE DOOR, AND THE CAPABILITY THAT WAS DECLARED WITHO
   {
     let threw = null;
     try {
-      await bodyFor("src/lib/ai/providers/adapters/groq.ts", "callGroq", "groq/llama-3.3-70b-versatile",
+      await bodyFor("src/lib/ai/providers/adapters/groq.ts", "callGroq", "groq/openai/gpt-oss-120b",
         { choices: [{ message: { content: "hi" } }], usage: {} }, withImage());
     } catch (err) {
       threw = err;

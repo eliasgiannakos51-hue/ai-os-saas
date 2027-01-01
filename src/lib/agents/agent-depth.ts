@@ -94,8 +94,9 @@ export const AGENT_DEPTH_SPECS: Record<AgentDepth, AgentDepthSpec> = {
   // what the first found and asked to fill the gaps — which is the thing
   // a single pass with a bigger search budget does not do: it broadens
   // instead of following up.
+  // On claude-opus-4-5 until 2027-01-01: Anthropic turns that one off on 2027-01-22.
   deep: {
-    model: "claude-opus-4-5",
+    model: "claude-opus-4-6",
     researchRounds: 2,
     maxSearches: 10,
     researchTokens: 2500,

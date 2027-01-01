@@ -24,7 +24,7 @@ import { providerSupports } from "@/lib/ai/providers/catalog";
 // app, which broke a test suite that loads one of them beside a module
 // with its own `postJson`.
 
-/** `openai/gpt-5` -> `gpt-5`. Anthropic ids carry no namespace. */
+/** `openai/gpt-6-sol` -> `gpt-5`. Anthropic ids carry no namespace. */
 export function wireModelId(catalogId: string): string {
   const slash = catalogId.indexOf("/");
   return slash === -1 ? catalogId : catalogId.slice(slash + 1);

@@ -169,7 +169,7 @@ console.log("\n== 2. who may read it, and who may not write it ==");
 
 sql(`insert into public.ai_provider_log
        (user_id, request_id, attempt_index, purpose, provider, model, outcome, latency_ms)
-     values ('${OTHER}', gen_random_uuid(), 0, 'chat', 'openai', 'openai/gpt-5', 'success', 7)`);
+     values ('${OTHER}', gen_random_uuid(), 0, 'chat', 'openai', 'openai/gpt-6-sol', 'success', 7)`);
 
 // THE SERVER READS IT (2026-10-05, 20261012000000_cost_log_server_reads.sql):
 // the account no longer reads its own rows directly either — provider and
@@ -183,7 +183,7 @@ ok("...and the server reads them", Number(sql(`select count(*) from public.ai_pr
 
 const forge = tryAs("authenticated", USER,
   `insert into public.ai_provider_log (user_id, request_id, attempt_index, purpose, provider, model, outcome, latency_ms)
-   values ('${USER}', gen_random_uuid(), 0, 'chat', 'groq', 'groq/llama-3.1-8b-instant', 'success', 1);`);
+   values ('${USER}', gen_random_uuid(), 0, 'chat', 'groq', 'groq/openai/gpt-oss-20b', 'success', 1);`);
 ok("A USER CANNOT WRITE THE RECORD OF WHO ANSWERED THEM", !forge.ok, JSON.stringify(forge).slice(0, 160));
 const edit = tryAs("authenticated", USER, `update public.ai_provider_log set outcome = 'success';`);
 ok("nor edit it", !edit.ok, JSON.stringify(edit).slice(0, 160));

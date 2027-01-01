@@ -91,6 +91,9 @@ export async function callOpenAi(call: AdapterCall): Promise<AdapterResponse> {
     ],
   };
   if (request.temperature !== undefined) body.temperature = request.temperature;
+  // GPT-6 THINKS INSIDE max_completion_tokens, and on this endpoint it calls a function only with
+  // its thinking off. Words get a little of it; the budgets here were set for the answer alone.
+  body.reasoning_effort = request.tools?.length ? "none" : "low";
   if (request.tools?.length) {
     body.tools = request.tools.map((t) => ({
       type: "function",

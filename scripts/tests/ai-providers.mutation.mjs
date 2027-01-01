@@ -71,8 +71,8 @@ const MUTANTS = [
   {
     name: "Groq is given a cache minimum of 0, so 'no cache' becomes 'everything caches'",
     file: CATALOG,
-    from: "    id: \"groq/llama-3.3-70b-versatile\",\n    provider: \"groq\",\n    inputPerMTok: 0.59,\n    outputPerMTok: 0.79,\n    cacheMinimumTokens: null,",
-    to: "    id: \"groq/llama-3.3-70b-versatile\",\n    provider: \"groq\",\n    inputPerMTok: 0.59,\n    outputPerMTok: 0.79,\n    cacheMinimumTokens: 0,",
+    from: "    id: \"groq/openai/gpt-oss-120b\",\n    provider: \"groq\",\n    inputPerMTok: 0.33,\n    outputPerMTok: 0.71,\n    cacheMinimumTokens: null,",
+    to: "    id: \"groq/openai/gpt-oss-120b\",\n    provider: \"groq\",\n    inputPerMTok: 0.33,\n    outputPerMTok: 0.71,\n    cacheMinimumTokens: 0,",
   },
   {
     name: "an unknown model is assumed to cache, so a route to it looks free",

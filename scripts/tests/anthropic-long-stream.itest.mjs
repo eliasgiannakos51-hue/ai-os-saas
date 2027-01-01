@@ -1,7 +1,7 @@
 // Run: node scripts/tests/anthropic-long-stream.itest.mjs
 // A long answer reaches Anthropic at all (src/lib/ai/providers/adapters/anthropic.ts).
 // The SDK throws «Streaming is required…» before sending a non-streamed
-// request above 21,333 max_tokens; the IOWork plan (src/app/api/pilot/plan/route.ts)
+// request above 21,333 max_tokens; the IOWork plan (src/lib/pilot/plan-words.ts)
 // asks for 32,000, and from 2026-12-12 to 2026-12-14 every long command there
 // failed with «could not find an answer». This runs the real adapter against
 // a local server that speaks both shapes, and requires a tool call back
@@ -51,7 +51,7 @@ check("the short one went as a plain request", seen[0]?.stream === false && seen
 check("the long one went as a stream", seen[1]?.stream === true && seen[1]?.max === 32_000, JSON.stringify(seen));
 check("the line sits below the SDK's own 21,333", STREAM_ABOVE_TOKENS <= 21_333);
 
-const plan = readFileSync("src/app/api/pilot/plan/route.ts", "utf8").replace(/\/\/.*$/gm, "");
+const plan = readFileSync("src/lib/pilot/plan-words.ts", "utf8").replace(/\/\/.*$/gm, "");
 const asked = Number((plan.match(/maxTokens:\s*([\d_]+)/) ?? [])[1]?.replace(/_/g, ""));
 check(`the IOWork plan's max_tokens (${asked}) is either under the SDK's line or streamed`, Number.isFinite(asked) && (asked <= 21_333 || asked > STREAM_ABOVE_TOKENS));
 

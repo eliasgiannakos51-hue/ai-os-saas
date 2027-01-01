@@ -1377,7 +1377,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     id: "sheetBuilder",
     group: "make",
     minPlan: "free",
-    routes: ["sheets/build", "sheets", "sheets/[id]"],
+    routes: ["sheets/build", "sheets", "sheets/[id]", "sheets/open"],
     charges: true,
     notSold:
       "behind the sheets-tool switch (src/app/api/sheets/build/route.ts); " +

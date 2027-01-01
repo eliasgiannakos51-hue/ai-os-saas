@@ -13,7 +13,7 @@ type Row = { id: string; title: string; note: string; createdAt: string };
  * so no question is asked first: the newest line of the list is the way back.
  */
 export function VersionsMenu({ tool, id, before, onRestored, disabled = false }: {
-  tool: "document" | "slides" | "posts" | "research";
+  tool: "document" | "slides" | "posts" | "research" | "sheets";
   id: string;
   /** What has to be saved before a version is put over it; false means it was not. */
   before?: () => Promise<boolean>;

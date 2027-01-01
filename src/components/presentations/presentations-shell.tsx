@@ -82,6 +82,7 @@ const MOST_UNDO = 40;
  */
 export function PresentationsShell({
   initialDescription,
+  initialData,
   initialOpenId = null,
   decks,
   notes,
@@ -91,6 +92,8 @@ export function PresentationsShell({
   stage = false,
 }: {
   initialDescription?: string;
+  /** A table that is already in Analyze, sent here to be charted. */
+  initialData?: { id: string; name: string; rows: number };
   /** A deck to open on arrival — `?record=` from the Library or a star. */
   initialOpenId?: string | null;
   decks: DeckRow[];
@@ -168,7 +171,7 @@ export function PresentationsShell({
   const [pane, setPane] = useState<"deck" | null>(() => (open ? "deck" : null));
   const [exporting, setExporting] = useState(false);
   const abortRef = useRef<AbortController | null>(null);
-  const [dataFile, setDataFile] = useState<DataFile | null>(null);
+  const [dataFile, setDataFile] = useState<DataFile | null>(initialData ? { ...initialData, state: "ready" } : null);
   // THE [◧] COLUMN, remembered per device — same key shape as
   // Chat's own (components/chat/chat-workspace.tsx, components/chat/conversation-column.tsx).
   const [historyOpen, setHistoryOpen] = useState(false);

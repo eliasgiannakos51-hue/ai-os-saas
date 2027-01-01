@@ -46,7 +46,7 @@ const OWN_IMAGE_URL_TTL_SECONDS = 60 * 60;
 // and the reader sees the newest deck instead of theirs.
 export default async function PresentationsPage(
   props: {
-    searchParams?: Promise<{ record?: string; brief?: string }>;
+    searchParams?: Promise<{ record?: string; brief?: string; data?: string }>;
   }
 ) {
   const searchParams = await props.searchParams;
@@ -78,11 +78,17 @@ export default async function PresentationsPage(
   // form are in here too, marked `source = 'note'` — see the 20260929
   // migration.
   const PRESENTATION_COLUMNS = "id, title, description, slide_count, slides, image_source, source, error, credits_charged, created_at";
-  const { data: listed } = await supabase
-    .from("ai_presentations")
-    .select(PRESENTATION_COLUMNS)
-    .order("created_at", { ascending: false })
-    .limit(40);
+  // A TABLE SENT FROM SHEETS (components/sheets/sheets-stage.tsx): already in Analyze, so the
+  // field opens with it as if it had been given here.
+  const table = readRequestedId(searchParams?.data);
+  const [{ data: listed }, { data: given }] = await Promise.all([
+    supabase
+      .from("ai_presentations")
+      .select(PRESENTATION_COLUMNS)
+      .order("created_at", { ascending: false })
+      .limit(40),
+    table ? supabase.from("data_analyses").select("id, file_name, row_count").eq("id", table).eq("user_id", user.id).maybeSingle() : { data: null },
+  ]);
   // A DECK OLDER THAN THE NEWEST 40 STILL OPENS from the Library or a
   // star: read on its own, by id AND owner, when the list does not have it.
   const rows = [...(listed ?? [])];
@@ -146,6 +152,7 @@ export default async function PresentationsPage(
       <PresentationsShell
         initialDescription={readExampleParam(searchParams?.brief)}
         initialOpenId={wanted}
+        initialData={given ? { id: String(given.id), name: String(given.file_name ?? ""), rows: Number(given.row_count ?? 0) } : undefined}
         decks={decks}
         notes={notes}
         ownImageUrls={ownImageUrls}

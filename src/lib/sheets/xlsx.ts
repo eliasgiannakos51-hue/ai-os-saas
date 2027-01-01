@@ -17,29 +17,14 @@
  *
  * Pure: scripts/tests/sheets-engine.itest.mjs builds one and reads it back.
  */
+import { forExcel } from "@/lib/sheets/functions";
+import { MAX_CHARTS, MAX_SERIES, type ChartSpec } from "@/lib/sheets/chart-spec";
 import { zipStore } from "@/lib/websites/zip-store";
 import { columnLetters, evaluate, evaluateBook, parseRef, type CellValue, type SheetData } from "@/lib/sheets/engine";
 
-/**
- * A CHART INSIDE THE FILE (2026-12-18, the owner's list: «Excel: γραφήματα»).
- * A real Excel chart (DrawingML), drawn from cell ranges — so it follows the
- * cells when they change — with the values it shows today cached beside the
- * ranges, so a viewer that does not recalculate still draws it.
- * Ranges are on this sheet («A2:A13») or name another («Δεδομένα!B2:B13»).
- */
-export type ChartSpec = {
-  kind: "column" | "bar" | "line" | "pie";
-  title: string;
-  categories: string;
-  series: { name: string; values: string }[];
-  /** Top-left cell the chart sits at; beside the table when not given. */
-  at?: string;
-};
-export const CHART_KINDS = ["column", "bar", "line", "pie"] as const;
+export { CHART_KINDS, MAX_CHARTS, MAX_SERIES, type ChartSpec } from "@/lib/sheets/chart-spec";
 /** Series and slice colours, in order: distinct, readable on white. */
 const PALETTE = ["2563EB", "F59E0B", "10B981", "EF4444", "8B5CF6", "06B6D4", "EC4899", "84CC16"];
-export const MAX_CHARTS = 4;
-export const MAX_SERIES = 6;
 
 /** `text`: cells that are words whatever they look like — a phone that starts with 0, or «=…» somebody typed into a form. Never counted, never a formula. */
 export type SheetForFile = { name: string; data: SheetData; text?: ReadonlySet<string>; charts?: ChartSpec[] };
@@ -81,7 +66,7 @@ const MONEY = 2;
 function cellXml(ref: string, raw: string, value: CellValue, style: number): string {
   const s = style ? ` s="${style}"` : "";
   if (raw.startsWith("=")) {
-    const f = `<f>${esc(raw.slice(1))}</f>`;
+    const f = `<f>${esc(forExcel(raw.slice(1)))}</f>`;
     if (typeof value === "number") return `<c r="${ref}"${s}>${f}<v>${value}</v></c>`;
     if (typeof value === "boolean") return `<c r="${ref}"${s} t="b">${f}<v>${value ? 1 : 0}</v></c>`;
     if (typeof value === "string" && value.startsWith("#")) return `<c r="${ref}"${s} t="e">${f}<v>${esc(value)}</v></c>`;

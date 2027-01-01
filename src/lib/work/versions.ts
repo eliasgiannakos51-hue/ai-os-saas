@@ -24,6 +24,7 @@ export const VERSION_TOOLS = {
   posts: { table: "generated_posts", body: "posts" },
   research: { table: "research_reports", body: "sections" },
   coding: { table: "code_sessions", body: "files" },
+  sheets: { table: "user_sheets", body: "books" },
 } as const;
 export type VersionTool = keyof typeof VERSION_TOOLS;
 
@@ -116,7 +117,7 @@ export async function restoreVersion(supabase: SupabaseClient, userId: string, v
     const slides = (version.content as { slides?: unknown } | null)?.slides;
     if (Array.isArray(slides)) update.slide_count = slides.length;
   }
-  if (version.tool === "document") update.updated_at = new Date().toISOString();
+  if (version.tool === "document" || version.tool === "sheets") update.updated_at = new Date().toISOString();
   // The account may read its reports and not write them (20261011000000_research_reports_server_writes.sql); whose it is was settled by the two reads above.
   const writer = version.tool === "research" ? createAdminClient() : supabase;
   const { error: writeError } = await writer.from(table).update(update).eq("id", itemId).eq("user_id", userId);

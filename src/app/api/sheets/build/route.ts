@@ -19,11 +19,14 @@ import { SUPPORTED_LOCALES } from "@/i18n/constants";
 import { workSignal } from "@/lib/work/stop";
 import {
   BUILD_SHEET_TOOL,
+  CHANGE_SHEET_TOOL,
   MAX_SAID,
   SHEET_BUILD_MAX_TOKENS,
   SHEET_BUILD_MODEL,
   buildSheetMessage,
   buildSheetSystemPrompt,
+  otherSheets,
+  readAsked,
   readBuild,
   readSheetBody,
 } from "@/lib/sheets/build";
@@ -82,7 +85,10 @@ export async function POST(request: Request) {
 
     const language = resolveLanguage(said, uiLocale);
     const system = buildSheetSystemPrompt(language);
-    const message = buildSheetMessage(said, sheet, selected);
+    // With "sheets-stage" a request may also ask for a chart, and read the other tabs.
+    const stage = await isFeatureOn("sheets-stage", user);
+    const message = [stage ? otherSheets(body.others) : "", buildSheetMessage(said, sheet, selected)].filter(Boolean).join("\n\n");
+    const tool = stage ? CHANGE_SHEET_TOOL : BUILD_SHEET_TOOL;
     const plan = await resolveEffectivePlan(user);
     const pricingConfig = resolvePricingConfig();
     const estimate = estimateForAction(
@@ -112,7 +118,7 @@ export async function POST(request: Request) {
         maxTokens: SHEET_BUILD_MAX_TOKENS,
         system: [{ type: "text", text: system }],
         messages: [{ role: "user", content: message }],
-        tools: [BUILD_SHEET_TOOL],
+        tools: [tool],
         toolChoice: { type: "tool", name: BUILD_SHEET_TOOL.name },
         requires: ["tool_calling"],
       },
@@ -125,7 +131,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ ok: false, code: "ai_unavailable" }, { status: 503 });
     }
     costs.record("generation", outcome.usage, outcome.reportedModel || outcome.model);
-    const built = readBuild(outcome.toolCalls.find((c) => c.name === BUILD_SHEET_TOOL.name)?.input);
+    const input = outcome.toolCalls.find((c) => c.name === BUILD_SHEET_TOOL.name)?.input;
+    const built = readBuild(input);
     const settlement = await settleReservation({
       userId: user.id,
       reservationId,
@@ -136,7 +143,7 @@ export async function POST(request: Request) {
       metadata: { cells: built ? Object.keys(built.cells).length : 0, outcome: built ? "built" : "unusable" },
     });
     if (!built) return NextResponse.json({ ok: false, code: "unusable", creditsCharged: settlement.creditsCharged }, { status: 502 });
-    return NextResponse.json({ ok: true, reply: built.reply, cells: built.cells, creditsCharged: settlement.creditsCharged });
+    return NextResponse.json({ ok: true, reply: built.reply, cells: built.cells, ...(stage ? readAsked(input, 1) : {}), creditsCharged: settlement.creditsCharged });
   } catch (err) {
     logApiError("/api/sheets/build", err);
     return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });

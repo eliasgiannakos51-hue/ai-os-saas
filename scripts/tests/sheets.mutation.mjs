@@ -259,7 +259,7 @@ const MUTANTS = [
     file: PAGE,
     from: 'isFeatureOn("sheets-tool", user)',
     to: 'isFeatureOn("films-tool", user)',
-    expect: "the page reads that switch and nothing else",
+    expect: "the page reads that switch, and the one for the whole tool after it",
   },
   // ---- the 26th square, which is his decision and not mine -----------
   {

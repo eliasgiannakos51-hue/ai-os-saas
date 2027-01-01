@@ -30,12 +30,27 @@ const err = e.evaluate({ A1: "=1/0", A2: "=NOSUCH(1)" });
 check("Excel's own error words: #DIV/0! and #NAME?", err.A1 === "#DIV/0!" && err.A2 === "#NAME?", JSON.stringify(err));
 check("a number typed with a dot is a number; text stays text", e.literal("1234.5") === 1234.5 && e.literal("24%") === 0.24 && e.literal("1.234,50") === "1.234,50");
 
+const above = e.evaluate({ C1: '=IF(B4>500,"πολλά","λίγα")', C2: "=SUM(B4:B5)*2+ROUND(B5,0)", B2: "450.5", B3: "80", B4: "=SUM(B2:B3)", B5: "=B2+1" });
+check("a formula above the total it reads gives what it gives under it", above.C1 === "πολλά" && above.C2 === 2416, JSON.stringify(above));
+const deep = Object.fromEntries(Array.from({ length: 4000 }, (_, i) => [`A${i + 1}`, i === 3999 ? "1" : `=A${i + 2}+1`])), started = Date.now(), chain = e.evaluate(deep);
+check("four thousand that lean on each other, the last one first", chain.A1 === 4000 && Date.now() - started < 20_000, `${chain.A1} in ${Date.now() - started} ms`);
+const broken = e.evaluate({ A1: "5", A2: "=1/0", A3: "=SUM(A1:A2)", A4: "=A2+1", A5: '=IFERROR(A2,"—")', A6: "=COUNT(A1:A2)", A7: "=MAX(A1:A2)", A8: "=MIN(A1:A1)" });
+check("a broken row breaks the total that adds it, and says with what, as in Excel", broken.A3 === "#DIV/0!" && broken.A4 === "#DIV/0!" && broken.A5 === "—" && broken.A6 === 1 && broken.A7 === "#DIV/0!" && broken.A8 === 5, JSON.stringify(broken));
+const each = e.evaluate({ A1: "12", A2: "3", A3: "7", B1: "Καφές", B2: "Τσάι", B3: "καφές", C1: '=SUMPRODUCT((B1:B3="Καφές")*A1:A3)', C2: "=SUM(--(A1:A3>5))", C3: "=SUM(A1:A3*2)", C4: "=SUMPRODUCT(A1:A3,A1:A2)", C5: "=CHOOSE(2,A1,A2)", C6: '=XLOOKUP("τσάι",B1:B3,A1:A3)', C7: '=XLOOKUP("λείπει",B1:B3,A1:A3,"—")' });
+check("columns are multiplied and compared cell by cell, and two that do not match are an error", each.C1 === 19 && each.C2 === 2 && each.C3 === 44 && each.C4 === "#VALUE!" && each.C5 === 3, JSON.stringify(each));
+check("XLOOKUP finds, and says what it was told when it does not", each.C6 === 3 && each.C7 === "—", JSON.stringify(each));
+const loop = e.evaluate({ A1: "=SUM(A1:A3)", A2: "1", B1: "=A1+1", C1: "=2" });
+check("a sum that holds itself, and what reads it, are a circle; the rest is not", loop.A1 === "#CYCLE!" && loop.B1 === "#CYCLE!" && loop.C1 === 2, JSON.stringify(loop));
+check("a code that starts with zeros keeps them", e.literal("007") === "007" && e.literal("00302101234567") === "00302101234567" && e.literal("0.5") === 0.5 && e.literal("0") === 0);
+
 console.log("\n== 2. the Excel file keeps the formulas ==");
 const bytes = x.buildXlsx([{ name: "Προϋπολογισμός", data: budget }, { name: "Προϋπολογισμός", data: {} }]);
 const zip = Buffer.from(bytes).toString("latin1");
 check("the parts Excel needs are there", ["[Content_Types].xml", "xl/workbook.xml", "xl/worksheets/sheet1.xml", "xl/worksheets/sheet2.xml", "xl/styles.xml"].every((n) => zip.includes(n)));
 const sheet1 = Buffer.from(bytes).toString("utf8");
 check("a formula is written as a formula, with the worked-out value beside it", sheet1.includes("<f>SUM(B2:B3)</f><v>530</v>") && sheet1.includes("<f>ROUND(B4*1.24,2)</f><v>657.2</v>"));
+const marked = Buffer.from(x.buildXlsx([{ name: "Α", data: { A1: '=TEXTJOIN(", ",TRUE,"IFS(",B1:B2)', A2: "=ifs(B1>1,2)+SUMIFS(B1:B2,B1:B2,1)", A3: "=STDEV.S(B1:B2)" } }])).toString("utf8");
+check("what came to Excel later carries its mark, so Excel knows it at once; the rest, and words in quotes, do not", marked.includes("<f>_xlfn.TEXTJOIN(&quot;, &quot;,TRUE,&quot;IFS(&quot;,B1:B2)</f>") && marked.includes("<f>_xlfn.IFS(B1&gt;1,2)+SUMIFS(B1:B2,B1:B2,1)</f>") && marked.includes("<f>_xlfn.STDEV.S(B1:B2)</f>"), marked.match(/<f>[^<]*<\/f>/g)?.join(" "));
 check("Excel is told to work everything out again on opening", sheet1.includes('fullCalcOnLoad="1"'));
 check("two tabs of the same name become two names", x.sheetNames(["Α", "α", "x/y"]).join("|") === "Α|α (2)|x y");
 const rows = x.sheetRows(budget);

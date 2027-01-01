@@ -7,6 +7,7 @@ import { Download, FileText, Plus } from "lucide-react";
 import { evaluate, shown, type SheetData } from "@/lib/sheets/engine";
 import { buildXlsx, sheetRows } from "@/lib/sheets/xlsx";
 import { titleOf, type Books } from "@/lib/sheets/saved";
+import { sheetsSeen } from "@/lib/sheets/extras";
 import { downloadCSV, toCSV } from "@/lib/download/table-csv";
 import { WorkController, stopWork } from "@/lib/work/client";
 import { useCredits } from "@/components/credits/credits-context";
@@ -369,7 +370,7 @@ export function SheetsShell({ openId }: { /** A saved one, opened as the page ar
       setSaveState("failed");
       return;
     }
-    const numbers = Object.keys(d.sheet.books).map(Number).sort((a, b) => a - b);
+    const numbers = sheetsSeen(d.sheet.books);
     loadedRef.current = true;
     setBooks(d.sheet.books);
     setSheets(numbers);
@@ -584,14 +585,14 @@ export function SheetsShell({ openId }: { /** A saved one, opened as the page ar
               <div className="relative" style={{ width: ROW_HEADER_WIDTH + SHEET_COLUMNS * COL_WIDTH }}>
                 <div className="sticky top-0 z-20 flex bg-panel">
                   <span
-                    className="sticky start-0 z-30 shrink-0 border-b border-e border-divider bg-panel"
+                    className="sticky start-0 z-30 shrink-0 sheet-line bg-panel"
                     style={{ width: ROW_HEADER_WIDTH, height: ROW_HEIGHT }}
                   />
                   {columns.map((col) => (
                     <span
                       key={col}
                       data-testid="sheets-column-head"
-                      className="shrink-0 border-b border-e border-divider text-center text-[11px] font-medium leading-[28px] text-muted"
+                      className="shrink-0 sheet-line text-center text-[11px] font-medium leading-[28px] text-muted"
                       style={{ width: COL_WIDTH, height: ROW_HEIGHT }}
                     >
                       {columnName(col)}
@@ -606,7 +607,7 @@ export function SheetsShell({ openId }: { /** A saved one, opened as the page ar
                   <div key={row} className="flex" style={{ height: ROW_HEIGHT }}>
                     <span
                       data-testid="sheets-row-head"
-                      className="sticky start-0 z-10 shrink-0 border-b border-e border-divider bg-panel text-center text-[11px] leading-[28px] tabular-nums text-muted"
+                      className="sticky start-0 z-10 shrink-0 sheet-line bg-panel text-center text-[11px] leading-[28px] tabular-nums text-muted"
                       style={{ width: ROW_HEADER_WIDTH }}
                     >
                       {row + 1}
@@ -625,7 +626,7 @@ export function SheetsShell({ openId }: { /** A saved one, opened as the page ar
                           onPointerDown={() => onCellDown({ row, col })}
                           onPointerEnter={() => onCellEnter({ row, col })}
                           onDoubleClick={() => formulaRef.current?.focus()}
-                          className={`shrink-0 truncate border-b border-e border-divider px-1.5 text-xs leading-[28px] text-foreground ${
+                          className={`shrink-0 truncate sheet-line px-1.5 text-xs leading-[28px] text-foreground ${
                             typeof values[cellName(row, col)] === "number" ? "text-end tabular-nums" : ""
                           } ${
                             isAnchor ? "bg-foreground/15 ring-1 ring-inset ring-foreground" : inRange ? "bg-foreground/15" : ""

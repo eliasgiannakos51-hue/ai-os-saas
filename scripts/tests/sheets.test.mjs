@@ -143,8 +143,8 @@ check("the migrations line is there even though this piece touches none", /\*\*�
 // ---------------------------------------------------------------------
 console.log("\n== 2. the switch, and the Coming Soon screen of its own tile ==");
 check('"sheets-tool" is declared in FLAGS', /"sheets-tool":\s*"/.test(flags));
-check("the page reads that switch and nothing else", /isFeatureOn\("sheets-tool", user\)/.test(page) &&
-  (page.match(/isFeatureOn\(/g) ?? []).length === 1);
+check("the page reads that switch, and the one for the whole tool after it", /isFeatureOn\("sheets-tool", user\)/.test(page) &&
+  (page.match(/isFeatureOn\(/g) ?? []).length === 2 && page.indexOf('isFeatureOn("sheets-tool", user)') < page.indexOf('isFeatureOn("sheets-stage", user)'));
 // ComingSoonShell since 2026-12-18 (was notFound() while Sheets had no
 // tile): its «Ειδοποίησέ με» is answered by scripts/notify-tool-ready.mjs,
 // which reads lib/nav/all-tools.ts — where Sheets now has its square.
@@ -398,7 +398,7 @@ console.log("\n== KEPT AS YOU WORK (2026-12-19) ==");
   check("nothing is stored that readBooks did not let through",
     /const books = readBooks\(body\?\.books\);\s*if \(!books\) return/.test(list) && /const books = readBooks\(body\?\.books\);\s*if \(!books\) return/.test(one) &&
       /\.insert\(\{ user_id: user\.id, title, books \}\)/.test(list) && /\.update\(\{ title, books, updated_at: /.test(one));
-  check("every query names the user", (one.match(/\.eq\("user_id", o\.user\.id\)/g) ?? []).length === 3 && /\.eq\("user_id", user\.id\)/.test(list) && /insert\(\{ user_id: user\.id, title, books \}\)/.test(list));
+  check("every query names the user", (one.match(/\.eq\("user_id", o\.user\.id\)/g) ?? []).length === 4 && (one.match(/\.from\("user_sheets"\)/g) ?? []).length === 4 && /\.eq\("user_id", user\.id\)/.test(list) && /insert\(\{ user_id: user\.id, title, books \}\)/.test(list));
   check("the screen saves a second and a half after typing stops, the first time as a new row", /setTimeout\(\(\) => \{/.test(src) && /\}, 1500\);/.test(src) && /fetch\("\/api\/sheets", \{ method: "POST"/.test(src) && /fetch\(`\/api\/sheets\/\$\{sheetId\}`, \{ method: "PUT"/.test(src));
   check("a workbook just opened is not saved back for nothing", /if \(loadedRef\.current\) \{\s*loadedRef\.current = false;\s*return;/.test(src));
   check("the landing lists the kept workbooks and opens one", /data-testid="sheets-saved-open"/.test(src) && /openSaved\(s\.id\)/.test(src));

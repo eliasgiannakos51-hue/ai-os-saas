@@ -23,7 +23,7 @@ export function pictureKeys(): Keys {
 }
 const bflKey = () => (process.env.BFL_API_KEY ?? "").trim();
 /** For the tests on this machine only: an address on this computer, and never on Vercel. */
-const stand = (name: "GEMINI_TEST_BASE" | "BFL_TEST_BASE") => { const v = process.env[name] ?? ""; return !process.env.VERCEL && /^http:\/\/127\.0\.0\.1:\d+$/.test(v) ? v : null; };
+const stand = (v = "") => (!process.env.VERCEL && /^http:\/\/127\.0\.0\.1:\d+$/.test(v) ? v : null);
 
 export type Ask = { prompt: string | ((step: Step) => string); images?: readonly Picture[]; /** Null: as the first picture is. */ aspect: string | null; signal?: AbortSignal };
 export type Made = (Extract<ImageOutcome, { ok: true }> & { step: Step }) | Extract<ImageOutcome, { ok: false }>;
@@ -39,7 +39,7 @@ async function fromGoogle(step: Step, ask: Ask, images: readonly Picture[], limi
   const parts: Record<string, unknown>[] = images.map((p) => ({ inlineData: { mimeType: p.mime, data: p.data.toString("base64") } }));
   // Enlarging takes no words: it is refused with any.
   if (!upscale) parts.push({ text: typeof ask.prompt === "function" ? ask.prompt(step) : ask.prompt });
-  const base = stand("GEMINI_TEST_BASE") ?? "https://generativelanguage.googleapis.com";
+  const base = stand(process.env.GEMINI_TEST_BASE) ?? "https://generativelanguage.googleapis.com";
   const response = await fetch(`${base}/v1beta/models/${encodeURIComponent(step.model)}:generateContent`, {
     method: "POST",
     headers: { "x-goog-api-key": imageApiKey(), "content-type": "application/json" },
@@ -64,7 +64,7 @@ const pause = (ms: number, signal: AbortSignal) => new Promise<void>((done) => {
 
 async function fromBfl(step: Step, ask: Ask, images: readonly Picture[], limit: AbortSignal): Promise<ImageOutcome> {
   const failed = (detail: string): ImageOutcome => ({ ok: false, kind: "provider", detail: `bfl: ${detail}` });
-  const local = stand("BFL_TEST_BASE");
+  const local = stand(process.env.BFL_TEST_BASE);
   const headers = { "x-key": bflKey(), "content-type": "application/json" };
   const body = JSON.stringify({
     prompt: typeof ask.prompt === "function" ? ask.prompt(step) : ask.prompt,

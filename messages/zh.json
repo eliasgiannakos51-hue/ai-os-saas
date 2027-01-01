@@ -1976,7 +1976,34 @@
           "ownPhoto": "我的照片"
         }
       },
-      "shortPlaceholder": "描述你想要的网站…"
+      "shortPlaceholder": "描述你想要的网站…",
+      "stage": {
+        "preview": "预览链接",
+        "previewNote": "有此链接的人可以看到你正在制作的网站，直到 {day}。它尚未发布，搜索引擎也不会显示。",
+        "previewFailed": "链接没有生成，请再试一次。",
+        "noPreview": "预览链接尚未配置。",
+        "moves": "整个网站现在会动了。撤销即可恢复。",
+        "partMoves": "“{name}”现在会动了。撤销即可恢复。",
+        "still": "现在什么都不动了。",
+        "moveFailed": "没有成功，网站保持原样。",
+        "moveAll": "整个网站怎样动",
+        "movePart": "“{name}”怎样动",
+        "looking": "正在手机和电脑上检查…",
+        "fine": "已在手机和电脑上检查：一切正常。",
+        "foundTitle": "发布前有 {count, plural, other {# 处}}需要看一下",
+        "found": {
+          "sideways": "有内容比屏幕更宽：“{what}”。",
+          "contrast": "{count, plural, other {# 处文字}}在背景上看不清：“{what}”。",
+          "pictures": "{count, plural, other {# 张图片}}无法加载：“{what}”。",
+          "links": "{count, plural, other {# 个链接}}没有指向任何地方：“{what}”。",
+          "errors": "页面自己的代码出错停止了。",
+          "heavy": "页面有 {size} MB，在手机上会很慢。"
+        },
+        "onPhone": "在手机上。",
+        "onComputer": "在电脑上。",
+        "fix": "修好它们",
+        "fixing": "把检查发现的问题修好。"
+      }
     },
     "marketplace": {
       "title": "现成的助手",

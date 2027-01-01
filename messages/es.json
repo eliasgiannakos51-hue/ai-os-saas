@@ -1976,7 +1976,34 @@
           "ownPhoto": "Mi foto"
         }
       },
-      "shortPlaceholder": "Describe el sitio web que quieres…"
+      "shortPlaceholder": "Describe el sitio web que quieres…",
+      "stage": {
+        "preview": "Enlace de vista previa",
+        "previewNote": "Quien tenga este enlace ve el sitio tal como lo trabajas, hasta el {day}. No está publicado y ningún buscador lo muestra.",
+        "previewFailed": "No se pudo crear el enlace. Inténtalo de nuevo.",
+        "noPreview": "Los enlaces de vista previa aún no están configurados.",
+        "moves": "Todo el sitio se mueve ahora. Deshacer lo devuelve.",
+        "partMoves": "«{name}» se mueve ahora. Deshacer lo devuelve.",
+        "still": "Ya no se mueve nada.",
+        "moveFailed": "No funcionó. El sitio está como estaba.",
+        "moveAll": "Cómo se mueve todo el sitio",
+        "movePart": "Cómo se mueve «{name}»",
+        "looking": "Revisándolo en un móvil y en un ordenador…",
+        "fine": "Revisado en móvil y en ordenador: todo bien.",
+        "foundTitle": "{count, plural, one {Una cosa que mirar} other {# cosas que mirar}} antes de publicar",
+        "found": {
+          "sideways": "Algo es más ancho que la pantalla: «{what}».",
+          "contrast": "{count, plural, one {# texto se lee} other {# textos se leen}} mal sobre el fondo: «{what}».",
+          "pictures": "{count, plural, one {# imagen no carga} other {# imágenes no cargan}}: «{what}».",
+          "links": "{count, plural, one {# enlace no lleva} other {# enlaces no llevan}} a ninguna parte: «{what}».",
+          "errors": "El propio código de la página se detiene con un error.",
+          "heavy": "Pesa {size} MB, lo que es lento en un móvil."
+        },
+        "onPhone": "En un móvil.",
+        "onComputer": "En un ordenador.",
+        "fix": "Corregirlo",
+        "fixing": "Corrige lo que encontró la revisión."
+      }
     },
     "marketplace": {
       "title": "Ayudantes listos",

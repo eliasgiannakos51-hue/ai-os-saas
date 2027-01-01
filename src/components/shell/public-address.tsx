@@ -19,7 +19,8 @@ export function PublicAddress({ title, what, url, busy, extra, onTurn, onClose }
   busy: boolean;
   /** A tool's own word under it (Rebuild's other address). */
   extra?: ReactNode;
-  onTurn: (on: boolean) => void;
+  /** Nothing to turn: a link that stops by itself (Site's preview link). */
+  onTurn?: (on: boolean) => void;
   onClose: () => void;
 }) {
   const t = useTranslations("dashboard.toolShell.address");
@@ -85,12 +86,14 @@ export function PublicAddress({ title, what, url, busy, extra, onTurn, onClose }
                 <ExternalLink className="h-4 w-4" aria-hidden="true" />
                 {t("open")}
               </a>
-              <button type="button" disabled={busy} onClick={() => (closing ? onTurn(false) : setClosing(true))} data-testid="public-address-off" className="btn-quiet">
-                {closing ? t("sureOff") : t("off")}
-              </button>
+              {onTurn && (
+                <button type="button" disabled={busy} onClick={() => (closing ? onTurn(false) : setClosing(true))} data-testid="public-address-off" className="btn-quiet">
+                  {closing ? t("sureOff") : t("off")}
+                </button>
+              )}
             </>
           ) : (
-            <button type="button" disabled={busy} onClick={() => onTurn(true)} data-testid="public-address-on" className="btn-outline font-semibold">
+            <button type="button" disabled={busy} onClick={() => onTurn?.(true)} data-testid="public-address-on" className="btn-outline font-semibold">
               {busy ? <ThinkingIndicator size="sm" /> : <Globe className="h-4 w-4" aria-hidden="true" />}
               {t("on")}
             </button>

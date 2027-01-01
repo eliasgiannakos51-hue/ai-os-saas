@@ -215,6 +215,7 @@ console.log("\n== 5. a domain of their own, when one is set ==");
   ok("nothing deeper than a page", route("acme.ionexa.site", "/a/b").kind === "not_found");
   ok("a name nobody may have is not served", route("admin.ionexa.site", "/").kind === "not_found" && route("a.b.ionexa.site", "/").kind === "not_found");
   ok("the apex serves apps", route("ionexa.site", "/a/my-tool").kind === "pass");
+  ok("...and a site before it is published, at its signed link and its pages, and nothing else under that name", route("ionexa.site", `/preview/${"x".repeat(51)}`).kind === "pass" && route("ionexa.site", `/preview/${"x".repeat(51)}/about`).kind === "pass" && route("ionexa.site", "/preview/x").kind === "not_found" && route("ionexa.site", `/preview/${"x".repeat(51)}/a/b`).kind === "not_found" && route("acme.ionexa.site", `/preview/${"x".repeat(51)}`).kind === "not_found");
   ok("...and nothing else", route("ionexa.site", "/").kind === "not_found" && route("ionexa.site", "/dashboard/overview").kind === "not_found");
 
   const req = (url, host) => ({ url, headers: { get: (n) => (n === "host" ? host : null) } });
@@ -284,7 +285,7 @@ console.log("\n== 6. on that domain, the app's own narrow CSP does not override 
   delete process.env.PUBLISHED_SITE_DOMAIN;
   const withoutDomain = await config.default.headers();
   ok("no domain configured: the rule has no `missing` clause, same as before this fix",
-    withoutDomain.length === 1 && !("missing" in withoutDomain[0]) && withoutDomain[0].source === "/((?!s/|a/).*)");
+    withoutDomain.length === 1 && !("missing" in withoutDomain[0]) && withoutDomain[0].source === "/((?!s/|a/|preview/).*)");
 
   process.env.PUBLISHED_SITE_DOMAIN = "ionexa.site";
   const withDomain = await config.default.headers();

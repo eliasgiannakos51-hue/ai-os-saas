@@ -109,6 +109,7 @@ export default async function WebsiteBuilderPage(
         initialBrief={readExampleParam(searchParams.brief)}
         initialOpenId={wanted}
         translate={await isFeatureOn("translate", user)}
+        stage={await isFeatureOn("site-stage", user)}
         initialProjectId={projectId}
       />
     </div>

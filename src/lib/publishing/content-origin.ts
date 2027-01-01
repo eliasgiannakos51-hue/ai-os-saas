@@ -86,6 +86,8 @@ export function routeContentHost(host: string | null, pathname: string, domain: 
   const d = domain as string;
   if (FORM_ENDPOINT.test(pathname)) return { kind: "pass" };
   if (h === d) {
+    // And a site before it is published, at its signed link (lib/publishing/preview-link.ts).
+    if (/^\/preview\/[\w-]{51}(?:\/[a-z0-9-]{1,40})?\/?$/.test(pathname)) return { kind: "pass" };
     // The apex carries apps, at /a/<name> and nothing below it.
     const m = /^\/a\/([^/]+)\/?$/.exec(pathname);
     return m && validateSubdomain(m[1]).ok ? { kind: "pass" } : { kind: "not_found" };

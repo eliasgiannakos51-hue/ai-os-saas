@@ -1976,7 +1976,34 @@
           "ownPhoto": "Eigenes Foto"
         }
       },
-      "shortPlaceholder": "Beschreib die Website, die du willst…"
+      "shortPlaceholder": "Beschreib die Website, die du willst…",
+      "stage": {
+        "preview": "Vorschau-Link",
+        "previewNote": "Wer diesen Link hat, sieht die Website so, wie du gerade daran arbeitest, bis {day}. Sie ist nicht veröffentlicht, und keine Suchmaschine zeigt sie.",
+        "previewFailed": "Der Link konnte nicht erstellt werden. Versuch es noch einmal.",
+        "noPreview": "Vorschau-Links sind noch nicht eingerichtet.",
+        "moves": "Die ganze Website bewegt sich jetzt. Rückgängig nimmt es zurück.",
+        "partMoves": "„{name}“ bewegt sich jetzt. Rückgängig nimmt es zurück.",
+        "still": "Es bewegt sich nichts mehr.",
+        "moveFailed": "Das hat nicht geklappt. Die Website ist wie vorher.",
+        "moveAll": "Wie sich die ganze Website bewegt",
+        "movePart": "Wie sich „{name}“ bewegt",
+        "looking": "Wird auf Handy und Computer angesehen…",
+        "fine": "Auf Handy und Computer angesehen: alles gut.",
+        "foundTitle": "{count, plural, one {Eine Sache} other {# Sachen}} vor dem Veröffentlichen ansehen",
+        "found": {
+          "sideways": "Etwas ist breiter als der Bildschirm: „{what}“.",
+          "contrast": "{count, plural, one {# Text ist} other {# Texte sind}} auf dem Hintergrund schlecht lesbar: „{what}“.",
+          "pictures": "{count, plural, one {# Bild lädt} other {# Bilder laden}} nicht: „{what}“.",
+          "links": "{count, plural, one {# Link führt} other {# Links führen}} ins Leere: „{what}“.",
+          "errors": "Der eigene Code der Seite bricht mit einem Fehler ab.",
+          "heavy": "Sie wiegt {size} MB, das ist auf dem Handy langsam."
+        },
+        "onPhone": "Auf dem Handy.",
+        "onComputer": "Am Computer.",
+        "fix": "In Ordnung bringen",
+        "fixing": "Bring in Ordnung, was gefunden wurde."
+      }
     },
     "marketplace": {
       "title": "Fertige Helfer",

@@ -41,7 +41,7 @@ export function BrowserFrame({
       {chrome === "address" ? (
         <div className="browser-frame-address">
           <Shield className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-          <span data-testid="site-browser-address" className="min-w-0 flex-1 truncate">
+          <span data-testid="site-browser-address" {...(liveAddress ? { dir: "ltr" as const } : {})} className="min-w-0 flex-1 truncate text-start">
             {liveAddress ? shownAddress(liveAddress) : address}
           </span>
         </div>

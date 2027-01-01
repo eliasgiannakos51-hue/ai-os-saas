@@ -3,12 +3,20 @@
  * σελίδα. Ο πελάτης γράφει σχόλια χωρίς λογαριασμό. Τα σχόλια γίνονται αλλαγές με ένα πάτημα»).
  * What the screen, the routes and the tests share. Pure.
  */
-export const CLIENT_KINDS = ["document", "slides", "posts", "image"] as const;
+export const CLIENT_KINDS = ["document", "slides", "posts", "image", "chat", "dashboard", "sheet"] as const;
 export type ClientKind = (typeof CLIENT_KINDS)[number];
+/**
+ * ONLY TO BE SEEN (docs/QUEUE.md PAR-20 and DB49.5; the switch "view-link"): a talk, a dashboard and a
+ * sheet have nobody's approval to ask for, so their page carries no form and takes no comment.
+ */
+export const VIEW_ONLY = ["chat", "dashboard", "sheet"] as const;
+export const isViewOnly = (kind: ClientKind): kind is (typeof VIEW_ONLY)[number] => (VIEW_ONLY as readonly string[]).includes(kind);
+/** What one page shows at most, and says when there is more. */
+export const MOST_MESSAGES = 300, MOST_SHEET_ROWS = 500, MOST_SHEET_COLUMNS = 40;
 export const isClientKind = (v: unknown): v is ClientKind => typeof v === "string" && (CLIENT_KINDS as readonly string[]).includes(v);
 
 /** Where each opens for its owner: what the bell and the morning note lead to. */
-export const CLIENT_HOME: Record<ClientKind, string> = { document: "/dashboard/documents?record=", slides: "/dashboard/presentations?record=", posts: "/dashboard/posts?record=", image: "/dashboard/images?record=" };
+export const CLIENT_HOME: Record<ClientKind, string> = { document: "/dashboard/documents?record=", slides: "/dashboard/presentations?record=", posts: "/dashboard/posts?record=", image: "/dashboard/images?record=", chat: "/dashboard/chat?c=", dashboard: "/dashboard/dashboards?record=", sheet: "/dashboard/sheets?record=" };
 
 export const LINK_TOKEN = /^[A-Za-z0-9_-]{32}$/;
 export const ITEM_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

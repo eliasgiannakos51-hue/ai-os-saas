@@ -58,12 +58,17 @@ const LOCALE_ALLOWED = new Set([
   // The cards of the Chat (2027-01-01): words that are the same in both languages, and the
   // price on «Διάβασέ το», which is a number and the product's own «credits».
   "el:voice.reading.price",
-  "fr:dashboard.chat.blocks.minutes",
-  "fr:dashboard.chat.keep.document",
-  "fr:dashboard.chat.keep.words.minutes",
-  "fr:dashboard.chat.keep.words.note",
-  "fr:dashboard.chat.keep.words.question",
-  "de:dashboard.chat.keep.words.label",
+  // The page behind a link that is only seen (2027-01-01): the tool is called Dashboards in these languages too, and a conversation is a conversation in French.
+  "el:clientLink.page.kinds.dashboard",
+  "de:clientLink.page.kinds.dashboard",
+  "it:clientLink.page.kinds.dashboard",
+  "fr:clientLink.page.kinds.chat",
+  "fr:answerBlocks.minutes",
+  "fr:answerBlocks.keep.document",
+  "fr:answerBlocks.keep.words.minutes",
+  "fr:answerBlocks.keep.words.note",
+  "fr:answerBlocks.keep.words.question",
+  "de:answerBlocks.keep.words.label",
   // Rebuild (2027-01-01): «Phase 1» is the word in both.
   "fr:dashboard.rebuild.stage.phase",
   "de:dashboard.rebuild.stage.phase",

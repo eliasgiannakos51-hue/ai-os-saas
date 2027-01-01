@@ -1622,7 +1622,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     charges: false,
     notSold: "Not sold and not reachable: the button is not drawn and the address answers 404 for anyone the switch 'client-link' is not open to, which starts with the owner and the test account.",
     enforcedIn: "src/app/api/client-links/route.ts",
-    enforcedSymbol: 'if (!(await isFeatureOn("client-link", user)))',
+    enforcedSymbol: "if (!(await linkIsOpen(kind, user)))",
     cell: () => ({ type: "cross" }),
   },
   {

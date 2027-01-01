@@ -87,6 +87,7 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
     // does. The gate caught both, which is the only reason they are right
     // here.
     namespaces: [
+      "answerBlocks",
       "achievements",
       // Directive 42's admin dashboard: every tab (users/costs/revenue/
       // auditLog) and its three modals (credit-adjust, refund, suspend)
@@ -279,7 +280,8 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
     // "clientLink" and "presentations" are a result on its customer's page
     // (src/app/c/[token]/page.tsx) and the slide drawn there by the tool's own component (2027-01-01);
     // "reports" is the form of src/app/report/page.tsx.
-    namespaces: ["auth", "cardDesk", "clientLink", "common", "contact", "cookies", "landing", "language", "presentations", "pricing", "reports", "suspended"],
+    // "answerBlocks" is a drawing or a card in a talk somebody was given to read (2027-01-01);
+    namespaces: ["answerBlocks", "auth", "cardDesk", "clientLink", "common", "contact", "cookies", "landing", "language", "presentations", "pricing", "reports", "suspended"],
     unbounded: 0,
   },
 ];

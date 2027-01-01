@@ -1634,50 +1634,6 @@
       "selectOne": "Sélectionner « {title} »",
       "chart": {
         "cardTitle": "Comment cela a été calculé"
-      },
-      "blocks": {
-        "drawing": "Je le dessine…",
-        "broken": "Ce dessin n’a pas abouti. Demandez-le à nouveau.",
-        "done": "{done} sur {all} faits",
-        "servings": "Portions",
-        "fewer": "Moins de portions",
-        "more": "Plus de portions",
-        "people": "{count, plural, one {# portion} other {# portions}}",
-        "minutes": "{count, plural, one {# minute} other {# minutes}}",
-        "score": "Vous avez trouvé {right} sur {all}.",
-        "again": "Recommencer",
-        "question": "Question {at} sur {all}",
-        "right": "Exact.",
-        "wrong": "Ce n’est pas celle-là.",
-        "next": "Suivante",
-        "finish": "Voir le résultat"
-      },
-      "keep": {
-        "label": "Le garder en",
-        "document": "Document",
-        "slides": "Présentation",
-        "sheet": "Tableau",
-        "open": "Ouvrir : {name}",
-        "failed": "Il n’a pas été gardé. Réessayez.",
-        "tooMany": "C’est beaucoup en une heure. Réessayez dans un moment.",
-        "words": {
-          "servings": "Portions",
-          "minutes": "Minutes",
-          "amount": "Quantité",
-          "unit": "Unité",
-          "ingredient": "Ingrédients",
-          "step": "Étapes",
-          "when": "Quand",
-          "what": "Quoi",
-          "note": "Note",
-          "question": "Question",
-          "answer": "Réponses",
-          "from": "De",
-          "to": "Vers",
-          "label": "Nom",
-          "value": "Valeur",
-          "source": "Du fichier"
-        }
       }
     },
     "create": {
@@ -11266,7 +11222,10 @@
         "document": "Document",
         "slides": "Présentation",
         "posts": "Publications",
-        "image": "Images"
+        "image": "Images",
+        "chat": "Conversation",
+        "dashboard": "Tableau de bord",
+        "sheet": "Feuille de calcul"
       },
       "part": "Partie {n}",
       "picture": "Image {n}",
@@ -11314,6 +11273,19 @@
     "bell": {
       "comment": "Commentaire d’un client : {who}",
       "approved": "Validé : {who}"
+    },
+    "view": {
+      "title": "Un lien pour le consulter",
+      "whyChat": "Toute personne qui a le lien lit ce qui a été écrit jusqu’ici, sans compte. Ce que tu écris ensuite n’est pas ajouté. Tes fichiers et ta mémoire ne sont pas montrés. Vérifie d’abord qu’il n’y a rien de personnel.",
+      "whyDashboard": "Toute personne qui a le lien voit les chiffres et les graphiques, à jour à chaque fois. Les données derrière ne sont pas montrées.",
+      "whySheet": "Toute personne qui a le lien voit toutes les feuilles, à jour à chaque fois. Les formules ne sont pas montrées, seulement leurs résultats. Personne ne peut rien modifier.",
+      "open": "Le voir comme les autres",
+      "until": "Il montre ce qui a été écrit jusqu’au {when}.",
+      "now": "Ajouter la suite",
+      "removeSure": "Appuie encore : le lien ne s’ouvrira plus",
+      "more": "et {count, plural, one {# de plus} other {# de plus}}",
+      "cut": "La conversation est plus longue ; en voici le début.",
+      "byAi": "Les réponses ont été écrites par une IA et peuvent contenir des erreurs."
     }
   },
   "reports": {
@@ -11665,5 +11637,49 @@
     "wrongAmount": "Écris le montant, par exemple 24,50.",
     "wrongDay": "Choisis le jour indiqué sur le reçu.",
     "wrongWhat": "Écris ce que c’était."
+  },
+  "answerBlocks": {
+    "drawing": "Je le dessine…",
+    "broken": "Ce dessin n’a pas abouti. Demandez-le à nouveau.",
+    "done": "{done} sur {all} faits",
+    "servings": "Portions",
+    "fewer": "Moins de portions",
+    "more": "Plus de portions",
+    "people": "{count, plural, one {# portion} other {# portions}}",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "score": "Vous avez trouvé {right} sur {all}.",
+    "again": "Recommencer",
+    "question": "Question {at} sur {all}",
+    "right": "Exact.",
+    "wrong": "Ce n’est pas celle-là.",
+    "next": "Suivante",
+    "finish": "Voir le résultat",
+    "keep": {
+      "label": "Le garder en",
+      "document": "Document",
+      "slides": "Présentation",
+      "sheet": "Tableau",
+      "open": "Ouvrir : {name}",
+      "failed": "Il n’a pas été gardé. Réessayez.",
+      "tooMany": "C’est beaucoup en une heure. Réessayez dans un moment.",
+      "words": {
+        "servings": "Portions",
+        "minutes": "Minutes",
+        "amount": "Quantité",
+        "unit": "Unité",
+        "ingredient": "Ingrédients",
+        "step": "Étapes",
+        "when": "Quand",
+        "what": "Quoi",
+        "note": "Note",
+        "question": "Question",
+        "answer": "Réponses",
+        "from": "De",
+        "to": "Vers",
+        "label": "Nom",
+        "value": "Valeur",
+        "source": "Du fichier"
+      }
+    }
   }
 }

@@ -1634,50 +1634,6 @@
       "selectOne": "Select {title}",
       "chart": {
         "cardTitle": "How this was computed"
-      },
-      "blocks": {
-        "drawing": "Drawing it…",
-        "broken": "This drawing did not come out right. Ask for it again.",
-        "done": "{done} of {all} done",
-        "servings": "Servings",
-        "fewer": "Fewer servings",
-        "more": "More servings",
-        "people": "{count, plural, one {# serving} other {# servings}}",
-        "minutes": "{count, plural, one {# minute} other {# minutes}}",
-        "score": "You got {right} of {all} right.",
-        "again": "Try again",
-        "question": "Question {at} of {all}",
-        "right": "Correct.",
-        "wrong": "Not this one.",
-        "next": "Next",
-        "finish": "See the result"
-      },
-      "keep": {
-        "label": "Keep it as",
-        "document": "Document",
-        "slides": "Slides",
-        "sheet": "Sheet",
-        "open": "Open: {name}",
-        "failed": "It was not kept. Try again.",
-        "tooMany": "That is a lot in one hour. Try again in a little while.",
-        "words": {
-          "servings": "Servings",
-          "minutes": "Minutes",
-          "amount": "Amount",
-          "unit": "Unit",
-          "ingredient": "Ingredient",
-          "step": "Steps",
-          "when": "When",
-          "what": "What",
-          "note": "Note",
-          "question": "Question",
-          "answer": "Answers",
-          "from": "From",
-          "to": "To",
-          "label": "Name",
-          "value": "Value",
-          "source": "From the file"
-        }
       }
     },
     "create": {
@@ -11213,7 +11169,10 @@
         "document": "Document",
         "slides": "Presentation",
         "posts": "Posts",
-        "image": "Pictures"
+        "image": "Pictures",
+        "chat": "Conversation",
+        "dashboard": "Dashboard",
+        "sheet": "Sheet"
       },
       "part": "Part {n}",
       "picture": "Picture {n}",
@@ -11261,6 +11220,19 @@
     "bell": {
       "comment": "A customer’s comment: {who}",
       "approved": "Approved: {who}"
+    },
+    "view": {
+      "title": "A link to view it",
+      "whyChat": "Anyone with the link reads what was written until now, without an account. What you write later is not added. Your files and your memory are not shown. Check first whether you wrote anything private.",
+      "whyDashboard": "Anyone with the link sees the numbers and charts, as they are each time. The data behind them is not shown.",
+      "whySheet": "Anyone with the link sees every tab, as it is each time. Formulas are not shown, only their results. Nobody can change anything.",
+      "open": "See it as others do",
+      "until": "It shows what was written until {when}.",
+      "now": "Add what came after",
+      "removeSure": "Press again: the link stops opening",
+      "more": "and {count, plural, one {# more} other {# more}}",
+      "cut": "The conversation is longer; this is its beginning.",
+      "byAi": "The answers were written by AI and may contain mistakes."
     }
   },
   "reports": {
@@ -11612,5 +11584,49 @@
     "wrongAmount": "Write the amount, for example 24.50.",
     "wrongDay": "Choose the day that the receipt says.",
     "wrongWhat": "Write what it was."
+  },
+  "answerBlocks": {
+    "drawing": "Drawing it…",
+    "broken": "This drawing did not come out right. Ask for it again.",
+    "done": "{done} of {all} done",
+    "servings": "Servings",
+    "fewer": "Fewer servings",
+    "more": "More servings",
+    "people": "{count, plural, one {# serving} other {# servings}}",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "score": "You got {right} of {all} right.",
+    "again": "Try again",
+    "question": "Question {at} of {all}",
+    "right": "Correct.",
+    "wrong": "Not this one.",
+    "next": "Next",
+    "finish": "See the result",
+    "keep": {
+      "label": "Keep it as",
+      "document": "Document",
+      "slides": "Slides",
+      "sheet": "Sheet",
+      "open": "Open: {name}",
+      "failed": "It was not kept. Try again.",
+      "tooMany": "That is a lot in one hour. Try again in a little while.",
+      "words": {
+        "servings": "Servings",
+        "minutes": "Minutes",
+        "amount": "Amount",
+        "unit": "Unit",
+        "ingredient": "Ingredient",
+        "step": "Steps",
+        "when": "When",
+        "what": "What",
+        "note": "Note",
+        "question": "Question",
+        "answer": "Answers",
+        "from": "From",
+        "to": "To",
+        "label": "Name",
+        "value": "Value",
+        "source": "From the file"
+      }
+    }
   }
 }

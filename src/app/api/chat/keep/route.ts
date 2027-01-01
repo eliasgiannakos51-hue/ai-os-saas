@@ -28,7 +28,7 @@ export async function POST(request: Request) {
     const text = await request.text(), body = text.length <= 60_000 ? (JSON.parse(text) as { as?: unknown; block?: unknown; chart?: unknown; locale?: unknown }) : null;
     const as = (KEEP_AS as readonly unknown[]).includes(body?.as) ? (body!.as as KeepAs) : null, block = parseAnswerBlock(body?.block), chart = block ? null : readAnswerChart(body?.chart);
     if (!as || (!block && !chart)) return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });
-    const what: Kept = block ? { block } : { chart: chart! }, locale = SUPPORTED_LOCALES.find((l) => l === body?.locale) ?? "en", say = emailTranslator(locale), w = (k: string) => say(`dashboard.chat.keep.words.${k}`);
+    const what: Kept = block ? { block } : { chart: chart! }, locale = SUPPORTED_LOCALES.find((l) => l === body?.locale) ?? "en", say = emailTranslator(locale), w = (k: string) => say(`answerBlocks.keep.words.${k}`);
     const words: KeepWords = { servings: w("servings"), minutes: w("minutes"), amount: w("amount"), unit: w("unit"), ingredient: w("ingredient"), step: w("step"), when: w("when"), what: w("what"), note: w("note"), question: w("question"), answer: w("answer"), from: w("from"), to: w("to"), label: w("label"), value: w("value"), source: w("source") };
     const title = keptTitle(what).slice(0, 120);
     const made =

@@ -18,6 +18,7 @@ import { CostEstimateHint } from "@/components/credits/cost-estimate";
 import { useCostEstimate } from "@/components/credits/use-cost-estimate";
 import { SheetGrid, type GridSelection } from "@/components/sheets/sheet-grid";
 import { FormulaSays, SelectionSums, SheetChart } from "@/components/sheets/sheet-side";
+import { ClientLinkMenu } from "@/components/client-link/client-link-menu";
 import { useWorkbook } from "@/components/sheets/use-workbook";
 import { useOpenRecord } from "@/lib/use-open-record";
 import { WorkController, stopWork } from "@/lib/work/client";
@@ -43,7 +44,7 @@ const ACCEPT = ".xlsx,.csv,.tsv,.txt";
 const AT = (row: number, col: number): GridSelection => { const at = { row, col }; return { anchor: at, focus: at }; };
 type Copied = { text: string; cells: string[][]; row: number; col: number };
 
-export function SheetsStage({ openId }: { openId: string | null }) {
+export function SheetsStage({ openId, link = false }: { openId: string | null; link?: boolean }) {
   const t = useTranslations("dashboard.sheets.stage"), tOld = useTranslations("dashboard.sheets"), tNames = useTranslations("dashboard.tools.names"), tShell = useTranslations("dashboard.toolShell");
   const locale = useLocale(), editor = useEditorShell(), router = useRouter(), { addToast } = useToast(), { refresh } = useCredits(), relative = useFormatRelativeTime();
   const comma = useMemo(() => writesComma(locale), [locale]);
@@ -298,6 +299,7 @@ export function SheetsStage({ openId }: { openId: string | null }) {
     title, status, primary, panel,
     actions: (
       <>
+        {link && book.id && full && <ClientLinkMenu kind="sheet" id={book.id} before={book.save} disabled={busy !== null} />}
         {book.id && <VersionsMenu tool="sheets" id={book.id} before={book.save} onRestored={(content) => { if (book.id) { book.load(content as Books, { id: book.id, keep: false }); goTo(sheetsSeen(content as Books)[0] ?? 1); } }} disabled={busy !== null} />}
         <MoreMenu label={t("sendTo")} backLabel={tShell("editor.more")} testId="sheets-send" icon={<Share2 className={icon} aria-hidden="true" />} items={[
           { id: "analyze", label: t("toAnalyze"), icon: <ChartPie className={icon} aria-hidden="true" />, onSelect: () => void sendOn("analyze"), disabled: !full || busy !== null, testId: "sheets-to-analyze" },

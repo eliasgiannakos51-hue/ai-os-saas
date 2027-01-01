@@ -1,6 +1,6 @@
 # The first run — de
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **708 strings**. The whole product is 9240, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **708 strings**. The whole product is 9254, which is why this file exists.
 
 **Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 405 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
@@ -4160,133 +4160,133 @@ Suche...
 
 ({step}/{total})
 
-**`dashboard.chat.blocks.again`**
+**`answerBlocks.again`**
 
 > EN — Try again
 
 Noch einmal
 
-**`dashboard.chat.blocks.broken`**
+**`answerBlocks.broken`**
 
 > EN — This drawing did not come out right. Ask for it again.
 
 Diese Zeichnung ist nicht gelungen. Frag noch einmal danach.
 
-**`dashboard.chat.blocks.done`**
+**`answerBlocks.done`**
 
 > EN — {done} of {all} done
 
 {done} von {all} erledigt
 
-**`dashboard.chat.blocks.drawing`**
+**`answerBlocks.drawing`**
 
 > EN — Drawing it…
 
 Ich zeichne es…
 
-**`dashboard.chat.blocks.fewer`**
+**`answerBlocks.fewer`**
 
 > EN — Fewer servings
 
 Weniger Portionen
 
-**`dashboard.chat.blocks.finish`**
+**`answerBlocks.finish`**
 
 > EN — See the result
 
 Ergebnis ansehen
 
-**`dashboard.chat.blocks.minutes`**
+**`answerBlocks.minutes`**
 
 > EN — {count, plural, one {# minute} other {# minutes}}
 
 {count, plural, one {# Minute} other {# Minuten}}
 
-**`dashboard.chat.blocks.more`**
+**`answerBlocks.more`**
 
 > EN — More servings
 
 Mehr Portionen
 
-**`dashboard.chat.blocks.next`**
+**`answerBlocks.next`**
 
 > EN — Next
 
 Weiter
 
-**`dashboard.chat.blocks.people`**
+**`answerBlocks.people`**
 
 > EN — {count, plural, one {# serving} other {# servings}}
 
 {count, plural, one {# Portion} other {# Portionen}}
 
-**`dashboard.chat.blocks.question`**
+**`answerBlocks.question`**
 
 > EN — Question {at} of {all}
 
 Frage {at} von {all}
 
-**`dashboard.chat.blocks.right`**
+**`answerBlocks.right`**
 
 > EN — Correct.
 
 Richtig.
 
-**`dashboard.chat.blocks.score`**
+**`answerBlocks.score`**
 
 > EN — You got {right} of {all} right.
 
 Du hast {right} von {all} richtig.
 
-**`dashboard.chat.blocks.servings`**
+**`answerBlocks.servings`**
 
 > EN — Servings
 
 Portionen
 
-**`dashboard.chat.blocks.wrong`**
+**`answerBlocks.wrong`**
 
 > EN — Not this one.
 
 Diese nicht.
 
-**`dashboard.chat.keep.document`**
+**`answerBlocks.keep.document`**
 
 > EN — Document
 
 Dokument
 
-**`dashboard.chat.keep.failed`**
+**`answerBlocks.keep.failed`**
 
 > EN — It was not kept. Try again.
 
 Es wurde nicht behalten. Versuch es noch einmal.
 
-**`dashboard.chat.keep.label`**
+**`answerBlocks.keep.label`**
 
 > EN — Keep it as
 
 Behalten als
 
-**`dashboard.chat.keep.open`**
+**`answerBlocks.keep.open`**
 
 > EN — Open: {name}
 
 Öffnen: {name}
 
-**`dashboard.chat.keep.sheet`**
+**`answerBlocks.keep.sheet`**
 
 > EN — Sheet
 
 Tabelle
 
-**`dashboard.chat.keep.slides`**
+**`answerBlocks.keep.slides`**
 
 > EN — Slides
 
 Präsentation
 
-**`dashboard.chat.keep.tooMany`**
+**`answerBlocks.keep.tooMany`**
 
 > EN — That is a lot in one hour. Try again in a little while.
 

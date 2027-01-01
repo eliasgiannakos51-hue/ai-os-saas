@@ -1,6 +1,6 @@
 # The first run — ja
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **708 strings**. The whole product is 9240, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **708 strings**. The whole product is 9254, which is why this file exists.
 
 **Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 405 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
@@ -4160,133 +4160,133 @@ AI に質問
 
 （{step}/{total}）
 
-**`dashboard.chat.blocks.again`**
+**`answerBlocks.again`**
 
 > EN — Try again
 
 もう一度
 
-**`dashboard.chat.blocks.broken`**
+**`answerBlocks.broken`**
 
 > EN — This drawing did not come out right. Ask for it again.
 
 この図はうまく描けませんでした。もう一度お試しください。
 
-**`dashboard.chat.blocks.done`**
+**`answerBlocks.done`**
 
 > EN — {done} of {all} done
 
 {all} 件中 {done} 件完了
 
-**`dashboard.chat.blocks.drawing`**
+**`answerBlocks.drawing`**
 
 > EN — Drawing it…
 
 描いています…
 
-**`dashboard.chat.blocks.fewer`**
+**`answerBlocks.fewer`**
 
 > EN — Fewer servings
 
 人数を減らす
 
-**`dashboard.chat.blocks.finish`**
+**`answerBlocks.finish`**
 
 > EN — See the result
 
 結果を見る
 
-**`dashboard.chat.blocks.minutes`**
+**`answerBlocks.minutes`**
 
 > EN — {count, plural, one {# minute} other {# minutes}}
 
 {count, plural, other {# 分}}
 
-**`dashboard.chat.blocks.more`**
+**`answerBlocks.more`**
 
 > EN — More servings
 
 人数を増やす
 
-**`dashboard.chat.blocks.next`**
+**`answerBlocks.next`**
 
 > EN — Next
 
 次へ
 
-**`dashboard.chat.blocks.people`**
+**`answerBlocks.people`**
 
 > EN — {count, plural, one {# serving} other {# servings}}
 
 {count, plural, other {# 人分}}
 
-**`dashboard.chat.blocks.question`**
+**`answerBlocks.question`**
 
 > EN — Question {at} of {all}
 
 {all} 問中 {at} 問目
 
-**`dashboard.chat.blocks.right`**
+**`answerBlocks.right`**
 
 > EN — Correct.
 
 正解です。
 
-**`dashboard.chat.blocks.score`**
+**`answerBlocks.score`**
 
 > EN — You got {right} of {all} right.
 
 {all} 問中 {right} 問正解です。
 
-**`dashboard.chat.blocks.servings`**
+**`answerBlocks.servings`**
 
 > EN — Servings
 
 人数
 
-**`dashboard.chat.blocks.wrong`**
+**`answerBlocks.wrong`**
 
 > EN — Not this one.
 
 これではありません。
 
-**`dashboard.chat.keep.document`**
+**`answerBlocks.keep.document`**
 
 > EN — Document
 
 文書
 
-**`dashboard.chat.keep.failed`**
+**`answerBlocks.keep.failed`**
 
 > EN — It was not kept. Try again.
 
 保存できませんでした。もう一度お試しください。
 
-**`dashboard.chat.keep.label`**
+**`answerBlocks.keep.label`**
 
 > EN — Keep it as
 
 保存する形式
 
-**`dashboard.chat.keep.open`**
+**`answerBlocks.keep.open`**
 
 > EN — Open: {name}
 
 開く：{name}
 
-**`dashboard.chat.keep.sheet`**
+**`answerBlocks.keep.sheet`**
 
 > EN — Sheet
 
 シート
 
-**`dashboard.chat.keep.slides`**
+**`answerBlocks.keep.slides`**
 
 > EN — Slides
 
 スライド
 
-**`dashboard.chat.keep.tooMany`**
+**`answerBlocks.keep.tooMany`**
 
 > EN — That is a lot in one hour. Try again in a little while.
 

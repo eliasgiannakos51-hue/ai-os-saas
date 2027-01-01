@@ -7,7 +7,7 @@ import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { SlideCanvas } from "@/components/presentations/slide-canvas";
 import { loadPicture, pictureFont } from "@/lib/images/load-picture";
 import { drawLayers } from "@/lib/images/layers";
-import { MOST_COMMENT, MOST_NAME, commentsOf, type Comment } from "@/lib/client-link/rules";
+import { MOST_COMMENT, MOST_NAME, commentsOf, type ClientKind, type Comment, type VIEW_ONLY } from "@/lib/client-link/rules";
 import type { Approval, SharedItem, SharedPart } from "@/lib/client-link/store";
 
 const NAME_KEPT = "ionexa-client-name";
@@ -45,7 +45,7 @@ function Picture({ part, token, label }: { part: Extract<SharedPart, { is: "pict
  * it, and «I approve it». No account, no menu and nothing of Ionexa's between them and it. The
  * words of everybody who has the address are on it, as on a paper that goes round.
  */
-export function ClientPageView({ token, item, kind, first, firstApproved, mark }: { token: string; item: SharedItem; kind: "document" | "slides" | "posts" | "image"; first: Comment[]; firstApproved: Approval; mark: string }) {
+export function ClientPageView({ token, item, kind, first, firstApproved, mark }: { token: string; item: SharedItem; kind: Exclude<ClientKind, (typeof VIEW_ONLY)[number]>; first: Comment[]; firstApproved: Approval; mark: string }) {
   const t = useTranslations("clientLink.page"), locale = useLocale();
   const [comments, setComments] = useState(first), [approved, setApproved] = useState(firstApproved), [open, setOpen] = useState<string | null>(null);
   const [name, setName] = useState(""), [words, setWords] = useState(""), [trap, setTrap] = useState(""), [busy, setBusy] = useState(false), [wrong, setWrong] = useState("");

@@ -175,6 +175,7 @@ export default async function ChatPage(
         // THE SWITCH "chat-work-area" (MASTER Μέρος 13 Β): the work area
         // beside the conversation, for you and the test account first.
         workArea={await isFeatureOn("chat-work-area", user)}
+        link={await isFeatureOn("view-link", user)}
         // THE SWITCH "chat-opens-tools" (package 7): «φτιάξε μου site»
         // opens the Site beside the conversation.
         opensTools={opensTools}

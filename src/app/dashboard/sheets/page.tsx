@@ -47,7 +47,7 @@ export default async function SheetsPage(props: { searchParams: Promise<{ record
   }
 
   // The whole tool (docs/QUEUE.md SH1), before the switch "sheets-stage" is open to everyone.
-  if (await isFeatureOn("sheets-stage", user)) return <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]"><SheetsStage openId={readRequestedId((await props.searchParams).record)} /></div>;
+  if (await isFeatureOn("sheets-stage", user)) return <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]"><SheetsStage openId={readRequestedId((await props.searchParams).record)} link={await isFeatureOn("view-link", user)} /></div>;
 
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">

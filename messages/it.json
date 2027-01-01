@@ -1634,50 +1634,6 @@
       "selectOne": "Seleziona «{title}»",
       "chart": {
         "cardTitle": "Come è stato calcolato"
-      },
-      "blocks": {
-        "drawing": "Lo sto disegnando…",
-        "broken": "Questo disegno non è riuscito. Chiedilo di nuovo.",
-        "done": "{done} di {all} fatti",
-        "servings": "Porzioni",
-        "fewer": "Meno porzioni",
-        "more": "Più porzioni",
-        "people": "{count, plural, one {# porzione} other {# porzioni}}",
-        "minutes": "{count, plural, one {# minuto} other {# minuti}}",
-        "score": "Ne hai indovinate {right} su {all}.",
-        "again": "Di nuovo",
-        "question": "Domanda {at} di {all}",
-        "right": "Giusto.",
-        "wrong": "Non è questa.",
-        "next": "Avanti",
-        "finish": "Vedi il risultato"
-      },
-      "keep": {
-        "label": "Tienilo come",
-        "document": "Documento",
-        "slides": "Presentazione",
-        "sheet": "Foglio",
-        "open": "Apri: {name}",
-        "failed": "Non è stato salvato. Riprova.",
-        "tooMany": "Sono tanti in un’ora. Riprova tra poco.",
-        "words": {
-          "servings": "Porzioni",
-          "minutes": "Minuti",
-          "amount": "Quantità",
-          "unit": "Unità",
-          "ingredient": "Ingredienti",
-          "step": "Passaggi",
-          "when": "Quando",
-          "what": "Cosa",
-          "note": "Nota",
-          "question": "Domanda",
-          "answer": "Risposte",
-          "from": "Da",
-          "to": "A",
-          "label": "Nome",
-          "value": "Valore",
-          "source": "Dal file"
-        }
       }
     },
     "create": {
@@ -11266,7 +11222,10 @@
         "document": "Documento",
         "slides": "Presentazione",
         "posts": "Post",
-        "image": "Immagini"
+        "image": "Immagini",
+        "chat": "Conversazione",
+        "dashboard": "Dashboard",
+        "sheet": "Foglio"
       },
       "part": "Parte {n}",
       "picture": "Immagine {n}",
@@ -11314,6 +11273,19 @@
     "bell": {
       "comment": "Commento di un cliente: {who}",
       "approved": "Approvato: {who}"
+    },
+    "view": {
+      "title": "Un link per vederlo",
+      "whyChat": "Chi ha il link legge quanto scritto finora, senza account. Quello che scrivi dopo non si aggiunge. I tuoi file e la tua memoria non si vedono. Controlla prima se c’è qualcosa di personale.",
+      "whyDashboard": "Chi ha il link vede i numeri e i grafici, aggiornati ogni volta. I dati dietro non si vedono.",
+      "whySheet": "Chi ha il link vede tutti i fogli, aggiornati ogni volta. Le formule non si vedono, solo i risultati. Nessuno può cambiare nulla.",
+      "open": "Vedilo come gli altri",
+      "until": "Mostra quanto scritto fino a {when}.",
+      "now": "Aggiungi il seguito",
+      "removeSure": "Premi di nuovo: il link non si aprirà più",
+      "more": "e {count, plural, one {# altro} other {altri #}}",
+      "cut": "La conversazione è più lunga; questo è l’inizio.",
+      "byAi": "Le risposte sono scritte da un’AI e possono contenere errori."
     }
   },
   "reports": {
@@ -11665,5 +11637,49 @@
     "wrongAmount": "Scrivi l’importo, per esempio 24,50.",
     "wrongDay": "Scegli il giorno scritto sulla ricevuta.",
     "wrongWhat": "Scrivi che cos’era."
+  },
+  "answerBlocks": {
+    "drawing": "Lo sto disegnando…",
+    "broken": "Questo disegno non è riuscito. Chiedilo di nuovo.",
+    "done": "{done} di {all} fatti",
+    "servings": "Porzioni",
+    "fewer": "Meno porzioni",
+    "more": "Più porzioni",
+    "people": "{count, plural, one {# porzione} other {# porzioni}}",
+    "minutes": "{count, plural, one {# minuto} other {# minuti}}",
+    "score": "Ne hai indovinate {right} su {all}.",
+    "again": "Di nuovo",
+    "question": "Domanda {at} di {all}",
+    "right": "Giusto.",
+    "wrong": "Non è questa.",
+    "next": "Avanti",
+    "finish": "Vedi il risultato",
+    "keep": {
+      "label": "Tienilo come",
+      "document": "Documento",
+      "slides": "Presentazione",
+      "sheet": "Foglio",
+      "open": "Apri: {name}",
+      "failed": "Non è stato salvato. Riprova.",
+      "tooMany": "Sono tanti in un’ora. Riprova tra poco.",
+      "words": {
+        "servings": "Porzioni",
+        "minutes": "Minuti",
+        "amount": "Quantità",
+        "unit": "Unità",
+        "ingredient": "Ingredienti",
+        "step": "Passaggi",
+        "when": "Quando",
+        "what": "Cosa",
+        "note": "Nota",
+        "question": "Domanda",
+        "answer": "Risposte",
+        "from": "Da",
+        "to": "A",
+        "label": "Nome",
+        "value": "Valore",
+        "source": "Dal file"
+      }
+    }
   }
 }

@@ -801,6 +801,17 @@ body {
     --body: 52 58 72;
     --muted: 92 99 114;
     --danger: 180 35 45;
+    /* What a talk, a dashboard and a sheet draw there too (components/client-link/shared-view.tsx):
+       left as the app's, a line was white on white and a code word dark on dark. */
+    --panel-hover: 232 235 240;
+    --input-bg: rgb(232 235 240);
+    --workspace: 243 244 247;
+    --success: 22 110 60;
+    --chart-1: 46 62 96;
+    --chart-2: 120 130 150;
+    --chart-3: 92 99 114;
+    --chart-4: 74 96 140;
+    --chart-5: 160 168 184;
     color-scheme: light;
   }
   /* A document on its customer's page (components/client-link/client-page.tsx). */

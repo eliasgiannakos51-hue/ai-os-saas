@@ -1,5 +1,5 @@
 -- ============================================================================
--- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (32, από 20261208000000).
+-- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (33, από 20261208000000).
 -- Επικόλλησέ το όλο στο Supabase SQL editor και πάτα Run, μία φορά.
 -- Τρέχει όλο ή τίποτα (begin … commit). Στο τέλος βγαίνει ένας πίνακας:
 -- μία γραμμή ανά migration, με «ok» δίπλα σε όσα είναι πια στη βάση.
@@ -1871,6 +1871,38 @@ create policy "select_own_business_bookings" on public.business_bookings for sel
 drop policy if exists "select_own_business_unanswered" on public.business_unanswered;
 create policy "select_own_business_unanswered" on public.business_unanswered for select using (auth.uid() = user_id);
 
+-- ───────────────────────────── 20270114000000_view_links.sql ─────────────────────────────
+-- ============================================================================
+-- A LINK THAT IS ONLY SEEN (docs/QUEUE.md PAR-20 and DB49.5; 2027-01-01): a talk
+-- with Chat, a dashboard and a sheet open at an address of their own, as a
+-- result for a customer already does (20270110000000_client_links.sql).
+-- ============================================================================
+--
+-- ONE RULE OF ONE TABLE CHANGES: which kinds client_links may name. Nothing is
+-- copied: the page is read through the link by the server
+-- (src/lib/client-link/store.ts), and a talk only as far as the link's own
+-- moment (created_at).
+--
+-- BEFORE THIS IS RUN the three new kinds are refused by the table, the button
+-- says that a step is missing, and every link there is works as it did.
+--
+-- Needs 20270110000000_client_links.sql first.
+-- Idempotent. No DROP TABLE, no TRUNCATE, no DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: delete from public.client_links where kind in ('chat', 'dashboard', 'sheet');
+--              alter table public.client_links drop constraint if exists client_links_kind_check;
+--              alter table public.client_links add constraint client_links_kind_check
+--                check (kind in ('document', 'slides', 'posts', 'image'));
+-- ============================================================================
+
+alter table public.client_links drop constraint if exists client_links_kind_check;
+alter table public.client_links add constraint client_links_kind_check
+  check (kind in ('document', 'slides', 'posts', 'image', 'chat', 'dashboard', 'sheet'));
+
+comment on table public.client_links is
+  'Addresses that open one result without an account: for a customer''s comments (document, slides, posts, image), or only to be seen (chat, dashboard, sheet). Written by the server alone.';
+
 commit;
 
 -- Ο ΕΛΕΓΧΟΣ: μία γραμμή ανά migration.
@@ -1906,4 +1938,5 @@ union all select 29 as n, '20270110000000_client_links.sql' as migration, case w
 union all select 30 as n, '20270111000000_reports.sql' as migration, case when to_regclass('public.reports') is not null and to_regclass('public.content_refusals') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 31 as n, '20270112000000_morning_notes.sql' as migration, case when to_regclass('public.morning_notes') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 32 as n, '20270113000000_card_desk.sql' as migration, case when to_regclass('public.business_bookings') is not null and to_regclass('public.business_unanswered') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'business_profiles' and column_name = 'desk') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 33 as n, '20270114000000_view_links.sql' as migration, case when exists (select 1 from pg_constraint where conname = 'client_links_kind_check' and pg_get_constraintdef(oid) like '%dashboard%') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 order by n;

@@ -16,7 +16,7 @@ import type { KeepAs, Kept } from "@/lib/chat/keep-block";
 const AS: { as: KeepAs; icon: LucideIcon }[] = [{ as: "document", icon: FileText }, { as: "slides", icon: Presentation }, { as: "sheet", icon: Table2 }];
 
 export function KeepIt({ what }: { what: Kept }) {
-  const t = useTranslations("dashboard.chat.keep"), locale = useLocale(), { addToast } = useToast();
+  const t = useTranslations("answerBlocks.keep"), locale = useLocale(), { addToast } = useToast();
   const [busy, setBusy] = useState<KeepAs | null>(null), [made, setMade] = useState<Partial<Record<KeepAs, string>>>({});
   const name: Record<KeepAs, string> = { document: t("document"), slides: t("slides"), sheet: t("sheet") };
   const keep = async (as: KeepAs) => {

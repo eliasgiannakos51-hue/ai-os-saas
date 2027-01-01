@@ -1634,50 +1634,6 @@
       "selectOne": "「{title}」を選択",
       "chart": {
         "cardTitle": "どう計算されたか"
-      },
-      "blocks": {
-        "drawing": "描いています…",
-        "broken": "この図はうまく描けませんでした。もう一度お試しください。",
-        "done": "{all} 件中 {done} 件完了",
-        "servings": "人数",
-        "fewer": "人数を減らす",
-        "more": "人数を増やす",
-        "people": "{count, plural, other {# 人分}}",
-        "minutes": "{count, plural, other {# 分}}",
-        "score": "{all} 問中 {right} 問正解です。",
-        "again": "もう一度",
-        "question": "{all} 問中 {at} 問目",
-        "right": "正解です。",
-        "wrong": "これではありません。",
-        "next": "次へ",
-        "finish": "結果を見る"
-      },
-      "keep": {
-        "label": "保存する形式",
-        "document": "文書",
-        "slides": "スライド",
-        "sheet": "シート",
-        "open": "開く：{name}",
-        "failed": "保存できませんでした。もう一度お試しください。",
-        "tooMany": "1 時間に保存した数が多すぎます。しばらくしてからお試しください。",
-        "words": {
-          "servings": "人数",
-          "minutes": "分",
-          "amount": "分量",
-          "unit": "単位",
-          "ingredient": "材料",
-          "step": "手順",
-          "when": "いつ",
-          "what": "内容",
-          "note": "メモ",
-          "question": "質問",
-          "answer": "答え",
-          "from": "元",
-          "to": "先",
-          "label": "名前",
-          "value": "値",
-          "source": "ファイル"
-        }
       }
     },
     "create": {
@@ -11266,7 +11222,10 @@
         "document": "文書",
         "slides": "スライド",
         "posts": "投稿",
-        "image": "画像"
+        "image": "画像",
+        "chat": "会話",
+        "dashboard": "ダッシュボード",
+        "sheet": "シート"
       },
       "part": "{n} 番目の部分",
       "picture": "画像 {n}",
@@ -11314,6 +11273,19 @@
     "bell": {
       "comment": "お客さまのコメント: {who}",
       "approved": "承認されました: {who}"
+    },
+    "view": {
+      "title": "閲覧用リンク",
+      "whyChat": "リンクを知っている人は、アカウントなしで、ここまでの内容を読めます。この後に書いたものは追加されません。ファイルやメモリは表示されません。個人的な内容がないか先に確認してください。",
+      "whyDashboard": "リンクを知っている人は、そのときの数字とグラフを見られます。元のデータは表示されません。",
+      "whySheet": "リンクを知っている人は、すべてのシートをそのときの状態で見られます。数式は表示されず、結果だけです。変更はできません。",
+      "open": "他の人の見え方で開く",
+      "until": "{when} までの内容が表示されます。",
+      "now": "新しい分も加える",
+      "removeSure": "もう一度押すと、リンクは開けなくなります",
+      "more": "ほか {count} 件",
+      "cut": "会話はもっと長く、ここには冒頭だけを表示しています。",
+      "byAi": "回答は AI が書いたもので、誤りを含む場合があります。"
     }
   },
   "reports": {
@@ -11665,5 +11637,49 @@
     "wrongAmount": "金額を書いてください。例: 24.50",
     "wrongDay": "レシートの日付を選んでください。",
     "wrongWhat": "内容を書いてください。"
+  },
+  "answerBlocks": {
+    "drawing": "描いています…",
+    "broken": "この図はうまく描けませんでした。もう一度お試しください。",
+    "done": "{all} 件中 {done} 件完了",
+    "servings": "人数",
+    "fewer": "人数を減らす",
+    "more": "人数を増やす",
+    "people": "{count, plural, other {# 人分}}",
+    "minutes": "{count, plural, other {# 分}}",
+    "score": "{all} 問中 {right} 問正解です。",
+    "again": "もう一度",
+    "question": "{all} 問中 {at} 問目",
+    "right": "正解です。",
+    "wrong": "これではありません。",
+    "next": "次へ",
+    "finish": "結果を見る",
+    "keep": {
+      "label": "保存する形式",
+      "document": "文書",
+      "slides": "スライド",
+      "sheet": "シート",
+      "open": "開く：{name}",
+      "failed": "保存できませんでした。もう一度お試しください。",
+      "tooMany": "1 時間に保存した数が多すぎます。しばらくしてからお試しください。",
+      "words": {
+        "servings": "人数",
+        "minutes": "分",
+        "amount": "分量",
+        "unit": "単位",
+        "ingredient": "材料",
+        "step": "手順",
+        "when": "いつ",
+        "what": "内容",
+        "note": "メモ",
+        "question": "質問",
+        "answer": "答え",
+        "from": "元",
+        "to": "先",
+        "label": "名前",
+        "value": "値",
+        "source": "ファイル"
+      }
+    }
   }
 }

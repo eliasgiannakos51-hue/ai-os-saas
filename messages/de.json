@@ -1634,50 +1634,6 @@
       "selectOne": "„{title}“ auswählen",
       "chart": {
         "cardTitle": "Wie das berechnet wurde"
-      },
-      "blocks": {
-        "drawing": "Ich zeichne es…",
-        "broken": "Diese Zeichnung ist nicht gelungen. Frag noch einmal danach.",
-        "done": "{done} von {all} erledigt",
-        "servings": "Portionen",
-        "fewer": "Weniger Portionen",
-        "more": "Mehr Portionen",
-        "people": "{count, plural, one {# Portion} other {# Portionen}}",
-        "minutes": "{count, plural, one {# Minute} other {# Minuten}}",
-        "score": "Du hast {right} von {all} richtig.",
-        "again": "Noch einmal",
-        "question": "Frage {at} von {all}",
-        "right": "Richtig.",
-        "wrong": "Diese nicht.",
-        "next": "Weiter",
-        "finish": "Ergebnis ansehen"
-      },
-      "keep": {
-        "label": "Behalten als",
-        "document": "Dokument",
-        "slides": "Präsentation",
-        "sheet": "Tabelle",
-        "open": "Öffnen: {name}",
-        "failed": "Es wurde nicht behalten. Versuch es noch einmal.",
-        "tooMany": "Das ist viel für eine Stunde. Versuch es später noch einmal.",
-        "words": {
-          "servings": "Portionen",
-          "minutes": "Minuten",
-          "amount": "Menge",
-          "unit": "Einheit",
-          "ingredient": "Zutaten",
-          "step": "Schritte",
-          "when": "Wann",
-          "what": "Was",
-          "note": "Notiz",
-          "question": "Frage",
-          "answer": "Antworten",
-          "from": "Von",
-          "to": "Nach",
-          "label": "Name",
-          "value": "Wert",
-          "source": "Aus der Datei"
-        }
       }
     },
     "create": {
@@ -11266,7 +11222,10 @@
         "document": "Dokument",
         "slides": "Präsentation",
         "posts": "Beiträge",
-        "image": "Bilder"
+        "image": "Bilder",
+        "chat": "Unterhaltung",
+        "dashboard": "Dashboard",
+        "sheet": "Tabelle"
       },
       "part": "Teil {n}",
       "picture": "Bild {n}",
@@ -11314,6 +11273,19 @@
     "bell": {
       "comment": "Kommentar eines Kunden: {who}",
       "approved": "Freigegeben: {who}"
+    },
+    "view": {
+      "title": "Link zum Ansehen",
+      "whyChat": "Wer den Link hat, liest alles bis jetzt Geschriebene, ohne Konto. Was du später schreibst, kommt nicht dazu. Deine Dateien und dein Gedächtnis sind nicht zu sehen. Prüfe zuerst, ob etwas Privates dabei ist.",
+      "whyDashboard": "Wer den Link hat, sieht die Zahlen und Diagramme, immer auf dem aktuellen Stand. Die Daten dahinter sind nicht zu sehen.",
+      "whySheet": "Wer den Link hat, sieht alle Blätter auf dem aktuellen Stand. Formeln sind nicht zu sehen, nur ihre Ergebnisse. Niemand kann etwas ändern.",
+      "open": "So sehen es andere",
+      "until": "Zu sehen ist, was bis {when} geschrieben wurde.",
+      "now": "Neueres dazunehmen",
+      "removeSure": "Noch einmal drücken: Der Link öffnet sich dann nicht mehr",
+      "more": "und {count, plural, one {# weitere} other {# weitere}}",
+      "cut": "Die Unterhaltung ist länger; hier steht der Anfang.",
+      "byAi": "Die Antworten wurden von KI geschrieben und können Fehler enthalten."
     }
   },
   "reports": {
@@ -11665,5 +11637,49 @@
     "wrongAmount": "Schreib den Betrag, zum Beispiel 24,50.",
     "wrongDay": "Wähle den Tag, der auf dem Beleg steht.",
     "wrongWhat": "Schreib, was es war."
+  },
+  "answerBlocks": {
+    "drawing": "Ich zeichne es…",
+    "broken": "Diese Zeichnung ist nicht gelungen. Frag noch einmal danach.",
+    "done": "{done} von {all} erledigt",
+    "servings": "Portionen",
+    "fewer": "Weniger Portionen",
+    "more": "Mehr Portionen",
+    "people": "{count, plural, one {# Portion} other {# Portionen}}",
+    "minutes": "{count, plural, one {# Minute} other {# Minuten}}",
+    "score": "Du hast {right} von {all} richtig.",
+    "again": "Noch einmal",
+    "question": "Frage {at} von {all}",
+    "right": "Richtig.",
+    "wrong": "Diese nicht.",
+    "next": "Weiter",
+    "finish": "Ergebnis ansehen",
+    "keep": {
+      "label": "Behalten als",
+      "document": "Dokument",
+      "slides": "Präsentation",
+      "sheet": "Tabelle",
+      "open": "Öffnen: {name}",
+      "failed": "Es wurde nicht behalten. Versuch es noch einmal.",
+      "tooMany": "Das ist viel für eine Stunde. Versuch es später noch einmal.",
+      "words": {
+        "servings": "Portionen",
+        "minutes": "Minuten",
+        "amount": "Menge",
+        "unit": "Einheit",
+        "ingredient": "Zutaten",
+        "step": "Schritte",
+        "when": "Wann",
+        "what": "Was",
+        "note": "Notiz",
+        "question": "Frage",
+        "answer": "Antworten",
+        "from": "Von",
+        "to": "Nach",
+        "label": "Name",
+        "value": "Wert",
+        "source": "Aus der Datei"
+      }
+    }
   }
 }

@@ -145,7 +145,7 @@ function useTicks() {
 }
 
 function Steps({ block }: { block: StepsBlock }) {
-  const t = useTranslations("dashboard.chat.blocks"), { done, turn } = useTicks();
+  const t = useTranslations("answerBlocks"), { done, turn } = useTicks();
   return (
     <>
       <p className="mb-1 text-xs tabular-nums text-muted" aria-live="polite">{t("done", { done: done.size, all: block.steps.length })}</p>
@@ -155,7 +155,7 @@ function Steps({ block }: { block: StepsBlock }) {
 }
 
 function Recipe({ block }: { block: RecipeBlock }) {
-  const t = useTranslations("dashboard.chat.blocks"), locale = useLocale(), { done, turn } = useTicks();
+  const t = useTranslations("answerBlocks"), locale = useLocale(), { done, turn } = useTicks();
   const [people, setPeople] = useState(block.servings);
   const round = "flex h-11 w-11 items-center justify-center rounded-full bg-panel-hover text-foreground transition-opacity hover:opacity-80 disabled:opacity-40";
   return (
@@ -175,7 +175,7 @@ function Recipe({ block }: { block: RecipeBlock }) {
 }
 
 function Quiz({ block }: { block: QuizBlock }) {
-  const t = useTranslations("dashboard.chat.blocks"), [at, setAt] = useState(0), [picked, setPicked] = useState<number | null>(null), [right, setRight] = useState(0);
+  const t = useTranslations("answerBlocks"), [at, setAt] = useState(0), [picked, setPicked] = useState<number | null>(null), [right, setRight] = useState(0);
   const q = block.questions[at], all = block.questions.length;
   if (!q) return (
     <div className="flex flex-wrap items-center gap-3">
@@ -219,7 +219,7 @@ function Inside({ block }: { block: AnswerBlock }) {
 }
 
 export function AnswerBlockView({ source }: { source: string }) {
-  const t = useTranslations("dashboard.chat.blocks"), writing = useContext(OpenFence), keep = useContext(KeepOffered);
+  const t = useTranslations("answerBlocks"), writing = useContext(OpenFence), keep = useContext(KeepOffered);
   const block = useMemo(() => parseAnswerBlock(source), [source]);
   // Only what is finished is shown, and once shown it does not go back to being drawn.
   const [late, setLate] = useState(false);

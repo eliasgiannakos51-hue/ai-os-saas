@@ -144,7 +144,7 @@ check("the migrations line is there even though this piece touches none", /\*\*�
 console.log("\n== 2. the switch, and the Coming Soon screen of its own tile ==");
 check('"sheets-tool" is declared in FLAGS', /"sheets-tool":\s*"/.test(flags));
 check("the page reads that switch, and the one for the whole tool after it", /isFeatureOn\("sheets-tool", user\)/.test(page) &&
-  (page.match(/isFeatureOn\(/g) ?? []).length === 2 && page.indexOf('isFeatureOn("sheets-tool", user)') < page.indexOf('isFeatureOn("sheets-stage", user)'));
+  (page.match(/isFeatureOn\("sheets-/g) ?? []).length === 2 && (page.match(/isFeatureOn\(/g) ?? []).length === 3 && /link=\{await isFeatureOn\("view-link", user\)\}/.test(page) && page.indexOf('isFeatureOn("sheets-tool", user)') < page.indexOf('isFeatureOn("sheets-stage", user)'));
 // ComingSoonShell since 2026-12-18 (was notFound() while Sheets had no
 // tile): its «Ειδοποίησέ με» is answered by scripts/notify-tool-ready.mjs,
 // which reads lib/nav/all-tools.ts — where Sheets now has its square.

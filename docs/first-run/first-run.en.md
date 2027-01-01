@@ -1,6 +1,6 @@
 # The first run — en
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **708 strings**. The whole product is 9240, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **708 strings**. The whole product is 9254, which is why this file exists.
 
 **Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 405 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
@@ -3476,112 +3476,112 @@ Search {module}...
 
 ({step}/{total})
 
-**`dashboard.chat.blocks.again`**
+**`answerBlocks.again`**
 
 
 Try again
 
-**`dashboard.chat.blocks.broken`**
+**`answerBlocks.broken`**
 
 
 This drawing did not come out right. Ask for it again.
 
-**`dashboard.chat.blocks.done`**
+**`answerBlocks.done`**
 
 
 {done} of {all} done
 
-**`dashboard.chat.blocks.drawing`**
+**`answerBlocks.drawing`**
 
 
 Drawing it…
 
-**`dashboard.chat.blocks.fewer`**
+**`answerBlocks.fewer`**
 
 
 Fewer servings
 
-**`dashboard.chat.blocks.finish`**
+**`answerBlocks.finish`**
 
 
 See the result
 
-**`dashboard.chat.blocks.minutes`**
+**`answerBlocks.minutes`**
 
 
 {count, plural, one {# minute} other {# minutes}}
 
-**`dashboard.chat.blocks.more`**
+**`answerBlocks.more`**
 
 
 More servings
 
-**`dashboard.chat.blocks.next`**
+**`answerBlocks.next`**
 
 
 Next
 
-**`dashboard.chat.blocks.people`**
+**`answerBlocks.people`**
 
 
 {count, plural, one {# serving} other {# servings}}
 
-**`dashboard.chat.blocks.question`**
+**`answerBlocks.question`**
 
 
 Question {at} of {all}
 
-**`dashboard.chat.blocks.right`**
+**`answerBlocks.right`**
 
 
 Correct.
 
-**`dashboard.chat.blocks.score`**
+**`answerBlocks.score`**
 
 
 You got {right} of {all} right.
 
-**`dashboard.chat.blocks.servings`**
+**`answerBlocks.servings`**
 
 
 Servings
 
-**`dashboard.chat.blocks.wrong`**
+**`answerBlocks.wrong`**
 
 
 Not this one.
 
-**`dashboard.chat.keep.document`**
+**`answerBlocks.keep.document`**
 
 
 Document
 
-**`dashboard.chat.keep.failed`**
+**`answerBlocks.keep.failed`**
 
 
 It was not kept. Try again.
 
-**`dashboard.chat.keep.label`**
+**`answerBlocks.keep.label`**
 
 
 Keep it as
 
-**`dashboard.chat.keep.open`**
+**`answerBlocks.keep.open`**
 
 
 Open: {name}
 
-**`dashboard.chat.keep.sheet`**
+**`answerBlocks.keep.sheet`**
 
 
 Sheet
 
-**`dashboard.chat.keep.slides`**
+**`answerBlocks.keep.slides`**
 
 
 Slides
 
-**`dashboard.chat.keep.tooMany`**
+**`answerBlocks.keep.tooMany`**
 
 
 That is a lot in one hour. Try again in a little while.

@@ -200,7 +200,7 @@ try {
     await page.goto(`${origin}/dashboard/chat?c=${C}`, { waitUntil: "networkidle" });
     await page.locator('[data-testid="answer-block"][data-kind="quiz"]').waitFor({ timeout: 20_000 });
     check("all six, and the chart", (await page.getByTestId("answer-block").evaluateAll((l) => l.map((e) => e.dataset.kind))).join() === "flow,tree,timeline,compare,steps,quiz" && (await page.getByTestId("answer-chart").count()) === 1, await page.getByTestId("answer-block").evaluateAll((l) => l.map((e) => e.dataset.kind)));
-    check("one that could not be read says so, and the answer goes on", (await page.getByTestId("answer-block-broken").innerText()) === T.blocks.broken && /και συνεχίζει/.test(await page.getByTestId("chat-thread").innerText()));
+    check("one that could not be read says so, and the answer goes on", (await page.getByTestId("answer-block-broken").innerText()) === el.answerBlocks.broken && /και συνεχίζει/.test(await page.getByTestId("chat-thread").innerText()));
     const flow = page.locator('[data-kind="flow"]');
     const lines = await flow.evaluate((f) => {
       const box = f.querySelector('[data-testid="answer-flow"] > div').getBoundingClientRect(), cells = [...f.querySelectorAll('[data-testid="answer-flow-box"]')].map((e) => { const r = e.getBoundingClientRect(); return { l: r.left - box.left, t: r.top - box.top, r: r.right - box.left, b: r.bottom - box.top }; });
@@ -216,7 +216,7 @@ try {
     check("a step is ticked, and it counts", /1 από 3/.test(await steps.innerText()), await steps.innerText());
     const quiz = page.locator('[data-kind="quiz"]');
     await p.press(quiz.getByTestId("quiz-option").nth(0));
-    check("a wrong answer is said, with the reason and the right one", (await quiz.innerText()).includes(T.blocks.wrong) && /διοξείδιο/.test(await quiz.innerText()) && (await quiz.getByTestId("quiz-option").nth(1).getAttribute("class")).includes("border-success"));
+    check("a wrong answer is said, with the reason and the right one", (await quiz.innerText()).includes(el.answerBlocks.wrong) && /διοξείδιο/.test(await quiz.innerText()) && (await quiz.getByTestId("quiz-option").nth(1).getAttribute("class")).includes("border-success"));
     await p.shot(`chat-${tag}-quiz`);
     await p.press(quiz.getByTestId("quiz-next")); await p.press(quiz.getByTestId("quiz-option").nth(1)); await p.press(quiz.getByTestId("quiz-next"));
     check("and the score at the end", (await quiz.getByTestId("quiz-score").innerText()) === "Βρήκες 1 από 2.", await quiz.innerText());

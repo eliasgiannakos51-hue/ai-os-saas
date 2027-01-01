@@ -15,7 +15,7 @@ const MUTANTS = [
   { name: "a picture asked by a path", file: RULES, from: "/^[a-z0-9]{0,40}$/", to: "/^[a-z0-9./]{0,40}$/", expect: "a picture's place is never a path" },
   { name: "a done comment still waits", file: RULES, from: "all.filter((c) => !c.done).length", to: "all.length", expect: "only what is open waits" },
   { name: "a shorter address", file: STORE, from: "randomBytes(24)", to: "randomBytes(6)", expect: "thirty-two characters by chance" },
-  { name: "the link outlives the switch", file: STORE, from: '(await isFeatureOn("client-link", owner.user))', to: "true", expect: "the switch of its owner is asked every time" },
+  { name: "the link outlives the switch", file: STORE, from: '(await linkIsOpen(data.kind as ClientKind, owner.user))', to: "true", expect: "the switch of its owner is asked every time" },
   { name: "a link that reads anybody's work", file: STORE, from: '.eq("id", link.item_id).eq("user_id", link.user_id)', to: '.eq("id", link.item_id)', expect: "everything a link names is read with its owner's own number" },
   { name: "the page is found by a search engine", file: PAGE, from: "index: false, follow: false", to: "index: true, follow: true", expect: "no search engine keeps it" },
   { name: "the notes of a slide are shown", file: STORE, from: 'notes: "", ', to: "", expect: "no notes" },
@@ -32,7 +32,7 @@ const MUTANTS = [
   { name: "every link of the account goes", file: OWNER, from: '.delete().eq("user_id", a.userId).eq("kind", a.kind).eq("item_id", a.id)', to: '.delete().eq("user_id", a.userId)', expect: "the owner ticks and removes their own" },
   { name: "the bell opens a page that is not there", file: RULES, from: "/dashboard/images?record=", to: "/dashboard/create/image?record=", expect: "the bell opens the tool it is about" },
   { name: "a comment is cut where its owner reads it", file: MENU, from: "whitespace-pre-line break-words ${c.done", to: "line-clamp-2 break-words ${c.done", expect: "a change starts from a press" },
-  { name: "ticked though nothing changed", file: MENU, from: "if (await onUse(c)) await ask", to: "await onUse(c); await ask", expect: "it is ticked only when the change was made" },
+  { name: "ticked though nothing changed", file: MENU, from: "if (await onUse?.(c)) await ask", to: "await onUse?.(c); await ask", expect: "it is ticked only when the change was made" },
   { name: "the whole document is rewritten for one part", file: DOC, from: "sectionsOf(open.blocks).find(", to: "[].find(", expect: "document: behind the switch" },
   { name: "drawn with the switch closed", file: SLIDES, from: "{client && open.id && <ClientLinkMenu", to: "{open.id && <ClientLinkMenu", expect: "slides: behind the switch" },
 ];

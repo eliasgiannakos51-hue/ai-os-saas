@@ -15,7 +15,7 @@ import { tally } from "./lib/tally.mjs";
 const { ok: check, end } = tally();
 const R = await loadTs("src/lib/client-link/rules.ts");
 const code = (p) => stripComments(readFileSync(p, "utf8"));
-const sql = readFileSync("supabase/migrations/20270110000000_client_links.sql", "utf8");
+const sql = readFileSync("supabase/migrations/20270110000000_client_links.sql", "utf8"), later = readFileSync("supabase/migrations/20270114000000_view_links.sql", "utf8");
 
 console.log("\n== 1. what a stranger may write ==");
 const said = (o, parts = ["0", "4"]) => R.readComment({ author: "Ελένη", body: "Πιο φθηνό", part: "", ...o }, parts);
@@ -26,7 +26,7 @@ check("what would not be seen is taken out, what is seen stays", R.plain("Γει
 check("a name is one line", said({ author: "Ελένη\nΔιαχειριστής" }).author === "Ελένη Διαχειριστής");
 check("it has an end", said({ body: "α".repeat(5000) }).body.length === R.MOST_COMMENT && said({ author: "β".repeat(500) }).author.length === R.MOST_NAME);
 check("the ends are the database's too", sql.includes(`length(body) between 1 and ${R.MOST_COMMENT})`) && sql.includes(`length(author) between 1 and ${R.MOST_NAME})`) && sql.includes(`length(approved_by) <= ${R.MOST_NAME})`));
-check("the kinds are the database's", R.CLIENT_KINDS.every((k) => sql.includes(`'${k}'`)) && /kind in \(([^)]*)\)/.exec(sql)[1].split(",").length === R.CLIENT_KINDS.length);
+check("the kinds are the database's", R.CLIENT_KINDS.every((k) => later.includes(`'${k}'`)) && /\n {2}check \(kind in \(([^)]*)\)/.exec(later)[1].split(",").length === R.CLIENT_KINDS.length);
 check("a picture's place is never a path", ["0", "12", "linkedin", "logo"].every((p) => R.PART_KEY.test(p)) && ["../a", "a/b", "a.png", "%2e", "A"].every((p) => !R.PART_KEY.test(p)));
 const C = (id, part, done) => ({ id, part, partName: "", author: "a", body: "b", done, at: "" });
 check("each under its part, and only what is open waits", R.commentsOf([C("1", "0", false), C("2", "", true)], "0").map((c) => c.id).join() === "1" && R.openOnes([C("1", "0", false), C("2", "", true)]) === 1);
@@ -34,7 +34,7 @@ check("each under its part, and only what is open waits", R.commentsOf([C("1", "
 console.log("\n== 2. the address ==");
 const store = code("src/lib/client-link/store.ts"), open = code("src/app/api/client-links/public/route.ts"), page = code("src/app/c/[token]/page.tsx"), picture = code("src/app/c/[token]/picture/route.ts"), owner = code("src/app/api/client-links/route.ts"), marks = code("src/app/api/client-links/comments/route.ts");
 check("thirty-two characters by chance, as the database asks", /randomBytes\(24\)\.toString\("base64url"\)/.test(store) && sql.includes("token ~ '^[A-Za-z0-9_-]{32}$'") && R.LINK_TOKEN.test(Buffer.alloc(24, 250).toString("base64url")) && !R.LINK_TOKEN.test("short"));
-check("the switch of its owner is asked every time, and what was taken back answers like what never was", /return owner\?\.user && \(await isFeatureOn\("client-link", owner\.user\)\) \? \{ link: data as LinkRow, owner: owner\.user \} : null;/.test(store) && /if \(!data\) return null;/.test(store));
+check("the switch of its owner is asked every time, and what was taken back answers like what never was", /isFeatureOn\(isViewOnly\(kind\) \? "view-link" : "client-link", user\)/.test(store) && /return owner\?\.user && \(await linkIsOpen\(data\.kind as ClientKind, owner\.user\)\) \? \{ link: data as LinkRow, owner: owner\.user \} : null;/.test(store) && /if \(!data\) return null;/.test(store));
 check("everything a link names is read with its owner's own number", /from\(TABLE\[link\.kind\]\)\.select\(COLUMNS\[link\.kind\]\)\.eq\("id", link\.item_id\)\.eq\("user_id", link\.user_id\)/.test(store) && (store.match(/await rowOf\(admin, link\)/g) ?? []).length === 2);
 check("no search engine keeps it, and no other site is told where from", /robots: \{ index: false, follow: false \}/.test(page) && /referrer: "no-referrer"/.test(page) && /"X-Robots-Tag": "noindex"/.test(picture));
 
@@ -51,10 +51,10 @@ check("an approval is of what was on the screen", /const mark = markOf\(item\);\
 check("nobody writes the tables but the server", /revoke all on public\.client_links from anon, authenticated;/.test(sql) && /revoke all on public\.client_comments from anon, authenticated;/.test(sql) && !/for (insert|update|delete|all)/i.test(sql));
 check("the owner ticks and removes their own, and rewrites nobody's words", /\.eq\("id", id\)\.eq\("user_id", user\.id\)/.test(marks) && !/body:|author:/.test(marks.replace(/body\?\./g, "")) && /delete\(\)\.eq\("user_id", a\.userId\)\.eq\("kind", a\.kind\)\.eq\("item_id", a\.id\)/.test(owner));
 const menu = code("src/components/client-link/client-link-menu.tsx");
-check("a change starts from a press, with the words whole in front of who presses and its price on it", /onClick=\{\(\) => void use\(c\)\}/.test(menu) && /whitespace-pre-line break-words \$\{c\.done/.test(menu) && !/line-clamp|truncate/.test(menu) && /tEstimate\("approx", \{ count: credits \}\)/.test(menu) && (menu.match(/onUse\(/g) ?? []).length === 1);
-check("it is ticked only when the change was made", /if \(await onUse\(c\)\) await ask\("\/api\/client-links\/comments", "PATCH"/.test(menu));
+check("a change starts from a press, with the words whole in front of who presses and its price on it", /onClick=\{\(\) => void use\(c\)\}/.test(menu) && /whitespace-pre-line break-words \$\{c\.done/.test(menu) && !/line-clamp|truncate/.test(menu) && /tEstimate\("approx", \{ count: credits \}\)/.test(menu) && (menu.match(/onUse\?\.\(/g) ?? []).length === 1);
+check("it is ticked only when the change was made", /if \(await onUse\?\.\(c\)\) await ask\("\/api\/client-links\/comments", "PATCH"/.test(menu));
 
-const homes = [...code("src/lib/client-link/rules.ts").matchAll(/(document|slides|posts|image): "\/dashboard\/([a-z-]+)\?record="/g)];
+const homes = [...code("src/lib/client-link/rules.ts").matchAll(/(document|slides|posts|image|chat|dashboard|sheet): "\/dashboard\/([a-z-]+)\?(?:record|c)="/g)];
 check("the bell opens the tool it is about, and each is a page that exists", /const t = .*url = `\$\{CLIENT_HOME\[link\.kind\]\}\$\{link\.item_id\}`/.test(open) && homes.length >= 4 && homes.length === R.CLIENT_KINDS.length && homes.every((m) => existsSync(`src/app/dashboard/${m[2]}/page.tsx`)), homes.map((m) => m[2]));
 
 console.log("\n== 5. in the four tools ==");

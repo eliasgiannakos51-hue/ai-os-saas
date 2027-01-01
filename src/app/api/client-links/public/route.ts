@@ -8,7 +8,7 @@ import { createNotification } from "@/lib/notifications/store";
 import { emailLocaleFor, emailTranslator } from "@/lib/email/email-locale";
 
 import { isPaused } from "@/lib/billing/problems";
-import { CLIENT_HOME, MOST_COMMENTS, MOST_NAME, plain, readComment } from "@/lib/client-link/rules";
+import { CLIENT_HOME, isViewOnly, MOST_COMMENTS, MOST_NAME, plain, readComment } from "@/lib/client-link/rules";
 import { commentsFor, itemOf, linkAt, markOf, toComment } from "@/lib/client-link/store";
 
 export const dynamic = "force-dynamic";
@@ -39,6 +39,8 @@ export async function POST(request: Request) {
   try {
     const found = await linkAt(admin, token);
     if (!found || (await isPaused(admin, found.link.user_id))) return no("not_found", 404);
+    // What is only seen takes no comment and no approval, whatever is sent here.
+    if (isViewOnly(found.link.kind)) return no("not_found", 404);
     const { link } = found, item = await itemOf(admin, link);
     if (!item) return no("not_found", 404);
     const many = await checkRateLimit({ scope: "client_comment_link", identifier: link.id, maxAttempts: 60, windowMinutes: 60 });

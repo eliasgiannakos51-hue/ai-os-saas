@@ -13,6 +13,7 @@ import { readNdjsonStream } from "@/lib/ndjson-stream";
 import { Tooltip } from "@/components/ui/tooltip";
 import { InlineTitle } from "@/components/chat/inline-title";
 import { HelpTip } from "@/components/ui/help-tip";
+import { ClientLinkMenu } from "@/components/client-link/client-link-menu";
 import { FavoriteButton } from "@/components/favorites/favorite-button";
 import { ConversationColumn } from "@/components/chat/conversation-column";
 import { PanelLeft, Plus } from "lucide-react";
@@ -90,6 +91,7 @@ export function ChatWorkspace({
   initialProjectId,
   initialWorkMode,
   workArea = false,
+  link = false,
   opensTools = false,
   siteWall = null,
   attachments = false,
@@ -132,6 +134,8 @@ export function ChatWorkspace({
   /** The switch "chat-work-area" (src/lib/flags/flags.ts), read by the
    *  page: whether a produced answer opens beside the conversation. */
   workArea?: boolean;
+  /** A talk may be given to somebody to read (the switch "view-link"). */
+  link?: boolean;
   /** The switch "chat-opens-tools" (package 7): a request for a site opens
    *  the Site beside the conversation instead of being answered in words. */
   opensTools?: boolean;
@@ -1119,6 +1123,8 @@ export function ChatWorkspace({
               />
             </div>
           )}
+
+          {link && activeConversation && <div className="shrink-0"><ClientLinkMenu kind="chat" id={activeConversation.id} disabled={sending} /></div>}
 
           {activeConversation && (
             <div className="ms-auto shrink-0">

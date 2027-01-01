@@ -1,5 +1,5 @@
 -- ============================================================================
--- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (17, από 20261208000000).
+-- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (20, από 20261208000000).
 -- Επικόλλησέ το όλο στο Supabase SQL editor και πάτα Run, μία φορά.
 -- Τρέχει όλο ή τίποτα (begin … commit). Στο τέλος βγαίνει ένας πίνακας:
 -- μία γραμμή ανά migration, με «ok» δίπλα σε όσα είναι πια στη βάση.
@@ -880,6 +880,128 @@ alter table public.assistant_tasks drop constraint if exists assistant_tasks_url
 alter table public.assistant_tasks add constraint assistant_tasks_url_check
   check (url is null or (url like '/dashboard/%' and length(url) <= 300));
 
+-- ───────────────────────────── 20270102000000_game_public.sql ─────────────────────────────
+-- ============================================================================
+-- A GAME AT ITS OWN ADDRESS, WITH THE PERSON'S OWN PICTURES (the owner's
+-- «11. GAMES: ΝΕΑ ΟΘΟΝΗ», 2027-01-02; docs/design/approved/10-Games.png).
+--
+--   1. user_games.public_slug — the game's address, /g/<slug>. NULL means it
+--      is private, which is every game until its owner presses «Publish»
+--      (src/app/api/games/[id]/publish/route.ts). Turning it off sets it back
+--      to NULL and the address answers 404 from that moment.
+--   2. user_games.art — the pictures the person gave it, as the game draws
+--      them: [{ name, label, data }], four at most, each a small data: URL
+--      (src/lib/games/game-art.ts). They travel inside the game's own file, so
+--      the game still reaches nothing outside itself.
+--
+-- Written by the app's routes only: the account may not update user_games
+-- (20261024000000_user_games.sql). BEFORE IT IS RUN Games works as before:
+-- «Publish» and the pictures say they are not ready.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: alter table public.user_games drop column if exists public_slug;
+--              alter table public.user_games drop column if exists art;
+--              (every public address stops answering; the games stay)
+-- ============================================================================
+
+alter table public.user_games
+  add column if not exists public_slug text unique
+    check (public_slug is null or public_slug ~ '^[a-z0-9]{12}$');
+
+alter table public.user_games
+  add column if not exists art jsonb not null default '[]'::jsonb;
+
+alter table public.user_games drop constraint if exists user_games_art_check;
+alter table public.user_games add constraint user_games_art_check
+  check (jsonb_typeof(art) = 'array' and jsonb_array_length(art) <= 4 and length(art::text) <= 600000);
+
+comment on column public.user_games.public_slug is
+  'The game''s public address, /g/<slug>; NULL while it is private. Set and cleared by api/games/[id]/publish only.';
+comment on column public.user_games.art is
+  'The person''s own pictures inside the game: [{name,label,data}], four at most. Written by api/games/[id]/art only.';
+
+-- ───────────────────────────── 20270102010000_mcp_sign_in.sql ─────────────────────────────
+-- ============================================================================
+-- AN APP CONNECTED BY SIGNING IN TO IT, AND WHAT EACH APP WAS ASKED (the
+-- owner's «12. CONNECT: ΝΕΑ ΟΘΟΝΗ», 2027-01-02;
+-- docs/design/approved/02-Connect.png).
+--
+--   1. mcp_servers.oauth_encrypted — what it takes to keep a signed-in
+--      connection alive and to end it: the refresh token and where to send it
+--      (src/lib/mcp/oauth.ts). Encrypted with the person's own binding, as the
+--      access token beside it is, and readable by the service role alone.
+--   2. mcp_servers.activity — the last twenty things the app was asked:
+--      when, which of its tools, whether the person pressed for it, whether it
+--      worked. Never what was sent or what came back.
+--
+-- BEFORE IT IS RUN apps are connected by address and token as before, and
+-- signing in to one says it could not be stored.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: alter table public.mcp_servers drop column if exists oauth_encrypted;
+--              alter table public.mcp_servers drop column if exists activity;
+--              (an app that was signed in to stops working when its access runs out;
+--              it is connected again from the same page)
+-- ============================================================================
+
+alter table public.mcp_servers add column if not exists oauth_encrypted text;
+alter table public.mcp_servers add column if not exists activity jsonb not null default '[]'::jsonb;
+
+alter table public.mcp_servers drop constraint if exists mcp_servers_activity_check;
+alter table public.mcp_servers add constraint mcp_servers_activity_check
+  check (jsonb_typeof(activity) = 'array' and jsonb_array_length(activity) <= 20);
+
+-- The account reads its activity. It never reads oauth_encrypted: select is
+-- granted column by column (20261026000000_mcp_servers.sql), and this one is not.
+grant select (activity) on public.mcp_servers to authenticated;
+
+-- ───────────────────────────── 20270102020000_code_project.sql ─────────────────────────────
+-- ============================================================================
+-- CODING KEEPS THE FILES OF A TASK AND WHAT WAS SAID ABOUT THEM (the owner's
+-- «13. CODING: ΤΕΛΙΚΗ ΟΘΟΝΗ», 2027-01-02; docs/design/approved/20-Coding.png).
+--
+--   1. code_sessions.files — the task's files, each as it came in, as it was
+--      last accepted and as it stands: [{ path, now, kept?, start?, note? }]
+--      (src/lib/coding/stage.ts toStored). NULL for every session of before,
+--      which opens as it always did.
+--   2. code_sessions.talk — what was asked and what was answered, with the
+--      steps: [{ role, text, steps? }], sixty at most.
+--
+-- The account already reads, renames and deletes its own sessions and nobody
+-- else's (20260902000000_data_analysis_and_coding.sql), and no other row level
+-- rule is needed. The restore points are rows of work_versions
+-- (20270101000000_work_versions.sql).
+--
+-- BEFORE IT IS RUN the new screen works and nothing is kept when the page
+-- closes: it says so.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: alter table public.code_sessions drop column if exists files;
+--              alter table public.code_sessions drop column if exists talk;
+--              (the files of the tasks made on the new screen go with them)
+-- ============================================================================
+
+alter table public.code_sessions add column if not exists files jsonb;
+alter table public.code_sessions add column if not exists talk jsonb;
+
+alter table public.code_sessions drop constraint if exists code_sessions_files_check;
+alter table public.code_sessions add constraint code_sessions_files_check
+  check (files is null or (jsonb_typeof(files) = 'array' and jsonb_array_length(files) <= 300 and length(files::text) <= 4000000));
+alter table public.code_sessions drop constraint if exists code_sessions_talk_check;
+alter table public.code_sessions add constraint code_sessions_talk_check
+  check (talk is null or (jsonb_typeof(talk) = 'array' and jsonb_array_length(talk) <= 60 and length(talk::text) <= 2000000));
+
+comment on column public.code_sessions.files is
+  'The files of a task on the approved Coding screen: [{path,now,kept?,start?,note?}]; NULL for a session of before (src/lib/coding/stage.ts).';
+comment on column public.code_sessions.talk is
+  'What was asked and answered in that task: [{role,text,steps?}], sixty at most.';
+
 commit;
 
 -- Ο ΕΛΕΓΧΟΣ: μία γραμμή ανά migration.
@@ -900,4 +1022,7 @@ union all select 14 as n, '20261231010000_assistant_reminders.sql' as migration,
 union all select 15 as n, '20261231020000_iowork_device_load.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'iowork_devices' and column_name = 'load_at') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 16 as n, '20270101000000_work_versions.sql' as migration, case when to_regclass('public.work_versions') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 17 as n, '20270101010000_assistant_task_url.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'assistant_tasks' and column_name = 'url') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 18 as n, '20270102000000_game_public.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'user_games' and column_name = 'public_slug') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 19 as n, '20270102010000_mcp_sign_in.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'mcp_servers' and column_name = 'oauth_encrypted') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 20 as n, '20270102020000_code_project.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'code_sessions' and column_name = 'files') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 order by n;

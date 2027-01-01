@@ -259,6 +259,11 @@ const CLASSIFIED = {
     // a plan missing its last screens would otherwise parse as a
     // smaller, valid app.
     "src/lib/apps/app-call.ts",
+    // Coding over a project's files (2027-01-02). One forced tool call whose
+    // output is pieces to replace, not whole files: PROJECT_MAX_TOKENS
+    // (lib/coding/project.ts). One cut at the ceiling is refused as
+    // "unusable", because its last piece would be half a piece.
+    "src/lib/coding/change-call.ts",
     // Discord server plans (agent/discord, 2026-11-07). The same shape as
     // app-call/game-call above: one forced tool call (set_server)
     // returning the whole plan or one changed box, and a reply cut at

@@ -310,8 +310,8 @@ const flagsSrc = readFileSync("src/lib/flags/flags.ts", "utf8");
 // itself is drawn once, in the shell, so Agents cannot grow a second one
 // that looks different.
 check("the switch is declared and drawn by the shared shell",
-  /export function ShellModeSwitch\(\{ value, onChange \}/.test(shellWork) &&
-  /\{work\.mode && <ShellModeSwitch value=\{work\.mode\.value\} onChange=\{work\.mode\.onChange\} \/>\}/.test(shellWork));
+  /export function ShellModeSwitch\(\{ value, onChange, proLabel \}/.test(shellWork) &&
+  /\{work\.mode && <ShellModeSwitch \{\.\.\.work\.mode\} \/>\}/.test(shellWork));
 check("...inside the work bar's own row, beside the title and the tool's actions",
   /\{work\.title\}<\/p>\s*\{work\.mode &&[\s\S]{0,120}\{work\.actions\}/.test(shellWork));
 check("Automations passes a mode to the shell and draws no switch of its own",
@@ -319,7 +319,7 @@ check("Automations passes a mode to the shell and draws no switch of its own",
 check("both words are on screen at once, and neither is ever shortened",
   /whitespace-nowrap/.test(shellWork.slice(shellWork.indexOf("export function ShellModeSwitch"))) &&
   /\{ mode: "simple", label: t\("mode\.simple"\) \}/.test(shellWork) &&
-  /\{ mode: "pro", label: t\("mode\.pro"\) \}/.test(shellWork));
+  /\{ mode: "pro", label: proLabel \?\? t\("mode\.pro"\) \}/.test(shellWork));
 
 // ONE VISUAL: BoxRow (n8n-style cards) is used in BOTH Simple and Pro.
 // FlowSteps still exists for template preview cards but the main flow

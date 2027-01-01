@@ -94,6 +94,8 @@ for (const habit of Object.keys(HABITS)) {
 const OFF_THE_PATH = {
   "src/app/r/[code]/route.ts":
     "the affiliate share link. The visitor is a stranger by definition — requiring a session would defeat the only thing the URL is for. It touches NO database, so there is nothing to fail or log; it never validates the code against the table, because that would make it an oracle for enumerating real codes; and it always redirects to /signup rather than anywhere the code asks for. Two of six, and every one of the four it drops is dropped on purpose.",
+  "src/app/api/mcp/oauth/client/route.ts":
+    "who Ionexa is, read by an app that is being connected (an OAuth Client ID Metadata Document). Whoever asks is that app's server and never a person, so there is no session to require; it touches NO database, holds no secret and says the same public words to everybody, so there is nothing of anybody's to refuse and nothing that can fail. What it keeps: it is counted by address and refused past 240 an hour.",
 };
 
 const outliers = routes

@@ -399,6 +399,7 @@ export const EditorShell = forwardRef<ChatComposerHandle, Props>(function Editor
                         ))}
                       </div>
                     )}
+                    {empty!.below}
                   </div>
                   )
                 ) : (

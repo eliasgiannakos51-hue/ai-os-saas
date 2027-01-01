@@ -179,7 +179,8 @@ export async function GET(_request: Request, props: { params: Promise<{ id: stri
     logApiError("/api/games/[id]", error, { action: "read" });
     return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });
   }
-  return data ? NextResponse.json({ ok: true, game: data }) : NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
+  if (!data) return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
+  return NextResponse.json({ ok: true, game: data });
 }
 
 /** Its name, by hand. */

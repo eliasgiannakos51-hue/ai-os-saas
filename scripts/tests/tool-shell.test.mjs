@@ -180,7 +180,9 @@ for (const f of users) {
     const wrapperIndented = src.lastIndexOf('<div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">', drawn);
     // THE ONE PAGE THAT KEEPS AN OLD BODY: Projects (FlowShell) falls back to
     // its plain list in the single case the projects could not be read.
-    const keepsFallback = component === "FlowShell";
+    // And Coding, while "coding-stage" is on trial: the screen of before is
+    // what the switch goes back to (2027-01-02). It leaves with the switch.
+    const keepsFallback = component === "FlowShell" || (component === "CodingStage" && /if \(await isFeatureOn\("coding-stage", user\)\) \{/.test(src));
     check(`${p}: draws it inside the full-height wrapper${keepsFallback ? "" : ", with no old body behind it"}`,
       drawn >= 0 && (wrapper >= 0 || wrapperIndented >= 0) && (keepsFallback || !/-workspace"/.test(src.replace(/import type [^;]*;/g, ""))));
   }

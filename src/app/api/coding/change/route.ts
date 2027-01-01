@@ -45,10 +45,12 @@ export async function POST(request: Request) {
   if (!(await isFeatureOn("coding-stage", user))) return refuse("not_enabled", 404);
   const work = await workSignal(request, user);
 
-  const body = (await request.json().catch(() => null)) as { id?: unknown; ask?: unknown; files?: unknown; talk?: unknown; open?: unknown; power?: unknown; language?: unknown; title?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { id?: unknown; ask?: unknown; label?: unknown; files?: unknown; talk?: unknown; open?: unknown; power?: unknown; language?: unknown; title?: unknown } | null;
   const ask = typeof body?.ask === "string" ? body.ask.trim() : "";
   if (!ask) return refuse("empty", 400);
   if (ask.length > MAX_ASK_CHARS) return refuse("too_long", 400);
+  // What the conversation says was asked, when the words sent are the app's own (a test that failed).
+  const said = typeof body?.label === "string" && body.label.trim() ? body.label.trim().slice(0, 200) : ask;
   const files = readStored(body?.files ?? []);
   if (!files) return refuse("bad_files", 400);
   const id = typeof body?.id === "string" && UUID.test(body.id) ? body.id : null;
@@ -96,12 +98,12 @@ export async function POST(request: Request) {
       ...(changed.length > 0 ? [{ kind: "changed" as const, count: changed.length }] : []),
       ...refused.slice(0, 4).map((r) => ({ kind: "refused" as const, path: r.path, why: r.why })),
     ];
-    const nextTalk: Talk[] = [...talk, { role: "user" as const, text: ask }, { role: "tool" as const, text: say, steps }].slice(-MAX_TALK);
-    const title = (typeof body?.title === "string" && body.title.trim() ? body.title.trim() : ask.replace(/\s+/g, " ")).slice(0, 80);
+    const nextTalk: Talk[] = [...talk, { role: "user" as const, text: said }, { role: "tool" as const, text: say, steps }].slice(-MAX_TALK);
+    const title = (typeof body?.title === "string" && body.title.trim() ? body.title.trim() : said.replace(/\s+/g, " ")).slice(0, 80);
 
     // The server's write: an account may change its sessions and not add one.
     const admin = createAdminClient();
-    if (id && changed.length > 0) await keepVersion(supabase, { userId: user.id, tool: "coding", itemId: id, title, content: toStored(files), note: ask });
+    if (id && changed.length > 0) await keepVersion(supabase, { userId: user.id, tool: "coding", itemId: id, title, content: toStored(files), note: said });
     const row = { files: toStored(next), talk: nextTalk, output: changed[0]?.content ?? say, status: "done" };
     const write = id
       ? await admin.from("code_sessions").update(row).eq("id", id).eq("user_id", user.id).select("id").maybeSingle()
@@ -110,7 +112,7 @@ export async function POST(request: Request) {
     // files: the work is on the screen, and the screen says it is not kept.
     if (write.error) logApiError("/api/coding/change", write.error, { stage: "save" });
     const saved = write.error ? null : ((write.data?.id as string | undefined) ?? id);
-    if (saved && !id && changed.length > 0 && files.length > 0) await keepVersion(supabase, { userId: user.id, tool: "coding", itemId: saved, title, content: toStored(files), note: ask });
+    if (saved && !id && changed.length > 0 && files.length > 0) await keepVersion(supabase, { userId: user.id, tool: "coding", itemId: saved, title, content: toStored(files), note: said });
     return NextResponse.json({ ok: true, id: saved, title, files: toStored(next), talk: nextTalk, changed: changed.map((c) => c.path), left, creditsCharged: step.creditsCharged });
   } catch (err) {
     logApiError("/api/coding/change", err);

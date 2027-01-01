@@ -642,6 +642,8 @@ const NO_SESSION_BY_DESIGN = {
   "src/app/api/cron/automation-flows/route.ts": "authenticated by CRON_SECRET (lib/cron-auth.ts), which fails CLOSED; runs every due automation (package 30) and the runs uploaded files queued, each charged per AI box to the automation's owner, so it spends real money on many accounts per call",
   "src/app/api/cron/affiliate-payouts/route.ts":
     "authenticated by CRON_SECRET (lib/cron-auth.ts); moves real money to affiliates' Stripe Connect accounts, so the claim of accrued commissions is atomic (claim_affiliate_commissions) and each transfer carries an idempotency key",
+  "src/app/api/mcp/oauth/client/route.ts":
+    "who Ionexa is, read by the server of an app that is being connected (an OAuth Client ID Metadata Document). It touches NO database, holds no secret, says the same public words to everybody and is counted by address, 240 an hour; asking for a session would break the one thing it is for.",
   "src/app/r/[code]/route.ts":
     "the affiliate share link. The visitor is a stranger by definition — requiring a session would defeat the only thing the URL is for. It touches NO database (so a million hits write nothing), never validates the code against the table (which would make it an oracle for enumerating real codes), and always redirects to /signup rather than anywhere the code asks for.",
   "src/app/api/weekly-digest/route.ts": "authenticated by CRON_SECRET (lib/cron-auth.ts)",

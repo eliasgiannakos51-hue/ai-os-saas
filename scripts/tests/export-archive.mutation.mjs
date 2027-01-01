@@ -50,7 +50,7 @@ const MUTANTS = [
   {
     name: "a game is handed back unsealed",
     file: LIB,
-    from: "enc.encode(sealGame(game.html))",
+    from: "enc.encode(sealGame(game.html, artScript(readArt(game.art))))",
     to: "enc.encode(game.html)",
     expect: "sealed as it is served",
   },

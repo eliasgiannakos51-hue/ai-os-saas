@@ -18,9 +18,9 @@ import { ChangesList, RestorePoints, TestsCard } from "@/components/coding/chang
 import { Workshop } from "@/components/coding/workshop";
 import { PullRequestCard, PullRequestDialog, type OpenPull } from "@/components/coding/pull-request";
 import { useCodeTests } from "@/components/coding/use-code-tests";
-import type { CodeSession } from "@/components/coding/coding-workspace";
+import type { CodeSession } from "@/lib/coding/session";
 import { downloadTextFile, downloadZip, suggestedFileName } from "@/lib/coding/download";
-import { readUploadedFolder } from "@/lib/coding/folder-upload";
+import { FOLDER_UPLOAD_MAX_FILE_BYTES, isSkippedPath, readUploadedFolder, type UploadedFile } from "@/lib/coding/folder-upload";
 import { OPERATION_SPECS, type CodeOperation } from "@/lib/coding/operations";
 import { POWER_LEVELS, modelForPower, type PowerLevel } from "@/lib/coding/power";
 import { MAX_ASK_CHARS, pickFiles, projectChars } from "@/lib/coding/project";
@@ -29,6 +29,7 @@ import { failureWords } from "@/lib/coding/run-tests";
 import { accept, addFiles, asSource, branchName, byHand, changedFiles, delivered, discard, readStored, reject, sourceFile, stateOf, toStored, withoutRoot, type Step, type Talk, type WorkFile } from "@/lib/coding/stage";
 import { useFormatRelativeTime } from "@/lib/use-relative-time";
 import { WorkController, stopWork } from "@/lib/work/client";
+import { readZip } from "@/lib/zip/web-zip";
 
 /**
  * CODING ON THE APPROVED SCREEN (docs/design/approved/20-Coding.png), behind the
@@ -42,12 +43,19 @@ import { WorkController, stopWork } from "@/lib/work/client";
  * without a press, and never to the branch that was opened.
  */
 type Saved = { id: string | null; title: string };
-const TEXT_FILES = ".ts,.tsx,.js,.jsx,.mjs,.cjs,.json,.py,.go,.rs,.php,.rb,.java,.kt,.cs,.c,.h,.cpp,.swift,.sql,.sh,.html,.css,.scss,.vue,.svelte,.md,.txt,.yml,.yaml,.toml,.xml,.graphql,.prisma,text/*";
+const TEXT_FILES = ".zip,.ts,.tsx,.js,.jsx,.mjs,.cjs,.json,.py,.go,.rs,.php,.rb,.java,.kt,.cs,.c,.h,.cpp,.swift,.sql,.sh,.html,.css,.scss,.vue,.svelte,.md,.txt,.yml,.yaml,.toml,.xml,.graphql,.prisma,text/*";
+
+/** A project sent as one .zip: the files a folder would have given, read by the same rules. */
+async function readZipped(file: File): Promise<UploadedFile[]> {
+  const inside = await readZip(new Uint8Array(await file.arrayBuffer()), { want: (name, size) => !isSkippedPath(name) && size <= FOLDER_UPLOAD_MAX_FILE_BYTES, maxFile: FOLDER_UPLOAD_MAX_FILE_BYTES, maxTotal: 40_000_000 });
+  return inside.map((f) => ({ path: f.name, text: new TextDecoder().decode(f.bytes) })).filter((f) => !f.text.includes("\u0000"));
+}
 
 export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, systemChars }: { sessions: CodeSession[]; initialTask?: string; isAdmin: boolean; githubConfigured: boolean; systemChars: number }) {
   const t = useTranslations("coding.stage");
   const tCoding = useTranslations("coding");
   const tNames = useTranslations("dashboard.tools.names");
+  const tPrice = useTranslations("credits.estimate");
   const locale = useLocale();
   const editor = useEditorShell();
   const { addToast } = useToast();
@@ -55,6 +63,7 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
   const relative = useFormatRelativeTime();
   const composer = useRef<ChatComposerHandle>(null);
   const folder = useRef<HTMLInputElement>(null);
+  const loose = useRef<HTMLInputElement>(null);
   const abort = useRef<AbortController | null>(null);
 
   const [rows, setRows] = useState(sessions);
@@ -140,11 +149,12 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
     keep();
   }
 
-  async function send(ask: string) {
+  /** `label`: what the conversation and the restore point say was asked, when the words sent are long and not the person's. */
+  async function send(ask: string, label?: string) {
     if (busy) return;
     window.clearTimeout(typed.current);
     const before = now.current;
-    const asked: Talk[] = [...before.talk, { role: "user", text: ask }];
+    const asked: Talk[] = [...before.talk, { role: "user", text: label ?? ask }];
     setTalk(asked);
     setBusy("change");
     const controller = new WorkController();
@@ -155,7 +165,7 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
         method: "POST",
         headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
-        body: JSON.stringify({ id: before.saved.id, title: before.saved.title || undefined, ask, files: toStored(before.files), talk: before.talk, open: openPath, power, language: locale }),
+        body: JSON.stringify({ id: before.saved.id, title: before.saved.title || undefined, ask, label, files: toStored(before.files), talk: before.talk, open: openPath, power, language: locale }),
       });
       const data = await res.json().catch(() => null);
       refreshCredits();
@@ -175,6 +185,8 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
       const paths = data.changed as string[];
       if (paths.length > 0) {
         setPane(true);
+        // What waits for a yes is shown, wherever the person was.
+        setMode("simple");
         setOpenPath(paths[0]);
         if (!branch) setBranch(branchName(at.title, new Date()));
         void testAndSay(next);
@@ -201,12 +213,14 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
     if (!list || list.length === 0) return;
     setBusy("open");
     try {
-      const read = await readUploadedFolder(list as FileList);
+      const given = Array.from(list as ArrayLike<File>);
+      const zips = given.filter((f) => /\.zip$/i.test(f.name));
+      const read = [...(await readUploadedFolder(given.filter((f) => !zips.includes(f)) as unknown as FileList)), ...(await Promise.all(zips.map((f) => readZipped(f).catch(() => [])))).flat()];
       const { name, files: more } = withoutRoot(read);
       take(more, name);
     } finally {
       setBusy(null);
-      if (folder.current) folder.current.value = "";
+      for (const input of [folder.current, loose.current]) if (input) input.value = "";
       composer.current?.focus();
     }
   }
@@ -281,7 +295,7 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
   const where = onGitHub && branch ? `${github.repo!.split("/")[1] ?? github.repo!} · ${branch}` : null;
 
   const testsCard = (
-    <TestsCard run={tests.run} can={tests.can} elsewhere={tests.elsewhere} onRun={() => void testAndSay(files)} onRepair={() => void send(broken)} repairPrice={<CostEstimateHint credits={repairPrice.credits} />} disabled={busy !== null} />
+    <TestsCard run={tests.run} can={tests.can} elsewhere={tests.elsewhere} onRun={() => void testAndSay(files)} onRepair={() => void send(broken, t("tests.repair"))} repairPrice={<CostEstimateHint credits={repairPrice.credits} />} disabled={busy !== null} />
   );
   const points = (
     <RestorePoints
@@ -294,7 +308,6 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
         setFiles(back);
         now.current = { ...now.current, files: back };
         setStamp((v) => v + 1);
-        addToast(t("points.restored"), "success");
       }}
     />
   );
@@ -366,6 +379,8 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
   return (
     <>
       <input ref={folder} type="file" multiple hidden {...{ webkitdirectory: "" }} onChange={(e) => void addFolder(e.target.files)} data-testid="coding-folder-input" />
+      {/* A phone has no folder to give: there the same button takes the project as a .zip, or its files. */}
+      <input ref={loose} type="file" multiple hidden accept={TEXT_FILES} onChange={(e) => void addFolder(e.target.files)} data-testid="coding-files-input" />
       <ToolShell
         ref={composer}
         name={tNames("coding")}
@@ -403,10 +418,11 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
           below: <div className="flex flex-wrap items-center justify-center gap-2">{connect}</div>,
         }}
         options={[
-          <button key="folder" type="button" disabled={busy !== null} onClick={() => folder.current?.click()} data-testid="coding-upload-folder" className={OPTION}>
+          // With a project open, «+» adds to it; the folder's own button is for the beginning.
+          ...(files.length > 0 ? [] : [<button key="folder" type="button" disabled={busy !== null} onClick={() => (window.matchMedia("(hover: none) and (pointer: coarse)").matches ? loose : folder).current?.click()} data-testid="coding-upload-folder" className={OPTION}>
             <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             {t("folder")}
-          </button>,
+          </button>]),
           ...(onGitHub && files.length === 0
             ? [
                 <button key="repo" type="button" disabled={busy !== null} onClick={() => void addRepo()} data-testid="coding-open-repo" className={OPTION}>
@@ -421,7 +437,9 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
             ))}
           </select>,
         ]}
-        footer={busy === null && (length > 0 || files.length > 0) ? <CostEstimateHint credits={price.credits} /> : null}
+        // The field stands in a narrow column here: the price alone, as the approved picture says it.
+        cost={busy === null && (length > 0 || files.length > 0) && price.credits > 0 ? tPrice("approx", { count: price.credits }) : null}
+        footer={!editor && busy === null && (length > 0 || files.length > 0) ? <CostEstimateHint credits={price.credits} /> : null}
         history={{
           open: historyOpen,
           onToggle: () => setHistoryOpen((v) => !v),
@@ -471,7 +489,7 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
 
 /** What was done, a line each with its tick, in the reader's own language. */
 function Steps({ steps }: { steps: readonly Step[] }) {
-  const t = useTranslations("coding.stage.steps");
+  const tDone = useTranslations("coding.stage.steps");
   return (
     <ul className="space-y-2" data-testid="coding-steps">
       {steps.map((s, i) => {
@@ -480,7 +498,7 @@ function Steps({ steps }: { steps: readonly Step[] }) {
           <li key={i} className="flex items-start gap-2.5 text-[13px] text-muted">
             <span className={`w-4 shrink-0 text-center ${wrong ? "text-warning" : "text-success"}`} aria-hidden="true">{wrong ? "!" : "✓"}</span>
             <span className="min-w-0 break-words">
-              {s.kind === "read" ? t("read", { count: s.count }) : s.kind === "found" ? t("found", { path: s.path }) : s.kind === "changed" ? t("changed", { count: s.count }) : s.kind === "tests" ? (s.failed > 0 ? t("testsFailed", { passed: s.passed, failed: s.failed }) : s.passed > 0 ? t("testsPassed", { count: s.passed }) : t("testsNone")) : s.why === "secret" ? t("refusedSecret", { path: s.path }) : t("refused", { path: s.path })}
+              {s.kind === "read" ? tDone("read", { count: s.count }) : s.kind === "found" ? tDone("found", { path: s.path }) : s.kind === "changed" ? tDone("changed", { count: s.count }) : s.kind === "tests" ? (s.failed > 0 ? tDone("testsFailed", { passed: s.passed, failed: s.failed }) : s.passed > 0 ? tDone("testsPassed", { count: s.passed }) : tDone("testsNone")) : s.why === "secret" ? tDone("refusedSecret", { path: s.path }) : tDone("refused", { path: s.path })}
             </span>
           </li>
         );

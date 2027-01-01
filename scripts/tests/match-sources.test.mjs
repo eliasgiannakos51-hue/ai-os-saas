@@ -326,6 +326,11 @@ console.log("\n== 5. no matcher was added without an entry above ==");
     // Neither decides what is shown to whom. scripts/tests/
     // business-contacts.test.mjs runs both, word by word.
     "src/lib/memory/contacts.ts",
+    // WHICH FILES OF A PROJECT GO WITH A REQUEST (2027-01-02): the words of the
+    // request against a file's own path and text, never against a list of ours.
+    // A miss sends another file, and the screen says how many stayed behind;
+    // coding-stage.test.mjs runs it.
+    "src/lib/coding/project.ts",
   ]);
   const unaccounted = users.filter((f) => !ACCOUNTED.has(f));
 

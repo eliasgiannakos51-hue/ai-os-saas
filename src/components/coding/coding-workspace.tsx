@@ -23,20 +23,7 @@ import { useFormatRelativeTime } from "@/lib/use-relative-time";
 import { GitHubConnect, type GitHubSelection } from "@/components/coding/github-connect";
 import type { GitHubFileContent, GitHubPrResult } from "@/lib/github/types";
 import { WorkController, stopWork } from "@/lib/work/client";
-
-export type CodeSession = {
-  id: string;
-  operation: string;
-  title: string;
-  input: string;
-  language: string | null;
-  targetLanguage: string | null;
-  output: string | null;
-  status: string;
-  source: string;
-  createdAt: string;
-  updatedAt: string;
-};
+import type { CodeSession } from "@/lib/coding/session";
 
 type Turn = { id: string; role: "user" | "tool"; text: string };
 

@@ -472,6 +472,10 @@ body {
   .code-panel-header {
     @apply flex items-center justify-between gap-2 border-b border-border px-3 py-2;
   }
+  /* A card that is closed is its header alone: no line under it. */
+  .code-panel-header:last-child {
+    border-bottom-width: 0;
+  }
   .code-action-button {
     @apply inline-flex min-h-[44px] items-center gap-1.5 rounded-item border border-border px-3 text-[11px] text-foreground hover:bg-panel-hover;
   }

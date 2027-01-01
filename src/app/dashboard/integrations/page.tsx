@@ -92,7 +92,7 @@ export default async function IntegrationsPage() {
     const [known, readEvents] = await Promise.all([readyApps(), recentReads(user.id)]);
     return (
       <div className="flex min-h-full flex-col">
-        <header className="flex min-h-[56px] flex-wrap items-center gap-x-4 gap-y-1 border-b border-divider px-4 py-3 sm:px-6">
+        <header className="editor-bar h-auto min-h-[56px] flex-wrap gap-x-4 gap-y-1 px-4 py-3 sm:px-6">
           <h1 className="text-base font-semibold text-foreground">{t("board.title")}</h1>
           <p className="text-sm text-muted">{t("board.lead")}</p>
         </header>

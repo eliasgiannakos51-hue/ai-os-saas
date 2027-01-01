@@ -50,7 +50,10 @@ check("the table has a column for the ciphertext and none for a plaintext token"
 check("the store never logs a token: its errors go through safeErrorDetail", /logApiError\("mcp:decrypt", safeErrorDetail\(err\)/.test(store));
 check("the browser's type of a server has a flag for a token and no token", /hasToken: boolean;/.test(types) && !/\btoken\s*[:?]/.test(types.replace(/hasToken/g, "")));
 check("the store's summary carries hasToken, never the ciphertext", /hasToken: Boolean\(row\.auth_token_encrypted\)/.test(store) && !/auth_token_encrypted:/.test(store.slice(store.indexOf("function summarise"), store.indexOf("export async function listMcpServers"))));
-check("only getMcpServerForUse decrypts, and it is the only function that returns a token", (store.match(/decryptSecret\(/g) ?? []).length === 1 && /export async function getMcpServerForUse/.test(store));
+// Three places since 2027-01-02: the one that hands a token to a call, and two
+// that hand it to nobody: readKeep (what renews a sign-in) and the end of a
+// connection, which tells the app it is over.
+check("a token is decrypted in three places, and only getMcpServerForUse returns one", (store.match(/decryptSecret\(/g) ?? []).length === 3 && /\nfunction readKeep\([\s\S]{0,160}decryptSecret\(text, tokenContext\(userId, "mcp", "oauth"\)\)/.test(store) && /if \(keep\) await revokeAccess\(keep, [^;]*decryptSecret\([^;]*;/.test(store) && (store.match(/return \{[^}]*\btoken\b[^}]*\}/g) ?? []).length === 1 && /export async function getMcpServerForUse/.test(store));
 const usesToken = Object.entries(routes).filter(([, src]) => /found\.token/.test(src)).map(([k]) => k).sort();
 check("...and the token goes only to the three routes that call the app (refresh, run, call)", usesToken.join(",") === "call,refresh,run", usesToken.join(","));
 const responseBodies = (src) => [...src.matchAll(/NextResponse\.json\(([\s\S]*?)\);/g)].map((m) => m[1].replace(/"[^"]*"/g, '""'));

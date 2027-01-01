@@ -182,7 +182,7 @@ check("...after the session is read and the hourly limit is asked", route.indexO
 check("the files come from the session's own id, never from the request",
   /collectExportFiles\(createAdminClient\(\)\.storage, user\.id\)/.test(route) && !/request|searchParams|req\./.test(route.slice(gateAt, route.indexOf("return new NextResponse(Buffer.from(zip)"))));
 check("...and the sites and games from rows the person's own session reads",
-  /supabase\.from\("user_websites"\)\.select\("name, html_content, pages"\)\.eq\("user_id", user\.id\)/.test(route) && /supabase\.from\("user_games"\)\.select\("title, html"\)\.eq\("user_id", user\.id\)/.test(route));
+  /supabase\.from\("user_websites"\)\.select\("name, html_content, pages"\)\.eq\("user_id", user\.id\)/.test(route) && /supabase\.from\("user_games"\)\.select\("\*"\)\.eq\("user_id", user\.id\)/.test(route));
 check("what did not fit is written into the data file", /files_not_included: files\.left/.test(route));
 check("the archive is a .zip attachment", /"Content-Type": "application\/zip"/.test(route) && /ionexa_export_\$\{new Date\(\)\.toISOString\(\)\.slice\(0, 10\)\}\.zip/.test(route));
 check("with the switch off, the JSON export is the same as before",

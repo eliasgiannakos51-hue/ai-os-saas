@@ -42,7 +42,7 @@ const askAll = unstable_cache(
   async (): Promise<string[]> => {
     const answers = await Promise.all(
       KNOWN_APPS.map(async (app) => {
-        const late = new Promise<null>((resolve) => setTimeout(() => resolve(null), PATIENCE_MS));
+        const late = new Promise<null>((resolve) => AbortSignal.timeout(PATIENCE_MS).addEventListener("abort", () => resolve(null)));
         return (await Promise.race([discoverSignIn(app.url).catch(() => null), late])) ? app.id : null;
       })
     );

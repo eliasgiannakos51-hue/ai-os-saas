@@ -1,5 +1,6 @@
 import { UNTRUSTED_CLOSE, UNTRUSTED_OPEN } from "@/lib/agents/agent-config";
 import { looksLikeSecret } from "@/lib/coding/secrets";
+import { foldForMatch } from "@/lib/text/unicode-patterns";
 
 /**
  * A CHANGE THAT MAY TOUCH MORE THAN ONE FILE (the owner's «13. CODING: ΤΕΛΙΚΗ
@@ -32,7 +33,7 @@ export function safePath(path: unknown): path is string {
   return typeof path === "string" && path.length > 0 && path.length <= 200 && !path.startsWith("/") && !/[\\\0<>:"|?*\n\r]/.test(path) && path.split("/").every((part) => part !== "" && part !== "." && part !== "..");
 }
 
-const wordsOf = (s: string) => new Set(s.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2));
+const wordsOf = (s: string) => new Set(foldForMatch(s).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2));
 
 /**
  * The files that go with a request, and how many stayed behind. All of them
@@ -46,7 +47,7 @@ export function pickFiles<T extends SourceFile>(files: readonly T[], ask: string
   const score = (f: T) => {
     if (f.path === openPath) return 1_000;
     const inPath = [...wordsOf(f.path)].filter((w) => words.has(w)).length;
-    const text = f.content.toLowerCase();
+    const text = foldForMatch(f.content);
     const inText = [...words].filter((w) => text.includes(w)).length;
     return inPath * 10 + Math.min(9, inText);
   };

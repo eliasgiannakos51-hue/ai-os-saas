@@ -362,7 +362,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     minPlan: "free",
     sidebar: ["/dashboard/coding"],
     pages: ["coding"],
-    routes: ["coding/run", "coding/sessions/[id]", "github/branches", "github/callback", "github/commit", "github/connect", "github/create-branch", "github/disconnect", "github/files", "github/merge", "github/pr-status", "github/repos", "github/status"],
+    routes: ["coding/run", "coding/change", "coding/sessions/[id]", "github/branches", "github/callback", "github/commit", "github/connect", "github/create-branch", "github/disconnect", "github/files", "github/merge", "github/pr-status", "github/repos", "github/status"],
     charges: true,
     enforcedIn: "src/app/api/coding/run/route.ts",
     enforcedSymbol: "reserveCredits",
@@ -1062,7 +1062,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     notSold:
       "open to every plan since 2026-10-26 (a Free account may connect one app, src/lib/mcp/limits.ts); " +
       "the per-plan allowance is published as a row when the owner confirms the numbers",
-    routes: ["mcp", "mcp/[id]", "mcp/[id]/refresh", "mcp/[id]/run", "mcp/[id]/call"],
+    routes: ["mcp", "mcp/[id]", "mcp/[id]/refresh", "mcp/[id]/run", "mcp/[id]/call", "mcp/oauth/start", "mcp/oauth/callback", "mcp/oauth/client"],
     charges: true,
     enforcedIn: "src/app/api/mcp/[id]/run/route.ts",
     enforcedSymbol: "reserveCredits",
@@ -1405,7 +1405,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     group: "make",
     minPlan: "starter",
     pages: ["games"],
-    routes: ["games", "games/[id]", "games/[id]/download"],
+    routes: ["games", "games/[id]", "games/[id]/download", "games/[id]/publish", "games/[id]/art"],
     charges: true,
     enforcedIn: "src/lib/games/game-access.ts",
     enforcedSymbol: 'accountHasCapability(plan?.slug ?? "free", "websiteBuilder", isAdmin)',

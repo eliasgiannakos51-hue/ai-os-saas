@@ -237,6 +237,11 @@ const OUTSIDE_EVERY_POPULATION = {
     why:
       "the public contact form, reachable with no account because that is what a contact form is for. It has no identity to check and no row of anybody's to own. What stops it being a mail relay is checkRateLimit with scope \"contact_form\", plus a honeypot field named _hp that is read before anything else is validated, so a bot filling every input is refused without a database round trip.",
   },
+  "src/app/api/mcp/oauth/client/route.ts": {
+    has: ["bound:rate_limit"],
+    why:
+      "who Ionexa is, as an app that is being connected reads it (an OAuth Client ID Metadata Document, lib/mcp/oauth.ts). The reader is that app's server and never a person, so there is no identity to check; the answer is the same public words for everybody, there is no row of anybody's to own, nothing is inserted and no model is called. It is counted by address with checkRateLimit, scope \"mcp_oauth_client\", 240 an hour.",
+  },
   "src/app/r/[code]/route.ts": {
     has: [],
     why:

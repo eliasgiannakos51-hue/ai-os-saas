@@ -19,7 +19,7 @@ export function Workshop({ files, open, onOpen, onType, onNew, disabled }: { fil
   const t = useTranslations("coding.stage.workshop");
   const [query, setQuery] = useState("");
   const [naming, setNaming] = useState<string | null>(null);
-  const shown = files.filter((f) => !query.trim() || matchesSearch(f.path, query) || f.now.toLowerCase().includes(query.trim().toLowerCase())).sort((a, b) => a.path.localeCompare(b.path));
+  const shown = files.filter((f) => !query.trim() || matchesSearch(f.path, query) || matchesSearch(f.now, query)).sort((a, b) => a.path.localeCompare(b.path));
   const file = files.find((f) => f.path === open) ?? null;
   const name = naming?.trim() ?? "";
   const bad = name !== "" && (!safePath(name) || files.some((f) => f.path === name));

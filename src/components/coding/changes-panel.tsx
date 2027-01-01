@@ -8,6 +8,7 @@ import { OPTION } from "@/components/shell/tool-shell-styles";
 import { replaceLine } from "@/lib/coding/diff";
 import { changeOf } from "@/lib/coding/hunks";
 import { beforeOf, changedFiles, stateOf, type WorkFile } from "@/lib/coding/stage";
+import { truncate } from "@/lib/text/truncate";
 import type { TestRun } from "@/components/coding/use-code-tests";
 
 /**
@@ -47,8 +48,8 @@ function ChangeCard({ file, open, onToggle, onAccept, onReject, onLine, disabled
   };
   return (
     <li data-testid="coding-change" data-path={file.path} data-state={state} className="code-panel">
-      <div className={`code-panel-header flex-wrap gap-y-2 ${open ? "" : "border-b-0"}`}>
-        <button type="button" onClick={onToggle} aria-expanded={open} className="flex min-h-[44px] min-w-0 flex-1 items-center gap-2 text-start">
+      <div className="code-panel-header flex-wrap gap-y-2">
+        <button type="button" onClick={onToggle} aria-expanded={open} className="flex min-h-[44px] w-full min-w-0 items-center gap-2 text-start sm:w-auto sm:flex-1">
           <FileCode className="h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
           <span className="min-w-0 break-all font-mono text-[13px] text-foreground">{file.path}</span>
           <span className="shrink-0 font-mono text-[13px] tabular-nums">
@@ -126,42 +127,42 @@ function ChangeCard({ file, open, onToggle, onAccept, onReject, onLine, disabled
 
 /** What the project's own tests said, where they ran and what could not run. */
 export function TestsCard({ run, can, elsewhere, onRun, onRepair, repairPrice, disabled }: { run: TestRun; can: boolean; elsewhere: readonly string[]; onRun: () => void; onRepair: () => void; repairPrice: React.ReactNode; disabled: boolean }) {
-  const t = useTranslations("coding.stage.tests");
+  const tTests = useTranslations("coding.stage.tests");
   if (!can && elsewhere.length === 0) return null;
   const report = run.state === "done" ? run.report : null;
   const wrong = report ? report.failed + report.broken.filter((b) => !b.needs).length : 0;
   return (
-    <section aria-label={t("title")} data-testid="coding-tests" data-state={run.state} className="code-panel">
+    <section aria-label={tTests("title")} data-testid="coding-tests" data-state={run.state} className="code-panel">
       <div className="code-panel-header">
         <span className="flex min-h-[44px] items-center gap-2 text-sm text-foreground">
           <SquareTerminal className="h-4 w-4 text-muted" aria-hidden="true" />
-          {t("title")}
+          {tTests("title")}
         </span>
         {can && (
           <span className="flex items-center gap-2 text-[13px] text-muted">
-            <span className="hidden sm:inline">{t("where")}</span>
+            <span className="hidden sm:inline">{tTests("where")}</span>
             <button type="button" onClick={onRun} disabled={disabled || run.state === "running"} className={OPTION} data-testid="coding-run-tests">
               <Play className="h-3.5 w-3.5" aria-hidden="true" />
-              {run.state === "idle" ? t("run") : t("again")}
+              {run.state === "idle" ? tTests("run") : tTests("again")}
             </button>
           </span>
         )}
       </div>
       <div className="space-y-2 p-4 text-[13px] leading-relaxed" aria-live="polite">
-        {!can && <p className="text-muted">{t("elsewhere", { file: elsewhere[0] })}</p>}
-        {can && run.state === "idle" && <p className="text-muted">{t("idle")}</p>}
+        {!can && <p className="text-muted">{tTests("elsewhere", { file: elsewhere[0] })}</p>}
+        {can && run.state === "idle" && <p className="text-muted">{tTests("idle")}</p>}
         {run.state === "running" && (
           <p className="flex items-center gap-2 text-muted">
             <ThinkingIndicator size="sm" />
-            {t("running")}
+            {tTests("running")}
           </p>
         )}
-        {run.state === "hung" && <p className="text-danger" data-testid="coding-tests-hung">{t("hung")}</p>}
+        {run.state === "hung" && <p className="text-danger" data-testid="coding-tests-hung">{tTests("hung")}</p>}
         {report && (
           <>
             <p className={`font-mono ${wrong > 0 ? "text-danger" : report.passed > 0 ? "text-success" : "text-muted"}`} data-testid="coding-tests-line">
-              {wrong > 0 ? "✕" : report.passed > 0 ? "✓" : "–"} {t("line", { passed: report.passed, failed: report.failed, seconds: (report.ms / 1000).toFixed(1) })}
-              {report.skipped > 0 && ` · ${t("skipped", { count: report.skipped })}`}
+              {wrong > 0 ? "✕" : report.passed > 0 ? "✓" : "–"} {tTests("line", { passed: report.passed, failed: report.failed, seconds: Math.max(0.1, report.ms / 1000).toFixed(1) })}
+              {report.skipped > 0 && ` · ${tTests("skipped", { count: report.skipped })}`}
             </p>
             {report.failures.map((f, i) => (
               <div key={i} data-testid="coding-test-failure">
@@ -172,19 +173,19 @@ export function TestsCard({ run, can, elsewhere, onRun, onRepair, repairPrice, d
             ))}
             {report.broken.map((b, i) => (
               <p key={`b${i}`} className="break-words text-muted" data-testid="coding-test-broken">
-                {b.needs ? t("needs", { file: b.file, what: b.needs }) : t("broken", { file: b.file, why: b.message })}
+                {b.needs ? tTests("needs", { file: b.file, what: b.needs }) : tTests("broken", { file: b.file, why: b.message })}
               </p>
             ))}
             {report.log.length > 0 && (
               <details>
-                <summary className="flex min-h-[44px] cursor-pointer items-center text-muted">{t("log", { count: report.log.length })}</summary>
+                <summary className="flex min-h-[44px] cursor-pointer items-center text-muted">{tTests("log", { count: report.log.length })}</summary>
                 <pre className="max-h-48 overflow-auto whitespace-pre-wrap break-words font-mono text-xs text-muted">{report.log.join("\n")}</pre>
               </details>
             )}
             {wrong > 0 && (
               <div className="flex flex-wrap items-center gap-2">
                 <button type="button" onClick={onRepair} disabled={disabled} data-testid="coding-repair" className={OPTION}>
-                  {t("repair")}
+                  {tTests("repair")}
                 </button>
                 {repairPrice}
               </div>
@@ -200,11 +201,11 @@ type Point = { id: string; note: string; createdAt: string };
 
 /** The restore points of a task, newest first (lib/work/versions.ts): one before every change, and back to it with a press. */
 export function RestorePoints({ sessionId, stamp, onRestored, disabled }: { sessionId: string | null; stamp: string; onRestored: (files: unknown) => void; disabled: boolean }) {
-  const t = useTranslations("coding.stage.points");
+  const tPoints = useTranslations("coding.stage.points");
   const locale = useLocale();
   const [points, setPoints] = useState<Point[]>([]);
   const [all, setAll] = useState(false);
-  const [state, setState] = useState<"ok" | "busy" | "failed">("ok");
+  const [state, setState] = useState<"ok" | "busy" | "done" | "failed">("ok");
   useEffect(() => {
     if (!sessionId) {
       setPoints([]);
@@ -222,21 +223,21 @@ export function RestorePoints({ sessionId, stamp, onRestored, disabled }: { sess
     setState("busy");
     const res = await fetch("/api/versions", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id }) }).catch(() => null);
     const data = await res?.json().catch(() => null);
-    setState(data?.ok ? "ok" : "failed");
+    setState(data?.ok ? "done" : "failed");
     if (data?.ok) onRestored(data.content);
   }
   const when = (iso: string) => new Date(iso).toLocaleString(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
   return (
-    <section aria-label={t("title")} data-testid="coding-points">
+    <section aria-label={tPoints("title")} data-testid="coding-points">
       <ul className="space-y-1">
         {(all ? points : points.slice(0, 1)).map((p) => (
           <li key={p.id} className="flex min-h-[44px] items-center gap-2 text-[13px] text-muted">
             <Clock className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="min-w-0 break-words">
-              {p.note ? t("before", { note: p.note.length > 60 ? `${p.note.slice(0, 60).trimEnd()}…` : p.note }) : t("byHand")} · {when(p.createdAt)}
+              {p.note ? tPoints("before", { note: truncate(p.note, 60) }) : tPoints("byHand")} · {when(p.createdAt)}
             </span>
             <button type="button" disabled={disabled || state === "busy"} onClick={() => void back(p.id)} className={`${OPTION} shrink-0`} data-testid="coding-restore">
-              {t("restore")}
+              {tPoints("restore")}
             </button>
           </li>
         ))}
@@ -244,10 +245,11 @@ export function RestorePoints({ sessionId, stamp, onRestored, disabled }: { sess
       {points.length > 1 && (
         <button type="button" onClick={() => setAll((v) => !v)} className={OPTION} data-testid="coding-points-all">
           {all ? <X className="h-3.5 w-3.5" aria-hidden="true" /> : null}
-          {all ? t("fewer") : t("all", { count: points.length })}
+          {all ? tPoints("fewer") : tPoints("all", { count: points.length })}
         </button>
       )}
-      {state === "failed" && <p role="alert" className="text-xs text-danger">{t("failed")}</p>}
+      {state === "done" && <p role="status" className="text-xs text-muted">{tPoints("restored")}</p>}
+      {state === "failed" && <p role="alert" className="text-xs text-danger">{tPoints("failed")}</p>}
     </section>
   );
 }

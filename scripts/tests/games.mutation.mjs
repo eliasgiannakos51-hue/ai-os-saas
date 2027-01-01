@@ -146,8 +146,8 @@ const MUTANTS = [
   {
     name: "a game is read by id alone",
     file: ONE,
-    from: '      .select("id, title, plan, html, versions, locale")\n      .eq("id", params.id)\n      .eq("user_id", user.id)',
-    to: '      .select("id, title, plan, html, versions, locale")\n      .eq("id", params.id)',
+    from: '      .select("*")\n      .eq("id", params.id)\n      .eq("user_id", user.id)',
+    to: '      .select("*")\n      .eq("id", params.id)',
     expect: "a game is read by id AND owner",
   },
   {

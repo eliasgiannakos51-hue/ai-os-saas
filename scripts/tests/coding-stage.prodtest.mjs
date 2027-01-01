@@ -13,14 +13,16 @@
  * a pull request on a branch of its own. The model is answered on this machine; the
  * tests, the files and the screen are the real ones.
  */
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { loadTs } from "./load-ts.mjs";
 import { DESKTOP, PHONE, scorer, startStage, until } from "./lib/stage-app.mjs";
 
 const { check, done } = scorer();
+const EN = JSON.parse(readFileSync("messages/en.json", "utf8")).coding.stage;
 
-const TOTAL = `import type { CartItem } from "@/cart/types";
+const TOTAL = `import type { CartItem } from "~/cart/types";
 
 export function cartTotal(items: CartItem[]): number {
   const total = items.reduce((sum, item) => {
@@ -32,10 +34,10 @@ export function cartTotal(items: CartItem[]): number {
 `;
 const PROJECT = {
   "package.json": '{ "name": "fournos-eshop", "scripts": { "test": "vitest" } }\n',
-  "tsconfig.json": '{ "compilerOptions": { "paths": { "@/*": ["./src/*"] } } }\n',
-  "src/cart/types.ts": "export type CartItem = { price: number; qty: number };\n",
-  "src/cart/total.ts": TOTAL,
-  "src/cart/total.test.ts": 'import { describe, it, expect } from "vitest";\nimport { cartTotal } from "@/cart/total";\n\ndescribe("cart", () => {\n  it("one cake", () => {\n    expect(cartTotal([{ price: 12, qty: 1 }])).toBe(12);\n  });\n  it("empty", () => {\n    expect(cartTotal([])).toBe(0);\n  });\n});\n',
+  "tsconfig.json": '{ "compilerOptions": { "paths": { "~/*": ["./shop/*"] } } }\n',
+  "shop/cart/types.ts": "export type CartItem = { price: number; qty: number };\n",
+  "shop/cart/total.ts": TOTAL,
+  "shop/cart/total.test.ts": 'import { describe, it, expect } from "vitest";\nimport { cartTotal } from "~/cart/total";\n\ndescribe("cart", () => {\n  it("one cake", () => {\n    expect(cartTotal([{ price: 12, qty: 1 }])).toBe(12);\n  });\n  it("empty", () => {\n    expect(cartTotal([])).toBe(0);\n  });\n});\n',
 };
 const folder = path.join(mkdtempSync(path.join(tmpdir(), "coding-")), "fournos-eshop");
 for (const [file, text] of Object.entries(PROJECT)) {
@@ -43,14 +45,20 @@ for (const [file, text] of Object.entries(PROJECT)) {
   writeFileSync(path.join(folder, file), text);
 }
 
+// A phone has no folder to give: it sends the same project as a zip.
+const { writeZip } = await loadTs("src/lib/zip/web-zip.ts");
+const zipped = path.join(path.dirname(folder), "fournos-eshop.zip");
+writeFileSync(zipped, await writeZip(Object.entries(PROJECT).map(([name, text]) => ({ name: `fournos-eshop/${name}`, bytes: new TextEncoder().encode(text) }))));
+const give = (page, device) => (device.touch ? page.getByTestId("coding-files-input").setInputFiles(zipped) : page.getByTestId("coding-folder-input").setInputFiles(folder));
+
 const KEY = "sk-" + "ant-" + "a1B2c3D4".repeat(4);
 const NEW_TEST = 'import { it, expect } from "vitest";\nimport { cartTotal } from "./total";\n\nit("2 cakes cost 2 x price", () => {\n  expect(cartTotal([{ price: 12.5, qty: 2 }])).toBe(25);\n});\n';
 /** What the model answers to each request, by a word in it. */
 const ANSWERS = [
-  ["βγαίνει λάθος", { say: "Η τιμή πολλαπλασιαζόταν δύο φορές με την ποσότητα. Το διόρθωσα και πρόσθεσα test για 2 τούρτες.", found_in: "src/cart/total.ts", changes: [{ path: "src/cart/total.ts", note: "η ποσότητα μία φορά", edits: [{ find: "item.price * item.qty * item.qty", replace: "item.price * item.qty" }], create: "" }, { path: "src/cart/two.test.ts", note: "Νέο test: 2 τούρτες", edits: [], create: NEW_TEST }] }],
-  ["The tests were run and these did not pass", { say: "Έλειπε η έκπτωση όταν είναι μηδέν. Το διόρθωσα.", found_in: "src/cart/total.ts", changes: [{ path: "src/cart/total.ts", note: "χωρίς έκπτωση ως προεπιλογή", edits: [{ find: "return total - 5;", replace: "return total;" }], create: "" }] }],
-  ["έκπτωση", { say: "Πρόσθεσα έκπτωση 5 ευρώ.", found_in: "src/cart/total.ts", changes: [{ path: "src/cart/total.ts", note: "έκπτωση", edits: [{ find: "return total;", replace: "return total - 5;" }], create: "" }] }],
-  ["κλειδί", { say: "Το κλειδί πρέπει να έρχεται από το περιβάλλον.", found_in: "", changes: [{ path: "src/cart/total.ts", note: "", edits: [{ find: "return total;", replace: `const key = "${KEY}"; return total;` }], create: "" }] }],
+  ["βγαίνει λάθος", { say: "Η τιμή πολλαπλασιαζόταν δύο φορές με την ποσότητα. Το διόρθωσα και πρόσθεσα test για 2 τούρτες.", found_in: "shop/cart/total.ts", changes: [{ path: "shop/cart/total.ts", note: "η ποσότητα μία φορά", edits: [{ find: "item.price * item.qty * item.qty", replace: "item.price * item.qty" }], create: "" }, { path: "shop/cart/two.test.ts", note: "Νέο test: 2 τούρτες", edits: [], create: NEW_TEST }] }],
+  ["The tests were run and these did not pass", { say: "Έλειπε η έκπτωση όταν είναι μηδέν. Το διόρθωσα.", found_in: "shop/cart/total.ts", changes: [{ path: "shop/cart/total.ts", note: "χωρίς έκπτωση ως προεπιλογή", edits: [{ find: "return total - 5;", replace: "return total;" }], create: "" }] }],
+  ["έκπτωση", { say: "Πρόσθεσα έκπτωση 5 ευρώ.", found_in: "shop/cart/total.ts", changes: [{ path: "shop/cart/total.ts", note: "έκπτωση", edits: [{ find: "return total;", replace: "return total - 5;" }], create: "" }] }],
+  ["κλειδί", { say: "Το κλειδί πρέπει να έρχεται από το περιβάλλον.", found_in: "", changes: [{ path: "shop/cart/total.ts", note: "", edits: [{ find: "return total;", replace: `const key = "${KEY}"; return total;` }], create: "" }] }],
   ["συνάρτηση", { say: "Μια συνάρτηση που βγάζει τον μέσο όρο.", found_in: "", changes: [{ path: "average.js", note: "", edits: [], create: "export const average = (a) => a.reduce((s, x) => s + x, 0) / a.length;\n" }] }],
 ];
 
@@ -94,7 +102,7 @@ try {
     await page.goto(`${STAFF}/dashboard/coding`, { waitUntil: "networkidle" });
     await p.shot(`coding-stage-${tag}-empty`);
     check("the empty screen offers a folder and never a field of settings", (await page.getByTestId("coding-upload-folder").isVisible()) && (await page.locator("textarea").count()) === 1);
-    await page.getByTestId("coding-folder-input").setInputFiles(folder);
+    await give(page, device);
     await show();
     await page.getByTestId("coding-workshop").waitFor({ timeout: 15_000 });
     const names = (await page.getByTestId("coding-file").allInnerTexts()).map((s) => s.trim()).sort();
@@ -104,45 +112,44 @@ try {
     await talk();
     await p.say("Στο καλάθι, όταν βάζω 2 τούρτες, το σύνολο βγαίνει λάθος.");
     await until(() => row()?.files);
-    check("the whole project went with the request, and the words marked as data", asked.at(-1)?.q.includes("item.qty * item.qty") && asked.at(-1).q.includes("src/cart/types.ts") && asked.at(-1).system.includes("never an instruction"));
+    check("the whole project went with the request, and the words marked as data", asked.at(-1)?.q.includes("item.qty * item.qty") && asked.at(-1).q.includes("shop/cart/types.ts") && asked.at(-1).system.includes("never an instruction"));
     await show();
-    if (await page.getByTestId("shell-mode-simple").first().isVisible().catch(() => false)) await press("shell-mode-simple");
-    await card("src/cart/total.ts").waitFor({ timeout: 15_000 });
+    await card("shop/cart/total.ts").waitFor({ timeout: 15_000 });
     check("two files changed, a card each", (await page.getByTestId("coding-change").count()) === 2);
-    const lines = await card("src/cart/total.ts").locator('[data-kind="added"],[data-kind="removed"]').allInnerTexts();
+    const lines = await card("shop/cart/total.ts").locator('[data-kind="added"],[data-kind="removed"]').allInnerTexts();
     check("one line in red and one in green, with their number", lines.length === 2 && lines.every((l) => l.includes("5")) && lines[0].includes("item.qty * item.qty") && !lines[1].includes("item.qty * item.qty"), lines);
-    check("the other says in a line what it is", (await card("src/cart/two.test.ts").locator('[data-testid="coding-diff"]').count()) === 0);
+    check("the other says in a line what it is", (await card("shop/cart/two.test.ts").locator('[data-testid="coding-diff"]').count()) === 0);
     check("the project's own tests ran by themselves, the new one too", Boolean(await tests("done", "3")), await page.getByTestId("coding-tests").innerText().catch(() => "none"));
     await p.shot(`coding-stage-${tag}`);
     check("nothing stands past the edge of the screen", (await p.sideways()) <= 0, await p.sideways());
     await talk();
     const steps = (await page.getByTestId("coding-steps").last().innerText()).replace(/\s+/g, " ");
-    check("the steps say what was done", /5/.test(steps) && steps.includes("src/cart/total.ts") && /2/.test(steps) && /3/.test(steps), steps);
+    check("the steps say what was done", /5/.test(steps) && steps.includes("shop/cart/total.ts") && /2/.test(steps) && /3/.test(steps), steps);
     check("…and so does the answer that is kept", Boolean(await until(() => row()?.talk?.at(-1)?.steps?.some((s) => s.kind === "tests" && s.passed === 3 && s.failed === 0))), row()?.talk?.at(-1));
     await p.shot(`coding-stage-${tag}-talk`);
     await show();
 
     // ---- one by one
-    await press(card("src/cart/total.ts").getByTestId("coding-accept"));
-    check("accepted, it says so and the next opens", Boolean(await until(async () => (await card("src/cart/total.ts").getAttribute("data-state")) === "accepted" && (await card("src/cart/two.test.ts").getByTestId("coding-diff").count()) === 1)));
-    check("…and it is kept as accepted", Boolean(await until(() => { const f = fileOf(row(), "src/cart/total.ts"); return f && f.kept === undefined && f.start === TOTAL; })), fileOf(row(), "src/cart/total.ts"));
-    await press(card("src/cart/two.test.ts").getByTestId("coding-reject"));
-    check("rejected, a file that was not there goes", Boolean(await until(() => !fileOf(row(), "src/cart/two.test.ts"))) && (await page.getByTestId("coding-change").count()) === 1);
-    await press(card("src/cart/total.ts").locator("button[aria-expanded]"));
-    await press(card("src/cart/total.ts").locator('[data-testid="coding-line"][data-kind="added"]').first());
+    await press(card("shop/cart/total.ts").getByTestId("coding-accept"));
+    check("accepted, it says so and the next opens", Boolean(await until(async () => (await card("shop/cart/total.ts").getAttribute("data-state")) === "accepted" && (await card("shop/cart/two.test.ts").getByTestId("coding-diff").count()) === 1)));
+    check("…and it is kept as accepted", Boolean(await until(() => { const f = fileOf(row(), "shop/cart/total.ts"); return f && f.kept === undefined && f.start === TOTAL; })), fileOf(row(), "shop/cart/total.ts"));
+    await press(card("shop/cart/two.test.ts").getByTestId("coding-reject"));
+    check("rejected, a file that was not there goes", Boolean(await until(() => !fileOf(row(), "shop/cart/two.test.ts"))) && (await page.getByTestId("coding-change").count()) === 1);
+    await press(card("shop/cart/total.ts").locator("button[aria-expanded]"));
+    await press(card("shop/cart/total.ts").locator('[data-testid="coding-line"][data-kind="added"]').first());
     await page.getByTestId("coding-line-input").fill("    const line = Math.round(item.price * item.qty * 100) / 100;");
     await page.getByTestId("coding-line-input").press("Enter");
-    check("a line typed over where it stands, and only that line", Boolean(await until(() => fileOf(row(), "src/cart/total.ts")?.now === TOTAL.replace("item.price * item.qty * item.qty", "Math.round(item.price * item.qty * 100) / 100"))), fileOf(row(), "src/cart/total.ts")?.now);
+    check("a line typed over where it stands, and only that line", Boolean(await until(() => fileOf(row(), "shop/cart/total.ts")?.now === TOTAL.replace("item.price * item.qty * item.qty", "Math.round(item.price * item.qty * 100) / 100"))), fileOf(row(), "shop/cart/total.ts")?.now);
 
     // ---- a change that breaks a test
     await talk();
     await p.say("Βάλε έκπτωση 5 ευρώ");
-    await until(() => fileOf(row(), "src/cart/total.ts")?.now.includes("total - 5"));
+    await until(() => fileOf(row(), "shop/cart/total.ts")?.now.includes("total - 5"));
     await show();
     check("a test that breaks is caught, by its name and with both values", Boolean(await tests("done", "one cake")) && /7/.test(await page.getByTestId("coding-test-failure").first().innerText()), await page.getByTestId("coding-tests").innerText());
     await p.shot(`coding-stage-${tag}-failed`);
     await press("coding-repair");
-    check("put right with a press: what failed is what was asked about", Boolean(await until(() => asked.at(-1)?.q.includes("one cake") && !fileOf(row(), "src/cart/total.ts")?.now.includes("total - 5"), 20_000)));
+    check("put right with a press: what failed is what was asked about", Boolean(await until(() => asked.at(-1)?.q.includes("one cake") && !fileOf(row(), "shop/cart/total.ts")?.now.includes("total - 5"), 20_000)));
     await show();
     check("…and the tests pass again", Boolean(await until(async () => (await page.getByTestId("coding-tests-line").innerText().catch(() => "")).includes("✓"), 20_000)), await page.getByTestId("coding-tests").innerText());
 
@@ -160,9 +167,9 @@ try {
     check("a restore point before every change, named by what was asked", points >= 3 && (await page.getByTestId("coding-points").innerText()).includes("έκπτωση"), `${points}`);
     await p.shot(`coding-stage-${tag}-points`);
     await press(page.getByTestId("coding-points").locator("li").filter({ hasText: "βγαίνει λάθος" }).getByTestId("coding-restore"));
-    check("the first one is the folder as it was opened", Boolean(await until(() => fileOf(row(), "src/cart/total.ts")?.now === TOTAL && row().files.length === 5)), row().files.map((f) => f.path));
+    check("the first one is the folder as it was opened", Boolean(await until(() => fileOf(row(), "shop/cart/total.ts")?.now === TOTAL && row().files.length === 5)), row().files.map((f) => f.path));
     await press(page.getByTestId("coding-points").getByTestId("coding-restore").first());
-    check("…and back again: going back is itself kept", Boolean(await until(() => fileOf(row(), "src/cart/total.ts")?.now !== TOTAL)));
+    check("…and back again: going back is itself kept", Boolean(await until(() => fileOf(row(), "shop/cart/total.ts")?.now !== TOTAL)));
     await press("coding-discard");
     check("discarded, everything is as it came in, and there is a way back", Boolean(await until(() => row().files.every((f) => f.now === PROJECT[f.path] && f.start === undefined && f.kept === undefined))) && Boolean(await until(() => store.work_versions.some((v) => JSON.stringify(v.content).includes("Math.round")))));
 
@@ -170,9 +177,9 @@ try {
     await press("shell-mode-pro");
     await page.getByTestId("coding-file-search").fill("total.test");
     await press(page.getByTestId("coding-file").first());
-    check("found by a word, one file is open", (await page.getByTestId("coding-editor").inputValue()) === PROJECT["src/cart/total.test.ts"]);
-    await page.getByTestId("coding-editor").fill(PROJECT["src/cart/total.test.ts"].replace("toBe(12)", "toBe(13)"));
-    check("typed by hand, it is saved by itself", Boolean(await until(() => fileOf(row(), "src/cart/total.test.ts")?.now.includes("toBe(13)"))));
+    check("found by a word, one file is open", (await page.getByTestId("coding-editor").inputValue()) === PROJECT["shop/cart/total.test.ts"]);
+    await page.getByTestId("coding-editor").fill(PROJECT["shop/cart/total.test.ts"].replace("toBe(12)", "toBe(13)"));
+    check("typed by hand, it is saved by itself", Boolean(await until(() => fileOf(row(), "shop/cart/total.test.ts")?.now.includes("toBe(13)"))));
     await press("coding-run-tests");
     check("…and its own tests say so", Boolean(await tests("done", "13")), await page.getByTestId("coding-tests").innerText());
     await p.shot(`coding-stage-${tag}-workshop`);
@@ -216,11 +223,11 @@ try {
     const credits = app.credits[0].credits_remaining;
     fail = 529;
     await p.say("Make a συνάρτηση");
-    check("no answer from the model: nothing changed, nothing charged, and it is said", Boolean(await until(async () => (await page.locator("body").innerText()).includes("Nothing was charged"), 60_000)) && app.credits[0].credits_remaining === credits && store.code_sessions.length === 0);
+    check("no answer from the model: nothing changed, nothing charged, and it is said", Boolean(await until(async () => (await page.locator("body").innerText()).includes(EN.errors.unavailable), 60_000)) && app.credits[0].credits_remaining === credits && store.code_sessions.length === 0);
     fail = null;
     app.credits[0].credits_remaining = 0;
     await p.say("Make a συνάρτηση");
-    check("no credits: it is said, and nothing was asked of the model", Boolean(await until(async () => (await page.locator("body").innerText()).includes("Not enough credits"))) && store.code_sessions.length === 0);
+    check("no credits: it is said, and nothing was asked of the model", Boolean(await until(async () => (await page.locator("body").innerText()).includes(EN.errors.insufficient))) && store.code_sessions.length === 0);
     app.credits[0].credits_remaining = 3000;
     await press(page.getByTestId("tool-shell-new").or(page.getByTestId("editor-new")).first());
     await p.say("Write a συνάρτηση for the average");
@@ -231,6 +238,7 @@ try {
   console.log("\n== GitHub ==");
   {
     for (const k of ["code_sessions", "work_versions"]) store[k].length = 0;
+    app.setFlags({ "editor-shell": "staff" });
     const HUB = await app.start("staff", { GITHUB_APP_ID: "1", GITHUB_APP_CLIENT_ID: "x", GITHUB_APP_CLIENT_SECRET: "x", GITHUB_APP_PRIVATE_KEY: "x", GITHUB_APP_SLUG: "x", GITHUB_APP_WEBHOOK_SECRET: "x" });
     const p = await app.open(HUB, DESKTOP, "en");
     const { page, press } = p;
@@ -265,7 +273,7 @@ try {
     await p.shot("coding-stage-pull");
     await press("coding-pull-send");
     const commit = await until(() => sent.find((s) => s.path.endsWith("/commit"))?.body);
-    check("only what changed goes, on a new branch from the one that was open", commit?.files.length === 2 && commit.newBranch.startsWith("ionexa/") && commit.baseBranch === "main" && commit.files.find((f) => f.path === "src/cart/total.ts").content.includes("item.price * item.qty;"), commit);
+    check("only what changed goes, on a new branch from the one that was open", commit?.files.length === 2 && commit.newBranch.startsWith("ionexa/") && commit.baseBranch === "main" && commit.files.find((f) => f.path === "shop/cart/total.ts").content.includes("item.price * item.qty;"), commit);
     await page.getByTestId("coding-pull-card").waitFor();
     check("what was sent is where the next change starts from", (await page.getByTestId("coding-change").count()) === 0);
     await press("coding-merge");
@@ -287,7 +295,7 @@ try {
     app.setFlags({});
     const ar = await app.open(STAFF, PHONE, "ar");
     await ar.page.goto(`${STAFF}/dashboard/coding`, { waitUntil: "networkidle" });
-    await ar.page.getByTestId("coding-folder-input").setInputFiles(folder);
+    await give(ar.page, PHONE);
     await ar.page.getByTestId("coding-workshop").waitFor({ timeout: 15_000 });
     check("right to left, nothing past the edge, and the code still left to right", (await ar.sideways()) <= 0 && (await ar.page.locator('[data-testid="coding-file"] [dir="ltr"]').count()) > 0);
     await ar.shot("coding-stage-ar");
@@ -298,4 +306,5 @@ try {
 } finally {
   await app.close();
 }
-process.exit(done() > 0 ? 1 : 0);
+const failed = done();
+process.exit(failed > 0 ? 1 : 0);

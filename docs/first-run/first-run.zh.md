@@ -1,8 +1,8 @@
 # The first run — zh
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8955, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **706 strings**. The whole product is 9049, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 404 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ CSV 或制表符分隔，最大 {max}。我们会先读取并展示结果，然�
 
 描述任何内容——一个产品创意、一笔交易、一条用户反馈、一项指标——它会自动归入正确的模块。
 
-## Tier 2 — The labels — skim these (403)
+## Tier 2 — The labels — skim these (404)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1460,6 +1460,12 @@ Website Builder
 
 选择
 
+**`common.problem`**
+
+> EN — A problem?
+
+遇到问题了？
+
 **`common.search`**
 
 > EN — Search anything...
@@ -2626,7 +2632,7 @@ Ionexa 聊天
 
 重试
 
-## Tier 3 — Further in — only if you have time (258)
+## Tier 3 — Further in — only if you have time (273)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3185,6 +3191,96 @@ Safari 从不会主动提示，三步即可完成。
 > EN — Show me how
 
 看看怎么做
+
+**`reports.problem.close`**
+
+> EN — Close
+
+关闭
+
+**`reports.problem.errors.failed`**
+
+> EN — It was not sent. What you wrote is still here: try again.
+
+未发送。你写的内容还在，请重试。
+
+**`reports.problem.errors.many`**
+
+> EN — You have sent many at once. Try again in a while.
+
+你连续发送了很多，请稍后再试。
+
+**`reports.problem.errors.notReady`**
+
+> EN — It is not ready yet. Write to us from the Contact page.
+
+尚未就绪。请通过联系页面给我们写信。
+
+**`reports.problem.errors.picture`**
+
+> EN — This screenshot cannot be read. Try a JPG or a PNG.
+
+无法读取此截图。请使用 JPG 或 PNG。
+
+**`reports.problem.errors.short`**
+
+> EN — Write a few more words, so we can find it.
+
+请再多写几句，方便我们找到问题。
+
+**`reports.problem.picture`**
+
+> EN — The screenshot that will be sent
+
+将要发送的截图
+
+**`reports.problem.pictureAdd`**
+
+> EN — Add a screenshot
+
+添加截图
+
+**`reports.problem.pictureOff`**
+
+> EN — Take the screenshot off
+
+移除截图
+
+**`reports.problem.send`**
+
+> EN — Send it
+
+发送
+
+**`reports.problem.sent`**
+
+> EN — Sent. A person will answer you.
+
+已发送。会有人回复你。
+
+**`reports.problem.title`**
+
+> EN — A problem?
+
+遇到问题了？
+
+**`reports.problem.what`**
+
+> EN — What you see here is sent, with the page {page} and your browser.
+
+将发送你在这里看到的内容、页面 {page} 以及你的浏览器信息。
+
+**`reports.problem.why`**
+
+> EN — Write what you wanted to do and what happened. A person reads it, and the answer comes to your bell and your email.
+
+写下你想做什么、发生了什么。会有人阅读，回复会出现在铃铛和你的邮箱中。
+
+**`reports.problem.words`**
+
+> EN — What happened?
+
+发生了什么？
 
 ### first result
 

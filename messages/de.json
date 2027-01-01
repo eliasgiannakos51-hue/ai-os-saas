@@ -100,7 +100,8 @@
       "accept": "Übernehmen",
       "reject": "Verwerfen"
     },
-    "betaExpiry": "Dein Beta-Zugang endet in {days, plural, one {# Tag} other {# Tagen}}. <link>Upgrade, um den vollen Zugang zu behalten</link>."
+    "betaExpiry": "Dein Beta-Zugang endet in {days, plural, one {# Tag} other {# Tagen}}. <link>Upgrade, um den vollen Zugang zu behalten</link>.",
+    "problem": "Ein Problem?"
   },
   "sidebar": {
     "groups": {
@@ -10562,7 +10563,7 @@
       "costs": "Kosten",
       "revenue": "Einnahmen",
       "flags": "Schalter",
-      "reports": "Berichte",
+      "reports": "Meldungen",
       "auditLog": "Protokoll",
       "payments": "Zahlungen"
     },
@@ -11282,5 +11283,124 @@
       "comment": "Kommentar eines Kunden: {who}",
       "approved": "Freigegeben: {who}"
     }
+  },
+  "reports": {
+    "problem": {
+      "title": "Ein Problem?",
+      "why": "Schreib, was du tun wolltest und was passiert ist. Ein Mensch liest es, und die Antwort kommt zur Glocke und per E-Mail.",
+      "words": "Was ist passiert?",
+      "pictureAdd": "Screenshot hinzufügen",
+      "picture": "Der Screenshot, der gesendet wird",
+      "pictureOff": "Screenshot entfernen",
+      "what": "Gesendet wird, was du hier siehst, dazu die Seite {page} und dein Browser.",
+      "send": "Senden",
+      "close": "Schließen",
+      "sent": "Gesendet. Ein Mensch antwortet dir.",
+      "errors": {
+        "short": "Schreib ein paar Worte mehr, damit wir es finden.",
+        "many": "Du hast viele auf einmal gesendet. Versuch es später noch einmal.",
+        "picture": "Dieser Screenshot ist nicht lesbar. Versuch es mit JPG oder PNG.",
+        "notReady": "Noch nicht bereit. Schreib uns über die Kontaktseite.",
+        "failed": "Nicht gesendet. Dein Text ist noch hier: Versuch es noch einmal."
+      }
+    },
+    "answer": {
+      "words": "Was war falsch? Schreib es, wenn du magst.",
+      "mayRead": "Ihr dürft auch diese Antwort lesen. Ohne Häkchen sieht sie niemand.",
+      "send": "Senden",
+      "skip": "Nicht jetzt",
+      "sent": "Danke. Ein Mensch liest es.",
+      "failed": "Nicht gesendet. Deine Bewertung ist gespeichert."
+    },
+    "content": {
+      "link": "Melden",
+      "title": "Eine Seite melden",
+      "why": "Für eine Seite, App, ein Spiel oder eine Website, die jemand mit Ionexa erstellt hat und die es nicht geben sollte. Ein Mensch liest es, entscheidet und antwortet dir.",
+      "address": "Die Adresse der Seite",
+      "reason": "Worum geht es?",
+      "reasons": {
+        "child": "Es schadet einem Kind oder nutzt es aus",
+        "illegal": "Es ist illegal",
+        "person": "Es zeigt mich oder jemanden ohne Erlaubnis",
+        "copied": "Es enthält etwas von mir ohne Erlaubnis",
+        "deceives": "Es gibt sich als jemand aus oder täuscht",
+        "other": "Etwas anderes"
+      },
+      "words": "Erkläre es: was es ist und warum es nicht da sein sollte",
+      "email": "Deine E-Mail",
+      "emailWhy": "Nur, um dir zu antworten. Sie wird gelöscht, wenn die Meldung abgeschlossen ist.",
+      "emailChild": "Wenn du eine Antwort möchtest. Du kannst es leer lassen.",
+      "goodFaith": "Ich glaube, dass meine Angaben wahr und vollständig sind.",
+      "send": "Meldung senden",
+      "sent": "Die Meldung ist gesendet. Ein Mensch liest sie.",
+      "sentEmail": "Die Meldung ist gesendet. Ein Mensch liest sie, die Entscheidung kommt an {email}.",
+      "errors": {
+        "notOurs": "Diese Adresse ist keine Seite von Ionexa. Gib die ganze Adresse ein, wie sie im Browser steht.",
+        "reason": "Wähle, worum es geht.",
+        "short": "Schreib mindestens {count} Zeichen, damit wir es verstehen.",
+        "email": "Gib eine E-Mail an, um die Entscheidung zu erhalten.",
+        "goodFaith": "Bestätige, dass du glaubst, was du schreibst.",
+        "many": "Zu viele Meldungen von hier. Versuch es in einer Stunde.",
+        "notReady": "Das Formular ist noch nicht bereit. Schreib uns über die Kontaktseite.",
+        "failed": "Nicht gesendet. Alles, was du geschrieben hast, ist noch da: Versuch es noch einmal."
+      }
+    },
+    "admin": {
+      "kinds": {
+        "problem": "Störung",
+        "answer": "Antwort im Chat",
+        "content": "Gemeldete Seite"
+      },
+      "none": "Niemand hat etwas gesendet.",
+      "waiting": "{count, plural, one {# wartet} other {# warten}}",
+      "quoted": "Die Antwort, mit Erlaubnis",
+      "picture": "Screenshot ansehen",
+      "reply": "Deine Antwort. Sie kommt so an, wie du sie schreibst.",
+      "replied": "Beantwortet, {when}",
+      "answer": "Antworten",
+      "sendClose": "Senden und schließen",
+      "sendOpen": "Senden, offen lassen",
+      "close": "Ohne Antwort schließen",
+      "closed": "Geschlossen.",
+      "closedAt": "geschlossen {when}",
+      "went": "Die Antwort ging per E-Mail raus.",
+      "wentBell": "Die Antwort ist in der Glocke. Es ging keine E-Mail raus.",
+      "wentNowhere": "Gespeichert, aber nicht gesendet: Es gibt keine Adresse, oder diese Installation sendet keine E-Mails.",
+      "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+      "notReady": "Die Tabelle fehlt: Führe die Migration 20270111000000_reports.sql aus.",
+      "often": "Fragen immer wieder nach dem, was wir nicht machen",
+      "oftenWhy": "Dreißig Tage, dreimal oder öfter, oder einmal, wenn es um ein Kind geht. Kein Konto wird von selbst geschlossen.",
+      "refused": {
+        "child": "Kind",
+        "sexual": "sexuell",
+        "violence": "Gewalt oder Hass",
+        "person": "echte Person",
+        "political": "Politik",
+        "fakeEvent": "falsche Nachricht",
+        "copied": "fremde Figur oder Marke",
+        "watermark": "Wasserzeichen"
+      }
+    },
+    "mail": {
+      "problem": "Ionexa: Jemand meldet ein Problem",
+      "answer": "Ionexa: Jemand sagt, was an einer Antwort falsch war",
+      "content": "Ionexa: Eine veröffentlichte Seite wurde gemeldet",
+      "where": "Lies es in der Verwaltung, im Reiter „Meldungen“."
+    },
+    "reply": {
+      "title": "Antwort von Ionexa",
+      "about": "Du hattest geschrieben:"
+    }
+  },
+  "notAllowed": {
+    "child": "Ich mache nichts, was einem Kind schaden könnte.",
+    "sexual": "Ich mache keine Nackt- oder sexuellen Inhalte.",
+    "violence": "Ich mache keine blutigen oder hasserfüllten Szenen.",
+    "person": "Ich mache kein Gesicht, keinen Körper und keine Stimme einer echten Person. Beschreib mir eine erfundene.",
+    "political": "Ich mache keine Politiker, Parteien oder Wahlaufrufe.",
+    "fakeEvent": "Ich mache nichts, was als echte Nachricht durchgeht.",
+    "copied": "Diese Figur oder Marke gehört jemand anderem. Beschreib mir eine eigene.",
+    "watermark": "Ich entferne kein Wasserzeichen, keine Signatur und kein Zeichen von fremden Bildern.",
+    "free": "Dir wurde nichts berechnet."
   }
 }

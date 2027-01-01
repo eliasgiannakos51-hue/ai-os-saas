@@ -186,6 +186,9 @@ const readable = new Set(
 // answer, and the leak becomes the pass. They are written down and
 // the live set must equal them exactly.
 const SEALED_ON_PURPOSE = [
+  // 2027-01-01, 20270111000000_reports.sql: who asked for what is not made, and for what. Read by
+  // the server for the owner's list; telling an account how often it is counted would only teach it to count.
+  "content_refusals",
   "account_deletion_requests",
   // 2026-10-05, 20261012000000_cost_log_server_reads.sql: the cost log and
   // the provider log carry our cost, margin and model names, so the server

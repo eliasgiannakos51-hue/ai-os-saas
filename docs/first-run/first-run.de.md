@@ -1,8 +1,8 @@
 # The first run — de
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8955, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **706 strings**. The whole product is 9049, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 404 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ Das sieht nach einer Frage aus. Soll ich sie beantworten oder ablegen?
 
 Beschreibe irgendetwas — eine Produktidee, einen Trade, das Feedback eines Nutzers, eine Kennzahl — und es landet automatisch im richtigen Modul.
 
-## Tier 2 — The labels — skim these (403)
+## Tier 2 — The labels — skim these (404)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1460,6 +1460,12 @@ navigieren
 
 auswählen
 
+**`common.problem`**
+
+> EN — A problem?
+
+Ein Problem?
+
 **`common.search`**
 
 > EN — Search anything...
@@ -2626,7 +2632,7 @@ Credit-Verlauf ansehen
 
 Erneut versuchen
 
-## Tier 3 — Further in — only if you have time (258)
+## Tier 3 — Further in — only if you have time (273)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3185,6 +3191,96 @@ Jetzt nicht
 > EN — Show me how
 
 Zeig mir wie
+
+**`reports.problem.close`**
+
+> EN — Close
+
+Schließen
+
+**`reports.problem.errors.failed`**
+
+> EN — It was not sent. What you wrote is still here: try again.
+
+Nicht gesendet. Dein Text ist noch hier: Versuch es noch einmal.
+
+**`reports.problem.errors.many`**
+
+> EN — You have sent many at once. Try again in a while.
+
+Du hast viele auf einmal gesendet. Versuch es später noch einmal.
+
+**`reports.problem.errors.notReady`**
+
+> EN — It is not ready yet. Write to us from the Contact page.
+
+Noch nicht bereit. Schreib uns über die Kontaktseite.
+
+**`reports.problem.errors.picture`**
+
+> EN — This screenshot cannot be read. Try a JPG or a PNG.
+
+Dieser Screenshot ist nicht lesbar. Versuch es mit JPG oder PNG.
+
+**`reports.problem.errors.short`**
+
+> EN — Write a few more words, so we can find it.
+
+Schreib ein paar Worte mehr, damit wir es finden.
+
+**`reports.problem.picture`**
+
+> EN — The screenshot that will be sent
+
+Der Screenshot, der gesendet wird
+
+**`reports.problem.pictureAdd`**
+
+> EN — Add a screenshot
+
+Screenshot hinzufügen
+
+**`reports.problem.pictureOff`**
+
+> EN — Take the screenshot off
+
+Screenshot entfernen
+
+**`reports.problem.send`**
+
+> EN — Send it
+
+Senden
+
+**`reports.problem.sent`**
+
+> EN — Sent. A person will answer you.
+
+Gesendet. Ein Mensch antwortet dir.
+
+**`reports.problem.title`**
+
+> EN — A problem?
+
+Ein Problem?
+
+**`reports.problem.what`**
+
+> EN — What you see here is sent, with the page {page} and your browser.
+
+Gesendet wird, was du hier siehst, dazu die Seite {page} und dein Browser.
+
+**`reports.problem.why`**
+
+> EN — Write what you wanted to do and what happened. A person reads it, and the answer comes to your bell and your email.
+
+Schreib, was du tun wolltest und was passiert ist. Ein Mensch liest es, und die Antwort kommt zur Glocke und per E-Mail.
+
+**`reports.problem.words`**
+
+> EN — What happened?
+
+Was ist passiert?
 
 ### first result
 

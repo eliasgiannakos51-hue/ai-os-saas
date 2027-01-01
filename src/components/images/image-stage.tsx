@@ -1,5 +1,6 @@
 "use client";
 
+import { useNotAllowed } from "@/components/safety/use-not-allowed";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -144,6 +145,7 @@ export function ImageStage({ initialImages, initialOpenId = null, prices, design
     return () => { live = false; };
   }, [logoUrl]);
 
+  const notAllowed = useNotAllowed();
   function refusal(code: string, limit?: number): string {
     switch (code) {
       case "too_short": return tOld("errors.tooShort");
@@ -176,7 +178,7 @@ export function ImageStage({ initialImages, initialOpenId = null, prices, design
       const data = (await response.json().catch(() => null)) as Record<string, unknown> | null;
       void refreshCredits();
       if (response.ok && data?.ok) return data;
-      say("tool", refusal(String(data?.code ?? ""), typeof data?.limit === "number" ? data.limit : undefined));
+      say("tool", notAllowed(data) ?? refusal(String(data?.code ?? ""), typeof data?.limit === "number" ? data.limit : undefined));
       return null;
     } catch {
       say("tool", controller.signal.aborted ? tSteps("stopped") : tOld("errors.offline"));

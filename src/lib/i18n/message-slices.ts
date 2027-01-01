@@ -111,6 +111,10 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       "business",
       // A link for the customer: the panel in four tools' bars (2027-01-01).
       "clientLink",
+      // «Πρόβλημα;», and what was wrong with an answer (2027-01-01).
+      "reports",
+      // Why something is not made (components/safety/use-not-allowed.ts, 2027-01-01).
+      "notAllowed",
       "aiSteps", "askAi", "coding", "common", "credits",
       "dashboard", "dataAnalysis", "entityLinks", "errors", "favorites",
       "finance", "language", "module",
@@ -264,8 +268,9 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
     // instead of the dashboard (directive 42 Κ4) — rendered outside the
     // dashboard group's own layout, so it is marketing's to declare.
     // "clientLink" and "presentations" are a result on its customer's page
-    // (src/app/c/[token]/page.tsx) and the slide drawn there by the tool's own component (2027-01-01).
-    namespaces: ["auth", "clientLink", "common", "contact", "cookies", "landing", "language", "presentations", "pricing", "suspended"],
+    // (src/app/c/[token]/page.tsx) and the slide drawn there by the tool's own component (2027-01-01);
+    // "reports" is the form of src/app/report/page.tsx.
+    namespaces: ["auth", "clientLink", "common", "contact", "cookies", "landing", "language", "presentations", "pricing", "reports", "suspended"],
     unbounded: 0,
   },
 ];

@@ -1542,6 +1542,20 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     cell: () => ({ type: "cross" }),
   },
   {
+    // «ΠΡΟΒΛΗΜΑ;», what was wrong with an answer, and reports of published pages (2027-01-01, docs/QUEUE.md H41.3, H41.4, CM43.4). Every plan and nobody at all: a report needs no account.
+    id: "helpDesk",
+    group: "see",
+    minPlan: "free",
+    pages: [],
+    sidebar: [],
+    routes: ["reports", "reports/content", "admin/reports"],
+    charges: false,
+    notSold: "Not sold and not reachable: the buttons are not drawn and /report answers 404 for anyone the switch 'help-desk' is not open to, which starts with the owner and the test account.",
+    enforcedIn: "src/app/api/reports/route.ts",
+    enforcedSymbol: 'if (!(await isFeatureOn("help-desk", user)))',
+    cell: () => ({ type: "cross" }),
+  },
+  {
     // A LINK FOR THE CUSTOMER (2027-01-01, docs/MASTER.md Part 18 §5.9): a result opened, commented and approved with no account. No model and no charge; a comment made a change is the tool's own edit, at its own price.
     id: "clientLink",
     group: "make",

@@ -1,5 +1,6 @@
 "use client";
 
+import { useNotAllowed } from "@/components/safety/use-not-allowed";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useCredits } from "@/components/credits/credits-context";
@@ -39,7 +40,10 @@ export function useFootage(kind: "video" | "film", initialList: Listed[], initia
   openId.current = project?.id ?? null;
 
   const say = useCallback((role: "user" | "tool", text: string) => { if (text) setTurns((all) => [...all, { id: `${role}${all.length}`, role, text }]); }, []);
+  const notAllowed = useNotAllowed();
   const refusal = (data: Record<string, unknown> | null): string => {
+    const not = notAllowed(data);
+    if (not) return not;
     switch (String(data?.code ?? "")) {
       case "too_short": return t("errors.tooShort");
       case "too_long": return t("errors.tooLong", { limit: Number(data?.limit ?? 0) });

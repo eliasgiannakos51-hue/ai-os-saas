@@ -209,6 +209,7 @@ Removing one from the product is always allowed.
 | dashboard.automations.landing.tpl.leadEmail | an example prompt the reader would type |
 | dashboard.flows.example.site | an example prompt the reader would type |
 | landing.home.example1 | an example prompt the reader would type |
+| reports.content.reasons.copied | what somebody who reports a page says |
 | business.day.post | a first sentence the reader sends from their own page |
 | business.make.offer.ask | a first sentence the reader sends from their own page |
 | business.make.menu.ask | a first sentence the reader sends from their own page |

@@ -13,6 +13,7 @@ import { cutoutSteps, finalSteps, isQuality, isSize, makeSteps, stepUsd, upscale
 import { forModel, insideOnly, keyColour, keyedOut, marked, seeThrough, type Picture } from "@/lib/images/picture-pixels";
 import { CUTOUT_PROMPT, LARGER_PROMPT, areaPrompt, backgroundPrompt, changePrompt, keyedPrompt } from "@/lib/images/picture-words";
 import { workSignal } from "@/lib/work/stop";
+import { notAllowed } from "@/lib/safety/content-check";
 
 export const dynamic = "force-dynamic";
 // Enlarging to 8K is two pictures, one after the other.
@@ -62,6 +63,9 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   if (steps.length === 0) return refuse("not_configured", 503);
   const gate = await imageGate(user);
   if (gate instanceof NextResponse) return gate;
+  // What is not made is said before anything is held or paid (lib/safety/content-check.ts).
+  const no = await notAllowed(user, gate.plan, "image", words, request.signal);
+  if (no) return no;
   const work = await workSignal(request, user);
 
   const { data, error } = await supabase.from("generated_images").select(IMAGE_ROW_COLUMNS).eq("id", id).eq("user_id", user.id).maybeSingle();

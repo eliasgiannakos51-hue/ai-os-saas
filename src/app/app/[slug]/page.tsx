@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ToastProvider } from "@/components/toast/toast-context";
 import { PausedPage } from "@/components/publishing/paused-page";
+import { ReportLink } from "@/components/reports/report-link";
 import { PublicApp } from "@/components/app-builder/public-app";
 import { publicView } from "@/lib/apps/app-public";
 import { loadPublicApp } from "@/lib/apps/app-public-server";
@@ -32,6 +33,7 @@ export default async function PublicAppPage(props: { params: Promise<{ slug: str
     <ToastProvider>
       <main>
         <PublicApp slug={app.slug} view={view} dressed={app.dressed} />
+        <p className="flex justify-center pb-6 text-xs text-muted"><ReportLink path={`/app/${slug}`} /></p>
       </main>
     </ToastProvider>
   );

@@ -234,6 +234,9 @@ checkTrue(
 //               removes them is the filter that removes real ones.
 // ---------------------------------------------------------------------
 const DECLARED = {
+  "reports": { bound: "limited", scope: "report", why: "keeps what somebody signed in wrote about a problem, and a screenshot drawn again with sharp from at most a megabyte and a half; one line goes to the owner by mail, with none of the words. No model; twenty an hour" },
+  "reports/content": { bound: "limited", scope: "report_content", why: "keeps a report of a published page from anybody, and tells the owner by mail that there is one. No model; ten an hour from one place" },
+  "admin/reports": { bound: "none", why: "the owner's own list and the owner's own answers: everybody else gets a 404 before anything is read. An answer sends one mail, to who wrote, when the owner presses" },
   "client-links": { bound: "limited", scope: "client_link", why: "makes the address of a customer's page, or takes it back: one row of the person's own, no model and nothing made. What is seen from here is the small logo and the pictures that the page itself serves (lib/client-link/store.ts), which this route never draws; sixty an hour" },
   "client-links/public": { bound: "limited", scope: "client_comment_ip", why: "a customer with no account writes one comment or approves: a row of text and a line in its owner's bell, no model and nothing sent out. Thirty an hour from one place, sixty an hour on one link and two hundred on a link for good" },
   "business/card": { bound: "limited", scope: "business_card", why: "gives the card of a business its address or takes it back: one row of the person's own, no model and nothing made. What is seen from here is the small picture of the logo a visitor's page carries (lib/business/card.ts), which this route never draws; thirty an hour" },

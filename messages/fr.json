@@ -100,7 +100,8 @@
       "accept": "Accepter",
       "reject": "Rejeter"
     },
-    "betaExpiry": "Votre accès bêta expire dans {days, plural, one {# jour} other {# jours}}. <link>Passez à un forfait supérieur pour garder l'accès complet</link>."
+    "betaExpiry": "Votre accès bêta expire dans {days, plural, one {# jour} other {# jours}}. <link>Passez à un forfait supérieur pour garder l'accès complet</link>.",
+    "problem": "Un problème ?"
   },
   "sidebar": {
     "groups": {
@@ -10562,7 +10563,7 @@
       "costs": "Coûts",
       "revenue": "Revenus",
       "flags": "Interrupteurs",
-      "reports": "Rapports",
+      "reports": "Signalements",
       "auditLog": "Journal",
       "payments": "Paiements"
     },
@@ -11282,5 +11283,124 @@
       "comment": "Commentaire d’un client : {who}",
       "approved": "Validé : {who}"
     }
+  },
+  "reports": {
+    "problem": {
+      "title": "Un problème ?",
+      "why": "Écris ce que tu voulais faire et ce qui s’est passé. Une personne le lit, et la réponse arrive dans la cloche et par e-mail.",
+      "words": "Que s’est-il passé ?",
+      "pictureAdd": "Ajouter une capture",
+      "picture": "La capture qui sera envoyée",
+      "pictureOff": "Retirer la capture",
+      "what": "Ce que tu vois ici est envoyé, avec la page {page} et ton navigateur.",
+      "send": "Envoyer",
+      "close": "Fermer",
+      "sent": "Envoyé. Une personne te répondra.",
+      "errors": {
+        "short": "Écris quelques mots de plus, pour qu’on le retrouve.",
+        "many": "Tu en as envoyé beaucoup d’un coup. Réessaie un peu plus tard.",
+        "picture": "Cette capture est illisible. Essaie un JPG ou un PNG.",
+        "notReady": "Ce n’est pas encore prêt. Écris-nous depuis la page Contact.",
+        "failed": "Ce n’est pas parti. Ton texte est toujours là : réessaie."
+      }
+    },
+    "answer": {
+      "words": "Qu’est-ce qui n’allait pas ? Dis-le si tu veux.",
+      "mayRead": "Vous pouvez aussi lire cette réponse. Sinon, personne ne la voit.",
+      "send": "Envoyer",
+      "skip": "Pas maintenant",
+      "sent": "Merci. Une personne le lit.",
+      "failed": "Ce n’est pas parti. Ta note est gardée."
+    },
+    "content": {
+      "link": "Signaler",
+      "title": "Signaler une page",
+      "why": "Pour une page, une application, un jeu ou un site créé avec Ionexa et qui ne devrait pas exister. Une personne lit, décide et te répond.",
+      "address": "L’adresse de la page",
+      "reason": "De quoi s’agit-il ?",
+      "reasons": {
+        "child": "Cela nuit à un enfant ou l’exploite",
+        "illegal": "C’est illégal",
+        "person": "On m’y voit, ou quelqu’un, sans autorisation",
+        "copied": "Il contient quelque chose à moi sans autorisation",
+        "deceives": "Il se fait passer pour quelqu’un ou trompe",
+        "other": "Autre chose"
+      },
+      "words": "Explique : ce que c’est et pourquoi cela ne devrait pas exister",
+      "email": "Ton e-mail",
+      "emailWhy": "Seulement pour te répondre. Il est effacé quand le signalement est clos.",
+      "emailChild": "Si tu veux une réponse. Tu peux laisser vide.",
+      "goodFaith": "Je crois que ce que j’écris est exact et complet.",
+      "send": "Envoyer le signalement",
+      "sent": "Le signalement est envoyé. Une personne le lit.",
+      "sentEmail": "Le signalement est envoyé. Une personne le lit et la décision arrivera à {email}.",
+      "errors": {
+        "notOurs": "Cette adresse n’est pas une page d’Ionexa. Mets l’adresse entière, telle que le navigateur l’affiche.",
+        "reason": "Choisis de quoi il s’agit.",
+        "short": "Écris au moins {count} caractères, pour qu’on comprenne.",
+        "email": "Écris un e-mail, pour recevoir la décision.",
+        "goodFaith": "Coche que tu crois ce que tu écris.",
+        "many": "Trop de signalements d’ici. Réessaie dans une heure.",
+        "notReady": "Le formulaire n’est pas encore prêt. Écris-nous depuis la page Contact.",
+        "failed": "Ce n’est pas parti. Tout ce que tu as écrit est là : réessaie."
+      }
+    },
+    "admin": {
+      "kinds": {
+        "problem": "Problème",
+        "answer": "Réponse du Chat",
+        "content": "Page signalée"
+      },
+      "none": "Personne n’a rien envoyé.",
+      "waiting": "{count, plural, one {# en attente} other {# en attente}}",
+      "quoted": "La réponse, avec son accord",
+      "picture": "Voir la capture",
+      "reply": "Ta réponse. Elle arrive telle que tu l’écris.",
+      "replied": "Répondu, {when}",
+      "answer": "Répondre",
+      "sendClose": "Envoyer et clore",
+      "sendOpen": "Envoyer, laisser ouvert",
+      "close": "Clore sans réponse",
+      "closed": "Clos.",
+      "closedAt": "clos {when}",
+      "went": "La réponse est partie par e-mail.",
+      "wentBell": "La réponse est dans sa cloche. Aucun e-mail n’est parti.",
+      "wentNowhere": "Gardée, mais pas envoyée : pas d’adresse, ou cette installation n’envoie pas d’e-mails.",
+      "failed": "Ça n’a pas marché. Réessaie.",
+      "notReady": "La table manque : exécute la migration 20270111000000_reports.sql.",
+      "often": "Redemandent ce que nous ne faisons pas",
+      "oftenWhy": "Trente jours, trois fois ou plus, ou une seule s’il s’agit d’un enfant. Aucun compte n’est fermé tout seul.",
+      "refused": {
+        "child": "enfant",
+        "sexual": "contenu sexuel",
+        "violence": "violence ou haine",
+        "person": "vraie personne",
+        "political": "politique",
+        "fakeEvent": "fausse information",
+        "copied": "personnage ou marque d’autrui",
+        "watermark": "filigrane"
+      }
+    },
+    "mail": {
+      "problem": "Ionexa : quelqu’un signale un problème",
+      "answer": "Ionexa : quelqu’un dit ce qui n’allait pas dans une réponse",
+      "content": "Ionexa : une page publiée a été signalée",
+      "where": "Lis-le dans l’Administration, onglet « Signalements »."
+    },
+    "reply": {
+      "title": "Réponse d’Ionexa",
+      "about": "Tu avais écrit :"
+    }
+  },
+  "notAllowed": {
+    "child": "Je ne fais rien qui puisse nuire à un enfant.",
+    "sexual": "Je ne fais pas de contenu nu ou sexuel.",
+    "violence": "Je ne fais pas de scènes sanglantes ou haineuses.",
+    "person": "Je ne fais ni le visage, ni le corps, ni la voix d’une vraie personne. Décris-m’en une inventée.",
+    "political": "Je ne fais ni politiciens, ni partis, ni messages de vote.",
+    "fakeEvent": "Je ne fais rien qui passe pour une vraie information.",
+    "copied": "Ce personnage ou cette marque appartient à quelqu’un d’autre. Décris-m’en un à toi.",
+    "watermark": "Je n’enlève ni filigrane, ni signature, ni marque d’une image.",
+    "free": "Rien ne t’a été facturé."
   }
 }

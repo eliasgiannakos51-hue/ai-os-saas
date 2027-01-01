@@ -100,7 +100,8 @@
       "accept": "采用",
       "reject": "放弃"
     },
-    "betaExpiry": "你的 Beta 访问将在 {days, plural, other {#天}}后到期。<link>升级即可继续使用全部功能</link>。"
+    "betaExpiry": "你的 Beta 访问将在 {days, plural, other {#天}}后到期。<link>升级即可继续使用全部功能</link>。",
+    "problem": "遇到问题了？"
   },
   "sidebar": {
     "groups": {
@@ -10562,7 +10563,7 @@
       "costs": "成本",
       "revenue": "收入",
       "flags": "开关",
-      "reports": "报告",
+      "reports": "举报",
       "auditLog": "操作日志",
       "payments": "付款"
     },
@@ -11282,5 +11283,124 @@
       "comment": "客户评论：{who}",
       "approved": "已批准：{who}"
     }
+  },
+  "reports": {
+    "problem": {
+      "title": "遇到问题了？",
+      "why": "写下你想做什么、发生了什么。会有人阅读，回复会出现在铃铛和你的邮箱中。",
+      "words": "发生了什么？",
+      "pictureAdd": "添加截图",
+      "picture": "将要发送的截图",
+      "pictureOff": "移除截图",
+      "what": "将发送你在这里看到的内容、页面 {page} 以及你的浏览器信息。",
+      "send": "发送",
+      "close": "关闭",
+      "sent": "已发送。会有人回复你。",
+      "errors": {
+        "short": "请再多写几句，方便我们找到问题。",
+        "many": "你连续发送了很多，请稍后再试。",
+        "picture": "无法读取此截图。请使用 JPG 或 PNG。",
+        "notReady": "尚未就绪。请通过联系页面给我们写信。",
+        "failed": "未发送。你写的内容还在，请重试。"
+      }
+    },
+    "answer": {
+      "words": "哪里不对？愿意的话请写下来。",
+      "mayRead": "你们也可以阅读这条回答。不勾选则没有人会看到。",
+      "send": "发送",
+      "skip": "暂时不",
+      "sent": "谢谢。会有人阅读。",
+      "failed": "未发送。你的评分已保存。"
+    },
+    "content": {
+      "link": "举报",
+      "title": "举报页面",
+      "why": "用于举报他人用 Ionexa 制作、不应存在的页面、应用、游戏或网站。会有人阅读、作出决定并回复你。",
+      "address": "页面地址",
+      "reason": "有什么问题？",
+      "reasons": {
+        "child": "伤害或剥削儿童",
+        "illegal": "违法",
+        "person": "未经许可展示了我或他人",
+        "copied": "未经许可使用了我的作品",
+        "deceives": "冒充他人或欺骗",
+        "other": "其他"
+      },
+      "words": "请说明：这是什么，为什么不应存在",
+      "email": "你的邮箱",
+      "emailWhy": "仅用于回复你。举报处理完毕后即删除。",
+      "emailChild": "如果你希望得到回复。可以留空。",
+      "goodFaith": "我相信所写内容真实且完整。",
+      "send": "提交举报",
+      "sent": "举报已提交。会有人阅读。",
+      "sentEmail": "举报已提交。会有人阅读，决定将发送至 {email}。",
+      "errors": {
+        "notOurs": "该地址不是 Ionexa 的页面。请填写浏览器中显示的完整地址。",
+        "reason": "请选择问题类型。",
+        "short": "请至少写 {count} 个字符，以便我们理解。",
+        "email": "请填写邮箱，以便收到决定。",
+        "goodFaith": "请勾选你相信所写内容属实。",
+        "many": "来自此处的举报过多，请一小时后再试。",
+        "notReady": "表单尚未就绪。请通过联系页面给我们写信。",
+        "failed": "未提交。你写的内容都还在，请重试。"
+      }
+    },
+    "admin": {
+      "kinds": {
+        "problem": "问题",
+        "answer": "聊天回答",
+        "content": "页面举报"
+      },
+      "none": "还没有人提交任何内容。",
+      "waiting": "{count, plural, other {# 条待处理}}",
+      "quoted": "该回答（已获许可）",
+      "picture": "查看截图",
+      "reply": "你的回复。会按你写的原样送达。",
+      "replied": "你已回复，{when}",
+      "answer": "回复",
+      "sendClose": "发送并关闭",
+      "sendOpen": "发送并保持打开",
+      "close": "不回复直接关闭",
+      "closed": "已关闭。",
+      "closedAt": "{when} 关闭",
+      "went": "回复已通过邮件发出。",
+      "wentBell": "回复已放入对方的铃铛。邮件未发出。",
+      "wentNowhere": "已保存但未发出：没有地址，或此部署不发送邮件。",
+      "failed": "未成功，请重试。",
+      "notReady": "缺少数据表：请运行迁移 20270111000000_reports.sql。",
+      "often": "多次请求我们不制作的内容",
+      "oftenWhy": "三十天内三次及以上，涉及儿童的一次即列出。不会自动关闭任何账户。",
+      "refused": {
+        "child": "儿童",
+        "sexual": "色情",
+        "violence": "血腥或仇恨",
+        "person": "真实人物",
+        "political": "政治",
+        "fakeEvent": "虚假新闻",
+        "copied": "他人的角色或标志",
+        "watermark": "水印"
+      }
+    },
+    "mail": {
+      "problem": "Ionexa：有人反馈了问题",
+      "answer": "Ionexa：有人指出了某条回答的问题",
+      "content": "Ionexa：有已发布页面被举报",
+      "where": "请在管理页面的“举报”标签中查看。"
+    },
+    "reply": {
+      "title": "来自 Ionexa 的回复",
+      "about": "你当时写的是："
+    }
+  },
+  "notAllowed": {
+    "child": "我不制作任何可能伤害儿童的内容。",
+    "sexual": "我不制作裸露或色情内容。",
+    "violence": "我不制作血腥或仇恨内容。",
+    "person": "我不制作真实人物的面容、身体或声音。请描述一个虚构的人物。",
+    "political": "我不制作政治人物、政党或投票宣传内容。",
+    "fakeEvent": "我不制作冒充真实新闻的内容。",
+    "copied": "这个角色或标志属于他人。请描述一个你自己的。",
+    "watermark": "我不会去除他人图片上的水印、签名或标志。",
+    "free": "未扣除任何积分。"
   }
 }

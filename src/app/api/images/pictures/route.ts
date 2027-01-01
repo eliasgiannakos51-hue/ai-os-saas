@@ -14,6 +14,7 @@ import { isCount, isPictureStyle, isQuality, makeSteps, stepUsd } from "@/lib/im
 import { forModel, type Picture } from "@/lib/images/picture-pixels";
 import { makePrompt } from "@/lib/images/picture-words";
 import { workSignal } from "@/lib/work/stop";
+import { notAllowed } from "@/lib/safety/content-check";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120; // @function-limit 120
@@ -44,6 +45,9 @@ export async function POST(request: Request) {
   if (steps.length === 0) return refuse("not_configured", 503);
   const gate = await imageGate(user);
   if (gate instanceof NextResponse) return gate;
+  // What is not made is said before anything is held or paid (lib/safety/content-check.ts).
+  const no = await notAllowed(user, gate.plan, "image", verdict.text, request.signal);
+  if (no) return no;
   const work = await workSignal(request, user);
 
   const references: Picture[] | null = await readReferences(body.references, MAX_SAME_PRODUCT_IMAGES);

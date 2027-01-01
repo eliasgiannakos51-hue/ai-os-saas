@@ -201,7 +201,7 @@ export default async function DashboardLayout({
                 recent={recent}
               />
               <div className="flex min-w-0 flex-1 flex-col">
-                <TopNav email={user.email ?? ""} />
+                <TopNav email={user.email ?? ""} help={await isFeatureOn("help-desk", user)} />
                 {/* Below the top bar and ABOVE the page transition, so it
                     does not fade in and out on every navigation: a
                     warning that flickers reads as a notification rather

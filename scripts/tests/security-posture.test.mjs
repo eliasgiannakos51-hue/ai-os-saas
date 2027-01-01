@@ -209,6 +209,8 @@ const ADMIN_ONLY_TABLES = new Set([
   // What the bot asked with buttons, and which messages it has answered: the server's alone,
   // for the reasons in supabase/migrations/20270106000000_telegram_talk.sql.
   "telegram_asks",
+  // Who asked for what is not made (2027-01-01): read by the server for the owner's list, and by no account.
+  "content_refusals",
   "telegram_seen",
   // Deferred account deletion (directive 39 Κομμάτι 3): RLS on, no
   // policy. The row holds the SHA-256 of the emailed cancel token, and
@@ -567,6 +569,8 @@ for (const name of ["sitemap.ts", "robots.ts", "manifest.ts", "opengraph-image.t
 const NO_SESSION_BY_DESIGN = {
   "src/app/api/auth/login/route.ts": "creates the session; rate-limited per IP",
   "src/app/api/signup/route.ts": "creates the account; rate-limited",
+  "src/app/api/reports/content/route.ts":
+    "a report of a published page by anybody (docs/QUEUE.md CM43.4; Regulation (EU) 2022/2065, article 16, asks that it needs no account). It writes one row and reads none, ten an hour from one place.",
   "src/app/api/client-links/public/route.ts":
     "a customer with no account comments on a result or approves it (docs/MASTER.md, Part 18 §5.9). The 32 random characters of its address are the permission (lib/client-link/store.ts, linkAt), asked with the owner's switch on every request; it writes one row of text under that link and reads nothing else of the account.",
   "src/app/c/[token]/picture/route.ts":

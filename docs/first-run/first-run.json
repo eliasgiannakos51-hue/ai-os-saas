@@ -1,6 +1,6 @@
 {
-  "total": 8955,
-  "onPath": 690,
+  "total": 9049,
+  "onPath": 706,
   "thresholds": {
     "sentenceWords": 12,
     "readDepth": 1
@@ -16,13 +16,13 @@
       "n": 2,
       "title": "The labels — skim these",
       "note": "On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language.",
-      "count": 403
+      "count": 404
     },
     {
       "n": 3,
       "title": "Further in — only if you have time",
       "note": "Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour.",
-      "count": 258
+      "count": 273
     }
   ],
   "screens": [
@@ -1765,6 +1765,12 @@
           "file": "src/components/dashboard/command-palette.tsx"
         },
         {
+          "key": "common.problem",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/dashboard/top-nav.tsx"
+        },
+        {
           "key": "common.search",
           "depth": 1,
           "tier": 2,
@@ -3041,6 +3047,96 @@
           "depth": 2,
           "tier": 3,
           "file": "src/components/pwa/install-invitation.tsx"
+        },
+        {
+          "key": "reports.problem.close",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/reports/report-problem.tsx"
+        },
+        {
+          "key": "reports.problem.errors.failed",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/reports/report-problem.tsx"
+        },
+        {
+          "key": "reports.problem.errors.many",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/reports/report-problem.tsx"
+        },
+        {
+          "key": "reports.problem.errors.notReady",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/reports/report-problem.tsx"
+        },
+        {
+          "key": "reports.problem.errors.picture",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/reports/report-problem.tsx"
+        },
+        {
+          "key": "reports.problem.errors.short",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/reports/report-problem.tsx"
+        },
+        {
+          "key": "reports.problem.picture",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/reports/report-problem.tsx"
+        },
+        {
+          "key": "reports.problem.pictureAdd",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/reports/report-problem.tsx"
+        },
+        {
+          "key": "reports.problem.pictureOff",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/reports/report-problem.tsx"
+        },
+        {
+          "key": "reports.problem.send",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/reports/report-problem.tsx"
+        },
+        {
+          "key": "reports.problem.sent",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/reports/report-problem.tsx"
+        },
+        {
+          "key": "reports.problem.title",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/reports/report-problem.tsx"
+        },
+        {
+          "key": "reports.problem.what",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/reports/report-problem.tsx"
+        },
+        {
+          "key": "reports.problem.why",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/reports/report-problem.tsx"
+        },
+        {
+          "key": "reports.problem.words",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/reports/report-problem.tsx"
         }
       ]
     },

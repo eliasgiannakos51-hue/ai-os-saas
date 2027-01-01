@@ -12,7 +12,8 @@ export type AdminAction =
   | "view_costs"
   | "view_revenue"
   | "toggle_flag"
-  | "view_reported_content";
+  | "view_reported_content"
+  | "answer_report";
 
 export async function logAdminAction(
   adminEmail: string,

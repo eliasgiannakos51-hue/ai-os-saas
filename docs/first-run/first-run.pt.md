@@ -1,8 +1,8 @@
 # The first run — pt
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8955, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **706 strings**. The whole product is 9049, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 404 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ Isso parece uma pergunta. Respondo ou registo?
 
 Descreva qualquer coisa — uma ideia de produto, uma operação, o feedback de um utilizador, uma métrica — e vai parar automaticamente ao módulo certo.
 
-## Tier 2 — The labels — skim these (403)
+## Tier 2 — The labels — skim these (404)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1460,6 +1460,12 @@ navegar
 
 selecionar
 
+**`common.problem`**
+
+> EN — A problem?
+
+Um problema?
+
 **`common.search`**
 
 > EN — Search anything...
@@ -2626,7 +2632,7 @@ Ver histórico de créditos
 
 Tentar de novo
 
-## Tier 3 — Further in — only if you have time (258)
+## Tier 3 — Further in — only if you have time (273)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3185,6 +3191,96 @@ Agora não
 > EN — Show me how
 
 Mostrar como
+
+**`reports.problem.close`**
+
+> EN — Close
+
+Fechar
+
+**`reports.problem.errors.failed`**
+
+> EN — It was not sent. What you wrote is still here: try again.
+
+Não foi enviado. O que escreveste continua aqui: tenta de novo.
+
+**`reports.problem.errors.many`**
+
+> EN — You have sent many at once. Try again in a while.
+
+Enviaste muitos seguidos. Tenta daqui a pouco.
+
+**`reports.problem.errors.notReady`**
+
+> EN — It is not ready yet. Write to us from the Contact page.
+
+Ainda não está pronto. Escreve-nos na página de Contacto.
+
+**`reports.problem.errors.picture`**
+
+> EN — This screenshot cannot be read. Try a JPG or a PNG.
+
+Não se consegue ler esta captura. Tenta JPG ou PNG.
+
+**`reports.problem.errors.short`**
+
+> EN — Write a few more words, so we can find it.
+
+Escreve mais umas palavras, para o encontrarmos.
+
+**`reports.problem.picture`**
+
+> EN — The screenshot that will be sent
+
+A captura que será enviada
+
+**`reports.problem.pictureAdd`**
+
+> EN — Add a screenshot
+
+Juntar uma captura
+
+**`reports.problem.pictureOff`**
+
+> EN — Take the screenshot off
+
+Tirar a captura
+
+**`reports.problem.send`**
+
+> EN — Send it
+
+Enviar
+
+**`reports.problem.sent`**
+
+> EN — Sent. A person will answer you.
+
+Enviado. Uma pessoa vai responder-te.
+
+**`reports.problem.title`**
+
+> EN — A problem?
+
+Um problema?
+
+**`reports.problem.what`**
+
+> EN — What you see here is sent, with the page {page} and your browser.
+
+É enviado o que vês aqui, a página {page} e o teu browser.
+
+**`reports.problem.why`**
+
+> EN — Write what you wanted to do and what happened. A person reads it, and the answer comes to your bell and your email.
+
+Escreve o que querias fazer e o que aconteceu. Uma pessoa lê, e a resposta chega ao sino e ao teu email.
+
+**`reports.problem.words`**
+
+> EN — What happened?
+
+O que aconteceu?
 
 ### first result
 

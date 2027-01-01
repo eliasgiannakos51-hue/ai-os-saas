@@ -932,6 +932,18 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
   },
   {
     kind: "table",
+    table: "content_refusals",
+    migration: "20270111000000_reports.sql",
+    breaks: "what is not made is still refused, but the owner's list of accounts that ask again and again stays empty",
+  },
+  {
+    kind: "table",
+    table: "reports",
+    migration: "20270111000000_reports.sql",
+    breaks: "«Πρόβλημα;» and the report page answer that they are not ready yet, and the owner's list says which migration is missing",
+  },
+  {
+    kind: "table",
     table: "client_links",
     migration: "20270110000000_client_links.sql",
     breaks: "«Στον πελάτη» in Document, Slides, Posts and Image says that it is not ready yet, and no /c/ address opens",

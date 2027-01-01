@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ClientPageView } from "@/components/client-link/client-page";
+import { ReportLink } from "@/components/reports/report-link";
 import { PausedPage } from "@/components/publishing/paused-page";
 import { GlobeMark } from "@/components/ui/globe-mark";
 import { cardLook } from "@/lib/business/card-look";
@@ -34,7 +35,7 @@ export default async function ClientPage(props: { params: Promise<{ token: strin
       </header>
       <div className="flex-1"><ClientPageView token={token} item={item} kind={link.kind} first={page.comments} firstApproved={page.approved} mark={markOf(item)} /></div>
       <p className="flex justify-center pb-8 pt-2 text-xs text-muted">
-        <Link href="/" className="inline-flex min-h-[44px] items-center gap-2"><GlobeMark size={18} />{t("madeWith")}</Link>
+        <Link href="/" className="inline-flex min-h-[44px] items-center gap-2"><GlobeMark size={18} />{t("madeWith")}</Link><ReportLink path={`/c/${token}`} className="ms-5" />
       </p>
     </main>
   );

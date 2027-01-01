@@ -1,8 +1,8 @@
 # The first run — it
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8955, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **706 strings**. The whole product is 9049, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 404 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ Sembra una domanda. La rispondo o la registro?
 
 Descrivi qualsiasi cosa — un'idea di prodotto, un'operazione, il feedback di un utente, una metrica — e finisce automaticamente nel modulo giusto.
 
-## Tier 2 — The labels — skim these (403)
+## Tier 2 — The labels — skim these (404)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1460,6 +1460,12 @@ naviga
 
 seleziona
 
+**`common.problem`**
+
+> EN — A problem?
+
+Un problema?
+
 **`common.search`**
 
 > EN — Search anything...
@@ -2626,7 +2632,7 @@ Vedi la cronologia dei crediti
 
 Riprova
 
-## Tier 3 — Further in — only if you have time (258)
+## Tier 3 — Further in — only if you have time (273)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3185,6 +3191,96 @@ Non ora
 > EN — Show me how
 
 Mostrami come
+
+**`reports.problem.close`**
+
+> EN — Close
+
+Chiudi
+
+**`reports.problem.errors.failed`**
+
+> EN — It was not sent. What you wrote is still here: try again.
+
+Non è stato inviato. Quello che hai scritto è ancora qui: riprova.
+
+**`reports.problem.errors.many`**
+
+> EN — You have sent many at once. Try again in a while.
+
+Ne hai inviati molti insieme. Riprova tra poco.
+
+**`reports.problem.errors.notReady`**
+
+> EN — It is not ready yet. Write to us from the Contact page.
+
+Non è ancora pronto. Scrivici dalla pagina Contatti.
+
+**`reports.problem.errors.picture`**
+
+> EN — This screenshot cannot be read. Try a JPG or a PNG.
+
+Questa schermata non si legge. Prova con JPG o PNG.
+
+**`reports.problem.errors.short`**
+
+> EN — Write a few more words, so we can find it.
+
+Scrivi qualche parola in più, così lo troviamo.
+
+**`reports.problem.picture`**
+
+> EN — The screenshot that will be sent
+
+La schermata che verrà inviata
+
+**`reports.problem.pictureAdd`**
+
+> EN — Add a screenshot
+
+Aggiungi una schermata
+
+**`reports.problem.pictureOff`**
+
+> EN — Take the screenshot off
+
+Togli la schermata
+
+**`reports.problem.send`**
+
+> EN — Send it
+
+Invia
+
+**`reports.problem.sent`**
+
+> EN — Sent. A person will answer you.
+
+Inviato. Ti risponderà una persona.
+
+**`reports.problem.title`**
+
+> EN — A problem?
+
+Un problema?
+
+**`reports.problem.what`**
+
+> EN — What you see here is sent, with the page {page} and your browser.
+
+Viene inviato quello che vedi qui, la pagina {page} e il tuo browser.
+
+**`reports.problem.why`**
+
+> EN — Write what you wanted to do and what happened. A person reads it, and the answer comes to your bell and your email.
+
+Scrivi che cosa volevi fare e che cosa è successo. Lo legge una persona, e la risposta arriva nella campanella e via email.
+
+**`reports.problem.words`**
+
+> EN — What happened?
+
+Che cosa è successo?
 
 ### first result
 

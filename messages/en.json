@@ -100,7 +100,8 @@
       "accept": "Accept",
       "reject": "Reject"
     },
-    "betaExpiry": "Your beta access expires in {days, plural, one {# day} other {# days}}. <link>Upgrade to keep full access</link>."
+    "betaExpiry": "Your beta access expires in {days, plural, one {# day} other {# days}}. <link>Upgrade to keep full access</link>.",
+    "problem": "A problem?"
   },
   "sidebar": {
     "groups": {
@@ -11229,5 +11230,124 @@
       "comment": "A customer’s comment: {who}",
       "approved": "Approved: {who}"
     }
+  },
+  "reports": {
+    "problem": {
+      "title": "A problem?",
+      "why": "Write what you wanted to do and what happened. A person reads it, and the answer comes to your bell and your email.",
+      "words": "What happened?",
+      "pictureAdd": "Add a screenshot",
+      "picture": "The screenshot that will be sent",
+      "pictureOff": "Take the screenshot off",
+      "what": "What you see here is sent, with the page {page} and your browser.",
+      "send": "Send it",
+      "close": "Close",
+      "sent": "Sent. A person will answer you.",
+      "errors": {
+        "short": "Write a few more words, so we can find it.",
+        "many": "You have sent many at once. Try again in a while.",
+        "picture": "This screenshot cannot be read. Try a JPG or a PNG.",
+        "notReady": "It is not ready yet. Write to us from the Contact page.",
+        "failed": "It was not sent. What you wrote is still here: try again."
+      }
+    },
+    "answer": {
+      "words": "What was wrong? Say it if you like.",
+      "mayRead": "You may read this answer too. Without this, nobody sees it.",
+      "send": "Send it",
+      "skip": "Not now",
+      "sent": "Thank you. A person reads it.",
+      "failed": "It was not sent. Your rating was kept."
+    },
+    "content": {
+      "link": "Report",
+      "title": "Report a page",
+      "why": "For a page, an app, a game or a site that somebody made with Ionexa and that should not be there. A person reads it, decides and answers you.",
+      "address": "The address of the page",
+      "reason": "What is wrong with it?",
+      "reasons": {
+        "child": "It harms or exploits a child",
+        "illegal": "It is illegal",
+        "person": "It shows me or somebody without permission",
+        "copied": "It has something of mine without permission",
+        "deceives": "It pretends to be somebody, or deceives",
+        "other": "Something else"
+      },
+      "words": "Explain it: what it is and why it should not be there",
+      "email": "Your email",
+      "emailWhy": "Only to answer you. It is erased when the report is closed.",
+      "emailChild": "If you want an answer. You can leave it empty.",
+      "goodFaith": "I believe that what I write is true and complete.",
+      "send": "Send the report",
+      "sent": "The report was sent. A person reads it.",
+      "sentEmail": "The report was sent. A person reads it, and the decision will come to {email}.",
+      "errors": {
+        "notOurs": "This address is not a page of Ionexa. Put the whole address, as the browser shows it.",
+        "reason": "Pick what is wrong with it.",
+        "short": "Write at least {count} characters, so we understand.",
+        "email": "Write an email address, to get the decision.",
+        "goodFaith": "Tick that you believe what you write.",
+        "many": "Too many reports from here. Try again in an hour.",
+        "notReady": "The form is not ready yet. Write to us from the Contact page.",
+        "failed": "It was not sent. All you wrote is here: try again."
+      }
+    },
+    "admin": {
+      "kinds": {
+        "problem": "Problem",
+        "answer": "An answer of Chat",
+        "content": "Report of a page"
+      },
+      "none": "Nobody has sent anything.",
+      "waiting": "{count, plural, one {# is waiting} other {# are waiting}}",
+      "quoted": "The answer, with their permission",
+      "picture": "See the screenshot",
+      "reply": "Your answer. It arrives as you write it.",
+      "replied": "You answered, {when}",
+      "answer": "Answer",
+      "sendClose": "Send and close",
+      "sendOpen": "Send, keep it open",
+      "close": "Close without an answer",
+      "closed": "Closed.",
+      "closedAt": "closed {when}",
+      "went": "The answer went out by email.",
+      "wentBell": "The answer is in their bell. No email went out.",
+      "wentNowhere": "It was kept but did not go out: there is no address, or this installation sends no email.",
+      "failed": "That did not work. Try again.",
+      "notReady": "The table is missing: run the migration 20270111000000_reports.sql.",
+      "often": "Ask again and again for what we do not make",
+      "oftenWhy": "Thirty days, three times or more, or once if it is about a child. No account is closed by itself.",
+      "refused": {
+        "child": "child",
+        "sexual": "sexual content",
+        "violence": "gore or hatred",
+        "person": "a real person",
+        "political": "politics",
+        "fakeEvent": "false news",
+        "copied": "somebody else’s character or mark",
+        "watermark": "watermark"
+      }
+    },
+    "mail": {
+      "problem": "Ionexa: somebody wrote about a problem",
+      "answer": "Ionexa: somebody said what was wrong with an answer",
+      "content": "Ionexa: a published page was reported",
+      "where": "Read it in Administration, in the tab “Reports”."
+    },
+    "reply": {
+      "title": "An answer from Ionexa",
+      "about": "You had written:"
+    }
+  },
+  "notAllowed": {
+    "child": "I do not make anything that could harm a child.",
+    "sexual": "I do not make nude or sexual content.",
+    "violence": "I do not make scenes of gore or hatred.",
+    "person": "I do not make the face, body or voice of a real person. Describe an invented one.",
+    "political": "I do not make politicians, parties or messages about voting.",
+    "fakeEvent": "I do not make something that passes for real news.",
+    "copied": "This character or mark belongs to somebody else. Describe one of your own.",
+    "watermark": "I do not take a watermark, a signature or a mark off somebody’s picture.",
+    "free": "You were not charged."
   }
 }

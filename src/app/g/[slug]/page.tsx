@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { GAME_SANDBOX } from "@/lib/games/game-html";
+import { ReportLink } from "@/components/reports/report-link";
 import { PausedPage } from "@/components/publishing/paused-page";
 import { loadPublicGame } from "@/lib/games/game-public";
 
@@ -31,7 +32,7 @@ export default async function PublicGamePage(props: { params: Promise<{ slug: st
       <h1 className="sr-only">{game.title}</h1>
       <iframe title={game.title} data-testid="public-game" srcDoc={game.html} sandbox={GAME_SANDBOX} allow="fullscreen" className="min-h-0 w-full flex-1" />
       <p className="flex min-h-[44px] items-center justify-center px-4 text-xs text-muted">
-        <Link href="/" className="inline-flex min-h-[44px] items-center hover:text-foreground">{t("madeWith")}</Link>
+        <Link href="/" className="inline-flex min-h-[44px] items-center hover:text-foreground">{t("madeWith")}</Link><ReportLink path={`/g/${slug}`} className="ms-5 hover:text-foreground" />
       </p>
     </main>
   );

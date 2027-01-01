@@ -15,6 +15,7 @@ import type { ImageGate } from "@/lib/images/image-access";
 const designEditPrice = (gate: ImageGate) => designCredits(gate.plan, gate.packPriceEur);
 import { IMAGE_VARIANTS, MAX_IMAGE_INSTRUCTION_CHARS, checkImageText, readVariants } from "@/lib/images/image-studio";
 import { workSignal } from "@/lib/work/stop";
+import { notAllowed } from "@/lib/safety/content-check";
 
 export const dynamic = "force-dynamic";
 // One picture, bounded by IMAGE_CALL_TIMEOUT_MS.
@@ -51,6 +52,9 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   if (!user) return refuse("not_signed_in", 401);
   const gate = await imageGate(user);
   if (gate instanceof NextResponse) return gate;
+  // What is not made is said before anything is held or paid (lib/safety/content-check.ts).
+  const no = await notAllowed(user, gate.plan, "image", verdict.text, request.signal);
+  if (no) return no;
   // A Stop, told apart from a closed page (src/lib/work/stop.ts).
   const work = await workSignal(request, user);
 

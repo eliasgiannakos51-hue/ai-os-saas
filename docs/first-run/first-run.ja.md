@@ -1,8 +1,8 @@
 # The first run — ja
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8955, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **706 strings**. The whole product is 9049, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 404 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ CSV またはタブ区切り、最大 {max}。保存する前に読み取り結�
 
 何でも書いてください — 製品のアイデア、トレード、ユーザーからのフィードバック、指標 — 自動的に適切なモジュールに入ります。
 
-## Tier 2 — The labels — skim these (403)
+## Tier 2 — The labels — skim these (404)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1460,6 +1460,12 @@ Ionexaの購読料{amount}を請求できませんでした({card})。
 
 選択
 
+**`common.problem`**
+
+> EN — A problem?
+
+問題がありましたか？
+
 **`common.search`**
 
 > EN — Search anything...
@@ -2626,7 +2632,7 @@ credits の履歴を見る
 
 もう一度試す
 
-## Tier 3 — Further in — only if you have time (258)
+## Tier 3 — Further in — only if you have time (273)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3185,6 +3191,96 @@ Ionexa をホーム画面に追加
 > EN — Show me how
 
 手順を見る
+
+**`reports.problem.close`**
+
+> EN — Close
+
+閉じる
+
+**`reports.problem.errors.failed`**
+
+> EN — It was not sent. What you wrote is still here: try again.
+
+送れませんでした。書いた内容は残っています。もう一度どうぞ。
+
+**`reports.problem.errors.many`**
+
+> EN — You have sent many at once. Try again in a while.
+
+続けてたくさん送られています。しばらくしてからどうぞ。
+
+**`reports.problem.errors.notReady`**
+
+> EN — It is not ready yet. Write to us from the Contact page.
+
+まだ使えません。お問い合わせページからご連絡ください。
+
+**`reports.problem.errors.picture`**
+
+> EN — This screenshot cannot be read. Try a JPG or a PNG.
+
+この画像は読めません。JPG か PNG でお試しください。
+
+**`reports.problem.errors.short`**
+
+> EN — Write a few more words, so we can find it.
+
+見つけられるように、もう少し詳しく書いてください。
+
+**`reports.problem.picture`**
+
+> EN — The screenshot that will be sent
+
+送られる画面の写真
+
+**`reports.problem.pictureAdd`**
+
+> EN — Add a screenshot
+
+画面の写真を付ける
+
+**`reports.problem.pictureOff`**
+
+> EN — Take the screenshot off
+
+画面の写真を外す
+
+**`reports.problem.send`**
+
+> EN — Send it
+
+送る
+
+**`reports.problem.sent`**
+
+> EN — Sent. A person will answer you.
+
+送りました。人がお返事します。
+
+**`reports.problem.title`**
+
+> EN — A problem?
+
+問題がありましたか？
+
+**`reports.problem.what`**
+
+> EN — What you see here is sent, with the page {page} and your browser.
+
+ここに見える内容と、ページ {page}、ブラウザの種類が送られます。
+
+**`reports.problem.why`**
+
+> EN — Write what you wanted to do and what happened. A person reads it, and the answer comes to your bell and your email.
+
+何をしようとして、何が起きたかを書いてください。人が読み、返事はベルとメールに届きます。
+
+**`reports.problem.words`**
+
+> EN — What happened?
+
+何が起きましたか？
 
 ### first result
 

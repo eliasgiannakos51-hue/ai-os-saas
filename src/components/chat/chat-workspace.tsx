@@ -35,6 +35,7 @@ import type { ChatConversation, ChatMessage } from "@/types/chat";
 import { ProvenanceLine } from "@/components/chat/provenance-line";
 import { TransitionButton } from "@/components/transitions/transition-button";
 import { AnswerActions } from "@/components/chat/answer-actions";
+import { ReportAnswer } from "@/components/reports/report-answer";
 import { ResultCard, WorkArea } from "@/components/chat/work-area";
 import { SitePane, type SitePaneHandle, type SiteWall } from "@/components/chat/site-pane";
 import { openSiteFor } from "@/lib/chat/open-tool";
@@ -94,6 +95,7 @@ export function ChatWorkspace({
   attachments = false,
   stage = false,
   skills = false,
+  askWhy = false,
   greeting = null,
   projects = [],
 }: {
@@ -144,6 +146,8 @@ export function ChatWorkspace({
   stage?: boolean;
   /** The switch "skills-stage": «/» in the field, which skill was followed, «Κάν' το δεξιότητα». */
   skills?: boolean;
+  /** The switch "help-desk": what was wrong, after a thumb down. */
+  askWhy?: boolean;
   /** The name the empty Chat greets with (lib/greeting.ts, greetingName),
    *  or null when it is not known — then the greeting has no name. */
   greeting?: string | null;
@@ -238,6 +242,8 @@ export function ChatWorkspace({
   // parallel map: a reply and the list of entries it was built from are
   // one thing, and two structures keyed by id drift the moment a message
   // is removed from one of them.
+  // The answer that was just said to be no good, and is asked about under it (the switch "help-desk").
+  const [whyFor, setWhyFor] = useState<string | null>(null);
   const [messages, setMessages] = useState<
     (ChatMessage & {
       provenance?: Provenance;
@@ -1249,8 +1255,9 @@ export function ChatWorkspace({
                         aloud={stage}
                         skillFrom={skills && msg.id === lastAnswerId && !sending && PERSISTED_ID.test(msg.id) ? msg.conversation_id : undefined}
                         onRetry={!sending && msg.id === lastAnswerId && retryText ? () => void handleSend(retryText) : undefined}
-                        onRated={(rating) => setMessages((m) => m.map((x) => (x.id === msg.id ? { ...x, rating } : x)))}
+                        onRated={(rating) => { setMessages((m) => m.map((x) => (x.id === msg.id ? { ...x, rating } : x))); setWhyFor(askWhy && rating === -1 ? msg.id : null); }}
                       />
+                      {whyFor === msg.id && <ReportAnswer messageId={msg.id} onDone={() => setWhyFor(null)} />}
                       {/* THE CARD THAT REOPENS THE WORK AREA (§5), on an
                           answer that produced something. */}
                       {workItems.get(msg.id) && (

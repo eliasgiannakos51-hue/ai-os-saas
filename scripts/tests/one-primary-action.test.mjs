@@ -415,6 +415,8 @@ const BASELINE = {
   "dashboard/agents/page.tsx": 2,
   // «Η επιχείρησή μου» (2027-01-01): the field's own send, as in every tool; keeping, publishing and correcting are quiet.
   "dashboard/my-business/page.tsx": 1,
+  // The form that reports a published page (2027-01-01): its one send.
+  "report/page.tsx": 1,
   "dashboard/apps/page.tsx": 1,
   "dashboard/business-health/page.tsx": 1,
   "dashboard/campaigns/page.tsx": 1,

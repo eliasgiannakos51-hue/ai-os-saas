@@ -100,7 +100,8 @@
       "accept": "Aceitar",
       "reject": "Descartar"
     },
-    "betaExpiry": "Seu acesso beta expira em {days, plural, one {# dia} other {# dias}}. <link>Faça upgrade para manter o acesso completo</link>."
+    "betaExpiry": "Seu acesso beta expira em {days, plural, one {# dia} other {# dias}}. <link>Faça upgrade para manter o acesso completo</link>.",
+    "problem": "Um problema?"
   },
   "sidebar": {
     "groups": {
@@ -10562,7 +10563,7 @@
       "costs": "Custos",
       "revenue": "Receitas",
       "flags": "Interruptores",
-      "reports": "Relatórios",
+      "reports": "Avisos",
       "auditLog": "Registo",
       "payments": "Pagamentos"
     },
@@ -11282,5 +11283,124 @@
       "comment": "Comentário de um cliente: {who}",
       "approved": "Aprovado: {who}"
     }
+  },
+  "reports": {
+    "problem": {
+      "title": "Um problema?",
+      "why": "Escreve o que querias fazer e o que aconteceu. Uma pessoa lê, e a resposta chega ao sino e ao teu email.",
+      "words": "O que aconteceu?",
+      "pictureAdd": "Juntar uma captura",
+      "picture": "A captura que será enviada",
+      "pictureOff": "Tirar a captura",
+      "what": "É enviado o que vês aqui, a página {page} e o teu browser.",
+      "send": "Enviar",
+      "close": "Fechar",
+      "sent": "Enviado. Uma pessoa vai responder-te.",
+      "errors": {
+        "short": "Escreve mais umas palavras, para o encontrarmos.",
+        "many": "Enviaste muitos seguidos. Tenta daqui a pouco.",
+        "picture": "Não se consegue ler esta captura. Tenta JPG ou PNG.",
+        "notReady": "Ainda não está pronto. Escreve-nos na página de Contacto.",
+        "failed": "Não foi enviado. O que escreveste continua aqui: tenta de novo."
+      }
+    },
+    "answer": {
+      "words": "O que correu mal? Diz, se quiseres.",
+      "mayRead": "Podem ler também esta resposta. Sem isto, ninguém a vê.",
+      "send": "Enviar",
+      "skip": "Agora não",
+      "sent": "Obrigado. Uma pessoa lê.",
+      "failed": "Não foi enviado. A tua avaliação ficou guardada."
+    },
+    "content": {
+      "link": "Denunciar",
+      "title": "Denunciar uma página",
+      "why": "Para uma página, app, jogo ou site feito com Ionexa que não devia existir. Uma pessoa lê, decide e responde-te.",
+      "address": "O endereço da página",
+      "reason": "O que se passa?",
+      "reasons": {
+        "child": "Prejudica ou explora uma criança",
+        "illegal": "É ilegal",
+        "person": "Mostra-me a mim ou a alguém sem autorização",
+        "copied": "Tem algo meu sem autorização",
+        "deceives": "Faz-se passar por alguém ou engana",
+        "other": "Outra coisa"
+      },
+      "words": "Explica: o que é e por que não devia existir",
+      "email": "O teu email",
+      "emailWhy": "Só para te responder. É apagado quando a denúncia for fechada.",
+      "emailChild": "Se quiseres resposta. Podes deixar vazio.",
+      "goodFaith": "Acredito que o que escrevo é verdadeiro e completo.",
+      "send": "Enviar a denúncia",
+      "sent": "A denúncia foi enviada. Uma pessoa lê.",
+      "sentEmail": "A denúncia foi enviada. Uma pessoa lê e a decisão chegará a {email}.",
+      "errors": {
+        "notOurs": "Este endereço não é uma página do Ionexa. Põe o endereço inteiro, como o browser o mostra.",
+        "reason": "Escolhe o que se passa.",
+        "short": "Escreve pelo menos {count} caracteres, para percebermos.",
+        "email": "Escreve um email, para receberes a decisão.",
+        "goodFaith": "Assinala que acreditas no que escreves.",
+        "many": "Demasiadas denúncias daqui. Tenta daqui a uma hora.",
+        "notReady": "O formulário ainda não está pronto. Escreve-nos na página de Contacto.",
+        "failed": "Não foi enviado. Tudo o que escreveste está aqui: tenta de novo."
+      }
+    },
+    "admin": {
+      "kinds": {
+        "problem": "Problema",
+        "answer": "Resposta do Chat",
+        "content": "Página denunciada"
+      },
+      "none": "Ninguém enviou nada.",
+      "waiting": "{count, plural, one {# à espera} other {# à espera}}",
+      "quoted": "A resposta, com a sua autorização",
+      "picture": "Ver a captura",
+      "reply": "A tua resposta. Chega tal como a escreves.",
+      "replied": "Respondeste, {when}",
+      "answer": "Responder",
+      "sendClose": "Enviar e fechar",
+      "sendOpen": "Enviar, fica aberto",
+      "close": "Fechar sem resposta",
+      "closed": "Fechado.",
+      "closedAt": "fechado {when}",
+      "went": "A resposta saiu por email.",
+      "wentBell": "A resposta está no sino. Não saiu nenhum email.",
+      "wentNowhere": "Ficou guardada, mas não saiu: não há endereço ou esta instalação não envia emails.",
+      "failed": "Não resultou. Tenta de novo.",
+      "notReady": "Falta a tabela: corre a migração 20270111000000_reports.sql.",
+      "often": "Pedem vezes sem conta o que não fazemos",
+      "oftenWhy": "Trinta dias, três vezes ou mais, ou uma se for sobre uma criança. Nenhuma conta se fecha sozinha.",
+      "refused": {
+        "child": "criança",
+        "sexual": "conteúdo sexual",
+        "violence": "violência ou ódio",
+        "person": "pessoa real",
+        "political": "política",
+        "fakeEvent": "notícia falsa",
+        "copied": "personagem ou marca alheia",
+        "watermark": "marca de água"
+      }
+    },
+    "mail": {
+      "problem": "Ionexa: alguém escreveu sobre um problema",
+      "answer": "Ionexa: alguém disse o que correu mal numa resposta",
+      "content": "Ionexa: uma página publicada foi denunciada",
+      "where": "Lê em Administração, no separador «Avisos»."
+    },
+    "reply": {
+      "title": "Resposta do Ionexa",
+      "about": "Tinhas escrito:"
+    }
+  },
+  "notAllowed": {
+    "child": "Não faço nada que possa prejudicar uma criança.",
+    "sexual": "Não faço nudez nem conteúdo sexual.",
+    "violence": "Não faço cenas de sangue nem de ódio.",
+    "person": "Não faço o rosto, o corpo ou a voz de uma pessoa real. Descreve-me uma inventada.",
+    "political": "Não faço políticos, partidos nem mensagens de voto.",
+    "fakeEvent": "Não faço algo que passe por notícia verdadeira.",
+    "copied": "Esta personagem ou marca é de outra pessoa. Descreve-me uma tua.",
+    "watermark": "Não tiro marcas de água, assinaturas nem logótipos de uma imagem alheia.",
+    "free": "Não te foi cobrado nada."
   }
 }

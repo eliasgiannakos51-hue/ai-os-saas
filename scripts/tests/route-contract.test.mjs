@@ -257,6 +257,11 @@ const OUTSIDE_EVERY_POPULATION = {
     why:
       "the affiliate share link. No session, because a share link is followed by somebody with no account yet. It touches NO database at all — deliberately never validating the code against affiliate_codes, because a route that answered differently for a real code would enumerate them one guess at a time — and its whole body reads a path segment, sets the REFERRAL_COOKIE and redirects to /signup. Nothing to own, nothing inserted, no model called, and the attribution happens later in auth/callback where a real user exists.",
   },
+  "src/app/api/reports/content/route.ts": {
+    has: ["bound:rate_limit"],
+    why:
+      "a report of something published with Ionexa, by anybody (docs/QUEUE.md CM43.4). Article 16 of Regulation (EU) 2022/2065 asks that it needs no account, so there is no session to read and nobody to charge. It writes one row of text, ten an hour from one place, answers only whether it was kept, and reads nothing of anybody's: the page it names is an address (publishedAt in src/lib/reports/rules.ts) and is never fetched.",
+  },
   "src/app/c/[token]/picture/route.ts": {
     has: ["bound:rate_limit"],
     why:

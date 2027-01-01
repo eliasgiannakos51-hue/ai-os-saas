@@ -1,5 +1,6 @@
 "use client";
 
+import { useNotAllowed } from "@/components/safety/use-not-allowed";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDownToLine, ChevronDown, Scissors, Trash2, X } from "lucide-react";
@@ -135,7 +136,10 @@ export function AudioStage({ rate, avatar: filmPrices = null, initialList, initi
     // eslint-disable-next-line react-hooks/exhaustive-deps -- put together again when a take is another one, and not at every render
   }, [key, project?.id]);
 
+  const notAllowed = useNotAllowed();
   function refusal(data: Record<string, unknown> | null): string {
+    const not = notAllowed(data);
+    if (not) return not;
     switch (String(data?.code ?? "")) {
       case "too_short": return t("errors.tooShort");
       case "too_long": return t("errors.tooLong", { limit: Number(data?.limit ?? 0) });

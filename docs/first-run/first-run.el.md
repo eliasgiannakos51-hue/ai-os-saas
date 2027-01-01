@@ -1,8 +1,8 @@
 # The first run — el
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8955, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **706 strings**. The whole product is 9049, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 404 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ CSV ή tab-separated, έως {max}. Το διαβάζουμε και σου δε
 
 Περίγραψε οτιδήποτε — μια ιδέα προϊόντος, μια συναλλαγή, ένα σχόλιο χρήστη, έναν δείκτη — και καταλήγει αυτόματα στο σωστό module.
 
-## Tier 2 — The labels — skim these (403)
+## Tier 2 — The labels — skim these (404)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1460,6 +1460,12 @@ Email
 
 επιλογή
 
+**`common.problem`**
+
+> EN — A problem?
+
+Πρόβλημα;
+
 **`common.search`**
 
 > EN — Search anything...
@@ -2626,7 +2632,7 @@ Ionexa Συνομιλία
 
 Δοκίμασε ξανά
 
-## Tier 3 — Further in — only if you have time (258)
+## Tier 3 — Further in — only if you have time (273)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3185,6 +3191,96 @@ _Reachable from these screens but deeper in: shared components, error states, th
 > EN — Show me how
 
 Δείξε μου πώς
+
+**`reports.problem.close`**
+
+> EN — Close
+
+Κλείσιμο
+
+**`reports.problem.errors.failed`**
+
+> EN — It was not sent. What you wrote is still here: try again.
+
+Δεν στάλθηκε. Αυτό που έγραψες είναι ακόμα εδώ: δοκίμασε ξανά.
+
+**`reports.problem.errors.many`**
+
+> EN — You have sent many at once. Try again in a while.
+
+Έστειλες πολλά μαζεμένα. Δοκίμασε σε λίγο.
+
+**`reports.problem.errors.notReady`**
+
+> EN — It is not ready yet. Write to us from the Contact page.
+
+Δεν είναι έτοιμο ακόμα. Γράψε μας από τη σελίδα Επικοινωνία.
+
+**`reports.problem.errors.picture`**
+
+> EN — This screenshot cannot be read. Try a JPG or a PNG.
+
+Αυτό το στιγμιότυπο δεν διαβάζεται. Δοκίμασε JPG ή PNG.
+
+**`reports.problem.errors.short`**
+
+> EN — Write a few more words, so we can find it.
+
+Γράψε λίγα λόγια παραπάνω, για να το βρούμε.
+
+**`reports.problem.picture`**
+
+> EN — The screenshot that will be sent
+
+Το στιγμιότυπο που θα σταλεί
+
+**`reports.problem.pictureAdd`**
+
+> EN — Add a screenshot
+
+Βάλε στιγμιότυπο
+
+**`reports.problem.pictureOff`**
+
+> EN — Take the screenshot off
+
+Βγάλε το στιγμιότυπο
+
+**`reports.problem.send`**
+
+> EN — Send it
+
+Στείλε το
+
+**`reports.problem.sent`**
+
+> EN — Sent. A person will answer you.
+
+Στάλθηκε. Θα σου απαντήσει άνθρωπος.
+
+**`reports.problem.title`**
+
+> EN — A problem?
+
+Πρόβλημα;
+
+**`reports.problem.what`**
+
+> EN — What you see here is sent, with the page {page} and your browser.
+
+Στέλνονται αυτά που βλέπεις εδώ, η σελίδα {page} και ο browser σου.
+
+**`reports.problem.why`**
+
+> EN — Write what you wanted to do and what happened. A person reads it, and the answer comes to your bell and your email.
+
+Γράψε τι ήθελες να κάνεις και τι έγινε. Το διαβάζει άνθρωπος και η απάντηση έρχεται στο καμπανάκι και στο email σου.
+
+**`reports.problem.words`**
+
+> EN — What happened?
+
+Τι έγινε;
 
 ### first result
 

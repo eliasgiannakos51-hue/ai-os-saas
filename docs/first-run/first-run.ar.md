@@ -1,8 +1,8 @@
 # The first run — ar
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8955, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **706 strings**. The whole product is 9049, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 404 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ CSV أو مفصول بعلامات جدولة، حتى {max}. نقرؤه ونع�
 
 صف أي شيء — فكرة منتج، صفقة، ملاحظة من مستخدم، مؤشرًا — وسيصل تلقائيًا إلى الوحدة الصحيحة.
 
-## Tier 2 — The labels — skim these (403)
+## Tier 2 — The labels — skim these (404)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1460,6 +1460,12 @@ Website Builder
 
 اختيار
 
+**`common.problem`**
+
+> EN — A problem?
+
+هل من مشكلة؟
+
 **`common.search`**
 
 > EN — Search anything...
@@ -2626,7 +2632,7 @@ IOWork
 
 حاول مرة أخرى
 
-## Tier 3 — Further in — only if you have time (258)
+## Tier 3 — Further in — only if you have time (273)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3185,6 +3191,96 @@ _Reachable from these screens but deeper in: shared components, error states, th
 > EN — Show me how
 
 أرِني الطريقة
+
+**`reports.problem.close`**
+
+> EN — Close
+
+إغلاق
+
+**`reports.problem.errors.failed`**
+
+> EN — It was not sent. What you wrote is still here: try again.
+
+لم يُرسل. ما كتبته ما زال هنا: حاول مجددًا.
+
+**`reports.problem.errors.many`**
+
+> EN — You have sent many at once. Try again in a while.
+
+أرسلت الكثير دفعة واحدة. حاول بعد قليل.
+
+**`reports.problem.errors.notReady`**
+
+> EN — It is not ready yet. Write to us from the Contact page.
+
+غير جاهز بعد. راسلنا من صفحة التواصل.
+
+**`reports.problem.errors.picture`**
+
+> EN — This screenshot cannot be read. Try a JPG or a PNG.
+
+تعذرت قراءة هذه اللقطة. جرّب JPG أو PNG.
+
+**`reports.problem.errors.short`**
+
+> EN — Write a few more words, so we can find it.
+
+اكتب بضع كلمات أخرى كي نجد المشكلة.
+
+**`reports.problem.picture`**
+
+> EN — The screenshot that will be sent
+
+لقطة الشاشة التي ستُرسل
+
+**`reports.problem.pictureAdd`**
+
+> EN — Add a screenshot
+
+أضف لقطة شاشة
+
+**`reports.problem.pictureOff`**
+
+> EN — Take the screenshot off
+
+أزل اللقطة
+
+**`reports.problem.send`**
+
+> EN — Send it
+
+أرسل
+
+**`reports.problem.sent`**
+
+> EN — Sent. A person will answer you.
+
+تم الإرسال. سيرد عليك شخص.
+
+**`reports.problem.title`**
+
+> EN — A problem?
+
+هل من مشكلة؟
+
+**`reports.problem.what`**
+
+> EN — What you see here is sent, with the page {page} and your browser.
+
+يُرسل ما تراه هنا، والصفحة {page}، ومتصفحك.
+
+**`reports.problem.why`**
+
+> EN — Write what you wanted to do and what happened. A person reads it, and the answer comes to your bell and your email.
+
+اكتب ما أردت فعله وما حدث. يقرؤه شخص، ويصلك الرد في الجرس وعلى بريدك.
+
+**`reports.problem.words`**
+
+> EN — What happened?
+
+ماذا حدث؟
 
 ### first result
 

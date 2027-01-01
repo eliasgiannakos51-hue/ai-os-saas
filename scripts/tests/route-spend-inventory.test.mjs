@@ -234,6 +234,7 @@ checkTrue(
 //               removes them is the filter that removes real ones.
 // ---------------------------------------------------------------------
 const DECLARED = {
+  "editing/cut": { bound: "limited", scope: "edit_cut", why: "each call is a chargedStep two calls down (lib/editing/cut-write.ts writeCut, lib/billing/charged-step.ts), which reserves before the model and settles what it cost; two hundred an hour on top of that" },
   // --- made once for everybody, and kept ---
   "speech/presenters/[id]": { bound: "limited", scope: "presenter_view", why: "one of six ready-made presenters before one of four places in three shapes: drawn the first time anybody needs it and kept in shared/presenters, seventy-two pictures in all and then never again (lib/footage/presenters.ts); after that it reads and makes small a picture that is there" },
   "speech/voices/[id]": { bound: "limited", scope: "speech_sample", why: "a few words in a ready-made voice, spoken once for each voice and language and kept in shared/voices for everybody (lib/footage/voices.ts sampleOf); a voice that is not in the provider's list is not spoken with" },

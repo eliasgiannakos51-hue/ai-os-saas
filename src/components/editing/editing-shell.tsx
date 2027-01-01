@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { ClipEditor, type ClipEditorHandle } from "@/components/editing/clip-editor";
 import { useLocale, useTranslations } from "next-intl";
 import { useCredits } from "@/components/credits/credits-context";
@@ -36,7 +36,7 @@ type Turn = { id: string; role: "user" | "tool"; text: string };
  * (pieces 5-9) are NOT drawn here: the directive's piece 2 names only
  * these two, and the reference image never arrived to show the rest.
  */
-export function EditingShell({ cineAuto = false, cineOpen = false, cineFromComputer = false }: { cineAuto?: boolean; cineOpen?: boolean; cineFromComputer?: boolean }) {
+export function EditingShell({ cineAuto = false, cineOpen = false, cineFromComputer = false, leading }: { cineAuto?: boolean; cineOpen?: boolean; cineFromComputer?: boolean; /** The way back to the montage (components/editing/cut-stage.tsx). */ leading?: ReactNode }) {
   const t = useTranslations("dashboard.editing");
   const tNames = useTranslations("dashboard.tools.names");
   const tExamples = useTranslations("dashboard.comingSoon.examples.editing");
@@ -150,6 +150,7 @@ export function EditingShell({ cineAuto = false, cineOpen = false, cineFromCompu
     pane === "workspace"
       ? {
           title: t("workspaceTitle"),
+          actions: leading,
           body: (
             <div className="flex h-full gap-4">
               <div className="flex shrink-0 flex-col gap-1" data-testid="editing-tools-rail">
@@ -197,6 +198,7 @@ export function EditingShell({ cineAuto = false, cineOpen = false, cineFromCompu
   return (
     <ToolShell
       name={tNames("editing")}
+      help={leading}
       turns={shellTurns}
       placeholder={t("placeholder")}
       sending={watching}

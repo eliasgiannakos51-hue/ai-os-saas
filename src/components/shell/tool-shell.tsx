@@ -178,6 +178,9 @@ export type ShellWork = {
    *  it is there the tool's `options` are not drawn in the field — the
    *  panel carries them (14-Image.png). Omit for no panel. */
   panel?: ReactNode;
+  /** A strip under everything, the field too, as wide as the work: Editing's
+   *  timeline (17-Editing.png). */
+  dock?: ReactNode;
 };
 
 export type ToolShellProps = Props;
@@ -385,6 +388,7 @@ export const ToolShell = forwardRef<ChatComposerHandle, Props>(function ToolShel
             </button>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">{work.body}</div>
+          {work.dock && <div className="editor-under">{work.dock}</div>}
         </section>
       )}
     </div>

@@ -274,6 +274,7 @@ console.log("== 6. which routes can reach a provider call, and what bounds them 
   const ALLOWED = new Map([
     [path.join("images", "[id]", "change"), "asks checkAiCallAllowed two calls down: paidPicture (lib/images/paid-picture.ts) begins with spendingAllowed (lib/images/image-access.ts), and nothing is made before it answers; scripts/tests/image-stage.test.mjs holds that order"],
     ["footage", "the writing goes through chargedStep (lib/billing/charged-step.ts), which asks checkAiCallAllowed first, two calls down in lib/footage/write.ts; each picture and clip asks it again in lib/footage/make.ts (spendingAllowed)"],
+    ["editing/cut", "the call is a chargedStep two calls down (lib/editing/cut-write.ts writeCut), which asks checkAiCallAllowed first"],
     ["speech", "the writing is a chargedStep two calls down (lib/footage/speak.ts writeSpeech), which asks checkAiCallAllowed first; text read as it is written reaches no provider here"],
     [path.join("speech", "[id]", "change"), "the same two calls down: changeSpeech is a chargedStep, and speaking the changed line begins with spendingAllowed (lib/images/paid-picture.ts)"],
     [path.join("speech", "[id]", "speak"), "speak (lib/footage/speak.ts) goes through paidPicture, which begins with spendingAllowed (lib/images/image-access.ts), and nothing is spoken before it answers; scripts/tests/speech.test.mjs"],

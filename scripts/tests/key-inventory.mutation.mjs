@@ -42,7 +42,7 @@ const MUTANTS = [
   {
     name: "a key that IS read is listed as read by nothing",
     file: INVENTORY,
-    from: '    readBy: ["src/lib/voice/voice-providers.ts", "src/lib/footage/voices.ts"],\n    missing: null,',
+    from: '    readBy: ["src/lib/voice/voice-providers.ts", "src/lib/footage/voices.ts", "src/lib/editing/cut-listen.ts"],\n    missing: null,',
     to: '    readBy: [],\n    missing: null,',
     expect: "elevenlabs: read by nothing, as it says",
   },

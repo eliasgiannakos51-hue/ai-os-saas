@@ -1128,6 +1128,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       "credits/checkout",
       "cron/monthly-credits",
       "cron/reset-credits",
+      "cron/billing-retries",
       "billing/overage",
       "billing/addons",
       "billing/business-inputs",
@@ -1747,7 +1748,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     pages: ["business-health", "costs", "routing", "system-health", "admin"],
     routes: [
       "system-health/files", "system-health/flags", "system-health/keys", "system-health/resolve", "system-health/test-alert", "cron/cost-alerts",
-      "admin/users", "admin/users/credits", "admin/costs", "admin/revenue", "admin/suspend", "admin/refund", "admin/audit-log",
+      "admin/users", "admin/users/credits", "admin/costs", "admin/revenue", "admin/suspend", "admin/refund", "admin/payments", "admin/audit-log",
       "admin/debug-plan", "admin/set-owner",
     ],
     charges: false,

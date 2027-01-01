@@ -10443,7 +10443,8 @@
       "revenue": "收入",
       "flags": "开关",
       "reports": "报告",
-      "auditLog": "操作日志"
+      "auditLog": "操作日志",
+      "payments": "付款"
     },
     "users": {
       "search": "按邮箱或姓名搜索...",
@@ -10578,6 +10579,18 @@
       "admin": "管理员",
       "action": "操作",
       "target": "目标"
+    },
+    "payments": {
+      "open": "当前未付款",
+      "none": "没有账户欠款。",
+      "tries": "尝试:{n}",
+      "next": "下次:{day}",
+      "paused": "已暂停",
+      "compare": "将 Stripe 与账户核对",
+      "same": "全部一致:{n} 个订阅。",
+      "paysNoPlan": "在 Stripe 付费但没有套餐",
+      "planNoPay": "有套餐但未在 Stripe 付费",
+      "failed": "无法读取。请重试。"
     }
   },
   "suspended": {
@@ -10849,5 +10862,32 @@
       "help": "这里能做什么",
       "disconnect": "断开"
     }
+  },
+  "billingProblem": {
+    "card": "尾号 {last4} 的卡",
+    "yourCard": "你的卡",
+    "failedTitle": "{amount} 的付款未成功",
+    "failedBody": "你的 Ionexa 订阅费 {amount} 未能扣款({card})。",
+    "reasons": {
+      "funds": "银行表示余额不足。",
+      "expired": "该卡已过期。",
+      "card": "银行未接受此卡。",
+      "bank": "银行未说明原因。"
+    },
+    "nextTry": "我们将在{day}希腊时间上午 10 点再试一次。如果你在此之前换卡或付款,则无需其他操作。",
+    "personTitle": "银行要求你确认付款",
+    "personBody": "{amount}({card})需要你确认。这不是拒付:请打开账单页并点“立即付款”。",
+    "pausedTitle": "你发布的内容已暂停",
+    "pausedBody": "多次尝试后 {amount} 仍未付款。你的网站、应用和游戏对他人不可访问,智能体和自动化已停止。",
+    "nothingLost": "没有删除任何内容。你可以照常登录并下载所需内容。付款后几分钟内一切恢复。",
+    "backTitle": "付款成功",
+    "backBody": "{amount} 已付款。一切恢复如常。",
+    "cardEndsTitle": "你的卡将在一周后过期",
+    "cardEndsBody": "尾号 {last4} 的卡用于支付你的订阅。请添加新卡以免中断。",
+    "pay": "立即付款",
+    "changeCard": "更换银行卡",
+    "see": "查看账单",
+    "closedTitle": "暂时无法访问",
+    "closedBody": "请稍后再试。"
   }
 }

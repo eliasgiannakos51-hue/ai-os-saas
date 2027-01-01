@@ -1,14 +1,14 @@
 # The first run — en
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **653 strings**. The whole product is 8620, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **669 strings**. The whole product is 8654, which is why this file exists.
 
-**Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 387 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 399 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
 _This is the English original. It is here so a reader of another file can be sent both._
 
-## Tier 1 — THE SENTENCES — read these (25)
+## Tier 1 — THE SENTENCES — read these (29)
 
 _On the first screens, 12 words or more. This is prose somebody wrote, and prose is where a translation can be correct word by word and still read like nobody says that._
 
@@ -120,6 +120,26 @@ A business plan, notes, a list — we pull the structured bits out.
 
 ### dashboard chrome
 
+**`billingProblem.nextTry`**
+
+
+We try again on {day}, at 10 in the morning, Greek time. If you change the card or pay before then, nothing else is needed.
+
+**`billingProblem.nothingLost`**
+
+
+Nothing was deleted. You sign in as always and download what you want. Once it is paid, everything opens again within minutes.
+
+**`billingProblem.pausedBody`**
+
+
+The {amount} was not paid after every try. Your sites, apps and games do not open for others, and your agents and automations have stopped.
+
+**`billingProblem.personBody`**
+
+
+The {amount} {card} needs your approval. It is not a refusal: open Billing and press Pay now.
+
 **`common.searchFailed`**
 
 
@@ -147,7 +167,7 @@ That looks like a question. Should I answer it, or record it?
 
 Describe anything — a product idea, a trade, feedback from a user, a metric — and it lands in the right module automatically.
 
-## Tier 2 — The labels — skim these (387)
+## Tier 2 — The labels — skim these (399)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1043,6 +1063,66 @@ First {module} Entry
 
 
 Achievement unlocked: {achievement}
+
+**`billingProblem.card`**
+
+
+on the card ending in {last4}
+
+**`billingProblem.failedBody`**
+
+
+Your Ionexa subscription, {amount}, could not be charged {card}.
+
+**`billingProblem.failedTitle`**
+
+
+The payment of {amount} did not go through
+
+**`billingProblem.pausedTitle`**
+
+
+What you publish is paused
+
+**`billingProblem.pay`**
+
+
+Pay now
+
+**`billingProblem.personTitle`**
+
+
+Your bank asks you to approve the payment
+
+**`billingProblem.reasons.bank`**
+
+
+The bank did not say why.
+
+**`billingProblem.reasons.card`**
+
+
+The bank did not accept this card.
+
+**`billingProblem.reasons.expired`**
+
+
+The card has expired.
+
+**`billingProblem.reasons.funds`**
+
+
+The bank says there was not enough money.
+
+**`billingProblem.see`**
+
+
+See Billing
+
+**`billingProblem.yourCard`**
+
+
+on your card
 
 **`common.accountMenu`**
 

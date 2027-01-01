@@ -10,5 +10,8 @@ import Stripe from "stripe";
 export function createStripeClient() {
   return new Stripe(process.env.STRIPE_SECRET_KEY!, {
     apiVersion: "2026-07-29.dahlia",
+    // A browser test answers Stripe on this machine, and can only stand in for fetch
+    // (scripts/tests/lib/outbound-stub.mjs). Never on Vercel.
+    ...(process.env.OUTBOUND_STUB && !process.env.VERCEL ? { httpClient: Stripe.createFetchHttpClient() } : {}),
   });
 }

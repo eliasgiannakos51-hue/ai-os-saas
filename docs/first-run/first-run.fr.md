@@ -1,12 +1,12 @@
 # The first run — fr
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **653 strings**. The whole product is 8620, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **669 strings**. The whole product is 8654, which is why this file exists.
 
-**Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 387 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 399 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
-## Tier 1 — THE SENTENCES — read these (25)
+## Tier 1 — THE SENTENCES — read these (29)
 
 _On the first screens, 12 words or more. This is prose somebody wrote, and prose is where a translation can be correct word by word and still read like nobody says that._
 
@@ -138,6 +138,30 @@ Un business plan, des notes, une liste — nous en extrayons les éléments stru
 
 ### dashboard chrome
 
+**`billingProblem.nextTry`**
+
+> EN — We try again on {day}, at 10 in the morning, Greek time. If you change the card or pay before then, nothing else is needed.
+
+Nouvel essai {day} à 10 h, heure grecque. Si tu changes de carte ou paies avant, rien d’autre n’est nécessaire.
+
+**`billingProblem.nothingLost`**
+
+> EN — Nothing was deleted. You sign in as always and download what you want. Once it is paid, everything opens again within minutes.
+
+Rien n’a été supprimé. Tu te connectes comme d’habitude et télécharges ce que tu veux. Une fois payé, tout rouvre en quelques minutes.
+
+**`billingProblem.pausedBody`**
+
+> EN — The {amount} was not paid after every try. Your sites, apps and games do not open for others, and your agents and automations have stopped.
+
+Les {amount} n’ont pas été payés après tous les essais. Tes sites, applis et jeux ne s’ouvrent plus pour les autres, et tes agents et automatisations sont arrêtés.
+
+**`billingProblem.personBody`**
+
+> EN — The {amount} {card} needs your approval. It is not a refusal: open Billing and press Pay now.
+
+Les {amount} {card} demandent ton accord. Ce n’est pas un refus : ouvre la Facturation et appuie sur Payer maintenant.
+
 **`common.searchFailed`**
 
 > EN — Search is unavailable right now — this is not an empty result. Try again in a moment.
@@ -170,7 +194,7 @@ Cela ressemble à une question. Dois-je y répondre ou l'enregistrer ?
 
 Décrivez n'importe quoi — une idée de produit, une opération, le retour d'un utilisateur, un indicateur — et cela atterrit automatiquement dans le bon module.
 
-## Tier 2 — The labels — skim these (387)
+## Tier 2 — The labels — skim these (399)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1243,6 +1267,78 @@ Première Entrée dans {module}
 > EN — Achievement unlocked: {achievement}
 
 Succès débloqué : {achievement}
+
+**`billingProblem.card`**
+
+> EN — on the card ending in {last4}
+
+sur la carte se terminant par {last4}
+
+**`billingProblem.failedBody`**
+
+> EN — Your Ionexa subscription, {amount}, could not be charged {card}.
+
+Ton abonnement Ionexa, {amount}, n’a pas pu être débité {card}.
+
+**`billingProblem.failedTitle`**
+
+> EN — The payment of {amount} did not go through
+
+Le paiement de {amount} n’est pas passé
+
+**`billingProblem.pausedTitle`**
+
+> EN — What you publish is paused
+
+Ce que tu publies est en pause
+
+**`billingProblem.pay`**
+
+> EN — Pay now
+
+Payer maintenant
+
+**`billingProblem.personTitle`**
+
+> EN — Your bank asks you to approve the payment
+
+Ta banque te demande de valider le paiement
+
+**`billingProblem.reasons.bank`**
+
+> EN — The bank did not say why.
+
+La banque n’a pas dit pourquoi.
+
+**`billingProblem.reasons.card`**
+
+> EN — The bank did not accept this card.
+
+La banque n’a pas accepté cette carte.
+
+**`billingProblem.reasons.expired`**
+
+> EN — The card has expired.
+
+La carte a expiré.
+
+**`billingProblem.reasons.funds`**
+
+> EN — The bank says there was not enough money.
+
+La banque dit que le solde ne suffisait pas.
+
+**`billingProblem.see`**
+
+> EN — See Billing
+
+Voir la Facturation
+
+**`billingProblem.yourCard`**
+
+> EN — on your card
+
+sur ta carte
 
 **`common.accountMenu`**
 

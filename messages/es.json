@@ -10443,7 +10443,8 @@
       "revenue": "Ingresos",
       "flags": "Interruptores",
       "reports": "Informes",
-      "auditLog": "Registro"
+      "auditLog": "Registro",
+      "payments": "Pagos"
     },
     "users": {
       "search": "Buscar por email o nombre...",
@@ -10578,6 +10579,18 @@
       "admin": "Admin",
       "action": "Acción",
       "target": "Objetivo"
+    },
+    "payments": {
+      "open": "Sin pagar ahora",
+      "none": "Ninguna cuenta debe nada.",
+      "tries": "intentos: {n}",
+      "next": "siguiente: {day}",
+      "paused": "en pausa",
+      "compare": "Comparar Stripe con las cuentas",
+      "same": "Todo coincide: {n} suscripciones.",
+      "paysNoPlan": "Paga en Stripe y no tiene el plan",
+      "planNoPay": "Tiene plan y no paga en Stripe",
+      "failed": "No se pudieron leer. Inténtalo de nuevo."
     }
   },
   "suspended": {
@@ -10849,5 +10862,32 @@
       "help": "Qué se puede hacer aquí",
       "disconnect": "Desconectar"
     }
+  },
+  "billingProblem": {
+    "card": "en la tarjeta terminada en {last4}",
+    "yourCard": "en tu tarjeta",
+    "failedTitle": "El pago de {amount} no se realizó",
+    "failedBody": "Tu suscripción a Ionexa, {amount}, no se pudo cobrar {card}.",
+    "reasons": {
+      "funds": "El banco dice que no había saldo suficiente.",
+      "expired": "La tarjeta ha caducado.",
+      "card": "El banco no aceptó esta tarjeta.",
+      "bank": "El banco no dijo por qué."
+    },
+    "nextTry": "Volvemos a intentarlo el {day} a las 10 de la mañana, hora griega. Si cambias la tarjeta o pagas antes, no hace falta nada más.",
+    "personTitle": "Tu banco te pide que apruebes el pago",
+    "personBody": "Los {amount} {card} necesitan tu aprobación. No es un rechazo: abre Facturación y pulsa Pagar ahora.",
+    "pausedTitle": "Lo que publicas está en pausa",
+    "pausedBody": "Los {amount} no se pagaron tras todos los intentos. Tus sitios, apps y juegos no se abren para otros, y tus agentes y automatizaciones se han detenido.",
+    "nothingLost": "No se ha borrado nada. Entras como siempre y descargas lo que quieras. En cuanto se pague, todo se abre de nuevo en minutos.",
+    "backTitle": "El pago se ha realizado",
+    "backBody": "Los {amount} se han pagado. Todo está como antes.",
+    "cardEndsTitle": "Tu tarjeta caduca en una semana",
+    "cardEndsBody": "La tarjeta terminada en {last4} paga tu suscripción. Añade una nueva para que no se interrumpa.",
+    "pay": "Pagar ahora",
+    "changeCard": "Cambiar la tarjeta",
+    "see": "Ver Facturación",
+    "closedTitle": "No disponible temporalmente",
+    "closedBody": "Vuelve a intentarlo más tarde."
   }
 }

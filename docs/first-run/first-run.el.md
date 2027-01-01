@@ -1,12 +1,12 @@
 # The first run — el
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **653 strings**. The whole product is 8620, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **669 strings**. The whole product is 8654, which is why this file exists.
 
-**Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 387 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 399 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
-## Tier 1 — THE SENTENCES — read these (25)
+## Tier 1 — THE SENTENCES — read these (29)
 
 _On the first screens, 12 words or more. This is prose somebody wrote, and prose is where a translation can be correct word by word and still read like nobody says that._
 
@@ -138,6 +138,30 @@ CSV ή tab-separated, έως {max}. Το διαβάζουμε και σου δε
 
 ### dashboard chrome
 
+**`billingProblem.nextTry`**
+
+> EN — We try again on {day}, at 10 in the morning, Greek time. If you change the card or pay before then, nothing else is needed.
+
+Δοκιμάζουμε ξανά {day}, στις 10 το πρωί. Αν αλλάξεις κάρτα ή πληρώσεις πριν, δεν χρειάζεται τίποτα άλλο.
+
+**`billingProblem.nothingLost`**
+
+> EN — Nothing was deleted. You sign in as always and download what you want. Once it is paid, everything opens again within minutes.
+
+Τίποτα δεν σβήστηκε. Μπαίνεις κανονικά και κατεβάζεις ό,τι θέλεις. Μόλις πληρωθεί, όλα ανοίγουν ξανά σε λίγα λεπτά.
+
+**`billingProblem.pausedBody`**
+
+> EN — The {amount} was not paid after every try. Your sites, apps and games do not open for others, and your agents and automations have stopped.
+
+Τα {amount} δεν πληρώθηκαν μετά από όλες τις προσπάθειες. Τα sites, οι εφαρμογές και τα παιχνίδια σου δεν ανοίγουν σε άλλους, και οι βοηθοί και οι αυτοματισμοί σταμάτησαν.
+
+**`billingProblem.personBody`**
+
+> EN — The {amount} {card} needs your approval. It is not a refusal: open Billing and press Pay now.
+
+Για τα {amount} {card} χρειάζεται μια έγκριση από εσένα. Δεν είναι απόρριψη: άνοιξε τη Χρέωση και πάτα «Πλήρωσε τώρα».
+
 **`common.searchFailed`**
 
 > EN — Search is unavailable right now — this is not an empty result. Try again in a moment.
@@ -170,7 +194,7 @@ CSV ή tab-separated, έως {max}. Το διαβάζουμε και σου δε
 
 Περίγραψε οτιδήποτε — μια ιδέα προϊόντος, μια συναλλαγή, ένα σχόλιο χρήστη, έναν δείκτη — και καταλήγει αυτόματα στο σωστό module.
 
-## Tier 2 — The labels — skim these (387)
+## Tier 2 — The labels — skim these (399)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1243,6 +1267,78 @@ Email
 > EN — Achievement unlocked: {achievement}
 
 Ξεκλειδώθηκε επίτευγμα: {achievement}
+
+**`billingProblem.card`**
+
+> EN — on the card ending in {last4}
+
+στην κάρτα που τελειώνει σε {last4}
+
+**`billingProblem.failedBody`**
+
+> EN — Your Ionexa subscription, {amount}, could not be charged {card}.
+
+Η συνδρομή σου στο Ionexa, {amount}, δεν χρεώθηκε {card}.
+
+**`billingProblem.failedTitle`**
+
+> EN — The payment of {amount} did not go through
+
+Η πληρωμή των {amount} δεν πέρασε
+
+**`billingProblem.pausedTitle`**
+
+> EN — What you publish is paused
+
+Ό,τι δημοσιεύεις έχει μπει σε παύση
+
+**`billingProblem.pay`**
+
+> EN — Pay now
+
+Πλήρωσε τώρα
+
+**`billingProblem.personTitle`**
+
+> EN — Your bank asks you to approve the payment
+
+Η τράπεζά σου ζητά να εγκρίνεις την πληρωμή
+
+**`billingProblem.reasons.bank`**
+
+> EN — The bank did not say why.
+
+Η τράπεζα δεν είπε γιατί.
+
+**`billingProblem.reasons.card`**
+
+> EN — The bank did not accept this card.
+
+Η τράπεζα δεν δέχτηκε αυτή την κάρτα.
+
+**`billingProblem.reasons.expired`**
+
+> EN — The card has expired.
+
+Η κάρτα έχει λήξει.
+
+**`billingProblem.reasons.funds`**
+
+> EN — The bank says there was not enough money.
+
+Η τράπεζα λέει ότι δεν έφτανε το υπόλοιπο.
+
+**`billingProblem.see`**
+
+> EN — See Billing
+
+Δες τη Χρέωση
+
+**`billingProblem.yourCard`**
+
+> EN — on your card
+
+στην κάρτα σου
 
 **`common.accountMenu`**
 

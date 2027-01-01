@@ -10443,7 +10443,8 @@
       "revenue": "Einnahmen",
       "flags": "Schalter",
       "reports": "Berichte",
-      "auditLog": "Protokoll"
+      "auditLog": "Protokoll",
+      "payments": "Zahlungen"
     },
     "users": {
       "search": "Nach E-Mail oder Name suchen...",
@@ -10578,6 +10579,18 @@
       "admin": "Admin",
       "action": "Aktion",
       "target": "Ziel"
+    },
+    "payments": {
+      "open": "Jetzt unbezahlt",
+      "none": "Kein Konto schuldet etwas.",
+      "tries": "Versuche: {n}",
+      "next": "nächster: {day}",
+      "paused": "pausiert",
+      "compare": "Stripe mit den Konten vergleichen",
+      "same": "Alles stimmt überein: {n} Abos.",
+      "paysNoPlan": "Zahlt bei Stripe und hat den Tarif nicht",
+      "planNoPay": "Hat einen Tarif und zahlt nicht bei Stripe",
+      "failed": "Nicht lesbar. Versuch es noch einmal."
     }
   },
   "suspended": {
@@ -10849,5 +10862,32 @@
       "help": "Was hier geht",
       "disconnect": "Trennen"
     }
+  },
+  "billingProblem": {
+    "card": "auf der Karte mit den Endziffern {last4}",
+    "yourCard": "auf deiner Karte",
+    "failedTitle": "Die Zahlung von {amount} ging nicht durch",
+    "failedBody": "Dein Ionexa-Abo, {amount}, konnte nicht abgebucht werden {card}.",
+    "reasons": {
+      "funds": "Die Bank sagt, das Guthaben reichte nicht.",
+      "expired": "Die Karte ist abgelaufen.",
+      "card": "Die Bank hat diese Karte nicht akzeptiert.",
+      "bank": "Die Bank hat keinen Grund genannt."
+    },
+    "nextTry": "Wir versuchen es am {day} um 10 Uhr griechischer Zeit erneut. Wenn du vorher die Karte wechselst oder zahlst, ist nichts weiter nötig.",
+    "personTitle": "Deine Bank bittet dich, die Zahlung zu bestätigen",
+    "personBody": "Für {amount} {card} ist deine Bestätigung nötig. Das ist keine Ablehnung: Öffne die Abrechnung und drück auf Jetzt zahlen.",
+    "pausedTitle": "Was du veröffentlichst, ist pausiert",
+    "pausedBody": "Die {amount} wurden nach allen Versuchen nicht bezahlt. Deine Websites, Apps und Spiele öffnen sich für andere nicht, Agenten und Automationen stehen still.",
+    "nothingLost": "Nichts wurde gelöscht. Du meldest dich wie immer an und lädst herunter, was du willst. Sobald bezahlt ist, öffnet sich alles in wenigen Minuten wieder.",
+    "backTitle": "Die Zahlung ging durch",
+    "backBody": "Die {amount} wurden bezahlt. Alles ist wie zuvor.",
+    "cardEndsTitle": "Deine Karte läuft in einer Woche ab",
+    "cardEndsBody": "Die Karte mit den Endziffern {last4} bezahlt dein Abo. Hinterlege eine neue, damit es nicht unterbrochen wird.",
+    "pay": "Jetzt zahlen",
+    "changeCard": "Karte wechseln",
+    "see": "Zur Abrechnung",
+    "closedTitle": "Vorübergehend nicht verfügbar",
+    "closedBody": "Bitte versuche es später noch einmal."
   }
 }

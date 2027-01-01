@@ -2,6 +2,7 @@ import "server-only";
 import { randomBytes } from "node:crypto";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isFeatureOn } from "@/lib/flags/flags";
+import { isPaused } from "@/lib/billing/problems";
 import { SLUG, slugFrom } from "@/lib/apps/app-public";
 import { gameGate } from "@/lib/games/game-access";
 import { artScript, readArt } from "@/lib/games/game-art";
@@ -17,7 +18,7 @@ import { sealGame } from "@/lib/games/game-html";
  * What a player gets is the sealed file the owner plays (lib/games/game-html.ts):
  * no network, no storage, no way out of its frame.
  */
-export type PublicGame = { title: string; locale: string; html: string };
+export type PublicGame = { title: string; locale: string; html: string; /** Its account has not been paid for (lib/billing/problems.ts). */ paused: boolean };
 
 export const newGameSlug = () => slugFrom(randomBytes(32));
 
@@ -30,5 +31,5 @@ export async function loadPublicGame(slug: string): Promise<PublicGame | null> {
   const { data: owner } = await admin.auth.admin.getUserById(game.user_id);
   if (!owner?.user) return null;
   if (!(await isFeatureOn("games-stage", owner.user)) || !(await gameGate(owner.user)).ok) return null;
-  return { title: String(game.title ?? "").slice(0, 80) || "Ionexa", locale: String(game.locale ?? "en"), html: sealGame(game.html, artScript(readArt(game.art))) };
+  return { title: String(game.title ?? "").slice(0, 80) || "Ionexa", locale: String(game.locale ?? "en"), html: sealGame(game.html, artScript(readArt(game.art))), paused: await isPaused(admin, String(game.user_id)) };
 }

@@ -1,6 +1,6 @@
 {
-  "total": 8620,
-  "onPath": 653,
+  "total": 8654,
+  "onPath": 669,
   "thresholds": {
     "sentenceWords": 12,
     "readDepth": 1
@@ -10,13 +10,13 @@
       "n": 1,
       "title": "THE SENTENCES — read these",
       "note": "On the first screens, 12 words or more. This is prose somebody wrote, and prose is where a translation can be correct word by word and still read like nobody says that.",
-      "count": 25
+      "count": 29
     },
     {
       "n": 2,
       "title": "The labels — skim these",
       "note": "On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language.",
-      "count": 387
+      "count": 399
     },
     {
       "n": 3,
@@ -1547,6 +1547,102 @@
           "depth": 1,
           "tier": 2,
           "file": "src/components/achievements/achievement-unlock-bridge.tsx"
+        },
+        {
+          "key": "billingProblem.card",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.failedBody",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.failedTitle",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.nextTry",
+          "depth": 1,
+          "tier": 1,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.nothingLost",
+          "depth": 1,
+          "tier": 1,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.pausedBody",
+          "depth": 1,
+          "tier": 1,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.pausedTitle",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.pay",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.personBody",
+          "depth": 1,
+          "tier": 1,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.personTitle",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.reasons.bank",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.reasons.card",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.reasons.expired",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.reasons.funds",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.see",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.yourCard",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
         },
         {
           "key": "common.accountMenu",

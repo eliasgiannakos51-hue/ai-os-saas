@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { pageTitle } from "@/lib/page-title";
 import type { Metadata } from "next";
@@ -20,6 +21,7 @@ import { LoginActivity, type KnownDevice } from "@/components/settings/login-act
 import { ExportDataButton } from "@/components/settings/export-data-button";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { DangerZone } from "@/components/settings/danger-zone";
+import { PaymentProblem } from "@/components/billing/payment-problem";
 import { BillingSummary } from "@/components/settings/billing-summary";
 import { BuyCredits } from "@/components/settings/buy-credits";
 import { OverageSettings } from "@/components/settings/overage-settings";
@@ -300,6 +302,7 @@ export default async function SettingsPage() {
             See the component for why it does not name the plan. */}
         <CheckoutNotice />
 
+        <div id="billing" className="scroll-mt-24"><Suspense fallback={null}><PaymentProblem userId={user.id} full /></Suspense></div>
         <BillingSummary
           tier={tier}
           seatCount={seatCount}

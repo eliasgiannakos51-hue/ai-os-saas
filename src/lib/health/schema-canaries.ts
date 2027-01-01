@@ -918,4 +918,10 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     migration: "20270106000000_telegram_talk.sql",
     breaks: "the Telegram bot answers nothing: it stops before the first message it cannot mark as answered, and the Connect page shows the chat without its limit",
   },
+  {
+    kind: "table",
+    table: "billing_problems",
+    migration: "20270107000000_billing_problems.sql",
+    breaks: "a payment that failed is Stripe's alone again: it is not tried at ten in the morning, nobody is told by IONEXA, and nothing is paused",
+  },
 ];

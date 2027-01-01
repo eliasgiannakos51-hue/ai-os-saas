@@ -10443,7 +10443,8 @@
       "revenue": "Ricavi",
       "flags": "Interruttori",
       "reports": "Segnalazioni",
-      "auditLog": "Registro"
+      "auditLog": "Registro",
+      "payments": "Pagamenti"
     },
     "users": {
       "search": "Cerca per email o nome...",
@@ -10578,6 +10579,18 @@
       "admin": "Admin",
       "action": "Azione",
       "target": "Destinatario"
+    },
+    "payments": {
+      "open": "Non pagati ora",
+      "none": "Nessun account deve nulla.",
+      "tries": "tentativi: {n}",
+      "next": "prossimo: {day}",
+      "paused": "in pausa",
+      "compare": "Confronta Stripe con gli account",
+      "same": "Tutto combacia: {n} abbonamenti.",
+      "paysNoPlan": "Paga su Stripe e non ha il piano",
+      "planNoPay": "Ha un piano e non paga su Stripe",
+      "failed": "Impossibile leggerli. Riprova."
     }
   },
   "suspended": {
@@ -10849,5 +10862,32 @@
       "help": "Cosa si può fare qui",
       "disconnect": "Scollega"
     }
+  },
+  "billingProblem": {
+    "card": "sulla carta che termina con {last4}",
+    "yourCard": "sulla tua carta",
+    "failedTitle": "Il pagamento di {amount} non è andato a buon fine",
+    "failedBody": "Il tuo abbonamento Ionexa, {amount}, non è stato addebitato {card}.",
+    "reasons": {
+      "funds": "La banca dice che il saldo non bastava.",
+      "expired": "La carta è scaduta.",
+      "card": "La banca non ha accettato questa carta.",
+      "bank": "La banca non ha detto perché."
+    },
+    "nextTry": "Riproviamo {day} alle 10 del mattino, ora greca. Se cambi carta o paghi prima, non serve altro.",
+    "personTitle": "La tua banca ti chiede di approvare il pagamento",
+    "personBody": "Per {amount} {card} serve la tua approvazione. Non è un rifiuto: apri la Fatturazione e premi Paga ora.",
+    "pausedTitle": "Quello che pubblichi è in pausa",
+    "pausedBody": "I {amount} non sono stati pagati dopo tutti i tentativi. I tuoi siti, app e giochi non si aprono per gli altri, e agenti e automazioni sono fermi.",
+    "nothingLost": "Nulla è stato cancellato. Accedi come sempre e scarichi quello che vuoi. Appena pagato, tutto riapre in pochi minuti.",
+    "backTitle": "Il pagamento è andato a buon fine",
+    "backBody": "I {amount} sono stati pagati. Tutto è come prima.",
+    "cardEndsTitle": "La tua carta scade tra una settimana",
+    "cardEndsBody": "La carta che termina con {last4} paga il tuo abbonamento. Aggiungine una nuova per non interromperlo.",
+    "pay": "Paga ora",
+    "changeCard": "Cambia carta",
+    "see": "Vai alla Fatturazione",
+    "closedTitle": "Temporaneamente non disponibile",
+    "closedBody": "Riprova più tardi."
   }
 }

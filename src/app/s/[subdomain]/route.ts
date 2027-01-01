@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { contentDomain, wrongOriginRedirect } from "@/lib/publishing/content-origin";
 import { logApiError } from "@/lib/log-error";
+import { isPaused } from "@/lib/billing/problems";
 import { validateSubdomain } from "@/lib/publishing/subdomain";
 import { injectBadge } from "@/lib/publishing/badge";
 import { readSiteShowsBadge } from "@/lib/publishing/badge-decision";
@@ -100,6 +101,9 @@ export async function GET(request: Request, props: { params: Promise<{ subdomain
     if (!site || site.status !== "live" || site.is_active !== true) {
       return notFoundResponse();
     }
+    // Its account has not been paid for (lib/billing/problems.ts): the same neutral page as a
+    // moment's trouble, and an hour before a search engine asks again, so it drops nothing.
+    if (await isPaused(admin, String(site.user_id))) return new Response(SERVICE_UNAVAILABLE_HTML, { status: 503, headers: { ...notFoundHeaders(), "Retry-After": "3600" } });
 
     // AWAITED, not fire-and-forget.
     //

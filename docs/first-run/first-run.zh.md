@@ -1,12 +1,12 @@
 # The first run — zh
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **653 strings**. The whole product is 8620, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **669 strings**. The whole product is 8654, which is why this file exists.
 
-**Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 387 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 399 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
-## Tier 1 — THE SENTENCES — read these (25)
+## Tier 1 — THE SENTENCES — read these (29)
 
 _On the first screens, 12 words or more. This is prose somebody wrote, and prose is where a translation can be correct word by word and still read like nobody says that._
 
@@ -138,6 +138,30 @@ CSV 或制表符分隔，最大 {max}。我们会先读取并展示结果，然�
 
 ### dashboard chrome
 
+**`billingProblem.nextTry`**
+
+> EN — We try again on {day}, at 10 in the morning, Greek time. If you change the card or pay before then, nothing else is needed.
+
+我们将在{day}希腊时间上午 10 点再试一次。如果你在此之前换卡或付款,则无需其他操作。
+
+**`billingProblem.nothingLost`**
+
+> EN — Nothing was deleted. You sign in as always and download what you want. Once it is paid, everything opens again within minutes.
+
+没有删除任何内容。你可以照常登录并下载所需内容。付款后几分钟内一切恢复。
+
+**`billingProblem.pausedBody`**
+
+> EN — The {amount} was not paid after every try. Your sites, apps and games do not open for others, and your agents and automations have stopped.
+
+多次尝试后 {amount} 仍未付款。你的网站、应用和游戏对他人不可访问,智能体和自动化已停止。
+
+**`billingProblem.personBody`**
+
+> EN — The {amount} {card} needs your approval. It is not a refusal: open Billing and press Pay now.
+
+{amount}({card})需要你确认。这不是拒付:请打开账单页并点“立即付款”。
+
 **`common.searchFailed`**
 
 > EN — Search is unavailable right now — this is not an empty result. Try again in a moment.
@@ -170,7 +194,7 @@ CSV 或制表符分隔，最大 {max}。我们会先读取并展示结果，然�
 
 描述任何内容——一个产品创意、一笔交易、一条用户反馈、一项指标——它会自动归入正确的模块。
 
-## Tier 2 — The labels — skim these (387)
+## Tier 2 — The labels — skim these (399)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1243,6 +1267,78 @@ Website Builder
 > EN — Achievement unlocked: {achievement}
 
 成就已解锁:{achievement}
+
+**`billingProblem.card`**
+
+> EN — on the card ending in {last4}
+
+尾号 {last4} 的卡
+
+**`billingProblem.failedBody`**
+
+> EN — Your Ionexa subscription, {amount}, could not be charged {card}.
+
+你的 Ionexa 订阅费 {amount} 未能扣款({card})。
+
+**`billingProblem.failedTitle`**
+
+> EN — The payment of {amount} did not go through
+
+{amount} 的付款未成功
+
+**`billingProblem.pausedTitle`**
+
+> EN — What you publish is paused
+
+你发布的内容已暂停
+
+**`billingProblem.pay`**
+
+> EN — Pay now
+
+立即付款
+
+**`billingProblem.personTitle`**
+
+> EN — Your bank asks you to approve the payment
+
+银行要求你确认付款
+
+**`billingProblem.reasons.bank`**
+
+> EN — The bank did not say why.
+
+银行未说明原因。
+
+**`billingProblem.reasons.card`**
+
+> EN — The bank did not accept this card.
+
+银行未接受此卡。
+
+**`billingProblem.reasons.expired`**
+
+> EN — The card has expired.
+
+该卡已过期。
+
+**`billingProblem.reasons.funds`**
+
+> EN — The bank says there was not enough money.
+
+银行表示余额不足。
+
+**`billingProblem.see`**
+
+> EN — See Billing
+
+查看账单
+
+**`billingProblem.yourCard`**
+
+> EN — on your card
+
+你的卡
 
 **`common.accountMenu`**
 

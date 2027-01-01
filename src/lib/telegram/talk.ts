@@ -11,6 +11,7 @@ import { extractText } from "@/lib/files/extract";
 import { kindFromExtension } from "@/lib/files/file-types";
 import { truncate } from "@/lib/text/truncate";
 import { decideApproval, listPendingApprovals } from "@/lib/agents/agent-approval";
+import { isPaused } from "@/lib/billing/problems";
 import { startJob } from "@/lib/jobs/start-job";
 import { chatIdFingerprint, sealChatId } from "@/lib/telegram/identity";
 import { isTelegramPairingExpired, normalisePairingCode, parseTelegramName, parseTelegramUsername } from "@/lib/telegram/pairing";
@@ -67,6 +68,8 @@ export async function answerUpdate(update: TelegramUpdate, origin: string): Prom
   const link = data as Link, { data: account } = await admin.auth.admin.getUserById(link.user_id);
   if (!account?.user || !(await isFeatureOn("telegram-bot", account.user))) return;
   const ctx: Ctx = { chatId: update.chatId, user: account.user, link, t: emailTranslator(languageOf(account.user, update.from.language)), origin };
+  // What runs by itself stops with the account (lib/billing/problems.ts); this says so and where to pay.
+  if (await isPaused(admin, link.user_id)) { if (update.button) await answerPress(update.button.id); await tell(ctx.chatId, safe(ctx.t("billingProblem.pausedTitle")), [[open(ctx, "/dashboard/settings#billing")]]); return; }
   if (update.button) return press(ctx, update.button);
   if (!update.message) return;
   const { allowed } = await checkRateLimit({ scope: "telegram_message", identifier: link.user_id, maxAttempts: 60, windowMinutes: 60 });

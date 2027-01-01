@@ -10443,7 +10443,8 @@
       "revenue": "Revenue",
       "flags": "Flags",
       "reports": "Reports",
-      "auditLog": "Audit log"
+      "auditLog": "Audit log",
+      "payments": "Payments"
     },
     "users": {
       "search": "Search by email or name...",
@@ -10578,6 +10579,18 @@
       "admin": "Admin",
       "action": "Action",
       "target": "Target"
+    },
+    "payments": {
+      "open": "Unpaid now",
+      "none": "No account owes anything.",
+      "tries": "tries: {n}",
+      "next": "next: {day}",
+      "paused": "paused",
+      "compare": "Compare Stripe with the accounts",
+      "same": "Everything agrees: {n} subscriptions.",
+      "paysNoPlan": "Pays at Stripe and does not have the plan",
+      "planNoPay": "Has a plan and does not pay at Stripe",
+      "failed": "They could not be read. Try again."
     }
   },
   "suspended": {
@@ -10796,5 +10809,32 @@
       "help": "What this can do",
       "disconnect": "Disconnect"
     }
+  },
+  "billingProblem": {
+    "card": "on the card ending in {last4}",
+    "yourCard": "on your card",
+    "failedTitle": "The payment of {amount} did not go through",
+    "failedBody": "Your Ionexa subscription, {amount}, could not be charged {card}.",
+    "reasons": {
+      "funds": "The bank says there was not enough money.",
+      "expired": "The card has expired.",
+      "card": "The bank did not accept this card.",
+      "bank": "The bank did not say why."
+    },
+    "nextTry": "We try again on {day}, at 10 in the morning, Greek time. If you change the card or pay before then, nothing else is needed.",
+    "personTitle": "Your bank asks you to approve the payment",
+    "personBody": "The {amount} {card} needs your approval. It is not a refusal: open Billing and press Pay now.",
+    "pausedTitle": "What you publish is paused",
+    "pausedBody": "The {amount} was not paid after every try. Your sites, apps and games do not open for others, and your agents and automations have stopped.",
+    "nothingLost": "Nothing was deleted. You sign in as always and download what you want. Once it is paid, everything opens again within minutes.",
+    "backTitle": "The payment went through",
+    "backBody": "The {amount} was paid. Everything is as it was.",
+    "cardEndsTitle": "Your card expires in a week",
+    "cardEndsBody": "The card ending in {last4} pays for your subscription. Add a new one so it is not interrupted.",
+    "pay": "Pay now",
+    "changeCard": "Change the card",
+    "see": "See Billing",
+    "closedTitle": "Temporarily unavailable",
+    "closedBody": "Please try again later."
   }
 }

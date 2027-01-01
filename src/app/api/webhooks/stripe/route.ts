@@ -23,6 +23,7 @@ import {
   recordPackPurchaseRate,
 } from "@/lib/billing/credits";
 import { logApiError } from "@/lib/log-error";
+import { isPausedFor, nothingOwed, paymentFailed, paymentForgotten, paymentSettled, planWaits } from "@/lib/billing/problems";
 import { mergeUserMetadata } from "@/lib/auth/user-metadata";
 import { revokeTeamGrants } from "@/lib/team/revoke-team-grants";
 import { syncTeamGrants } from "@/lib/team/sync-team-grants";
@@ -154,6 +155,12 @@ async function syncSubscriptionToUser(
     logApiError("/api/webhooks/stripe", getUserError, { stage: "get_user", supabaseUserId });
     return;
   }
+
+  // REFUSED, AND TO BE TRIED AGAIN: nothing of the plan, the team or the credits
+  // moves until the last try (lib/billing/problems.ts, behind "billing-retries").
+  if (await planWaits(stripe, subscription, userData.user)) return;
+  // One that ended owes nothing for the month it did not take; one that pays again is not paused.
+  if (isActive || subscription.status === "canceled") await nothingOwed(supabaseUserId, isActive);
 
   // Read BEFORE the update below overwrites it: the decision is about what
   // changed, and comparing the new tier with itself would make the guard a
@@ -866,6 +873,7 @@ export async function POST(request: Request) {
         // doesn't fire customer.subscription.updated, so this is the event
         // that actually resets credits for an unchanged subscription.
         const invoice = event.data.object as Stripe.Invoice;
+        if (invoice.id) await paymentSettled(invoice.id);
         const subscriptionRef = invoice.parent?.subscription_details?.subscription;
         const subscriptionId = typeof subscriptionRef === "string" ? subscriptionRef : subscriptionRef?.id;
         if (subscriptionId) {
@@ -884,6 +892,25 @@ export async function POST(request: Request) {
         // invoice settles for less than list, and paying a percentage of
         // list would send out more than came in.
         await recordAffiliateCommission(stripe, invoice);
+        break;
+      }
+      // A MONTH THAT WAS NOT PAID (the owner's «31», parts 4 to 9): what follows is in
+      // lib/billing/problems.ts, behind the switch "billing-retries".
+      case "invoice.payment_failed": {
+        const unpaid = event.data.object as Stripe.Invoice, ref = unpaid.parent?.subscription_details?.subscription;
+        await paymentFailed(stripe, unpaid, false);
+        // After the last refusal the plan goes as well, as it does for anybody who does not pay.
+        if (ref && unpaid.id && (await isPausedFor(unpaid.id))) await syncSubscriptionToUser(stripe, typeof ref === "string" ? ref : ref.id, event.type, undefined, undefined, event.id);
+        break;
+      }
+      // The bank asks for its person (3D Secure): not a refusal.
+      case "invoice.payment_action_required":
+        await paymentFailed(stripe, event.data.object as Stripe.Invoice, true);
+        break;
+      case "invoice.voided":
+      case "invoice.marked_uncollectible": {
+        const gone = event.data.object as Stripe.Invoice;
+        if (gone.id) await paymentForgotten(gone.id);
         break;
       }
       // Money that came back has to take the commission with it.

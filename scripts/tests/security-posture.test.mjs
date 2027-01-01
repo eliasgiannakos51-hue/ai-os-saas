@@ -637,6 +637,8 @@ const NO_SESSION_BY_DESIGN = {
     "Telegram calls it, with no cookie: identity is the secret it repeats with every message, made from the key and the bot's token and compared in constant time by fromTelegram() (lib/telegram/bot-api.ts) before the body is read; the account is the one whose owner connected that chat.",
   "src/app/api/webhooks/footage/route.ts":
     "Black Forest Labs saying a clip is ready. Authenticated by what we gave them for that one take: an HMAC of its id under the service key, compared in constant time (lib/footage/make.ts isTheirCall); without it, 401 before anything is read. Nothing in the body is read either: it only makes the server look at the address it kept itself. Thirty in ten minutes per take.",
+  "src/app/api/cron/billing-retries/route.ts":
+    "authenticated by CRON_SECRET (lib/cron-auth.ts), which fails CLOSED. It asks the bank again for an invoice that Stripe itself says is open and that was refused, at ten in the morning in Greece and at most three times more (lib/billing/retries.ts). It reads no request body; a live card only when BILLING_RETRIES_LIVE is on, and the key of each try makes a second run of it ask nothing.",
   "src/app/api/cron/footage/route.ts":
     "authenticated by CRON_SECRET (lib/cron-auth.ts), which fails CLOSED. It finishes the clips of videos and films whose page was closed: fetches each from the provider, keeps it in its owner's own folder and settles the hold that owner's press took, or gives the hold back. It reads no request body; suspended accounts are skipped.",
   "src/app/api/discord/interactions/route.ts":

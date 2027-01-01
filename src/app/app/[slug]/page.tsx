@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ToastProvider } from "@/components/toast/toast-context";
+import { PausedPage } from "@/components/publishing/paused-page";
 import { PublicApp } from "@/components/app-builder/public-app";
 import { publicView } from "@/lib/apps/app-public";
 import { loadPublicApp } from "@/lib/apps/app-public-server";
@@ -24,6 +25,7 @@ export default async function PublicAppPage(props: { params: Promise<{ slug: str
   const { slug } = await props.params;
   const app = await loadPublicApp(slug);
   if (!app) notFound();
+  if (app.paused) return <PausedPage />;
   const view = publicView(app.definition);
   if (view.screens.length === 0) notFound();
   return (

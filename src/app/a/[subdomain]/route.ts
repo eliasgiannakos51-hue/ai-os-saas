@@ -1,6 +1,7 @@
 import { createAdminClient } from "@/lib/supabase/admin";
 import { contentDomain, wrongOriginRedirect } from "@/lib/publishing/content-origin";
 import { logApiError } from "@/lib/log-error";
+import { isPaused } from "@/lib/billing/problems";
 import { validateSubdomain } from "@/lib/publishing/subdomain";
 import { checkAppHtml } from "@/lib/rebuild/rebuild-html";
 import { publishedSiteHeaders, notFoundHeaders, publicRequestAllowed } from "@/lib/publishing/public-serving";
@@ -59,7 +60,7 @@ export async function GET(request: Request, props: { params: Promise<{ subdomain
     const admin = createAdminClient();
     const { data: app, error } = await admin
       .from("rebuild_projects")
-      .select("id, html, is_active, updated_at")
+      .select("id, user_id, html, is_active, updated_at")
       .eq("subdomain", check.subdomain)
       .maybeSingle();
 
@@ -72,6 +73,8 @@ export async function GET(request: Request, props: { params: Promise<{ subdomain
     }
 
     if (!app || app.is_active !== true || typeof app.html !== "string") return notFoundResponse();
+    // Paused with its account, as a site is (src/app/s/[subdomain]/route.ts).
+    if (await isPaused(admin, String(app.user_id))) return new Response(SERVICE_UNAVAILABLE_HTML, { status: 503, headers: { ...notFoundHeaders(), "Retry-After": "3600" } });
 
     const safe = checkAppHtml(app.html);
     if (!safe.ok) {

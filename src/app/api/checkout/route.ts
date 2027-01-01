@@ -10,6 +10,7 @@ import { logApiError } from "@/lib/log-error";
 import { mergeUserMetadata } from "@/lib/auth/user-metadata";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { getSiteUrl } from "@/lib/site-url";
+import { openProblem } from "@/lib/billing/problems";
 
 export const dynamic = "force-dynamic";
 
@@ -121,6 +122,12 @@ export async function POST(request: Request) {
     diagLog(`[checkout-diag] plan=${plan} userId=${user.id} successPath=${successPath} needsPaidTeamSeats=${needsPaidTeamSeats} teamSeatPriceId=${maskEnvVar(teamSeatPriceId)} planPriceId=${maskEnvVar(planPriceId)}`);
 
     const stripe = createStripeClient();
+
+    // WHAT IS OWED COMES FIRST. A second subscription beside one whose payment is being tried again
+    // would be charged, and tomorrow the first one too (lib/billing/problems.ts). Paying it opens
+    // everything again, and then the plan is changed as for anybody who pays.
+    const owed = await openProblem(supabase, user.id);
+    if (owed?.pay_url) return NextResponse.json({ ok: true, url: owed.pay_url });
 
     // Reuse the Stripe customer already linked to this user (set the first
     // time they ever checked out), or create one and persist its id so

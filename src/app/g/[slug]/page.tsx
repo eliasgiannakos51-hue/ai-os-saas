@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { GAME_SANDBOX } from "@/lib/games/game-html";
+import { PausedPage } from "@/components/publishing/paused-page";
 import { loadPublicGame } from "@/lib/games/game-public";
 
 export const dynamic = "force-dynamic";
@@ -23,6 +24,7 @@ export default async function PublicGamePage(props: { params: Promise<{ slug: st
   const { slug } = await props.params;
   const game = await loadPublicGame(slug);
   if (!game) notFound();
+  if (game.paused) return <PausedPage />;
   const t = await getTranslations("dashboard.games.stage");
   return (
     <main className="flex h-[100dvh] flex-col bg-background">

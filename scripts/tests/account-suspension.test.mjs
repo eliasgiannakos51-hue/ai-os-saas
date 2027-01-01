@@ -105,7 +105,7 @@ const crons = JSON.parse(readFileSync("vercel.json", "utf8")).crons.map((c) => c
 check(`the crons were read (${crons.length})`, crons.length >= 10);
 const fileOf = (p) => `src/app${p}/route.ts`;
 // Where the work is picked, when that is not the route itself.
-const PICKED_IN = { "/api/cron/agent-batches": "src/lib/ai/batch/agent-batch.ts" };
+const PICKED_IN = { "/api/cron/agent-batches": "src/lib/ai/batch/agent-batch.ts", "/api/cron/billing-retries": "src/lib/billing/problems.ts" };
 // How many picks of due work each file makes — each one excluded.
 const PICKS = { "/api/cron/scheduled-runs": 2, "/api/cron/automation-flows": 2 };
 const NO_ACCOUNT_WORK = {
@@ -142,7 +142,7 @@ for (const p of crons) {
       file
     );
   }
-  if (PICKED_IN[p]) check(`  …and the route hands the work to ${PICKED_IN[p]}`, /collectAgentBatches\(/.test(read(fileOf(p))));
+  if (PICKED_IN[p]) check(`  …and the route hands the work to ${PICKED_IN[p]}`, /collectAgentBatches\(|retryDue\(/.test(read(fileOf(p))));
 }
 for (const p of Object.keys(NO_ACCOUNT_WORK)) check(`${p} is still scheduled`, crons.includes(p), "drop its excuse");
 const lib = await loadTs("src/lib/auth/suspended-accounts.ts");

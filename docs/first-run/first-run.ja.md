@@ -1,12 +1,12 @@
 # The first run — ja
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **653 strings**. The whole product is 8620, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **669 strings**. The whole product is 8654, which is why this file exists.
 
-**Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 387 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 399 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
-## Tier 1 — THE SENTENCES — read these (25)
+## Tier 1 — THE SENTENCES — read these (29)
 
 _On the first screens, 12 words or more. This is prose somebody wrote, and prose is where a translation can be correct word by word and still read like nobody says that._
 
@@ -138,6 +138,30 @@ CSV またはタブ区切り、最大 {max}。保存する前に読み取り結�
 
 ### dashboard chrome
 
+**`billingProblem.nextTry`**
+
+> EN — We try again on {day}, at 10 in the morning, Greek time. If you change the card or pay before then, nothing else is needed.
+
+{day}のギリシャ時間午前10時にもう一度試します。その前にカードを変えるかお支払いいただければ、ほかに必要なことはありません。
+
+**`billingProblem.nothingLost`**
+
+> EN — Nothing was deleted. You sign in as always and download what you want. Once it is paid, everything opens again within minutes.
+
+何も削除されていません。いつも通りログインし、必要なものをダウンロードできます。お支払い後、数分ですべて元に戻ります。
+
+**`billingProblem.pausedBody`**
+
+> EN — The {amount} was not paid after every try. Your sites, apps and games do not open for others, and your agents and automations have stopped.
+
+すべての試行後も{amount}が支払われていません。サイト・アプリ・ゲームはほかの人には開かず、エージェントと自動化は止まっています。
+
+**`billingProblem.personBody`**
+
+> EN — The {amount} {card} needs your approval. It is not a refusal: open Billing and press Pay now.
+
+{amount}({card})にはあなたの承認が必要です。拒否ではありません。請求ページを開いて「今すぐ支払う」を押してください。
+
 **`common.searchFailed`**
 
 > EN — Search is unavailable right now — this is not an empty result. Try again in a moment.
@@ -170,7 +194,7 @@ CSV またはタブ区切り、最大 {max}。保存する前に読み取り結�
 
 何でも書いてください — 製品のアイデア、トレード、ユーザーからのフィードバック、指標 — 自動的に適切なモジュールに入ります。
 
-## Tier 2 — The labels — skim these (387)
+## Tier 2 — The labels — skim these (399)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1243,6 +1267,78 @@ Gmail や Drive を接続
 > EN — Achievement unlocked: {achievement}
 
 実績を解除しました: {achievement}
+
+**`billingProblem.card`**
+
+> EN — on the card ending in {last4}
+
+末尾{last4}のカード
+
+**`billingProblem.failedBody`**
+
+> EN — Your Ionexa subscription, {amount}, could not be charged {card}.
+
+Ionexaの購読料{amount}を請求できませんでした({card})。
+
+**`billingProblem.failedTitle`**
+
+> EN — The payment of {amount} did not go through
+
+{amount}のお支払いができませんでした
+
+**`billingProblem.pausedTitle`**
+
+> EN — What you publish is paused
+
+公開しているものを一時停止しました
+
+**`billingProblem.pay`**
+
+> EN — Pay now
+
+今すぐ支払う
+
+**`billingProblem.personTitle`**
+
+> EN — Your bank asks you to approve the payment
+
+銀行がお支払いの承認を求めています
+
+**`billingProblem.reasons.bank`**
+
+> EN — The bank did not say why.
+
+理由は銀行から伝えられていません。
+
+**`billingProblem.reasons.card`**
+
+> EN — The bank did not accept this card.
+
+このカードは銀行に受け付けられませんでした。
+
+**`billingProblem.reasons.expired`**
+
+> EN — The card has expired.
+
+カードの有効期限が切れています。
+
+**`billingProblem.reasons.funds`**
+
+> EN — The bank says there was not enough money.
+
+残高が足りなかったと銀行が伝えています。
+
+**`billingProblem.see`**
+
+> EN — See Billing
+
+請求を見る
+
+**`billingProblem.yourCard`**
+
+> EN — on your card
+
+お使いのカード
 
 **`common.accountMenu`**
 

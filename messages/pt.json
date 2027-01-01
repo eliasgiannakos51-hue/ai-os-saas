@@ -10443,7 +10443,8 @@
       "revenue": "Receitas",
       "flags": "Interruptores",
       "reports": "Relatórios",
-      "auditLog": "Registo"
+      "auditLog": "Registo",
+      "payments": "Pagamentos"
     },
     "users": {
       "search": "Pesquisar por email ou nome...",
@@ -10578,6 +10579,18 @@
       "admin": "Admin",
       "action": "Ação",
       "target": "Destino"
+    },
+    "payments": {
+      "open": "Por pagar agora",
+      "none": "Nenhuma conta deve nada.",
+      "tries": "tentativas: {n}",
+      "next": "próxima: {day}",
+      "paused": "em pausa",
+      "compare": "Comparar o Stripe com as contas",
+      "same": "Está tudo certo: {n} subscrições.",
+      "paysNoPlan": "Paga no Stripe e não tem o plano",
+      "planNoPay": "Tem plano e não paga no Stripe",
+      "failed": "Não foi possível ler. Tenta de novo."
     }
   },
   "suspended": {
@@ -10849,5 +10862,32 @@
       "help": "O que se pode fazer aqui",
       "disconnect": "Desligar"
     }
+  },
+  "billingProblem": {
+    "card": "no cartão terminado em {last4}",
+    "yourCard": "no teu cartão",
+    "failedTitle": "O pagamento de {amount} não passou",
+    "failedBody": "A tua subscrição do Ionexa, {amount}, não foi cobrada {card}.",
+    "reasons": {
+      "funds": "O banco diz que o saldo não chegava.",
+      "expired": "O cartão expirou.",
+      "card": "O banco não aceitou este cartão.",
+      "bank": "O banco não disse porquê."
+    },
+    "nextTry": "Tentamos de novo em {day}, às 10 da manhã, hora da Grécia. Se mudares de cartão ou pagares antes, não é preciso mais nada.",
+    "personTitle": "O teu banco pede que aproves o pagamento",
+    "personBody": "Os {amount} {card} precisam da tua aprovação. Não é uma recusa: abre a Faturação e carrega em Pagar agora.",
+    "pausedTitle": "O que publicas está em pausa",
+    "pausedBody": "Os {amount} não foram pagos após todas as tentativas. Os teus sites, apps e jogos não abrem para outros, e os agentes e automações pararam.",
+    "nothingLost": "Nada foi apagado. Entras como sempre e descarregas o que quiseres. Assim que for pago, tudo volta a abrir em minutos.",
+    "backTitle": "O pagamento passou",
+    "backBody": "Os {amount} foram pagos. Está tudo como antes.",
+    "cardEndsTitle": "O teu cartão expira dentro de uma semana",
+    "cardEndsBody": "O cartão terminado em {last4} paga a tua subscrição. Adiciona um novo para não haver interrupção.",
+    "pay": "Pagar agora",
+    "changeCard": "Mudar de cartão",
+    "see": "Ver a Faturação",
+    "closedTitle": "Temporariamente indisponível",
+    "closedBody": "Tenta novamente mais tarde."
   }
 }

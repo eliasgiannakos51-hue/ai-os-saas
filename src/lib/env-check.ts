@@ -91,6 +91,13 @@ export const ENV_REQUIREMENTS: EnvRequirement[] = [
     secret: true,
   },
   {
+    name: "BILLING_RETRIES_LIVE",
+    level: "optional",
+    what: "Asking the bank again for a real invoice that was refused (api/cron/billing-retries)",
+    fallback:
+      "with a live Stripe key nothing is tried again by this app; «on» allows it, and only together with Stripe's own retries turned off",
+  },
+  {
     name: "STRIPE_WEBHOOK_SECRET",
     level: "recommended",
     what: "Verifying Stripe webhooks. Without it, grants never land",

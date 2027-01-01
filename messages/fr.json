@@ -10443,7 +10443,8 @@
       "revenue": "Revenus",
       "flags": "Interrupteurs",
       "reports": "Rapports",
-      "auditLog": "Journal"
+      "auditLog": "Journal",
+      "payments": "Paiements"
     },
     "users": {
       "search": "Rechercher par email ou nom...",
@@ -10578,6 +10579,18 @@
       "admin": "Admin",
       "action": "Action",
       "target": "Cible"
+    },
+    "payments": {
+      "open": "Impayés en ce moment",
+      "none": "Aucun compte ne doit rien.",
+      "tries": "essais : {n}",
+      "next": "prochain : {day}",
+      "paused": "en pause",
+      "compare": "Comparer Stripe et les comptes",
+      "same": "Tout concorde : {n} abonnements.",
+      "paysNoPlan": "Paie chez Stripe et n’a pas l’offre",
+      "planNoPay": "A une offre et ne paie pas chez Stripe",
+      "failed": "Lecture impossible. Réessaie."
     }
   },
   "suspended": {
@@ -10849,5 +10862,32 @@
       "help": "Ce qui est possible ici",
       "disconnect": "Déconnecter"
     }
+  },
+  "billingProblem": {
+    "card": "sur la carte se terminant par {last4}",
+    "yourCard": "sur ta carte",
+    "failedTitle": "Le paiement de {amount} n’est pas passé",
+    "failedBody": "Ton abonnement Ionexa, {amount}, n’a pas pu être débité {card}.",
+    "reasons": {
+      "funds": "La banque dit que le solde ne suffisait pas.",
+      "expired": "La carte a expiré.",
+      "card": "La banque n’a pas accepté cette carte.",
+      "bank": "La banque n’a pas dit pourquoi."
+    },
+    "nextTry": "Nouvel essai {day} à 10 h, heure grecque. Si tu changes de carte ou paies avant, rien d’autre n’est nécessaire.",
+    "personTitle": "Ta banque te demande de valider le paiement",
+    "personBody": "Les {amount} {card} demandent ton accord. Ce n’est pas un refus : ouvre la Facturation et appuie sur Payer maintenant.",
+    "pausedTitle": "Ce que tu publies est en pause",
+    "pausedBody": "Les {amount} n’ont pas été payés après tous les essais. Tes sites, applis et jeux ne s’ouvrent plus pour les autres, et tes agents et automatisations sont arrêtés.",
+    "nothingLost": "Rien n’a été supprimé. Tu te connectes comme d’habitude et télécharges ce que tu veux. Une fois payé, tout rouvre en quelques minutes.",
+    "backTitle": "Le paiement est passé",
+    "backBody": "Les {amount} ont été payés. Tout est comme avant.",
+    "cardEndsTitle": "Ta carte expire dans une semaine",
+    "cardEndsBody": "La carte se terminant par {last4} paie ton abonnement. Ajoutes-en une nouvelle pour éviter l’interruption.",
+    "pay": "Payer maintenant",
+    "changeCard": "Changer de carte",
+    "see": "Voir la Facturation",
+    "closedTitle": "Temporairement indisponible",
+    "closedBody": "Réessaie plus tard."
   }
 }

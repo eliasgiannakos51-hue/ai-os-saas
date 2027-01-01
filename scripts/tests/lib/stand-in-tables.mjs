@@ -37,6 +37,7 @@ function matches(row, url) {
     if (op === "eq" && String(cell) !== value) return false;
     if (op === "neq" && String(cell) === value) return false;
     if (op === "is" && value === "null" && cell !== null && cell !== undefined) return false;
+    if (op === "not" && value === "is.null" && (cell === null || cell === undefined)) return false;
     if (op === "in") {
       const set = value.replace(/^\(|\)$/g, "").split(",").map((s) => s.replace(/"/g, ""));
       if (!set.includes(String(cell))) return false;

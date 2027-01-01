@@ -33,9 +33,10 @@ export async function paidPicture<T>(p: {
   const no = (code: string, status: number) => ({ ok: false as const, response: refuse(code, status) });
   const spend = await spendingAllowed(user, gate, p.endpoint, fingerprintRequest(p.fingerprint, p.endpoint));
   if (spend instanceof NextResponse) return { ok: false, response: spend };
+  const { bypass } = spend;
   const price = imageCreditsOnAccount(p.usd, gate.plan, gate.packPriceEur);
   let reservationId = "";
-  if (!spend.bypass && gate.plan) {
+  if (!bypass && gate.plan) {
     if (!(await hasEnoughCredits(user.id, price, gate.plan)).ok) return no("insufficient_credits", 402);
     const reservation = await reserveCredits(user.id, price, IMAGE_FEATURE, p.metadata);
     if (!reservation.ok) return no("insufficient_credits", 402);
@@ -51,6 +52,6 @@ export async function paidPicture<T>(p: {
     logApiError(p.route, new Error(outcome.detail), { kind: outcome.kind });
     return outcome.kind === "provider" ? no("ai_unavailable", 503) : no("save_failed", 500);
   }
-  const settlement = await settleReservation({ userId: user.id, reservationId, feature: IMAGE_FEATURE, costs, plan: gate.plan, bypassCharge: spend.bypass, metadata: p.metadata });
+  const settlement = await settleReservation({ userId: user.id, reservationId, feature: IMAGE_FEATURE, costs, plan: gate.plan, bypassCharge: bypass, metadata: p.metadata });
   return { ok: true, value: outcome.value, creditsCharged: settlement.creditsCharged };
 }

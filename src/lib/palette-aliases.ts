@@ -106,6 +106,11 @@ export const PALETTE_ALIASES: PaletteAliases = {
     en: ["costs", "spend", "billing"],
     el: ["κόστος", "κόστη", "μονάδες"],
   },
+  // What waits for a yes (2027-01-01).
+  waiting: {
+    en: ["approvals", "waiting", "approve"],
+    el: ["εγκρίσεις", "έγκριση", "περιμένουν"],
+  },
   // Where the credits went (2027-01-01): what a customer means by these words. Costs, above, is the owner's alone.
   usage: {
     en: ["usage", "credits", "charges"],

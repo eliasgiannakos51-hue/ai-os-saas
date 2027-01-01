@@ -244,7 +244,8 @@
       "translations": "Traductions",
       "sheets": "Feuilles",
       "business": "Mon activité",
-      "usage": "Où sont passés les crédits"
+      "usage": "Où sont passés les crédits",
+      "waiting": "Validations en attente"
     },
     "hints": {
       "chat": "Demandez n'importe quoi — sans lien avec un module.",
@@ -314,7 +315,8 @@
       "payments": "Acceptez les paiements de vos clients. Connectez, créez des produits, encaissez.",
       "pilot": "Contrôle ton appareil en langage naturel — dis à IOWork quoi faire.",
       "business": "Le nom, les prix, les horaires et les couleurs de ton activité, une fois pour tous les outils, et une carte pour tes clients.",
-      "usage": "Ce que chaque outil a pris ce mois-ci, chaque débit, et ce qui est revenu."
+      "usage": "Ce que chaque outil a pris ce mois-ci, chaque débit, et ce qui est revenu.",
+      "waiting": "Automatisations, publications et commentaires qui attendent ta réponse."
     },
     "closeMenu": "Fermer le menu",
     "rail": {
@@ -8976,6 +8978,11 @@
       "is": "Où est passé chaque crédit ce mois-ci.",
       "does": "Il montre ce que chaque outil a pris, chaque jour et chaque débit. Pendant dix minutes, tu peux récupérer les crédits de ce qui ne va pas.",
       "doesNot": "Il ne rembourse pas d’argent et n’efface pas ce qui a été créé. Il y a une limite par mois, un dixième des crédits de ton offre."
+    },
+    "waiting": {
+      "is": "Tout ce qui s’est arrêté pour te demander.",
+      "does": "Elle réunit les automatisations en attente, les publications planifiées non validées et les commentaires de tes clients.",
+      "doesNot": "Elle ne décide pas à ta place. Une publication validée ne part pas toute seule : tu es prévenu à l’heure dite."
     }
   },
   "helpCentre": {
@@ -11484,5 +11491,35 @@
         "other": "Dans {count} jours : {day}. Une publication, ou tes horaires ?"
       }
     }
+  },
+  "waiting": {
+    "title": "Validations en attente",
+    "why": "Tout ce qui s’est arrêté pour te demander, au même endroit. Rien ne part sans toi.",
+    "none": "Rien n’attend ton oui.",
+    "kind": {
+      "run": "Automatisation",
+      "post": "Publication",
+      "comment": "Commentaire de client"
+    },
+    "then": "Après ton oui : {what}",
+    "until": "Sans réponse avant {when}, c’est annulé sans autre débit.",
+    "rings": "À l’heure dite, tu es prévenu et tu la publies toi-même.",
+    "yes": {
+      "run": "Oui, continue",
+      "post": "Valider",
+      "comment": "C’est fait"
+    },
+    "no": "Non, annule",
+    "open": "Ouvrir",
+    "said": {
+      "run": "C’est fait. Le résultat est dans les Automatisations.",
+      "post": "Validé. Tu seras prévenu à l’heure dite.",
+      "comment": "Marqué comme fait.",
+      "no": "Annulé. Rien n’a été envoyé.",
+      "runFailed": "Ça s’est arrêté en route. La raison est dans les Automatisations."
+    },
+    "gone": "Ce n’est plus en attente.",
+    "failed": "Ça n’a pas marché. C’est toujours en attente : réessaie.",
+    "number": "{count, plural, one {# attend ton oui} other {# attendent ton oui}}"
   }
 }

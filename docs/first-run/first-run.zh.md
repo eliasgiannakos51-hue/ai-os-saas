@@ -1,8 +1,8 @@
 # The first run — zh
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **706 strings**. The whole product is 9101, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **708 strings**. The whole product is 9128, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 404 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 405 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ CSV 或制表符分隔，最大 {max}。我们会先读取并展示结果，然�
 
 描述任何内容——一个产品创意、一笔交易、一条用户反馈、一项指标——它会自动归入正确的模块。
 
-## Tier 2 — The labels — skim these (404)
+## Tier 2 — The labels — skim these (405)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -2384,6 +2384,12 @@ IOWork
 
 语音
 
+**`sidebar.items.waiting`**
+
+> EN — Approvals waiting
+
+待批准事项
+
 **`sidebar.items.websiteBuilder`**
 
 > EN — Build a site
@@ -2632,7 +2638,7 @@ Ionexa 聊天
 
 重试
 
-## Tier 3 — Further in — only if you have time (273)
+## Tier 3 — Further in — only if you have time (274)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3281,6 +3287,12 @@ Safari 从不会主动提示，三步即可完成。
 > EN — What happened?
 
 发生了什么？
+
+**`waiting.number`**
+
+> EN — {count, plural, one {# is waiting for your yes} other {# are waiting for your yes}}
+
+{count, plural, other {# 项等待你决定}}
 
 ### first result
 

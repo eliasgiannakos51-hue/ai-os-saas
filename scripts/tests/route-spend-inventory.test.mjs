@@ -234,6 +234,7 @@ checkTrue(
 //               removes them is the filter that removes real ones.
 // ---------------------------------------------------------------------
 const DECLARED = {
+  "waiting": { bound: "none", why: "reads what waits for the person's own yes: at most fifty rows of each kind, under their own policies. No model, nothing made and nothing sent; the number beside Settings asks it at most once a minute (components/waiting/waiting-number.tsx)" },
   "cron/morning": { bound: "none", why: "one note a day to each account that asked for one, in the bell, as a push, and as one Telegram message in the chat that they connected; the day is taken in one statement before anything is sent (lib/morning/send.ts). No model; the run is the scheduler's alone" },
   "morning": { bound: "limited", scope: "morning_show", why: "keeps a wish (on, hour, where) and says what this morning's note would: a dozen small reads of the person's own tables, written by code. No model, nothing kept; sixty an hour" },
   "reports": { bound: "limited", scope: "report", why: "keeps what somebody signed in wrote about a problem, and a screenshot drawn again with sharp from at most a megabyte and a half; one line goes to the owner by mail, with none of the words. No model; twenty an hour" },

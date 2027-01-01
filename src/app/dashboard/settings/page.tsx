@@ -21,6 +21,7 @@ import { LoginActivity, type KnownDevice } from "@/components/settings/login-act
 import { ExportDataButton } from "@/components/settings/export-data-button";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { MorningSettings } from "@/components/settings/morning-settings";
+import { WaitingNumber } from "@/components/waiting/waiting-number";
 import { DangerZone } from "@/components/settings/danger-zone";
 import { PaymentProblem } from "@/components/billing/payment-problem";
 import { BillingSummary } from "@/components/settings/billing-summary";
@@ -278,6 +279,7 @@ export default async function SettingsPage() {
         <nav aria-label={t("places.title")} className="mb-6 space-y-3 surface">
           <h2 className="text-sm font-semibold text-foreground">{t("places.title")}</h2>
           <div className="flex flex-wrap gap-2">
+            {(await isFeatureOn("waiting-list", user)) && <WaitingNumber words />}
             {[
               { href: "/dashboard/integrations", label: tKey("sidebar.items.integrations") },
               { href: "/help", label: tKey("sidebar.items.help") },

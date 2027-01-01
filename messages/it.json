@@ -244,7 +244,8 @@
       "translations": "Traduzioni",
       "sheets": "Fogli",
       "business": "La mia attività",
-      "usage": "Dove sono andati i crediti"
+      "usage": "Dove sono andati i crediti",
+      "waiting": "Approvazioni in attesa"
     },
     "hints": {
       "chat": "Chiedi qualsiasi cosa — non legato a nessun modulo.",
@@ -314,7 +315,8 @@
       "payments": "Accetta pagamenti dai tuoi clienti. Collega, crea prodotti, incassa.",
       "pilot": "Controlla il tuo dispositivo con linguaggio naturale — di a IOWork cosa fare.",
       "business": "Nome, prezzi, orari e colori della tua attività, una volta per tutti gli strumenti, e una scheda per i tuoi clienti.",
-      "usage": "Quanto ha preso ogni strumento questo mese, ogni addebito e quello che è tornato."
+      "usage": "Quanto ha preso ogni strumento questo mese, ogni addebito e quello che è tornato.",
+      "waiting": "Automazioni, post e commenti che aspettano una tua risposta."
     },
     "closeMenu": "Chiudi il menu",
     "rail": {
@@ -8976,6 +8978,11 @@
       "is": "Dove è andato ogni credito questo mese.",
       "does": "Mostra quanto ha preso ogni strumento, ogni giorno e ogni addebito. Per dieci minuti puoi riprendere i crediti di qualcosa che non va bene.",
       "doesNot": "Non rimborsa denaro e non cancella quello che è stato creato. C’è un limite mensile, un decimo dei crediti del tuo piano."
+    },
+    "waiting": {
+      "is": "Tutto quello che si è fermato per chiederti.",
+      "does": "Raccoglie le automazioni in attesa di approvazione, i post con un orario ma non approvati e i commenti dei tuoi clienti.",
+      "doesNot": "Non decide al posto tuo. Un post approvato non si pubblica da solo: ti avvisa all’ora giusta."
     }
   },
   "helpCentre": {
@@ -11484,5 +11491,35 @@
         "other": "Tra {count} giorni: {day}. Un post o i tuoi orari?"
       }
     }
+  },
+  "waiting": {
+    "title": "Approvazioni in attesa",
+    "why": "Tutto quello che si è fermato per chiederti, in un solo posto. Niente parte senza di te.",
+    "none": "Niente aspetta il tuo sì.",
+    "kind": {
+      "run": "Automazione",
+      "post": "Post",
+      "comment": "Commento di un cliente"
+    },
+    "then": "Dopo il tuo sì: {what}",
+    "until": "Se non rispondi entro {when}, viene annullato senza altri costi.",
+    "rings": "All’ora giusta ti avvisa, e lo pubblichi tu.",
+    "yes": {
+      "run": "Sì, vai avanti",
+      "post": "Approva",
+      "comment": "Fatto"
+    },
+    "no": "No, annulla",
+    "open": "Apri",
+    "said": {
+      "run": "Fatto. Il risultato è in Automazioni.",
+      "post": "Approvato. Ti avviserà all’ora giusta.",
+      "comment": "Segnato come fatto.",
+      "no": "Annullato. Non è stato inviato niente.",
+      "runFailed": "Si è fermato a metà. Il motivo è in Automazioni."
+    },
+    "gone": "Non è più in attesa.",
+    "failed": "Non ha funzionato. È ancora in attesa: riprova.",
+    "number": "{count, plural, one {# aspetta il tuo sì} other {# aspettano il tuo sì}}"
   }
 }

@@ -28,6 +28,7 @@ import {
   ListChecks,
   IdCard,
   ReceiptText,
+  ListTodo,
   Megaphone,
   MessageCircle,
   MessageSquare,
@@ -290,6 +291,8 @@ export const BUSINESS_ICON: LucideIcon = IdCard;
 
 // A receipt: what was spent, line by line (2027-01-01).
 export const USAGE_ICON: LucideIcon = ReceiptText;
+/** What waits for a yes (app/dashboard/waiting/page.tsx, 2027-01-01). */
+export const WAITING_ICON: LucideIcon = ListTodo;
 
 // Pilot — device control agent. The pointer conveys "I act on your screen".
 export const PILOT_ICON: LucideIcon = MousePointer2;

@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Code2, LayoutGrid, MessageCircle, Pin, PinOff, Settings, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Tooltip } from "@/components/ui/tooltip";
+import { WaitingNumber } from "@/components/waiting/waiting-number";
 import { Logo } from "@/components/logo";
 import { displayNameFromEmail } from "@/lib/greeting";
 import { MAIN_SIDEBAR_GROUPS, SETTINGS_GROUP, sidebarGroups, type SidebarItem } from "@/lib/sidebar-nav";
@@ -76,6 +77,7 @@ export function Sidebar({
   planName = "",
   isOwner = false,
   recent = [],
+  waiting = false,
 }: {
   email?: string;
   planName?: string;
@@ -83,6 +85,8 @@ export function Sidebar({
   isOwner?: boolean;
   /** Recent tools, computed by the dashboard layout from the account. */
   recent?: RecentTool[];
+  /** Whether the number of what waits for a yes stands beside Settings (the switch "waiting-list"). */
+  waiting?: boolean;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -289,7 +293,7 @@ export function Sidebar({
             t("rail.settings"),
             Settings,
             isRowActive("settings"),
-            null
+            waiting ? <WaitingNumber onClick={closeOnMobile} className="absolute end-1 md:hidden lg:flex" /> : null
           )}
           {email && (
             <p className="px-3 text-xs text-muted md:sr-only lg:not-sr-only">

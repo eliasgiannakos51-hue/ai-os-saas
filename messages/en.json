@@ -244,7 +244,8 @@
       "translations": "Translations",
       "sheets": "Sheets",
       "business": "My business",
-      "usage": "Where the credits went"
+      "usage": "Where the credits went",
+      "waiting": "Approvals waiting"
     },
     "hints": {
       "chat": "Ask anything — not tied to any module.",
@@ -314,7 +315,8 @@
       "payments": "Accept payments from your customers. Connect, create products, get paid.",
       "pilot": "Control your device with natural language — tell IOWork what to do and watch it happen.",
       "business": "The name, prices, hours and colours of your business, once for every tool, and a card for your customers.",
-      "usage": "What each tool took this month, every charge, and what came back."
+      "usage": "What each tool took this month, every charge, and what came back.",
+      "waiting": "Automations, posts and comments that wait for your answer."
     },
     "closeMenu": "Close menu",
     "rail": {
@@ -8976,6 +8978,11 @@
       "is": "Where every credit went this month.",
       "does": "It shows what each tool took, each day and each charge. For ten minutes you can get back the credits of something that is not right.",
       "doesNot": "It does not refund money and does not delete what was made. There is a monthly limit, a tenth of your plan’s credits."
+    },
+    "waiting": {
+      "is": "Everything that stopped to ask you.",
+      "does": "It gathers the automations that wait for approval, the posts that have an hour and no approval, and your customers’ comments.",
+      "doesNot": "It does not decide for you. A post that you approve does not go up by itself: it reminds you at its hour."
     }
   },
   "helpCentre": {
@@ -11431,5 +11438,35 @@
         "other": "In {count} days: {day}. A post, or your hours for that day?"
       }
     }
+  },
+  "waiting": {
+    "title": "Approvals waiting",
+    "why": "Everything that stopped to ask you, in one place. Nothing goes out without you.",
+    "none": "Nothing is waiting for your yes.",
+    "kind": {
+      "run": "Automation",
+      "post": "Post",
+      "comment": "Customer comment"
+    },
+    "then": "After your yes: {what}",
+    "until": "If you do not answer by {when}, it is cancelled with no further charge.",
+    "rings": "At its hour it reminds you, and you post it yourself.",
+    "yes": {
+      "run": "Yes, go on",
+      "post": "Approve",
+      "comment": "Done"
+    },
+    "no": "No, cancel it",
+    "open": "Open it",
+    "said": {
+      "run": "Done. The result is in Automations.",
+      "post": "Approved. It will remind you at its hour.",
+      "comment": "Marked as done.",
+      "no": "Cancelled. Nothing was sent.",
+      "runFailed": "It stopped halfway. The reason is in Automations."
+    },
+    "gone": "It is not waiting any more.",
+    "failed": "That did not work. It is still waiting: try again.",
+    "number": "{count, plural, one {# is waiting for your yes} other {# are waiting for your yes}}"
   }
 }

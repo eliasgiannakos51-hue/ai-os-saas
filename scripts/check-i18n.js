@@ -46,6 +46,8 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // What waits for a yes (2027-01-01): a post is «post» in Italian too.
+  "it:waiting.kind.post",
   // The morning note (2027-01-01): a document is «document» in French too.
   "fr:morning.note.made.documents.one",
   "fr:morning.note.made.documents.other",

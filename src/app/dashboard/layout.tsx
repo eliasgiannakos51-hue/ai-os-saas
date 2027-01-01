@@ -199,6 +199,7 @@ export default async function DashboardLayout({
                 planName={plan.name}
                 isOwner={isAdmin}
                 recent={recent}
+                waiting={await isFeatureOn("waiting-list", user)}
               />
               <div className="flex min-w-0 flex-1 flex-col">
                 <TopNav email={user.email ?? ""} help={await isFeatureOn("help-desk", user)} />
@@ -221,8 +222,8 @@ export default async function DashboardLayout({
                     had nothing to land on, and so did the page's own
                     outline.
                     Putting it in the layout is what makes it true for all
-                    77 pages instead of 8, and the four components below
-                    COUNT: 77 /page\.tsx$/ in src/app/dashboard/
+                    78 pages instead of 8, and the four components below
+                    COUNT: 78 /page\.tsx$/ in src/app/dashboard/
                     became plain <div>s in the same change: a <main>
                     inside a <main> is invalid, and two landmarks are
                     worse than one in the wrong place. */}

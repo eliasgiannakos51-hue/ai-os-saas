@@ -113,6 +113,8 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       "clientLink",
       // The morning note, in Settings (components/settings/morning-settings.tsx, 2027-01-01).
       "morning",
+      // What waits for a yes: its page, and the number beside Settings (2027-01-01).
+      "waiting",
       // «Πρόβλημα;», and what was wrong with an answer (2027-01-01).
       "reports",
       // Why something is not made (components/safety/use-not-allowed.ts, 2027-01-01).
@@ -223,7 +225,8 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
     // permission keys — two entries, one file.
     // 80 -> 83 on 2027-01-01: My Stuff and Projects on their approved screens name a
     // filter, an order and a fact by its id (`filters.${b}`), each out of a fixed list.
-    unbounded: 83,
+    // 83 -> 84 on 2027-01-01: waiting-list.tsx says what a yes does by its kind (`yes.${item.kind}`).
+    unbounded: 84,
   },
   {
     name: "onboarding",

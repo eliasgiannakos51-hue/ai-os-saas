@@ -1556,6 +1556,20 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     cell: () => ({ type: "cross" }),
   },
   {
+    // WHAT WAITS FOR A YES (2027-01-01, docs/MASTER.md Part 18 §4.4): one list of what its own tools already ask. No model and no charge; what a yes costs, the tool charges.
+    id: "waitingList",
+    group: "see",
+    minPlan: "free",
+    pages: ["waiting"],
+    sidebar: ["/dashboard/waiting"],
+    routes: ["waiting"],
+    charges: false,
+    notSold: "Not sold and not reachable: the number is not drawn and the page answers 404 for anyone the switch 'waiting-list' is not open to, which starts with the owner and the test account.",
+    enforcedIn: "src/app/api/waiting/route.ts",
+    enforcedSymbol: 'if (!(await isFeatureOn("waiting-list", user)))',
+    cell: () => ({ type: "cross" }),
+  },
+  {
     // THE MORNING NOTE (2027-01-01, docs/MASTER.md Part 18 §5.11): what today has, in a few lines, written by code. No model and no charge; off until somebody turns it on in Settings.
     id: "morningNote",
     group: "see",

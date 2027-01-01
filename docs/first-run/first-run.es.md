@@ -1,8 +1,8 @@
 # The first run — es
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **706 strings**. The whole product is 9101, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **708 strings**. The whole product is 9128, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 404 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 405 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ Eso parece una pregunta. ¿La respondo o la registro?
 
 Describe cualquier cosa — una idea de producto, una operación, el comentario de un usuario, una métrica — y acaba automáticamente en el módulo correcto.
 
-## Tier 2 — The labels — skim these (404)
+## Tier 2 — The labels — skim these (405)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -2384,6 +2384,12 @@ Ideas de vídeos
 
 Voz
 
+**`sidebar.items.waiting`**
+
+> EN — Approvals waiting
+
+Aprobaciones pendientes
+
 **`sidebar.items.websiteBuilder`**
 
 > EN — Build a site
@@ -2632,7 +2638,7 @@ Ver historial de créditos
 
 Inténtalo de nuevo
 
-## Tier 3 — Further in — only if you have time (273)
+## Tier 3 — Further in — only if you have time (274)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3281,6 +3287,12 @@ Escribe qué querías hacer y qué ha pasado. Lo lee una persona, y la respuesta
 > EN — What happened?
 
 ¿Qué ha pasado?
+
+**`waiting.number`**
+
+> EN — {count, plural, one {# is waiting for your yes} other {# are waiting for your yes}}
+
+{count, plural, one {# espera tu sí} other {# esperan tu sí}}
 
 ### first result
 

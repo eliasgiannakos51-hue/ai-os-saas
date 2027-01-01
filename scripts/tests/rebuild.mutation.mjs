@@ -278,7 +278,7 @@ const MUTANTS = [
     name: "a switch comes back on the page",
     file: PAGE,
     from: 'export const dynamic = "force-dynamic";',
-    to: 'export const dynamic = "force-dynamic";\nconst WAS = "isFeatureOn";',
+    to: 'export const dynamic = "force-dynamic";\nconst WAS = isFeatureOn("rebuild", null);',
     expect: "Rebuild reads no switch",
   },
   {

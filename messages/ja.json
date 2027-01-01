@@ -7366,6 +7366,129 @@
           "c": "灯台守が瓶の中の手紙を見つける"
         }
       }
+    },
+    "speech": {
+      "credits": "{count, plural, other {#クレジット}}",
+      "seconds": "{count}秒",
+      "minutes": "{count, plural, other {#分}}",
+      "play": "再生",
+      "pause": "一時停止",
+      "seek": "音の位置",
+      "delete": "削除",
+      "deleteConfirm": "話した音声ごと削除しますか。",
+      "download": "{format}をダウンロード",
+      "toEditing": "Editingに送る",
+      "marked": "AIで作ったことがファイルの中に記されます。",
+      "new": "新規",
+      "length": "長さ",
+      "file": "ファイル",
+      "exact": "自分の文章をそのまま",
+      "paid": "済み",
+      "priceOf": "声にする、{time}",
+      "notYet": "まだ声になっていません。行を読み、直したい所を直してから白いボタンを押してください。",
+      "unspoken": "変更あり",
+      "script": "台本 · {count, plural, other {#行}}",
+      "lineN": "{n}行目",
+      "wordsOf": "{n}行目の言葉",
+      "typeIt": "自分で書く",
+      "sayExactly": "話す言葉をそのまま…",
+      "giveTo": "{name}に話してもらう",
+      "removeLine": "外す",
+      "speak": "声を作る · {count, plural, other {#行}} · {price}",
+      "spoken": "声になりました。再生してください。",
+      "partly": "{asked}行のうち{made}行が声になりました。残りに料金はかかっていません。",
+      "written": "読めるようになりました。",
+      "changed": "変えました。",
+      "change": "何を変えますか。",
+      "kind": {
+        "title": "種類",
+        "voice": "ナレーション",
+        "podcast": "ポッドキャスト",
+        "other": "音楽・効果音・ノイズ除去",
+        "avatar": "撮影した案内役",
+        "drawn": "描いた案内役",
+        "clean": "ノイズ除去"
+      },
+      "style": {
+        "title": "スタイル",
+        "calm": "落ち着いた",
+        "lively": "いきいき",
+        "formal": "改まった"
+      },
+      "voices": {
+        "title": "声",
+        "only": "用意された声だけです。再生すると聞けます。",
+        "nth": "声{n}",
+        "hear": "{name}を聞く",
+        "female": "女性",
+        "male": "男性"
+      },
+      "heading": "何を話しますか。",
+      "why": "用途を書いてください。声にする前にすべての行を読めます。",
+      "whyPodcast": "二人があなたの話題について話します。声にする前にすべての行を読めます。",
+      "whyExact": "文章を貼り付けてください。書いたとおりに読み、書く料金はかかりません。",
+      "placeholder": "…のためのナレーション",
+      "placeholderPodcast": "…についてのポッドキャスト",
+      "paste": "読み上げる文章を貼り付け…",
+      "examples": {
+        "a": "パン屋のあたたかく短いあいさつ",
+        "b": "春の山歩きの動画の出だし",
+        "c": "歯科医院の電話のあいさつ",
+        "pa": "天然酵母パンの作り方、初心者向け",
+        "pb": "今夜よく眠るための三つの方法",
+        "pc": "今年、町で変わったこと"
+      },
+      "working": {
+        "write": "書いています…",
+        "change": "変えています…",
+        "speak": "声にしています…",
+        "file": "つないでいます… {percent}%"
+      },
+      "errors": {
+        "tooShort": "もう少し詳しく書いてください。",
+        "tooLong": "長すぎます。{limit}文字までです。",
+        "credits": "クレジットが足りません。",
+        "busy": "一度に多すぎます。少し待ってからもう一度どうぞ。",
+        "notConfigured": "声がまだつながっていません。",
+        "refused": "提供元に断られました。内容を変えてください。",
+        "price": "料金は今{count, plural, other {#クレジット}}です。よければもう一度押してください。",
+        "voiceGone": "この声の一つはもう使えません。別の声を選んでください。",
+        "unavailable": "提供元が応答しません。料金はかかっていません。",
+        "failed": "うまくいきませんでした。何も失われていません。",
+        "offline": "接続がありません。もう一度どうぞ。"
+      },
+      "avatar": {
+        "heading": "案内役に何を話してもらいますか。",
+        "why": "架空の案内役がカメラに向かってあなたの言葉を話します。動画の料金を払う前に声を聞けます。",
+        "placeholder": "サイトのあいさつ…",
+        "examples": {
+          "a": "パン屋のサイトのあいさつ",
+          "b": "今月の店の新しいこと",
+          "c": "予約のしかたを30秒で"
+        },
+        "presenter": "案内役 · 用意された人だけ",
+        "nth": "案内役{n}",
+        "backdrop": "背景",
+        "backdrops": {
+          "shop": "小さな店",
+          "plain": "無地",
+          "office": "オフィス",
+          "kitchen": "台所"
+        },
+        "ratio": "縦横比",
+        "quality": "品質と解像度",
+        "normal": "標準",
+        "high": "高",
+        "priceFilm": "撮影",
+        "afterVoice": "声のあとで",
+        "make": "動画を作る · {price}",
+        "filming": "撮影中です。ページを閉じても続きます。",
+        "making": "撮っています…",
+        "failed": "できませんでした。料金はかかっていません。",
+        "underway": "撮影中 · {done} / {count}",
+        "download": "動画をダウンロード",
+        "facts": "{time}、{ratio}"
+      }
     }
   },
   "module": {

@@ -268,6 +268,10 @@ const CLASSIFIED = {
     // ones that change, at WRITER_MAX_TOKENS (lib/footage/words.ts); one cut at the
     // ceiling is "unusable", because scenes would be missing and nothing would say so.
     "src/lib/footage/write.ts",
+    // Audio and Avatars (2027-01-04). One forced tool call with every line that will
+    // be said, or the ones that change, at the same WRITER_MAX_TOKENS; one cut at the
+    // ceiling is "unusable", because the end of what is said would be missing.
+    "src/lib/footage/speak.ts",
     // Discord server plans (agent/discord, 2026-11-07). The same shape as
     // app-call/game-call above: one forced tool call (set_server)
     // returning the whole plan or one changed box, and a reply cut at

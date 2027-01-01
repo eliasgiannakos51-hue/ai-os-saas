@@ -95,7 +95,7 @@ const OPENAI_TRANSCRIBE_PATH = "/audio/transcriptions";
  * to end anywhere but by hand; scripts/tests/voice-conversation.prodtest.mjs
  * runs it now.
  */
-function elevenLabsBase(): string {
+export function elevenLabsBase(): string {
   const raw = process.env.ELEVENLABS_BASE_URL;
   if (typeof raw !== "string" || raw.trim() === "") return "https://api.elevenlabs.io/v1";
   return raw.trim().replace(/\/+$/, "");

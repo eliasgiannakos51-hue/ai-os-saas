@@ -390,7 +390,7 @@ export function ImageStage({ initialImages, initialOpenId = null, prices, design
   const choice = (id: string, label: string, value: string, all: [string, string][], press: (v: string) => void) => (
     <label key={id} className={`${OPTION} relative`}>
       <span>{label}</span>
-      <select value={value} onChange={(e) => press(e.target.value)} data-testid={`image-pick-${id}`} className="appearance-none bg-transparent pe-4 text-foreground outline-none">
+      <select value={value} onChange={(e) => press(e.target.value)} data-testid={`image-pick-${id}`} className="pick-select">
         {all.map(([v, name]) => <option key={v} value={v}>{name}</option>)}
       </select>
       <ChevronDown className="pointer-events-none absolute end-2.5 h-3.5 w-3.5" aria-hidden="true" />

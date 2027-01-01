@@ -5,22 +5,21 @@ import type { User } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { recordAiCallForDailySpend, fingerprintRequest } from "@/lib/ai-circuit-breaker";
 import { CostAccumulator } from "@/lib/billing/cost-accumulator";
-import { creditsForRealCostOnAccount, usdToEur } from "@/lib/billing/credit-formula";
-import { resolveMarginFor } from "@/lib/billing/margin-policy";
-import { resolvePricingConfig } from "@/lib/billing/pricing-config";
 import { hasActiveBetaBypass } from "@/lib/beta";
 import { hasEnoughCredits } from "@/lib/billing/credits";
 import { releaseReservation, reserveCredits, settleReservation } from "@/lib/billing/reservations";
 import { markAiMade } from "@/lib/images/ai-mark";
 import { markAiVideo } from "@/lib/footage/ai-video-mark";
-import { CLIP_MODEL, PROVIDER_MODE, PROVIDER_RATIO, PROVIDER_SIZE, clipUsd } from "@/lib/footage/clip-models";
+import { CLIP_MODEL, PROVIDER_MODE, PROVIDER_RATIO, PROVIDER_SIZE, clipUsd, talkingUsd } from "@/lib/footage/clip-models";
 import { isBusy, readPlan, sameFrame, stateOf, type ClipMode, type ClipSize, type Plan, type Take, type TakeStatus } from "@/lib/footage/plan";
-import { personPicture, placePicture, sceneClip, scenePicture } from "@/lib/footage/words";
+import { presenterPath } from "@/lib/footage/presenters";
+import { avatarAsPlan, readSpeech } from "@/lib/footage/speech";
+import { personPicture, placePicture, presenterClip, sceneClip, scenePicture } from "@/lib/footage/words";
 import { imageGate, readPicture, spendingAllowed, storePicture, type ImageGate } from "@/lib/images/image-access";
 import { imageCreditsOnAccount } from "@/lib/images/image-pricing";
 import { IMAGE_BUCKET, IMAGE_URL_TTL_SECONDS } from "@/lib/images/image-studio";
 import { bflKey, makePicture, pictureKeys, stand, theirs } from "@/lib/images/make-picture";
-import { paidPicture } from "@/lib/images/paid-picture";
+import { mediaCredits, paidPicture } from "@/lib/images/paid-picture";
 import { makeSteps, stepUsd } from "@/lib/images/picture-models";
 import { forModel } from "@/lib/images/picture-pixels";
 import { logApiError } from "@/lib/log-error";
@@ -42,9 +41,9 @@ import { getSiteUrl } from "@/lib/site-url";
  * pass what was approved for a film.
  */
 export const CLIP_FEATURE = "video_clip";
-export const TAKE_COLUMNS = "id, project_id, user_id, scene, rev, kind, status, mode, size, seconds, credits, path, created_at, started_at";
-export type TakeRow = { id: string; project_id: string; user_id: string; scene: string; rev: number; kind: "picture" | "clip"; status: TakeStatus; mode: ClipMode | null; size: ClipSize | null; seconds: number; credits: number; path: string | null; created_at: string; started_at: string | null; provider_url?: string | null; reservation_id?: string | null };
-export type ProjectRow = { id: string; user_id: string; kind: "video" | "film"; title: string; plan: unknown; created_at: string; updated_at: string };
+export const TAKE_COLUMNS = "id, project_id, user_id, scene, rev, kind, status, mode, size, seconds, ms, credits, path, created_at, started_at";
+export type TakeRow = { id: string; project_id: string; user_id: string; scene: string; rev: number; kind: "picture" | "clip" | "voice"; status: TakeStatus; mode: ClipMode | null; size: ClipSize | null; seconds: number; ms: number; credits: number; path: string | null; created_at: string; started_at: string | null; provider_url?: string | null; reservation_id?: string | null };
+export type ProjectRow = { id: string; user_id: string; kind: "video" | "film" | "avatar" | "voice" | "podcast"; title: string; plan: unknown; created_at: string; updated_at: string };
 
 const ALL = `${TAKE_COLUMNS}, provider_url, reservation_id`;
 /** At once, for one video: what the provider takes from an account without making it wait. */
@@ -56,16 +55,20 @@ const LARGEST_CLIP = 480 * 1024 * 1024;
 
 export const footageFolder = (userId: string, projectId: string) => `${userId}/footage/${projectId}`;
 export const ownPath = (userId: string) => (path: string) => path.startsWith(`${userId}/`) && !path.includes("..");
-export const planOf = (row: Pick<ProjectRow, "plan" | "user_id">): Plan | null => readPlan(row.plan, ownPath(row.user_id));
+/** What is to be made of a row. A presenter's lines are scenes here (lib/footage/speech.ts, avatarAsPlan). */
+export function planOf(row: Pick<ProjectRow, "plan" | "user_id" | "kind">): Plan | null {
+  if (row.kind !== "avatar") return readPlan(row.plan, ownPath(row.user_id));
+  const speech = readSpeech({ ...(row.plan as object), kind: "avatar" });
+  return speech ? avatarAsPlan(speech) : null;
+}
 export const clipsReady = () => Boolean(bflKey());
 
 export type FootageGate = ImageGate;
 export const footageGate = (user: User) => imageGate(user);
-/** One clip on this account: the formula every other charge has (lib/images/image-pricing.ts says why), under its own name. */
-export function clipCredits(gate: FootageGate, mode: ClipMode, size: ClipSize, seconds: number): number {
-  const config = resolvePricingConfig();
-  return creditsForRealCostOnAccount(usdToEur(clipUsd(mode, size, seconds), config), gate.plan, gate.packPriceEur, config, resolveMarginFor(CLIP_FEATURE, gate.plan?.slug ?? null, config).margin);
-}
+export const clipCredits = (gate: FootageGate, mode: ClipMode, size: ClipSize, seconds: number): number => mediaCredits(CLIP_FEATURE, clipUsd(mode, size, seconds), gate);
+/** A presenter saying a line: dearer by the second, because a picture and a voice are given with it. */
+export const talkingCredits = (gate: FootageGate, mode: ClipMode, size: ClipSize, seconds: number): number => mediaCredits(CLIP_FEATURE, talkingUsd(mode, size, seconds), gate);
+const costOf = (kind: ProjectRow["kind"]) => (kind === "avatar" ? { usd: talkingUsd, credits: talkingCredits } : { usd: clipUsd, credits: clipCredits });
 /** One draft picture, on this account: null when no provider's key is set. */
 export function pictureCredits(gate: FootageGate): number | null {
   const steps = makeSteps("draft", pictureKeys());
@@ -96,7 +99,7 @@ export async function ask(project: ProjectRow, plan: Plan, gate: FootageGate, wa
       const base = { project_id: project.id, user_id: project.user_id, scene: w.scene, rev: w.rev, kind: w.kind };
       if (own) return { ...base, status: "ready", path: own, credits: 0, seconds: 0, mode: null, size: null };
       return w.kind === "clip"
-        ? { ...base, status: "waiting", path: null, mode: plan.mode, size: plan.size, seconds: w.seconds, credits: clipCredits(gate, plan.mode, plan.size, w.seconds) }
+        ? { ...base, status: "waiting", path: null, mode: plan.mode, size: plan.size, seconds: w.seconds, credits: costOf(project.kind).credits(gate, plan.mode, plan.size, w.seconds) }
         : { ...base, status: "waiting", path: null, mode: null, size: null, seconds: 0, credits: perPicture };
     });
   if (list.length === 0) return true;
@@ -124,7 +127,7 @@ async function rowsOf(projectId: string): Promise<TakeRow[]> {
   if (error) throw error;
   return (data ?? []) as TakeRow[];
 }
-const asTake = (r: TakeRow): Take => ({ id: r.id, scene: r.scene, rev: r.rev, kind: r.kind, status: r.status, mode: r.mode, size: r.size, seconds: r.seconds, credits: r.credits, url: null, createdAt: r.created_at });
+const asTake = (r: TakeRow): Take => ({ id: r.id, scene: r.scene, rev: r.rev, kind: r.kind, status: r.status, mode: r.mode, size: r.size, seconds: r.seconds, ms: r.ms, credits: r.credits, url: null, createdAt: r.created_at });
 const readyPicture = (rows: readonly TakeRow[], target: { id: string; rev: number }) => rows.find((r) => r.id === stateOf(target, rows.map(asTake)).picture?.id) ?? null;
 
 /** The pictures that go with a scene's: its people, its place, and the first scene, so that all of them are of one world. */
@@ -172,12 +175,15 @@ export function isTheirCall(takeId: string, given: string | null): boolean {
 /** Asks for one clip. The scene's approved picture is its first frame. */
 async function startClip(user: User, gate: FootageGate, project: ProjectRow, plan: Plan, row: TakeRow, rows: readonly TakeRow[]): Promise<void> {
   const scene = plan.scenes.find((s) => s.id === row.scene);
-  const opening = scene ? readyPicture(rows, scene) : null;
-  const picture = opening?.path ? await readPicture(opening.path) : null;
-  if (!scene || !picture || !row.mode || !row.size) { await end(row.id, "failed", "no_picture"); return; }
+  const speech = project.kind === "avatar" ? readSpeech({ ...(project.plan as object), kind: "avatar" }) : null;
+  const line = speech?.lines.find((l) => l.id === row.scene);
+  const spoken = line ? rows.find((r) => r.kind === "voice" && r.scene === line.id && r.rev === line.rev && r.status === "ready") : undefined;
+  const opening = speech?.avatar ? await presenterPath(speech.avatar) : scene ? (readyPicture(rows, scene)?.path ?? null) : null;
+  const [picture, voice] = await Promise.all([opening ? readPicture(opening) : null, spoken?.path ? readPicture(spoken.path) : null]);
+  if (!scene || !picture || (speech && !voice) || !row.mode || !row.size) { await end(row.id, "failed", "no_picture"); return; }
   const spend = await spendingAllowed(user, gate, CLIP_FEATURE, fingerprintRequest(`${project.id}:${row.scene}:${row.rev}:${row.id}`, CLIP_FEATURE));
   if (spend instanceof NextResponse) { await end(row.id, "failed", "rate_limited"); return; }
-  const price = clipCredits(gate, row.mode, row.size, row.seconds);
+  const price = costOf(project.kind).credits(gate, row.mode, row.size, row.seconds);
   let reservation = "";
   if (!spend.bypass && gate.plan) {
     const held = (await hasEnoughCredits(user.id, price, gate.plan)).ok ? await reserveCredits(user.id, price, CLIP_FEATURE, { project: project.id, scene: row.scene }) : null;
@@ -188,8 +194,9 @@ async function startClip(user: User, gate: FootageGate, project: ProjectRow, pla
     const small = await forModel(picture.data, 1920);
     const site = getSiteUrl();
     const body = JSON.stringify({
-      prompt: sceneClip(plan, scene),
-      start_frame: small.data.toString("base64"),
+      ...(voice
+        ? { prompt: presenterClip(scene.says), references: [{ type: "image", base64: small.data.toString("base64") }, { type: "audio", base64: `data:audio/mpeg;base64,${voice.data.toString("base64")}` }] }
+        : { prompt: sceneClip(plan, scene), start_frame: small.data.toString("base64") }),
       mode: PROVIDER_MODE[row.mode],
       resolution: PROVIDER_SIZE[row.size],
       aspect_ratio: PROVIDER_RATIO[plan.ratio],
@@ -219,7 +226,7 @@ async function startClip(user: User, gate: FootageGate, project: ProjectRow, pla
 }
 
 /** Looks at one clip that is being made, and keeps and charges it when it is there. */
-async function look(user: User, gate: FootageGate, row: TakeRow): Promise<void> {
+async function look(user: User, gate: FootageGate, row: TakeRow, kind: ProjectRow["kind"]): Promise<void> {
   const local = stand(process.env.BFL_TEST_BASE);
   const at = theirs(row.provider_url, local);
   const age = Date.now() - new Date(row.started_at ?? row.created_at).getTime();
@@ -256,7 +263,7 @@ async function look(user: User, gate: FootageGate, row: TakeRow): Promise<void> 
   // READY FIRST, CHARGED AFTER: a turn cut short between the two leaves a clip that was not charged, never one charged twice.
   if (!(await take(row.id, ["storing"], { status: "ready", path, provider_url: null, finished_at: new Date().toISOString() }))) return;
   const costs = new CostAccumulator();
-  costs.recordExternal("generation", { provider: "black-forest-labs", usdCost: clipUsd(row.mode ?? "normal", row.size ?? "720p", row.seconds), units: row.seconds, unit: "second" });
+  costs.recordExternal("generation", { provider: "black-forest-labs", usdCost: costOf(kind).usd(row.mode ?? "normal", row.size ?? "720p", row.seconds), units: row.seconds, unit: "second" });
   const { isAdmin } = gate;
   const isBeta = await hasActiveBetaBypass(user);
   const bypass = isAdmin || isBeta;
@@ -280,7 +287,7 @@ export async function round(user: User, project: ProjectRow, { pictures }: { pic
   const old = (r: TakeRow, ms: number) => Date.now() - new Date(r.started_at ?? r.created_at).getTime() > ms;
   await Promise.all(rows.filter((r) => r.status === "storing" && old(r, 10 * 60_000)).map((r) => take(r.id, ["storing"], { status: "working" })));
   await Promise.all(rows.filter((r) => r.kind === "picture" && r.status === "working" && old(r, 6 * 60_000)).map((r) => end(r.id, "failed", "took_too_long")));
-  await Promise.all(rows.filter((r) => r.kind === "clip" && r.status === "working").map((r) => look(user, gate, r).catch((err) => logApiError("footage", err, { stage: "look" }))));
+  await Promise.all(rows.filter((r) => r.kind === "clip" && r.status === "working").map((r) => look(user, gate, r, project.kind).catch((err) => logApiError("footage", err, { stage: "look" }))));
 
   if (plan.paused) return;
   rows = await rowsOf(project.id);
@@ -339,7 +346,7 @@ export async function signed(paths: readonly string[]): Promise<Map<string, stri
   return out;
 }
 /** The plan and its takes as the page draws them: for each thing the newest few, every one that is ready with its address. */
-export async function show(project: ProjectRow): Promise<{ id: string; kind: "video" | "film"; title: string; plan: Plan; takes: Take[]; /** What its clips have cost so far, the ones made over again with them. */ spent: number; updatedAt: string } | null> {
+export async function show(project: ProjectRow): Promise<{ id: string; kind: ProjectRow["kind"]; title: string; plan: Plan; takes: Take[]; /** What its clips have cost so far, the ones made over again with them. */ spent: number; updatedAt: string } | null> {
   const plan = planOf(project);
   if (!plan) return null;
   const rows = await rowsOf(project.id);

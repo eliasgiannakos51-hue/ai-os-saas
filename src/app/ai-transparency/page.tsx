@@ -141,7 +141,7 @@ export default function AiTransparencyPage() {
         <p>
           <strong>Speech is the one place a second company takes part.</strong> When you use
           voice or upload a meeting recording, the audio is sent to OpenAI to be turned into
-          text, and when you ask for text to be read aloud, it is sent to ElevenLabs. Neither
+          text, and when you ask for text to be read aloud, or write a voice-over, it is sent to ElevenLabs. Neither
           is called for anything else, and neither is called on a deployment where the
           operator has not configured it. A meeting recording is held in memory for that one
           request and is not stored by Ionexa.

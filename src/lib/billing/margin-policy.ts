@@ -307,6 +307,9 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   footageVideo: "footage_write",
   footageFilm: "footage_write",
   footageChange: "footage_write",
+  // What is said in Audio, written; the voices themselves are charged as speech (lib/footage/speak.ts).
+  speechWrite: "speech_write",
+  speechChange: "speech_write",
   // Personal emails to a list IOWork opens in the computer's mail app.
   ioworkEmails: "iowork_emails",
   // A PDF download translated into another language: its own feature so

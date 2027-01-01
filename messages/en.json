@@ -7366,6 +7366,129 @@
           "c": "A lighthouse keeper finds a letter in a bottle"
         }
       }
+    },
+    "speech": {
+      "credits": "{count, plural, one {# credit} other {# credits}}",
+      "seconds": "{count} sec",
+      "minutes": "{count, plural, one {# minute} other {# minutes}}",
+      "play": "Play",
+      "pause": "Pause",
+      "seek": "Where in the sound",
+      "delete": "Delete",
+      "deleteConfirm": "Delete it, with everything that was spoken?",
+      "download": "Download {format}",
+      "toEditing": "Send to Editing",
+      "marked": "Marked as AI-made inside the file.",
+      "new": "New",
+      "length": "Length",
+      "file": "File",
+      "exact": "My own text, as it is",
+      "paid": "done",
+      "priceOf": "To speak it, {time}",
+      "notYet": "Not spoken yet. Read the lines, change what you want, then press the white button.",
+      "unspoken": "changed",
+      "script": "Script · {count, plural, one {# line} other {# lines}}",
+      "lineN": "Line {n}",
+      "wordsOf": "The words of line {n}",
+      "typeIt": "Type it yourself",
+      "sayExactly": "What it should say, word for word…",
+      "giveTo": "Give it to {name}",
+      "removeLine": "Take it out",
+      "speak": "Make the voice · {count, plural, one {# line} other {# lines}} · {price}",
+      "spoken": "It is spoken. Press play.",
+      "partly": "{made} of {asked} lines were spoken. The rest were not charged.",
+      "written": "It is ready to read.",
+      "changed": "It is changed.",
+      "change": "What should change?",
+      "kind": {
+        "title": "Kind",
+        "voice": "Voice-over",
+        "podcast": "Podcast",
+        "other": "Music, effects, clean up",
+        "avatar": "Filmed presenter",
+        "drawn": "Drawn presenter",
+        "clean": "Clean up"
+      },
+      "style": {
+        "title": "Style",
+        "calm": "Calm",
+        "lively": "Lively",
+        "formal": "Formal"
+      },
+      "voices": {
+        "title": "Voices",
+        "only": "Ready-made voices only. Press play to hear one.",
+        "nth": "Voice {n}",
+        "hear": "Hear {name}",
+        "female": "woman",
+        "male": "man"
+      },
+      "heading": "What should be said?",
+      "why": "Say what it is for, and read every line before it is spoken.",
+      "whyPodcast": "Two people talk about what you say. You read every line before it is spoken.",
+      "whyExact": "Paste your text. It is read exactly as you wrote it, and writing nothing costs nothing.",
+      "placeholder": "A voice-over for…",
+      "placeholderPodcast": "A podcast about…",
+      "paste": "Paste the text to be read…",
+      "examples": {
+        "a": "A welcome for my bakery, warm and short",
+        "b": "The opening of a video about hiking in spring",
+        "c": "A phone greeting for a dental practice",
+        "pa": "How sourdough bread is made, for beginners",
+        "pb": "Three ways to sleep better tonight",
+        "pc": "What changed in our town this year"
+      },
+      "working": {
+        "write": "Writing it…",
+        "change": "Changing it…",
+        "speak": "Speaking it…",
+        "file": "Putting it together… {percent}%"
+      },
+      "errors": {
+        "tooShort": "Say a little more about it.",
+        "tooLong": "That is too long. Up to {limit} characters.",
+        "credits": "Not enough credits for this.",
+        "busy": "Too many at once. Try again in a little while.",
+        "notConfigured": "There are no voices connected yet.",
+        "refused": "The maker declined it. Change what it says.",
+        "price": "The price is now {count, plural, one {# credit} other {# credits}}. Press again if you agree.",
+        "voiceGone": "One of these voices is not available any more. Choose another.",
+        "unavailable": "The maker is not answering. Nothing was charged.",
+        "failed": "Something went wrong. Nothing was lost.",
+        "offline": "No connection. Try again."
+      },
+      "avatar": {
+        "heading": "What should your presenter say?",
+        "why": "An invented presenter says your words to the camera. You hear the voice before you pay for the video.",
+        "placeholder": "A welcome for my site…",
+        "examples": {
+          "a": "A welcome for the site of my bakery",
+          "b": "What is new in our shop this month",
+          "c": "How to book an appointment, in thirty seconds"
+        },
+        "presenter": "Presenter · ready-made only",
+        "nth": "Presenter {n}",
+        "backdrop": "Background",
+        "backdrops": {
+          "shop": "Small shop",
+          "plain": "Plain",
+          "office": "Office",
+          "kitchen": "Kitchen"
+        },
+        "ratio": "Ratio",
+        "quality": "Quality and resolution",
+        "normal": "Normal",
+        "high": "High",
+        "priceFilm": "To film it",
+        "afterVoice": "after the voice",
+        "make": "Make video · {price}",
+        "filming": "Filming. You can close the page.",
+        "making": "Filming…",
+        "failed": "It did not work. Nothing was charged.",
+        "underway": "Filming · {done} / {count}",
+        "download": "Download video",
+        "facts": "{time} · {ratio}"
+      }
     }
   },
   "module": {

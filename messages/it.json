@@ -7366,6 +7366,129 @@
           "c": "Un guardiano del faro trova una lettera in una bottiglia"
         }
       }
+    },
+    "speech": {
+      "credits": "{count, plural, one {# credito} other {# crediti}}",
+      "seconds": "{count} s",
+      "minutes": "{count, plural, one {# minuto} other {# minuti}}",
+      "play": "Riproduci",
+      "pause": "Metti in pausa",
+      "seek": "Punto dell’audio",
+      "delete": "Elimina",
+      "deleteConfirm": "Eliminarlo, con tutto ciò che è stato detto?",
+      "download": "Scarica {format}",
+      "toEditing": "Invia a Editing",
+      "marked": "Segnato come fatto con l’IA dentro il file.",
+      "new": "Nuovo",
+      "length": "Durata",
+      "file": "Formato del file",
+      "exact": "Il mio testo, così com’è",
+      "paid": "fatto",
+      "priceOf": "Per dirlo, {time}",
+      "notYet": "Non ancora detto. Leggi le righe, cambia ciò che vuoi e poi premi il tasto bianco.",
+      "unspoken": "cambiata",
+      "script": "Testo · {count, plural, one {# riga} other {# righe}}",
+      "lineN": "Riga {n}",
+      "wordsOf": "Le parole della riga {n}",
+      "typeIt": "Scrivila tu",
+      "sayExactly": "Che cosa deve dire, parola per parola…",
+      "giveTo": "Falla dire a {name}",
+      "removeLine": "Toglila",
+      "speak": "Crea la voce · {count, plural, one {# riga} other {# righe}} · {price}",
+      "spoken": "È stato detto. Premi riproduci.",
+      "partly": "Sono state dette {made} righe su {asked}. Le altre non sono state addebitate.",
+      "written": "È pronto da leggere.",
+      "changed": "È cambiato.",
+      "change": "Che cosa deve cambiare?",
+      "kind": {
+        "title": "Tipo",
+        "voice": "Voce narrante",
+        "podcast": "Podcast a due",
+        "other": "Musica, effetti, pulizia",
+        "avatar": "Presentatore filmato",
+        "drawn": "Presentatore disegnato",
+        "clean": "Pulizia"
+      },
+      "style": {
+        "title": "Stile",
+        "calm": "Calmo",
+        "lively": "Vivace",
+        "formal": "Formale"
+      },
+      "voices": {
+        "title": "Voci",
+        "only": "Solo voci già pronte. Premi riproduci per sentirne una.",
+        "nth": "Voce {n}",
+        "hear": "Ascolta {name}",
+        "female": "donna",
+        "male": "uomo"
+      },
+      "heading": "Che cosa si deve sentire?",
+      "why": "Di’ a che cosa serve e leggi ogni riga prima che venga detta.",
+      "whyPodcast": "Due persone parlano di ciò che dici. Leggi ogni riga prima che venga detta.",
+      "whyExact": "Incolla il tuo testo. Viene letto esattamente come l’hai scritto e la scrittura non si paga.",
+      "placeholder": "Una voce narrante per…",
+      "placeholderPodcast": "Un podcast su…",
+      "paste": "Incolla il testo da leggere…",
+      "examples": {
+        "a": "Un benvenuto per il mio forno, caldo e breve",
+        "b": "L’inizio di un video sulle camminate in primavera",
+        "c": "Un saluto telefonico per uno studio dentistico",
+        "pa": "Come si fa il pane a lievitazione naturale, per principianti",
+        "pb": "Tre modi per dormire meglio stanotte",
+        "pc": "Che cosa è cambiato quest’anno nella nostra città"
+      },
+      "working": {
+        "write": "Lo scrivo…",
+        "change": "Lo cambio…",
+        "speak": "Lo sta dicendo…",
+        "file": "Lo unisco… {percent}%"
+      },
+      "errors": {
+        "tooShort": "Dimmi qualcosa in più.",
+        "tooLong": "È troppo lungo. Fino a {limit} caratteri.",
+        "credits": "I crediti non bastano per questo.",
+        "busy": "Troppe richieste insieme. Riprova tra poco.",
+        "notConfigured": "Non ci sono ancora voci collegate.",
+        "refused": "Il fornitore l’ha rifiutato. Cambia ciò che dice.",
+        "price": "Il prezzo ora è {count, plural, one {# credito} other {# crediti}}. Premi di nuovo se sei d’accordo.",
+        "voiceGone": "Una di queste voci non esiste più. Scegline un’altra.",
+        "unavailable": "Il fornitore non risponde. Non è stato addebitato nulla.",
+        "failed": "Qualcosa è andato storto. Non si è perso nulla.",
+        "offline": "Nessuna connessione. Riprova."
+      },
+      "avatar": {
+        "heading": "Che cosa deve dire il tuo presentatore?",
+        "why": "Un presentatore inventato dice le tue parole davanti alla telecamera. Senti la voce prima di pagare il video.",
+        "placeholder": "Un benvenuto per il mio sito…",
+        "examples": {
+          "a": "Un benvenuto per il sito del mio forno",
+          "b": "Le novità del nostro negozio questo mese",
+          "c": "Come prenotare un appuntamento, in trenta secondi"
+        },
+        "presenter": "Presentatore · solo già pronti",
+        "nth": "Presentatore {n}",
+        "backdrop": "Sfondo",
+        "backdrops": {
+          "shop": "Piccolo negozio",
+          "plain": "Semplice",
+          "office": "Ufficio",
+          "kitchen": "Cucina"
+        },
+        "ratio": "Proporzioni",
+        "quality": "Qualità e risoluzione",
+        "normal": "Normale",
+        "high": "Alta",
+        "priceFilm": "Per le riprese",
+        "afterVoice": "dopo la voce",
+        "make": "Crea il video · {price}",
+        "filming": "Riprese in corso. Puoi chiudere la pagina.",
+        "making": "Riprese in corso…",
+        "failed": "Non è riuscito. Non è stato addebitato nulla.",
+        "underway": "Riprese · {done} / {count}",
+        "download": "Scarica il video",
+        "facts": "{time} in {ratio}"
+      }
     }
   },
   "module": {

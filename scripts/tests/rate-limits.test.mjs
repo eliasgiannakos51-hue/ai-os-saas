@@ -274,6 +274,11 @@ console.log("== 6. which routes can reach a provider call, and what bounds them 
   const ALLOWED = new Map([
     [path.join("images", "[id]", "change"), "asks checkAiCallAllowed two calls down: paidPicture (lib/images/paid-picture.ts) begins with spendingAllowed (lib/images/image-access.ts), and nothing is made before it answers; scripts/tests/image-stage.test.mjs holds that order"],
     ["footage", "the writing goes through chargedStep (lib/billing/charged-step.ts), which asks checkAiCallAllowed first, two calls down in lib/footage/write.ts; each picture and clip asks it again in lib/footage/make.ts (spendingAllowed)"],
+    ["speech", "the writing is a chargedStep two calls down (lib/footage/speak.ts writeSpeech), which asks checkAiCallAllowed first; text read as it is written reaches no provider here"],
+    [path.join("speech", "[id]", "change"), "the same two calls down: changeSpeech is a chargedStep, and speaking the changed line begins with spendingAllowed (lib/images/paid-picture.ts)"],
+    [path.join("speech", "[id]", "speak"), "speak (lib/footage/speak.ts) goes through paidPicture, which begins with spendingAllowed (lib/images/image-access.ts), and nothing is spoken before it answers; scripts/tests/speech.test.mjs"],
+    [path.join("speech", "[id]", "film"), "each clip asks spendingAllowed in lib/footage/make.ts startClip before the provider is asked; scripts/tests/footage.test.mjs holds that order"],
+    [path.join("speech", "[id]"), "GET looks at clips that were asked and held for, and starts a waiting one through the same startClip; the others are the person's own row"],
     [path.join("footage", "[id]", "change"), "the same two calls down: changeFootage in lib/footage/write.ts is a chargedStep"],
     ["cron/agent-batches", "cron: CRON_SECRET, fires on a schedule, not on demand"],
     ["cron/automation-flows", "cron: CRON_SECRET, fires on a schedule, not on demand; every AI box it runs passes checkAiCallAllowed in lib/automations/runner.ts"],

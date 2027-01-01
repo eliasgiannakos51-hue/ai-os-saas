@@ -68,3 +68,7 @@
 
 - ElevenLabs: `src/lib/voice/voice-pricing.ts` (ήδη στο repo) και developer.puter.com/tutorials/elevenlabs-api-pricing (τρίτος, συμφωνεί στο μοντέλο ποιότητας ~$0,10).
 - OpenAI `tts-1-hd`: techsy.io σύγκριση παρόχων (τρίτος, αποδίδεται σε επίσημη σελίδα Ιουλίου 2026) — να επιβεβαιωθεί στο openai.com/api/pricing.
+
+## 2027-01-04: τι χρησιμοποιεί το Audio
+
+ElevenLabs `eleven_v4` ($0,08 οι 1.000 χαρακτήρες, πάνω από 90 γλώσσες· elevenlabs.io/pricing/api, 2027-01-01), με το `ELEVENLABS_API_KEY` που υπάρχει. Μόνο οι έτοιμες φωνές του παρόχου (`category: premade`), ζητημένες από τον λογαριασμό κάθε φορά (`src/lib/footage/voices.ts`). Το μοντέλο δεν έχει ρύθμιση ταχύτητας. Δεύτερος πάροχος δεν μπήκε: μια φωνή που αλλάζει στη μέση ενός podcast είναι χειρότερη από ένα «δοκίμασε ξανά», και ό,τι δεν ειπώθηκε δεν χρεώνεται.

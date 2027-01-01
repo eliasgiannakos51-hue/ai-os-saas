@@ -14,6 +14,12 @@ export const CLIP_USD_PER_SECOND: Record<ClipMode, Record<ClipSize, number>> = {
   normal: { "720p": 0.1, "1080p": 0.2, "2K": 0.26, "4K": 0.39 },
   high: { "720p": 0.12, "1080p": 0.22, "2K": 0.28, "4K": 0.41 },
 };
+/** With pictures or sound given to it (a presenter and the line to say), a second costs a little more. */
+export const REFERENCE_USD_PER_SECOND: Record<ClipMode, Record<ClipSize, number>> = {
+  normal: { "720p": 0.11, "1080p": 0.21, "2K": 0.28, "4K": 0.42 },
+  high: { "720p": 0.13, "1080p": 0.23, "2K": 0.3, "4K": 0.44 },
+};
+export const talkingUsd = (mode: ClipMode, size: ClipSize, seconds: number) => Math.round(REFERENCE_USD_PER_SECOND[mode][size] * seconds * 1e6) / 1e6;
 export const clipUsd = (mode: ClipMode, size: ClipSize, seconds: number) => Math.round(CLIP_USD_PER_SECOND[mode][size] * seconds * 1e6) / 1e6;
 
 export const PROVIDER_SIZE: Record<ClipSize, string> = { "720p": "hd", "1080p": "fhd", "2K": "qhd", "4K": "uhd" };

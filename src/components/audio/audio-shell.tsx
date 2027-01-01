@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Download, Music, Mic, Sparkles, Wand2, Play, Square } from "lucide-react";
 import { ToolShell, OPTION, type ShellTurn } from "@/components/shell/tool-shell";
@@ -29,7 +29,7 @@ type Result = { title: string; url: string; seconds: number; note: string; name:
  *  - Clean a recording: the file never leaves the device; filtered, gated,
  *    normalised, or the centre cancelled for karaoke.
  */
-export function AudioShell() {
+export function AudioShell({ leading }: { /** The way back to the voices, on the approved screen (components/audio/audio-stage.tsx). */ leading?: ReactNode } = {}) {
   const t = useTranslations("dashboard.audio");
   const tNames = useTranslations("dashboard.tools.names");
   const locale = useLocale();
@@ -237,6 +237,7 @@ export function AudioShell() {
   return (
     <ToolShell
       name={tNames("audio")}
+      help={leading}
       turns={turns}
       placeholder={placeholder[mode]}
       sending={running}

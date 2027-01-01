@@ -645,6 +645,26 @@ body {
     @apply relative block w-full overflow-hidden rounded-item bg-panel text-start transition-opacity duration-150 aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-workspace;
   }
   .film-shot[data-state="making"] { outline: 1px dashed rgb(var(--foreground)); }
+  /* AUDIO AND AVATARS (docs/design/approved/19-Audio.png, 18-Avatars.png; components/audio, components/avatars). */
+  .pick-select { /* an option in the field: as wide as what is chosen, not as the longest it could be */
+    @apply max-w-[9.5rem] appearance-none truncate bg-transparent pe-4 text-foreground outline-none;
+    field-sizing: content;
+  }
+  .voice-row { /* .voice: a voice, a press to hear it, and the others */
+    @apply flex min-h-[46px] w-full items-center gap-2.5 rounded-card px-2.5;
+    border: 1px solid rgb(var(--divider));
+  }
+  .speech-player { /* .wave: the press, the shape of the sound, the time */
+    @apply flex min-h-[70px] w-full items-center gap-4 rounded-card bg-panel px-4 py-3;
+    border: 1px solid rgb(var(--divider));
+  }
+  .speech-play {
+    @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-button text-button-ink transition-opacity duration-150 hover:opacity-90;
+  }
+  .speech-line { /* .line: who, what, when */
+    @apply flex w-full items-baseline gap-4 rounded-card px-3 py-3 text-[15px] leading-relaxed text-body transition-colors duration-150 hover:bg-panel
+           aria-pressed:bg-panel aria-pressed:text-foreground aria-pressed:ring-2 aria-pressed:ring-foreground aria-[current=true]:text-foreground;
+  }
   .image-toolbox { /* what the open tool asks, under the picture */
     @apply flex w-full max-w-xl flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-card bg-panel px-4 py-3 text-[13px];
   }

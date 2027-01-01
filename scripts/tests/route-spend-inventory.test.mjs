@@ -234,6 +234,10 @@ checkTrue(
 //               removes them is the filter that removes real ones.
 // ---------------------------------------------------------------------
 const DECLARED = {
+  // --- made once for everybody, and kept ---
+  "speech/presenters/[id]": { bound: "limited", scope: "presenter_view", why: "one of six ready-made presenters before one of four places in three shapes: drawn the first time anybody needs it and kept in shared/presenters, seventy-two pictures in all and then never again (lib/footage/presenters.ts); after that it reads and makes small a picture that is there" },
+  "speech/voices/[id]": { bound: "limited", scope: "speech_sample", why: "a few words in a ready-made voice, spoken once for each voice and language and kept in shared/voices for everybody (lib/footage/voices.ts sampleOf); a voice that is not in the provider's list is not spoken with" },
+  "speech/voices": { bound: "limited", scope: "speech_voices", why: "the provider's list of ready-made voices, a GET that generates nothing and is kept in memory for an hour" },
   // --- free because it was already paid for, bounded so it stays free ---
   "mission/[id]/pdf": { bound: "limited", scope: "document_export", why: "a plan already paid for, re-rendered; lib/export-guard.ts" },
   "research/[id]/pdf": { bound: "limited", scope: "document_export", why: "a report already paid for, re-rendered; lib/export-guard.ts" },
@@ -495,6 +499,10 @@ const CONTINUES_SOMEBODY_ELSES_HOLD = {
   "websites/generate": {
     bound: "affordability_then_process",
     why: "it queues rather than generates: the model call and the hold both live in /api/websites/generate/process, against the SAME estimate this route computes. What stops a loop here is hasEnoughCredits — an account that cannot afford the generation is refused before the row is written, so the queue cannot outrun the balance.",
+  },
+  "speech/[id]": {
+    bound: "take_claim",
+    why: "the same as footage/[id] below, for a presenter's clips: GET looks at the ones that are being made, each moved on by a conditional UPDATE (lib/footage/make.ts, take), and starts a waiting one only through startClip, which reserves. PATCH writes the person's own plan, free, and DELETE removes it with its files.",
   },
   "footage/[id]": {
     bound: "take_claim",

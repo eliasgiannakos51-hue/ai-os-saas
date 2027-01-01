@@ -247,7 +247,14 @@ async function open(origin, device, locale = "el") {
   async function press(locator) {
     await locator.evaluate((e) => e.scrollIntoView({ block: "center" }));
     if (!cdp) return locator.click();
-    const box = await locator.boundingBox();
+    // Pressed once it stands still: on a phone the history column is still sliding away.
+    let box = await locator.boundingBox();
+    for (let i = 0; i < 20; i++) {
+      await page.waitForTimeout(60);
+      const now = await locator.boundingBox();
+      if (now && box && now.x === box.x && now.y === box.y && (await locator.evaluate((e, b) => e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)), now))) break;
+      box = now;
+    }
     const x = box.x + box.width / 2, y = box.y + box.height / 2;
     await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
     await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
@@ -321,7 +328,8 @@ try {
   }
   // The owner's account: not charged, so the deck is walked without the
   // credit machinery. CHARGED is the same build for an ordinary account.
-  const ON = await start({ ...base, ADMIN_EMAILS: MOCK_USER.email, TEST_ACCOUNT_EMAILS: MOCK_USER.email });
+  // A co-admin, not the owner: the owner sees every switch on, and this file is about the screen of before.
+  const ON = await start({ ...base, ADMIN_EMAILS: `boss@example.com,${MOCK_USER.email}`, TEST_ACCOUNT_EMAILS: MOCK_USER.email });
   const CHARGED = await start({ ...base, TEST_ACCOUNT_EMAILS: MOCK_USER.email });
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium" });
 
@@ -340,7 +348,8 @@ try {
     // THE [◧] HISTORY COLUMN (Batch 1, 2026-10-21), not the old option.
     await press(page.locator('[data-testid="tool-shell-history-toggle"]'));
     check("a new account's history is empty, and says so", (await page.locator('[data-testid="shell-history-column"]').innerText()).includes(EL_SHELL.history.empty));
-    await press(page.locator('[data-testid="tool-shell-history-toggle"]'));
+    // On a phone the open column lies over its own button: it is closed by the strip beside it.
+    if (device.touch) await page.mouse.click(device.viewport.width - 6, 400); else await press(page.locator(`[data-testid="tool-shell-history-toggle"]`));
 
     const uploadsBefore = asked.uploads;
     await giveFile(page, press, { name: "πωλήσεις.xlsx", mimeType: XLSX_TYPE, buffer: SALES_EL });
@@ -380,7 +389,8 @@ try {
     check("an edit of the chart slide shows the model the deck's chart by its number", /chart: 1/.test(editAsked) && editAsked.includes("Νάξος: 2700.8"));
     const after = store.ai_presentations.at(-1)?.slides?.slides?.[1];
     check("...and the slide changed its words and kept the file's numbers", after?.title === "Πρώτη η Νάξος" && JSON.stringify(after?.chart?.points.map((p) => [p.label, p.value])) === JSON.stringify(ISLANDS), JSON.stringify(after));
-    if (device.touch) await press(page.locator('[data-testid="tool-shell-card"]').last());
+    // A change opens the deck again by itself on a phone: its card is then under it, and a press there lands on the deck.
+    if (device.touch && !(await page.locator('[data-testid="tool-shell-back"]').isVisible())) await press(page.locator('[data-testid="tool-shell-card"]').last());
     if (device.touch) {
       check("on the phone the deck covers the conversation, and goes back with one press", (await page.locator('[data-testid="tool-shell-back"]').isVisible()));
     }

@@ -7,6 +7,9 @@ import { UNSPLASH_HOME_URL, withUnsplashUtm } from "@/lib/website-image-placehol
 import type { Deck, Slide, SlideChart } from "@/lib/presentations/deck";
 import { chartShapes, formatChartValue } from "@/lib/presentations/chart-geometry";
 import type { LoadedImage } from "@/lib/presentations/images";
+import { THEME_COLOURS, type DeckTheme } from "@/lib/presentations/themes";
+import { truncate } from "@/lib/text/truncate";
+import { CREDIT_BOX, layoutSlide, tallestPoint } from "@/lib/presentations/layout";
 
 /**
  * THE SECOND PAGE SHAPE THIS APP DRAWS, AND WHY IT IS NOT THE FIRST.
@@ -80,9 +83,17 @@ function Credit({ slide, styles, align }: { slide: Slide; styles: Sheet; align: 
   if (!slide.image || slide.image.kind !== "unsplash") return null;
   return (
     <Text style={[styles.credit, { textAlign: align, marginTop: 4 }]}>
-      Photo by <Link src={withUnsplashUtm(slide.image.photographerUrl)}>{slide.image.photographerName}</Link> on{" "}
-      <Link src={UNSPLASH_HOME_URL}>Unsplash</Link>
+      <CreditWords image={slide.image} />
     </Text>
+  );
+}
+
+/** Whose photo it is, as Unsplash asks for it: the same words in the old layout and in the laid-out one. */
+function CreditWords({ image }: { image: { photographerUrl: string; photographerName: string } }) {
+  return (
+    <>
+      Photo by <Link src={withUnsplashUtm(image.photographerUrl)}>{image.photographerName}</Link> on <Link src={UNSPLASH_HOME_URL}>Unsplash</Link>
+    </>
   );
 }
 
@@ -241,6 +252,97 @@ function SlidePage({
   );
 }
 
+/**
+ * A SLIDE OF A DECK THAT HAS COLOURS: the boxes the screen and the .pptx draw
+ * (lib/presentations/layout.ts), in points. Its speaker notes are not printed
+ * on it: they are what the speaker says, and this is the page the room gets.
+ */
+function LaidOutPage({ deck, index, theme, image, fontFamily, rtl, sourceText }: { deck: Deck; index: number; theme: DeckTheme; image: LoadedImage | undefined; fontFamily: string[]; rtl: boolean; sourceText: (chart: SlideChart) => string }) {
+  const slide = deck.slides[index];
+  const c = THEME_COLOURS[theme];
+  const tones = { ink: `#${c.ink}`, body: `#${c.body}`, muted: `#${c.muted}`, photo: "#ffffff", photoMuted: "#e5e7eb" };
+  const align = rtl ? ("right" as const) : ("left" as const);
+  return (
+    <Page size={[PAGE_W, PAGE_H]} style={{ fontFamily, backgroundColor: `#${c.ground}` }}>
+      {layoutSlide(deck, index, { rtl, hasImage: Boolean(image), source: slide.chart ? sourceText(slide.chart) : undefined }).map((box, i) => {
+        const at = { position: "absolute" as const, left: box.x * 72, top: box.y * 72, width: box.w * 72, height: box.h * 72 };
+        if (box.kind === "image") return image ? <PdfImage key={i} src={imageSrc(image)} style={{ ...at, objectFit: "cover" }} /> : null;
+        if (box.kind === "band") return <View key={i} style={{ ...at, backgroundColor: "#000000", opacity: 0.62 }} />;
+        if (box.kind === "bar") return <View key={i} style={{ ...at, backgroundColor: `#${c.accent}` }} />;
+        if (box.kind === "chart") return slide.chart ? <View key={i} style={at}><LaidOutChart chart={slide.chart} width={box.w * 72} height={box.h * 72} theme={theme} fontFamily={fontFamily} locale={deck.locale} /></View> : null;
+        const type = { fontFamily, fontSize: box.size, lineHeight: 1.2, color: tones[box.tone], textAlign: align, fontWeight: box.bold ? (700 as const) : (400 as const), ...(box.italic ? { fontStyle: "italic" as const } : {}) };
+        return (
+          <View key={i} style={{ ...at, justifyContent: box.valign === "middle" ? "center" : box.valign === "bottom" ? "flex-end" : "flex-start" }}>
+            {box.lines.map((line, n) =>
+              box.bulleted ? (
+                <View key={n} style={{ flexDirection: rtl ? "row-reverse" : "row", marginBottom: n < box.lines.length - 1 ? box.size * 0.42 : 0 }}>
+                  <Text style={{ ...type, width: box.size * 1.35, color: `#${c.accent}` }}>•</Text>
+                  <Text style={{ ...type, flex: 1 }}>{wrap(line, box.w * 72 - box.size * 1.35, box.size)}</Text>
+                </View>
+              ) : (
+                <Text key={n} style={type}>{wrap(line, box.w * 72, box.size)}</Text>
+              )
+            )}
+          </View>
+        );
+      })}
+      {image && slide.image?.kind === "unsplash" ? (
+        <Text style={{ position: "absolute", left: CREDIT_BOX.x * 72, top: CREDIT_BOX.y * 72, width: CREDIT_BOX.w * 72, fontFamily, fontSize: CREDIT_BOX.size, textAlign: align, color: slide.layout === "title" ? tones.photoMuted : tones.muted }}>
+          <CreditWords image={slide.image} />
+        </Text>
+      ) : null}
+    </Page>
+  );
+}
+
+/** The chart as the screen draws it: a value over every bar and its name under it, a pie with its list beside it. */
+function LaidOutChart({ chart, width, height, theme, fontFamily, locale }: { chart: SlideChart; width: number; height: number; theme: DeckTheme; fontFamily: string[]; locale: string }) {
+  const c = THEME_COLOURS[theme];
+  const small = { fontFamily, fontSize: chart.points.length > 10 ? 6 : 8, lineHeight: 1.2 };
+  if (chart.kind === "pie") {
+    const side = Math.min(height, width * 0.5);
+    return (
+      <View style={{ flexDirection: "row", alignItems: "center" }}>
+        <Svg width={side} height={side} viewBox={`0 0 ${side} ${side}`}>
+          {chartShapes(chart, side, side).slices.map((sl, i) => <Path key={i} d={sl.path} fill={`#${c.slices[i % c.slices.length]}`} />)}
+        </Svg>
+        <View style={{ flex: 1, marginLeft: 12 }}>
+          {chart.points.map((p, i) => (
+            <View key={i} style={{ flexDirection: "row", alignItems: "center", marginBottom: 2 }}>
+              <View style={{ width: 6, height: 6, marginRight: 5, backgroundColor: `#${c.slices[i % c.slices.length]}` }} />
+              <Text style={{ ...small, flex: 1, color: `#${c.body}` }}>{`${p.label}: ${formatChartValue(p.value, locale)}`}</Text>
+            </View>
+          ))}
+        </View>
+      </View>
+    );
+  }
+  const plotH = height - 34;
+  const shapes = chartShapes(chart, width, plotH);
+  const tallest = tallestPoint(chart.points);
+  const slot = width / Math.max(1, chart.points.length);
+  const topOf = (i: number) => (chart.kind === "line" ? (shapes.line[i]?.y ?? 0) : (shapes.bars[i]?.y ?? 0));
+  const centre = (i: number) => (chart.kind === "line" ? (shapes.line[i]?.x ?? 0) : (shapes.bars[i]?.x ?? 0) + (shapes.bars[i]?.w ?? 0) / 2);
+  return (
+    <View>
+      <Svg width={width} height={plotH + 14} viewBox={`0 -14 ${width} ${plotH + 14}`}>
+        {shapes.bars.map((b, i) => <Rect key={i} x={b.x} y={b.y} width={b.w} height={Math.max(b.h, 0.5)} fill={`#${i === tallest ? c.accent : c.tint}`} />)}
+        {shapes.line.length > 0 ? <Polyline points={shapes.line.map((p) => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(" ")} stroke={`#${c.accent}`} strokeWidth={2} fill="none" /> : null}
+        <Line x1={0} y1={shapes.zero} x2={width} y2={shapes.zero} stroke={`#${c.line}`} strokeWidth={1} />
+      </Svg>
+      {chart.points.map((p, i) => {
+        const left = Math.min(Math.max(0, centre(i) - slot / 2), width - slot);
+        return (
+          <React.Fragment key={i}>
+            <Text style={{ ...small, position: "absolute", left, width: slot, top: Math.max(0, topOf(i)), textAlign: "center", color: `#${c.ink}` }}>{formatChartValue(p.value, locale)}</Text>
+            <Text style={{ ...small, position: "absolute", left, width: slot, top: plotH + 17, textAlign: "center", color: `#${c.muted}` }}>{wrap(truncate(p.label, 16), slot, small.fontSize)}</Text>
+          </React.Fragment>
+        );
+      })}
+    </View>
+  );
+}
+
 /** Where a chart's numbers came from, in English when the caller has no
  *  translator for the deck's language. The route passes one. */
 function englishSource(chart: SlideChart): string {
@@ -262,7 +364,9 @@ export function PdfDeck({
   const styles = sheetFor(fontFamily);
   return (
     <Document title={deck.title}>
-      {deck.slides.map((slide, index) => (
+      {deck.slides.map((slide, index) => deck.theme ? (
+        <LaidOutPage key={index} deck={deck} index={index} theme={deck.theme} image={images.get(index)} fontFamily={fontFamily} rtl={rtl} sourceText={sourceText} />
+      ) : (
         <SlidePage
           key={index}
           slide={slide}

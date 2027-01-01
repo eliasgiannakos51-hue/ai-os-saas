@@ -42,7 +42,7 @@ import http from "node:http";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
-import { startMockSupabase, MOCK_USER } from "../lib/mock-supabase.mjs";
+import { APPROVED_STAGES, startMockSupabase, MOCK_USER } from "../lib/mock-supabase.mjs";
 import { statefulTables } from "./lib/stand-in-tables.mjs";
 import { startFakeAnthropic, textMessage, OVERLOADED } from "./lib/fake-anthropic.mjs";
 import { englishRuns, englishIn } from "./lib/english-on-greek.mjs";
@@ -95,6 +95,8 @@ const SCAN_PDF = buildPdf(["", "", ""]);
 // question may; the checker (lib/files/ask.ts) resolves it to the stored page.
 const ANSWER_TEXT = `Το μίσθωμα είναι 4.820 ευρώ τον μήνα [${UP}, Σελίδα 37].`;
 
+// The screens of before (the approved ones have files of their own, scripts/tests/lib/stage-app.mjs).
+const OFF = Object.fromEntries(APPROVED_STAGES.map((key) => [key, "off"]));
 const store = { user_files: [], file_collections: [], file_collection_items: [], ai_jobs: [], user_credits: [], feature_flags: [] };
 const tables = statefulTables(store, {
   defaults: {
@@ -159,7 +161,7 @@ const supa = await startMockSupabase({ port: 54372, handle: (ctx) => admin(ctx) 
 const model = await startFakeAnthropic(54474, () => textMessage(ANSWER_TEXT));
 
 function setAccount(run) {
-  store.feature_flags.splice(0, Infinity, ...Object.entries(run.flags ?? {}).map(([key, audience]) => ({ key, audience })));
+  store.feature_flags.splice(0, Infinity, ...Object.entries({ ...OFF, ...run.flags }).map(([key, audience]) => ({ key, audience })));
   store.user_files.splice(0, Infinity, ...(run.files ?? []).map((f) => structuredClone(f)));
   store.ai_jobs.splice(0, Infinity);
   store.user_credits.splice(0, Infinity, { user_id: MOCK_USER.id, credits_remaining: run.credits ?? 3000, credits_total: 3000 });

@@ -848,6 +848,46 @@ input:-webkit-autofill:focus {
   margin: 0.2em 0;
 }
 
+/* A claim's [n] in a research report, as the chip that lights its source
+   (components/research/report-article.tsx). */
+.cite-chips a {
+  display: inline-block;
+  min-width: 1.35em;
+  margin-inline: 0.12em;
+  padding: 0.1em 0.35em;
+  border-radius: 5px;
+  background: rgb(var(--tag));
+  color: rgb(var(--foreground));
+  font-size: 0.72em;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  vertical-align: 0.2em;
+}
+.cite-chips a:hover { background: rgb(var(--foreground)); color: rgb(var(--background)); }
+
+/* The words on Document's page (components/documents/document-page.tsx): the
+   sizes the Word file and the PDF use, on its white paper. */
+.doc-words h1 { margin: 1.1em 0 0.4em; font-size: 1.35rem; font-weight: 700; line-height: 1.3; }
+.doc-words h2 { margin: 1.1em 0 0.35em; font-size: 1.1rem; font-weight: 700; line-height: 1.35; }
+.doc-words h3 { margin: 1em 0 0.3em; font-size: 0.95rem; font-weight: 700; }
+.doc-words > :first-child { margin-top: 0; }
+.doc-words p { margin: 0.55em 0; font-size: 0.95rem; line-height: 1.65; }
+.doc-words ul,
+.doc-words ol { margin: 0.55em 0; padding-inline-start: 1.4em; font-size: 0.95rem; line-height: 1.65; }
+.doc-words ul { list-style: disc; }
+.doc-words ol { list-style: decimal; }
+.doc-words li { margin: 0.25em 0; }
+.doc-words a { color: #1d4ed8; text-decoration: underline; }
+.doc-words hr { margin: 1.2em 0; border: 0; border-top: 1px solid rgb(var(--button-ink) / 0.15); }
+.doc-words img { display: block; max-width: 100%; height: auto; margin: 0.8em 0; border-radius: 6px; }
+.doc-words table { width: 100%; margin: 0.8em 0; border-collapse: collapse; table-layout: fixed; font-size: 0.9rem; line-height: 1.5; }
+.doc-words th,
+.doc-words td { padding: 0.55em 0.6em; border-bottom: 1px solid rgb(var(--button-ink) / 0.15); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+.doc-words th { font-weight: 600; color: rgb(var(--button-ink) / 0.75); }
+::highlight(document-gap) { background-color: #fdecd3; color: #7a3f16; text-decoration: underline dashed #b5662e; }
+
 /* ---------------------------------------------------------------------
    Celebration burst — the app's "you did it" moment
    ---------------------------------------------------------------------

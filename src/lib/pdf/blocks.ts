@@ -27,6 +27,7 @@ export type PdfRun = {
   text: string;
   bold?: boolean;
   italic?: boolean;
+  underline?: boolean;
   /** http(s) only; anything else is dropped and the run stays plain text. */
   href?: string;
 };
@@ -35,7 +36,16 @@ export type PdfBlock =
   | { kind: "heading"; level: 1 | 2 | 3; runs: PdfRun[] }
   | { kind: "paragraph"; runs: PdfRun[] }
   | { kind: "listItem"; marker: string; runs: PdfRun[] }
-  | { kind: "rule" };
+  | { kind: "rule" }
+  /** A table: rows of cells of words, the first row its headings when `header`. */
+  | { kind: "table"; header: boolean; rows: PdfRun[][][] }
+  /** A picture of the person's own, by its path in the create-attachments bucket. */
+  | { kind: "image"; path: string; alt: string };
+
+/** `<user id>/<file>`: the only shape a stored picture's path has. */
+export function isImagePath(value: unknown): value is string {
+  return typeof value === "string" && value.length <= 300 && /^[0-9a-f-]{36}\/[A-Za-z0-9._-]+$/i.test(value);
+}
 
 /** Named entities the editor and the report builder actually emit. */
 const ENTITIES: Record<string, string> = {
@@ -121,6 +131,7 @@ const BLOCK_TAGS = new Set([
   "br",
   "hr",
   "blockquote",
+  "table",
 ]);
 
 type OpenTag = { name: string; attrs: string };
@@ -131,6 +142,20 @@ function parseTag(
   const m = raw.match(/^<\s*(\/?)\s*([a-zA-Z][a-zA-Z0-9]*)([^>]*)>$/);
   if (!m) return null;
   return { closing: m[1] === "/", name: m[2].toLowerCase(), attrs: m[3] ?? "" };
+}
+
+/** Trims only at the edges of the block, never inside a run, or
+ *  "**bold** text" loses the space between them. */
+function trimRuns(runs: PdfRun[]): PdfRun[] {
+  const trimmed = [...runs];
+  while (trimmed.length && trimmed[0].text.trim() === "") trimmed.shift();
+  while (trimmed.length && trimmed[trimmed.length - 1].text.trim() === "") trimmed.pop();
+  if (trimmed.length) {
+    trimmed[0] = { ...trimmed[0], text: trimmed[0].text.replace(/^\s+/, "") };
+    const last = trimmed.length - 1;
+    trimmed[last] = { ...trimmed[last], text: trimmed[last].text.replace(/\s+$/, "") };
+  }
+  return trimmed;
 }
 
 /**
@@ -157,6 +182,31 @@ export function htmlToBlocks(html: string): PdfBlock[] {
   let pendingKind: PdfBlock["kind"] = "paragraph";
   let pendingLevel: 1 | 2 | 3 = 1;
   let pendingMarker = "";
+  // INSIDE A TABLE'S CELL nothing ends a block: its paragraphs and line breaks are spaces.
+  let table: { header: boolean; rows: PdfRun[][][] } | null = null;
+  let inCell = false;
+  const attr = (attrs: string, name: string) => {
+    const m = attrs.match(new RegExp(`(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)')`, "i"));
+    return m ? decodeEntities(m[1] ?? m[2] ?? "") : "";
+  };
+  const endCell = () => {
+    if (!table || !inCell) return;
+    const cell = trimRuns(runs);
+    runs = [];
+    inCell = false;
+    if (table.rows.length === 0) table.rows.push([]);
+    table.rows[table.rows.length - 1].push(cell);
+  };
+  const endTable = () => {
+    endCell();
+    if (table) {
+      const rows = table.rows.filter((r) => r.length > 0);
+      const wide = Math.max(0, ...rows.map((r) => r.length));
+      // Every row as wide as the widest, so a missing cell is an empty one.
+      if (rows.some((r) => r.some((c) => c.length > 0))) blocks.push({ kind: "table", header: table.header, rows: rows.map((r) => [...r, ...Array.from({ length: wide - r.length }, () => [])]) });
+    }
+    table = null;
+  };
 
   const has = (name: string) => stack.some((t) => t.name === name);
   const hrefOf = () => {
@@ -178,23 +228,7 @@ export function htmlToBlocks(html: string): PdfBlock[] {
       .join("")
       .trim();
     if (text.length > 0) {
-      // Trim only at the edges of the block, never inside a run, or
-      // "**bold** text" loses the space between them.
-      const trimmed = [...runs];
-      while (trimmed.length && trimmed[0].text.trim() === "") trimmed.shift();
-      while (trimmed.length && trimmed[trimmed.length - 1].text.trim() === "")
-        trimmed.pop();
-      if (trimmed.length) {
-        trimmed[0] = {
-          ...trimmed[0],
-          text: trimmed[0].text.replace(/^\s+/, ""),
-        };
-        const last = trimmed.length - 1;
-        trimmed[last] = {
-          ...trimmed[last],
-          text: trimmed[last].text.replace(/\s+$/, ""),
-        };
-      }
+      const trimmed = trimRuns(runs);
       if (pendingKind === "heading")
         blocks.push({ kind: "heading", level: pendingLevel, runs: trimmed });
       else if (pendingKind === "listItem")
@@ -211,6 +245,40 @@ export function htmlToBlocks(html: string): PdfBlock[] {
     if (token.startsWith("<")) {
       const tag = parseTag(token);
       if (!tag) continue;
+      if (table && tag.name === "tr" && !tag.closing) {
+        endCell();
+        table.rows.push([]);
+        continue;
+      }
+      if (table && (tag.name === "td" || tag.name === "th")) {
+        endCell();
+        if (!tag.closing) {
+          inCell = true;
+          runs = [];
+          if (tag.name === "th" && table.rows.length <= 1) table.header = true;
+        }
+        continue;
+      }
+      if (tag.name === "table") {
+        if (tag.closing) endTable();
+        else if (!table) {
+          flush();
+          table = { header: false, rows: [] };
+        }
+        continue;
+      }
+      if (inCell && BLOCK_TAGS.has(tag.name)) {
+        if (runs.length > 0) runs.push({ text: " " });
+        continue;
+      }
+      if (tag.name === "img" && !table) {
+        const path = attr(tag.attrs, "data-file");
+        if (isImagePath(path)) {
+          flush();
+          blocks.push({ kind: "image", path, alt: attr(tag.attrs, "alt").slice(0, 200) });
+        }
+        continue;
+      }
       if (tag.name === "br") {
         flush();
         continue;
@@ -260,13 +328,17 @@ export function htmlToBlocks(html: string): PdfBlock[] {
     }
     const text = decodeEntities(token).replace(/\s+/g, " ");
     if (text === "") continue;
+    // White space between a table's rows is not a word.
+    if (table && !inCell) continue;
     runs.push({
       text,
       bold: has("b") || has("strong") || undefined,
       italic: has("i") || has("em") || undefined,
+      ...(has("u") ? { underline: true } : {}),
       href: hrefOf(),
     });
   }
+  endTable();
   flush();
   void listDepth;
   return blocks;

@@ -11,6 +11,9 @@ import http from "node:http";
 const b64u = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const jwt = (claims) => `${b64u({ alg: "HS256", typ: "JWT" })}.${b64u(claims)}.test-signature`;
 
+/** The switches of the owner-approved tool screens (src/lib/flags/flags.ts). */
+export const APPROVED_STAGES = ["slides-stage", "document-stage", "posts-stage", "analyze-stage", "research-stage"];
+
 export const MOCK_USER = {
   id: "00000000-0000-4000-8000-000000000001",
   aud: "authenticated",
@@ -112,6 +115,9 @@ export async function startMockSupabase({ port: askedPort = 54341, tableRows = {
         // (scripts/tests/editor-shell.prodtest.mjs does). Goes when the
         // switch goes to 'everyone' and the old shell is deleted.
         if (table === "feature_flags" && !rows.some((r) => r?.key === "editor-shell")) rows = [...rows, { key: "editor-shell", audience: "off" }];
+        // The approved screens (2027-01-01) the same, for the same reason:
+        // scripts/tests/lib/stage-app.mjs turns them on for its own files.
+        if (table === "feature_flags") rows = [...rows, ...APPROVED_STAGES.filter((key) => !rows.some((r) => r?.key === key)).map((key) => ({ key, audience: "off" }))];
         // Counts come back in a HEADER. supabase-js reports count:null when
         // Content-Range is absent, and pages read that as a degraded
         // session — so omitting it does not answer less, it answers wrong.

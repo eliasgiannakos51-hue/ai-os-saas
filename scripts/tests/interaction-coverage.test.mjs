@@ -99,9 +99,14 @@ const MOTION = [
   /\bmouse\.down\(/,
 ];
 
+const HARNESS = `\n${stripComments(readFileSync(join(DIR, "lib/stage-app.mjs"), "utf8"))}`;
 const report = [];
 for (const file of files) {
-  const src = stripComments(readFileSync(join(DIR, file), "utf8"));
+  const own = stripComments(readFileSync(join(DIR, file), "utf8"));
+  // A file on the shared harness drives both devices when it opens PHONE: the
+  // finger and the two widths are in scripts/tests/lib/stage-app.mjs, whose
+  // press() dispatches real touches. One that only imports it is not counted so.
+  const src = /from "\.\/lib\/stage-app\.mjs"/.test(own) && /\[\s*(?:\[\s*)?DESKTOP\b[\s\S]{0,60}\bPHONE\b/.test(own.replace(/^import .*$/gm, "")) ? own + HARNESS : own;
   const widths = widthsIn(src);
   const drives = INPUT.some((re) => re.test(src));
   const moves = MOTION.some((re) => re.test(src));

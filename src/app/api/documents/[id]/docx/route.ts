@@ -5,6 +5,7 @@ import { allowExport } from "@/lib/export-guard";
 import { htmlToBlocks, safeFilename } from "@/lib/pdf/blocks";
 import { resolveLanguage } from "@/lib/text/resolve-language";
 import { blockText } from "@/lib/documents/writer";
+import { loadDocPictures } from "@/lib/documents/images";
 import { renderDocx } from "@/lib/documents/docx";
 
 export const dynamic = "force-dynamic";
@@ -42,7 +43,7 @@ export async function GET(_request: Request, props: { params: Promise<{ id: stri
     const blocks = htmlToBlocks(typeof content.html === "string" ? content.html : "");
     const title = String(row.title ?? "");
     const locale = typeof content.locale === "string" && content.locale ? content.locale : resolveLanguage(`${title} ${blocks.map(blockText).join(" ")}`, "en");
-    const bytes = renderDocx(title, blocks, locale);
+    const bytes = renderDocx(title, blocks, locale, await loadDocPictures(supabase, blocks, "/api/documents/[id]/docx"));
     const name = `${safeFilename(title, "document")}.docx`;
     return new NextResponse(new Uint8Array(bytes), {
       headers: {

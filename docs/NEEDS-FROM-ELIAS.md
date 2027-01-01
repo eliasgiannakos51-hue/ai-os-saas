@@ -5,6 +5,13 @@
 Ξαναγράφτηκε 2026-10-04 με τις απαντήσεις σου της ίδιας ημέρας, και
 ξανά με το «ΜΕΡΟΣ Α» της ίδιας ημέρας.
 
+## Οι νέες οθόνες (2027-01-01) — δες τες και άνοιξέ τες
+
+Slides, Document, Posts, Analyze και Deep Research έχουν τη νέα οθόνη. Εσύ τη βλέπεις ήδη. Για να τη δουν όλοι, στο `/dashboard/system-health` βάλε στο «Όλοι» τους διακόπτες `slides-stage`, `document-stage`, `posts-stage`, `analyze-stage`, `research-stage`.
+
+- Οι εκδόσεις («πίσω σε παλιότερη») δουλεύουν αφού τρέξεις το `supabase/run-once/all-pending.sql` (παρακάτω). Πριν από αυτό, το κουμπί λέει ότι δεν υπάρχουν ακόμα.
+- Τα Posts **δεν δημοσιεύονται μόνα τους**: στην ώρα του, κάθε εγκεκριμένο post σε ειδοποιεί με το κείμενο έτοιμο. Για αυτόματη δημοσίευση θέλει δική σου εφαρμογή προγραμματιστή σε κάθε δίκτυο (Meta, LinkedIn, X) με έγκριση από το δίκτυο.
+
 ## Ο Βοηθός (2026-12-31)
 
 1. **Δοκίμασέ τον σε Chrome**, στο `/dashboard/assistant`: πάτα **Εκκίνηση**, δώσε μικρόφωνο, μίλα. Μετά «Χέρια» και δώσε κάμερα. Αν κάτι δεν πάει, η σελίδα λέει ποιο και γιατί: στείλε μου αυτή τη γραμμή.
@@ -21,7 +28,7 @@
 
 ## ΕΝΑ ΑΡΧΕΙΟ ΓΙΑ ΟΛΑ ΤΑ MIGRATIONS (2026-12-20) — επικόλλησέ το μία φορά
 
-Τα δεκαπέντε migrations που περιμένουν, από το `20261208000000` μέχρι το `20261231020000` (μέτρημα 2026-12-31, `node scripts/db/bundle-pending.mjs` το ξαναβγάζει), είναι ενωμένα με τη σωστή σειρά στο **`supabase/run-once/all-pending.sql`**:
+Τα δεκαεπτά migrations που περιμένουν, από το `20261208000000` μέχρι το `20270101010000` (μέτρημα 2027-01-01, `node scripts/db/bundle-pending.mjs` το ξαναβγάζει), είναι ενωμένα με τη σωστή σειρά στο **`supabase/run-once/all-pending.sql`**:
 - Το επικολλάς όλο στο Supabase SQL editor και πατάς Run.
 - Τρέχει όλο ή τίποτα. Στο τέλος βγάζει έναν πίνακα με μία γραμμή ανά migration και «ok» δίπλα σε όσα μπήκαν.
 - Αν κάποιο είχε ήδη τρέξει, δεν πειράζει, γιατί κάθε αρχείο τρέχει και δεύτερη φορά. Δοκιμάστηκε σε Postgres στις 2026-12-20: έτρεξε χωρίς λάθος, 9 από 9 «ok».
@@ -34,12 +41,13 @@
 - η εισαγωγή μνήμης από άλλο AI, ανοιχτή για όλους·
 - ο πίνακας που κρατά τα Whiteboards και τα Dashboards, και το Avatars ανοιχτό για όλους·
 - οι εργασίες του Βοηθού, οι υπενθυμίσεις του και ο φόρτος του υπολογιστή·
+- οι εκδόσεις των εγγράφων, των διαφανειών, των posts και των αναφορών, και η σελίδα που ανοίγει μια υπενθύμιση·
 - η αφαίρεση ενός δικαιώματος που η Postgres 17+ δίνει σε όλους χωρίς λόγο (`MAINTAIN`)· σε παλιότερη Postgres δεν κάνει τίποτα·
 - και το άνοιγμα για όλους: τα εργαλεία της λίστας των 510, οι δημόσιες διευθύνσεις των εφαρμογών, η Μάθηση και τα Συμβόλαια.
 
 Αν θες να τα τρέχω εγώ: βάλε το `DATABASE_URL` (Supabase → Project Settings → Database → Connection string) στις μεταβλητές του περιβάλλοντος όπου δουλεύω, όχι στο chat. Από εκεί τρέχω το `npm run db:pending` πριν και μετά.
 
-**ΝΕΑ MIGRATIONS ΝΑ ΤΡΕΞΕΙΣ: supabase/run-once/all-pending.sql (όλα μαζί: 20261208000000_iowork_chats.sql, 20261217000000_work_stops.sql, 20261218000000_iowork_schedules.sql, 20261219000000_revoke_unargued_grants.sql, 20261220000000_app_records.sql, 20261221000000_open_510_switches.sql, 20261221000001_user_sheets.sql, 20261222000000_app_public.sql, 20261223000000_open_new_tools.sql, 20261224000000_open_memory_import.sql, 20261225000000_user_canvases.sql, 20261226000000_revoke_maintain.sql, 20261231000000_assistant_tasks.sql, 20261231010000_assistant_reminders.sql, 20261231020000_iowork_device_load.sql)**
+**ΝΕΑ MIGRATIONS ΝΑ ΤΡΕΞΕΙΣ: supabase/run-once/all-pending.sql (όλα μαζί: 20261208000000_iowork_chats.sql, 20261217000000_work_stops.sql, 20261218000000_iowork_schedules.sql, 20261219000000_revoke_unargued_grants.sql, 20261220000000_app_records.sql, 20261221000000_open_510_switches.sql, 20261221000001_user_sheets.sql, 20261222000000_app_public.sql, 20261223000000_open_new_tools.sql, 20261224000000_open_memory_import.sql, 20261225000000_user_canvases.sql, 20261226000000_revoke_maintain.sql, 20261231000000_assistant_tasks.sql, 20261231010000_assistant_reminders.sql, 20261231020000_iowork_device_load.sql, 20270101000000_work_versions.sql, 20270101010000_assistant_task_url.sql)**
 
 ## Whiteboard και Dashboards: θέλουν το «εγκρίνω» σου (2026-12-23)
 

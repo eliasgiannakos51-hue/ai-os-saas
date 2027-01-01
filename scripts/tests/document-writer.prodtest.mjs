@@ -258,7 +258,8 @@ try {
     }
   }
   // The owner's account, not charged; CHARGED is the same build for an ordinary one.
-  const ON = await start({ ...base, ADMIN_EMAILS: MOCK_USER.email, TEST_ACCOUNT_EMAILS: MOCK_USER.email });
+  // A co-admin, not the owner: the owner sees every switch on, and this file is about the screen of before.
+  const ON = await start({ ...base, ADMIN_EMAILS: `boss@example.com,${MOCK_USER.email}`, TEST_ACCOUNT_EMAILS: MOCK_USER.email });
   const CHARGED = await start({ ...base, TEST_ACCOUNT_EMAILS: MOCK_USER.email });
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium" });
 

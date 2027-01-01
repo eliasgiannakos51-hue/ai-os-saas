@@ -241,7 +241,11 @@ const DECLARED = {
   "presentations/[id]/pptx": { bound: "limited", scope: "document_export", why: "same deck, other format; pptxgenjs builds it in this process" },
   "posts/[id]/image": { bound: "limited", scope: "post_image", why: "cuts the set's one picture to a platform's size with sharp, in this process; every view counts against post_image (240 an hour, a set shows up to five), and a download also against document_export" },
 
+  "documents/[id]/docx": { bound: "limited", scope: "document_export", why: "the same document as its PDF, as Word; its own pictures are downloaded first (lib/documents/images.ts), twenty at most" },
+  "data-analysis/[id]/report": { bound: "limited", scope: "document_export", why: "the answers already paid for, as a PDF or an Excel file, or written into a document or a deck; no row is read again and no model asked; lib/export-guard.ts" },
+
   // --- free because the user is spending their own quota, not ours ---
+  "documents/image": { bound: "limited", scope: "document_picture", why: "one picture of the person's own, from their own folder, read on their own client; cached a day by the browser" },
   "files/upload": { bound: "limited", scope: "file_upload", why: "storage counts against the plan's own quota (lib/files), not against credits" },
   "files/register": { bound: "limited", scope: "file_upload", why: "metadata for an object already uploaded; the quota was charged there" },
   "files/[id]/download": { bound: "limited", scope: "file_download", why: "mints a signed URL; the bytes leave Supabase, not this process" },

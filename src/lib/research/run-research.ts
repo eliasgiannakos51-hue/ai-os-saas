@@ -492,7 +492,7 @@ async function runResearchChunkInner(
     return { done: true, status: "failed", reason: "synthesis_failed" };
   }
 
-  const sections = splitSections(synthesis.markdown);
+  const sections = splitSections(synthesis.markdown, synthesis.labels);
   const disclosure = aiGeneratedNotice(language);
 
   // THE SECOND PASS. Costs no model call and no credit: it is arithmetic

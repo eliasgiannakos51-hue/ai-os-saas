@@ -37,7 +37,8 @@ export type ReferenceResult =
 
 type Hop = { status: number; location: string | null; contentType: string; body: string };
 
-function get(url: URL, deadline: number): Promise<Hop | ReferenceFailure> {
+/** `statusOnly`: whether the page is there, without reading it. */
+function get(url: URL, deadline: number, statusOnly = false): Promise<Hop | ReferenceFailure> {
   const remaining = deadline - Date.now();
   if (remaining <= 0) return Promise.resolve("timeout");
   const transport = url.protocol === "http:" ? http : https;
@@ -64,6 +65,10 @@ function get(url: URL, deadline: number): Promise<Hop | ReferenceFailure> {
         if (status >= 300 && status < 400) {
           res.resume();
           return done({ status, location, contentType, body: "" });
+        }
+        if (statusOnly) {
+          res.resume();
+          return done({ status, location: null, contentType, body: "" });
         }
         if (status >= 400 || !/\b(?:text\/html|application\/xhtml)/.test(contentType)) {
           res.resume();
@@ -111,6 +116,33 @@ export async function readPublicHtml(rawUrl: string): Promise<{ ok: true; url: s
     return { ok: true, url: parsed.url.toString(), host: parsed.url.hostname, html: answer.body };
   }
   return { ok: false, reason: "too_many_redirects" };
+}
+
+/**
+ * Whether a public address still opens, through the same guard (2027-01-01:
+ * Research says which of its sources is gone, src/app/api/research/[id]/links/route.ts). "gone"
+ * only when the site itself says so; a site that turns programs away, is slow
+ * or is not https is "unsure", because a reader's own browser may well open it.
+ */
+export async function publicPageState(rawUrl: string): Promise<"opens" | "gone" | "unsure"> {
+  const deadline = Date.now() + REFERENCE_LIMITS.timeoutMs;
+  let current = rawUrl;
+  for (let hop = 0; hop <= REFERENCE_LIMITS.maxRedirects; hop++) {
+    const parsed = parseMcpUrl(current);
+    if (!parsed.ok) return "unsure";
+    const answer = await get(parsed.url, deadline, true);
+    if (typeof answer === "string") return "unsure";
+    if (answer.status >= 300 && answer.status < 400 && answer.location) {
+      try {
+        current = new URL(answer.location, parsed.url).toString();
+      } catch {
+        return "unsure";
+      }
+      continue;
+    }
+    return answer.status === 404 || answer.status === 410 ? "gone" : answer.status < 400 ? "opens" : "unsure";
+  }
+  return "unsure";
 }
 
 export async function readReferencePage(rawUrl: string): Promise<ReferenceResult> {

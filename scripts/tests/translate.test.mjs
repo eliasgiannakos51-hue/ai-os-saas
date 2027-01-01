@@ -161,7 +161,7 @@ console.log("\n== 4. the screen, the words, the switch ==");
     ok(`${l}: every sentence, the counted ones counted, the named ones named`, missing.length === 0 && uncounted.length === 0 && !unnamed, [...missing, ...uncounted, unnamed ? "placeholders" : ""].join(" "));
   }
   ok('the switch "translate" is declared', /\n  translate: "/.test(readFileSync("src/lib/flags/flags.ts", "utf8")));
-  ok("the route is claimed by Documents in the catalog", /"documents\/\[id\]\/docx", "translate"\]/.test(readFileSync("src/lib/billing/feature-catalog.ts", "utf8")));
+  ok("the route is claimed by Documents in the catalog", /id: "documents",[\s\S]{0,900}?"translate"\]/.test(readFileSync("src/lib/billing/feature-catalog.ts", "utf8")));
 }
 
 console.log(failures.length ? `\nFAILURES: ${pass} passed, ${failures.length} failed` : `\nALL PASS: ${pass} passed, 0 failed`);

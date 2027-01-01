@@ -31,14 +31,23 @@ const LANG: Record<string, string> = { el: "el-GR", en: "en-US", es: "es-ES", fr
 const xml = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 function runXml(run: PdfRun, lang: string, rtl: boolean): string {
-  const props = [run.bold ? "<w:b/><w:bCs/>" : "", run.italic ? "<w:i/><w:iCs/>" : "", rtl ? "<w:rtl/>" : "", `<w:lang w:val="${lang}" w:bidi="${lang}" w:eastAsia="${lang}"/>`].join("");
+  const props = [run.bold ? "<w:b/><w:bCs/>" : "", run.italic ? "<w:i/><w:iCs/>" : "", run.underline ? '<w:u w:val="single"/>' : "", rtl ? "<w:rtl/>" : "", `<w:lang w:val="${lang}" w:bidi="${lang}" w:eastAsia="${lang}"/>`].join("");
   return `<w:r><w:rPr>${props}</w:rPr><w:t xml:space="preserve">${xml(run.text)}</w:t></w:r>`;
 }
 
-export function renderDocx(title: string, blocks: readonly PdfBlock[], locale: string): Uint8Array {
+/** A stored picture as the Word file carries it. */
+export type DocxImage = { bytes: Uint8Array; type: "png" | "jpg"; width: number; height: number };
+
+/** English Metric Units: 9525 to a pixel, 914400 to an inch. */
+const EMU = 9525;
+/** The text column of the page below: A4 less an inch each side. */
+const COLUMN_EMU = Math.round(6.27 * 914400);
+
+export function renderDocx(title: string, blocks: readonly PdfBlock[], locale: string, images: ReadonlyMap<string, DocxImage> = new Map()): Uint8Array {
   const lang = LANG[locale] ?? "en-US";
   const rtl = RTL.has(locale);
   const links: string[] = [];
+  const media: DocxImage[] = [];
   const ordered: number[] = [];
   let lastWasOrdered = false;
   const bidi = rtl ? "<w:bidi/>" : "";
@@ -69,6 +78,28 @@ export function renderDocx(title: string, blocks: readonly PdfBlock[], locale: s
     lastWasOrdered = false;
     if (block.kind === "heading") body.push(`<w:p><w:pPr><w:pStyle w:val="Heading${block.level}"/>${bidi}</w:pPr>${runsXml(block.runs)}</w:p>`);
     else if (block.kind === "paragraph") body.push(`<w:p><w:pPr>${bidi}</w:pPr>${runsXml(block.runs)}</w:p>`);
+    else if (block.kind === "table") {
+      const line = '<w:bottom w:val="single" w:sz="4" w:space="0" w:color="D9D9D9"/>';
+      const width = Math.floor(9026 / Math.max(1, block.rows[0]?.length ?? 1));
+      const rows = block.rows.map((row, r) => {
+        const head = block.header && r === 0;
+        const cells = row.map((cell) => `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/><w:tcBorders>${line}</w:tcBorders></w:tcPr><w:p><w:pPr>${bidi}<w:spacing w:before="60" w:after="60"/></w:pPr>${runsXml(head ? cell.map((x) => ({ ...x, bold: true })) : cell)}</w:p></w:tc>`);
+        return `<w:tr><w:trPr><w:cantSplit/>${head ? "<w:tblHeader/>" : ""}</w:trPr>${cells.join("")}</w:tr>`;
+      });
+      // A paragraph after it: Word joins two tables that touch, and needs one before the end of the page.
+      body.push(`<w:tbl><w:tblPr>${rtl ? "<w:bidiVisual/>" : ""}<w:tblW w:w="5000" w:type="pct"/><w:tblLayout w:type="fixed"/></w:tblPr><w:tblGrid>${(block.rows[0] ?? []).map(() => `<w:gridCol w:w="${width}"/>`).join("")}</w:tblGrid>${rows.join("")}</w:tbl><w:p><w:pPr><w:spacing w:after="60"/></w:pPr></w:p>`);
+    } else if (block.kind === "image") {
+      const image = images.get(block.path);
+      if (!image) continue;
+      media.push(image);
+      const n = media.length;
+      const scale = Math.min(1, COLUMN_EMU / (image.width * EMU), (8.5 * 914400) / (image.height * EMU));
+      const cx = Math.round(image.width * EMU * scale);
+      const cy = Math.round(image.height * EMU * scale);
+      body.push(
+        `<w:p><w:pPr>${bidi}</w:pPr><w:r><w:drawing><wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${cx}" cy="${cy}"/><wp:docPr id="${n}" name="Picture ${n}" descr="${xml(block.alt)}"/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${n}" name="Picture ${n}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rImage${n}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`
+      );
+    }
     else body.push(`<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="1" w:color="BFBFBF"/></w:pBdr></w:pPr></w:p>`);
   }
 
@@ -91,10 +122,10 @@ export function renderDocx(title: string, blocks: readonly PdfBlock[], locale: s
   const docRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/><Relationship Id="rNumbering" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml"/>${links
     .map((href, i) => `<Relationship Id="rLink${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="${xml(href)}" TargetMode="External"/>`)
-    .join("")}</Relationships>`;
+    .join("")}${media.map((m, i) => `<Relationship Id="rImage${i + 1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image${i + 1}.${m.type}"/>`).join("")}</Relationships>`;
 
   const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
-<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`;
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/>${media.length > 0 ? '<Default Extension="png" ContentType="image/png"/><Default Extension="jpg" ContentType="image/jpeg"/>' : ""}<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/><Override PartName="/word/numbering.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml"/><Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`;
 
   const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rDoc" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/><Relationship Id="rCore" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`;
@@ -111,5 +142,6 @@ export function renderDocx(title: string, blocks: readonly PdfBlock[], locale: s
     { name: "word/styles.xml", data: enc.encode(styles) },
     { name: "word/numbering.xml", data: enc.encode(numbering) },
     { name: "word/_rels/document.xml.rels", data: enc.encode(docRels) },
+    ...media.map((m, i) => ({ name: `word/media/image${i + 1}.${m.type}`, data: m.bytes })),
   ]);
 }

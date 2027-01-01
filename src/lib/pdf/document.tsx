@@ -5,6 +5,7 @@ import {
   Text,
   View,
   Link,
+  Image as PdfImage,
   StyleSheet,
 } from "@react-pdf/renderer";
 import { pdfFontFamily } from "@/lib/pdf/font-stack";
@@ -140,6 +141,9 @@ function sheetFor(fontFamily: string[]) {
       marginVertical: 14,
     },
     link: { fontFamily, color: "#2563eb", textDecoration: "underline" },
+    table: { marginTop: 4, marginBottom: 14 },
+    row: { flexDirection: "row", borderBottomWidth: 1, borderBottomColor: "#e5e7eb" },
+    cell: { flex: 1, paddingVertical: 5, paddingHorizontal: 6 },
     footer: {
       position: "absolute",
       bottom: 30,
@@ -158,6 +162,9 @@ type Sheet = ReturnType<typeof sheetFor>;
 // re-exported here so nothing that asked this file for it has to move.
 export { isRtlLocale };
 
+/** A stored picture, read by the route that draws the PDF: @react-pdf fetches nothing here. */
+export type DocImage = { bytes: Buffer; type: "png" | "jpg"; width: number; height: number };
+
 function runElements(
   runs: PdfRun[],
   keyPrefix: string,
@@ -172,6 +179,7 @@ function runElements(
       fontFamily,
       fontWeight: run.bold ? (700 as const) : (400 as const),
       fontStyle: run.italic ? ("italic" as const) : ("normal" as const),
+      ...(run.underline ? { textDecoration: "underline" as const } : {}),
     };
     // CHINESE AND JAPANESE ARE BROKEN ONTO LINES HERE, because the engine's
     // breaker splits on spaces and they have none — one paragraph came out
@@ -216,6 +224,7 @@ function blockElements(
   rtl: boolean,
   fontFamily: string[],
   styles: Sheet,
+  images?: ReadonlyMap<string, DocImage>,
 ): React.ReactNode[] {
   const align = rtl ? ("right" as const) : ("left" as const);
   return blocks.map((block, i) => {
@@ -223,6 +232,38 @@ function blockElements(
     switch (block.kind) {
       case "rule":
         return <View key={key} style={styles.rule} />;
+      case "table": {
+        const width = COLUMN_WIDTH / Math.max(1, block.rows[0]?.length ?? 1) - 12;
+        return (
+          <View key={key} style={styles.table}>
+            {block.rows.map((row, r) => (
+              // A row is not cut in half between two pages.
+              <View key={r} wrap={false} style={[styles.row, rtl ? { flexDirection: "row-reverse" } : {}]}>
+                {row.map((cell, c) => (
+                  <View key={c} style={styles.cell}>
+                    <Text style={{ fontFamily, textAlign: align, ...(block.header && r === 0 ? { fontWeight: 700 as const, color: "#4b5563" } : {}) }}>
+                      {runElements(block.header && r === 0 ? cell.map((x) => ({ ...x, bold: true })) : cell, `${key}-${r}-${c}`, fontFamily, styles, { width, fontSize: BODY_SIZE })}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            ))}
+          </View>
+        );
+      }
+      case "image": {
+        const image = images?.get(block.path);
+        if (!image) return null;
+        // As wide as it is, at most the column; never taller than most of a page.
+        const scale = Math.min(1, COLUMN_WIDTH / (image.width * 0.75), 560 / (image.height * 0.75));
+        return (
+          <PdfImage
+            key={key}
+            src={{ data: image.bytes, format: image.type }}
+            style={{ width: image.width * 0.75 * scale, height: image.height * 0.75 * scale, marginTop: 4, marginBottom: 14, alignSelf: rtl ? "flex-end" : "flex-start" }}
+          />
+        );
+      }
       case "heading": {
         const style =
           block.level === 1
@@ -288,6 +329,8 @@ export type PdfDocumentProps = {
   locale?: string | null;
   /** Shown at the foot of every page beside the page number. */
   footerNote?: string;
+  /** The document's pictures by their path; one that is not here is left out. */
+  images?: ReadonlyMap<string, DocImage>;
 };
 
 export function PdfDocument({
@@ -296,6 +339,7 @@ export function PdfDocument({
   blocks,
   locale,
   footerNote,
+  images,
 }: PdfDocumentProps) {
   const rtl = isRtlLocale(locale);
   const align = rtl ? ("right" as const) : ("left" as const);
@@ -312,7 +356,7 @@ export function PdfDocument({
             {subtitle}
           </Text>
         ) : null}
-        {blockElements(blocks, rtl, fontFamily, styles)}
+        {blockElements(blocks, rtl, fontFamily, styles, images)}
         <Text
           fixed
           style={[styles.footer, { textAlign: align }]}

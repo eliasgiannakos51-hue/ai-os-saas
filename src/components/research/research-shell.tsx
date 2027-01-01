@@ -4,13 +4,20 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ExternalLink, FileText, Play, Square } from "lucide-react";
+import { ExternalLink, FilePlus2, FileText, Play, Square } from "lucide-react";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { DownloadPdfButton } from "@/components/ui/download-pdf-button";
 import { AiGeneratedNotice } from "@/components/ai/ai-generated-notice";
 import { VoicePlayer } from "@/components/voice/voice-player";
 import { useToast } from "@/components/toast/toast-context";
-import { ToolShell, OPTION, type ShellTurn } from "@/components/shell/tool-shell";
+import { ToolShell, ChosenBox, OPTION, type ShellTurn } from "@/components/shell/tool-shell";
+import { useEditorShell } from "@/components/shell/editor-shell-context";
+import { VersionsMenu } from "@/components/shell/versions-menu";
+import { ReportArticle } from "@/components/research/report-article";
+import { CostEstimateHint, useCostEstimate } from "@/components/credits/cost-estimate";
+import { minutesToRead } from "@/lib/research/labels";
+import { sectionEditChars, validResearchSections } from "@/lib/research/stage";
+import { WorkController, stopWork } from "@/lib/work/client";
 import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 import { useErrorText } from "@/lib/errors/use-error-text";
@@ -52,6 +59,7 @@ export function ResearchShell({
   monthlyCap,
   usedThisMonth,
   initialProjectId = null,
+  stage = false,
 }: {
   initialTopic?: string;
   initialReports: ResearchReport[];
@@ -63,9 +71,18 @@ export function ResearchShell({
    *  report that creates the NEXT one; no setter, same reason Chat's own
    *  `initialProjectId` has none. */
   initialProjectId?: string | null;
+  /** The switch "research-stage": the approved screen (components/research/report-article.tsx). */
+  stage?: boolean;
 }) {
+  const editor = useEditorShell();
+  const [picked, setPicked] = useState<number | null>(null);
+  const [changing, setChanging] = useState(false);
+  const [length, setLength] = useState(0);
+  const [making, setMaking] = useState(false);
+  const abortRef = useRef<AbortController | null>(null);
   const t = useTranslations("dashboard.deepResearch");
   const tNames = useTranslations("dashboard.tools.names");
+  const tShell = useTranslations("dashboard.toolShell");
   const tSteps = useTranslations("aiSteps");
   const locale = useLocale();
   const router = useRouter();
@@ -243,6 +260,52 @@ export function ResearchShell({
     }
   }
 
+  // -- one section changed with words, and the report as a document (`stage`) --
+  const openId = open?.id ?? null;
+  useEffect(() => setPicked(null), [openId]);
+  const editing = stage && pane === "report" && open?.status === "ready" && picked !== null && Boolean(open.sections?.[picked]);
+  const editEstimate = useCostEstimate("researchSection", { inputChars: editing && open ? sectionEditChars(open.sections ?? [], picked!, open.sources ?? [], length) : 0 });
+  async function changeSection(instruction: string) {
+    if (!open || picked === null || changing) return;
+    const id = open.id;
+    say({ role: "user", text: instruction });
+    setChanging(true);
+    const controller = new WorkController();
+    abortRef.current = controller;
+    try {
+      const response = await fetch(`/api/research/${id}/edit`, { method: "POST", headers: controller.headers({ "Content-Type": "application/json" }), signal: controller.signal, body: JSON.stringify({ instruction, section: picked }) });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.ok) {
+        const code = String(data?.code ?? "");
+        const refused = researchRefusal({ code }, response.status) !== "other";
+        say({ role: "tool", text: code === "stopped" ? tSteps("stopped") : code === "unusable" ? t("stage.unusable") : code === "not_saved" ? t("stage.notSaved") : refused ? failures.refused({ code }, response.status, "run") : t("stage.changeFailed") });
+        return;
+      }
+      const sections = validResearchSections(data.sections);
+      setOpen((now) => (now?.id === id ? { ...now, sections } : now));
+      say({ role: "tool", text: t("stage.changed", { name: sections[picked]?.heading || t("stage.summary") }), reportId: id });
+      router.refresh();
+    } catch {
+      say({ role: "tool", text: controller.signal.aborted ? tSteps("stopped") : t("stage.changeFailed") });
+    } finally {
+      if (abortRef.current === controller) abortRef.current = null;
+      setChanging(false);
+    }
+  }
+  async function makeDocument() {
+    if (!open || making) return;
+    setMaking(true);
+    try {
+      const response = await fetch(`/api/research/${open.id}/document`, { method: "POST" });
+      const data = await response.json().catch(() => null);
+      if (!response.ok || !data?.href) throw new Error(String(response.status));
+      router.push(String(data.href));
+    } catch {
+      addToast(t("stage.documentFailed"), "error");
+      setMaking(false);
+    }
+  }
+
   const running = reports.filter(isRunning);
   const capReached = monthlyCap !== null && usedThisMonth >= monthlyCap;
 
@@ -300,7 +363,49 @@ export function ResearchShell({
   });
 
   const work =
-    pane === "report" && open?.status === "ready"
+    stage && pane === "report" && open?.status === "ready"
+      ? {
+          title: open.topic,
+          status: t("stage.status", { count: (open.sources ?? []).length, minutes: minutesToRead(open.sections ?? []) }),
+          primary: { label: t("stage.makeDocument"), icon: <FilePlus2 className="h-4 w-4" aria-hidden="true" />, onClick: () => void makeDocument(), busy: making, disabled: making || changing },
+          actions: (
+            <>
+              <VersionsMenu
+                tool="research"
+                id={open.id}
+                disabled={changing}
+                onRestored={(content) => {
+                  const sections = validResearchSections(content);
+                  if (sections.length > 0) setOpen((now) => (now?.id === open.id ? { ...now, sections } : now));
+                  setPicked(null);
+                }}
+              />
+              {!editor && (
+                <button type="button" onClick={() => void makeDocument()} disabled={making || changing} data-testid="research-make-document" className={OPTION}>
+                  <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("stage.makeDocument")}
+                </button>
+              )}
+              <DownloadPdfButton href={`/api/research/${open.id}/pdf`} fallbackName="research-report" className={OPTION} />
+              <SendToSlides report={open} className={OPTION} />
+            </>
+          ),
+          body: (
+            <ReportArticle
+              report={open}
+              picked={picked}
+              onPick={setPicked}
+              disabled={changing}
+              head={
+                <>
+                  <AiGeneratedNotice variant="block" />
+                  <VoicePlayer text={[open.topic, ...(open.sections ?? []).map((s) => [s.heading, s.body].filter(Boolean).join(". "))].filter(Boolean).join("\n\n")} />
+                </>
+              }
+            />
+          ),
+        }
+      : pane === "report" && open?.status === "ready"
       ? {
           title: open.topic,
           actions: (
@@ -354,10 +459,10 @@ export function ResearchShell({
       name={tNames("research")}
       turns={shellTurns}
       working={
-        planning ? (
+        planning || changing ? (
           <span className="inline-flex items-center gap-2 text-xs text-muted">
             <ThinkingIndicator size="sm" />
-            {t("planning")}
+            {changing ? t("stage.changing") : t("planning")}
           </span>
         ) : running.length > 0 ? (
           <div className="space-y-1">
@@ -392,9 +497,11 @@ export function ResearchShell({
           </div>
         ) : null
       }
-      placeholder={t("topicPlaceholder")}
-      sending={planning}
-      onSend={(text) => void plan(text)}
+      placeholder={editing ? (editor ? tShell("editor.changeThis") : tShell("box.placeholder", { name: open?.sections?.[picked!]?.heading || t("stage.summary") })) : stage && pane === "report" && open ? t("stage.pickOrAsk") : t("topicPlaceholder")}
+      sending={planning || changing}
+      onStop={changing ? () => stopWork(abortRef.current) : undefined}
+      onLengthChange={setLength}
+      onSend={(text) => void (editing ? changeSection(text) : plan(text))}
       initialText={initialTopic}
       empty={{
         heading: t("empty.heading"),
@@ -432,9 +539,13 @@ export function ResearchShell({
         ),
       }}
       footer={
-        <p className="mt-1.5 text-[11px] text-muted">
+        <>
+        {editing && <ChosenBox label={open?.sections?.[picked!]?.heading || t("stage.summary")} onClear={() => setPicked(null)} />}
+        {editing && !changing && length > 0 && <CostEstimateHint credits={editEstimate.credits} />}
+        {!editing && <p className="mt-1.5 text-[11px] text-muted">
           {capReached ? t("capReached") : monthlyCap === null ? t("usedUnlimited", { used: usedThisMonth }) : t("usedThisMonth", { used: usedThisMonth, cap: monthlyCap })}
-        </p>
+        </p>}
+        </>
       }
       work={work}
       onCloseWork={() => setPane(null)}

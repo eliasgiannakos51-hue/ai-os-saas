@@ -43,15 +43,18 @@ export function DocumentPdfButton({
   documentId,
   variant = "button",
   onActivate,
+  before,
 }: {
   documentId: string;
   /** "button" in the editor header; "menuItem" inside a card's menu. */
   variant?: "button" | "menuItem";
   /** Menu variant: closes the menu the item lives in. */
   onActivate?: () => void;
+  /** What has to be saved first: the file is drawn from the stored document. False means it was not. */
+  before?: () => Promise<boolean>;
 }) {
-  const t = useTranslations("dashboard.documents.pdf");
   const tPdf = useTranslations("common.downloadPdf");
+  const { addToast } = useToast();
   const [open, setOpen] = useState(false);
 
   return (
@@ -73,7 +76,10 @@ export function DocumentPdfButton({
       ) : (
         <button
           type="button"
-          onClick={() => setOpen(true)}
+          onClick={async () => {
+            if (before && !(await before())) addToast(tPdf("failed"), "error");
+            else setOpen(true);
+          }}
           className="inline-flex min-h-[44px] items-center gap-1.5 rounded-item border border-border px-3 py-1.5 text-xs font-medium text-muted transition-colors duration-150 hover:text-foreground"
         >
           <Download className="h-3.5 w-3.5" aria-hidden="true" />

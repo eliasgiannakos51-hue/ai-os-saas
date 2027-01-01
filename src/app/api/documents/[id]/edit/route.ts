@@ -21,11 +21,15 @@ import {
   blockText,
   blocksToHtml,
   docEditEstimateInputChars,
+  keepAroundSection,
   keepOnlyBlock,
   readBlockIndex,
+  readSection,
 } from "@/lib/documents/writer";
 import { DOCUMENT_MODEL } from "@/lib/documents/writer-prompt";
-import { rewriteBlock, rewriteDocument } from "@/lib/documents/write-call";
+import { rewriteBlock, rewriteDocument, rewriteSection } from "@/lib/documents/write-call";
+import { isFeatureOn } from "@/lib/flags/flags";
+import { keepVersion } from "@/lib/work/versions";
 import { writerGate } from "@/lib/documents/writer-access";
 import { workSignal } from "@/lib/work/stop";
 
@@ -39,7 +43,10 @@ export const maxDuration = 120; // @function-limit 120
  * With `blockIndex`, ONE block changes: the model is shown the whole
  * document and returns only that block's new text (rewrite_block), and the
  * document saved is every other block exactly as it was read
- * (keepOnlyBlock). Without it, the whole document is rewritten.
+ * (keepOnlyBlock). With `from` and `to` (the page of the switch
+ * "document-stage"), those blocks change and the rest is kept the same way
+ * (keepAroundSection). With neither, the whole document is rewritten. What it
+ * was before is kept as a version (src/lib/work/versions.ts).
  *
  * Any document of the person's own: one the writer made, or one typed in
  * the editor — both are read the same way, from the editor's HTML
@@ -54,10 +61,14 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
 
   let instruction = "";
   let blockIndex: unknown;
+  let sectionFrom: unknown;
+  let sectionTo: unknown;
   try {
     const body = await request.json();
     instruction = typeof body?.instruction === "string" ? body.instruction.trim() : "";
     blockIndex = body?.blockIndex;
+    sectionFrom = body?.from;
+    sectionTo = body?.to;
   } catch {
     return NextResponse.json({ ok: false, code: "invalid_body" }, { status: 400 });
   }
@@ -91,14 +102,18 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   const stored = htmlToBlocks(typeof content.html === "string" ? content.html : "");
   if (stored.length === 0) return NextResponse.json({ ok: false, code: "empty" }, { status: 409 });
   const box = readBlockIndex(blockIndex, stored.length);
-  if (box === "bad" || (box !== null && stored[box].kind === "rule")) return NextResponse.json({ ok: false, code: "bad_block" }, { status: 400 });
+  // ONE SECTION, on the page of the switch "document-stage": a heading and what is under it, a table among it.
+  const page = await isFeatureOn("document-stage", user);
+  const section = page ? readSection(sectionFrom, sectionTo, stored.length) : null;
+  if (section === "bad") return NextResponse.json({ ok: false, code: "bad_block" }, { status: 400 });
+  if (box === "bad" || (box !== null && !("runs" in stored[box]))) return NextResponse.json({ ok: false, code: "bad_block" }, { status: 400 });
   const title = String(row.title ?? "");
   // THE DOCUMENT'S OWN LANGUAGE, not the instruction's: "shorter", typed in
   // English about a Greek letter, is a shorter Greek letter.
   const locale = typeof content.locale === "string" && content.locale ? content.locale : resolveLanguage(stored.map(blockText).join(" "), "en");
 
   try {
-    const breaker = await checkAiCallAllowed(user.id, "document_edit", fingerprintRequest(params.id, instruction, box));
+    const breaker = await checkAiCallAllowed(user.id, "document_edit", fingerprintRequest(params.id, instruction, box ?? (section ? `${section.from}-${section.to}` : null)));
     if (!breaker.allowed) return NextResponse.json({ ok: false, code: "rate_limited" }, { status: 429 });
     const isBeta = await hasActiveBetaBypass(user);
     const bypass = gate.isAdmin || isBeta;
@@ -145,8 +160,14 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
         next = keepOnlyBlock(stored, box, out.value);
         if (!next) failure = { kind: "unusable", detail: "the rewritten block could not take its place" };
       } else failure = out;
+    } else if (section) {
+      const out = await rewriteSection({ title, blocks: stored, ...section, instruction, locale, memoryBlock, costs, userId: user.id, signal: work });
+      if (out.ok) {
+        next = keepAroundSection(stored, section.from, section.to, out.value);
+        if (!next) failure = { kind: "unusable", detail: "the rewritten section could not take its place" };
+      } else failure = out;
     } else {
-      const out = await rewriteDocument({ title, blocks: stored, instruction, locale, memoryBlock, costs, userId: user.id, signal: work });
+      const out = await rewriteDocument({ title, blocks: stored, instruction, locale, page, memoryBlock, costs, userId: user.id, signal: work });
       if (out.ok) {
         next = out.value.blocks;
         nextTitle = out.value.title;
@@ -175,6 +196,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       bypassCharge: bypass,
       metadata: { documentId: params.id, block: box, blocksBefore: stored.length, blocks: next.length, locale },
     });
+    await keepVersion(supabase, { userId: user.id, tool: "document", itemId: params.id, title, content, note: instruction });
     const { error: saveError } = await supabase
       .from("user_documents")
       .update({ title: nextTitle, content: { ...content, html: blocksToHtml(next), locale }, updated_at: new Date().toISOString() })
@@ -185,7 +207,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       logApiError("/api/documents/[id]/edit", saveError, { stage: "save" });
       return NextResponse.json({ ok: false, code: "not_saved", creditsCharged: settlement.creditsCharged }, { status: 500 });
     }
-    return NextResponse.json({ ok: true, id: params.id, title: nextTitle, blocks: next, locale, creditsCharged: settlement.creditsCharged });
+    return NextResponse.json({ ok: true, id: params.id, title: nextTitle, blocks: next, html: blocksToHtml(next), locale, creditsCharged: settlement.creditsCharged });
   } catch (err) {
     logApiError("/api/documents/[id]/edit", err);
     return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });

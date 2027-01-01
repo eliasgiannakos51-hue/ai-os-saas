@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { BarChart3, ChevronDown, FileDown, Image as ImageIcon, Plus, X } from "lucide-react";
+import { BarChart3, ChevronDown, FileDown, Image as ImageIcon, Play, Plus, X } from "lucide-react";
 import { useToast } from "@/components/toast/toast-context";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { DownloadPdfButton, saveFileResponse } from "@/components/ui/download-pdf-button";
@@ -11,6 +11,13 @@ import { CostEstimateHint, useCostEstimate } from "@/components/credits/cost-est
 import { ToolShell, ChosenBox, OPTION, ACTION, workIsBeside, type ShellTurn } from "@/components/shell/tool-shell";
 import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
 import { DeckSlides } from "@/components/presentations/deck-slides";
+import { useChartSource } from "@/components/presentations/deck-chart";
+import { SlidesStage } from "@/components/presentations/slides-stage";
+import { PresentMode } from "@/components/presentations/present-mode";
+import { useEditorShell } from "@/components/shell/editor-shell-context";
+import { useHandSave } from "@/components/shell/use-hand-save";
+import { VersionsMenu } from "@/components/shell/versions-menu";
+import { sameDeck } from "@/lib/presentations/by-hand";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -33,6 +40,7 @@ import {
   type Deck,
   type ImageSource,
   type Slide,
+  parseStoredDeck,
 } from "@/lib/presentations/deck";
 import type { DeckRow, NoteRow } from "@/lib/presentations/rows";
 import { MAX_UPLOAD_BYTES } from "@/lib/data-analysis/limits";
@@ -44,6 +52,9 @@ type DataFile = { name: string; state: "reading" | "ready" | "failed"; id?: stri
 const DATA_ACCEPT = ".csv,.xlsx,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 
 type Open = { id: string | null; deck: Deck };
+
+/** How many steps «Undo» goes back. */
+const MOST_UNDO = 40;
 
 /**
  * SLIDES IN THE SHELL (MASTER 14.3, package 3), for everybody (its switch
@@ -77,6 +88,7 @@ export function PresentationsShell({
   ownImageUrls,
   unsplashConfigured,
   chartsFromFile = false,
+  stage = false,
 }: {
   initialDescription?: string;
   /** A deck to open on arrival — `?record=` from the Library or a star. */
@@ -87,7 +99,11 @@ export function PresentationsShell({
   unsplashConfigured: boolean;
   /** The switch "slides-charts", read by the page. */
   chartsFromFile?: boolean;
+  /** The switch "slides-stage": the approved screen (components/presentations/slides-stage.tsx). */
+  stage?: boolean;
 }) {
+  const wide = useEditorShell();
+  const chartSource = useChartSource();
   const t = useTranslations("presentations");
   const tShell = useTranslations("dashboard.toolShell");
   const tNames = useTranslations("dashboard.tools.names");
@@ -113,11 +129,39 @@ export function PresentationsShell({
   });
   // The chosen slide of the open deck, or null for the whole deck. Any
   // other deck opening forgets it: an index means nothing in another deck.
-  const [box, setBox] = useState<number | null>(null);
+  const [box, setBox] = useState<number | null>(stage && open?.id ? 0 : null);
+  // The slide open in the middle of the stage. It is also the chosen one, until
+  // its chip is taken off the field: then what is said is about the whole deck.
+  const [at, setAt] = useState(0);
+  const [presenting, setPresenting] = useState(false);
+  // THE DECK AS IT IS NOW, by id. The page's own list is what it was when the
+  // page was drawn, and a card in the conversation is what it was that turn;
+  // opening either must not bring back slides that were since changed by hand.
+  const newest = useRef(new Map<string, Deck>());
+  const [before, setBefore] = useState<Deck[]>([]);
+  const { saving, later: saveLater, now: saveNow, clear: clearSaving } = useHandSave<Deck>(async (id, deck) =>
+    (await fetch(`/api/presentations/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deck }), keepalive: true })).ok
+  );
   const setOpen = (next: Open | null) => {
-    setOpenDeck(next);
-    setBox(null);
+    void saveNow();
+    setOpenDeck(next && stage && next.id ? { id: next.id, deck: newest.current.get(next.id) ?? next.deck } : next);
+    setBox(stage && next?.id ? 0 : null);
+    setAt(0);
+    setBefore([]);
+    clearSaving();
   };
+
+  /** A change by hand: on the screen at once, in the account a moment later. */
+  function handChange(next: Deck, to?: number, undo = true) {
+    if (!open?.id || sameDeck(open.deck, next)) return;
+    if (undo) setBefore((list) => [...list.slice(-(MOST_UNDO - 1)), open.deck]);
+    setOpenDeck({ id: open.id, deck: next });
+    newest.current.set(open.id, next);
+    const index = Math.min(Math.max(0, to ?? at), next.slides.length - 1);
+    setAt(index);
+    setBox((b) => (b === null ? null : index));
+    saveLater(open.id, next);
+  }
   // Opened from a link: the deck is shown at once, beside the conversation
   // on a computer and over it on a phone; a note, which has no slides,
   // opens what was made before, where it is listed.
@@ -316,6 +360,7 @@ export function PresentationsShell({
       // The deck is made from the file; the next one starts without it.
       setDataFile(null);
       if (body?.images && body.images.wanted > 0 && body.images.found === 0 && imageSource !== "none") say("tool", t("result.noPhotoFound"));
+      if (made.id) newest.current.set(made.id, made.deck);
       setOpen(made);
       setPane("deck");
       router.refresh();
@@ -343,6 +388,11 @@ export function PresentationsShell({
     const controller = new WorkController();
     abortRef.current = controller;
     try {
+      // The change is made to the deck the account has: what was done by hand goes there first.
+      if (stage && !(await saveNow())) {
+        say("tool", t("stage.notSaved"));
+        return;
+      }
       const response = await fetch(`/api/presentations/${open.id}/edit`, {
         method: "POST",
         headers: controller.headers({ "Content-Type": "application/json" }),
@@ -357,6 +407,11 @@ export function PresentationsShell({
       const changed: Open = { id: String(body.id), deck: body.deck as Deck };
       say("tool", box === null ? tShell("slides.changed") : tShell("box.slideChanged", { n: box + 1 }), changed);
       // The same slide stays chosen: the next words are usually about it.
+      if (stage && changed.id) {
+        setBefore((list) => [...list.slice(-(MOST_UNDO - 1)), open.deck]);
+        newest.current.set(changed.id, changed.deck);
+        setAt((v) => Math.min(v, changed.deck.slides.length - 1));
+      }
       setOpenDeck(changed);
       setPane("deck");
       router.refresh();
@@ -372,6 +427,10 @@ export function PresentationsShell({
     if (exporting) return;
     setExporting(true);
     try {
+      if (stage && !(await saveNow())) {
+        addToast(t("stage.notSaved"), "error");
+        return;
+      }
       const res = await fetch(`/api/presentations/${id}/pptx`);
       if (!res.ok) {
         addToast(t("errors.exportFailed"), "error");
@@ -405,9 +464,9 @@ export function PresentationsShell({
           text: turn.text,
           card: {
             title: turn.deck.deck.title,
-            open: pane === "deck" && open === turn.deck,
+            open: pane === "deck" && (stage && turn.deck.id ? open?.id === turn.deck.id : open === turn.deck),
             onOpen: () => {
-              setOpen(turn.deck!);
+              if (!stage || !open || open.id !== turn.deck!.id) setOpen(turn.deck!);
               setPane("deck");
             },
           },
@@ -419,8 +478,32 @@ export function PresentationsShell({
     pane === "deck" && open
       ? {
           title: open.deck.title,
+          status: stage ? t("result.slidesCount", { count: open.deck.slides.length }) : undefined,
+          primary: stage && wide ? { label: t("stage.present"), icon: <Play className="h-4 w-4" aria-hidden="true" />, onClick: () => setPresenting(true) } : undefined,
           actions: open.id ? (
             <>
+              {stage && (
+                <VersionsMenu
+                  tool="slides"
+                  id={open.id}
+                  before={saveNow}
+                  disabled={running}
+                  onRestored={(content) => {
+                    const deck = parseStoredDeck(content);
+                    if (!deck || !open.id) return;
+                    newest.current.set(open.id, deck);
+                    setBefore((list) => [...list.slice(-(MOST_UNDO - 1)), open.deck]);
+                    setOpenDeck({ id: open.id, deck });
+                    setAt((v) => Math.min(v, deck.slides.length - 1));
+                    setBox((v) => (v === null ? null : Math.min(v, deck.slides.length - 1)));
+                  }}
+                />
+              )}
+              {stage && !wide && (
+                <button type="button" onClick={() => setPresenting(true)} aria-label={t("stage.present")} title={t("stage.present")} data-testid="slides-present" className={ACTION}>
+                  <Play className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => exportPptx(open.id as string)}
@@ -432,10 +515,32 @@ export function PresentationsShell({
               >
                 <FileDown className="h-4 w-4" aria-hidden="true" />
               </button>
-              <DownloadPdfButton href={`/api/presentations/${open.id}/pdf`} label={t("result.exportPdf")} fallbackName="presentation" className={OPTION} />
+              <DownloadPdfButton href={`/api/presentations/${open.id}/pdf`} label={t("result.exportPdf")} fallbackName="presentation" className={OPTION} before={stage ? saveNow : undefined} />
             </>
           ) : null,
-          body: open.id ? (
+          body: stage && open.id ? (
+            <SlidesStage
+              deck={open.deck}
+              at={Math.min(at, open.deck.slides.length - 1)}
+              onAt={(index) => {
+                setAt(index);
+                setBox(index);
+              }}
+              onChange={(next, to) => handChange(next, to)}
+              onUndo={() => {
+                const last = before[before.length - 1];
+                if (!last) return;
+                setBefore((list) => list.slice(0, -1));
+                handChange(last, undefined, false);
+              }}
+              canUndo={before.length > 0}
+              saving={saving}
+              imageUrlFor={imageUrlFor}
+              sourceText={chartSource}
+              wide={wide}
+              busy={running}
+            />
+          ) : open.id ? (
             <>
               <p className="mb-3 text-xs text-muted">{tShell("box.hint")}</p>
               <DeckSlides
@@ -466,6 +571,20 @@ export function PresentationsShell({
   const sources = IMAGE_SOURCES.filter((s) => s !== "unsplash" || unsplashConfigured);
 
   return (
+    <>
+    {presenting && open && (
+      <PresentMode
+        deck={open.deck}
+        start={Math.min(at, open.deck.slides.length - 1)}
+        imageUrlFor={imageUrlFor}
+        sourceText={chartSource}
+        onClose={(index) => {
+          setPresenting(false);
+          setAt(index);
+          setBox((b) => (b === null ? null : index));
+        }}
+      />
+    )}
     <ToolShell
       ref={composerRef}
       name={tNames("slides")}
@@ -479,7 +598,9 @@ export function PresentationsShell({
         ) : null
       }
       placeholder={
-        editing && box !== null
+        editing && box !== null && stage && wide
+          ? tShell("editor.changeThis")
+          : editing && box !== null
           ? tShell("box.placeholder", { name: tShell("box.slide", { n: box + 1 }) })
           : editing
             ? t("edit.placeholder")
@@ -527,7 +648,9 @@ export function PresentationsShell({
       onStop={() => stopWork(abortRef.current)}
       initialText={initialDescription}
       onLengthChange={setLength}
-      options={[
+      // How many slides and which pictures belong to a new deck. Over an open
+      // one the field is the approved single row; they come back with «New deck».
+      options={stage && wide && editing ? [] : [
         <span key="count" className="relative">
           <button type="button" onClick={() => setChoosing((v) => (v === "count" ? null : "count"))} aria-expanded={choosing === "count"} data-testid="slides-count" className={OPTION}>
             {t("form.slides", { count: slideCount })}
@@ -647,5 +770,6 @@ export function PresentationsShell({
       work={work}
       onCloseWork={() => setPane(null)}
     />
+    </>
   );
 }

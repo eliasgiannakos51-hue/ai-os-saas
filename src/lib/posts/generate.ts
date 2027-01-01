@@ -3,8 +3,8 @@ import { buildCachedSystem } from "@/lib/ai/cached-system";
 import { runCompletion } from "@/lib/ai/providers/complete";
 import { AI_TRUNCATED_STOP_REASON, type AiOutcome } from "@/lib/ai/providers/types";
 import { CostAccumulator } from "@/lib/billing/cost-accumulator";
-import { parsePostsToolInput, type PostPlatform, type PostSet } from "@/lib/posts/platforms";
-import { POSTS_MAX_TOKENS, POSTS_MODEL, WRITE_POSTS_TOOL, buildPostsSystemPrompt, buildPostsUserMessage } from "@/lib/posts/prompt";
+import { parsePostsToolInput, type Post, type PostPlatform, type PostSet } from "@/lib/posts/platforms";
+import { POSTS_MAX_TOKENS, POSTS_MODEL, WRITE_POSTS_TOOL, buildPostsEditMessage, buildPostsSystemPrompt, buildPostsUserMessage } from "@/lib/posts/prompt";
 
 /**
  * ONE FORCED-TOOL CALL THAT WRITES EVERY POST.
@@ -68,6 +68,34 @@ export async function generatePosts(params: {
   userId?: string;
   signal?: AbortSignal;
 }): Promise<GeneratePostsResult> {
+  return runPostsCall({
+    ...params,
+    message: buildPostsUserMessage(params.description, params.platforms, params.locale, params.businessContext ?? "", params.wantsPhoto ?? false),
+  });
+}
+
+/** Posts already written, changed as asked: only these come back. */
+export async function editPosts(params: {
+  posts: readonly Post[];
+  instruction: string;
+  locale: string;
+  memoryBlock?: string;
+  costs: CostAccumulator;
+  userId?: string;
+  signal?: AbortSignal;
+}): Promise<GeneratePostsResult> {
+  return runPostsCall({ ...params, platforms: params.posts.map((p) => p.platform), message: buildPostsEditMessage(params.posts, params.instruction, params.locale) });
+}
+
+async function runPostsCall(params: {
+  message: string;
+  platforms: PostPlatform[];
+  locale: string;
+  memoryBlock?: string;
+  costs: CostAccumulator;
+  userId?: string;
+  signal?: AbortSignal;
+}): Promise<GeneratePostsResult> {
   // THIS FUNCTION DOES NOT THROW, AND THAT IS A MONEY PROPERTY, not a
   // style. The route holds credits BEFORE it calls and releases them on
   // `ok: false`; its outer catch logs and returns 500 WITHOUT releasing.
@@ -91,7 +119,7 @@ export async function generatePosts(params: {
         messages: [
           {
             role: "user",
-            content: buildPostsUserMessage(params.description, params.platforms, params.locale, params.businessContext ?? "", params.wantsPhoto ?? false),
+            content: params.message,
           },
         ],
         tools: [WRITE_POSTS_TOOL],

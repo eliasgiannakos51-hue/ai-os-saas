@@ -1,14 +1,20 @@
 "use client";
 
 import { CleanCopy } from "@/components/analyze/clean-copy";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Download, FileText, FolderPlus, Sparkles, Trash2, Upload } from "lucide-react";
+import { Calculator, ClipboardPaste, Download, FileSpreadsheet, FileText, FolderPlus, Presentation, Sparkles, Trash2, Upload } from "lucide-react";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { CopyButton } from "@/components/ui/copy-button";
 import { useToast } from "@/components/toast/toast-context";
 import { JobSeen } from "@/components/jobs/job-seen";
+import { AnalysisAnswers } from "@/components/analyze/analysis-answers";
+import { MoreMenu } from "@/components/shell/more-menu";
+import { useEditorShell } from "@/components/shell/editor-shell-context";
+import { saveFileResponse } from "@/components/ui/download-pdf-button";
+import { createClient } from "@/lib/supabase/client";
+import { numberText } from "@/lib/data-analysis/section";
 import { AnalysisChart } from "@/components/data-analysis/analysis-chart";
 import { FactText, useExplainFact } from "@/components/data-analysis/fact-text";
 import { formatFact } from "@/lib/data-analysis/facts";
@@ -88,6 +94,7 @@ export function AnalyzeShell({
   pages = false,
   initialText,
   canClean = false,
+  stage = false,
 }: {
   analyses: AnalysisSummary[];
   current: AnalysisView | null;
@@ -99,7 +106,12 @@ export function AnalyzeShell({
   initialText?: string;
   /** The switch "data-clean" (lib/flags/flags.ts): a cleaned copy of the table. */
   canClean?: boolean;
+  /** The switch "analyze-stage": the approved screen (components/analyze/analysis-answers.tsx). */
+  stage?: boolean;
 }) {
+  const editor = useEditorShell();
+  const [showHow, setShowHow] = useState(false);
+  const [busyFile, setBusyFile] = useState(false);
   const t = useTranslations("dataAnalysis");
   const tFiles = useTranslations("dashboard.files");
   const tAsk = useTranslations("aiSteps.file_ask");
@@ -166,9 +178,15 @@ export function AnalyzeShell({
   // upload's router.push). On a phone the work would cover the field, so
   // there it waits for the person to open it.
   useEffect(() => {
-    if (!window.matchMedia("(min-width: 1024px)").matches) return;
+    const wide = window.matchMedia("(min-width: 1024px)").matches;
+    // WHICH HALF IS ACTIVE IS NOT A MATTER OF WIDTH. Until 2027-01-01 a phone
+    // left here before this was set, so a spreadsheet just uploaded on one was
+    // not the open file, and a question about it was answered «upload a file
+    // first». The editor layout keeps the field under the work on a phone too,
+    // so there the file opens as it does on a computer.
+    if (current) setMode("analysis");
+    if (!wide && !(stage && editor && current)) return;
     if (current) {
-      setMode("analysis");
       setPane("work");
     } else if (requestedFile) {
       setMode("files");
@@ -364,7 +382,7 @@ export function AnalyzeShell({
     }
   }
 
-  async function handleUpload(list: FileList | null) {
+  async function handleUpload(list: FileList | File[] | null) {
     for (const file of Array.from(list ?? [])) {
       const ext = extensionOf(file.name).replace(/^\./, "").toLowerCase();
       if (SHEET_EXTENSIONS.has(ext)) await uploadSheet(file);
@@ -439,6 +457,39 @@ export function AnalyzeShell({
     } finally {
       setAnalysisAsking(false);
     }
+  }
+
+  // -- the answers as files, and on to another tool (api/data-analysis/[id]/report) --
+  async function takeReport(format: "pdf" | "xlsx") {
+    if (!current || busyFile) return;
+    setBusyFile(true);
+    try {
+      const res = await fetch(`/api/data-analysis/${current.id}/report?format=${format}&locale=${locale}`);
+      if (!res.ok) throw new Error(String(res.status));
+      saveFileResponse(await res.blob(), res, `analysis.${format}`);
+    } catch {
+      addToast(t("stage.fileFailed"), "error");
+    } finally {
+      setBusyFile(false);
+    }
+  }
+  async function sendTo(to: "document" | "slides") {
+    if (!current || busyFile) return;
+    setBusyFile(true);
+    try {
+      const res = await fetch(`/api/data-analysis/${current.id}/report`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ to, locale }) });
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body?.href) throw new Error(String(res.status));
+      router.push(String(body.href));
+    } catch {
+      addToast(t("stage.fileFailed"), "error");
+      setBusyFile(false);
+    }
+  }
+  async function removeAnswer(id: string) {
+    const { error } = await createClient().from("data_analysis_questions").delete().eq("id", id);
+    if (error) addToast(t("stage.removeFailed"), "error");
+    else router.refresh();
   }
 
   async function removeFile(file: WorkspaceFile) {
@@ -666,11 +717,57 @@ export function AnalyzeShell({
 
   const facts = current?.findings?.facts ?? [];
 
+  const hasAnswers = stage && Boolean(current?.questions.some((q) => Array.isArray(q.evidence?.rows) && q.evidence!.rows.length > 0));
+  const showsAnswers = stage && Boolean(current && current.questions.length > 0);
   const analysisWork =
     mode === "analysis" && pane === "work" && current
       ? {
           title: current.title,
-          actions: (
+          status: stage ? t("stage.status", { rows: numberText(current.rowCount, locale) }) : undefined,
+          primary: hasAnswers && editor ? { label: t("stage.download"), icon: <Download className="h-4 w-4" aria-hidden="true" />, onClick: () => void takeReport("pdf"), busy: busyFile, disabled: busyFile } : undefined,
+          actions: stage ? (
+            <>
+              {hasAnswers && (
+                <button type="button" onClick={() => setShowHow((v) => !v)} aria-pressed={showHow} data-testid="analysis-how-toggle" className={OPTION}>
+                  <Calculator className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("stage.how")}
+                </button>
+              )}
+              {hasAnswers && !editor && (
+                <button type="button" onClick={() => void takeReport("pdf")} disabled={busyFile} data-testid="analysis-pdf" className={OPTION}>
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("stage.download")}
+                </button>
+              )}
+              <MoreMenu
+                label={tShell("editor.more")}
+                backLabel={tShell("editor.more")}
+                testId="analysis-more"
+                items={[
+                  ...(hasAnswers
+                    ? [
+                        { id: "document", label: t("stage.toDocument"), icon: <FileText className="h-4 w-4" aria-hidden="true" />, onSelect: () => void sendTo("document"), disabled: busyFile, testId: "analysis-to-document" },
+                        { id: "slides", label: t("stage.toSlides"), icon: <Presentation className="h-4 w-4" aria-hidden="true" />, onSelect: () => void sendTo("slides"), disabled: busyFile, testId: "analysis-to-slides" },
+                        { id: "xlsx", label: t("stage.excel"), icon: <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />, onSelect: () => void takeReport("xlsx"), disabled: busyFile, testId: "analysis-xlsx" },
+                      ]
+                    : []),
+                  { id: "patterns", label: t("analyse.button"), icon: <Sparkles className="h-4 w-4" aria-hidden="true" />, onSelect: () => void findPatterns(), disabled: analysing, testId: "analysis-patterns" },
+                  {
+                    id: "paste",
+                    label: t("pastedText.button"),
+                    icon: <ClipboardPaste className="h-4 w-4" aria-hidden="true" />,
+                    onSelect: () => {
+                      setPastingText(true);
+                      note("tool", t("pastedText.prompt"));
+                    },
+                    disabled: pastingText,
+                  },
+                  { id: "csv", label: t("stage.rowsAs", { format: "CSV" }), icon: <Download className="h-4 w-4" aria-hidden="true" />, href: `/api/data-analysis/${current.id}/export?format=csv` },
+                  { id: "json", label: t("stage.rowsAs", { format: "JSON" }), icon: <Download className="h-4 w-4" aria-hidden="true" />, href: `/api/data-analysis/${current.id}/export?format=json` },
+                ]}
+              />
+            </>
+          ) : (
             <>
               <a href={`/api/data-analysis/${current.id}/export?format=csv`} className={OPTION}>
                 <Download className="h-3.5 w-3.5" aria-hidden="true" />
@@ -682,7 +779,11 @@ export function AnalyzeShell({
             </>
           ),
           body: (
-            <div data-testid="analysis-file" className="space-y-5">
+            <>
+            {showsAnswers && <AnalysisAnswers questions={current.questions} showHow={showHow} onRemove={(id) => void removeAnswer(id)} />}
+            {/* THE FILE ITSELF: its columns, its patterns, its own charts. All of the screen until something is asked; one press away after. */}
+            <FileFold folded={showsAnswers} label={t("stage.theFile")}>
+            <div data-testid="analysis-file" className={`space-y-5 ${stage ? "mx-auto w-full max-w-[1000px]" : ""}`}>
               <div>
                 <p className="text-xs text-muted">
                   {t("summary.counts", { rows: current.rowCount, columns: current.profile.columns.length })}
@@ -778,6 +879,8 @@ export function AnalyzeShell({
                 </div>
               )}
             </div>
+            </FileFold>
+            </>
           ),
         }
       : null;
@@ -901,10 +1004,12 @@ export function AnalyzeShell({
           </span>
         ) : null
       }
-      placeholder={naming ? tFiles("collectionPlaceholder") : pastingText ? t("pastedText.placeholder") : mode === "files" ? tFiles("askPlaceholder") : mode === "analysis" && current ? t("ask.placeholder") : t("upload.description")}
+      placeholder={stage && !naming && !pastingText && mode === "analysis" && current && current.questions.length > 0 ? t("stage.askAnother") : naming ? tFiles("collectionPlaceholder") : pastingText ? t("pastedText.placeholder") : mode === "files" ? tFiles("askPlaceholder") : mode === "analysis" && current ? t("ask.placeholder") : t("upload.description")}
       sending={analysisAsking || filesAsking || savingCollection}
       onSend={onSend}
-      options={[
+      // Over open answers the field is the approved single row: «+» adds a file, the rest is behind «More».
+      attach={stage && editor && analysisWork ? { accept: `${ACCEPT_ATTRIBUTE},.csv,.tsv,.xlsx`, label: t("upload.title"), onFiles: (files) => void handleUpload(files) } : undefined}
+      options={stage && editor && analysisWork ? [] : [
         <span key="upload">
           <input
             ref={fileInput}
@@ -1004,5 +1109,16 @@ export function AnalyzeShell({
       work={work}
       onCloseWork={() => setPane(null)}
     />
+  );
+}
+
+/** The file's own facts under a press, once there are answers over them. */
+function FileFold({ folded, label, children }: { folded: boolean; label: string; children: ReactNode }) {
+  if (!folded) return <>{children}</>;
+  return (
+    <details data-testid="analysis-file-fold" className="mx-auto mt-12 w-full max-w-[1000px]">
+      <summary className="flex min-h-[44px] cursor-pointer items-center text-sm text-muted hover:text-foreground">{label}</summary>
+      <div className="pt-4">{children}</div>
+    </details>
   );
 }

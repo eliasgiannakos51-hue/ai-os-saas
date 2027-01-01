@@ -91,11 +91,15 @@ for (const f of users) {
   // THE WHOLE ARRAY, by matching brackets: the first "]}" after it can be
   // an index inside an option (`{names[source]}`), which once cut the
   // count short and let a fifth option through.
-  const at = src.indexOf("options={[");
+  // And the array behind a condition, `options={x ? [] : [`: this looked for
+  // `options={[` alone until 2027-01-01, so the three tools that hide their
+  // options over an open piece of work were counted as having none.
+  const start = src.match(/options=\{(?:[^[\]{}\n]*\? \[\] : )?\[/);
+  const at = start ? start.index : -1;
   let block = "";
   if (at >= 0) {
     let depth = 0;
-    for (let i = at + "options={".length; i < src.length; i++) {
+    for (let i = at + start[0].length - 1; i < src.length; i++) {
       if (src[i] === "[") depth++;
       else if (src[i] === "]" && --depth === 0) {
         block = src.slice(at, i + 1);
@@ -185,11 +189,11 @@ for (const f of users) {
 console.log("\n== 4. Posts, in the shell ==");
 const posts = read("src/components/posts/posts-shell.tsx");
 check("it writes through the same route as the old page", /fetch\("\/api\/posts\/generate"/.test(posts) && /JSON\.stringify\(\{\s*description: text,\s*platforms: chosen,\s*locale,/.test(posts));
-check("the price shows before sending, from the length typed", /onLengthChange=\{setLength\}/.test(posts) && /<CostEstimateHint credits=\{estimate\.credits\} \/>/.test(posts) && /postsEstimateInputChars\(length, platforms\)/.test(posts));
+check("the price shows before sending, from the length typed", /onLengthChange=\{setLength\}/.test(posts) && /<CostEstimateHint credits=\{editing \? editEstimate\.credits : estimate\.credits\} \/>/.test(posts) && /postsEstimateInputChars\(length, platforms\)/.test(posts));
 check("Stop aborts the request", /onStop=\{\(\) => stopWork\(abortRef\.current\)\}/.test(posts) && /signal: controller\.signal/.test(posts));
 check("the posts open beside the conversation, one per platform with its copy", /data-testid="posts-result"/.test(posts) && /<CopyButton text=\{clipboard\}/.test(posts) && /setOpen\("posts"\)/.test(posts));
 check("what was written before is one press away, and deletes through RLS", /data-testid="posts-recent"/.test(posts) && /from\("generated_posts"\)\.delete\(\)\.eq\("id", id\)/.test(posts));
-check("what it does not do is one line, not a box", /<p className="mt-1\.5 text-\[11px\] text-muted">\{t\("limits\.no_publish"\)\}<\/p>/.test(posts));
+check("what it does not do is one line, not a box", /\{!editing && <p className="mt-1\.5 text-\[11px\] text-muted">\{t\("limits\.no_publish"\)\}<\/p>\}/.test(posts));
 
 console.log("\n== 5. Slides, in the shell ==");
 const slides = read("src/components/presentations/presentations-shell.tsx");
@@ -209,7 +213,7 @@ check("the slides are drawn by the same component as on the page",
 
 console.log("\n== 6. Research, in the shell ==");
 const research = read("src/components/research/research-shell.tsx");
-check("a subject said in the field is PLANNED, not run", /onSend=\{\(text\) => void plan\(text\)\}/.test(research) && /fetch\("\/api\/research", \{/.test(research));
+check("a subject said in the field is PLANNED, not run", /onSend=\{\(text\) => void \(editing \? changeSection\(text\) : plan\(text\)\)\}/.test(research) && /fetch\("\/api\/research", \{/.test(research));
 check("...and the plan comes back with its questions and its price, before anything expensive",
   /data-testid="research-plan"/.test(research) && /report\.questions\.map\(/.test(research) && /\{t\("estimate", \{ credits \}\)\}/.test(research));
 check("...and only the press under it runs it", /onClick=\{\(\) => run\(report\.id\)\} data-testid="research-start"/.test(research) && /fetch\(`\/api\/research\/\$\{id\}\/run`, \{ method: "POST", keepalive: true \}\)/.test(research));

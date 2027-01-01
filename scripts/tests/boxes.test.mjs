@@ -104,7 +104,7 @@ check("Slides: the model is told which slide",
   /instruction: box === null \? instruction : scopeInstructionToSlide\(instruction, box, stored\.slides\.length\)/.test(slidesRoute));
 check("Slides: the rest of the deck is the stored deck",
   /const boxed = outcome\.ok && box !== null \? keepOnlySlide\(stored, outcome\.deck, box\) : null;/.test(slidesRoute) &&
-    /let deck: Deck = boxed \?\? outcome\.deck;/.test(slidesRoute) && /if \(!outcome\.ok \|\| \(box !== null && !boxed\)\)/.test(slidesRoute));
+    /let deck: Deck = boxed \?\? \{ \.\.\.outcome\.deck, /.test(slidesRoute) && /if \(!outcome\.ok \|\| \(box !== null && !boxed\)\)/.test(slidesRoute));
 check("Slides: a picture is searched for that one slide only, never the whole deck again",
   /if \(boxed && box !== null\) \{[\s\S]*?keepBoxImage\(stored\.slides\[box\], boxed\.slides\[box\], stored\.imageSource\)[\s\S]*?resolveUnsplashImages\(\{ \.\.\.boxed, slides: \[slide\] \}\)[\s\S]*?\} else if \(stored\.imageSource === "unsplash"\) deck = await resolveUnsplashImages\(deck\);/.test(slidesRoute));
 const siteRoute = read("src/app/api/websites/edit/route.ts");
@@ -129,7 +129,7 @@ const site = read("src/components/website-builder/website-shell.tsx");
 const shell = read("src/components/shell/tool-shell.tsx");
 check("Slides: each slide is pressed to choose it", /onClick=\{\(\) => onSelect\(index\)\}\s*aria-pressed=\{selected === index\}/.test(cards) && /selected=\{box\}/.test(slides));
 check("Slides: the change goes with the slide", /\.\.\.\(box === null \? \{\} : \{ slideIndex: box \}\)/.test(slides));
-check("Slides: another deck opening forgets the chosen slide", /const setOpen = \(next: Open \| null\) => \{\s*setOpenDeck\(next\);\s*setBox\(null\);/.test(slides));
+check("Slides: another deck opening forgets the chosen slide (on the approved screen its first one is open)", /const setOpen = \(next: Open \| null\) => \{[\s\S]{0,260}?setBox\(stage && next\?\.id \? 0 : null\);/.test(slides));
 check("Site: each part is pressed to choose it", /data-testid="site-box"[\s\S]{0,200}setBox\(chosen === i \? null : \{ siteId: current\.id, slug: pageSlug, index: i \}\)/.test(site));
 // The request is shared with the Site beside Chat (lib/website-builder/site-requests.ts).
 const siteRequests = stripComments(readFileSync("src/lib/website-builder/site-requests.ts", "utf8"));

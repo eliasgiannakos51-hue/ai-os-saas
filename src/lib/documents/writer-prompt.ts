@@ -11,6 +11,8 @@ import { languageNameFor } from "@/lib/text/language-name";
 import type { PdfBlock } from "@/lib/pdf/blocks";
 import {
   MAX_BLOCKS,
+  MAX_TABLE_COLUMNS,
+  MAX_TABLE_ROWS,
   MAX_HEADING_CHARS,
   MAX_LIST_ITEMS,
   MAX_LIST_ITEM_CHARS,
@@ -36,14 +38,17 @@ const KIND_BRIEFS: Record<DocKind, string> = {
   script: "It is a SCRIPT: scenes as headings, then who speaks and what they say, one paragraph per line of dialogue.",
 };
 
-export function buildDocSystemPrompt(): string {
+/** `tables`: the page draws them (the switch "document-stage"); before it, a table came out as a line of words. */
+export function buildDocSystemPrompt(tables = false): string {
   return `You write documents for "Ionexa AI". The user describes a document; you return it through the write_document tool — nothing else.
 
 WHAT A GOOD DOCUMENT LOOKS LIKE:
 - A title, then blocks in reading order: headings (level 1 for the main parts, 2 under them), paragraphs, and lists.
 - Each paragraph says one thing. Lists are for things that really are a list.
 - Plain, exact language. Names and numbers beat adjectives.
-- Inline emphasis only as **bold** and *italic*. No other markup, no Markdown headings, no tables.
+- Inline emphasis only as **bold** and *italic*. No other markup, no Markdown headings${tables ? `.
+- A table for things with the same facts about each — prices, dates, quantities: its first row is the headings, at most ${MAX_TABLE_ROWS} rows of ${MAX_TABLE_COLUMNS} cells. Never for prose.
+- A picture that is already in the document is shown as "(image 2)": keep it with {"kind":"image","image":2} where it belongs, unless you are asked to take it out. You cannot make a new one` : ", no tables"}.
 
 LIMITS (enforced after you answer):
 - At most ${MAX_BLOCKS} blocks. Headings at most ${MAX_HEADING_CHARS} characters, paragraphs ${MAX_PARAGRAPH_CHARS}, lists ${MAX_LIST_ITEMS} items of ${MAX_LIST_ITEM_CHARS}.
@@ -86,6 +91,33 @@ export const WRITE_DOCUMENT_TOOL: ToolDefinition = {
   },
 };
 
+/** The same tool where the page draws tables and pictures. */
+export const WRITE_PAGE_TOOL: ToolDefinition = {
+  ...WRITE_DOCUMENT_TOOL,
+  inputSchema: {
+    ...WRITE_DOCUMENT_TOOL.inputSchema,
+    properties: {
+      title: { type: "string" },
+      blocks: {
+        type: "array",
+        items: {
+          type: "object",
+          properties: {
+            kind: { type: "string", enum: ["heading", "paragraph", "list", "table", "image"] },
+            level: { type: "integer", enum: [1, 2, 3], description: "For a heading." },
+            text: { type: "string", description: "For a heading or a paragraph." },
+            items: { type: "array", items: { type: "string" }, description: "For a list." },
+            ordered: { type: "boolean", description: "For a list: numbered (true) or bullets." },
+            rows: { type: "array", items: { type: "array", items: { type: "string" } }, description: "For a table: its rows of cells, the headings first." },
+            image: { type: "integer", description: "For a picture already in the document: its number." },
+          },
+          required: ["kind"],
+        },
+      },
+    },
+  },
+};
+
 export const REWRITE_BLOCK_TOOL: ToolDefinition = {
   name: "rewrite_block",
   description: "Return the new text of the ONE block that was asked to change.",
@@ -110,7 +142,8 @@ ${UNTRUSTED_CLOSE}`;
 
 /** A document as numbered blocks, the way the person sees its boxes. */
 export function renderDocForEditing(title: string, blocks: readonly PdfBlock[]): string {
-  const kind = (b: PdfBlock) => (b.kind === "heading" ? `heading ${b.level}` : b.kind === "listItem" ? "list item" : b.kind);
+  let image = 0;
+  const kind = (b: PdfBlock) => (b.kind === "heading" ? `heading ${b.level}` : b.kind === "listItem" ? "list item" : b.kind === "image" ? `image ${++image}` : b.kind);
   return [`TITLE: ${title}`, ...blocks.map((b, i) => `[${i + 1}] (${kind(b)}) ${blockText(b)}`)].join("\n");
 }
 
@@ -129,6 +162,24 @@ ${scrub(renderDocForEditing(title, blocks))}
 ${UNTRUSTED_CLOSE}
 
 THE CHANGE ASKED FOR, TO BLOCK [${index + 1}]:
+${UNTRUSTED_OPEN}
+${scrub(instruction)}
+${UNTRUSTED_CLOSE}`;
+}
+
+/**
+ * ONE SECTION, CHANGED: the whole document goes up so the new words fit the
+ * ones around them, and only that section's blocks come back.
+ */
+export function buildRewriteSectionMessage(title: string, blocks: readonly PdfBlock[], from: number, to: number, instruction: string, locale: string): string {
+  return `Here is a document. Rewrite ONLY blocks [${from + 1}] to [${to + 1}] as asked, and return the new blocks for that part ALONE through write_document, in ${languageNameFor(locale)}, with the title as it is. Do not return, repeat or summarise any other block. Keep the heading of the part unless you are asked to change it.
+
+THE DOCUMENT:
+${UNTRUSTED_OPEN}
+${scrub(renderDocForEditing(title, blocks))}
+${UNTRUSTED_CLOSE}
+
+THE CHANGE ASKED FOR, TO BLOCKS [${from + 1}]–[${to + 1}]:
 ${UNTRUSTED_OPEN}
 ${scrub(instruction)}
 ${UNTRUSTED_CLOSE}`;

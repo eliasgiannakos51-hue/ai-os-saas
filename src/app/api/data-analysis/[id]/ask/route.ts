@@ -19,7 +19,8 @@ import { effectiveCreditPriceEurForAccount } from "@/lib/billing/credit-formula"
 import { releaseReservation, reserveCredits, settleReservation } from "@/lib/billing/reservations";
 import { runCompletion } from "@/lib/ai/providers/complete";
 import { buildProfileBrief, extractJson } from "@/lib/data-analysis/analyse";
-import { QUESTION_SYSTEM, numbersNotInEvidence, runQuery, validateQuery } from "@/lib/data-analysis/query";
+import { isFeatureOn } from "@/lib/flags/flags";
+import { QUESTION_SYSTEM, QUESTION_SYSTEM_STAGE, forecastFor, numbersNotInEvidence, runQuery, validateQuery } from "@/lib/data-analysis/query";
 import type { TableProfile } from "@/lib/data-analysis/profile";
 
 export const dynamic = "force-dynamic";
@@ -77,6 +78,10 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       rows: [],
     });
 
+    // The approved screen draws time, two parts side by side and next month; the one of before draws none of them.
+    const stage = await isFeatureOn("analyze-stage", user);
+    const system = stage ? QUESTION_SYSTEM_STAGE : QUESTION_SYSTEM;
+
     const breaker = await checkAiCallAllowed(user.id, "data_question", fingerprintRequest(params.id, question));
     if (!breaker.allowed) return NextResponse.json({ error: "rate_limited", code: breaker.code, retryAt: breaker.retryAt, detail: breaker.reason }, { status: 429 });
 
@@ -92,7 +97,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     const pricingConfig = resolvePricingConfig();
     const estimate = estimateForAction(
       "dataQuestion",
-      { model: MODEL, inputChars: QUESTION_SYSTEM.length + brief.length + question.length, planSlug: plan?.slug ?? null },
+      { model: MODEL, inputChars: system.length + brief.length + question.length, planSlug: plan?.slug ?? null },
       pricingConfig,
       plan
         ? effectiveCreditPriceEurForAccount(plan, await getPurchasedPackCreditPriceEur(user.id), pricingConfig)
@@ -122,7 +127,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
         purpose: "classification",
         model: MODEL,
         maxTokens: 800,
-        system: [{ type: "text", text: QUESTION_SYSTEM }],
+        system: [{ type: "text", text: system }],
         messages: [{ role: "user", content: `${brief}\n\nQUESTION: ${question}` }],
       },
       { userId: user.id }
@@ -186,6 +191,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     }
 
     const result = runQuery(verdict.query, profile, headers, rows);
+    if (stage) result.forecast = forecastFor(verdict.query, profile, headers, rows);
 
     // THE LAST GUARD. Any figure in the framing that is not in the
     // computed result is an invention, and the sentence goes rather than

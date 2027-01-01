@@ -25,7 +25,7 @@ import type { ChatAttachment } from "@/lib/chat/attachment-types";
  * Held by scripts/tests/chat-attachments.test.mjs.
  */
 
-export { CHAT_ACCEPT, admitFiles, attachKindOf, type AttachKind, type AttachRefusal } from "@/lib/chat/attach-admit";
+export { CHAT_ACCEPT, CHAT_ACCEPT_ALL, admitFiles, attachKindOf, type AttachKind, type AttachRefusal } from "@/lib/chat/attach-admit";
 
 /**
  * A PDF into Files. Ready means Files read text out of it; anything else is

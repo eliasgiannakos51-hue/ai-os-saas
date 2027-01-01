@@ -1553,7 +1553,15 @@
         "dataTooLarge": "«{name}»: el archivo supera los 8 MB.",
         "tooManyData": "Hasta {max} archivo de datos por mensaje.",
         "readyData": "Listo — también en Analyze",
-        "openInAnalyze": "Abrir en Analyze"
+        "openInAnalyze": "Abrir en Analyze",
+        "labelAll": "Adjuntar una foto o un archivo",
+        "typeAll": "«{name}»: solo fotos, PDF, Word, texto, CSV o Excel.",
+        "heic": "«{name}» es una foto de iPhone (HEIC) y este navegador no puede abrirla. Envíala desde el móvil o guárdala antes como JPG.",
+        "photo": "«{name}» no se abrió como imagen.",
+        "tooManyFiles": "Hasta {max} documentos por mensaje.",
+        "fileTooLarge": "«{name}»: el archivo supera los 20 MB.",
+        "readyClean": "Va con el mensaje, sin su ubicación",
+        "drop": "Suéltalo aquí para añadirlo a tu mensaje"
       },
       "deleteFailed": "Esa conversación no se eliminó. Sigue aquí.",
       "undo": "Deshacer",
@@ -1565,6 +1573,50 @@
       "selectOne": "Seleccionar «{title}»",
       "chart": {
         "cardTitle": "Cómo se calculó esto"
+      },
+      "blocks": {
+        "drawing": "Dibujándolo…",
+        "broken": "Este dibujo no salió bien. Pídelo otra vez.",
+        "done": "{done} de {all} hechos",
+        "servings": "Raciones",
+        "fewer": "Menos raciones",
+        "more": "Más raciones",
+        "people": "{count, plural, one {# ración} other {# raciones}}",
+        "minutes": "{count, plural, one {# minuto} other {# minutos}}",
+        "score": "Has acertado {right} de {all}.",
+        "again": "Otra vez",
+        "question": "Pregunta {at} de {all}",
+        "right": "Correcto.",
+        "wrong": "No es esa.",
+        "next": "Siguiente",
+        "finish": "Ver el resultado"
+      },
+      "keep": {
+        "label": "Guárdalo como",
+        "document": "Documento",
+        "slides": "Presentación",
+        "sheet": "Hoja",
+        "open": "Abrir: {name}",
+        "failed": "No se guardó. Inténtalo de nuevo.",
+        "tooMany": "Son muchos en una hora. Inténtalo dentro de un rato.",
+        "words": {
+          "servings": "Raciones",
+          "minutes": "Minutos",
+          "amount": "Cantidad",
+          "unit": "Unidad",
+          "ingredient": "Ingredientes",
+          "step": "Pasos",
+          "when": "Cuándo",
+          "what": "Qué",
+          "note": "Nota",
+          "question": "Pregunta",
+          "answer": "Respuestas",
+          "from": "De",
+          "to": "A",
+          "label": "Nombre",
+          "value": "Valor",
+          "source": "Del archivo"
+        }
       }
     },
     "create": {
@@ -8935,6 +8987,23 @@
       "subtitlesOn": "Mostrar subtítulos",
       "subtitlesOff": "Ocultar subtítulos",
       "close": "Terminar la conversación"
+    },
+    "dictate": {
+      "denied": "El micrófono está desactivado para IONEXA. Pulsa el icono junto a la dirección, permite el micrófono y vuelve a pulsar aquí.",
+      "listening": "Escuchando… pulsa otra vez para parar",
+      "writing": "Escribiendo lo que has dicho…",
+      "writes": "Lo que dices se escribe en el campo mientras hablas. Nunca se envía solo.",
+      "cost": "{credits, plural, one {Alrededor de # crédito} other {Alrededor de # créditos}} por cada minuto de voz.",
+      "short": "Escuchando…"
+    },
+    "reading": {
+      "read": "Leerlo en voz alta, unos {credits, plural, one {# crédito} other {# créditos}}",
+      "price": "{credits, plural, one {# crédito} other {# créditos}}",
+      "stop": "Dejar de leer",
+      "title": "La voz que te lee",
+      "hint": "Se guarda en este dispositivo. La conversación por voz usa la misma voz.",
+      "sample": "Hola. Así te leeré las respuestas.",
+      "hear": "Escuchar una muestra de «{name}»"
     }
   },
   "dataAnalysis": {

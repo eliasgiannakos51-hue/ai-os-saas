@@ -263,13 +263,11 @@ const MUTANTS = [
     name: "the per-message coding block is folded into the cached STATIC prefix",
     file: CHAT_ROUTE,
     from:
-      "    const systemStaticPrefix = mentorMode\n" +
-      "      ? buildMentorSystemPrompt(personaName)\n" +
-      "      : buildSystemPrompt(personaName);",
+      "    const systemStaticPrefix =\n" +
+      "      (mentorMode ? buildMentorSystemPrompt(personaName) : buildSystemPrompt(personaName)) +",
     to:
-      "    const systemStaticPrefix = (mentorMode\n" +
-      "      ? buildMentorSystemPrompt(personaName)\n" +
-      "      : buildSystemPrompt(personaName)) + codingContext;",
+      "    const systemStaticPrefix =\n" +
+      "      (mentorMode ? buildMentorSystemPrompt(personaName) : buildSystemPrompt(personaName)) + codingContext +",
   },
   {
     name: "the per-message coding block is folded into the cached PER-USER block",

@@ -1553,7 +1553,15 @@
         "dataTooLarge": "「{name}」: ファイルが 8 MB を超えています。",
         "tooManyData": "1 通につきデータファイルは {max} 件までです。",
         "readyData": "準備完了 — Analyze にも追加されました",
-        "openInAnalyze": "Analyze で開く"
+        "openInAnalyze": "Analyze で開く",
+        "labelAll": "写真またはファイルを添付",
+        "typeAll": "「{name}」：写真、PDF、Word、テキスト、CSV、Excel のみです。",
+        "heic": "「{name}」は iPhone の写真（HEIC）で、このブラウザでは開けません。スマートフォンから送るか、先に JPG で保存してください。",
+        "photo": "「{name}」を画像として開けませんでした。",
+        "tooManyFiles": "1 通につき文書は {max} 件までです。",
+        "fileTooLarge": "「{name}」：ファイルが 20 MB を超えています。",
+        "readyClean": "位置情報を除いてメッセージと一緒に送ります",
+        "drop": "ここにドロップするとメッセージに追加されます"
       },
       "deleteFailed": "その会話は削除されませんでした。まだここにあります。",
       "undo": "元に戻す",
@@ -1565,6 +1573,50 @@
       "selectOne": "「{title}」を選択",
       "chart": {
         "cardTitle": "どう計算されたか"
+      },
+      "blocks": {
+        "drawing": "描いています…",
+        "broken": "この図はうまく描けませんでした。もう一度お試しください。",
+        "done": "{all} 件中 {done} 件完了",
+        "servings": "人数",
+        "fewer": "人数を減らす",
+        "more": "人数を増やす",
+        "people": "{count, plural, other {# 人分}}",
+        "minutes": "{count, plural, other {# 分}}",
+        "score": "{all} 問中 {right} 問正解です。",
+        "again": "もう一度",
+        "question": "{all} 問中 {at} 問目",
+        "right": "正解です。",
+        "wrong": "これではありません。",
+        "next": "次へ",
+        "finish": "結果を見る"
+      },
+      "keep": {
+        "label": "保存する形式",
+        "document": "文書",
+        "slides": "スライド",
+        "sheet": "シート",
+        "open": "開く：{name}",
+        "failed": "保存できませんでした。もう一度お試しください。",
+        "tooMany": "1 時間に保存した数が多すぎます。しばらくしてからお試しください。",
+        "words": {
+          "servings": "人数",
+          "minutes": "分",
+          "amount": "分量",
+          "unit": "単位",
+          "ingredient": "材料",
+          "step": "手順",
+          "when": "いつ",
+          "what": "内容",
+          "note": "メモ",
+          "question": "質問",
+          "answer": "答え",
+          "from": "元",
+          "to": "先",
+          "label": "名前",
+          "value": "値",
+          "source": "ファイル"
+        }
       }
     },
     "create": {
@@ -8935,6 +8987,23 @@
       "subtitlesOn": "字幕を表示",
       "subtitlesOff": "字幕を隠す",
       "close": "会話を終了する"
+    },
+    "dictate": {
+      "denied": "IONEXA のマイクがオフになっています。アドレスの横のアイコンを押してマイクを許可し、もう一度ここを押してください。",
+      "listening": "聞いています…もう一度押すと止まります",
+      "writing": "話した内容を書いています…",
+      "writes": "話している間に入力欄へ文字が入ります。自動で送信されることはありません。",
+      "cost": "音声 1 分につき約 {credits, plural, other {# クレジット}}。",
+      "short": "聞いています…"
+    },
+    "reading": {
+      "read": "読み上げる（約 {credits, plural, other {# クレジット}}）",
+      "price": "{credits, plural, other {# クレジット}}",
+      "stop": "読み上げを止める",
+      "title": "読み上げる声",
+      "hint": "この端末に保存されます。音声会話でも同じ声を使います。",
+      "sample": "こんにちは。このような声で回答を読み上げます。",
+      "hear": "「{name}」のサンプルを聞く"
     }
   },
   "dataAnalysis": {

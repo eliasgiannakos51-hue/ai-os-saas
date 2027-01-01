@@ -39,7 +39,7 @@ const freePort = () => new Promise((resolve) => {
   probe.listen(0, "127.0.0.1", () => { const { port } = probe.address(); probe.close(() => resolve(port)); });
 });
 
-/** The provider's non-streaming answer to whatever `answer(body)` returns: { tool, input } or { text } or { error: status }. */
+/** The provider's non-streaming answer to whatever `answer(body)` returns: { tool, input } or { text } or { error: status }. A `text` that is a list is streamed piece by piece, `pause` milliseconds apart. */
 async function startModel(answer) {
   const asked = [];
   const server = http.createServer((req, res) => {
@@ -52,6 +52,8 @@ async function startModel(answer) {
       if (req.url.includes("/count_tokens")) return reply(200, { input_tokens: 900 });
       asked.push(body);
       const out = (await answer(body)) ?? { text: "OK" };
+      const pieces = Array.isArray(out.text) ? out.text : [out.text];
+      if (Array.isArray(out.text)) out.text = pieces.join("");
       if (out.error) return reply(out.error, { type: "error", error: { type: "overloaded_error", message: "Overloaded" } });
       const content = out.tool ? [{ type: "tool_use", id: "t", name: out.tool, input: out.input }] : [{ type: "text", text: out.text }];
       const usage = { input_tokens: 900, output_tokens: 300, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 };
@@ -61,7 +63,8 @@ async function startModel(answer) {
       const sse = (event, data) => res.write(`event: ${event}\ndata: ${JSON.stringify({ type: event, ...data })}\n\n`);
       sse("message_start", { message: { ...head, content: [], stop_reason: null } });
       sse("content_block_start", { index: 0, content_block: out.tool ? { type: "tool_use", id: "t", name: out.tool, input: {} } : { type: "text", text: "" } });
-      sse("content_block_delta", { index: 0, delta: out.tool ? { type: "input_json_delta", partial_json: JSON.stringify(out.input) } : { type: "text_delta", text: out.text } });
+      if (out.tool) sse("content_block_delta", { index: 0, delta: { type: "input_json_delta", partial_json: JSON.stringify(out.input) } });
+      else for (const text of pieces) { sse("content_block_delta", { index: 0, delta: { type: "text_delta", text } }); if (pieces.length > 1) await new Promise((r) => setTimeout(r, out.pause ?? 50)); }
       sse("content_block_stop", { index: 0 });
       sse("message_delta", { delta: { stop_reason: out.tool ? "tool_use" : "end_turn", stop_sequence: null }, usage: { output_tokens: 300 } });
       sse("message_stop", {});
@@ -73,10 +76,10 @@ async function startModel(answer) {
 }
 
 /**
- * @param {{ store: Record<string, object[]>, answer?: (body: any) => any, handle?: Function, env?: object, rpc?: object, defaults?: object, metadata?: object }} o
+ * @param {{ store: Record<string, object[]>, answer?: (body: any) => any, handle?: Function, env?: object, rpc?: object, defaults?: object, metadata?: object, browserArgs?: string[] }} o
  *   `store`: tables that remember. `answer`: the model. `handle`: the test's own database answers, asked first.
  */
-export async function startStage({ store, answer = () => null, handle = null, env = {}, rpc = {}, defaults = {}, metadata = { subscription_tier: "growth" } }) {
+export async function startStage({ store, answer = () => null, handle = null, env = {}, rpc = {}, defaults = {}, metadata = { subscription_tier: "growth" }, browserArgs = [] }) {
   const flags = APPROVED_STAGES.map((key) => ({ key, audience: "staff" }));
   const credits = [{ user_id: MOCK_USER.id, credits_remaining: 3000, credits_total: 3000 }];
   MOCK_USER.user_metadata = { ...metadata };
@@ -146,6 +149,7 @@ export async function startStage({ store, answer = () => null, handle = null, en
   async function open(origin, device = DESKTOP, locale = "el") {
     browser ??= await chromium.launch({
       executablePath: process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium",
+      args: browserArgs,
       // With no language of its own this machine cannot write a Greek file name, and Chromium calls every such download «download».
       env: { ...process.env, LANG: "C.UTF-8", LC_ALL: "C.UTF-8" },
     });

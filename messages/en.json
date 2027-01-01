@@ -1553,7 +1553,15 @@
         "dataTooLarge": "“{name}”: the file is over 8 MB.",
         "tooManyData": "Up to {max} data file per message.",
         "readyData": "Ready — also in Analyze",
-        "openInAnalyze": "Open in Analyze"
+        "openInAnalyze": "Open in Analyze",
+        "labelAll": "Attach a photo or a file",
+        "typeAll": "“{name}”: only photos, PDF, Word, text, CSV or Excel.",
+        "heic": "“{name}” is an iPhone photo (HEIC) and this browser cannot open it. Send it from the phone, or save it as JPG first.",
+        "photo": "“{name}” did not open as a picture.",
+        "tooManyFiles": "Up to {max} documents per message.",
+        "fileTooLarge": "“{name}”: the file is over 20 MB.",
+        "readyClean": "Goes with the message, without its location",
+        "drop": "Drop it here to add it to your message"
       },
       "deleteFailed": "That conversation wasn't deleted. It is still here.",
       "undo": "Undo",
@@ -1565,6 +1573,50 @@
       "selectOne": "Select {title}",
       "chart": {
         "cardTitle": "How this was computed"
+      },
+      "blocks": {
+        "drawing": "Drawing it…",
+        "broken": "This drawing did not come out right. Ask for it again.",
+        "done": "{done} of {all} done",
+        "servings": "Servings",
+        "fewer": "Fewer servings",
+        "more": "More servings",
+        "people": "{count, plural, one {# serving} other {# servings}}",
+        "minutes": "{count, plural, one {# minute} other {# minutes}}",
+        "score": "You got {right} of {all} right.",
+        "again": "Try again",
+        "question": "Question {at} of {all}",
+        "right": "Correct.",
+        "wrong": "Not this one.",
+        "next": "Next",
+        "finish": "See the result"
+      },
+      "keep": {
+        "label": "Keep it as",
+        "document": "Document",
+        "slides": "Slides",
+        "sheet": "Sheet",
+        "open": "Open: {name}",
+        "failed": "It was not kept. Try again.",
+        "tooMany": "That is a lot in one hour. Try again in a little while.",
+        "words": {
+          "servings": "Servings",
+          "minutes": "Minutes",
+          "amount": "Amount",
+          "unit": "Unit",
+          "ingredient": "Ingredient",
+          "step": "Steps",
+          "when": "When",
+          "what": "What",
+          "note": "Note",
+          "question": "Question",
+          "answer": "Answers",
+          "from": "From",
+          "to": "To",
+          "label": "Name",
+          "value": "Value",
+          "source": "From the file"
+        }
       }
     },
     "create": {
@@ -8935,6 +8987,23 @@
       "subtitlesOn": "Show subtitles",
       "subtitlesOff": "Hide subtitles",
       "close": "End the conversation"
+    },
+    "dictate": {
+      "denied": "The microphone is off for IONEXA. Press the icon beside the address, allow the microphone, and press here again.",
+      "listening": "Listening… press again to stop",
+      "writing": "Writing what you said…",
+      "writes": "What you say is written in the field while you speak. It is never sent on its own.",
+      "cost": "{credits, plural, one {About # credit} other {About # credits}} for each minute of speech.",
+      "short": "Listening…"
+    },
+    "reading": {
+      "read": "Read it aloud, about {credits, plural, one {# credit} other {# credits}}",
+      "price": "{credits, plural, one {# credit} other {# credits}}",
+      "stop": "Stop reading",
+      "title": "The voice that reads to you",
+      "hint": "Kept on this device. The same voice is used in the voice conversation.",
+      "sample": "Hello. This is how I will read your answers to you.",
+      "hear": "Hear a sample of “{name}”"
     }
   },
   "dataAnalysis": {

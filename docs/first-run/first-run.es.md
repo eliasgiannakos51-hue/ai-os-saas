@@ -1,6 +1,6 @@
 # The first run — es
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **631 strings**. The whole product is 8348, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **653 strings**. The whole product is 8407, which is why this file exists.
 
 **Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 387 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
@@ -2506,7 +2506,7 @@ Ver historial de créditos
 
 Inténtalo de nuevo
 
-## Tier 3 — Further in — only if you have time (219)
+## Tier 3 — Further in — only if you have time (241)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3829,3 +3829,135 @@ Buscar en {module}...
 > EN — ({step}/{total})
 
 ({step}/{total})
+
+**`dashboard.chat.blocks.again`**
+
+> EN — Try again
+
+Otra vez
+
+**`dashboard.chat.blocks.broken`**
+
+> EN — This drawing did not come out right. Ask for it again.
+
+Este dibujo no salió bien. Pídelo otra vez.
+
+**`dashboard.chat.blocks.done`**
+
+> EN — {done} of {all} done
+
+{done} de {all} hechos
+
+**`dashboard.chat.blocks.drawing`**
+
+> EN — Drawing it…
+
+Dibujándolo…
+
+**`dashboard.chat.blocks.fewer`**
+
+> EN — Fewer servings
+
+Menos raciones
+
+**`dashboard.chat.blocks.finish`**
+
+> EN — See the result
+
+Ver el resultado
+
+**`dashboard.chat.blocks.minutes`**
+
+> EN — {count, plural, one {# minute} other {# minutes}}
+
+{count, plural, one {# minuto} other {# minutos}}
+
+**`dashboard.chat.blocks.more`**
+
+> EN — More servings
+
+Más raciones
+
+**`dashboard.chat.blocks.next`**
+
+> EN — Next
+
+Siguiente
+
+**`dashboard.chat.blocks.people`**
+
+> EN — {count, plural, one {# serving} other {# servings}}
+
+{count, plural, one {# ración} other {# raciones}}
+
+**`dashboard.chat.blocks.question`**
+
+> EN — Question {at} of {all}
+
+Pregunta {at} de {all}
+
+**`dashboard.chat.blocks.right`**
+
+> EN — Correct.
+
+Correcto.
+
+**`dashboard.chat.blocks.score`**
+
+> EN — You got {right} of {all} right.
+
+Has acertado {right} de {all}.
+
+**`dashboard.chat.blocks.servings`**
+
+> EN — Servings
+
+Raciones
+
+**`dashboard.chat.blocks.wrong`**
+
+> EN — Not this one.
+
+No es esa.
+
+**`dashboard.chat.keep.document`**
+
+> EN — Document
+
+Documento
+
+**`dashboard.chat.keep.failed`**
+
+> EN — It was not kept. Try again.
+
+No se guardó. Inténtalo de nuevo.
+
+**`dashboard.chat.keep.label`**
+
+> EN — Keep it as
+
+Guárdalo como
+
+**`dashboard.chat.keep.open`**
+
+> EN — Open: {name}
+
+Abrir: {name}
+
+**`dashboard.chat.keep.sheet`**
+
+> EN — Sheet
+
+Hoja
+
+**`dashboard.chat.keep.slides`**
+
+> EN — Slides
+
+Presentación
+
+**`dashboard.chat.keep.tooMany`**
+
+> EN — That is a lot in one hour. Try again in a little while.
+
+Son muchos en una hora. Inténtalo dentro de un rato.

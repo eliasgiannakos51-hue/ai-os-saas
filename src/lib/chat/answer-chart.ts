@@ -104,3 +104,6 @@ export function parseAnswerChart(content: string): SlideChart | null {
     return null;
   }
 }
+
+/** A chart somebody sent back to be kept (api/chat/keep): the same check as a stored one. */
+export const readAnswerChart = (value: unknown): SlideChart | null => (isSlideChart(value) ? value : null);

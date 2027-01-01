@@ -1,6 +1,6 @@
 # The first run — el
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **631 strings**. The whole product is 8348, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **653 strings**. The whole product is 8407, which is why this file exists.
 
 **Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 387 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
@@ -2506,7 +2506,7 @@ Ionexa Συνομιλία
 
 Δοκίμασε ξανά
 
-## Tier 3 — Further in — only if you have time (219)
+## Tier 3 — Further in — only if you have time (241)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3829,3 +3829,135 @@ _Reachable from these screens but deeper in: shared components, error states, th
 > EN — ({step}/{total})
 
 ({step}/{total})
+
+**`dashboard.chat.blocks.again`**
+
+> EN — Try again
+
+Ξανά
+
+**`dashboard.chat.blocks.broken`**
+
+> EN — This drawing did not come out right. Ask for it again.
+
+Αυτό το σχέδιο δεν βγήκε σωστά. Ζήτα το ξανά.
+
+**`dashboard.chat.blocks.done`**
+
+> EN — {done} of {all} done
+
+{done} από {all} έγιναν
+
+**`dashboard.chat.blocks.drawing`**
+
+> EN — Drawing it…
+
+Το σχεδιάζω…
+
+**`dashboard.chat.blocks.fewer`**
+
+> EN — Fewer servings
+
+Λιγότερες μερίδες
+
+**`dashboard.chat.blocks.finish`**
+
+> EN — See the result
+
+Δες το αποτέλεσμα
+
+**`dashboard.chat.blocks.minutes`**
+
+> EN — {count, plural, one {# minute} other {# minutes}}
+
+{count, plural, one {# λεπτό} other {# λεπτά}}
+
+**`dashboard.chat.blocks.more`**
+
+> EN — More servings
+
+Περισσότερες μερίδες
+
+**`dashboard.chat.blocks.next`**
+
+> EN — Next
+
+Επόμενη
+
+**`dashboard.chat.blocks.people`**
+
+> EN — {count, plural, one {# serving} other {# servings}}
+
+{count, plural, one {# μερίδα} other {# μερίδες}}
+
+**`dashboard.chat.blocks.question`**
+
+> EN — Question {at} of {all}
+
+Ερώτηση {at} από {all}
+
+**`dashboard.chat.blocks.right`**
+
+> EN — Correct.
+
+Σωστά.
+
+**`dashboard.chat.blocks.score`**
+
+> EN — You got {right} of {all} right.
+
+Βρήκες {right} από {all}.
+
+**`dashboard.chat.blocks.servings`**
+
+> EN — Servings
+
+Μερίδες
+
+**`dashboard.chat.blocks.wrong`**
+
+> EN — Not this one.
+
+Δεν είναι αυτή.
+
+**`dashboard.chat.keep.document`**
+
+> EN — Document
+
+Έγγραφο
+
+**`dashboard.chat.keep.failed`**
+
+> EN — It was not kept. Try again.
+
+Δεν κρατήθηκε. Δοκίμασε ξανά.
+
+**`dashboard.chat.keep.label`**
+
+> EN — Keep it as
+
+Κράτα το ως
+
+**`dashboard.chat.keep.open`**
+
+> EN — Open: {name}
+
+Άνοιγμα: {name}
+
+**`dashboard.chat.keep.sheet`**
+
+> EN — Sheet
+
+Πίνακα
+
+**`dashboard.chat.keep.slides`**
+
+> EN — Slides
+
+Παρουσίαση
+
+**`dashboard.chat.keep.tooMany`**
+
+> EN — That is a lot in one hour. Try again in a little while.
+
+Είναι πολλά για μία ώρα. Δοκίμασε σε λίγο.

@@ -6,6 +6,8 @@ import { RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Earth } from "@/components/brand/earth";
 import { CopyButton } from "@/components/ui/copy-button";
 import { useToast } from "@/components/toast/toast-context";
+import { ReadAloud } from "@/components/voice/read-aloud";
+import { answerAsText } from "@/lib/chat/answer-blocks";
 import { nextRating, type AnswerRating } from "@/lib/chat/answer-rating";
 
 /**
@@ -35,6 +37,7 @@ export function AnswerActions({
   still = false,
   onRetry,
   onRated,
+  aloud = false,
 }: {
   messageId: string;
   text: string;
@@ -46,6 +49,8 @@ export function AnswerActions({
   /** Present only under the latest finished answer. */
   onRetry?: () => void;
   onRated?: (rating: AnswerRating) => void;
+  /** «Διάβασέ το» in this row (the switch "chat-stage"), in place of the line under it. */
+  aloud?: boolean;
 }) {
   const t = useTranslations("dashboard.chat.answer");
   const { addToast } = useToast();
@@ -81,7 +86,8 @@ export function AnswerActions({
       <Earth variant="small" px={26} working={working} still={still} className="me-1.5 shrink-0" />
       {!working && (
         <>
-          <CopyButton text={text} label={t("copy")} variant="icon" className={BUTTON} data-testid="answer-copy" />
+          <CopyButton text={answerAsText(text)} label={t("copy")} variant="icon" className={BUTTON} data-testid="answer-copy" />
+          {aloud && <ReadAloud text={answerAsText(text)} className={BUTTON} />}
           {persisted && (
             <>
               <button

@@ -19,6 +19,9 @@ import { useTranslations } from "next-intl";
 import { takeSent } from "@/lib/my-stuff/send";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { VoiceInput } from "@/components/voice/voice-input";
+import { VoiceDictation, type DictationHandle } from "@/components/voice/voice-dictation";
+import { useVoiceAvailability } from "@/components/voice/voice-availability";
+import { joinHeard } from "@/lib/voice/dictation";
 
 /**
  * The chat's text box, owning its own keystrokes.
@@ -113,6 +116,27 @@ export const ChatComposer = forwardRef<
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
+  // WRITTEN WHILE IT IS SAID (components/voice/voice-dictation.tsx): where the
+  // switch "chat-stage" is on, this field's microphone adds each sentence here
+  // as it ends. What was typed or corrected meanwhile stays: a sentence is
+  // added to what the field has, never written over it.
+  const live = useVoiceAvailability().dictation;
+  const voice = useRef<DictationHandle>(null);
+  const [talking, setTalking] = useState(false), [settling, setSettling] = useState(false);
+  const written = useRef(input);
+  written.current = input;
+  function hear(text: string) {
+    const next = joinHeard(written.current, text);
+    written.current = next;
+    setInput(next);
+    onLengthChange?.(next.length);
+    requestAnimationFrame(() => {
+      const el = textareaRef.current;
+      if (!el) return;
+      resize(el);
+      el.scrollTop = el.scrollHeight;
+    });
+  }
 
   // A pasted screenshot or a file dropped on the field is the same as one
   // chosen with «+»; text pasted is still text.
@@ -202,8 +226,16 @@ export const ChatComposer = forwardRef<
     resize(e.target);
   }
 
-  function submit(e: FormEvent) {
+  async function submit(e: FormEvent) {
     e.preventDefault();
+    if (settling) return;
+    // Sent in the middle of a sentence: it is heard to its end first, so the
+    // last words go with the message and not into the next one.
+    if (!sending && talking && voice.current) {
+      setSettling(true);
+      await voice.current.finish();
+      setSettling(false);
+    }
     // Enter while a reply streams is a stop, not a queued second send: the
     // person wants the box back, and the fastest way to say so is the key
     // they already have their hand on.
@@ -211,9 +243,10 @@ export const ChatComposer = forwardRef<
       onStop?.();
       return;
     }
-    const text = input.trim();
+    const text = written.current.trim();
     if (!text || holdSend) return;
     setInput("");
+    written.current = "";
     onLengthChange?.(0);
     if (textareaRef.current) {
       const el = textareaRef.current;
@@ -229,12 +262,12 @@ export const ChatComposer = forwardRef<
   function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
-      submit(e as unknown as FormEvent);
+      void submit(e as unknown as FormEvent);
     }
   }
 
   return (
-    <form onSubmit={submit}>
+    <form onSubmit={(e) => void submit(e)}>
       {tray}
       <div
         // The editor's field draws its own frame (`.editor-field`,
@@ -288,7 +321,7 @@ export const ChatComposer = forwardRef<
             The «+» after it gives the message a PDF or an image (package
             9), when the screen passes `attach`. */}
         <div
-          className={`absolute bottom-2 start-2 flex items-center gap-1 ${editor ? "!static" : ""} ${shape === "inline" ? "order-first max-lg:-order-1" : ""} ${shape === "landing" ? "min-w-0 flex-1 flex-wrap" : ""}`}
+          className={`absolute bottom-2 start-2 flex items-center gap-1 ${talking ? "max-w-[calc(100%-4.5rem)]" : ""} ${editor ? "!static" : ""} ${shape === "inline" ? "order-first max-lg:-order-1" : ""} ${shape === "landing" ? "min-w-0 flex-1 flex-wrap" : ""}`}
         >
           {!editor && (
           <Link
@@ -296,7 +329,7 @@ export const ChatComposer = forwardRef<
             aria-label={tRail("allTools")}
             title={tRail("allTools")}
             data-testid="composer-all-tools"
-            className="flex h-11 w-11 items-center justify-center rounded-item text-muted transition-colors duration-150 hover:bg-panel-hover hover:text-foreground"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-item text-muted transition-colors duration-150 hover:bg-panel-hover hover:text-foreground"
           >
             <LayoutGrid className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -309,7 +342,7 @@ export const ChatComposer = forwardRef<
                 aria-label={attach.label}
                 title={attach.label}
                 data-testid="composer-attach"
-                className="flex h-11 w-11 items-center justify-center rounded-item text-muted transition-colors duration-150 hover:bg-panel-hover hover:text-foreground"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-item text-muted transition-colors duration-150 hover:bg-panel-hover hover:text-foreground"
               >
                 {editor ? <Plus className="h-4 w-4" aria-hidden="true" /> : <Paperclip className="h-4 w-4" aria-hidden="true" />}
               </button>
@@ -329,7 +362,7 @@ export const ChatComposer = forwardRef<
               />
             </>
           )}
-          <VoiceInput
+          {live ? <VoiceDictation ref={voice} disabled={sending} onText={hear} field={() => written.current} onBusy={setTalking} /> : <VoiceInput
             disabled={sending}
             onTranscript={(text) => {
               setInput((current) => (current.trim() ? `${current.trim()} ${text}` : text));
@@ -343,7 +376,7 @@ export const ChatComposer = forwardRef<
                 });
               }
             }}
-          />
+          />}
           {beside}
         </div>
         {/* After the controls in the source, and `order-first` like them,
@@ -372,11 +405,11 @@ export const ChatComposer = forwardRef<
         ) : (
           <button
             type="submit"
-            disabled={sending || holdSend || !input.trim()}
+            disabled={sending || settling || holdSend || (!input.trim() && !talking)}
             aria-label={t("send")}
             className={`absolute bottom-2 end-2 flex h-11 w-11 items-center justify-center rounded-full bg-button text-button-ink transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 ${editor ? "!static ms-auto shrink-0" : ""}`}
           >
-            {sending ? (
+            {sending || settling ? (
               <ThinkingIndicator size="sm" tone="inherit" />
             ) : (
               <ArrowUp className="h-4 w-4" />

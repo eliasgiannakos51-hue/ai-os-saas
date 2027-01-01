@@ -491,7 +491,9 @@ const documentReaders = [];
     const full = `${dir}/${entry.name}`;
     if (entry.isDirectory()) walkSrc(full);
     else if (/\.tsx?$/.test(entry.name)) {
-      if (/from\(["'`]user_documents["'`]\)/.test(readFileSync(full, "utf8"))) {
+      // A file that only ever WRITES one is not a reader: «Κράτα το» makes a document
+      // out of a drawing of an answer (src/app/api/chat/keep/route.ts, 2027-01-01).
+      if (/from\(["'`]user_documents["'`]\)(?!\s*\.insert\()/.test(readFileSync(full, "utf8"))) {
         documentReaders.push(full);
       }
     }

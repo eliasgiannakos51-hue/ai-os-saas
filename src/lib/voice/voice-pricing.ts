@@ -43,17 +43,13 @@ export type VoiceProvider = (typeof VOICE_PROVIDERS)[number];
  * SPEECH is per 1,000 characters of input text.
  */
 export const VOICE_RATES_USD = {
-  /** OpenAI Whisper (whisper-1): $0.006 per minute. Meetings' own
-   *  diarized call (transcribeAudio's `diarize: true` path,
-   *  gpt-4o-transcribe-diarize) is billed at this SAME rate — the one
-   *  third-party source found for that model's per-minute price also
-   *  quoted $0.006, while OpenAI's own model page instead lists it in
-   *  per-token terms that could not be reconciled against it. Billed
-   *  here until Elias confirms the real figure from the account's own
-   *  usage dashboard (docs/NEEDS-FROM-ELIAS.md) — the 4x+ margin this
-   *  product already applies is a cushion against being wrong, not a
-   *  reason not to ask. */
-  transcribePerMinute: 0.006,
+  /** OpenAI gpt-transcribe: $0.0045 per minute of audio (looked up 2027-01-01). */
+  transcribePerMinute: 0.0045,
+  /** What it replaces, and what is still asked for where the new one refuses:
+   *  whisper-1 and gpt-4o-transcribe-diarize, $0.006, both gone on 2027-02-26.
+   *  The second one's price per minute was never found on an official page
+   *  (docs/NEEDS-FROM-ELIAS.md); the margin above it is the cushion. */
+  transcribeOldPerMinute: 0.006,
   /** ElevenLabs on a paid tier: about $0.15 per 1,000 characters at the
    *  Creator rate. Deliberately the EXPENSIVE end of the published range
    *  — pricing against the cheapest tier would make the margin depend on
@@ -65,11 +61,14 @@ export const VOICE_RATES_USD = {
  *  above is the cost OF THESE, and a model swap that skips this file is
  *  a charge computed for something we did not buy. */
 export const VOICE_MODELS = {
-  transcribe: "whisper-1",
+  transcribe: "gpt-transcribe",
+  /** Asked only when the one above is refused. OpenAI removes it on 2027-02-26
+   *  (docs/providers-2026-10-08.md); from then on the refusal stands. */
+  transcribeOld: "whisper-1",
   /** Meetings Κομμάτι 3 (speakers, in Greek): the same /v1/audio/
-   *  transcriptions endpoint whisper-1 uses, a different model and
+   *  transcriptions endpoint the microphone uses, a different model and
    *  response_format (transcribeAudio's `diarize: true` path). Chat's
-   *  own mic keeps whisper-1 — a two-second voice message has nobody
+   *  own mic has no use for it — a two-second voice message has nobody
    *  to diarize. */
   meetingTranscribe: "gpt-4o-transcribe-diarize",
   /** ElevenLabs' low-latency model — the conversation loop's budget is
@@ -97,13 +96,24 @@ export const MAX_SPEAK_CHARS = 2500;
 /**
  * THE SECONDS A TRANSCRIPTION IS BILLED FOR (fixed 2026-10-05).
  *
- * The provider returns the audio's own length (`duration` in Whisper's
- * verbose_json) and bills on it. The browser's figure is what the cap was
+ * The provider returns the audio's own length where it has one (`duration` in
+ * verbose_json, `usage.seconds` in json) and bills on it. The browser's figure is what the cap was
  * checked against before the call; the larger of the two is what the
  * meter and the price use after it, so a short reported figure cannot
  * shrink either. A missing or nonsense provider figure leaves the
  * reported one standing.
  */
+/**
+ * At least this long, by its size. gpt-transcribe's json does not promise a
+ * length, so a small reported figure would stand alone: the browser records
+ * at 32 kbit/s here and no voice recorder passes 256. Raw sound is another
+ * matter, and is left to the reported figure and the byte ceiling.
+ */
+const BYTES_PER_SECOND = 32_000;
+export function secondsInBytes(audio: { size: number; type: string }): number {
+  return /webm|ogg|mp4|m4a|aac/i.test(audio.type) ? Math.floor(audio.size / BYTES_PER_SECOND) : 0;
+}
+
 export function billableTranscribeSeconds(reportedSeconds: number, providerDuration: unknown): number {
   const reported = Number.isFinite(reportedSeconds) && reportedSeconds > 0 ? Math.ceil(reportedSeconds) : 0;
   const measured =
@@ -113,9 +123,10 @@ export function billableTranscribeSeconds(reportedSeconds: number, providerDurat
   return Math.max(1, reported, measured);
 }
 
-export function transcribeCostUsd(seconds: number): number {
+/** `perMinute`: the rate of the model that answered, when it was not the usual one. */
+export function transcribeCostUsd(seconds: number, perMinute: number = VOICE_RATES_USD.transcribePerMinute): number {
   if (!Number.isFinite(seconds) || seconds <= 0) return 0;
-  return (seconds / 60) * VOICE_RATES_USD.transcribePerMinute;
+  return (seconds / 60) * perMinute;
 }
 
 export function speakCostUsd(characters: number): number {

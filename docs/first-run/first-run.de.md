@@ -1,6 +1,6 @@
 # The first run — de
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **631 strings**. The whole product is 8348, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **653 strings**. The whole product is 8407, which is why this file exists.
 
 **Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 387 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
@@ -2506,7 +2506,7 @@ Credit-Verlauf ansehen
 
 Erneut versuchen
 
-## Tier 3 — Further in — only if you have time (219)
+## Tier 3 — Further in — only if you have time (241)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3829,3 +3829,135 @@ Suche...
 > EN — ({step}/{total})
 
 ({step}/{total})
+
+**`dashboard.chat.blocks.again`**
+
+> EN — Try again
+
+Noch einmal
+
+**`dashboard.chat.blocks.broken`**
+
+> EN — This drawing did not come out right. Ask for it again.
+
+Diese Zeichnung ist nicht gelungen. Frag noch einmal danach.
+
+**`dashboard.chat.blocks.done`**
+
+> EN — {done} of {all} done
+
+{done} von {all} erledigt
+
+**`dashboard.chat.blocks.drawing`**
+
+> EN — Drawing it…
+
+Ich zeichne es…
+
+**`dashboard.chat.blocks.fewer`**
+
+> EN — Fewer servings
+
+Weniger Portionen
+
+**`dashboard.chat.blocks.finish`**
+
+> EN — See the result
+
+Ergebnis ansehen
+
+**`dashboard.chat.blocks.minutes`**
+
+> EN — {count, plural, one {# minute} other {# minutes}}
+
+{count, plural, one {# Minute} other {# Minuten}}
+
+**`dashboard.chat.blocks.more`**
+
+> EN — More servings
+
+Mehr Portionen
+
+**`dashboard.chat.blocks.next`**
+
+> EN — Next
+
+Weiter
+
+**`dashboard.chat.blocks.people`**
+
+> EN — {count, plural, one {# serving} other {# servings}}
+
+{count, plural, one {# Portion} other {# Portionen}}
+
+**`dashboard.chat.blocks.question`**
+
+> EN — Question {at} of {all}
+
+Frage {at} von {all}
+
+**`dashboard.chat.blocks.right`**
+
+> EN — Correct.
+
+Richtig.
+
+**`dashboard.chat.blocks.score`**
+
+> EN — You got {right} of {all} right.
+
+Du hast {right} von {all} richtig.
+
+**`dashboard.chat.blocks.servings`**
+
+> EN — Servings
+
+Portionen
+
+**`dashboard.chat.blocks.wrong`**
+
+> EN — Not this one.
+
+Diese nicht.
+
+**`dashboard.chat.keep.document`**
+
+> EN — Document
+
+Dokument
+
+**`dashboard.chat.keep.failed`**
+
+> EN — It was not kept. Try again.
+
+Es wurde nicht behalten. Versuch es noch einmal.
+
+**`dashboard.chat.keep.label`**
+
+> EN — Keep it as
+
+Behalten als
+
+**`dashboard.chat.keep.open`**
+
+> EN — Open: {name}
+
+Öffnen: {name}
+
+**`dashboard.chat.keep.sheet`**
+
+> EN — Sheet
+
+Tabelle
+
+**`dashboard.chat.keep.slides`**
+
+> EN — Slides
+
+Präsentation
+
+**`dashboard.chat.keep.tooMany`**
+
+> EN — That is a lot in one hour. Try again in a little while.
+
+Das ist viel für eine Stunde. Versuch es später noch einmal.

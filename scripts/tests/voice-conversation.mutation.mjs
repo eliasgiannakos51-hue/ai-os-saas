@@ -80,8 +80,8 @@ const MUTANTS = [
   {
     name: "the question is read aloud instead of the answer",
     file: CONV,
-    from: "body: JSON.stringify({ text: turn.answer.slice(0, MAX_SPEAK_CHARS), voice: DEFAULT_VOICE }),",
-    to: "body: JSON.stringify({ text: turn.question.slice(0, MAX_SPEAK_CHARS), voice: DEFAULT_VOICE }),",
+    from: "body: JSON.stringify({ text: turn.answer.slice(0, MAX_SPEAK_CHARS), voice: readReading().voice }),",
+    to: "body: JSON.stringify({ text: turn.question.slice(0, MAX_SPEAK_CHARS), voice: readReading().voice }),",
     expect: "what is spoken is the answer",
   },
   {

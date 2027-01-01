@@ -69,7 +69,7 @@ console.log("\n== 2. the loop, in its order ==");
   const conv = read("src/components/voice/voice-conversation.tsx");
   const at = (s) => conv.indexOf(s);
   ok("heard, then answered, then spoken — in that order", at('fetch("/api/voice/transcribe"') > 0 && at('fetch("/api/voice/transcribe"') < at('fetch("/api/chat"') && at('fetch("/api/chat"') < at('fetch("/api/voice/speak"'));
-  ok("what is spoken is the answer, cut to one request", /body: JSON\.stringify\(\{ text: turn\.answer\.slice\(0, MAX_SPEAK_CHARS\), voice: DEFAULT_VOICE \}\)/.test(conv));
+  ok("what is spoken is the answer, cut to one request", /body: JSON\.stringify\(\{ text: turn\.answer\.slice\(0, MAX_SPEAK_CHARS\), voice: readReading\(\)\.voice \}\)/.test(conv));
   ok("when the voice ends, it listens again by itself", /audio\.onended = \(\) => \{\s*if \(abandonedRef\.current\) return;\s*listen\(\);\s*\};/.test(conv));
   ok("a failed voice still listens again: the answer is already on screen", /if \(!speakResponse\.ok\) \{\s*listen\(\);\s*return;\s*\}/.test(conv));
   ok("a failed hearing stops and says why, and nothing is asked of the model", /if \(!stt\.ok\) \{\s*addToast\(voiceError\(stt\), "error"\);\s*setState\("idle"\);\s*return;\s*\}/.test(conv) && at("if (!stt.ok)") < at('fetch("/api/chat"'));

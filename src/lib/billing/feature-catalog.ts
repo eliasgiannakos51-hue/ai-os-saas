@@ -484,7 +484,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     // said is not a feature anybody is sold. minPlan stays `free` and
     // `charges` stays about the MESSAGES, which is what costs.
     pages: ["chat", "chats"],
-    routes: ["chat", "chat/messages/[id]/rating", "conversations/[id]", "conversations/search"],
+    routes: ["chat", "chat/keep", "chat/messages/[id]/rating", "conversations/[id]", "conversations/search"],
     charges: true,
     enforcedIn: "src/app/api/chat/route.ts",
     enforcedSymbol: "resolveEffectivePlan",

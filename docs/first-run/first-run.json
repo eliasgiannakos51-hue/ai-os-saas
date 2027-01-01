@@ -1,6 +1,6 @@
 {
-  "total": 8348,
-  "onPath": 631,
+  "total": 8407,
+  "onPath": 653,
   "thresholds": {
     "sentenceWords": 12,
     "readDepth": 1
@@ -22,7 +22,7 @@
       "n": 3,
       "title": "Further in — only if you have time",
       "note": "Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour.",
-      "count": 219
+      "count": 241
     }
   ],
   "screens": [
@@ -3839,6 +3839,138 @@
           "depth": 6,
           "tier": 3,
           "file": "src/components/ui/ai-activity.tsx"
+        },
+        {
+          "key": "dashboard.chat.blocks.again",
+          "depth": 7,
+          "tier": 3,
+          "file": "src/components/chat/answer-block.tsx"
+        },
+        {
+          "key": "dashboard.chat.blocks.broken",
+          "depth": 7,
+          "tier": 3,
+          "file": "src/components/chat/answer-block.tsx"
+        },
+        {
+          "key": "dashboard.chat.blocks.done",
+          "depth": 7,
+          "tier": 3,
+          "file": "src/components/chat/answer-block.tsx"
+        },
+        {
+          "key": "dashboard.chat.blocks.drawing",
+          "depth": 7,
+          "tier": 3,
+          "file": "src/components/chat/answer-block.tsx"
+        },
+        {
+          "key": "dashboard.chat.blocks.fewer",
+          "depth": 7,
+          "tier": 3,
+          "file": "src/components/chat/answer-block.tsx"
+        },
+        {
+          "key": "dashboard.chat.blocks.finish",
+          "depth": 7,
+          "tier": 3,
+          "file": "src/components/chat/answer-block.tsx"
+        },
+        {
+          "key": "dashboard.chat.blocks.minutes",
+          "depth": 7,
+          "tier": 3,
+          "file": "src/components/chat/answer-block.tsx"
+        },
+        {
+          "key": "dashboard.chat.blocks.more",
+          "depth": 7,
+          "tier": 3,
+          "file": "src/components/chat/answer-block.tsx"
+        },
+        {
+          "key": "dashboard.chat.blocks.next",
+          "depth": 7,
+          "tier": 3,
+          "file": "src/components/chat/answer-block.tsx"
+        },
+        {
+          "key": "dashboard.chat.blocks.people",
+          "depth": 7,
+          "tier": 3,
+          "file": "src/components/chat/answer-block.tsx"
+        },
+        {
+          "key": "dashboard.chat.blocks.question",
+          "depth": 7,
+          "tier": 3,
+          "file": "src/components/chat/answer-block.tsx"
+        },
+        {
+          "key": "dashboard.chat.blocks.right",
+          "depth": 7,
+          "tier": 3,
+          "file": "src/components/chat/answer-block.tsx"
+        },
+        {
+          "key": "dashboard.chat.blocks.score",
+          "depth": 7,
+          "tier": 3,
+          "file": "src/components/chat/answer-block.tsx"
+        },
+        {
+          "key": "dashboard.chat.blocks.servings",
+          "depth": 7,
+          "tier": 3,
+          "file": "src/components/chat/answer-block.tsx"
+        },
+        {
+          "key": "dashboard.chat.blocks.wrong",
+          "depth": 7,
+          "tier": 3,
+          "file": "src/components/chat/answer-block.tsx"
+        },
+        {
+          "key": "dashboard.chat.keep.document",
+          "depth": 8,
+          "tier": 3,
+          "file": "src/components/chat/keep-it.tsx"
+        },
+        {
+          "key": "dashboard.chat.keep.failed",
+          "depth": 8,
+          "tier": 3,
+          "file": "src/components/chat/keep-it.tsx"
+        },
+        {
+          "key": "dashboard.chat.keep.label",
+          "depth": 8,
+          "tier": 3,
+          "file": "src/components/chat/keep-it.tsx"
+        },
+        {
+          "key": "dashboard.chat.keep.open",
+          "depth": 8,
+          "tier": 3,
+          "file": "src/components/chat/keep-it.tsx"
+        },
+        {
+          "key": "dashboard.chat.keep.sheet",
+          "depth": 8,
+          "tier": 3,
+          "file": "src/components/chat/keep-it.tsx"
+        },
+        {
+          "key": "dashboard.chat.keep.slides",
+          "depth": 8,
+          "tier": 3,
+          "file": "src/components/chat/keep-it.tsx"
+        },
+        {
+          "key": "dashboard.chat.keep.tooMany",
+          "depth": 8,
+          "tier": 3,
+          "file": "src/components/chat/keep-it.tsx"
         }
       ]
     }

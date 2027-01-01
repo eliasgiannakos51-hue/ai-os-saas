@@ -26,6 +26,8 @@ import {
 import { MAX_AUDIO_BYTES, isAcceptedAudioType, languageHint } from "@/lib/voice/voice-config";
 import { consumeVoiceSeconds, readVoiceUsage, recordExtraVoiceSeconds } from "@/lib/voice/voice-usage";
 import { transcribeAudio } from "@/lib/voice/voice-providers";
+import { contextOf, creditsPassed, secondsPerCredit } from "@/lib/voice/dictation";
+import { isFeatureOn } from "@/lib/flags/flags";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -59,10 +61,14 @@ export async function POST(request: Request) {
     } = await supabase.auth.getUser();
     if (!user) return NextResponse.json({ ok: false, code: "unauthenticated", error: "Not authenticated." }, { status: 401 });
 
+    // A PIECE OF LIVE DICTATION (lib/voice/dictation.ts) is a sentence, and an
+    // hour of talking is hundreds of them; the month's own minutes are what
+    // bounds both. Counted apart, so neither uses up the other.
+    const piece = new URL(request.url).searchParams.get("piece") === "1" && (await isFeatureOn("chat-stage", user));
     const limited = await checkRateLimit({
-      scope: "voice_transcribe",
+      scope: piece ? "voice_dictation" : "voice_transcribe",
       identifier: user.id,
-      maxAttempts: 120,
+      maxAttempts: piece ? 900 : 120,
       windowMinutes: 60,
     });
     if (!limited.allowed) {
@@ -161,10 +167,21 @@ export async function POST(request: Request) {
     );
     const margin = resolveMarginFor("voice", plan.slug, pricingConfig).margin;
     const usdCost = transcribeCostUsd(seconds);
-    const estimatedCredits = voiceCredits(usdCost, { ...pricingConfig, creditPriceEur }, margin);
+    // A PIECE IS CHARGED BY THE MONTH'S COUNT, not by itself: a dozen pieces a
+    // minute would otherwise be a dozen credits. `perCredit` seconds are one
+    // credit, and it is taken as the count passes them (creditsPassed).
+    const perCredit = piece ? secondsPerCredit({ ...pricingConfig, creditPriceEur }, margin) : 0;
+    const passed = piece ? creditsPassed(consumed.usedSeconds - seconds, consumed.usedSeconds, perCredit) : 0;
+    const estimatedCredits = piece ? passed : voiceCredits(usdCost, { ...pricingConfig, creditPriceEur }, margin);
 
     let reservationId = "";
-    if (!bypassCredits) {
+    if (!bypassCredits && piece && passed === 0) {
+      // Nothing to hold yet, and still nothing is written for an empty account.
+      const affordable = await hasEnoughCredits(user.id, 1, plan);
+      if (!affordable.ok) {
+        return NextResponse.json({ ok: false, code: "insufficient_credits", insufficientCredits: true }, { status: 402 });
+      }
+    } else if (!bypassCredits) {
       const affordable = await hasEnoughCredits(user.id, estimatedCredits, plan);
       if (!affordable.ok) {
         return NextResponse.json(
@@ -195,6 +212,7 @@ export async function POST(request: Request) {
       filename: `clip.${audio.type.includes("mp4") ? "mp4" : "webm"}`,
       durationSeconds: seconds,
       languageHint: languageHint(String(form.get("locale") ?? "")),
+      ...(piece ? { before: contextOf(String(form.get("before") ?? "")) || undefined } : {}),
     });
 
     if (!result.ok) {
@@ -217,13 +235,20 @@ export async function POST(request: Request) {
     const billedSeconds = result.seconds;
     await recordExtraVoiceSeconds(admin, { userId: user.id, seconds: billedSeconds - seconds, kind: "transcribe" });
 
+    if (piece && passed === 0) return NextResponse.json({ ok: true, text: result.text, language: result.language, seconds: billedSeconds, usage: null });
+
     const costs = new CostAccumulator();
-    costs.recordExternal("transcribe", {
-      provider: "openai",
-      usdCost: result.usdCost,
-      units: billedSeconds,
-      unit: "seconds",
-    });
+    if (piece) {
+      // The credits this piece passed stand for every second since the last one.
+      costs.recordExternal("transcribe", { provider: "openai", usdCost: transcribeCostUsd(passed * perCredit), units: passed * perCredit, unit: "seconds" });
+    } else {
+      costs.recordExternal("transcribe", {
+        provider: "openai",
+        usdCost: result.usdCost,
+        units: billedSeconds,
+        unit: "seconds",
+      });
+    }
 
     const settlement = await settleReservation({
       userId: user.id,
@@ -232,7 +257,7 @@ export async function POST(request: Request) {
       costs,
       plan,
       bypassCharge: bypassCredits,
-      metadata: { kind: "transcribe", seconds: billedSeconds, reportedSeconds: seconds, detectedLanguage: result.language },
+      metadata: { kind: piece ? "dictation" : "transcribe", seconds: piece ? passed * perCredit : billedSeconds, reportedSeconds: seconds, detectedLanguage: result.language },
     });
 
     return NextResponse.json({

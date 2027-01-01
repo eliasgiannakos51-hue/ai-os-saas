@@ -46,7 +46,7 @@ export default async function ChatPage(
   // independent reads and were three sequential waits. The favourites
   // lookup below genuinely depends on the list — it is keyed by the ids —
   // so it stays behind it; nothing else does.
-  const [{ data: conversationRows }, bypassesCredits, plan] = await Promise.all([
+  const [{ data: conversationRows }, bypassesCredits, plan, stage] = await Promise.all([
     supabase
       .from("chat_conversations")
       // SCOPED HERE AS WELL AS BY RLS. The Chats page has always said
@@ -63,6 +63,9 @@ export default async function ChatPage(
     // the allowance for those accounts entirely.
     isAdminEmail(user.email) ? Promise.resolve(true) : hasActiveBetaBypass(user),
     resolveEffectivePlan(user),
+    // THE SWITCH "chat-stage": files, drawings, cards and voice as the owner asked
+    // for them (docs/QUEUE.md, CD1 and CG1). It brings "chat-attachments" with it.
+    isFeatureOn("chat-stage", user),
   ]);
   // "chat-opens-tools" (package 7) is unconditional since 2026-10-22,
   // verified end-to-end across several rounds with no open blocker.
@@ -175,7 +178,8 @@ export default async function ChatPage(
         // opens the Site beside the conversation.
         opensTools={opensTools}
         siteWall={siteWall}
-        attachments={await isFeatureOn("chat-attachments", user)}
+        attachments={stage || (await isFeatureOn("chat-attachments", user))}
+        stage={stage}
         // THE PROJECT A NEW CONVERSATION STARTS IN, and the only moment
         // it can be chosen. It is validated against the person's OWN
         // projects rather than trusted, exactly as `?c=` is above: an id

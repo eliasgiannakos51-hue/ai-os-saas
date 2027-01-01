@@ -49,7 +49,7 @@ export function isDocKind(value: unknown): value is DocKind {
 export type WrittenDoc = { title: string; blocks: PdfBlock[] };
 export type DocVerdict = { ok: true; doc: WrittenDoc } | { ok: false; reason: "no_blocks" | "no_title" };
 
-function clip(value: unknown, max: number): string {
+function clipDocText(value: unknown, max: number): string {
   return String(value ?? "")
     .replace(/\s+/g, " ")
     .trim()
@@ -88,25 +88,25 @@ function parseOneBlock(raw: unknown, images: readonly PdfBlock[]): PdfBlock[] {
     const rows = (Array.isArray(b.rows) ? b.rows : [])
       .filter((r): r is unknown[] => Array.isArray(r) && r.length > 0)
       .slice(0, MAX_TABLE_ROWS)
-      .map((r) => r.slice(0, MAX_TABLE_COLUMNS).map((cell) => textRuns(clip(cell, MAX_CELL_CHARS))));
+      .map((r) => r.slice(0, MAX_TABLE_COLUMNS).map((cell) => textRuns(clipDocText(cell, MAX_CELL_CHARS))));
     const wide = Math.max(0, ...rows.map((r) => r.length));
     if (!rows.some((r) => r.some((c) => c.length > 0))) return [];
     return [{ kind: "table", header: b.header !== false, rows: rows.map((r) => [...r, ...Array.from({ length: wide - r.length }, () => [])]) }];
   }
   if (b.kind === "heading") {
-    const text = clip(b.text, MAX_HEADING_CHARS);
+    const text = clipDocText(b.text, MAX_HEADING_CHARS);
     if (!text) return [];
     return [{ kind: "heading", level: b.level === 2 ? 2 : b.level === 3 ? 3 : 1, runs: textRuns(text) }];
   }
   if (b.kind === "list") {
     const ordered = b.ordered === true;
     return (Array.isArray(b.items) ? b.items : [])
-      .map((item) => clip(item, MAX_LIST_ITEM_CHARS))
+      .map((item) => clipDocText(item, MAX_LIST_ITEM_CHARS))
       .filter((item) => item.length > 0)
       .slice(0, MAX_LIST_ITEMS)
       .map((item, i): PdfBlock => ({ kind: "listItem", marker: ordered ? `${i + 1}.` : "•", runs: textRuns(item) }));
   }
-  const text = clip(b.text, MAX_PARAGRAPH_CHARS);
+  const text = clipDocText(b.text, MAX_PARAGRAPH_CHARS);
   return text ? [{ kind: "paragraph", runs: textRuns(text) }] : [];
 }
 
@@ -120,7 +120,7 @@ export function parseDocToolInput(raw: unknown, fallbackTitle: string, images: r
     }
   }
   if (blocks.length === 0) return { ok: false, reason: "no_blocks" };
-  const title = clip(input.title, MAX_DOC_TITLE_CHARS) || clip(fallbackTitle, MAX_DOC_TITLE_CHARS);
+  const title = clipDocText(input.title, MAX_DOC_TITLE_CHARS) || clipDocText(fallbackTitle, MAX_DOC_TITLE_CHARS);
   if (!title) return { ok: false, reason: "no_title" };
   return { ok: true, doc: { title, blocks } };
 }
@@ -128,7 +128,7 @@ export function parseDocToolInput(raw: unknown, fallbackTitle: string, images: r
 /** One rewritten block from the model's rewrite_block input, the same kind
  *  as the one it replaces; null for nothing usable. */
 export function parseRewrittenBlock(raw: unknown, before: PdfBlock): PdfBlock | null {
-  const text = clip((raw as Record<string, unknown> | null)?.text, before.kind === "heading" ? MAX_HEADING_CHARS : before.kind === "listItem" ? MAX_LIST_ITEM_CHARS : MAX_PARAGRAPH_CHARS);
+  const text = clipDocText((raw as Record<string, unknown> | null)?.text, before.kind === "heading" ? MAX_HEADING_CHARS : before.kind === "listItem" ? MAX_LIST_ITEM_CHARS : MAX_PARAGRAPH_CHARS);
   if (!text) return null;
   if (before.kind === "heading") return { kind: "heading", level: before.level, runs: textRuns(text) };
   if (before.kind === "listItem") return { kind: "listItem", marker: before.marker, runs: textRuns(text) };

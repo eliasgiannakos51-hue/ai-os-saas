@@ -1553,7 +1553,15 @@
         "dataTooLarge": "« {name} » : le fichier dépasse 8 Mo.",
         "tooManyData": "Jusqu’à {max} fichier de données par message.",
         "readyData": "Prêt — aussi dans Analyze",
-        "openInAnalyze": "Ouvrir dans Analyze"
+        "openInAnalyze": "Ouvrir dans Analyze",
+        "labelAll": "Joindre une photo ou un fichier",
+        "typeAll": "« {name} » : uniquement photos, PDF, Word, texte, CSV ou Excel.",
+        "heic": "« {name} » est une photo d’iPhone (HEIC) que ce navigateur ne peut pas ouvrir. Envoyez-la depuis le téléphone ou enregistrez-la d’abord en JPG.",
+        "photo": "« {name} » ne s’est pas ouvert comme image.",
+        "tooManyFiles": "Jusqu’à {max} documents par message.",
+        "fileTooLarge": "« {name} » : le fichier dépasse 20 Mo.",
+        "readyClean": "Part avec le message, sans son lieu",
+        "drop": "Déposez-le ici pour l’ajouter à votre message"
       },
       "deleteFailed": "Cette discussion n'a pas été supprimée. Elle est toujours là.",
       "undo": "Annuler",
@@ -1565,6 +1573,50 @@
       "selectOne": "Sélectionner « {title} »",
       "chart": {
         "cardTitle": "Comment cela a été calculé"
+      },
+      "blocks": {
+        "drawing": "Je le dessine…",
+        "broken": "Ce dessin n’a pas abouti. Demandez-le à nouveau.",
+        "done": "{done} sur {all} faits",
+        "servings": "Portions",
+        "fewer": "Moins de portions",
+        "more": "Plus de portions",
+        "people": "{count, plural, one {# portion} other {# portions}}",
+        "minutes": "{count, plural, one {# minute} other {# minutes}}",
+        "score": "Vous avez trouvé {right} sur {all}.",
+        "again": "Recommencer",
+        "question": "Question {at} sur {all}",
+        "right": "Exact.",
+        "wrong": "Ce n’est pas celle-là.",
+        "next": "Suivante",
+        "finish": "Voir le résultat"
+      },
+      "keep": {
+        "label": "Le garder en",
+        "document": "Document",
+        "slides": "Présentation",
+        "sheet": "Tableau",
+        "open": "Ouvrir : {name}",
+        "failed": "Il n’a pas été gardé. Réessayez.",
+        "tooMany": "C’est beaucoup en une heure. Réessayez dans un moment.",
+        "words": {
+          "servings": "Portions",
+          "minutes": "Minutes",
+          "amount": "Quantité",
+          "unit": "Unité",
+          "ingredient": "Ingrédients",
+          "step": "Étapes",
+          "when": "Quand",
+          "what": "Quoi",
+          "note": "Note",
+          "question": "Question",
+          "answer": "Réponses",
+          "from": "De",
+          "to": "Vers",
+          "label": "Nom",
+          "value": "Valeur",
+          "source": "Du fichier"
+        }
       }
     },
     "create": {
@@ -8935,6 +8987,23 @@
       "subtitlesOn": "Afficher les sous-titres",
       "subtitlesOff": "Masquer les sous-titres",
       "close": "Terminer la conversation"
+    },
+    "dictate": {
+      "denied": "Le micro est désactivé pour IONEXA. Touchez l’icône à côté de l’adresse, autorisez le micro et appuyez à nouveau ici.",
+      "listening": "J’écoute… appuyez encore pour arrêter",
+      "writing": "J’écris ce que vous avez dit…",
+      "writes": "Ce que vous dites s’écrit dans le champ pendant que vous parlez. Rien ne part tout seul.",
+      "cost": "{credits, plural, one {Environ # crédit} other {Environ # crédits}} par minute de parole.",
+      "short": "J’écoute…"
+    },
+    "reading": {
+      "read": "Le lire à voix haute, environ {credits, plural, one {# crédit} other {# crédits}}",
+      "price": "{credits, plural, one {# crédit} other {# crédits}}",
+      "stop": "Arrêter la lecture",
+      "title": "La voix qui vous lit les réponses",
+      "hint": "Gardée sur cet appareil. La conversation vocale utilise la même voix.",
+      "sample": "Bonjour. C’est ainsi que je vous lirai les réponses.",
+      "hear": "Écouter un extrait de « {name} »"
     }
   },
   "dataAnalysis": {

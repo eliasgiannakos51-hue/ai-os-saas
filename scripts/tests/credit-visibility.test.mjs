@@ -173,7 +173,7 @@ console.log("\n== 7. an action reports what it cost ==");
 const ctx = readFileSync("src/components/credits/credits-context.tsx", "utf8");
 checkTrue("the context exposes reportUsage", /reportUsage: \(payload: unknown\) => Promise<void>/.test(ctx));
 checkTrue("refresh returns the new balance, so one message can carry both", /refresh = useCallback\(async \(\): Promise<number \| null>/.test(ctx));
-checkTrue("the balance is re-read even when there is no receipt", /const remaining = await refresh\(\);[\s\S]{0,120}if \(!receipt\) return;/.test(ctx));
+checkTrue("the balance is re-read even when there is no receipt", /remaining = await read\(\);\s*if \(!receipt\) \{/.test(ctx));
 checkTrue("a bypass says what it would have cost", /unlimitedWouldHaveCost/.test(ctx));
 checkTrue("a free message says how many are left", /freeMessage/.test(ctx));
 checkTrue("a zero charge does not interrupt anyone", /if \(receipt\.creditsCharged <= 0\) return;/.test(ctx));

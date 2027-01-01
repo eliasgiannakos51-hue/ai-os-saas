@@ -60,7 +60,7 @@ function drawCaption(ctx: Ctx, width: number, height: number, words: string, how
   ctx.font = face(size, big ? 800 : 700);
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
-  const lines = linesFor((s) => ctx.measureText(s).width, big ? words.toLocaleUpperCase() : words, width * 0.84);
+  const lines = linesFor((s) => ctx.measureText(s).width, big ? words.toLocaleUpperCase(/[\u0370-\u03ff]/.test(words) ? "el" : undefined) : words, width * 0.84);
   const step = size * 1.35;
   let y = height * (height > width ? 0.78 : 0.86) - ((lines.length - 1) * step) / 2;
   for (const l of lines) {

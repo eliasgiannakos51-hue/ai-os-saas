@@ -665,6 +665,36 @@ body {
     @apply flex w-full items-baseline gap-4 rounded-card px-3 py-3 text-[15px] leading-relaxed text-body transition-colors duration-150 hover:bg-panel
            aria-pressed:bg-panel aria-pressed:text-foreground aria-pressed:ring-2 aria-pressed:ring-foreground aria-[current=true]:text-foreground;
   }
+  /* EDITING (docs/design/approved/17-Editing.png; components/editing/cut-stage.tsx). */
+  .editor-under { /* .tl: the timeline, under the field too */
+    @apply max-h-[38dvh] shrink-0 overflow-y-auto bg-background lg:max-h-[320px];
+    border-top: 1px solid rgb(var(--divider));
+  }
+  .cut-canvas { /* .prev: the frame of the video, as tall as leaves room for the field and the timeline */
+    @apply mx-auto block h-auto max-w-full rounded-card bg-panel;
+    aspect-ratio: var(--shape);
+    width: min(100%, calc((100dvh - 34rem) * (var(--shape))));
+    min-width: min(100%, 11rem);
+  }
+  .cut-track { @apply relative h-8 shrink-0 rounded-item bg-panel/60; }
+  .cut-box { /* .clip: one piece of it */
+    @apply flex h-full w-full cursor-pointer select-none items-center overflow-hidden rounded-item bg-tag px-2 text-start text-xs text-body transition-colors duration-150 hover:text-foreground
+           aria-pressed:cursor-grab aria-pressed:text-foreground aria-pressed:ring-2 aria-pressed:ring-inset aria-pressed:ring-foreground;
+    border: 1px solid rgb(var(--divider));
+  }
+  .cut-grip { /* an end of the chosen piece, drawn in or out */
+    @apply absolute inset-y-0 z-10 w-3 cursor-ew-resize touch-none rounded-item bg-foreground/70 hover:bg-foreground;
+  }
+  .cut-now { /* .head: where the preview is */
+    @apply pointer-events-none absolute bottom-0 top-6 z-10 w-0.5 bg-foreground;
+  }
+  .cut-rail { /* .rail of this screen: six tools */
+    @apply grid w-full grid-cols-6 gap-1 rounded-card bg-panel p-1.5 lg:flex lg:w-[78px] lg:shrink-0 lg:flex-col;
+    border: 1px solid rgb(var(--divider));
+  }
+  .cut-side { /* beside the preview: its press, its time, and what the open tool asks */
+    @apply flex w-full flex-col gap-3 lg:w-[230px] lg:shrink-0;
+  }
   .image-toolbox { /* what the open tool asks, under the picture */
     @apply flex w-full max-w-xl flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-card bg-panel px-4 py-3 text-[13px];
   }

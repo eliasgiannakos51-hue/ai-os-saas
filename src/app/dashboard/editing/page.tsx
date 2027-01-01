@@ -5,7 +5,9 @@ import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { ComingSoonShell } from "@/components/tools/coming-soon-shell";
+import { CutStage } from "@/components/editing/cut-stage";
 import { EditingShell } from "@/components/editing/editing-shell";
+import { editStart } from "@/lib/editing/page-data";
 
 export const dynamic = "force-dynamic";
 
@@ -47,11 +49,20 @@ export default async function EditingPage({ searchParams }: { searchParams: Prom
 
   // «Αυτόματο μοντάζ» (the owner, 2026-12-30), the Iron-Man auto edit, has
   // its own switch so it reaches customers only when the owner opens it.
-  const cineAuto = await isFeatureOn("cine-edit", user);
+  const [cineAuto, stage] = await Promise.all([isFeatureOn("cine-edit", user), isFeatureOn("edit-stage", user)]);
   // The Assistant opens the Auto Edit here with ?cine=1 (and &from=computer
   // when the person asked for a video from files on their computer).
   const cineOpen = sp.cine === "1";
   const cineFromComputer = sp.from === "computer";
+  // THE APPROVED SCREEN (docs/design/approved/17-Editing.png) for whoever "edit-stage" is open to.
+  const start = stage ? await editStart(user) : null;
+  if (start) {
+    return (
+      <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
+        <CutStage listen={start.listen} cine={{ auto: cineAuto, open: cineAuto && cineOpen, fromComputer: cineFromComputer }} />
+      </div>
+    );
+  }
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
       <EditingShell cineAuto={cineAuto} cineOpen={cineOpen} cineFromComputer={cineFromComputer} />

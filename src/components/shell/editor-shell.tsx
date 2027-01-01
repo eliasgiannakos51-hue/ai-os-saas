@@ -473,6 +473,7 @@ export const EditorShell = forwardRef<ChatComposerHandle, Props>(function Editor
               </div>
             </div>
           </div>
+          {work?.dock && <div data-testid="editor-under" className={`editor-under ${phoneView === "chat" ? "max-lg:hidden" : ""}`}>{work.dock}</div>}
         </section>
 
         {/* THE WHOLE CONVERSATION, over the work (a computer only — a phone

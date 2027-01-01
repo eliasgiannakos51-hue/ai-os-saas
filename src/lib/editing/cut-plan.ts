@@ -52,7 +52,7 @@ const list = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v : 
 export const freeId = (prefix: string, taken: Iterable<string>) => { const have = new Set(taken); for (let n = have.size + 1; ; n++) if (!have.has(`${prefix}${n}`)) return `${prefix}${n}`; };
 
 export const emptyCut = (title = ""): Cut => ({ title, ratio: "9:16", size: "1080p", captions: "box", shots: [], titles: [], subs: [], sounds: [], chapters: [] });
-export const shotOf = (m: Media, id: string, more: Partial<Shot> = {}): Shot => ({ id, media: m.id, from: 0, to: m.kind === "photo" ? PHOTO_SECONDS : m.seconds, speed: 1, zoom: m.kind === "photo" ? "in" : "none", look: "none", volume: 1, focus: 0.5, fade: false, ...more });
+export const shotOf = (m: Media, id: string, more: Partial<Shot> = {}): Shot => ({ id, media: m.id, from: 0, to: m.kind === "photo" ? PHOTO_SECONDS : m.seconds, speed: 1, zoom: m.kind === "photo" ? "in" : "none", look: "none", volume: m.sound ? 1 : 0, focus: 0.5, fade: false, ...more });
 export const lengthOf = (s: Pick<Shot, "from" | "to" | "speed">) => (s.to - s.from) / s.speed;
 
 function readShot(x: Record<string, unknown>, m: Media, id: string): Shot | null {
@@ -61,7 +61,7 @@ function readShot(x: Record<string, unknown>, m: Media, id: string): Shot | null
   const from = m.kind === "photo" ? 0 : num(x.from, own.from, 0, Math.max(0, end - MIN_SHOT));
   const to = num(x.to, own.to, 0, end) - (m.kind === "photo" ? num(x.from, 0, 0, end) : 0);
   if (to - from < MIN_SHOT - 1e-6) return null;
-  return { id, media: m.id, from: round(from), to: round(to), speed: m.kind === "photo" ? 1 : num(x.speed, 1, 0.25, 4), zoom: member(x.zoom, ZOOMS, own.zoom), look: member(x.look, FILTERS, "none"), volume: num(x.volume, 1, 0, 2), focus: num(x.focus, 0.5, 0, 1), fade: x.fade === true };
+  return { id, media: m.id, from: round(from), to: round(to), speed: m.kind === "photo" ? 1 : num(x.speed, 1, 0.25, 4), zoom: member(x.zoom, ZOOMS, own.zoom), look: member(x.look, FILTERS, "none"), volume: m.sound ? num(x.volume, 1, 0, 2) : 0, focus: num(x.focus, 0.5, 0, 1), fade: x.fade === true };
 }
 
 /** What may be in it: only the person's own files, only parts that are in them. Anything else is left out. */

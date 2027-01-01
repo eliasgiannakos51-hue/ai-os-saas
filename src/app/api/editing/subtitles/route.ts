@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       run: async (costs) => {
         const out = await listen(audio, seconds, work);
         if (!out.ok) return out;
-        costs.recordExternal("listen", { provider: "elevenlabs", usdCost: listenUsd(Math.min(out.seconds, MAX_SECONDS)), units: Math.ceil(out.seconds), unit: "second" });
+        costs.recordExternal("transcribe", { provider: "elevenlabs", usdCost: listenUsd(Math.min(out.seconds, MAX_SECONDS)), units: Math.ceil(out.seconds), unit: "second" });
         return { ok: true, value: out };
       },
     });

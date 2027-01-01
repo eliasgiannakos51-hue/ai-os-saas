@@ -78,7 +78,8 @@ const MUTANTS = [
     name: "a caller raises a type Settings does not show",
     file: OVERAGE,
     from: 'type: "credits_low",',
-    to: 'type: "payment_failed",',
+    // payment_failed is sent since 2027-01-01 (lib/billing/problems.ts), so it is a type nothing sends that is put here.
+    to: 'type: "agent_completed",',
   },
   // ------------------------------------------------------------------
   // RULE 1 — never a notification without value.

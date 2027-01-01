@@ -2696,6 +2696,78 @@
           "not_started": "The code could not be made. Try again.",
           "failed": "That did not work. Try again."
         }
+      },
+      "board": {
+        "title": "Connect",
+        "lead": "Ionexa reads from your apps when you ask. It changes or sends only what you approved.",
+        "find": "Find an app…",
+        "connected": "Connected · {count}",
+        "available": "Available",
+        "manage": "Manage",
+        "connect": "Connect",
+        "note": "You always sign in on each company’s own page. Your passwords never pass through Ionexa.",
+        "pick": "Choose an app to see what Ionexa can do there, and what it cannot.",
+        "back": "All apps",
+        "connectedAs": "Connected as {name}",
+        "can": "Ionexa can",
+        "waits": "Only after you press",
+        "cannot": "Ionexa can’t",
+        "activity": "Recent activity",
+        "noActivity": "Nothing has been read yet.",
+        "permissions": "Exact permissions",
+        "seeAll": "See all activity",
+        "seeLess": "Show less",
+        "again": "Sign in again",
+        "sureEnd": "Sure? Press again to disconnect",
+        "ended": "Disconnected. What we held for it was deleted.",
+        "readChat": "{count, plural, one {Read # item for a question in Chat} other {Read # items for a question in Chat}}",
+        "readAgent": "{count, plural, one {Read # item for one of your agents} other {Read # items for one of your agents}}",
+        "readOther": "{count, plural, one {Read # item} other {Read # items}}",
+        "readFailed": "A read did not work",
+        "used": "Used {tool}",
+        "usedPressed": "Used {tool}, after you pressed",
+        "usedFailed": "{tool} did not work",
+        "signIn": "Sign in to {name}",
+        "signInWhat": "You go to {name}’s own page, sign in there and choose what to allow. Then you come back here. Nothing is copied and nothing is typed in Ionexa.",
+        "signInFailed": "{name} could not be reached for a sign-in. Try again later.",
+        "address": "An app by its address",
+        "addressWhat": "Any app that speaks MCP. Give its address. If it has its own sign-in page, you will be taken there; otherwise paste the token it gave you.",
+        "telegramLine": "Write to Ionexa from a chat",
+        "server": {
+          "can": "Read there when you ask, with the tools the app marks as read-only",
+          "waits": "Anything that changes or sends something: you see it first and press for each one",
+          "no1": "Do anything there on its own, without you asking",
+          "no2": "See your password"
+        },
+        "gmail": {
+          "line": "Reads recent emails. Cannot send",
+          "can1": "Find emails when you ask about them",
+          "can2": "See the sender, the subject, the date and a short preview",
+          "no1": "Send, delete or change an email",
+          "no2": "Read the full text or the attachments",
+          "no3": "Open Spam or Trash"
+        },
+        "drive": {
+          "line": "Reads the documents you point at",
+          "can1": "Find your files by name",
+          "can2": "Read a document when you ask about it",
+          "no1": "Create, change or delete files",
+          "no2": "Share anything with others"
+        },
+        "calendar": {
+          "line": "Reads your main calendar. Cannot change it",
+          "can1": "Read the events of the days you ask about",
+          "can2": "See the title, the time, the place and the organiser",
+          "no1": "Add, change or cancel events",
+          "no2": "See your other calendars"
+        },
+        "slack": {
+          "line": "Reads the channels you invite it to",
+          "can1": "Read recent messages in the public channels you invite it to",
+          "waits1": "Post an agent’s result, in the channel you chose for that agent",
+          "no1": "See private channels or direct messages",
+          "no2": "Invite or remove people"
+        }
       }
     },
     "files": {
@@ -3666,6 +3738,15 @@
         "empty": "No earlier version yet. One is kept before every change.",
         "hint": "Press one to go back to it. What you have now is kept too.",
         "beforeChange": "Before: “{note}”"
+      },
+      "address": {
+        "on": "Give it an address",
+        "off": "Take it offline",
+        "sureOff": "Take it offline? The link stops working",
+        "copy": "Copy the link",
+        "copied": "Copied",
+        "open": "Open",
+        "close": "Close"
       }
     },
     "library": {
@@ -4857,6 +4938,40 @@
           "arcade": "An arcade game where a snake collects fruit, with a high score",
           "sim": "A projectile simulation where I change the angle and speed"
         }
+      },
+      "stage": {
+        "play": "The game",
+        "playsHere": "Plays in the browser",
+        "published": "Published",
+        "notBuilt": "Not built yet",
+        "planHint": "This is the plan. Press a part and say what to change; only that part changes. Then build the game.",
+        "restart": "Restart",
+        "publish": "Publish",
+        "address": "Its address",
+        "publishTitle": "Publish the game",
+        "publishWhat": "Anyone who has the link will play it, without an account. They see only the game: nothing of yours and nothing of the other players.",
+        "publishedWhat": "Anyone who has the link plays it. Changes you make to the game are there at once.",
+        "publishFailed": "The address could not be changed. Try again.",
+        "playing": "Playing it by itself… {done} of {total}",
+        "played": "{count, plural, one {Played by itself once} other {Played by itself # times}} with random keys and presses: no errors. Whether it is fun, only you can say.",
+        "broke": "Something broke while it was played by itself.",
+        "hung": "The game stopped answering while it was played by itself.",
+        "blank": "Nothing appeared on the screen while it was played by itself.",
+        "repair": "Put it right",
+        "repaired": "Put right. It is being played by itself again.",
+        "partChanged": "Changed: {part}. The game changed with it.",
+        "planned": "The plan for “{title}” is ready. Press a part to change it, or build the game.",
+        "built": "The game is ready. Play it, then press a part and say what to change.",
+        "changed": "Changed. The version before it was kept.",
+        "fullscreen": "Full screen",
+        "pictures": "Pictures in the game",
+        "picture": "Picture {n}",
+        "removePicture": "Remove the picture: {name}",
+        "addPicture": "Put a picture of yours in the game",
+        "pictureMost": "A game takes up to {count} pictures. Remove one first.",
+        "pictureFailed": "“{name}” could not be added.",
+        "new": "New game",
+        "madeWith": "Made with Ionexa"
       }
     },
     "editing": {

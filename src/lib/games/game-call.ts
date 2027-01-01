@@ -7,9 +7,11 @@ import {
   GAME_MAX_TOKENS,
   GAME_MODEL,
   GAME_TOOL,
+  PART_TOOL,
   PLAN_MAX_TOKENS,
   PLAN_TOOL,
   boxMessage,
+  partMessage,
   buildMessage,
   changeMessage,
   parsePlan,
@@ -96,14 +98,24 @@ export async function rewriteGameBox(params: { plan: GamePlan; kind: GameBoxKind
   return typeof text === "string" && text.trim() ? { ok: true, value: text } : { ok: false, kind: "unusable", detail: "the box came back empty" };
 }
 
-export async function writeGame(params: { plan: GamePlan; locale: string; costs: CostAccumulator; userId?: string; signal?: AbortSignal }): Promise<GameCallResult<string>> {
-  const out = await call({ ...params, message: buildMessage(params.plan, params.locale), tool: GAME_TOOL, maxTokens: GAME_MAX_TOKENS });
+export async function writeGame(params: { plan: GamePlan; locale: string; art?: string; costs: CostAccumulator; userId?: string; signal?: AbortSignal }): Promise<GameCallResult<string>> {
+  const out = await call({ ...params, message: buildMessage(params.plan, params.locale, params.art), tool: GAME_TOOL, maxTokens: GAME_MAX_TOKENS });
   if (!out.ok) return out;
   return playable(checkGameHtml((out.value as { html?: unknown })?.html));
 }
 
-export async function changeGame(params: { html: string; instruction: string; locale: string; costs: CostAccumulator; userId?: string; signal?: AbortSignal }): Promise<GameCallResult<string>> {
-  const out = await call({ ...params, message: changeMessage(params.html, params.instruction, params.locale), tool: GAME_TOOL, maxTokens: GAME_MAX_TOKENS });
+/** One part of a written game: the game and that part's words, or neither. */
+export async function changeGamePart(params: { plan: GamePlan; kind: GameBoxKind; html: string; instruction: string; locale: string; art?: string; costs: CostAccumulator; userId?: string; signal?: AbortSignal }): Promise<GameCallResult<{ html: string; text: string }>> {
+  const out = await call({ ...params, message: partMessage(params.plan, params.kind, params.html, params.instruction, params.locale, params.art), tool: PART_TOOL, maxTokens: GAME_MAX_TOKENS });
+  if (!out.ok) return out;
+  const { html, text } = out.value as { html?: unknown; text?: unknown };
+  const game = playable(checkGameHtml(html));
+  if (!game.ok) return game;
+  return typeof text === "string" && text.trim() ? { ok: true, value: { html: game.value, text } } : { ok: false, kind: "unusable", detail: "the part came back with no words" };
+}
+
+export async function changeGame(params: { html: string; instruction: string; locale: string; art?: string; costs: CostAccumulator; userId?: string; signal?: AbortSignal }): Promise<GameCallResult<string>> {
+  const out = await call({ ...params, message: changeMessage(params.html, params.instruction, params.locale, params.art), tool: GAME_TOOL, maxTokens: GAME_MAX_TOKENS });
   if (!out.ok) return out;
   return playable(checkGameHtml((out.value as { html?: unknown })?.html));
 }

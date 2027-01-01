@@ -13,6 +13,7 @@ import { RECORD_CAP } from "@/lib/record-cap";
 import { gameGate } from "@/lib/games/game-access";
 import { gameSystemPrompt } from "@/lib/games/game-system";
 import { GamesShell, type GameRow } from "@/components/games/games-shell";
+import { isFeatureOn } from "@/lib/flags/flags";
 import { readExampleParam } from "@/lib/overview/first-screen-examples";
 
 export const dynamic = "force-dynamic";
@@ -57,6 +58,7 @@ export default async function GamesPage(props: { searchParams?: Promise<{ record
         initialOpenId={readRequestedId(searchParams?.record)}
         systemChars={gameSystemPrompt().length}
         initialText={readExampleParam(searchParams?.ask)}
+        stage={await isFeatureOn("games-stage", user)}
       />
     </div>
   );

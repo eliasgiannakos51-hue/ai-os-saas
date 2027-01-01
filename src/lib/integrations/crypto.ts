@@ -169,7 +169,7 @@ export function decryptSecret(payload: string, context: string): string {
  * and WHICH token it is — so both are cryptographically bound to the
  * ciphertext rather than merely being adjacent columns in a row.
  */
-export function tokenContext(userId: string, provider: string, kind: "access" | "refresh"): string {
+export function tokenContext(userId: string, provider: string, kind: "access" | "refresh" | "oauth" | "pending"): string {
   return `ionexa:integration:${provider}:${kind}:${userId}`;
 }
 

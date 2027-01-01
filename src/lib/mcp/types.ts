@@ -22,7 +22,13 @@ export type McpServerSummary = {
   status: McpServerStatus;
   hasToken: boolean;
   createdAt: string;
+  /** Signed in to on its own page, rather than given a token. */
+  signedIn: boolean;
+  /** What it was asked lately, newest first: never what was sent or what came back. */
+  activity: McpUse[];
 };
+
+export type McpUse = { at: string; tool: string; ok: boolean; pressed: boolean };
 
 export const MCP_LIMITS = {
   /** One HTTP exchange with a server. */

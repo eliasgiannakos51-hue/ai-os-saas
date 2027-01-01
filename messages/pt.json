@@ -2696,6 +2696,78 @@
           "not_started": "O código não foi criado. Tenta de novo.",
           "failed": "Não funcionou. Tenta de novo."
         }
+      },
+      "board": {
+        "title": "Conexões",
+        "lead": "O Ionexa lê dos seus aplicativos quando você pede. Ele muda ou envia só o que você aprovou.",
+        "find": "Encontre um aplicativo…",
+        "connected": "Conectados · {count}",
+        "available": "Disponíveis",
+        "manage": "Gerenciar",
+        "connect": "Conectar",
+        "note": "Você sempre entra na página de cada empresa. Suas senhas nunca passam pelo Ionexa.",
+        "pick": "Escolha um aplicativo para ver o que o Ionexa pode fazer lá e o que não pode.",
+        "back": "Todos os aplicativos",
+        "connectedAs": "Conectado como {name}",
+        "can": "O Ionexa pode",
+        "waits": "Só depois que você tocar",
+        "cannot": "O Ionexa não pode",
+        "activity": "Atividade recente",
+        "noActivity": "Nada foi lido ainda.",
+        "permissions": "Permissões exatas",
+        "seeAll": "Ver toda a atividade",
+        "seeLess": "Mostrar menos",
+        "again": "Entrar de novo",
+        "sureEnd": "Tem certeza? Toque de novo para desconectar",
+        "ended": "Desconectado. O que guardávamos dele foi apagado.",
+        "readChat": "{count, plural, one {Leu # item para uma pergunta no Chat} other {Leu # itens para uma pergunta no Chat}}",
+        "readAgent": "{count, plural, one {Leu # item para um dos seus agentes} other {Leu # itens para um dos seus agentes}}",
+        "readOther": "{count, plural, one {Leu # item} other {Leu # itens}}",
+        "readFailed": "Uma leitura não funcionou",
+        "used": "Usou {tool}",
+        "usedPressed": "Usou {tool}, depois que você tocou",
+        "usedFailed": "{tool} não funcionou",
+        "signIn": "Entrar no {name}",
+        "signInWhat": "Você vai à página do {name}, entra lá e escolhe o que permitir. Depois volta para cá. Nada é copiado nem digitado no Ionexa.",
+        "signInFailed": "Não foi possível chegar ao {name} para entrar. Tente mais tarde.",
+        "address": "Um aplicativo pelo endereço",
+        "addressWhat": "Qualquer aplicativo que fale MCP. Dê o endereço dele. Se ele tiver uma página de entrada própria, você irá para lá; se não, cole o token que ele deu a você.",
+        "telegramLine": "Escreva para o Ionexa de uma conversa",
+        "server": {
+          "can": "Ler lá quando você pede, com as ferramentas que o aplicativo marca como só de leitura",
+          "waits": "Tudo o que muda ou envia algo: você vê antes e toca para cada um",
+          "no1": "Fazer algo lá por conta própria, sem você pedir",
+          "no2": "Ver sua senha"
+        },
+        "gmail": {
+          "line": "Lê e-mails recentes. Não pode enviar",
+          "can1": "Encontrar e-mails quando você pergunta sobre eles",
+          "can2": "Ver quem enviou, o assunto, a data e uma prévia curta",
+          "no1": "Enviar, apagar ou mudar um e-mail",
+          "no2": "Ler o texto inteiro ou os anexos",
+          "no3": "Abrir o Spam ou a Lixeira"
+        },
+        "drive": {
+          "line": "Lê os documentos que você indica",
+          "can1": "Encontrar seus arquivos pelo nome",
+          "can2": "Ler um documento quando você pergunta sobre ele",
+          "no1": "Criar, mudar ou apagar arquivos",
+          "no2": "Compartilhar algo com outras pessoas"
+        },
+        "calendar": {
+          "line": "Lê sua agenda principal. Não pode mudá-la",
+          "can1": "Ler os eventos dos dias que você pergunta",
+          "can2": "Ver o título, a hora, o lugar e quem organiza",
+          "no1": "Adicionar, mudar ou cancelar eventos",
+          "no2": "Ver suas outras agendas"
+        },
+        "slack": {
+          "line": "Lê os canais para os quais você o convida",
+          "can1": "Ler mensagens recentes nos canais públicos para os quais você o convida",
+          "waits1": "Publicar o resultado de um agente, no canal que você escolheu para ele",
+          "no1": "Ver canais privados ou mensagens diretas",
+          "no2": "Convidar ou remover pessoas"
+        }
       }
     },
     "files": {
@@ -3666,6 +3738,15 @@
         "empty": "Ainda não há versão anterior. Uma é guardada antes de cada mudança.",
         "hint": "Toque em uma para voltar a ela. O que você tem agora também é guardado.",
         "beforeChange": "Antes de: “{note}”"
+      },
+      "address": {
+        "on": "Dar um endereço",
+        "off": "Tirar do ar",
+        "sureOff": "Tem certeza? O link vai parar de funcionar",
+        "copy": "Copiar o link",
+        "copied": "Copiado",
+        "open": "Abrir",
+        "close": "Fechar"
       }
     },
     "library": {
@@ -4857,6 +4938,40 @@
           "arcade": "Um jogo arcade em que uma cobra apanha fruta, com recorde",
           "sim": "Uma simulação de lançamento em que mudo o ângulo e a velocidade"
         }
+      },
+      "stage": {
+        "play": "O jogo",
+        "playsHere": "Joga-se no navegador",
+        "published": "Publicado",
+        "notBuilt": "Ainda não foi criado",
+        "planHint": "Este é o plano. Toque em uma parte e diga o que mudar; só ela muda. Depois crie o jogo.",
+        "restart": "Recomeçar",
+        "publish": "Publicar",
+        "address": "O endereço dele",
+        "publishTitle": "Publicar o jogo",
+        "publishWhat": "Quem tiver o link vai jogar, sem conta. Vê só o jogo: nada seu e nada dos outros jogadores.",
+        "publishedWhat": "Quem tem o link joga. O que você muda no jogo aparece lá na hora.",
+        "publishFailed": "Não foi possível mudar o endereço. Tente de novo.",
+        "playing": "Jogando sozinho… {done} de {total}",
+        "played": "{count, plural, one {Jogou sozinho uma vez} other {Jogou sozinho # vezes}} com teclas e toques ao acaso: nenhum erro. Se é divertido, só você pode dizer.",
+        "broke": "Algo quebrou enquanto jogava sozinho.",
+        "hung": "O jogo travou enquanto jogava sozinho.",
+        "blank": "Nada apareceu na tela enquanto jogava sozinho.",
+        "repair": "Consertar",
+        "repaired": "Consertado. Está jogando sozinho de novo.",
+        "partChanged": "Mudou: {part}. O jogo mudou junto.",
+        "planned": "O plano de “{title}” está pronto. Toque em uma parte para mudá-la, ou crie o jogo.",
+        "built": "O jogo está pronto. Jogue, depois toque em uma parte e diga o que mudar.",
+        "changed": "Mudou. A versão anterior foi guardada.",
+        "fullscreen": "Tela cheia",
+        "pictures": "Imagens do jogo",
+        "picture": "Imagem {n}",
+        "removePicture": "Tirar a imagem: {name}",
+        "addPicture": "Coloque uma imagem sua no jogo",
+        "pictureMost": "Um jogo aceita até {count} imagens. Tire uma primeiro.",
+        "pictureFailed": "Não foi possível adicionar “{name}”.",
+        "new": "Novo jogo",
+        "madeWith": "Feito com Ionexa"
       }
     },
     "editing": {

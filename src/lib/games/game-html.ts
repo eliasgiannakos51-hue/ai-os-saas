@@ -55,8 +55,11 @@ export const GAME_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-s
  * those). scripts/tests/games.test.mjs holds the position;
  * games.prodtest.mjs holds the effect, in a browser.
  */
-export function sealGame(html: string): string {
-  const meta = `<meta http-equiv="Content-Security-Policy" content="${GAME_CSP}">`;
+export function sealGame(html: string, first = ""): string {
+  // `first`: what stands before the game's own code — the person's pictures
+  // (lib/games/game-art.ts), or the hand that plays it by itself
+  // (lib/games/play-test.ts). After the seal, so the policy covers it too.
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${GAME_CSP}">${first}`;
   const doctype = /^\s*<!doctype[^>]*>/i.exec(html);
   return doctype ? `${doctype[0]}${meta}${html.slice(doctype[0].length)}` : `${meta}${html}`;
 }

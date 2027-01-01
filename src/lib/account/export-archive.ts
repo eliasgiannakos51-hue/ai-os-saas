@@ -27,6 +27,7 @@
  * back with an independent parser (src/lib/files/zip.ts).
  */
 import { listUserFiles, type BucketApi } from "@/lib/account/erase-storage";
+import { artScript, readArt } from "@/lib/games/game-art";
 import { sealGame } from "@/lib/games/game-html";
 import { sealApp } from "@/lib/rebuild/rebuild-html";
 import { siteDownload } from "@/lib/websites/site-download";
@@ -128,7 +129,7 @@ export function buildExportArchive(input: {
   userId: string;
   files: readonly ExportFile[];
   sites: readonly { name: string; html_content: string | null; pages?: unknown }[];
-  games: readonly { title: string; html: string | null }[];
+  games: readonly { title: string; html: string | null; art?: unknown }[];
   /** Apps made with Rebuild; absent for a caller that has none to hand over. */
   apps?: readonly { title: string; html: string | null }[];
 }): Uint8Array {
@@ -151,7 +152,7 @@ export function buildExportArchive(input: {
   }
   for (const game of input.games) {
     if (!game.html) continue;
-    add(safeEntryName("games", `${titleOf(game.title, "game")}.html`), enc.encode(sealGame(game.html)));
+    add(safeEntryName("games", `${titleOf(game.title, "game")}.html`), enc.encode(sealGame(game.html, artScript(readArt(game.art)))));
   }
   for (const app of input.apps ?? []) {
     if (!app.html) continue;

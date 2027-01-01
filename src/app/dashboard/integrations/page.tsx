@@ -23,6 +23,9 @@ import { readTelegramState } from "@/lib/telegram/link-state";
 import { logApiError } from "@/lib/log-error";
 import { listMcpServers } from "@/lib/mcp/store";
 import { maxMcpServersForPlan } from "@/lib/mcp/limits";
+import { ConnectBoard } from "@/components/integrations/connect-board";
+import { connectStageOpen, recentReads } from "@/lib/integrations/board";
+import { readyApps } from "@/lib/mcp/known-apps";
 
 export const dynamic = "force-dynamic";
 
@@ -83,6 +86,21 @@ export default async function IntegrationsPage() {
   } catch (err) {
     logApiError("/dashboard/integrations", err, { stage: "telegram-state" });
     telegramState = { status: "none", botUsername: null, ready: false };
+  }
+
+  if (await connectStageOpen(user)) {
+    const [known, readEvents] = await Promise.all([readyApps(), recentReads(user.id)]);
+    return (
+      <div className="flex min-h-full flex-col">
+        <header className="flex min-h-[56px] flex-wrap items-center gap-x-4 gap-y-1 border-b border-divider px-4 py-3 sm:px-6">
+          <h1 className="text-base font-semibold text-foreground">{t("board.title")}</h1>
+          <p className="text-sm text-muted">{t("board.lead")}</p>
+        </header>
+        <Suspense fallback={null}>
+          <ConnectBoard integrations={integrations} readEvents={readEvents} shown={shown} cardsAllowed={cardsAllowed} encryptionReady={encryptionAvailable()} mcpServers={mcpServers} mcpCap={mcpCap} knownApps={encryptionAvailable() ? known : []} telegram={telegramState} />
+        </Suspense>
+      </div>
+    );
   }
 
   return (

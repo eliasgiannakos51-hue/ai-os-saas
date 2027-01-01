@@ -33,9 +33,12 @@ export class McpError extends Error {
 
 const PROTOCOL_VERSION = "2025-06-18";
 
-type RawReply = { status: number; headers: http.IncomingHttpHeaders; text: string };
+export type RawReply = { status: number; headers: http.IncomingHttpHeaders; text: string };
 
-function post(url: URL, headers: Record<string, string>, body: string, deadline: number): Promise<RawReply> {
+const post = (url: URL, headers: Record<string, string>, body: string, deadline: number) => guardedExchange("POST", url, headers, body, deadline);
+
+/** One exchange with somebody else's server, through the address guard, bounded in time and size and never redirected. */
+export function guardedExchange(method: "GET" | "POST", url: URL, headers: Record<string, string>, body: string, deadline: number): Promise<RawReply> {
   const remaining = deadline - Date.now();
   if (remaining <= 0) return Promise.reject(new McpError("timeout", "The server took too long."));
   const timeout = Math.min(MCP_LIMITS.requestTimeoutMs, remaining);
@@ -51,9 +54,9 @@ function post(url: URL, headers: Record<string, string>, body: string, deadline:
     const req = transport.request(
       url,
       {
-        method: "POST",
+        method,
         lookup: guardedLookup as never,
-        headers: { ...headers, "Content-Length": String(Buffer.byteLength(body)) },
+        headers: method === "GET" ? headers : { ...headers, "Content-Length": String(Buffer.byteLength(body)) },
         timeout,
       },
       (res) => {
@@ -82,7 +85,7 @@ function post(url: URL, headers: Record<string, string>, body: string, deadline:
       if (err.code === "EBLOCKED") return fail(new McpError("blocked_address", "That address is not allowed."));
       fail(new McpError("unreachable", "The server could not be reached."));
     });
-    req.end(body);
+    req.end(method === "GET" ? undefined : body);
   });
 }
 

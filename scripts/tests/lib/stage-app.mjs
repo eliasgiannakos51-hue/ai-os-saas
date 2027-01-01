@@ -165,6 +165,8 @@ export async function startStage({ store, answer = () => null, handle = null, en
       let box = await one.boundingBox();
       for (let i = 0; i < 20; i++) {
         await page.waitForTimeout(60);
+        // The page may bring its own piece into sight meanwhile: this one is brought back.
+        await one.evaluate((e) => e.scrollIntoView({ block: "center" }));
         const now = await one.boundingBox();
         if (now && box && now.x === box.x && now.y === box.y) break;
         box = now;

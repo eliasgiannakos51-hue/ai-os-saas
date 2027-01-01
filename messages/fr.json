@@ -11174,7 +11174,8 @@
       "closed": "Fermé",
       "alsoClosed": "Fermé aussi le : {days}",
       "faq": "Questions fréquentes",
-      "madeWith": "Créée avec Ionexa"
+      "madeWith": "Créée avec Ionexa",
+      "translated": "Ceci est une traduction. En cas d’allergie, demande au personnel."
     },
     "fail": {
       "credits": "Il n’y a pas assez de crédits pour le lire. Tu peux l’écrire à la main.",
@@ -11187,7 +11188,8 @@
       "name": "Écris d’abord le nom de l’activité.",
       "nothing": "Je n’y ai rien trouvé sur une activité.",
       "logo": "Cette image ne s’ouvre pas. Essaie un PNG ou un JPG.",
-      "other": "Quelque chose s’est mal passé. Ce que tu vois ici est toujours là."
+      "other": "Quelque chose s’est mal passé. Ce que tu vois ici est toujours là.",
+      "prices": "Écris d’abord tes prix."
     },
     "day": {
       "says": "{count, plural, one {Demain} other {Dans # jours}} : {day}, {date}.",
@@ -11225,6 +11227,17 @@
     "check": {
       "says": "{name} : ici {was}, {now} dans ton profil",
       "title": "Avant de publier"
+    },
+    "languages": {
+      "title": "Dans d’autres langues",
+      "why": "Qui ouvre ta carte la lit dans la langue de son téléphone. Les prix sont les mêmes partout, et quand tu changes quelque chose ici, tu vois ce qui manque.",
+      "missing": "{count, plural, one {# expression sans traduction} other {# expressions sans traduction}}",
+      "whole": "Tout est traduit.",
+      "translate": "Traduire ce qui manque · {credits, plural, one {environ # crédit} other {environ # crédits}}",
+      "done": "C’est traduit. Ouvre une langue ci-dessous et corrige ce que tu veux.",
+      "wordsOf": "{phrase} en {language}",
+      "sign": "Liste des prix à imprimer",
+      "signTitle": "Liste des prix, {name}"
     }
   },
   "clientLink": {

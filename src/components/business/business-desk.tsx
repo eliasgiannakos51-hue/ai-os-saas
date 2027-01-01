@@ -12,6 +12,7 @@ import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { useToast } from "@/components/toast/toast-context";
 import { useCredits } from "@/components/credits/credits-context";
 import { useCostEstimate } from "@/components/credits/use-cost-estimate";
+import { BusinessLanguages } from "@/components/business/business-languages";
 import { BusinessCard } from "@/components/business/business-card";
 import { Found, HoursEditor, ICON, INPUT, Part, PriceList, Said } from "@/components/business/business-parts";
 import { CHAT_ACCEPT_ALL } from "@/lib/chat/attach-client";
@@ -45,7 +46,7 @@ export function BusinessDesk({ initial, ready, slug: firstSlug, published: first
   const price = useCostEstimate("businessRead", { inputChars: 2_500 + length + images * 6_400 + attachments.items.filter((i) => i.kind === "pdf").length * 12_000, model: "claude-sonnet-4-6" }).credits;
   const put = (change: Partial<Profile>) => setP((x) => ({ ...x, ...change }));
 
-  const fail = useCallback((code: unknown) => addToast(code === "insufficient_credits" ? t("fail.credits") : code === "rate_limited" ? t("fail.slow") : code === "too_short" ? t("fail.short") : code === "page_unread" ? t("fail.page") : code === "file_unread" ? t("fail.file") : code === "not_configured" ? t("fail.notReady") : code === "not_ready" ? t("fail.table") : code === "no_name" ? t("fail.name") : code === "unusable" ? t("fail.nothing") : t("fail.other"), "error"), [addToast, t]);
+  const fail = useCallback((code: unknown) => addToast(code === "insufficient_credits" ? t("fail.credits") : code === "rate_limited" ? t("fail.slow") : code === "too_short" ? t("fail.short") : code === "page_unread" ? t("fail.page") : code === "file_unread" ? t("fail.file") : code === "not_configured" ? t("fail.notReady") : code === "not_ready" ? t("fail.table") : code === "no_name" ? t("fail.name") : code === "no_prices" ? t("fail.prices") : code === "unusable" ? t("fail.nothing") : t("fail.other"), "error"), [addToast, t]);
 
   const lookElsewhere = useCallback(async () => {
     const d = await fetch("/api/business/prices").then((r) => r.json()).catch(() => null);
@@ -246,6 +247,9 @@ export function BusinessDesk({ initial, ready, slug: firstSlug, published: first
               </div>
             ))}
             {p.faq.length < MOST.faq && <button type="button" data-testid="business-faq-add" onClick={() => put({ faq: [...p.faq, { q: "", a: "" }] })} className="btn-quiet justify-self-start"><Plus className="h-4 w-4" aria-hidden="true" />{t("faq.add")}</button>}
+          </Part>
+          <Part id="languages" title={t("languages.title")} why={t("languages.why")}>
+            <BusinessLanguages profile={p} onChange={(other) => put({ other })} onFail={fail} save={() => save(latest.current)} />
           </Part>
           <Part id="look" title={t("look.title")} why={t("look.why")}>
             <div className="flex flex-wrap items-center gap-3">

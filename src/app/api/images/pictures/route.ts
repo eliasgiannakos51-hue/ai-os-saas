@@ -45,10 +45,10 @@ export async function POST(request: Request) {
   if (steps.length === 0) return refuse("not_configured", 503);
   const gate = await imageGate(user);
   if (gate instanceof NextResponse) return gate;
-  // What is not made is said before anything is held or paid (lib/safety/content-check.ts).
-  const no = await notAllowed(user, gate.plan, "image", verdict.text, request.signal);
-  if (no) return no;
   const work = await workSignal(request, user);
+  // What is not made is said before anything is held or paid (lib/safety/content-check.ts).
+  const no = await notAllowed(user, gate.plan, "image", verdict.text, work);
+  if (no) return no;
 
   const references: Picture[] | null = await readReferences(body.references, MAX_SAME_PRODUCT_IMAGES);
   if (references === null) return refuse("unreadable_picture", 400);

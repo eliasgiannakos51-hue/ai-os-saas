@@ -8,9 +8,10 @@ import { runMutations } from "./lib/mutation-runner.mjs";
 const RULES = "src/lib/safety/rules.ts", ASK = "src/lib/safety/content-check.ts", SAY = "src/components/safety/use-not-allowed.ts", PICTURES = "src/app/api/images/pictures/route.ts", VIDEO = "src/app/api/footage/route.ts", VOICE = "src/app/api/speech/[id]/change/route.ts", STAGE = "src/components/images/image-stage.tsx", SQL = "supabase/migrations/20270111000000_reports.sql";
 const MUTANTS = [
   { name: "a door that does not stop", file: PICTURES, from: "  if (no) return no;\n", to: "", expect: "images/pictures/route.ts asks, before anything is spent" },
-  { name: "a video is not asked about", file: VIDEO, from: 'const no = await notAllowed(user, gate.plan, film ? "film" : "video", said, request.signal);\n  if (no) return no;\n', to: "", expect: "footage/route.ts asks" },
+  { name: "a video is not asked about", file: VIDEO, from: 'const no = await notAllowed(user, gate.plan, film ? "film" : "video", said, work);\n  if (no) return no;\n', to: "", expect: "footage/route.ts asks" },
   { name: "a changed speech is not asked about", file: VOICE, from: "const no = await notAllowed(user, gate.plan, ", to: "const no = await Promise.resolve(null as never) ?? (", expect: "speech/[id]/change/route.ts asks" },
   { name: "the check is charged", file: ASK, from: "bypassCharge: true", to: "bypassCharge: false", expect: "its cost is written down and nobody pays it" },
+  { name: "asked without an end", file: ASK, from: "if (!allowed) return NextResponse", to: "if (false) return NextResponse", expect: "it has an end of its own" },
   { name: "its cost is lost", file: ASK, from: '  costs.record("classification", outcome.usage, outcome.reportedModel || outcome.model);\n', to: "", expect: "its cost is written down and nobody pays it" },
   { name: "a provider that is down closes five tools", file: ASK, from: "    return null;\n  }\n  // Its cost", to: '    return NextResponse.json({ ok: false, code: "failed" }, { status: 503 });\n  }\n  // Its cost', expect: "when it cannot be asked the work goes on" },
   { name: "it waits for ever", file: ASK, from: "AbortSignal.timeout(WAIT_MS)", to: "new AbortController().signal", expect: "when it cannot be asked the work goes on" },

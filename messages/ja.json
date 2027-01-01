@@ -11174,7 +11174,8 @@
       "closed": "休み",
       "alsoClosed": "ほかの休み：{days}",
       "faq": "よくある質問",
-      "madeWith": "Ionexa で作成"
+      "madeWith": "Ionexa で作成",
+      "translated": "これは翻訳です。アレルギーのある方はスタッフにお尋ねください。"
     },
     "fail": {
       "credits": "読み取りに必要なクレジットが足りません。手で書けます。",
@@ -11187,7 +11188,8 @@
       "name": "先に店名を書いてください。",
       "nothing": "お店についての情報は見つかりませんでした。",
       "logo": "その画像は開けません。PNG か JPG でお試しください。",
-      "other": "うまくいきませんでした。ここに見えているものは残っています。"
+      "other": "うまくいきませんでした。ここに見えているものは残っています。",
+      "prices": "先に価格を書いてください。"
     },
     "day": {
       "says": "{count, plural, other {あと # 日}}：{day}、{date}。",
@@ -11225,6 +11227,17 @@
     "check": {
       "says": "{name}：ここでは {was}、プロフィールでは {now}",
       "title": "公開する前に"
+    },
+    "languages": {
+      "title": "ほかの言語で",
+      "why": "カードを開いた人は、自分のスマホの言語で読めます。価格はどの言語でも同じで、ここで何かを変えると、足りない訳がわかります。",
+      "missing": "{count, plural, other {訳のない語句が # 件}}",
+      "whole": "すべて訳されています。",
+      "translate": "足りない分を訳す · {credits, plural, other {約 # クレジット}}",
+      "done": "訳しました。下の言語を開いて、自由に直してください。",
+      "wordsOf": "{phrase}（{language}）",
+      "sign": "印刷用の価格表",
+      "signTitle": "価格表 {name}"
     }
   },
   "clientLink": {

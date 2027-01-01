@@ -21,6 +21,8 @@ export type NewReport = { kind: ReportKind; user: User | null; email?: string; r
 
 export async function keepReport(r: NewReport): Promise<"kept" | "not_ready"> {
   const { error } = await createAdminClient().from("reports").insert({ kind: r.kind, user_id: r.kind === "content" ? null : (r.user?.id ?? null), email: r.kind === "content" ? (r.email ?? "") : "", reason: r.reason ?? "", body: r.body, page: r.page, quoted: r.quoted ?? "", picture: r.picture ?? "", device: (r.device ?? "").slice(0, 200) });
+  // A report that was not kept leaves no picture behind it, which nobody could find to delete.
+  if (error && r.picture) await dropPicture(r.picture);
   if (notThere(error)) return "not_ready";
   if (error) throw error;
   await tellOwner(r);
@@ -48,6 +50,12 @@ export async function keepPicture(userId: string, data: string): Promise<string 
   const path = `${userId}/report-${randomUUID()}.jpg`, { error } = await createAdminClient().storage.from(CREATE_ATTACHMENT_BUCKET).upload(path, drawn, { contentType: "image/jpeg" });
   if (error) throw error;
   return path;
+}
+
+/** The picture of a report that was not kept, or that is closed: it has done its work. */
+export async function dropPicture(path: string): Promise<void> {
+  const { error } = await createAdminClient().storage.from(CREATE_ATTACHMENT_BUCKET).remove([path]);
+  if (error) logApiError("reports:drop-picture", error);
 }
 
 /** The owner's answer goes back: to the bell of an account and to its mail, or to the mail somebody without one left. Says which of the two went out. */

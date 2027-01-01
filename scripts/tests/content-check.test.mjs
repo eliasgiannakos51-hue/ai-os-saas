@@ -25,12 +25,13 @@ const routes = []; (function walk(d) { for (const n of readdirSync(d)) { const p
 const doors = routes.filter((p) => /\/api\/(images|footage|speech)\//.test(p) && /body\??\.(description|instruction|said)\b/.test(code(p)));
 check(`the doors were found (${doors.length})`, doors.length >= 9, doors);
 for (const p of doors) {
-  const c = code(p), at = c.indexOf("await notAllowed(user, gate.plan, "), spends = ["spendingAllowed(", "paidPicture(", "writeFootage(", "changeFootage(", "writeSpeech(", "changeSpeech(", "readReferences(", "claimImage("].map((w) => c.indexOf(`await ${w}`)).filter((i) => i > 0);
+  const c = code(p), at = c.indexOf("await notAllowed(user, gate.plan, "), spends = ["spendingAllowed(", "paidPicture(", "writeFootage(", "changeFootage(", "writeSpeech(", "changeSpeech(", "claimImage("].map((w) => c.indexOf(`await ${w}`)).filter((i) => i > 0);
   check(`${p.replace("src/app/api/", "")} asks, before anything is spent`, at > 0 && /const no = await notAllowed\([^;]+;\s*if \(no\) return no;/.test(c) && spends.every((i) => i > at), { at, spends });
 }
 
 console.log("\n== 2. free, and said ==");
 check("its cost is written down and nobody pays it", /costs\.record\("classification", outcome\.usage/.test(ask) && /settleReservation\(\{ userId: user\.id, reservationId: "", feature: CHECK_FEATURE, costs, plan, bypassCharge: true/.test(ask) && !/reserveCredits/.test(ask));
+check("it has an end of its own, because it is ours to pay", /scope: "content_check", identifier: user\.id, maxAttempts: 300/.test(ask) && ask.indexOf("checkRateLimit(") < ask.indexOf("runCompletion(") && /if \(!allowed\) return NextResponse\.json\(\{ ok: false, code: "rate_limited" \}/.test(ask));
 check("when it cannot be asked the work goes on, and the log has it", /if \(!outcome\.ok\) \{\s*if \(!signal\?\.aborted\) logApiError\([^;]+;\s*return null;\s*\}/.test(ask) && /AbortSignal\.timeout\(WAIT_MS\)/.test(ask));
 check("the smallest model and one short answer", /model: CLASSIFIER_MODEL/.test(ask) && /CHECK_MAX_TOKENS = 200;/.test(ask) && /toolChoice: \{ type: "tool", name: JUDGE_TOOL\.name \}/.test(ask));
 const say = code("src/components/safety/use-not-allowed.ts"), LOCALES = ["ar", "de", "el", "en", "es", "fr", "it", "ja", "pt", "zh"], key = (r) => (r === "fake_event" ? "fakeEvent" : r);

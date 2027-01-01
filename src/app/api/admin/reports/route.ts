@@ -8,7 +8,7 @@ import { CREATE_ATTACHMENT_BUCKET } from "@/lib/create-attachment-image";
 import { logApiError } from "@/lib/log-error";
 import { isUuid } from "@/lib/projects/project";
 import { inOrder, words, type Report } from "@/lib/reports/rules";
-import { notThere, sendReply } from "@/lib/reports/store";
+import { dropPicture, notThere, sendReply } from "@/lib/reports/store";
 import { oftenRefused } from "@/lib/safety/rules";
 
 export const dynamic = "force-dynamic";
@@ -51,13 +51,14 @@ export async function PATCH(request: Request) {
   const body = (await request.json().catch(() => null)) as { id?: unknown; reply?: unknown; close?: unknown } | null, reply = words(body?.reply);
   if (!isUuid(body?.id) || (!reply && body?.close !== true)) return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });
   try {
-    const admin = createAdminClient(), { data: row, error } = await admin.from("reports").select("user_id, email, body").eq("id", body!.id as string).maybeSingle();
+    const admin = createAdminClient(), { data: row, error } = await admin.from("reports").select("user_id, email, body, picture").eq("id", body!.id as string).maybeSingle();
     if (error) throw error;
     if (!row) return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
     const went = reply ? await sendReply(row, reply) : { bell: false, mail: false }, now = new Date().toISOString(), close = body!.close === true;
-    // The address was given for the answer: with the report closed it has done its work.
-    const { error: kept } = await admin.from("reports").update({ ...(reply ? { reply, replied_at: now } : {}), ...(close ? { closed_at: now, email: "" } : {}) }).eq("id", body!.id as string);
+    // The address was given for the answer, and the picture to show what happened: with the report closed both have done their work.
+    const { error: kept } = await admin.from("reports").update({ ...(reply ? { reply, replied_at: now } : {}), ...(close ? { closed_at: now, email: "", picture: "" } : {}) }).eq("id", body!.id as string);
     if (kept) throw kept;
+    if (close && row.picture) await dropPicture(row.picture);
     await logAdminAction(me.email ?? "", "answer_report", { id: body!.id, closed: close, ...went });
     return NextResponse.json({ ok: true, ...went });
   } catch (err) {

@@ -32,11 +32,12 @@ check("anybody reports a page: no session is read", !/getUser|createClient/.test
 check("what the law asks for: the page, why, the words, an address, good faith", ["not_ours", "no_reason", "too_short", "bad_email", "good_faith"].every((c) => open.includes(`no("${c}", 400)`)) && /if \(body\.goodFaith !== true\)/.test(open));
 check("harm to a child is reported without a name", /if \(email \? !isEmail\(email\) : body\.reason !== "child"\) return no\("bad_email", 400\);/.test(open));
 check("the reasons have words in ten languages, and the two that cannot wait are among them", ["ar", "de", "el", "en", "es", "fr", "it", "ja", "pt", "zh"].every((l) => R.CONTENT_REASONS.every((r) => JSON.parse(readFileSync(`messages/${l}.json`, "utf8")).reports.content.reasons[r]?.length > 1)) && R.CONTENT_REASONS.slice(0, 2).join() === "child,illegal");
-check("a report names no account, and its address goes when it is closed", /user_id: r\.kind === "content" \? null :/.test(store) && /\.\.\.\(close \? \{ closed_at: now, email: "" \} : \{\}\)/.test(owner));
+check("a report names no account, and its address goes when it is closed", /user_id: r\.kind === "content" \? null :/.test(store) && /\.\.\.\(close \? \{ closed_at: now, email: "", picture: "" \} : \{\}\)/.test(owner));
 
 console.log("\n== 3. a conversation is its person's ==");
 check("an answer is read only with the tick, and from their own row", /if \(kind === "answer" && body\?\.mayRead === true && typeof body\.messageId === "string"\)/.test(own) && /\.eq\("id", body\.messageId\)\.eq\("user_id", user\.id\)\.eq\("role", "assistant"\)/.test(own) && /const supabase = await createClient\(\)/.test(own));
 const ask = code("src/components/reports/report-answer.tsx"), row = code("src/components/chat/answer-actions.tsx"), chat = code("src/components/chat/chat-workspace.tsx");
+check("a screenshot goes when its report is closed, and when it was never kept", /if \(close && row\.picture\) await dropPicture\(row\.picture\);/.test(owner) && /if \(error && r\.picture\) await dropPicture\(r\.picture\);/.test(store));
 check("the tick starts empty", /\[mayRead, setMayRead\] = useState\(false\)/.test(ask));
 check("the thumb is kept first, and the question comes only after a thumb down", /if \(!res\.ok\) throw new Error\(String\(res\.status\)\);\s*onRated\?\.\(next\);/.test(row) && /setWhyFor\(askWhy && rating === -1 \? msg\.id : null\)/.test(chat));
 check("the owner's mail says that there is one and nothing of what it says", /subject: what, text: t\("reports\.mail\.where"\)/.test(store) && !/text: r\.body/.test(store));

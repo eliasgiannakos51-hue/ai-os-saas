@@ -11174,7 +11174,8 @@
       "closed": "休息",
       "alsoClosed": "另外休息：{days}",
       "faq": "常见问题",
-      "madeWith": "由 Ionexa 制作"
+      "madeWith": "由 Ionexa 制作",
+      "translated": "这是翻译内容。如有过敏，请询问工作人员。"
     },
     "fail": {
       "credits": "积分不足，无法读取。你可以手动填写。",
@@ -11187,7 +11188,8 @@
       "name": "请先写上生意的名称。",
       "nothing": "其中没有找到与生意有关的内容。",
       "logo": "无法打开该图片。请尝试 PNG 或 JPG。",
-      "other": "出了点问题。你在这里看到的内容都还在。"
+      "other": "出了点问题。你在这里看到的内容都还在。",
+      "prices": "请先填写价格。"
     },
     "day": {
       "says": "{count, plural, other {还有 # 天}}：{day}，{date}。",
@@ -11225,6 +11227,17 @@
     "check": {
       "says": "{name}：这里是 {was}，资料中是 {now}",
       "title": "发布之前"
+    },
+    "languages": {
+      "title": "其他语言",
+      "why": "打开名片的人会看到自己手机语言的版本。各处价格一致，你在这里改动后会看到还缺哪些翻译。",
+      "missing": "{count, plural, other {# 个短语尚未翻译}}",
+      "whole": "已全部翻译。",
+      "translate": "翻译缺少的部分 · {credits, plural, other {约 # 积分}}",
+      "done": "已翻译。可展开下方语言自行修改。",
+      "wordsOf": "{phrase}（{language}）",
+      "sign": "可打印的价目表",
+      "signTitle": "价目表，{name}"
     }
   },
   "clientLink": {

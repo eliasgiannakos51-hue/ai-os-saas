@@ -168,6 +168,7 @@ const RLS_NOT_NEEDED = {
 // else. Each one is a table the product writes ABOUT a user rather than
 // FOR them.
 const DENY_ALL_ON_PURPOSE = {
+  content_refusals: "who asked for what is not made, and for what, and not one of their words (2027-01-01, docs/QUEUE.md CM43.5): written by src/lib/safety/content-check.ts and read by src/app/api/admin/reports for the owner. An account that could read how often it is counted would learn only where the count begins.",
   feature_flags: "the owner's switches for new tools (MASTER Μέρος 13 Β): read and written only by the server with the service role (src/lib/flags/flags.ts, src/app/api/system-health/flags/route.ts). A client that could write one could open an unfinished tool to everyone.",
   rate_limit_log: "the limiter's own ledger. A client that could read it would learn other accounts' request rates; one that could write it could clear its own limit.",
   production_errors: "server-side error records, scrubbed and admin-read only through the service role.",

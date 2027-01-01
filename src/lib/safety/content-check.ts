@@ -5,6 +5,7 @@ import { CLASSIFIER_MODEL } from "@/lib/ai-models";
 import { runCompletion } from "@/lib/ai/providers/complete";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { logApiError } from "@/lib/log-error";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { CostAccumulator } from "@/lib/billing/cost-accumulator";
 import type { Plan } from "@/lib/billing/plans";
@@ -29,6 +30,9 @@ const CHECK_FEATURE = "content_check";
 
 export async function notAllowed(user: User, plan: Plan | null, where: MadeIn, text: string, signal?: AbortSignal): Promise<NextResponse | null> {
   if (!text.trim() || !(await isFeatureOn("content-check", user))) return null;
+  // Ours to pay, so it has an end of its own: it is asked before the breaker of each door.
+  const { allowed } = await checkRateLimit({ scope: "content_check", identifier: user.id, maxAttempts: 300, windowMinutes: 60 });
+  if (!allowed) return NextResponse.json({ ok: false, code: "rate_limited" }, { status: 429 });
   const late = AbortSignal.timeout(WAIT_MS);
   const outcome = await runCompletion(
     {

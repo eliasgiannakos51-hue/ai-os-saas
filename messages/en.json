@@ -11121,7 +11121,8 @@
       "closed": "Closed",
       "alsoClosed": "Also closed on: {days}",
       "faq": "Common questions",
-      "madeWith": "Made with Ionexa"
+      "madeWith": "Made with Ionexa",
+      "translated": "This is a translation. If you have an allergy, ask the staff."
     },
     "fail": {
       "credits": "There are not enough credits to read it. You can write it by hand.",
@@ -11134,7 +11135,8 @@
       "name": "Write the name of the business first.",
       "nothing": "I found nothing about a business in there.",
       "logo": "That picture does not open. Try a PNG or a JPG.",
-      "other": "Something went wrong. What you see here is still here."
+      "other": "Something went wrong. What you see here is still here.",
+      "prices": "Write your prices first."
     },
     "day": {
       "says": "{count, plural, one {Tomorrow} other {In # days}}: {day}, {date}.",
@@ -11172,6 +11174,17 @@
     "check": {
       "says": "{name}: {was} here, {now} on your profile",
       "title": "Before you publish it"
+    },
+    "languages": {
+      "title": "In other languages",
+      "why": "Whoever opens your card reads it in the language of their phone. Prices are the same everywhere, and when you change something here you see what is missing.",
+      "missing": "{count, plural, one {# phrase has no translation} other {# phrases have no translation}}",
+      "whole": "Everything is translated.",
+      "translate": "Translate what is missing · {credits, plural, one {about # credit} other {about # credits}}",
+      "done": "Translated. Open a language below and correct what you like.",
+      "wordsOf": "{phrase} in {language}",
+      "sign": "Price list to print",
+      "signTitle": "Price list, {name}"
     }
   },
   "clientLink": {

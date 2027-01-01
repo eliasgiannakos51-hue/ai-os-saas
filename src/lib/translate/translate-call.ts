@@ -138,8 +138,10 @@ export async function translatePieces(params: {
   /** For the provider log only. Never sent to any provider. */
   userId?: string;
   signal?: AbortSignal;
+  /** What the business already calls these things there (lib/business/store.ts, businessWords). */
+  known?: string;
 }): Promise<TranslateOutcome> {
-  return translateWithSystem({ ...params, system: translateSystemPrompt(params.target) });
+  return translateWithSystem({ ...params, system: translateSystemPrompt(params.target) + (params.known ?? "") });
 }
 
 /** The same calls, with a register (package 1 of the standalone tool) instead of the site/document prompt. */
@@ -156,10 +158,15 @@ export async function translateTextPieces(params: {
   return translateWithSystem({ ...rest, system: translateTextSystemPrompt(params.target, style, glossary) });
 }
 
+/** The same calls, with what the caller tells the translator (lib/business/menu-words.ts: a menu is not a letter). */
+export async function translateAs(params: { pieces: readonly Piece[]; target: string; system: string; costs: CostAccumulator; userId?: string; signal?: AbortSignal }): Promise<TranslateOutcome> {
+  return translateWithSystem(params);
+}
+
 /** The same calls, for the words of a file, some of them with marks (lib/translate/office.ts). */
-export async function translateMarkedPieces(params: { pieces: readonly { text: string }[]; target: string; style: TranslateStyle; glossary?: readonly string[]; costs: CostAccumulator; userId?: string; signal?: AbortSignal }): Promise<TranslateOutcome> {
-  const { style, glossary, pieces, ...rest } = params;
-  return translateWithSystem({ ...rest, pieces: pieces.map((p) => ({ text: p.text, kind: "plain" as const })), system: translateFileSystemPrompt(params.target, style, glossary) });
+export async function translateMarkedPieces(params: { pieces: readonly { text: string }[]; target: string; style: TranslateStyle; glossary?: readonly string[]; /** As in translatePieces. */ known?: string; costs: CostAccumulator; userId?: string; signal?: AbortSignal }): Promise<TranslateOutcome> {
+  const { style, glossary, pieces, known = "", ...rest } = params;
+  return translateWithSystem({ ...rest, pieces: pieces.map((p) => ({ text: p.text, kind: "plain" as const })), system: translateFileSystemPrompt(params.target, style, glossary) + known });
 }
 
 export type ParagraphEditOutcome = { ok: true; text: string } | { ok: false; kind: "aborted" | "provider" | "unusable"; detail: string };

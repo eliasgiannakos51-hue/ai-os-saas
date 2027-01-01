@@ -43,10 +43,10 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   if (!allowed) return refuse("rate_limited", 429);
   const gate = await footageGate(user);
   if (gate instanceof NextResponse) return gate;
-  // What is not made is said before anything is held or paid (lib/safety/content-check.ts).
-  const no = await notAllowed(user, gate.plan, project.kind === "film" ? "film" : "video", said, request.signal);
-  if (no) return no;
   const work = await workSignal(request, user);
+  // What is not made is said before anything is held or paid (lib/safety/content-check.ts).
+  const no = await notAllowed(user, gate.plan, project.kind === "film" ? "film" : "video", said, work);
+  if (no) return no;
   try {
     const ui = typeof body?.locale === "string" && (SUPPORTED_LOCALES as readonly string[]).includes(body.locale) ? body.locale : "en";
     const step = await changeFootage({ user, plan, said, only, language: resolveLanguage(said, ui), signal: work });

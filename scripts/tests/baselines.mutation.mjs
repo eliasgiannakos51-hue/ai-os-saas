@@ -62,7 +62,7 @@ const MUTANTS = [
     // rounds earlier in the same session that never ran this gate.
     // 308 -> 319 on 2026-12-20, with run-mutations.mjs; caught by the full
     // `npm run gates` (mutation-anchors), which the parallel sweep had not run.
-    from: "const FLOOR = 361;",
+    from: "const FLOOR = 362;",
     to: "const FLOOR = 244;",
     expect: "no baseline has more room than it is allowed",
   },

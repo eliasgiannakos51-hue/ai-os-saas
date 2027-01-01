@@ -425,6 +425,8 @@ const LOCALE_ALLOWED = new Set([
   "pt:business.day.names.blackFriday",
   // "credit" is the word the Greek screens use too.
   "el:adminDashboard.payments.returns.credits",
+  // "in" is the Italian word too, and the rest are the phrase and its language.
+  "it:business.languages.wordsOf",
   // "Document" is the French word.
   "fr:clientLink.page.kinds.document",
   // «Η επιχείρησή μου» (2027-01-01): "Site", "Document", "Question", "Contact", "Name", "Link" and "Email" are the everyday words of these languages too.

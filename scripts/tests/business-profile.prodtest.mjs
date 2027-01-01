@@ -25,6 +25,7 @@ const asked = [];
 const answer = (body) => {
   const last = body.messages?.at(-1)?.content;
   asked.push({ system: JSON.stringify(body.system ?? ""), tool: body.tool_choice?.name ?? null, images: Array.isArray(last) ? last.filter((b) => b.type === "image").length : 0, stream: body.stream === true });
+  if (body.tool_choice?.name === "translations") { const m = JSON.parse(typeof last === "string" ? last : last.find((b) => b.type === "text").text); return { tool: "translations", input: { translations: m.pieces.map((s) => `${/nglish/.test(m.language) ? "EN" : "DE"} ${s}`) } }; }
   if (body.tool_choice?.name === "business") return { tool: "business", input: FOUND };
   return body.stream ? { text: "Ο καφές κάνει 2,80 €." } : { text: "[]" };
 };
@@ -146,6 +147,32 @@ try {
     await guest.close();
     await page.keyboard.press("Escape");
     await seeWrite();
+
+    console.log(`\n== ${tag}: for a traveller ==`);
+    const paidBefore = app.ledger.settled.length, calls = asked.length;
+    await p.press("business-language-en"); await p.press("business-language-de");
+    check("it says how many phrases have no translation, and what they cost", Boolean(await until(async () => /\d/.test(await page.getByTestId("business-languages-state").innerText()) && /credit/.test(await page.getByTestId("business-translate").innerText()), 8_000)), await page.getByTestId("business-languages-state").innerText());
+    await p.press("business-translate");
+    await until(() => row().profile.other?.en?.["Καφές"] && row().profile.other?.de?.["Καφές"], 20_000);
+    check("both languages, one charge, and kept", row().profile.other.en["Καφές"] === "EN Καφές" && row().profile.other.de["Τυρόπιτα"] === "DE Τυρόπιτα" && app.ledger.settled.length === paidBefore + 1 && asked.length === calls + 2 && /allergen/.test(asked.at(-1).system), [app.ledger.settled.length - paidBefore, row().profile.other]);
+    await p.press(page.getByTestId("business-words-en").locator("summary"));
+    await page.getByTestId("business-words-en").locator("textarea").nth((await page.getByTestId("business-words-en").locator("li span").allInnerTexts()).indexOf("Καφές")).fill("GR-coffee");
+    check("a word its owner corrects is theirs", Boolean(await until(() => row().profile.other.en["Καφές"] === "GR-coffee", 8_000)));
+    await p.shot(`business-${tag}-languages`);
+    const abroad = await page.context().browser().newContext({ viewport: device.viewport, hasTouch: device.touch, isMobile: device.touch, locale: "en-US" }), traveller = await abroad.newPage();
+    await traveller.goto(`${origin}/b/fournos-tis-geitonias`, { waitUntil: "networkidle" });
+    const read = await traveller.getByTestId("business-card").innerText();
+    check("a traveller reads it in their own language, with the same price", /GR-coffee/.test(read) && /€2\.80/.test(read) && !/Καφές/.test(read) && (await traveller.locator("main").getAttribute("lang")) === "en" && (await traveller.getByTestId("card-translated").count()) === 1 && /Fournos Tis Geitonias/.test(read), read);
+    check("the page carries none of the other languages", !(await traveller.content()).includes("DE Τυρόπιτα"));
+    if (process.env.SHOT_DIR) await traveller.screenshot({ path: `${process.env.SHOT_DIR}/business-${tag}-abroad.png`, fullPage: true });
+    await abroad.close();
+    const papers = store.user_documents.length;
+    await p.press("business-sign");
+    await page.waitForURL(/\/dashboard\/documents\?record=/, { timeout: 20_000 });
+    const sign = String(store.user_documents.at(-1)?.content?.html ?? "");
+    check("the sign: a document with the prices in the three languages", store.user_documents.length === papers + 1 && /GR-coffee/.test(sign) && /DE Τυρόπιτα/.test(sign) && /<h2>English<\/h2>/.test(sign) && (sign.match(/<table>/g) ?? []).length === 3, sign.slice(0, 900));
+    store.user_documents.pop();
+    await page.goto(`${origin}/dashboard/my-business`, { waitUntil: "networkidle" });
 
     console.log(`\n== ${tag}: a day that is coming ==`);
     // Whatever today is, the answer is the calendar's: the line is there when a day is near, and gone once it is answered.

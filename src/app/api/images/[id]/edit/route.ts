@@ -52,11 +52,11 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   if (!user) return refuse("not_signed_in", 401);
   const gate = await imageGate(user);
   if (gate instanceof NextResponse) return gate;
-  // What is not made is said before anything is held or paid (lib/safety/content-check.ts).
-  const no = await notAllowed(user, gate.plan, "image", verdict.text, request.signal);
-  if (no) return no;
   // A Stop, told apart from a closed page (src/lib/work/stop.ts).
   const work = await workSignal(request, user);
+  // What is not made is said before anything is held or paid (lib/safety/content-check.ts).
+  const no = await notAllowed(user, gate.plan, "image", verdict.text, work);
+  if (no) return no;
 
   // Held from the claim until remake() takes the row over (it lets go of
   // both in its own `finally` and failure paths), so a throw in between

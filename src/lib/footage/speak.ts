@@ -49,7 +49,7 @@ export async function speak(p: { user: User; gate: FootageGate; project: Project
       if (made.length > 0) return { ok: true, value: made.length };
       if (p.signal?.aborted) return { ok: false, kind: "aborted", detail: "stopped" };
       const why = failed as Extract<Spoken, { ok: false }> | null;
-      return { ok: false, kind: why?.kind ?? "provider", detail: why?.detail ?? "nothing was spoken" };
+      return { ok: false, kind: why?.kind ?? "provider", detail: why?.detail ?? "no_line" };
     },
   });
 }

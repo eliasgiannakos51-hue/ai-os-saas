@@ -147,8 +147,13 @@ check("no ownership exemption has gone stale", staleExemptions.length === 0, sta
 // id from the request show a mechanism. Held here rather than reported,
 // because it is now true and the day it stops being true is the day
 // somebody adds a route that takes an id and asks nothing.
+// WHAT THE ID NAMES BELONGS TO NOBODY: each with its reason, and gone from here when the route is.
+const NOBODYS = {
+  "src/app/api/speech/voices/[id]/route.ts": "the id is one of the provider's ready-made voices, the same for everybody (lib/footage/voices.ts isOurs asks their list), and what comes back is a sample spoken once and kept for all",
+};
+check("nobody's resources are still routes that act on a request id", Object.keys(NOBODYS).every((f) => onRequestId.includes(f) && ownershipOf(f).length === 0), Object.keys(NOBODYS).join(", "));
 const noMechanism = onRequestId
-  .filter((f) => ownershipOf(f).length === 0)
+  .filter((f) => ownershipOf(f).length === 0 && !NOBODYS[f])
   .map((f) => `${f} (${ADMIN_CLIENT.test(SOURCE.get(f)) ? "admin client" : "caller's client"})`);
 check(
   `every route acting on a request id shows a mechanism (${onRequestId.length})`,

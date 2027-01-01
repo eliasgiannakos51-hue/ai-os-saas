@@ -296,7 +296,7 @@ export function AudioStage({ rate, avatar: filmPrices = null, initialList, initi
   const choice = (id: string, label: string, value: string, all: [string, string][], press: (v: string) => void) => (
     <label key={id} className={`${OPTION} relative`}>
       <span className="max-sm:sr-only">{label}</span>
-      <select value={value} onChange={(e) => press(e.target.value)} data-testid={`speech-pick-${id}`} className="appearance-none bg-transparent pe-4 text-foreground outline-none">
+      <select value={value} onChange={(e) => press(e.target.value)} data-testid={`speech-pick-${id}`} className="pick-select">
         {all.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
       </select>
       <ChevronDown className="pointer-events-none absolute end-2.5 h-3.5 w-3.5" aria-hidden="true" />

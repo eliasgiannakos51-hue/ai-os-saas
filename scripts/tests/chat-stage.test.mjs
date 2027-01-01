@@ -107,7 +107,7 @@ ok("nobody is charged twice for the same second, and never below nothing", D.cre
 console.log("\n== 7. the model that writes it ==");
 {
   const prices = code("src/lib/voice/voice-pricing.ts"), call = code("src/lib/voice/voice-providers.ts");
-  ok("the one OpenAI removes in February is only asked when the new one is refused", /transcribe: "gpt-transcribe"/.test(prices) && /response\.status === 400 \|\| response\.status === 404/.test(call) && /model = VOICE_MODELS\.transcribeOld/.test(call));
+  ok("the one OpenAI removes in February is only asked when the new one is refused", /transcribe: "gpt-transcribe"/.test(prices) && /if \(!params\.diarize && \(response\.status === 400 \|\| response\.status === 404\)\)/.test(call) && /model = VOICE_MODELS\.transcribeOld/.test(call));
   ok("each is asked in its own way: a list of languages and json, or one and verbose_json", /form\.append\("response_format", "json"\);\s*if \(params\.languageHint\) form\.append\("languages\[\]"/.test(call) && /form\.append\("response_format", "verbose_json"\);\s*if \(params\.languageHint\) form\.append\("language",/.test(call));
   const V = await loadTs("src/lib/voice/voice-pricing.ts");
   ok("a large recording said to be a second long is charged by its size, and raw sound is not", V.secondsInBytes({ size: 960_000, type: "audio/webm;codecs=opus" }) === 30 && V.secondsInBytes({ size: 960_000, type: "audio/wav" }) === 0);

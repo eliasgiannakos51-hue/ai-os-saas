@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { afterWelcome, forgetAsk, keptAsk } from "@/lib/landing/first-ask";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -30,6 +31,8 @@ export function FirstTask({ name }: { name: string | null }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [own, setOwn] = useState("");
+  // What they wrote on the front page, before they had an account: it waits here for their press.
+  useEffect(() => { const kept = keptAsk(); if (kept) setOwn(kept); }, []);
 
   const text: Record<FirstTaskId, string> = {
     write: t("tasks.write.text"),
@@ -58,6 +61,7 @@ export function FirstTask({ name }: { name: string | null }) {
     }
     // The press is the app's own, so Chat sends the task on arrival
     // instead of only filling its field (lib/nav/send-on-arrival.ts).
+    forgetAsk();
     armSendOnArrival(href);
     router.push(href);
   }
@@ -70,7 +74,7 @@ export function FirstTask({ name }: { name: string | null }) {
     } catch {
       // Home sends them back here once more; nothing else is lost.
     }
-    router.push("/dashboard/overview");
+    router.push(afterWelcome());
   }
 
   const ownText = own.trim();

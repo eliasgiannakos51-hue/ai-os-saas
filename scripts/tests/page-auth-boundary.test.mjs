@@ -121,6 +121,7 @@ const PUBLIC_ON_PURPOSE = {
   "src/app/pricing/page.tsx": "the prices, which are the main thing somebody who has not signed up came to read.",
   "src/app/app/[slug]/page.tsx": "an app's public address (numbers 169 and 172 of the owner's list, 2026-12-20): its owner's customers come with no Ionexa account by design. lib/apps/app-public-server.ts decides on every request whether it answers at all, and lib/apps/app-public.ts which screens a stranger sees.",
   "src/app/g/[slug]/page.tsx": "a game's public address (the owner's «11. GAMES», 2027-01-02): whoever gets the link plays, and has no Ionexa account by design. It answers only for a game whose owner pressed «Publish», by a slug that cannot be guessed, and shows the sealed game and its title and nothing else of anybody's (lib/games/game-public.ts).",
+  "src/app/b/[slug]/page.tsx": "the card of a business (docs/MASTER.md, Part 18 §5.2, 2027-01-01): what its owner wrote for customers, opened from Instagram or from a code on a shop's window by people with no Ionexa account. It answers only while the owner has it published, asked on every request, and leaves out what is not for them (lib/business/card.ts).",
   "src/app/help/page.tsx": "half the questions it answers are asked before anyone signs up; app/help/page.tsx says so in its own header.",
   "src/app/contact/page.tsx": "the contact form: somebody who cannot sign in is exactly who needs it.",
   "src/app/terms/page.tsx": "a legal page that must be readable before agreeing to it.",

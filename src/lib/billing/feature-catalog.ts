@@ -993,6 +993,9 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       // why it is not in PROVIDERS). It charges nothing: connecting a chat
       // and disconnecting it are both free.
       "telegram/link",
+      // What is written to the bot arrives here; an answer is a Chat message and is
+      // charged as one, by lib/telegram/answer.ts.
+      "telegram/webhook",
     ],
     charges: false,
     enforcedIn: "src/lib/integrations/limits.ts",
@@ -1125,6 +1128,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       "credits/checkout",
       "cron/monthly-credits",
       "cron/reset-credits",
+      "cron/billing-retries",
       "billing/overage",
       "billing/addons",
       "billing/business-inputs",
@@ -1538,6 +1542,35 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     cell: () => ({ type: "cross" }),
   },
   {
+    // «ΔΕΝ ΜΟΥ ΚΑΝΕΙ» and where the credits went (2027-01-01, docs/MASTER.md Part 18 §2.1). Every plan has it: the limit is a tenth of the plan's own credits.
+    id: "fairCredits",
+    group: "see",
+    minPlan: "free",
+    pages: ["usage"],
+    sidebar: ["/dashboard/usage"],
+    routes: ["credits/returns"],
+    charges: false,
+    notSold: "Not sold and not reachable: the page is notFound() for anyone the switch 'fair-credits' is not open to, which starts with the owner and the test account.",
+    enforcedIn: "src/app/dashboard/usage/page.tsx",
+    enforcedSymbol: 'if (!(await isFeatureOn("fair-credits", user))) notFound();',
+    cell: () => ({ type: "cross" }),
+  },
+  {
+    // «Η ΕΠΙΧΕΙΡΗΣΗ ΜΟΥ» (2027-01-01, docs/MASTER.md Part 18 §5.1): what every other tool writes with.
+    id: "businessProfile",
+    group: "make",
+    minPlan: "free",
+    pages: ["my-business"],
+    sidebar: ["/dashboard/my-business"],
+    routes: ["business", "business/read", "business/prices", "business/card", "business/day"],
+    // Reading one from a photograph, a file or a page (api/business/read) is one model call and is charged; writing it, correcting prices elsewhere and the card are not.
+    charges: true,
+    notSold: "Not sold and not reachable: the page is the Coming soon screen for anyone the switch 'business-profile' is not open to, which starts with the owner and the test account.",
+    enforcedIn: "src/app/dashboard/my-business/page.tsx",
+    enforcedSymbol: 'if (!(await isFeatureOn("business-profile", user))) {',
+    cell: () => ({ type: "cross" }),
+  },
+  {
     // DISCORD IS THE SAME SHAPE AS imageStudio AND documentWriter BELOW —
     // it DOES charge (discordPlan and discordAsk settle through the same
     // reserve/estimate/settle path as every other feature, see
@@ -1744,7 +1777,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     pages: ["business-health", "costs", "routing", "system-health", "admin"],
     routes: [
       "system-health/files", "system-health/flags", "system-health/keys", "system-health/resolve", "system-health/test-alert", "cron/cost-alerts",
-      "admin/users", "admin/users/credits", "admin/costs", "admin/revenue", "admin/suspend", "admin/refund", "admin/audit-log",
+      "admin/users", "admin/users/credits", "admin/costs", "admin/revenue", "admin/suspend", "admin/refund", "admin/payments", "admin/audit-log",
       "admin/debug-plan", "admin/set-owner",
     ],
     charges: false,

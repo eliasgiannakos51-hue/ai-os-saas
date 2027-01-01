@@ -5,6 +5,7 @@ import { ATTEMPT_TIMEOUT_MS, classifyError } from "@/lib/ai/providers/failover";
 import { resolveChain, warnIfPricesUnverified, PROVIDER_KEY_ENV_VARS } from "@/lib/ai/providers/registry";
 import { recordProviderAttempts } from "@/lib/ai/providers/provider-log";
 import { resolveAccountEuOnly } from "@/lib/ai/providers/eu-only";
+import { usesNext } from "@/lib/ai/next/uses-next";
 import type { Adapter, AiAttempt, AiOutcome, AiProvider, AiRequest } from "@/lib/ai/providers/types";
 import { withGreekKeyboardNote } from "@/lib/text/greek-keyboard";
 import { logApiError } from "@/lib/log-error";
@@ -230,6 +231,7 @@ export async function runCompletion(
         model: model.id,
         request,
         signal: controller.signal,
+        ...(provider === "anthropic" && options.userId && (await usesNext(options.userId)) ? { newer: true } : {}),
       });
       attempts.push({
         provider,

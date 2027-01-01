@@ -70,10 +70,14 @@ export async function POST(request: Request) {
     const scheduleId = typeof scheduleRef === "string" ? scheduleRef : scheduleRef?.id ?? null;
     if (scheduleId) await stripe.subscriptionSchedules.release(scheduleId);
 
-    const updated = await stripe.subscriptions.update(subscriptionId, {
+    // A MONTH THAT WAS NOT PAID IS NOT KEPT TO ITS END, AND NOT ASKED FOR: the subscription
+    // ends now and its open invoice is cancelled, so nothing is tried on the card after this press.
+    const unpaid = subscription.status === "past_due" || subscription.status === "unpaid", latest = subscription.latest_invoice;
+    const updated = unpaid ? await stripe.subscriptions.cancel(subscriptionId, { prorate: false }) : await stripe.subscriptions.update(subscriptionId, {
       cancel_at_period_end: true,
     });
-    const endsAt = currentPeriodEndIso(updated);
+    if (unpaid && latest) await stripe.invoices.voidInvoice(typeof latest === "string" ? latest : latest.id!).catch((err) => logApiError("/api/billing/cancel", err, { stage: "void_invoice", userId: user.id }));
+    const endsAt = unpaid ? new Date().toISOString() : currentPeriodEndIso(updated);
 
     // The survey is optional and skippable, and it is written after the
     // cancellation has already succeeded. Nothing here may fail the

@@ -48,6 +48,8 @@ export type TelegramLinkState = {
   secondsLeft?: number | null;
   connectedAt?: string | null;
   lastUsedAt?: string | null;
+  dailyCredits?: number | null;
+  spentToday?: number | null;
   expiresInMinutes?: number;
   pollSeconds?: number;
   botUsername: string | null;
@@ -88,6 +90,10 @@ export async function readTelegramState(user: User): Promise<TelegramLinkState |
   if (linkError) throw linkError;
   const link = linkData as LinkRow | null;
 
+  // What it may use in a day (20270106000000_telegram_talk.sql). Before that is run the column is
+  // not there: the connection is shown without it.
+  const { data: day } = link ? await supabase.from("telegram_links").select("daily_credits, spent_on, spent_credits").eq("user_id", userId).maybeSingle() : { data: null };
+
   const botUsername = await telegramBotUsername();
   // WHETHER THIS DEPLOYMENT CAN FINISH A CONNECTION AT ALL. No bot token
   // means no bot to open; no encryption key means the chat id could only
@@ -102,6 +108,8 @@ export async function readTelegramState(user: User): Promise<TelegramLinkState |
       name: link.telegram_name,
       connectedAt: link.created_at,
       lastUsedAt: link.last_used_at,
+      dailyCredits: day ? Number(day.daily_credits) : null,
+      spentToday: day && day.spent_on === new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens" }).format(new Date()) ? Number(day.spent_credits) : 0,
       botUsername,
       ready,
     };

@@ -107,6 +107,8 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       // direct useTranslations("aiExamples.agents") rather than a call
       // inside the shared component.
       "aiExamples",
+      // «Η επιχείρησή μου» (2027-01-01) and the card drawn beside it.
+      "business",
       "aiSteps", "askAi", "coding", "common", "credits",
       "dashboard", "dataAnalysis", "entityLinks", "errors", "favorites",
       "finance", "language", "module",

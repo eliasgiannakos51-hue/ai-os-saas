@@ -14,6 +14,7 @@ import { effectiveCreditPriceEurForAccount } from "@/lib/billing/credit-formula"
 import { releaseReservation, reserveCredits, settleReservation } from "@/lib/billing/reservations";
 import { resolveLanguage } from "@/lib/text/resolve-language";
 import { SUPPORTED_LOCALES } from "@/i18n/constants";
+import { businessBlock } from "@/lib/business/store";
 import { memoryPromptFor } from "@/lib/memory/store";
 import { memoryActiveFor } from "@/lib/memory/memory-policy";
 import { blocksToHtml, checkDocDescription, docEstimateInputChars, isDocKind, type DocKind } from "@/lib/documents/writer";
@@ -114,9 +115,10 @@ export async function POST(request: Request) {
     // records nothing in memory, so it follows Chat's own switch on
     // /dashboard/ai-memory (a surface of its own would need a value the
     // database's chat_memory_surface_check does not allow).
-    const memoryBlock = memoryActiveFor({ surface: "chat", user, planLimit: plan?.capabilities.chatMemoryLimit ?? 0 })
+    // What they wrote on «Η επιχείρησή μου» is not memory: it is there whether or not memory is on (lib/business/store.ts).
+    const memoryBlock = (memoryActiveFor({ surface: "chat", user, planLimit: plan?.capabilities.chatMemoryLimit ?? 0 })
       ? await memoryPromptFor(supabase, user.id, plan?.capabilities.chatMemoryLimit ?? 0)
-      : "";
+      : "") + (await businessBlock(supabase, user.id));
     const outcome = await writeDocument({ description, kind, locale, page: await isFeatureOn("document-stage", user), businessContext, memoryBlock, costs, userId: user.id, signal: work });
 
     if (!outcome.ok && (outcome.kind === "aborted" || outcome.kind === "provider")) {

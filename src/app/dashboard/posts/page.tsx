@@ -13,6 +13,7 @@ import { PageHeader } from "@/components/dashboard/page-header";
 import { POSTS_ICON } from "@/lib/module-icons";
 import { normalisePlatforms, parseStoredPostSet } from "@/lib/posts/platforms";
 import type { PostRow } from "@/components/posts/posts-workspace";
+import { postForDay } from "@/components/business/business-day";
 import { readExampleParam } from "@/lib/overview/first-screen-examples";
 import { readRequestedId } from "@/lib/library/requested";
 import { isFeatureOn } from "@/lib/flags/flags";
@@ -102,6 +103,7 @@ export default async function PostsPage(
         initialDescription={readExampleParam(searchParams.brief)}
         initialOpenId={wanted}
         pictures={await isFeatureOn("posts-images", user)}
+        day={await postForDay(user.id)}
         unsplashConfigured={isUnsplashConfigured()}
         stage={await isFeatureOn("posts-stage", user)}
       />

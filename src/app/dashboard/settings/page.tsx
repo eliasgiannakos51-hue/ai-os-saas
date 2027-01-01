@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { pageTitle } from "@/lib/page-title";
 import type { Metadata } from "next";
@@ -20,6 +21,7 @@ import { LoginActivity, type KnownDevice } from "@/components/settings/login-act
 import { ExportDataButton } from "@/components/settings/export-data-button";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { DangerZone } from "@/components/settings/danger-zone";
+import { PaymentProblem } from "@/components/billing/payment-problem";
 import { BillingSummary } from "@/components/settings/billing-summary";
 import { BuyCredits } from "@/components/settings/buy-credits";
 import { OverageSettings } from "@/components/settings/overage-settings";
@@ -45,7 +47,7 @@ import { CLASSIFIER_MODULES } from "@/lib/classifier-modules";
 import { BUILD_MODULES } from "@/lib/build-modules";
 import { LEGAL_AND_SUPPORT_LINKS } from "@/lib/footer-links";
 import { getPlan } from "@/lib/billing/plans";
-import { SKILLS_ICON } from "@/lib/module-icons";
+import { BUSINESS_ICON, SKILLS_ICON } from "@/lib/module-icons";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageTitle("sidebar.items.settings");
@@ -53,6 +55,7 @@ export function generateMetadata(): Promise<Metadata> {
 
 export default async function SettingsPage() {
   const t = await getTranslations("settings");
+  const tSide = await getTranslations("sidebar"), tShell = await getTranslations("dashboard.toolShell");
   // Module names are keys on the config; this resolves them in the
   // request's locale, the same way the sidebar does.
   const tKey = await getTranslations();
@@ -300,6 +303,7 @@ export default async function SettingsPage() {
             See the component for why it does not name the plan. */}
         <CheckoutNotice />
 
+        <div id="billing" className="scroll-mt-24"><Suspense fallback={null}><PaymentProblem userId={user.id} full /></Suspense></div>
         <BillingSummary
           tier={tier}
           seatCount={seatCount}
@@ -442,6 +446,18 @@ export default async function SettingsPage() {
             <Link href="/dashboard/skills" className="chip-link">
               {t("skills.open")}
             </Link>
+          </div>
+        )}
+
+        {/* «Η επιχείρησή μου» (2027-01-01): «μία σελίδα, μέσα στο Settings» (docs/MASTER.md, Part 18 §6). Drawn only where its switch is open, as Skills above. */}
+        {(await isFeatureOn("business-profile", user)) && (
+          <div className="mb-6 space-y-3 surface">
+            <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <BUSINESS_ICON className="h-4 w-4 text-muted" aria-hidden="true" />
+              {tSide("items.business")}
+            </h2>
+            <p className="text-xs text-muted">{tSide("hints.business")}</p>
+            <Link href="/dashboard/my-business" className="chip-link">{tShell("open")}</Link>
           </div>
         )}
 

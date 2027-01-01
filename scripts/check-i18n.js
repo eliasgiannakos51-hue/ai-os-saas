@@ -46,6 +46,8 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // What the bot says in Telegram (2027-01-01): «No» and «Agent» are the words there too.
+  "es:telegramBot.no", "it:telegramBot.no", "fr:telegramBot.jobAgent", "de:telegramBot.jobAgent",
   // The name of a skill (2027-01-01): «Name» is the word in German too.
   "de:dashboard.skills.stage.nameLabel",
   // The cards of the Chat (2027-01-01): words that are the same in both languages, and the
@@ -409,6 +411,46 @@ const LOCALE_ALLOWED = new Set([
   "fr:dashboard.automations.kinds.condition",
   "fr:dashboard.automations.kinds.action",
   "de:dashboard.automations.kinds.start",
+  // Black Friday keeps its name, and Tsiknopempti has no name in these languages.
+  "el:business.day.names.blackFriday",
+  "es:business.day.names.smokeyThursday",
+  "es:business.day.names.blackFriday",
+  "fr:business.day.names.smokeyThursday",
+  "fr:business.day.names.blackFriday",
+  "de:business.day.names.smokeyThursday",
+  "de:business.day.names.blackFriday",
+  "it:business.day.names.smokeyThursday",
+  "it:business.day.names.blackFriday",
+  "pt:business.day.names.smokeyThursday",
+  "pt:business.day.names.blackFriday",
+  // "credit" is the word the Greek screens use too.
+  "el:adminDashboard.payments.returns.credits",
+  // «Η επιχείρησή μου» (2027-01-01): "Site", "Document", "Question", "Contact", "Name", "Link" and "Email" are the everyday words of these languages too.
+  "el:business.places.site",
+  "el:business.fields.email",
+  "el:business.make.site.name",
+  "fr:business.places.site",
+  "fr:business.places.document",
+  "fr:business.faq.one",
+  "fr:business.faq.q",
+  "fr:business.faq.add",
+  "fr:business.make.site.name",
+  "fr:business.card.contact",
+  "de:business.fields.name",
+  "de:business.fields.link",
+  "de:business.fields.linkAdd",
+  "it:business.fields.email",
+  "it:business.fields.link",
+  "it:business.fields.linkAdd",
+  "pt:business.places.site",
+  "pt:business.fields.email",
+  "pt:business.make.site.name",
+  // The front page's tools, by the names the tools have inside.
+  "el:landing.home.site.title",
+  "fr:landing.home.site.title",
+  "fr:landing.home.document.title",
+  "de:landing.home.site.title",
+  "pt:landing.home.site.title",
   // A flow's steps (package 36) by the tools' own names: "Site" and
   // "Posts" are what the Greek and Portuguese tool names already are, and
   // "Site" is the French word.

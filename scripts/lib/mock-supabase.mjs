@@ -117,7 +117,7 @@ export async function startMockSupabase({ port: askedPort = 54341, tableRows = {
         if (table === "feature_flags" && !rows.some((r) => r?.key === "editor-shell")) rows = [...rows, { key: "editor-shell", audience: "off" }];
         // The approved screens (2027-01-01) the same, for the same reason:
         // scripts/tests/lib/stage-app.mjs turns them on for its own files.
-        if (table === "feature_flags") rows = [...rows, ...APPROVED_STAGES.filter((key) => !rows.some((r) => r?.key === key)).map((key) => ({ key, audience: "off" }))];
+        if (table === "feature_flags") rows = [...rows, ...APPROVED_STAGES.concat("next-models", "business-profile", "fair-credits").filter((key) => !rows.some((r) => r?.key === key)).map((key) => ({ key, audience: "off" }))];
         // Counts come back in a HEADER. supabase-js reports count:null when
         // Content-Range is absent, and pages read that as a degraded
         // session — so omitting it does not answer less, it answers wrong.

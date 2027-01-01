@@ -102,8 +102,8 @@ const MUTANTS = [
     // now as the loop bound shrinking to 1.
     name: "invented numbers are looked for (and repaired) on the home page only",
     file: GEN,
-    from: "for (let i = 0; i < documents.length; i += 1) {\n        const repaired = repairInventedNumbers(documents[i], description);",
-    to: "for (let i = 0; i < 1; i += 1) {\n        const repaired = repairInventedNumbers(documents[i], description);",
+    from: "for (let i = 0; i < documents.length; i += 1) {\n        const repaired = repairInventedNumbers(documents[i], description + business);",
+    to: "for (let i = 0; i < 1; i += 1) {\n        const repaired = repairInventedNumbers(documents[i], description + business);",
   },
   {
     name: "the split moves after the checks, so they all see one blob",

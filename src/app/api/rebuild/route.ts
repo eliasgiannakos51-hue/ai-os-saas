@@ -14,6 +14,7 @@ import { MAX_FEATURES, MAX_FEATURE_CHARS } from "@/lib/rebuild/rebuild-features"
 import { rebuildSystemPrompt } from "@/lib/rebuild/rebuild-system";
 import { readReferencePage } from "@/lib/rebuild/reference";
 import { firstUrl } from "@/lib/rebuild/structure";
+import { withProfileBrand } from "@/lib/business/store";
 import { loadMemories } from "@/lib/memory/store";
 import { readBrand } from "@/lib/memory/brand";
 import { memoryWindowFor } from "@/lib/memory/memory-window";
@@ -110,7 +111,7 @@ export async function POST(request: Request) {
     // only, never the app's own name. A cheap account read, not an AI
     // call: it costs nothing to check even when memory knows nothing.
     const memories = await loadMemories(supabase, user.id, memoryWindowFor(gate.plan?.capabilities.chatMemoryLimit ?? 0, gate.isAdmin));
-    const remembered = readBrand(memories);
+    const remembered = await withProfileBrand(supabase, user.id, readBrand(memories));
     const brand: RebuildBrandHint = { name: remembered.name, colourHex: remembered.colours.find((c) => c.hex)?.hex ?? null };
     const message = planMessage(description, locale, reference?.rendered, features, brand);
     const step = await chargedRebuildStep({

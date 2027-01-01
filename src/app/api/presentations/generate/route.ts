@@ -43,6 +43,7 @@ import { emailTranslator } from "@/lib/email/email-locale";
 import type { TableProfile } from "@/lib/data-analysis/profile";
 import { anyProviderConfigured } from "@/lib/ai/providers/registry";
 import { generateDeck } from "@/lib/presentations/generate";
+import { businessBlock } from "@/lib/business/store";
 import { memoryPromptFor } from "@/lib/memory/store";
 import { memoryActiveFor } from "@/lib/memory/memory-policy";
 import { PRESENTATION_MODEL } from "@/lib/presentations/prompt";
@@ -291,13 +292,14 @@ export async function POST(request: Request) {
     //
     // Best-effort. A generator must not fail because the memory could not
     // be loaded; an empty block is what a person with memory off sends.
-    const memoryBlock = memoryActiveFor({
+    // What they wrote on «Η επιχείρησή μου» is not memory: it is there whether or not memory is on (lib/business/store.ts).
+    const memoryBlock = (memoryActiveFor({
       surface: "presentation",
       user,
       planLimit: memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin),
     })
       ? await memoryPromptFor(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin))
-      : "";
+      : "") + (await businessBlock(supabase, user.id));
     const outcome = await generateDeck({
       description,
       slideCount,

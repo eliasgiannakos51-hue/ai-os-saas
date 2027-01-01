@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { IMAGE_BUCKET, IMAGE_URL_TTL_SECONDS } from "@/lib/images/image-studio";
 import { readBrand, type RememberedBrand } from "@/lib/memory/brand";
+import { withProfileBrand } from "@/lib/business/store";
 import { loadMemories } from "@/lib/memory/store";
 
 /**
@@ -17,7 +18,7 @@ export const logoPath = (userId: string) => `${userId}/brand/logo.png`;
 const MEMORY_WINDOW = 200;
 
 export async function brandOf(supabase: SupabaseClient, userId: string): Promise<RememberedBrand> {
-  return readBrand(await loadMemories(supabase, userId, MEMORY_WINDOW).catch(() => []));
+  return withProfileBrand(supabase, userId, readBrand(await loadMemories(supabase, userId, MEMORY_WINDOW).catch(() => [])));
 }
 export async function brandColours(supabase: SupabaseClient, userId: string): Promise<string[]> {
   return (await brandOf(supabase, userId)).colours.map((c) => c.hex ?? c.said).slice(0, 4);

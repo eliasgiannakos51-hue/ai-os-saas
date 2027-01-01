@@ -14,6 +14,7 @@ import { useEditorShell } from "@/components/shell/editor-shell-context";
 import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
 import { useHandSave } from "@/components/shell/use-hand-save";
 import { VersionsMenu } from "@/components/shell/versions-menu";
+import { PriceCheck } from "@/components/business/price-check";
 import { ApprovePosts, PostsBoard } from "@/components/posts/posts-board";
 import { saveBlob } from "@/components/ui/download-pdf-button";
 import { byTime, postsCalendar, readTyped, swapTimes, unapproved, withOfferedTimes } from "@/lib/posts/plan";
@@ -66,6 +67,7 @@ export function PostsShell({
   initialDescription,
   initialOpenId = null,
   pictures = false,
+  day = null,
   unsplashConfigured = false,
   stage = false,
 }: {
@@ -75,6 +77,8 @@ export function PostsShell({
   initialOpenId?: string | null;
   /** The switch "posts-images" is on for this person. */
   pictures?: boolean;
+  /** The first example in the days before a holiday, or none. */
+  day?: string | null;
   /** UNSPLASH_ACCESS_KEY is set: the Unsplash choice is offered only then. */
   unsplashConfigured?: boolean;
   /** The switch "posts-stage": the approved screen (components/posts/posts-board.tsx). */
@@ -446,6 +450,8 @@ export function PostsShell({
             </>
           ),
           body: (
+            <>
+            {shown.id && <div className="px-4 pt-4"><PriceCheck tool="posts" id={shown.id} stamp={`${revision}-${saving === "saved"}`} back={`/dashboard/posts?record=${shown.id}`} /></div>}
             <PostsBoard
               posts={shown.set.posts}
               revision={revision}
@@ -464,6 +470,7 @@ export function PostsShell({
                 </p>
               }
             />
+            </>
           ),
         }
       : open === "posts" && shown
@@ -589,9 +596,10 @@ export function PostsShell({
         heading: t("empty.heading"),
         why: t("empty.why"),
         examples: [
+          // A day that is coming, in the words of somebody with a business (components/business/business-day.tsx).
+          { key: day ? "day" : "event", label: day || t("empty.examples.event") },
           { key: "offer", label: t("empty.examples.offer") },
           { key: "hire", label: t("empty.examples.hire") },
-          { key: "event", label: t("empty.examples.event") },
         ],
       }}
       working={

@@ -57,6 +57,8 @@ import {
 import { loadLegacyEntitlements } from "@/lib/billing/legacy-entitlements";
 import type { PlanSlug } from "@/lib/billing/plans";
 import { CHAT_MODEL } from "@/lib/ai-models";
+import { talker } from "@/lib/ai/next/talker";
+import { usesNext } from "@/lib/ai/next/uses-next";
 import { buildCachedSystem, buildCachedMessages } from "@/lib/ai/cached-system";
 import { readWorkMode, workModeInstruction, type WorkMode } from "@/lib/chat/work-modes";
 import { assistantVoiceInstruction, readAssistantVoice, type AssistantVoice } from "@/lib/chat/assistant-voice";
@@ -69,6 +71,7 @@ import {
 } from "@/lib/chat/memory";
 import { isChatMemoryEnabled, chatMemoryActive } from "@/lib/chat/memory-policy";
 import { memoryActiveFor } from "@/lib/memory/memory-policy";
+import { businessBlock } from "@/lib/business/store";
 import { findMentionedEntities, buildEntityMentionPromptAddition } from "@/lib/chat/entity-mentions";
 import { loadMentorContext } from "@/lib/chat/mentor-context";
 import { loadTradingMentorContext } from "@/lib/chat/trading-mentor-context";
@@ -509,9 +512,13 @@ export async function POST(request: Request) {
         memoryActiveFor({ surface: "chat", user, planLimit: memoryWindow }),
       planLimit: memoryWindow,
     });
+    // What they wrote on «Η επιχείρησή μου» is not memory: it is there whether or not memory is on
+    // (lib/business/store.ts). Asked beside the memories, so that nobody waits twice.
+    const businessAsked = businessBlock(supabase, user.id);
     const memories = memoryActive
       ? await loadRecentMemories(supabase, user.id, memoryWindow)
       : [];
+    const business = await businessAsked;
 
     // PDFS AND IMAGES, AND WHICH MEMORIES AN ANSWER USED (MASTER 16,
     // package 9), behind the switch "chat-attachments". With it off,
@@ -813,6 +820,7 @@ export async function POST(request: Request) {
     const systemPerUser =
       buildMemoryPromptAddition(memories, { numbered: citeMemories }) +
       (citeMemories ? memoryCitationInstruction(memories.length) : "") +
+      business +
       mentorContext +
       tradingMentorContext +
       productMentorContext +
@@ -1084,7 +1092,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const anthropic = new Anthropic({ apiKey });
+    const anthropic = talker(new Anthropic({ apiKey }), await usesNext(user.id));
     const finalConversationId = conversationId;
 
     // THE STOP BUTTON — V4.6. The reader pressing ✕ aborts their fetch;

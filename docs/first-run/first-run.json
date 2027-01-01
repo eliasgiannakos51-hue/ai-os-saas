@@ -1,6 +1,6 @@
 {
-  "total": 8557,
-  "onPath": 653,
+  "total": 8910,
+  "onPath": 690,
   "thresholds": {
     "sentenceWords": 12,
     "readDepth": 1
@@ -10,19 +10,19 @@
       "n": 1,
       "title": "THE SENTENCES — read these",
       "note": "On the first screens, 12 words or more. This is prose somebody wrote, and prose is where a translation can be correct word by word and still read like nobody says that.",
-      "count": 25
+      "count": 29
     },
     {
       "n": 2,
       "title": "The labels — skim these",
       "note": "On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language.",
-      "count": 387
+      "count": 403
     },
     {
       "n": 3,
       "title": "Further in — only if you have time",
       "note": "Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour.",
-      "count": 241
+      "count": 258
     }
   ],
   "screens": [
@@ -44,6 +44,12 @@
         },
         {
           "key": "auth.signup.and",
+          "depth": 0,
+          "tier": 2,
+          "file": "src/app/signup/signup-flow.tsx"
+        },
+        {
+          "key": "auth.signup.buildIntent",
           "depth": 0,
           "tier": 2,
           "file": "src/app/signup/signup-flow.tsx"
@@ -1549,6 +1555,102 @@
           "file": "src/components/achievements/achievement-unlock-bridge.tsx"
         },
         {
+          "key": "billingProblem.card",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.failedBody",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.failedTitle",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.nextTry",
+          "depth": 1,
+          "tier": 1,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.nothingLost",
+          "depth": 1,
+          "tier": 1,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.pausedBody",
+          "depth": 1,
+          "tier": 1,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.pausedTitle",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.pay",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.personBody",
+          "depth": 1,
+          "tier": 1,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.personTitle",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.reasons.bank",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.reasons.card",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.reasons.expired",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.reasons.funds",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.see",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
+          "key": "billingProblem.yourCard",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/billing/payment-problem.tsx"
+        },
+        {
           "key": "common.accountMenu",
           "depth": 1,
           "tier": 2,
@@ -1676,6 +1778,12 @@
         },
         {
           "key": "credits.freeMessage",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/credits/credits-context.tsx"
+        },
+        {
+          "key": "credits.notRight.ask",
           "depth": 1,
           "tier": 2,
           "file": "src/components/credits/credits-context.tsx"
@@ -1898,6 +2006,12 @@
         },
         {
           "key": "sidebar.items.browserAgent",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/dashboard/sidebar.tsx"
+        },
+        {
+          "key": "sidebar.items.business",
           "depth": 1,
           "tier": 2,
           "file": "src/components/dashboard/sidebar.tsx"
@@ -2521,6 +2635,12 @@
           "file": "src/components/dashboard/sidebar.tsx"
         },
         {
+          "key": "sidebar.items.usage",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/dashboard/sidebar.tsx"
+        },
+        {
           "key": "sidebar.items.verifyCode",
           "depth": 1,
           "tier": 2,
@@ -2735,6 +2855,108 @@
           "depth": 2,
           "tier": 3,
           "file": "src/components/credits/low-credits-banner.tsx"
+        },
+        {
+          "key": "credits.notRight.already",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.close",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.done",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.failed",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.late",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.limit",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.note",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.notReady",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.often",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.part",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.reasons.ignored",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.reasons.other",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.reasons.ugly",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.reasons.wrong",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.send",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.title",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
+        },
+        {
+          "key": "credits.notRight.why",
+          "depth": 2,
+          "tier": 3,
+          "file": "src/components/credits/not-right.tsx"
         },
         {
           "key": "language.label",

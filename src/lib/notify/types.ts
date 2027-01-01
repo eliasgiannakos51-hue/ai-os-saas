@@ -49,7 +49,7 @@ export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 // error_needs_attention joined 2026-11-05 with lib/team/sync-team-grants.ts:
 // a team owner whose plan no longer seats every member, and each member
 // who lost the plan's features — a state only the owner can change.
-export const SENT_NOTIFICATION_TYPES: readonly NotificationType[] = ["credits_low", "error_needs_attention"];
+export const SENT_NOTIFICATION_TYPES: readonly NotificationType[] = ["credits_low", "error_needs_attention", "payment_failed"];
 
 export function isNotificationType(value: unknown): value is NotificationType {
   return typeof value === "string" && (NOTIFICATION_TYPES as readonly string[]).includes(value);
@@ -144,7 +144,7 @@ export const NOTIFICATION_SPECS: Record<NotificationType, NotificationSpec> = {
     critical: true,
     defaultChannels: ["in_app", "email"],
     groupWindowMinutes: 0,
-    href: "/dashboard/settings#buy-credits",
+    href: "/dashboard/settings#billing",
   },
   team_member_joined: {
     type: "team_member_joined",

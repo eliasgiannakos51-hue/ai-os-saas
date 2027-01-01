@@ -65,3 +65,14 @@ export function readUsageReceipt(payload: unknown): UsageReceipt | null {
     freeRemaining: typeof u.freeRemaining === "number" ? Math.max(0, Math.round(u.freeRemaining)) : null,
   };
 }
+
+/**
+ * The newer routes answer with `creditsCharged` beside what was made and with no `usage`
+ * (lib/billing/charged-step.ts), so for their tools the balance moved and nothing said why. Read
+ * where the switch "fair-credits" is open (components/credits/credits-context.tsx). An account that
+ * is never charged answers zero, and zero is not worth interrupting anyone for.
+ */
+export function readPlainCharge(payload: unknown): UsageReceipt | null {
+  const n = payload && typeof payload === "object" ? (payload as { creditsCharged?: unknown }).creditsCharged : null;
+  return typeof n === "number" && Number.isFinite(n) ? buildUsageReceipt({ creditsCharged: n, bypass: false }) : null;
+}

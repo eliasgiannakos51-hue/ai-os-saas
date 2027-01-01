@@ -124,9 +124,10 @@ check("...naming both prefixes", /BRAND_EXTRACTION_RULE =[\s\S]{0,200}\$\{BRAND_
 check("...and records each row on its own", /for \(const row of \(brand \? splitBrandLines\(afterContacts\) : \[afterContacts\]\)\.filter[\s\S]{0,200}p_memory_text: row,/.test(extractor));
 check("the chat passes it unconditionally", /extractAndStoreMemory\(\{[\s\S]{0,300}brand: true,/.test(code("src/app/api/chat/route.ts")));
 const site = code("src/app/api/websites/generate/process/route.ts");
+// Since 2027-01-01 the person's own page of their business is asked first (lib/business/store.ts withProfileBrand); what Chat was told still goes by the memory rule.
 check("the site reads the business under the website memory rule alone, the switch gone",
-  /memoryActiveFor\(\{ surface: "website", user, planLimit: [^}]+\}\)\s*\?\s*brandBriefFor\(readBrand\(await loadMemories\(supabase, user\.id,/.test(site));
-check("...and the model is sent the brief with it", /generateWebsiteHtml\(\s*apiKey,\s*`\$\{description\}\$\{brand\?\.brief \?\? ""\}`,/.test(site));
+  /const remembered = memoryActiveFor\(\{ surface: "website", user, planLimit: [^}]+\}\)\s*\?\s*readBrand\(await loadMemories\(supabase, user\.id,/.test(site) && /const brand = brandBriefFor\(await withProfileBrand\(supabase, user\.id, remembered\), description\);/.test(site));
+check("...and the model is sent the brief with it", /generateWebsiteHtml\(\s*apiKey,\s*`\$\{description\}\$\{brand\.brief\}`,/.test(site));
 check("...and what was used is a note on the row", /notes\.push\(\{ kind: "fromMemory", name: brand\.used\.name, colours: brand\.used\.colours \}\)/.test(site));
 const line = code("src/components/website-builder/use-remembered-line.ts");
 check("one sentence for it, from the note on the row", /parseGenerationNotes\(record\.generation_notes\)\.find\(\(n\): n is FromMemory => n\.kind === "fromMemory"\)/.test(line) && /notes\.fromMemory\.both/.test(line));

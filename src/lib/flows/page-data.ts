@@ -3,6 +3,7 @@ import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { logApiError } from "@/lib/log-error";
 import { getPurchasedPackCreditPriceEur, resolveEffectivePlan } from "@/lib/billing/credits";
+import { withProfileBrand } from "@/lib/business/store";
 import { loadMemories } from "@/lib/memory/store";
 import { readBrand } from "@/lib/memory/brand";
 import { memoryWindowFor } from "@/lib/memory/memory-window";
@@ -46,7 +47,7 @@ export async function loadFlowPage(user: User, projectId?: string | null): Promi
     const name = Array.isArray(project) ? project[0]?.name : project?.name;
     return { id: String(row.id), project_id: String(row.project_id), said: String(row.said ?? ""), colour: (row.colour as string | null) ?? null, plan: row.plan, steps: row.steps, status: String(row.status ?? "running"), project_name: String(name ?? row.said ?? "") };
   });
-  const brand = readBrand(await loadMemories(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdminEmail(user.email))));
+  const brand = await withProfileBrand(supabase, user.id, readBrand(await loadMemories(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdminEmail(user.email)))));
   const brandColour: string | null = brand.colours.find((c) => c.hex)?.hex ?? null;
   return { flows, prices: flowPrices(plan, packPrice, MAX_FLOW_SAID + MAX_COLOUR_CHARS), available, brandColour };
 }

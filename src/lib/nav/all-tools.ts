@@ -31,7 +31,7 @@ export type AllToolsNameKey =
   | "rebuild" | "site" | "apps" | "games" | "document" | "slides" | "posts"
   | "image" | "threeD" | "video" | "films" | "editing" | "avatars" | "audio" | "coding"
   | "agents" | "automations" | "notes" | "iowork" | "projects" | "sheets"
-  | "learn" | "contracts" | "whiteboard" | "dashboards" | "assistant"
+  | "learn" | "contracts" | "whiteboard" | "dashboards" | "assistant" | "business"
   // Kept so other screens can still read a name/line that is no longer a
   // tile of its own (components/analyze/analyze-shell.tsx reads
   // names.files for its work pane's title).
@@ -42,7 +42,7 @@ export type AllToolsNeed = "imageKey";
 /** The switches a tile may follow — each a key of FLAGS in lib/flags/flags.ts,
  *  spelled out here because this file reaches the browser and flags.ts does
  *  not (scripts/tests/all-tools.test.mjs checks each is a declared switch). */
-export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool" | "video-tool" | "3d-tool" | "editing-tool" | "learn-tool" | "contracts-tool" | "whiteboard-tool" | "dashboards-tool" | "avatars-tool" | "assistant-tool" | "films-tool" | "iowork-tool";
+export type AllToolsSwitch = "user-notes" | "translate-tool" | "apps-tool" | "sheets-tool" | "audio-tool" | "video-tool" | "3d-tool" | "editing-tool" | "learn-tool" | "contracts-tool" | "whiteboard-tool" | "dashboards-tool" | "avatars-tool" | "assistant-tool" | "films-tool" | "iowork-tool" | "business-profile";
 
 export type AllToolsEntry = {
   name: AllToolsNameKey;
@@ -75,6 +75,9 @@ export type AllToolsEntry = {
 export const ALL_TOOLS: readonly AllToolsEntry[] = [
   // 1. ΚΑΤΑΓΡΑΨΕ
   { name: "myStuff", group: "record", href: "/dashboard/my-stuff", ready: true },
+  // MY BUSINESS (2027-01-01, docs/MASTER.md Part 18 §6: «με τετράγωνο «Business» στο All tools»):
+  // what every other tool writes with, so it stands beside what they made. Behind "business-profile".
+  { name: "business", group: "record", href: "/dashboard/my-business", ready: true, switch: "business-profile" },
   // NOTES (2026-12-03, owner: «κάνε νέα καρτέλα, ονόμασέ τη σημειώσεις»):
   // the person's own notes, and where Pilot writes what it was asked to
   // keep. The 27th tile; shaped like Pilot and 3D — its page reads the

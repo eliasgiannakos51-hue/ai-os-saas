@@ -608,6 +608,31 @@ export const HELP_TIPS: HelpTip[] = [
     // a row does not let you type into it or change it yet.
     corrects: "that pressing a skill in the list lets you edit it, add a step, or teach Ionexa a new one",
   },
+  {
+    // The same page with "skills-stage" open (2027-01-01): a skill is taught, changed and followed
+    // there, so what the entry above says it cannot do is no longer so.
+    id: "skillStudio",
+    file: "src/components/skills/skill-studio.tsx",
+    route: "src/app/dashboard/skills/page.tsx",
+    keyPrefix: "help.skillStudio",
+    corrects: "that a step may hold a password, or that a skill sends, buys or deletes without asking",
+  },
+  {
+    // «Η επιχείρησή μου» (2027-01-01): the heading is the desk's own.
+    id: "myBusiness",
+    file: "src/components/business/business-desk.tsx",
+    route: "src/app/dashboard/my-business/page.tsx",
+    keyPrefix: "help.myBusiness",
+    corrects: "that what it read goes in by itself, or that a post already on Instagram changes with the price",
+  },
+  {
+    // Where the credits went (2027-01-01), behind "fair-credits".
+    id: "usage",
+    file: "src/app/dashboard/usage/page.tsx",
+    route: "src/app/dashboard/usage/page.tsx",
+    keyPrefix: "help.usage",
+    corrects: "that getting credits back refunds money, or takes away what was made",
+  },
 ];
 
 export type HelpTipPart = "is" | "does" | "doesNot";

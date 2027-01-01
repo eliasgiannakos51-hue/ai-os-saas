@@ -4,6 +4,7 @@ import { loadSkills } from "@/lib/skills/load";
 import { skillsForTask } from "@/lib/skills/use";
 import "server-only";
 import { sendPushToUser } from "@/lib/push/web-push";
+import { businessBlock } from "@/lib/business/store";
 import { memoryPromptFor } from "@/lib/memory/store";
 import { memoryActiveFor } from "@/lib/memory/memory-policy";
 import type { SupabaseClient } from "@supabase/supabase-js";
@@ -376,7 +377,7 @@ export async function executeAgent(params: {
   // THE PERSON'S OWN PROCEDURES, where the task is one of them (lib/skills/use.ts,
   // the switch "skills-stage"). Read by this account's id like the memories above.
   const taught = (await isFeatureOn("skills-stage", user)) ? skillsForTask(await loadSkills(admin, userId), agent.prompt) : "";
-  const standing = [memoryBlock, taught].filter(Boolean).join("\n\n");
+  const standing = [memoryBlock, (await businessBlock(admin, userId)).trim(), taught].filter(Boolean).join("\n\n");
 
   let attempts = 0;
   let outcome = await runAgentTask({ prompt: agent.prompt, config: agentConfig, costs, depth: runDepth, userId, memoryBlock: standing, shouldStop: params.shouldStop });

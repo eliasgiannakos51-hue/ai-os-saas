@@ -95,6 +95,14 @@ export const INVOICE_RATES_USD = {
   "claude-sonnet-4-6": { input: 3, output: 15 },
   "claude-haiku-4-5": { input: 1, output: 5 },
   "claude-fable-5": { input: 10, output: 50 },
+  // The ones asked first behind "next-models" (src/lib/ai/next/next-models.ts), read off
+  // platform.claude.com/docs/en/models/overview on 2027-01-01. Haiku 5.5 costs five times this for a
+  // prompt above 100,000 tokens: a month with such prompts shows a difference on line 9.
+  "claude-opus-5-5": { input: 4, output: 20 },
+  "claude-opus-5-6": { input: 4, output: 20 },
+  "claude-sonnet-5-5": { input: 2, output: 10 },
+  "claude-sonnet-5-6": { input: 2, output: 10 },
+  "claude-haiku-5-5": { input: 0.1, output: 0.5 },
 };
 
 /**

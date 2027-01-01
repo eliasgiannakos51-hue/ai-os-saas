@@ -241,7 +241,9 @@
       "pilot": "IOWork",
       "footage": "视频与声音",
       "translations": "译文",
-      "sheets": "表格"
+      "sheets": "表格",
+      "business": "我的生意",
+      "usage": "积分用在了哪里"
     },
     "hints": {
       "chat": "什么都可以问——不绑定任何模块。",
@@ -309,7 +311,9 @@
       "games": "描述一个游戏，用文字修改它的计划，然后在这里玩——与你的账户隔离。",
       "skills": "你教给 Ionexa 一次的流程，让它每次都遵循相同的步骤。目前这里只显示它们。",
       "payments": "接受客户付款。连接、创建产品、收款。",
-      "pilot": "用自然语言控制你的设备 — 告诉IOWork你想做什么。"
+      "pilot": "用自然语言控制你的设备 — 告诉IOWork你想做什么。",
+      "business": "你生意的名称、价格、营业时间和颜色，写一次供所有工具使用，还有一张给顾客的名片页。",
+      "usage": "本月每个工具用了多少、每一笔扣除，以及退回的部分。"
     },
     "closeMenu": "关闭菜单",
     "rail": {
@@ -352,7 +356,60 @@
       "aiTransparency": "AI 透明度",
       "contact": "联系我们"
     },
-    "accountDeleted": "你的账户及其所有数据已被永久删除。"
+    "accountDeleted": "你的账户及其所有数据已被永久删除。",
+    "home": {
+      "ask": "你想做什么？",
+      "placeholder": "像跟同事说话那样写下来",
+      "go": "开始",
+      "examples": "示例",
+      "example1": "为我的面包店做一个网站",
+      "example2": "写一份120人的餐饮报价",
+      "example3": "哪些产品冬天卖得更好？",
+      "toolsTitle": "工具的真实样子",
+      "toolsLead": "Ionexa 的真实画面，数据为示例。",
+      "sample": "示例",
+      "site": {
+        "title": "网站",
+        "body": "描述它，看着它写出来，用话语修改任何部分，并发布到自己的地址。"
+      },
+      "document": {
+        "title": "文档",
+        "body": "报价、信件、报告。缺少的内容会标出，不会猜。可下载为 Word 和 PDF。"
+      },
+      "analyze": {
+        "title": "分析",
+        "body": "上传销售文件并提问。每个数字都来自你的文件，而不是模型。"
+      },
+      "slides": {
+        "title": "幻灯片",
+        "body": "用你的数字做演示。可下载为 PowerPoint，图表在那里也能编辑。"
+      },
+      "posts": {
+        "title": "帖子",
+        "body": "一个想法，为每个平台写出合适长度的文字。未经你批准不会发布。"
+      },
+      "meetings": {
+        "title": "会议",
+        "body": "录音或上传，得到谁说了什么、摘要和待办。我们不保留音频。"
+      },
+      "more": "还有：{list}。",
+      "howTitle": "怎么用",
+      "how1": {
+        "title": "它了解你的生意",
+        "body": "你告诉它的产品、价格和客户，它在每个工具里都记得。你随时可以查看、更正和删除。"
+      },
+      "how2": {
+        "title": "按下之前先看到费用",
+        "body": "较大的工作会在开始前显示大约要用多少积分。供应商失败时不收费。"
+      },
+      "how3": {
+        "title": "没有你，什么都不会发出",
+        "body": "发布、发送、付款，都等你说“是”。"
+      },
+      "freeTitle": "免费开始",
+      "freeBody": "每月 {credits} 积分和聊天，无需银行卡。记忆和网站等需要套餐的功能见价格页。",
+      "prices": "查看价格"
+    }
   },
   "pricing": {
     "title": "定价",
@@ -658,7 +715,8 @@
       "passwordRequirementsNotMet": "请选择满足以上所有要求的密码。",
       "failed": "无法创建账户。请检查填写的信息后重试 — 未向你收费。",
       "checkEmailTitle": "查看你的邮箱",
-      "checkEmailBody": "我们已向 {email} 发送了一个链接。打开它以确认地址并开始使用你的账户。"
+      "checkEmailBody": "我们已向 {email} 发送了一个链接。打开它以确认地址并开始使用你的账户。",
+      "buildIntent": "你要做的：“{text}”"
     },
     "forgotPassword": {
       "title": "重置密码",
@@ -2716,7 +2774,7 @@
       },
       "telegram": {
         "title": "Telegram 里的 Ionexa",
-        "intro": "连接你自己的 Telegram 聊天，Ionexa 也能从那里工作：你写，它做。仅限私聊——绝不用于群组。",
+        "intro": "连接你自己的 Telegram 聊天,就能像在聊天里一样从那里与 Ionexa 对话。仅限私聊,不支持群组。",
         "notReady": "这套安装还没有开启 Telegram，所以这里没有可连接的东西。你的账户没有缺少任何东西。",
         "offerBody": "在 Telegram 里给 Ionexa 发消息，它就开始做——网站、文档、图片、帖子。我们会给你一个十分钟有效的一次性代码。",
         "connect": "连接",
@@ -2729,13 +2787,13 @@
         "cannotTitle": "Ionexa 不可以",
         "can": {
           "chat": "在 Telegram 里像在 Chat 里一样回复你，用同一份记忆，用你的语言。",
-          "make": "做你要的东西——网站、文档、图片、帖子——先把价格给你看，等你按下去再做。",
-          "status": "告诉你一项工作进行到哪里，也能把它停下来。",
-          "files": "把你发来的照片或文件收下，放进「我的东西」。"
+          "make": "在显示价格并等你点“是”之后,运行你的智能体。",
+          "status": "告诉你正在运行什么,并停止电脑上的 IOWork。",
+          "files": "读取你发送的照片、文件或语音。"
         },
         "cannot": {
-          "approve": "在你对价格按下「批准」之前花掉任何一点积分。",
-          "publish": "发布任何东西——网站、应用、帖子——都要为那一件事单独获得批准。",
+          "approve": "花费超过你每天允许的积分。",
+          "publish": "自行发布、购买或发送邮件。",
           "secrets": "给你发密码、密钥或验证码，也不会在消息里接收你发来的这些。",
           "groups": "在群聊里工作。只在你连接的那一个私聊里。"
         },
@@ -2749,7 +2807,6 @@
         "expiredNow": "这个代码已失效。请再要一个。",
         "openInTelegram": "在 Telegram 中打开",
         "cancel": "取消",
-        "noWebhookYet": "机器人还不能回应代码——那是下一块。在做好之前，你把这个发出去，Telegram 里不会有任何反应。",
         "presentedHeading": "这是你吗？",
         "presentedBody": "{who} 把你的代码发给了机器人。在你确认是你之前，什么都不会连接。",
         "presentedWarning": "如果不是你做的，请按「这不是我」。否则，拿着你代码的人可以请 Ionexa 干活，并花掉你的积分。",
@@ -2777,7 +2834,11 @@
           "rateLimited": "尝试次数太多。请等一个小时后再试。",
           "not_started": "代码没有生成。请再试一次。",
           "failed": "没有成功。请再试一次。"
-        }
+        },
+        "daily": "一天可花费的积分",
+        "dailyUsed": "今天:{used}/{limit}",
+        "dailySaved": "上限已保存。",
+        "dailyFailed": "未能保存。请重试。"
       },
       "board": {
         "title": "连接",
@@ -3650,7 +3711,8 @@
         "contracts": "合同",
         "whiteboard": "白板",
         "dashboards": "仪表板",
-        "assistant": "Assistant"
+        "assistant": "Assistant",
+        "business": "我的生意"
       },
       "lines": {
         "site": "根据描述生成网站",
@@ -3692,7 +3754,8 @@
         "contracts": "审阅、比较和合规清单",
         "whiteboard": "流程图、组织结构图和便签上的想法",
         "dashboards": "用你的数据生成数字和图表",
-        "assistant": "跟它说话，它为你工作"
+        "assistant": "跟它说话，它为你工作",
+        "business": "价格、营业时间和名片页"
       },
       "comingSoonBadge": "即将推出"
     },
@@ -5787,6 +5850,11 @@
           "a": "打开我的帖子",
           "b": "为海边咖啡馆做一张图片",
           "c": "把音量调到 20"
+        },
+        "business": {
+          "a": "拍一张菜单，价格自动录入",
+          "b": "改一个价格，网站上也随之更正",
+          "c": "给顾客的一页，附橱窗二维码"
         }
       }
     },
@@ -8266,7 +8334,47 @@
     "usedWithRemaining": "已使用 {count} 积分 · 剩余 {remaining}",
     "unlimited": "无限 — 未使用积分",
     "unlimitedWouldHaveCost": "无限 — 将花费 {count} 积分",
-    "freeMessage": "免费消息 · 本月剩余 {count} 条"
+    "freeMessage": "免费消息 · 本月剩余 {count} 条",
+    "notRight": {
+      "ask": "这不合适",
+      "title": "哪里不合适？",
+      "why": "选择一个原因，{credits, plural, other {# 积分}}就会退回你的账户。已生成的内容仍归你所有。",
+      "reasons": {
+        "wrong": "有错误",
+        "ignored": "没有按我的要求做",
+        "ugly": "不喜欢最终效果",
+        "other": "其他"
+      },
+      "note": "如果愿意，写下缺少了什么",
+      "send": "{credits, plural, other {取回 # 积分}}",
+      "close": "关闭",
+      "done": "已退回 {credits}。本月还可退回 {left}。",
+      "part": "已退回 {of} 中的 {credits}：这是本月限额的剩余部分。",
+      "late": "这一项已超过十分钟。",
+      "limit": "你已达到本月的退回上限。",
+      "already": "这些已经退回。",
+      "often": "本月你退回了很多内容。请在帮助中告诉我们哪里有问题，我们一起看看。",
+      "notReady": "退回功能尚未就绪：数据库还缺少一个步骤。",
+      "failed": "未成功。你的积分没有变化。请重试。"
+    },
+    "usage": {
+      "title": "积分用在了哪里",
+      "why": "本月数据，来自记录你余额的同一账本。",
+      "spent": "已使用",
+      "back": "已退回",
+      "left": "剩余",
+      "empty": "本月尚未扣除任何积分。",
+      "byTool": "按工具",
+      "times": "{count, plural, other {# 次}}",
+      "byDay": "按日期",
+      "list": "每一笔扣除",
+      "rule": "在 {minutes} 分钟内，你可以取回不合适内容的积分，每月最多 {credits}。",
+      "wentBack": "已退回 {credits}",
+      "tooMany": "统计的是最近 {count} 笔扣除。",
+      "failed": "{count, plural, =0 {服务商失败的任务不会扣费。} other {有 # 次失败或在完成前被你停止，没有扣费。}}",
+      "plan": "套餐与积分包",
+      "other": "其他"
+    }
   },
   "cookies": {
     "banner": {
@@ -8852,6 +8960,21 @@
       "is": "所有者的管理控制台。",
       "does": "显示用户账户、账单、平台成本和收入,每次打开都会记录审计日志。",
       "doesNot": "它不显示用户写的内容——他们的聊天、文档和记录仍然是私密的。"
+    },
+    "myBusiness": {
+      "is": "每个工具都需要了解的生意信息：名称、价格、营业时间、顾客的问题、颜色。",
+      "does": "它会读取照片、文件或网页，并建议要加入的内容。价格变动时，会找出其他写着它的地方，一键更正。还会为顾客生成一个页面。",
+      "doesNot": "它不会自行添加内容，不会猜测价格，也不会更改你已发送或在别处发布的内容，例如 Instagram 帖子。"
+    },
+    "skillStudio": {
+      "is": "你教给 Ionexa 一次的流程，以后每次需要时都按相同步骤执行。",
+      "does": "它根据你的描述或对话写出步骤，你可以随意修改；当你提出这类工作或输入 / 和名称时，聊天和代理会照做。",
+      "doesNot": "不保存密码或密钥：若写入，会被移除。也不会因为某个步骤就发送、购买或删除任何东西；它会先问你。"
+    },
+    "usage": {
+      "is": "本月每一个积分用在了哪里。",
+      "does": "显示每个工具、每一天、每一笔的用量。十分钟内可以取回不合适内容的积分。",
+      "doesNot": "不退还现金，也不删除已生成的内容。每月有上限，为你套餐积分的十分之一。"
     }
   },
   "helpCentre": {
@@ -10440,7 +10563,8 @@
       "revenue": "收入",
       "flags": "开关",
       "reports": "报告",
-      "auditLog": "操作日志"
+      "auditLog": "操作日志",
+      "payments": "付款"
     },
     "users": {
       "search": "按邮箱或姓名搜索...",
@@ -10575,6 +10699,24 @@
       "admin": "管理员",
       "action": "操作",
       "target": "目标"
+    },
+    "payments": {
+      "open": "当前未付款",
+      "none": "没有账户欠款。",
+      "tries": "尝试:{n}",
+      "next": "下次:{day}",
+      "paused": "已暂停",
+      "compare": "将 Stripe 与账户核对",
+      "same": "全部一致:{n} 个订阅。",
+      "paysNoPlan": "在 Stripe 付费但没有套餐",
+      "planNoPay": "有套餐但未在 Stripe 付费",
+      "failed": "无法读取。请重试。",
+      "returns": {
+        "title": "30 天内退回的内容",
+        "none": "还没有人点过“这不合适”。",
+        "credits": "{count, plural, other {{shown} 积分}}",
+        "often": "退回超过十分之三的账户：{who}"
+      }
     }
   },
   "suspended": {
@@ -10781,6 +10923,307 @@
         "deepl_translate": "使用 DeepL 翻译",
         "openai_generate": "使用 OpenAI 生成"
       }
+    }
+  },
+  "telegramBot": {
+    "privateOnly": "我只在私聊中回答,不在群组中。",
+    "slow": "消息太多了。请稍后再写。",
+    "connectFirst": "此聊天尚未连接到 Ionexa 账户。请打开“连接”,在 Telegram 处点击“连接”,并把代码发给我。",
+    "openConnect": "打开连接",
+    "codeUnknown": "代码错误或已过期。请在“连接”中获取新代码。",
+    "codeShown": "找到你的请求了。请回到 Ionexa,确认这个聊天是你的。",
+    "open": "在 Ionexa 中打开",
+    "dayOver": "Telegram 每日上限为 {limit} 积分,剩余 {left}。可在“连接”中更改。",
+    "cannotRead": "我无法读取这个。请发送文字、语音、照片或文件。",
+    "onePhoto": "我一次只读一张照片:这张没有读。",
+    "forwarded": "转发的消息",
+    "fileLarge": "文件对 Telegram 来说太大了。请上传到 Ionexa。",
+    "fileKind": "我能读取 PDF、Word、Excel、CSV 和文本。",
+    "fileUnread": "文件中没有可读的文字。如果是扫描件,请以照片发送。",
+    "voiceLong": "我能听最长 5 分钟的语音。",
+    "voiceMinutes": "本月语音分钟数已用完。请打字给我。",
+    "voiceUnheard": "没有听到话语。请再说一遍或打字。",
+    "noCredits": "积分不足。",
+    "failed": "出了点问题,没有扣费。请重试。",
+    "hello": "我是 Ionexa,在 Telegram 也在。",
+    "what": "像在聊天里一样打字或说话。发照片或文件,我会读。切勿发送密码。",
+    "no": "不",
+    "fresh": "新对话。之前的对话保存在 Ionexa 中。",
+    "credits": "你有 {left} 积分。今天在 Telegram 用了 {today}/{limit}。",
+    "limitSet": "好了。每日上限为 {limit} 积分。",
+    "limitUp": "上限为 {limit} 积分。这里只能调低;要调高请到“连接”。",
+    "limitNow": "每日上限为 {limit} 积分。要降低,请写 /limit 和数字。",
+    "disconnectSure": "要将此聊天与 Ionexa 断开吗?",
+    "disconnectYes": "断开",
+    "disconnected": "已断开。我不再在这里回答。",
+    "running": "正在运行",
+    "nothingRuns": "目前没有正在运行的任务。",
+    "jobAgent": "智能体",
+    "jobOther": "任务",
+    "waitsForYou": "在电脑上等你",
+    "stopped": "IOWork 在电脑上的操作已停止({count})。",
+    "nothingToStop": "IOWork 没有在做什么。",
+    "agentAsks": "有智能体请求你的批准",
+    "allow": "批准",
+    "allowed": "已批准。",
+    "denied": "未批准。",
+    "noAgents": "你没有这个名字的智能体。",
+    "agents": "你的智能体",
+    "agentsHow": "点一个查看费用并运行。",
+    "runAsk": "现在运行吗?约 {credits} 积分。",
+    "run": "是,运行",
+    "started": "已开始。结果会发到这里。",
+    "agentFailed": "智能体这次没有成功。",
+    "agentDone": "智能体已完成。",
+    "agentLater": "仍在运行。结果会在 Ionexa 中。",
+    "gone": "这已失效。",
+    "left": "好的,什么都没做。",
+    "commands": {
+      "new": "新对话",
+      "agents": "你的智能体",
+      "credits": "剩余积分",
+      "limit": "每日上限",
+      "status": "正在运行什么",
+      "stop": "停止 IOWork",
+      "help": "这里能做什么",
+      "disconnect": "断开"
+    },
+    "moneyOut": "已记入财务：支出 {amount}，{what}。",
+    "moneyIn": "已记入财务：收入 {amount}，{what}。",
+    "moneyUndo": "删除",
+    "moneyGone": "已删除，财务中不再有这一项。"
+  },
+  "billingProblem": {
+    "card": "尾号 {last4} 的卡",
+    "yourCard": "你的卡",
+    "failedTitle": "{amount} 的付款未成功",
+    "failedBody": "你的 Ionexa 订阅费 {amount} 未能扣款({card})。",
+    "reasons": {
+      "funds": "银行表示余额不足。",
+      "expired": "该卡已过期。",
+      "card": "银行未接受此卡。",
+      "bank": "银行未说明原因。"
+    },
+    "nextTry": "我们将在{day}希腊时间上午 10 点再试一次。如果你在此之前换卡或付款,则无需其他操作。",
+    "personTitle": "银行要求你确认付款",
+    "personBody": "{amount}({card})需要你确认。这不是拒付:请打开账单页并点“立即付款”。",
+    "pausedTitle": "你发布的内容已暂停",
+    "pausedBody": "多次尝试后 {amount} 仍未付款。你的网站、应用和游戏对他人不可访问,智能体和自动化已停止。",
+    "nothingLost": "没有删除任何内容。你可以照常登录并下载所需内容。付款后几分钟内一切恢复。",
+    "backTitle": "付款成功",
+    "backBody": "{amount} 已付款。一切恢复如常。",
+    "cardEndsTitle": "你的卡将在一周后过期",
+    "cardEndsBody": "尾号 {last4} 的卡用于支付你的订阅。请添加新卡以免中断。",
+    "pay": "立即付款",
+    "changeCard": "更换银行卡",
+    "see": "查看账单",
+    "closedTitle": "暂时无法访问",
+    "closedBody": "请稍后再试。"
+  },
+  "business": {
+    "title": "我的生意",
+    "why": "在这里写一次。聊天、网站、文档、幻灯片和帖子都会使用这些价格和营业时间。",
+    "state": {
+      "saving": "正在保存",
+      "saved": "已保存",
+      "unsaved": "未保存"
+    },
+    "read": {
+      "placeholder": "说说你的生意，或添加一张菜单照片",
+      "attach": "照片或文件",
+      "price": "读取约需 {credits, plural, other {# 积分}}。也可以写上你网站的地址。手动填写免费。",
+      "files": "读取它们",
+      "site": "从网站“{name}”",
+      "chats": "从你在聊天中说过的话",
+      "reading": "正在读取。未经你同意，不会写入任何内容。"
+    },
+    "found": {
+      "title": "{count, plural, other {找到 # 项}}",
+      "why": "请核对，尤其是价格。不对的请取消勾选。",
+      "keep": "{count, plural, other {保留 # 项}}",
+      "leave": "不保留",
+      "none": "没有找到这里还没有的内容。",
+      "kept": "{count, plural, other {已将 # 项加入资料}}"
+    },
+    "places": {
+      "title": "其他地方写着不同的价格",
+      "why": "只改数字，不花积分。之前的内容保留在历史记录中。",
+      "says": "{name}：{was}，这里是 {now}",
+      "put": "更正",
+      "all": "全部更正（{count}）",
+      "open": "打开：{title}",
+      "done": "{count, plural, other {已更改 # 个价格}}",
+      "busy": "{count, plural, other {有 # 项正在编写，请稍后再试。}}",
+      "note": "来自资料的价格",
+      "site": "网站",
+      "document": "文档",
+      "slides": "幻灯片",
+      "posts": "帖子"
+    },
+    "basics": "基本信息",
+    "fields": {
+      "name": "名称",
+      "kind": "类型",
+      "kindExample": "面包店、理发店、露营地",
+      "about": "简单介绍",
+      "tone": "你与顾客说话的语气",
+      "toneExample": "亲切自然，不用感叹号",
+      "phone": "电话",
+      "email": "邮箱",
+      "address": "地址",
+      "link": "链接",
+      "linkName": "链接名称",
+      "linkExample": "预订、Instagram",
+      "linkUrl": "链接地址",
+      "linkRemove": "移除链接 {name}",
+      "linkAdd": "链接"
+    },
+    "prices": {
+      "title": "商品、服务与价格",
+      "why": "价格变动时，我会告诉你还有哪里写着它。",
+      "currency": "货币",
+      "search": "搜索列表",
+      "name": "商品名称",
+      "priceOf": "价格：{name}",
+      "noteOf": "备注：{name}",
+      "note": "备注：大小、重量、内容",
+      "remove": "移除 {name}",
+      "newName": "新商品或服务",
+      "newPrice": "价格",
+      "add": "添加",
+      "one": "商品"
+    },
+    "hours": {
+      "title": "营业时间",
+      "start": "填写营业时间",
+      "from": "{day}，从",
+      "to": "{day}，到",
+      "more": "{day}：稍后再次营业",
+      "less": "{day}：移除这段时间",
+      "closedOn": "另外休息日",
+      "openOn": "{day} 恢复营业"
+    },
+    "contact": "如何找到你",
+    "faq": {
+      "title": "顾客常问",
+      "why": "答案也会出现在你的名片页上。",
+      "one": "问题",
+      "q": "问题",
+      "qExample": "有停车位吗？",
+      "a": "答案",
+      "aExample": "有，店后面有三个车位。",
+      "add": "添加问题",
+      "remove": "移除问题：{q}"
+    },
+    "look": {
+      "title": "标志与颜色",
+      "why": "网站、图片和名片页会使用它们。",
+      "logo": "你的标志",
+      "logoAdd": "添加标志",
+      "logoChange": "更换",
+      "colours": "颜色",
+      "colour": "颜色 {n}",
+      "colourRemove": "移除颜色 {n}",
+      "colourAdd": "添加颜色"
+    },
+    "make": {
+      "title": "用这些来制作",
+      "why": "打开工具并写好第一句话。由你修改并发送。",
+      "whyBlank": "先写上名称和几个价格，结果才会准确。",
+      "offer": {
+        "name": "给客户的报价",
+        "ask": "用我的价格给客户写一份报价。客户需要："
+      },
+      "menu": {
+        "name": "菜单或价目表",
+        "ask": "制作可打印的价目表，包含我的所有商品和价格，并按类别排列"
+      },
+      "site": {
+        "name": "网站",
+        "ask": "制作我生意的网站，包含我的价格、营业时间和联系方式"
+      },
+      "post": {
+        "name": "节日帖子",
+        "ask": "为即将到来的节日写一篇帖子，包含我的一款商品和营业时间"
+      },
+      "reply": {
+        "name": "有顾客来问",
+        "ask": "只写给顾客的回复，可直接发送，用我的价格、营业时间和语气。对方的消息："
+      },
+      "review": {
+        "name": "回复评价",
+        "ask": "为这条评价写一份礼貌的回复，用中文和英文，不要承诺你不知道的事。评价："
+      }
+    },
+    "card": {
+      "title": "你的名片页",
+      "what": "一页面向顾客的页面，内容就是你在这里写的。把地址放到 Instagram，把二维码贴在橱窗上。即使关闭后再打开，地址也不变。",
+      "see": "查看名片页",
+      "back": "返回资料",
+      "publish": "发布",
+      "isPublished": "已公开",
+      "noName": "你的名称",
+      "openUntil": "营业至 {time}",
+      "closedNow": "现已打烊",
+      "contact": "联系方式",
+      "call": "拨打电话",
+      "map": "查看地图",
+      "prices": "价格",
+      "hours": "营业时间",
+      "closed": "休息",
+      "alsoClosed": "另外休息：{days}",
+      "faq": "常见问题",
+      "madeWith": "由 Ionexa 制作"
+    },
+    "fail": {
+      "credits": "积分不足，无法读取。你可以手动填写。",
+      "slow": "短时间内次数过多，请稍后再试。",
+      "short": "请再多写一点，或添加照片或文件。",
+      "page": "无法打开该页面。未扣除任何费用。",
+      "file": "有一个文件无法读取。请移除后重试。未扣除任何费用。",
+      "notReady": "暂时无法读取，请手动填写。",
+      "table": "此页面暂时无法保存：数据库还缺少一个步骤。",
+      "name": "请先写上生意的名称。",
+      "nothing": "其中没有找到与生意有关的内容。",
+      "logo": "无法打开该图片。请尝试 PNG 或 JPG。",
+      "other": "出了点问题。你在这里看到的内容都还在。"
+    },
+    "day": {
+      "says": "{count, plural, other {还有 # 天}}：{day}，{date}。",
+      "makePost": "制作帖子",
+      "closed": "那天休息",
+      "no": "今年不用",
+      "closedKept": "已写入营业时间和名片页。",
+      "failed": "未保存，请重试。",
+      "post": "为{day}（{date}）写一篇帖子，包含我的一款商品和营业时间",
+      "names": {
+        "newYear": "元旦",
+        "epiphany": "主显节",
+        "winterSales": "冬季打折开始",
+        "valentine": "情人节",
+        "smokeyThursday": "烤肉星期四",
+        "cleanMonday": "洁净星期一",
+        "womensDay": "妇女节",
+        "march25": "3月25日，独立日",
+        "goodFriday": "东正教耶稣受难日",
+        "easter": "东正教复活节",
+        "easterMonday": "复活节星期一",
+        "mayDay": "劳动节",
+        "mothersDay": "母亲节",
+        "fathersDay": "父亲节",
+        "whitMonday": "圣灵星期一",
+        "summerSales": "夏季打折开始",
+        "august15": "8月15日，圣母安息节",
+        "backToSchool": "开学",
+        "october28": "10月28日，国庆日",
+        "blackFriday": "黑色星期五",
+        "christmas": "圣诞节",
+        "secondChristmas": "12月26日"
+      }
+    },
+    "check": {
+      "says": "{name}：这里是 {was}，资料中是 {now}",
+      "title": "发布之前"
     }
   }
 }

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { logApiError } from "@/lib/log-error";
 import { isFeatureOn } from "@/lib/flags/flags";
+import { withProfileBrand } from "@/lib/business/store";
 import { loadMemories } from "@/lib/memory/store";
 import { readBrand } from "@/lib/memory/brand";
 import { cleanGlossaryTerms } from "@/lib/translate/text-source";
@@ -33,7 +34,7 @@ export async function GET() {
     const { data, error } = await supabase.from("translate_glossary").select("terms").eq("user_id", user.id).maybeSingle();
     if (error) throw error;
     const terms: string[] = Array.isArray(data?.terms) ? data.terms.map(String) : [];
-    const brand = readBrand(await loadMemories(supabase, user.id, MEMORY_WINDOW));
+    const brand = await withProfileBrand(supabase, user.id, readBrand(await loadMemories(supabase, user.id, MEMORY_WINDOW)));
     const suggestedBrand = brand.name && !terms.includes(brand.name) ? brand.name : null;
     return NextResponse.json({ ok: true, terms, suggestedBrand });
   } catch (err) {

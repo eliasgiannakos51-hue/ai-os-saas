@@ -81,7 +81,7 @@ const MUTANTS = [
   {
     name: "the brief is built and never sent",
     file: SITE,
-    from: '        `${description}${brand?.brief ?? ""}`,',
+    from: '        `${description}${brand.brief}`,',
     to: "        description,",
     expect: "the model is sent the brief with it",
   },

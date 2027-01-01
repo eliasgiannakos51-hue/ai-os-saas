@@ -112,7 +112,7 @@ check("Site: a part that is not on the page is refused before the site is locked
   /const section = readBoxIndex\(sectionRaw, findPageBoxes\(sourceHtml\)\.length\);\s*if \(section === "bad"\)/.test(siteRoute) &&
     at(siteRoute, /readBoxIndex\(/) < at(siteRoute, /reserveCredits\(/) && at(siteRoute, /readBoxIndex\(/) < at(siteRoute, /\.update\(\{ editing_started_at: /));
 check("Site: the model sees the part marked, and is told to change only it",
-  /section === null \? sourceHtml : \(markBoxForEdit\(sourceHtml, section\) \?\? sourceHtml\),\s*section === null \? changeRequest : scopeChangeToBox\(changeRequest\)/.test(siteRoute));
+  /section === null \? sourceHtml : \(markBoxForEdit\(sourceHtml, section\) \?\? sourceHtml\),\s*\(section === null \? changeRequest : scopeChangeToBox\(changeRequest\)\) \+ \(business &&/.test(siteRoute));
 check("Site: the rest of the page is the stored page, before photos, links and the safety review run on it",
   /const boxed = takeEditedBox\(sourceHtml, updatedHtml, section\);\s*if \(!boxed\) throw new Error\(BOX_LOST\);\s*updatedHtml = boxed;/.test(siteRoute) &&
     at(siteRoute, /takeEditedBox\(/) < at(siteRoute, /resolveWebsiteImagePlaceholders\(/) &&

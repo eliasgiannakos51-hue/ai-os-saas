@@ -241,7 +241,9 @@
       "pilot": "IOWork",
       "footage": "Videos and sound",
       "translations": "Translations",
-      "sheets": "Sheets"
+      "sheets": "Sheets",
+      "business": "My business",
+      "usage": "Where the credits went"
     },
     "hints": {
       "chat": "Ask anything — not tied to any module.",
@@ -309,7 +311,9 @@
       "games": "Describe a game, change its plan in words, and play it here, sealed off from your account.",
       "skills": "Procedures you taught Ionexa once, so it follows the same steps every time. For now this only shows them.",
       "payments": "Accept payments from your customers. Connect, create products, get paid.",
-      "pilot": "Control your device with natural language — tell IOWork what to do and watch it happen."
+      "pilot": "Control your device with natural language — tell IOWork what to do and watch it happen.",
+      "business": "The name, prices, hours and colours of your business, once for every tool, and a card for your customers.",
+      "usage": "What each tool took this month, every charge, and what came back."
     },
     "closeMenu": "Close menu",
     "rail": {
@@ -352,7 +356,60 @@
       "aiTransparency": "AI Transparency",
       "contact": "Contact"
     },
-    "accountDeleted": "Your account and all its data have been permanently deleted."
+    "accountDeleted": "Your account and all its data have been permanently deleted.",
+    "home": {
+      "ask": "What do you want to make?",
+      "placeholder": "Write it the way you would tell a colleague",
+      "go": "Start",
+      "examples": "Examples",
+      "example1": "Make a website for my bakery",
+      "example2": "Write a catering offer for 120 people",
+      "example3": "Which products do better in winter?",
+      "toolsTitle": "The tools, as they are",
+      "toolsLead": "Real screens of Ionexa, with example data.",
+      "sample": "Example",
+      "site": {
+        "title": "Site",
+        "body": "Describe it, watch it being written, change anything in words, and publish it at its own address."
+      },
+      "document": {
+        "title": "Documents",
+        "body": "Offers, letters, reports. What is missing is marked, never guessed. Downloads as Word and PDF."
+      },
+      "analyze": {
+        "title": "Analyze",
+        "body": "Upload a file with your sales and ask. Every number comes from your file, not from the model."
+      },
+      "slides": {
+        "title": "Slides",
+        "body": "A deck with your numbers. Downloads as PowerPoint, with a chart you can still edit there."
+      },
+      "posts": {
+        "title": "Posts",
+        "body": "One idea, one text for each network at its own size. Nothing goes out without your approval."
+      },
+      "meetings": {
+        "title": "Meetings",
+        "body": "Record or upload, and get who said what, a summary and what is left to do. The audio is not kept by us."
+      },
+      "more": "And more: {list}.",
+      "howTitle": "How it works",
+      "how1": {
+        "title": "It knows your business",
+        "body": "What you tell it about products, prices and customers it remembers in every tool. You can see it, correct it and delete it at any time."
+      },
+      "how2": {
+        "title": "The cost before the press",
+        "body": "Work that costs more shows about how many credits it will take before it starts. If the provider fails, you are not charged."
+      },
+      "how3": {
+        "title": "Nothing leaves without you",
+        "body": "Publishing, sending, paying: they wait for your “yes”."
+      },
+      "freeTitle": "Start free",
+      "freeBody": "{credits} credits every month and Chat, with no card. What opens with a plan, like memory and Site, is on the pricing page.",
+      "prices": "See the prices"
+    }
   },
   "pricing": {
     "title": "Pricing",
@@ -658,7 +715,8 @@
       "passwordRequirementsNotMet": "Please choose a password that meets every requirement above.",
       "failed": "We couldn't create the account. Check the details and try again — you have not been charged.",
       "checkEmailTitle": "Check your email",
-      "checkEmailBody": "We sent a link to {email}. Open it to confirm your address and start using your account."
+      "checkEmailBody": "We sent a link to {email}. Open it to confirm your address and start using your account.",
+      "buildIntent": "You will make: “{text}”"
     },
     "forgotPassword": {
       "title": "Reset password",
@@ -2716,7 +2774,7 @@
       },
       "telegram": {
         "title": "Ionexa in Telegram",
-        "intro": "Connect your own Telegram chat and Ionexa works from there too: you write, it builds. Private chats only — never a group.",
+        "intro": "Connect your own Telegram chat and talk to Ionexa from there too, as in Chat. Private chats only, never a group.",
         "notReady": "Telegram is not switched on yet on this installation, so there is nothing here to connect to. Nothing is missing from your account.",
         "offerBody": "Write to Ionexa from Telegram and it builds — sites, documents, images, posts. You will be shown a one-time code that lasts ten minutes.",
         "connect": "Connect",
@@ -2729,13 +2787,13 @@
         "cannotTitle": "Ionexa can’t",
         "can": {
           "chat": "Answer you in Telegram the way it does in Chat, with the same memory and in your language.",
-          "make": "Make what you ask for — a site, a document, an image, a post — after showing the price and waiting for your press.",
-          "status": "Tell you how a job is going, and stop one.",
-          "files": "Take a photo or a file you send and put it in My Stuff."
+          "make": "Run your agents, after showing the price and waiting for your Yes.",
+          "status": "Tell you what is running, and stop IOWork on the computer.",
+          "files": "Read a photo, a file or a voice message you send."
         },
         "cannot": {
-          "approve": "Spend a single credit before you have pressed Approve on the price.",
-          "publish": "Publish anything — a site, an app, a post — without a separate approval for that one thing.",
+          "approve": "Spend more credits than you allow it for the day.",
+          "publish": "Publish, buy or send email on its own.",
           "secrets": "Send you a password, a key or a code, or accept one from you in a message.",
           "groups": "Work in a group chat. Only the one private chat you connected."
         },
@@ -2749,7 +2807,6 @@
         "expiredNow": "This code has expired. Ask for a new one.",
         "openInTelegram": "Open in Telegram",
         "cancel": "Cancel",
-        "noWebhookYet": "The bot cannot answer a code yet — that is the next piece. Until it is built, nothing will happen in Telegram when you send this.",
         "presentedHeading": "Is this you?",
         "presentedBody": "{who} sent your code to the bot. Nothing is connected until you say it is yours.",
         "presentedWarning": "If you did not do this, press “That is not me”. Otherwise whoever holds your code can ask Ionexa to work and spend your credits.",
@@ -2777,7 +2834,11 @@
           "rateLimited": "Too many tries. Wait an hour and try again.",
           "not_started": "The code could not be made. Try again.",
           "failed": "That did not work. Try again."
-        }
+        },
+        "daily": "Credits it may spend in one day",
+        "dailyUsed": "Today: {used} of {limit}",
+        "dailySaved": "The limit was kept.",
+        "dailyFailed": "It was not kept. Try again."
       },
       "board": {
         "title": "Connect",
@@ -3650,7 +3711,8 @@
         "contracts": "Contracts",
         "whiteboard": "Whiteboard",
         "dashboards": "Dashboards",
-        "assistant": "Assistant"
+        "assistant": "Assistant",
+        "business": "My business"
       },
       "lines": {
         "site": "A website from a description",
@@ -3692,7 +3754,8 @@
         "contracts": "Review, compare and check against a list",
         "whiteboard": "Flows, org charts and ideas on sticky notes",
         "dashboards": "Numbers and charts from your data",
-        "assistant": "Talk to it and it works for you"
+        "assistant": "Talk to it and it works for you",
+        "business": "Prices, hours and your card"
       },
       "comingSoonBadge": "Coming soon"
     },
@@ -5787,6 +5850,11 @@
           "a": "Open Posts",
           "b": "Make an image for a seaside café",
           "c": "Turn the volume down to 20"
+        },
+        "business": {
+          "a": "A photo of your menu, and the prices go in by themselves",
+          "b": "You change a price and it is corrected on your site too",
+          "c": "One page for your customers, with a code for your window"
         }
       }
     },
@@ -8266,7 +8334,47 @@
     "usedWithRemaining": "{count, plural, one {Used # credit} other {Used # credits}} · {remaining} left",
     "unlimited": "Unlimited — no credits used",
     "unlimitedWouldHaveCost": "Unlimited — would have cost {count, plural, one {# credit} other {# credits}}",
-    "freeMessage": "Free message · {count} left this month"
+    "freeMessage": "Free message · {count} left this month",
+    "notRight": {
+      "ask": "This is not right",
+      "title": "What was wrong with it?",
+      "why": "Pick a reason and the {credits, plural, one {# credit goes} other {# credits go}} back to your account. What was made stays yours.",
+      "reasons": {
+        "wrong": "It had mistakes",
+        "ignored": "It did not do what I asked",
+        "ugly": "I do not like how it came out",
+        "other": "Something else"
+      },
+      "note": "If you like, say what was missing",
+      "send": "{credits, plural, one {Get # credit back} other {Get # credits back}}",
+      "close": "Close",
+      "done": "{credits} came back. You have {left} more for this month.",
+      "part": "{credits} of {of} came back: that was what was left of this month’s limit.",
+      "late": "The ten minutes for this one have passed.",
+      "limit": "You have reached this month’s limit for getting credits back.",
+      "already": "These have already come back.",
+      "often": "You have returned much of what you made this month. Write to us in Help about what is going wrong, and we will look at it together.",
+      "notReady": "Getting credits back is not ready yet: a step in the database is missing.",
+      "failed": "That did not work. Your credits have not changed. Try again."
+    },
+    "usage": {
+      "title": "Where the credits went",
+      "why": "This month, from the same ledger that holds your balance.",
+      "spent": "Spent",
+      "back": "Came back",
+      "left": "Left",
+      "empty": "Nothing has been charged this month.",
+      "byTool": "By tool",
+      "times": "{count, plural, one {once} other {# times}}",
+      "byDay": "By day",
+      "list": "Every charge",
+      "rule": "For {minutes} minutes you can get back the credits of something that is not right, up to {credits} a month.",
+      "wentBack": "{credits} came back",
+      "tooMany": "The {count} most recent charges were counted.",
+      "failed": "{count, plural, =0 {What fails at the provider is not charged.} one {Once something failed or you stopped it before it was made, and it was not charged.} other {# times something failed or you stopped it before it was made, and it was not charged.}}",
+      "plan": "Plan and packs",
+      "other": "Other"
+    }
   },
   "cookies": {
     "banner": {
@@ -8852,6 +8960,21 @@
       "is": "The owner's admin dashboard.",
       "does": "Shows user accounts, billing, platform cost and revenue, with an audit log entry on every open.",
       "doesNot": "It does not show what a user wrote — their chats, documents and records stay private."
+    },
+    "myBusiness": {
+      "is": "What every tool needs to know about your business: name, prices, hours, customers’ questions, colours.",
+      "does": "It reads a photo, a file or a page and proposes what to add. When a price changes, it finds where else you wrote it and corrects it with one press. It also makes a page for your customers.",
+      "doesNot": "It adds nothing by itself, guesses no prices, and does not change what you have already sent or published elsewhere, like a post on Instagram."
+    },
+    "skillStudio": {
+      "is": "The way you do a job, written once, so that Ionexa follows it every time.",
+      "does": "It writes the steps from your description or from a conversation, you change them as you like, and Chat and the agents follow them when you ask for such work or type / and the name.",
+      "doesNot": "It does not keep passwords or keys: if they are written, they are taken out. And it does not send, buy or delete anything because a step says so; it will ask you."
+    },
+    "usage": {
+      "is": "Where every credit went this month.",
+      "does": "It shows what each tool took, each day and each charge. For ten minutes you can get back the credits of something that is not right.",
+      "doesNot": "It does not refund money and does not delete what was made. There is a monthly limit, a tenth of your plan’s credits."
     }
   },
   "helpCentre": {
@@ -10440,7 +10563,8 @@
       "revenue": "Revenue",
       "flags": "Flags",
       "reports": "Reports",
-      "auditLog": "Audit log"
+      "auditLog": "Audit log",
+      "payments": "Payments"
     },
     "users": {
       "search": "Search by email or name...",
@@ -10575,6 +10699,24 @@
       "admin": "Admin",
       "action": "Action",
       "target": "Target"
+    },
+    "payments": {
+      "open": "Unpaid now",
+      "none": "No account owes anything.",
+      "tries": "tries: {n}",
+      "next": "next: {day}",
+      "paused": "paused",
+      "compare": "Compare Stripe with the accounts",
+      "same": "Everything agrees: {n} subscriptions.",
+      "paysNoPlan": "Pays at Stripe and does not have the plan",
+      "planNoPay": "Has a plan and does not pay at Stripe",
+      "failed": "They could not be read. Try again.",
+      "returns": {
+        "title": "What was given back, in 30 days",
+        "none": "Nobody has pressed “This is not right”.",
+        "credits": "{count, plural, one {{shown} credit} other {{shown} credits}}",
+        "often": "Giving back more than 3 in 10: {who}"
+      }
     }
   },
   "suspended": {
@@ -10728,6 +10870,307 @@
       "sent": "Invoice sent",
       "none": "No invoices yet",
       "view": "View"
+    }
+  },
+  "telegramBot": {
+    "privateOnly": "I only answer in a private chat, not in a group.",
+    "slow": "Too many messages at once. Write again in a little while.",
+    "connectFirst": "This chat is not connected to an Ionexa account. Open Connections, press Connect on Telegram and send me the code.",
+    "openConnect": "Open Connections",
+    "codeUnknown": "That code is wrong or has expired. Get a new one from Connections.",
+    "codeShown": "I found your request. Go back to Ionexa and confirm that this chat is yours.",
+    "open": "Open in Ionexa",
+    "dayOver": "The daily limit for Telegram is {limit} credits and {left} are left. You change it in Connections.",
+    "cannotRead": "I cannot read that. Send text, a voice message, a photo or a file.",
+    "onePhoto": "I read one photo at a time: this one was left out.",
+    "forwarded": "Forwarded message",
+    "fileLarge": "The file is too large for Telegram. Upload it in Ionexa.",
+    "fileKind": "I read PDF, Word, Excel, CSV and text.",
+    "fileUnread": "The file has no readable text. If it is a scan, send it as a photo.",
+    "voiceLong": "I can listen to voice messages of up to 5 minutes.",
+    "voiceMinutes": "This month’s voice minutes are used up. Write me the message.",
+    "voiceUnheard": "I heard no words. Say it again or write it.",
+    "noCredits": "There are not enough credits for this.",
+    "failed": "Something did not work and nothing was charged. Try again.",
+    "hello": "This is Ionexa, in Telegram too.",
+    "what": "Write or talk to me as in Chat. Send a photo or a file and I will read it. Never send passwords.",
+    "no": "No",
+    "fresh": "A new conversation. The one before is kept in Ionexa.",
+    "credits": "You have {left} credits. Today from Telegram: {today} of {limit}.",
+    "limitSet": "Done. The daily limit is {limit} credits.",
+    "limitUp": "The limit is {limit} credits. From here it only goes down; it goes up in Connections.",
+    "limitNow": "The daily limit is {limit} credits. For less, write /limit and a number.",
+    "disconnectSure": "Disconnect this chat from Ionexa?",
+    "disconnectYes": "Disconnect",
+    "disconnected": "Disconnected. I no longer answer here.",
+    "running": "Running now",
+    "nothingRuns": "Nothing is running now.",
+    "jobAgent": "Agent",
+    "jobOther": "Task",
+    "waitsForYou": "waiting for you at the computer",
+    "stopped": "What IOWork was doing on the computer has stopped ({count}).",
+    "nothingToStop": "IOWork was not doing anything.",
+    "agentAsks": "An agent asks for your approval",
+    "allow": "Approve",
+    "allowed": "Approved.",
+    "denied": "Not approved.",
+    "noAgents": "You have no agent by that name.",
+    "agents": "Your agents",
+    "agentsHow": "Press one to see what it costs and to run it.",
+    "runAsk": "Run it now? About {credits} credits.",
+    "run": "Yes, run it",
+    "started": "It has started. The result comes here.",
+    "agentFailed": "The agent did not manage it this time.",
+    "agentDone": "The agent has finished.",
+    "agentLater": "It is still working. The result will be in Ionexa.",
+    "gone": "This no longer applies.",
+    "left": "All right, nothing was done.",
+    "commands": {
+      "new": "New conversation",
+      "agents": "Your agents",
+      "credits": "How many credits you have",
+      "limit": "The daily limit",
+      "status": "What is running now",
+      "stop": "Stop IOWork",
+      "help": "What this can do",
+      "disconnect": "Disconnect"
+    },
+    "moneyOut": "Written in Finances: expense {amount}, {what}.",
+    "moneyIn": "Written in Finances: income {amount}, {what}.",
+    "moneyUndo": "Delete it",
+    "moneyGone": "Deleted. It is no longer in Finances."
+  },
+  "billingProblem": {
+    "card": "on the card ending in {last4}",
+    "yourCard": "on your card",
+    "failedTitle": "The payment of {amount} did not go through",
+    "failedBody": "Your Ionexa subscription, {amount}, could not be charged {card}.",
+    "reasons": {
+      "funds": "The bank says there was not enough money.",
+      "expired": "The card has expired.",
+      "card": "The bank did not accept this card.",
+      "bank": "The bank did not say why."
+    },
+    "nextTry": "We try again on {day}, at 10 in the morning, Greek time. If you change the card or pay before then, nothing else is needed.",
+    "personTitle": "Your bank asks you to approve the payment",
+    "personBody": "The {amount} {card} needs your approval. It is not a refusal: open Billing and press Pay now.",
+    "pausedTitle": "What you publish is paused",
+    "pausedBody": "The {amount} was not paid after every try. Your sites, apps and games do not open for others, and your agents and automations have stopped.",
+    "nothingLost": "Nothing was deleted. You sign in as always and download what you want. Once it is paid, everything opens again within minutes.",
+    "backTitle": "The payment went through",
+    "backBody": "The {amount} was paid. Everything is as it was.",
+    "cardEndsTitle": "Your card expires in a week",
+    "cardEndsBody": "The card ending in {last4} pays for your subscription. Add a new one so it is not interrupted.",
+    "pay": "Pay now",
+    "changeCard": "Change the card",
+    "see": "See Billing",
+    "closedTitle": "Temporarily unavailable",
+    "closedBody": "Please try again later."
+  },
+  "business": {
+    "title": "My business",
+    "why": "Write it here once. Chat, Site, Documents, Slides and Posts write with these prices and these hours.",
+    "state": {
+      "saving": "Saving",
+      "saved": "Saved",
+      "unsaved": "Not saved"
+    },
+    "read": {
+      "placeholder": "Tell me about your business, or add a photo of the menu",
+      "attach": "Photo or file",
+      "price": "Reading costs about {credits, plural, one {# credit} other {# credits}}. You can also write the address of your site. By hand it is free.",
+      "files": "Read them",
+      "site": "From the site “{name}”",
+      "chats": "From what you have said in Chat",
+      "reading": "Reading. Nothing goes in without your “yes”."
+    },
+    "found": {
+      "title": "{count, plural, one {I found one thing} other {I found # things}}",
+      "why": "Check them, the prices above all. Untick what is not right.",
+      "keep": "{count, plural, one {Keep it} other {Keep the #}}",
+      "leave": "Leave them",
+      "none": "I found nothing that is not here already.",
+      "kept": "{count, plural, one {Added to the profile} other {# added to the profile}}"
+    },
+    "places": {
+      "title": "Another price is written elsewhere",
+      "why": "Only the digits change, for no credits. What was there before stays in the history.",
+      "says": "{name}: {was}, here {now}",
+      "put": "Correct it",
+      "all": "Correct them all ({count})",
+      "open": "Open: {title}",
+      "done": "{count, plural, one {One price changed} other {# prices changed}}",
+      "busy": "{count, plural, one {One is being written right now. Try again in a moment.} other {# are being written right now. Try again in a moment.}}",
+      "note": "Prices from the profile",
+      "site": "Site",
+      "document": "Document",
+      "slides": "Slides",
+      "posts": "Posts"
+    },
+    "basics": "The basics",
+    "fields": {
+      "name": "Name",
+      "kind": "What it is",
+      "kindExample": "Bakery, hairdresser, camping site",
+      "about": "In a few words",
+      "tone": "How you speak to your customers",
+      "toneExample": "Warmly, first names, no exclamation marks",
+      "phone": "Phone",
+      "email": "Email",
+      "address": "Address",
+      "link": "Link",
+      "linkName": "Name of the link",
+      "linkExample": "Bookings, Instagram",
+      "linkUrl": "Address of the link",
+      "linkRemove": "Remove the link {name}",
+      "linkAdd": "Link"
+    },
+    "prices": {
+      "title": "Products, services and prices",
+      "why": "When a price changes, I show you where else it is written.",
+      "currency": "Currency",
+      "search": "Search the list",
+      "name": "Product name",
+      "priceOf": "Price: {name}",
+      "noteOf": "Note: {name}",
+      "note": "Note: size, weight, what is in it",
+      "remove": "Remove {name}",
+      "newName": "New product or service",
+      "newPrice": "Price",
+      "add": "Add it",
+      "one": "Product"
+    },
+    "hours": {
+      "title": "Hours",
+      "start": "Add your hours",
+      "from": "{day}, from",
+      "to": "{day}, until",
+      "more": "{day}: open again later",
+      "less": "{day}: remove these hours",
+      "closedOn": "Also closed on",
+      "openOn": "Open again on {day}"
+    },
+    "contact": "Where they find you",
+    "faq": {
+      "title": "What customers ask",
+      "why": "The answers go on your card too.",
+      "one": "Question",
+      "q": "Question",
+      "qExample": "Do you have parking?",
+      "a": "Answer",
+      "aExample": "Yes, three spaces behind the shop.",
+      "add": "Question",
+      "remove": "Remove the question: {q}"
+    },
+    "look": {
+      "title": "Logo and colours",
+      "why": "Site, Image and your card use them.",
+      "logo": "Your logo",
+      "logoAdd": "Add a logo",
+      "logoChange": "Change it",
+      "colours": "Colours",
+      "colour": "Colour {n}",
+      "colourRemove": "Remove colour {n}",
+      "colourAdd": "Colour"
+    },
+    "make": {
+      "title": "Make something with it",
+      "why": "It opens the tool with the first sentence written. You change it and send it.",
+      "whyBlank": "Write the name and a few prices first, so that it comes out right.",
+      "offer": {
+        "name": "Offer to a customer",
+        "ask": "Write an offer to a customer with my prices. The customer asks for: "
+      },
+      "menu": {
+        "name": "Menu or price list",
+        "ask": "Make my price list to print, with all my products and prices, in categories"
+      },
+      "site": {
+        "name": "Site",
+        "ask": "Make the website of my business, with my prices, my hours and how to reach me"
+      },
+      "post": {
+        "name": "Holiday post",
+        "ask": "A post for the coming holiday, with one of my products and the hours I will be open"
+      },
+      "reply": {
+        "name": "A customer asked",
+        "ask": "Write only the reply to my customer, ready to send, with my prices and hours and in my tone. Their message: "
+      },
+      "review": {
+        "name": "Reply to a review",
+        "ask": "Write a polite reply to this review, without promising anything you do not know. The review: "
+      }
+    },
+    "card": {
+      "title": "Your card",
+      "what": "One page for your customers, with what you wrote here. Put the address on Instagram and the code on your window. The address stays the same, even if you close it and open it again.",
+      "see": "See the card",
+      "back": "Back to the details",
+      "publish": "Publish it",
+      "isPublished": "Public",
+      "noName": "Your name here",
+      "openUntil": "Open until {time}",
+      "closedNow": "Closed now",
+      "contact": "Contact",
+      "call": "Call",
+      "map": "On the map",
+      "prices": "Prices",
+      "hours": "Hours",
+      "closed": "Closed",
+      "alsoClosed": "Also closed on: {days}",
+      "faq": "Common questions",
+      "madeWith": "Made with Ionexa"
+    },
+    "fail": {
+      "credits": "There are not enough credits to read it. You can write it by hand.",
+      "slow": "Too many times in a short while. Try again later.",
+      "short": "Write a little more, or add a photo or a file.",
+      "page": "I could not open that page. Nothing was charged.",
+      "file": "One file cannot be read. Remove it and try again. Nothing was charged.",
+      "notReady": "Reading is not available right now. Write it by hand.",
+      "table": "This page cannot keep anything yet: a step in the database is missing.",
+      "name": "Write the name of the business first.",
+      "nothing": "I found nothing about a business in there.",
+      "logo": "That picture does not open. Try a PNG or a JPG.",
+      "other": "Something went wrong. What you see here is still here."
+    },
+    "day": {
+      "says": "{count, plural, one {Tomorrow} other {In # days}}: {day}, {date}.",
+      "makePost": "Make a post",
+      "closed": "I will be closed",
+      "no": "Not this year",
+      "closedKept": "It is on your hours and on your card.",
+      "failed": "That was not saved. Try again.",
+      "post": "A post for: {day}, {date}. With one of my products and the hours I will be open",
+      "names": {
+        "newYear": "New Year’s Day",
+        "epiphany": "Epiphany",
+        "winterSales": "Winter sales begin",
+        "valentine": "Valentine’s Day",
+        "smokeyThursday": "Tsiknopempti",
+        "cleanMonday": "Clean Monday",
+        "womensDay": "Women’s Day",
+        "march25": "25 March, Independence Day",
+        "goodFriday": "Orthodox Good Friday",
+        "easter": "Orthodox Easter",
+        "easterMonday": "Orthodox Easter Monday",
+        "mayDay": "May Day",
+        "mothersDay": "Mother’s Day",
+        "fathersDay": "Father’s Day",
+        "whitMonday": "Orthodox Whit Monday",
+        "summerSales": "Summer sales begin",
+        "august15": "15 August",
+        "backToSchool": "Schools open",
+        "october28": "28 October, Ohi Day",
+        "blackFriday": "Black Friday",
+        "christmas": "Christmas",
+        "secondChristmas": "26 December"
+      }
+    },
+    "check": {
+      "says": "{name}: {was} here, {now} on your profile",
+      "title": "Before you publish it"
     }
   }
 }

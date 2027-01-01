@@ -8,6 +8,7 @@ import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { useCredits } from "@/components/credits/credits-context";
 import { useToast } from "@/components/toast/toast-context";
 import { AiGeneratedNotice } from "@/components/ai/ai-generated-notice";
+import { PriceCheck } from "@/components/business/price-check";
 import { PublishControl, type PublishApi } from "@/components/publishing/publish-control";
 import { DesignControls } from "@/components/website-builder/design-controls";
 import { SiteHistory, useLatestSiteVersion } from "@/components/website-builder/site-history";
@@ -843,7 +844,7 @@ export function WebsiteShell({
         width (components/shell/editor-shell.tsx), and two PublishControls
         would be two answers to "is it live". */}
     {editor && current && current.status === "completed" && (
-      <PublishControl key={current.id} headless websiteId={current.id} websiteName={current.name} onApi={(api) => setPublishState({ siteId: current.id, api })} before={stage && complete ? <SiteCheckNote check={check} /> : undefined} />
+      <PublishControl key={current.id} headless websiteId={current.id} websiteName={current.name} onApi={(api) => setPublishState({ siteId: current.id, api })} before={stage && complete ? <><SiteCheckNote check={check} /><PriceCheck tool="site" id={current.id} stamp={`${current.html_content?.length ?? 0}`} back={`/dashboard/website-builder?project=${current.id}`} /></> : undefined} />
     )}
     {preview && current?.id === preview.siteId && <PublicAddress title={tStage("preview")} what={tStage("previewNote", { day: new Date(preview.until).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }) })} url={preview.url} busy={false} onClose={() => setPreview(null)} />}
     {editor && translating && current && (

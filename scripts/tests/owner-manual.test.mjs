@@ -192,6 +192,8 @@ const FAILOVER_NAMES = {
   "src/app/api/editing/watch/route.ts": "η ανάλυση βίντεο της Επεξεργασίας",
   "src/app/api/memory/import/route.ts": "η μνήμη που φέρνεις από άλλο AI",
   "src/lib/skills/draft.ts": "οι δεξιότητες που γράφονται με λόγια",
+  "src/lib/business/read.ts": "η ανάγνωση μιας επιχείρησης από φωτογραφία ή σελίδα",
+  "src/lib/telegram/answer.ts": "οι απαντήσεις στο Telegram",
   "src/app/api/whiteboard/route.ts": "ο πίνακας ιδεών (Whiteboard)",
   "src/app/api/dashboards/route.ts": "τα dashboards από δεδομένα",
   "src/app/api/learn/route.ts": "τα μαθήματα, τα διαγωνίσματα, οι κάρτες και τα προγράμματα της Μάθησης",

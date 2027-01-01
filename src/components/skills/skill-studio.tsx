@@ -115,7 +115,7 @@ export function SkillStudio({ initialSkills, openId, talk, shared, sharedGone, l
     <div className="flex h-full flex-col overflow-hidden" data-testid="skill-studio">
       <div className="flex min-h-[52px] items-center gap-2 px-4">
         <h1 className="min-w-0 break-words text-sm font-semibold text-foreground">{t("name")}</h1>
-        <HelpTip helpKey="help.skills" />
+        <HelpTip helpKey="help.skillStudio" />
         <button type="button" onClick={() => { show(null); setFresh(true); }} data-testid="skill-new" className={`${quiet} ms-auto`}><Plus className="h-4 w-4" aria-hidden="true" />{t("stage.new")}</button>
       </div>
       <div className="flex min-h-0 flex-1 overflow-hidden">

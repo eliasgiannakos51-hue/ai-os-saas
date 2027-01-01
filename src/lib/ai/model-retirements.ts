@@ -11,7 +11,7 @@ import type { EnvWarning } from "@/lib/env-check";
  * nothing is wrong yet, and the owner is told on /dashboard/system-health sixty days ahead, which
  * is the notice Anthropic gives.
  */
-export type Retirement = { model: string; gone?: string; notBefore?: string; instead: string };
+export type Retirement = { model: string; gone?: string; notBefore?: string; instead: string; /** Still asked for until that day, with what happens after it. */ until?: string };
 export const MODEL_RETIREMENTS: readonly Retirement[] = [
   // platform.claude.com/docs/en/about-claude/model-deprecations
   { model: "claude-sonnet-4-5", gone: "2026-11-30", instead: "claude-sonnet-5-6" },
@@ -25,6 +25,9 @@ export const MODEL_RETIREMENTS: readonly Retirement[] = [
   { model: "openai/gpt-4.1", gone: "2027-01-14", instead: "openai/gpt-6.1-terra" },
   { model: "tts-1", gone: "2027-01-06", instead: "eleven_v4" },
   { model: "gpt-4o-mini-tts", gone: "2027-01-06", instead: "eleven_v4" },
+  { model: "whisper-1", gone: "2027-02-26", instead: "gpt-transcribe", until: "asked only after gpt-transcribe refuses (lib/voice/voice-providers.ts)" },
+  { model: "gpt-4o-transcribe-diarize", gone: "2027-02-26", instead: "gpt-transcribe", until: "the only one of theirs that tells speakers apart; refused, a meeting is written without them (lib/voice/voice-providers.ts)" },
+  { model: "gpt-4o-mini-transcribe", gone: "2027-02-26", instead: "gpt-live-transcribe", until: "refused, a live call is opened again with the one in its place (lib/voice/live-provider.ts)" },
   // ai.google.dev/gemini-api/docs/deprecations: answered by another model since, at its rates
   { model: "google/gemini-2.5-pro", gone: "2026-12-01", instead: "google/gemini-3.8-flash" },
   { model: "google/gemini-2.5-flash", gone: "2026-12-01", instead: "google/gemini-3.5-flash-lite" },

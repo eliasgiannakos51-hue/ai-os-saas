@@ -44,6 +44,10 @@ function check(name, cond, detail) {
 // EVERY ENTRY IS A CLAIM SOMEBODY CAN CHECK. "It is fine" is not a reason.
 const ALLOWED = new Map([
   [
+    "src/lib/business/card.ts::smallLogo",
+    "Reads no table: it downloads one picture from the folder of the account whose published card loadCard has just found by its address (card_published = true), for that card alone.",
+  ],
+  [
     "src/lib/images/brand-kit.ts::logoUrl",
     "Reads no table: it signs one Storage address, and the address IS the owner — logoPath(userId) begins with the caller's own folder, which the routes take from getUser() and never from the request.",
   ],

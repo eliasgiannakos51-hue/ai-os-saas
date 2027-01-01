@@ -45,6 +45,17 @@ export function ToastContainer() {
           }`}
         >
           {toast.message}
+          {toast.action && (
+            <button
+              type="button"
+              data-testid={toast.action.testId}
+              onClick={(e) => { e.stopPropagation(); dismissToast(toast.id); toast.action?.onPress(); }}
+              onKeyDown={(e) => e.stopPropagation()}
+              className="-mb-2 flex min-h-[44px] w-full items-center font-semibold text-foreground underline underline-offset-4"
+            >
+              {toast.action.label}
+            </button>
+          )}
         </div>
       ))}
     </div>

@@ -58,9 +58,9 @@ export function escapeHtml(value: string): string {
 /**
  * Telegram's HTML parse mode, which is not HTML.
  *
- * ONLY for lib/notify/channels/telegram.ts, and only for TEXT CONTENT —
- * the three interpolations there sit inside `<b>` or stand alone, never
- * in an attribute. Telegram's API documentation says: "you must replace
+ * ONLY for what is written to Telegram (lib/notify/channels/telegram.ts
+ * and the bot's answers, lib/telegram/format.ts and talk.ts), and only for
+ * TEXT CONTENT: inside `<b>`, `<code>` or alone, never in an attribute. Telegram's API documentation says: "you must replace
  * the characters '<', '>' and '&' with the corresponding HTML entities".
  * Escaping quotes as well is not safer here, it is a different bug: the
  * entity can reach the reader as literal text.

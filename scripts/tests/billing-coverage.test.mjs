@@ -68,6 +68,7 @@ const M = config.marginMultiplier;
 // Adding a call without adding it here fails the build.
 // ---------------------------------------------------------------------
 const DECLARED = {
+  "src/lib/ai/next/talker.ts": { calls: 6, billing: "settled", note: "the newer model first and today's after it (2027-01-01): it hands back the SDK's own Message, and whoever asked records its usage under the model that answered, as before" },
   "src/lib/website-builder.ts": { calls: 4, billing: "settled", note: "generate/edit stream + classifier + patch, all via CostAccumulator" },
   // SETTLED WHETHER OR NOT IT FOUND ANYTHING, which is the unusual part
   // and the reason it is worth a note. The call happened and the tokens
@@ -226,6 +227,12 @@ const ROUTED = {
   },
   "src/app/api/dashboards/route.ts": {
     note: "A dashboard from a table's profile (2026-12-23): one forced-tool plan_dashboard call, reserved on the dashboards estimate before the model and settled as dashboards on what was used; every figure is computed on the page.",
+  },
+  "src/lib/telegram/answer.ts": {
+    note: "An answer in Telegram (2027-01-01): one chat call, reached only through api/telegram/webhook. A short message is one of the month's free Chat messages; any other reserves on the chatMessage estimate before the model and settles as chat_message on what was used (lib/billing/charged-step.ts).",
+  },
+  "src/lib/business/read.ts": {
+    note: "A business read from words, a photograph, a file, a page or the person's own site (2027-01-01): one forced-tool business call, reached only through api/business/read, which reserves on the businessRead estimate before the model and settles as business_read on what was used (lib/billing/charged-step.ts); a page or a file that does not open is refused before the hold, and keeping what was found spends nothing.",
   },
   "src/lib/skills/draft.ts": {
     note: "A skill drafted from words, from a conversation, or changed with words (2027-01-01): one forced-tool skill call, reached only through api/skills/draft, which reserves on the skillDraft estimate before the model and settles as skill_draft on what was used (lib/billing/charged-step.ts); keeping it spends nothing.",

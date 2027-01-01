@@ -48,6 +48,9 @@ export type TelegramState = {
   connectedAt?: string | null;
   lastUsedAt?: string | null;
   botUsername?: string | null;
+  /** Credits the chat may use in a day, and what today has used. Null before its migration. */
+  dailyCredits?: number | null;
+  spentToday?: number | null;
   /** False when this deployment has no bot token or no encryption key — in
    *  which case the section says so instead of offering a code. */
   ready: boolean;
@@ -156,6 +159,13 @@ export function TelegramConnect({ initialState }: { initialState: TelegramState 
     }
   }
 
+  async function keepDaily(value: string) {
+    const n = Math.round(Number(value));
+    if (!Number.isFinite(n) || n < 0 || n > 5000 || n === state.dailyCredits) return;
+    const res = await fetch("/api/telegram/link", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ dailyCredits: n }) }).then((r) => r.json()).catch(() => null);
+    if (res?.ok) { setState((s) => ({ ...s, dailyCredits: n })); addToast(t("dailySaved"), "success"); } else addToast(t("dailyFailed"), "error");
+  }
+
   async function disconnect() {
     if (!window.confirm(t("confirmDisconnect"))) return;
     setBusy("disconnect");
@@ -211,6 +221,15 @@ export function TelegramConnect({ initialState }: { initialState: TelegramState 
               {state.connectedAt ? t("connectedSince", { time: formatDateTime(state.connectedAt, locale) }) : ""}
             </p>
           </div>
+          {typeof state.dailyCredits === "number" && (
+            <div data-testid="telegram-daily">
+              <label className="block text-xs text-muted" htmlFor="telegram-daily-credits">{t("daily")}</label>
+              <div className="mt-1.5 flex items-center gap-3">
+                <input id="telegram-daily-credits" type="number" inputMode="numeric" min={0} max={5000} step={10} defaultValue={state.dailyCredits} key={state.dailyCredits} onBlur={(e) => void keepDaily(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }} className="field-box min-h-[44px] w-28 px-3 text-sm tabular-nums text-foreground" />
+                <span className="text-xs tabular-nums text-muted">{t("dailyUsed", { used: state.spentToday ?? 0, limit: state.dailyCredits })}</span>
+              </div>
+            </div>
+          )}
           <ConnectionDetails
             testId="telegram-details"
             canTitle={t("canTitle")}
@@ -218,11 +237,6 @@ export function TelegramConnect({ initialState }: { initialState: TelegramState 
             cannotTitle={t("cannotTitle")}
             cannot={cannot}
             activityTitle={t("activityTitle")}
-            /* EMPTY FOR A REASON THE SCREEN STATES. There is no webhook
-               yet (κομμάτι 2), so nothing has ever arrived from a chat and
-               there is nothing to list. An activity pane that invented a
-               line here would be the exact failure docs/CONTEXT.md keeps
-               a list of. */
             activityLines={
               state.lastUsedAt ? [t("activityLast", { time: formatDateTime(state.lastUsedAt, locale) })] : []
             }
@@ -315,15 +329,6 @@ export function TelegramConnect({ initialState }: { initialState: TelegramState 
               {t("cancel")}
             </button>
           </div>
-
-          {/* THE HALF THAT IS NOT BUILT, LABELLED. κομμάτι 1 is this
-              screen; the bot cannot answer a code until κομμάτι 2's
-              webhook exists, so a person pressing Start today will see
-              nothing happen in Telegram. Saying that is the difference
-              between an unfinished feature and a broken one. */}
-          <p className="text-[11px] leading-relaxed text-warning" data-testid="telegram-no-webhook-yet">
-            {t("noWebhookYet")}
-          </p>
         </div>
       ) : showConsent ? (
         /* THE CONSENT STEP, AND IT IS WHERE «Ionexa can / can't» FIRST

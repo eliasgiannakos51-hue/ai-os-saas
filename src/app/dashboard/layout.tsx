@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { MobileTabBar } from "@/components/dashboard/mobile-tab-bar";
 import { redirect } from "next/navigation";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
@@ -23,6 +24,7 @@ import { isSuspended } from "@/lib/auth/suspension";
 import { logApiError } from "@/lib/log-error";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { EditorShellProvider } from "@/components/shell/editor-shell-context";
+import { PaymentProblem } from "@/components/billing/payment-problem";
 import { SampleDataBanner } from "@/components/sample-data/sample-data-banner";
 import { findSampleImport } from "@/lib/sample-data/apply";
 import { AchievementUnlockBridge } from "@/components/achievements/achievement-unlock-bridge";
@@ -170,6 +172,7 @@ export default async function DashboardLayout({
             )}
             initialPlanSlug={plan.slug}
             isAdmin={isAdmin}
+            returns={await isFeatureOn("fair-credits", user)}
           >
             {/* WHETHER VOICE EXISTS HERE AT ALL — one read, shared by
                 every microphone button and every "Listen" button below
@@ -203,6 +206,8 @@ export default async function DashboardLayout({
                     does not fade in and out on every navigation: a
                     warning that flickers reads as a notification rather
                     than as a standing fact about the account. */}
+                {/* It waits for nothing else on the page, and nothing waits for it. */}
+                <Suspense fallback={null}><PaymentProblem userId={user.id} /></Suspense>
                 {sampleImport && <SampleDataBanner />}
                 {/* Wraps only the page body, not the Sidebar/TopNav —
                     the chrome must stay visually fixed while the content
@@ -216,8 +221,8 @@ export default async function DashboardLayout({
                     had nothing to land on, and so did the page's own
                     outline.
                     Putting it in the layout is what makes it true for all
-                    75 pages instead of 8, and the four components below
-                    COUNT: 75 /page\.tsx$/ in src/app/dashboard/
+                    77 pages instead of 8, and the four components below
+                    COUNT: 77 /page\.tsx$/ in src/app/dashboard/
                     became plain <div>s in the same change: a <main>
                     inside a <main> is invalid, and two landmarks are
                     worse than one in the wrong place. */}

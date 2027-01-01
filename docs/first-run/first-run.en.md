@@ -1,14 +1,14 @@
 # The first run — en
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **653 strings**. The whole product is 8557, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8910, which is why this file exists.
 
-**Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 387 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
 _This is the English original. It is here so a reader of another file can be sent both._
 
-## Tier 1 — THE SENTENCES — read these (25)
+## Tier 1 — THE SENTENCES — read these (29)
 
 _On the first screens, 12 words or more. This is prose somebody wrote, and prose is where a translation can be correct word by word and still read like nobody says that._
 
@@ -120,6 +120,26 @@ A business plan, notes, a list — we pull the structured bits out.
 
 ### dashboard chrome
 
+**`billingProblem.nextTry`**
+
+
+We try again on {day}, at 10 in the morning, Greek time. If you change the card or pay before then, nothing else is needed.
+
+**`billingProblem.nothingLost`**
+
+
+Nothing was deleted. You sign in as always and download what you want. Once it is paid, everything opens again within minutes.
+
+**`billingProblem.pausedBody`**
+
+
+The {amount} was not paid after every try. Your sites, apps and games do not open for others, and your agents and automations have stopped.
+
+**`billingProblem.personBody`**
+
+
+The {amount} {card} needs your approval. It is not a refusal: open Billing and press Pay now.
+
 **`common.searchFailed`**
 
 
@@ -147,7 +167,7 @@ That looks like a question. Should I answer it, or record it?
 
 Describe anything — a product idea, a trade, feedback from a user, a metric — and it lands in the right module automatically.
 
-## Tier 2 — The labels — skim these (387)
+## Tier 2 — The labels — skim these (403)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -167,6 +187,11 @@ Already have an account?
 
 
 and
+
+**`auth.signup.buildIntent`**
+
+
+You will make: “{text}”
 
 **`auth.signup.change`**
 
@@ -1044,6 +1069,66 @@ First {module} Entry
 
 Achievement unlocked: {achievement}
 
+**`billingProblem.card`**
+
+
+on the card ending in {last4}
+
+**`billingProblem.failedBody`**
+
+
+Your Ionexa subscription, {amount}, could not be charged {card}.
+
+**`billingProblem.failedTitle`**
+
+
+The payment of {amount} did not go through
+
+**`billingProblem.pausedTitle`**
+
+
+What you publish is paused
+
+**`billingProblem.pay`**
+
+
+Pay now
+
+**`billingProblem.personTitle`**
+
+
+Your bank asks you to approve the payment
+
+**`billingProblem.reasons.bank`**
+
+
+The bank did not say why.
+
+**`billingProblem.reasons.card`**
+
+
+The bank did not accept this card.
+
+**`billingProblem.reasons.expired`**
+
+
+The card has expired.
+
+**`billingProblem.reasons.funds`**
+
+
+The bank says there was not enough money.
+
+**`billingProblem.see`**
+
+
+See Billing
+
+**`billingProblem.yourCard`**
+
+
+on your card
+
 **`common.accountMenu`**
 
 
@@ -1148,6 +1233,11 @@ Search anything...
 
 
 Free message · {count} left this month
+
+**`credits.notRight.ask`**
+
+
+This is not right
 
 **`credits.unlimited`**
 
@@ -1328,6 +1418,11 @@ Automation flow
 
 
 Browser agent
+
+**`sidebar.items.business`**
+
+
+My business
 
 **`sidebar.items.businessAccounting`**
 
@@ -1844,6 +1939,11 @@ Trading Workflow
 
 Translations
 
+**`sidebar.items.usage`**
+
+
+Where the credits went
+
 **`sidebar.items.verifyCode`**
 
 
@@ -2096,7 +2196,7 @@ See credit history
 
 Try again
 
-## Tier 3 — Further in — only if you have time (241)
+## Tier 3 — Further in — only if you have time (258)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -2408,6 +2508,91 @@ No credits left this month
 
 
 Top up
+
+**`credits.notRight.already`**
+
+
+These have already come back.
+
+**`credits.notRight.close`**
+
+
+Close
+
+**`credits.notRight.done`**
+
+
+{credits} came back. You have {left} more for this month.
+
+**`credits.notRight.failed`**
+
+
+That did not work. Your credits have not changed. Try again.
+
+**`credits.notRight.late`**
+
+
+The ten minutes for this one have passed.
+
+**`credits.notRight.limit`**
+
+
+You have reached this month’s limit for getting credits back.
+
+**`credits.notRight.note`**
+
+
+If you like, say what was missing
+
+**`credits.notRight.notReady`**
+
+
+Getting credits back is not ready yet: a step in the database is missing.
+
+**`credits.notRight.often`**
+
+
+You have returned much of what you made this month. Write to us in Help about what is going wrong, and we will look at it together.
+
+**`credits.notRight.part`**
+
+
+{credits} of {of} came back: that was what was left of this month’s limit.
+
+**`credits.notRight.reasons.ignored`**
+
+
+It did not do what I asked
+
+**`credits.notRight.reasons.other`**
+
+
+Something else
+
+**`credits.notRight.reasons.ugly`**
+
+
+I do not like how it came out
+
+**`credits.notRight.reasons.wrong`**
+
+
+It had mistakes
+
+**`credits.notRight.send`**
+
+
+{credits, plural, one {Get # credit back} other {Get # credits back}}
+
+**`credits.notRight.title`**
+
+
+What was wrong with it?
+
+**`credits.notRight.why`**
+
+
+Pick a reason and the {credits, plural, one {# credit goes} other {# credits go}} back to your account. What was made stays yours.
 
 **`language.label`**
 

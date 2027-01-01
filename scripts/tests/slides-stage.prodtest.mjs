@@ -13,6 +13,7 @@
  * the notes in a second window; no word off the edge of a slide filled to its
  * limits; and the PowerPoint and the PDF carrying the same words and colours.
  */
+import sharp from "sharp";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { DESKTOP, PHONE, MOCK_USER, scorer, startStage, until } from "./lib/stage-app.mjs";
@@ -23,7 +24,9 @@ const { extractPdfText } = await loadTs("src/lib/files/pdf.ts");
 const { check, done } = scorer();
 const ID = "00000001-0000-4000-8000-0000000000aa";
 const PHOTO = `${MOCK_USER.id}/shop.png`;
-const PNG = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+// A shopfront somebody drew, not one pixel: this walk's photographs are on the
+// public front page (scripts/generate-home-shots.mjs).
+const PNG = await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="900" height="900"><rect width="900" height="900" fill="#e9d9c3"/><rect y="700" width="900" height="200" fill="#c9b79f"/><rect x="110" y="200" width="680" height="520" fill="#f7efe2"/><rect x="110" y="200" width="680" height="110" fill="#b5622b"/><path d="M110 310h680l-20 60H130z" fill="#d98a4e"/><rect x="170" y="420" width="330" height="230" fill="#8a6a4d"/><rect x="190" y="440" width="290" height="190" fill="#f3d9a6"/><rect x="560" y="420" width="160" height="300" fill="#7c4a26"/><rect x="580" y="445" width="120" height="150" fill="#f3d9a6"/></svg>`)).png().toBuffer();
 const long = (n, w) => Array.from({ length: Math.ceil(n / (w.length + 1)) }, () => w).join(" ").slice(0, n);
 const deck = () => ({
   version: 1, title: "Δεύτερο κατάστημα", locale: "el", imageSource: "own", theme: "warm",

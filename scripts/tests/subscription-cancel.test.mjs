@@ -36,12 +36,19 @@ check(
 );
 // The one line that would turn this from "cancel" into "cut off". Stripe's
 // subscriptions.cancel() ends it immediately and refunds nothing — the
-// customer paid for the month and would lose the rest of it.
-check(
-  "and never cancels immediately",
-  !/subscriptions\.cancel\(/.test(cancelRoute) && !/\bcancel_now\b|invoice_now/.test(cancelRoute),
-  "subscriptions.cancel() ends access the same second"
-);
+// customer paid for the month and would lose the rest of it. ONE CASE HAS
+// NO SUCH MONTH (2027-01-01): a subscription whose payment was refused.
+// There it does end at once, so that its card is not tried after the press
+// (lib/billing/problems.ts). Every other call of it is the old mistake.
+{
+  const now = cancelRoute.match(/\S+ \S+ await stripe\.subscriptions\.cancel\(/g) ?? [];
+  check(
+    "and never cancels a month that was paid",
+    now.length === 1 && now[0].startsWith("unpaid ? ") && (cancelRoute.match(/subscriptions\.cancel\(/g) ?? []).length === 1 &&
+      /const unpaid = subscription\.status === "past_due" \|\| subscription\.status === "unpaid",/.test(cancelRoute) && !/\bcancel_now\b|invoice_now/.test(cancelRoute),
+    "subscriptions.cancel() ends access the same second"
+  );
+}
 check("resume clears the flag rather than re-subscribing", /cancel_at_period_end:\s*false/.test(resumeRoute));
 check(
   "resume does not create a new subscription (that would charge again)",

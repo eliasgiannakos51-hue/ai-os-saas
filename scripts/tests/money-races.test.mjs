@@ -82,6 +82,12 @@ console.log("== 2. every Stripe call that moves money, and what protects it ==")
       protection: /idempotencyKey: `affiliate_payout_\$\{payoutId\}`/,
       why: "moves money OUT to an affiliate. Stripe's own key, on our payout row.",
     },
+    {
+      where: "src/lib/billing/problems.ts",
+      call: "stripe.invoices.pay",
+      protection: /idempotencyKey: `ionexa-retry:\$\{p\.stripe_invoice_id\}:\$\{invoice\.attempt_count \?\? 0\}`/,
+      why: "asks the card again for an invoice the bank refused. Keyed on the invoice and on which try this is, so a cron that runs twice asks once; Stripe refuses to pay a paid invoice; and no live card without BILLING_RETRIES_LIVE=on.",
+    },
     // OVERAGE IS ITS OWN FINALIZED INVOICE since 2026-11-05 (ΑΣ-4.16):
     // a pending item rode on a next subscription invoice that, for an
     // ended subscription, never came. Three calls, each keyed on the run

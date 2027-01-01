@@ -333,7 +333,7 @@ const MUTANTS = [
   {
     name: "the route stops reading the remembered brand before pricing and calling the plan",
     file: CREATE,
-    from: "const remembered = readBrand(memories);\n    const brand: RebuildBrandHint = { name: remembered.name, colourHex: remembered.colours.find((c) => c.hex)?.hex ?? null };\n    const message = planMessage(description, locale, reference?.rendered, features, brand);",
+    from: "const remembered = await withProfileBrand(supabase, user.id, readBrand(memories));\n    const brand: RebuildBrandHint = { name: remembered.name, colourHex: remembered.colours.find((c) => c.hex)?.hex ?? null };\n    const message = planMessage(description, locale, reference?.rendered, features, brand);",
     to: "    const message = planMessage(description, locale, reference?.rendered, features);",
     expect: "the route reads the SAME remembered-brand source Flows already reuses (lib/memory/brand.ts, lib/memory/store.ts), never a second one, and folds it into both the priced message and the real call",
   },

@@ -1,12 +1,12 @@
 # The first run — es
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **653 strings**. The whole product is 8557, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8910, which is why this file exists.
 
-**Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 387 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
-## Tier 1 — THE SENTENCES — read these (25)
+## Tier 1 — THE SENTENCES — read these (29)
 
 _On the first screens, 12 words or more. This is prose somebody wrote, and prose is where a translation can be correct word by word and still read like nobody says that._
 
@@ -138,6 +138,30 @@ Un plan de negocio, notas, una lista: extraemos las partes estructuradas.
 
 ### dashboard chrome
 
+**`billingProblem.nextTry`**
+
+> EN — We try again on {day}, at 10 in the morning, Greek time. If you change the card or pay before then, nothing else is needed.
+
+Volvemos a intentarlo el {day} a las 10 de la mañana, hora griega. Si cambias la tarjeta o pagas antes, no hace falta nada más.
+
+**`billingProblem.nothingLost`**
+
+> EN — Nothing was deleted. You sign in as always and download what you want. Once it is paid, everything opens again within minutes.
+
+No se ha borrado nada. Entras como siempre y descargas lo que quieras. En cuanto se pague, todo se abre de nuevo en minutos.
+
+**`billingProblem.pausedBody`**
+
+> EN — The {amount} was not paid after every try. Your sites, apps and games do not open for others, and your agents and automations have stopped.
+
+Los {amount} no se pagaron tras todos los intentos. Tus sitios, apps y juegos no se abren para otros, y tus agentes y automatizaciones se han detenido.
+
+**`billingProblem.personBody`**
+
+> EN — The {amount} {card} needs your approval. It is not a refusal: open Billing and press Pay now.
+
+Los {amount} {card} necesitan tu aprobación. No es un rechazo: abre Facturación y pulsa Pagar ahora.
+
 **`common.searchFailed`**
 
 > EN — Search is unavailable right now — this is not an empty result. Try again in a moment.
@@ -170,7 +194,7 @@ Eso parece una pregunta. ¿La respondo o la registro?
 
 Describe cualquier cosa — una idea de producto, una operación, el comentario de un usuario, una métrica — y acaba automáticamente en el módulo correcto.
 
-## Tier 2 — The labels — skim these (387)
+## Tier 2 — The labels — skim these (403)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -193,6 +217,12 @@ Acepto los
 > EN — and
 
 y
+
+**`auth.signup.buildIntent`**
+
+> EN — You will make: “{text}”
+
+Vas a crear: «{text}»
 
 **`auth.signup.change`**
 
@@ -1244,6 +1274,78 @@ Primera Entrada en {module}
 
 Logro desbloqueado: {achievement}
 
+**`billingProblem.card`**
+
+> EN — on the card ending in {last4}
+
+en la tarjeta terminada en {last4}
+
+**`billingProblem.failedBody`**
+
+> EN — Your Ionexa subscription, {amount}, could not be charged {card}.
+
+Tu suscripción a Ionexa, {amount}, no se pudo cobrar {card}.
+
+**`billingProblem.failedTitle`**
+
+> EN — The payment of {amount} did not go through
+
+El pago de {amount} no se realizó
+
+**`billingProblem.pausedTitle`**
+
+> EN — What you publish is paused
+
+Lo que publicas está en pausa
+
+**`billingProblem.pay`**
+
+> EN — Pay now
+
+Pagar ahora
+
+**`billingProblem.personTitle`**
+
+> EN — Your bank asks you to approve the payment
+
+Tu banco te pide que apruebes el pago
+
+**`billingProblem.reasons.bank`**
+
+> EN — The bank did not say why.
+
+El banco no dijo por qué.
+
+**`billingProblem.reasons.card`**
+
+> EN — The bank did not accept this card.
+
+El banco no aceptó esta tarjeta.
+
+**`billingProblem.reasons.expired`**
+
+> EN — The card has expired.
+
+La tarjeta ha caducado.
+
+**`billingProblem.reasons.funds`**
+
+> EN — The bank says there was not enough money.
+
+El banco dice que no había saldo suficiente.
+
+**`billingProblem.see`**
+
+> EN — See Billing
+
+Ver Facturación
+
+**`billingProblem.yourCard`**
+
+> EN — on your card
+
+en tu tarjeta
+
 **`common.accountMenu`**
 
 > EN — Account menu
@@ -1369,6 +1471,12 @@ Buscar cualquier cosa...
 > EN — Free message · {count} left this month
 
 Mensaje gratuito · quedan {count} este mes
+
+**`credits.notRight.ask`**
+
+> EN — This is not right
+
+No me sirve
 
 **`credits.unlimited`**
 
@@ -1585,6 +1693,12 @@ Flujo de automatización
 > EN — Browser agent
 
 Agente de navegador
+
+**`sidebar.items.business`**
+
+> EN — My business
+
+Mi negocio
 
 **`sidebar.items.businessAccounting`**
 
@@ -2204,6 +2318,12 @@ Flujo de Trabajo de Trading
 
 Traducciones
 
+**`sidebar.items.usage`**
+
+> EN — Where the credits went
+
+En qué se fueron los créditos
+
 **`sidebar.items.verifyCode`**
 
 > EN — Code Verification
@@ -2506,7 +2626,7 @@ Ver historial de créditos
 
 Inténtalo de nuevo
 
-## Tier 3 — Further in — only if you have time (241)
+## Tier 3 — Further in — only if you have time (258)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -2879,6 +2999,108 @@ No quedan créditos este mes
 > EN — Top up
 
 Recargar
+
+**`credits.notRight.already`**
+
+> EN — These have already come back.
+
+Estos ya han vuelto.
+
+**`credits.notRight.close`**
+
+> EN — Close
+
+Cerrar
+
+**`credits.notRight.done`**
+
+> EN — {credits} came back. You have {left} more for this month.
+
+Han vuelto {credits}. Te quedan {left} para este mes.
+
+**`credits.notRight.failed`**
+
+> EN — That did not work. Your credits have not changed. Try again.
+
+No ha funcionado. Tus créditos no han cambiado. Inténtalo de nuevo.
+
+**`credits.notRight.late`**
+
+> EN — The ten minutes for this one have passed.
+
+Han pasado los diez minutos para este.
+
+**`credits.notRight.limit`**
+
+> EN — You have reached this month’s limit for getting credits back.
+
+Has llegado al límite de devoluciones de este mes.
+
+**`credits.notRight.note`**
+
+> EN — If you like, say what was missing
+
+Si quieres, di qué faltaba
+
+**`credits.notRight.notReady`**
+
+> EN — Getting credits back is not ready yet: a step in the database is missing.
+
+La devolución aún no está lista: falta un paso en la base de datos.
+
+**`credits.notRight.often`**
+
+> EN — You have returned much of what you made this month. Write to us in Help about what is going wrong, and we will look at it together.
+
+Has devuelto mucho de lo que has creado este mes. Escríbenos en Ayuda qué falla y lo vemos juntos.
+
+**`credits.notRight.part`**
+
+> EN — {credits} of {of} came back: that was what was left of this month’s limit.
+
+Han vuelto {credits} de {of}: es lo que quedaba del límite del mes.
+
+**`credits.notRight.reasons.ignored`**
+
+> EN — It did not do what I asked
+
+No hizo lo que pedí
+
+**`credits.notRight.reasons.other`**
+
+> EN — Something else
+
+Otra cosa
+
+**`credits.notRight.reasons.ugly`**
+
+> EN — I do not like how it came out
+
+No me gusta cómo ha quedado
+
+**`credits.notRight.reasons.wrong`**
+
+> EN — It had mistakes
+
+Tenía errores
+
+**`credits.notRight.send`**
+
+> EN — {credits, plural, one {Get # credit back} other {Get # credits back}}
+
+{credits, plural, one {Recuperar # crédito} other {Recuperar # créditos}}
+
+**`credits.notRight.title`**
+
+> EN — What was wrong with it?
+
+¿Qué ha fallado?
+
+**`credits.notRight.why`**
+
+> EN — Pick a reason and the {credits, plural, one {# credit goes} other {# credits go}} back to your account. What was made stays yours.
+
+Elige un motivo y {credits, plural, one {# crédito vuelve} other {# créditos vuelven}} a tu cuenta. Lo que se ha creado sigue siendo tuyo.
 
 **`language.label`**
 

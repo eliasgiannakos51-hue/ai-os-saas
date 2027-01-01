@@ -1,5 +1,6 @@
 import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
+import { talkerHere } from "@/lib/ai/next/talker";
 import { looksLikeCompleteHtmlDocument } from "@/lib/html-document-check";
 import { extractHtmlDocument, containsHtmlDocumentStart } from "@/lib/website-html-extract";
 import { functionBudgetMs } from "@/lib/function-limits";
@@ -187,7 +188,7 @@ export async function classifyWebsiteDescription(
   description: string,
   costs?: CostAccumulator
 ): Promise<WebsiteDescriptionClassification> {
-  const anthropic = new Anthropic({ apiKey });
+  const anthropic = await talkerHere(new Anthropic({ apiKey }));
   const response = await anthropic.messages.create({
     model: MODEL,
     max_tokens: CLASSIFY_MAX_TOKENS,
@@ -1057,7 +1058,7 @@ export async function generateWebsiteHtml(
    */
   businessContext?: string
 ): Promise<string> {
-  const anthropic = new Anthropic({ apiKey });
+  const anthropic = await talkerHere(new Anthropic({ apiKey }));
   const images = referenceImages?.slice(0, MAX_REFERENCE_IMAGES) ?? [];
 
   // Reference-image metadata FIRST, then the variation draw, then what
@@ -1203,7 +1204,7 @@ async function tryApplySimpleEdit(
   changeRequest: string,
   costs?: CostAccumulator
 ): Promise<string | null> {
-  const anthropic = new Anthropic({ apiKey });
+  const anthropic = await talkerHere(new Anthropic({ apiKey }));
   const response = await anthropic.messages.create({
     model: MODEL,
     max_tokens: PATCH_MAX_TOKENS,
@@ -1280,7 +1281,7 @@ export async function editWebsiteHtml(
     }
   }
 
-  const anthropic = new Anthropic({ apiKey });
+  const anthropic = await talkerHere(new Anthropic({ apiKey }));
 
   // Same ordering rule as generation: the current HTML and the image
   // metadata are context, the change request is the instruction, and the

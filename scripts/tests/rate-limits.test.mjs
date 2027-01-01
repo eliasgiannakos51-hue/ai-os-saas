@@ -292,6 +292,7 @@ console.log("== 6. which routes can reach a provider call, and what bounds them 
     [path.join("websites", "[id]", "submit-form"), "public: two checkRateLimit scopes, per-IP and per-website"],
     [path.join("iowork", "device", "make"), "device token + checkRateLimit (iowork_device_make, 100/hour per command) + checkDailyPlatformCap; reserved and settled per file on the device's account"],
     [path.join("iowork", "device", "research"), "device token + checkRateLimit (iowork_device_research, 200/hour per command) + checkDailyPlatformCap; reserved and settled per step on the device's account"],
+    [path.join("telegram", "webhook"), "Telegram's own secret first, then checkRateLimit (telegram_webhook, 300/hour per chat; telegram_message, 60/hour per account) and checkAiCallAllowed two calls down, in lib/telegram/answer.ts and lib/billing/charged-step.ts"],
     [path.join("voice", "live", "start"), "checkRateLimit on the route (scope voice_live, 20/hr); the call goes to the provider's Realtime API, not to a chat model, and is billed per minute through billLiveMinutes before the session row is created"],
   ]);
   const unexplained = unguarded.map(label).filter((l) => !ALLOWED.has(l));

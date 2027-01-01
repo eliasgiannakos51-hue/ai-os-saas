@@ -339,6 +339,9 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   // is the Telegram name and username, which are the person's own and are
   // what they would need to recognise the row. An erasure takes the whole
   // row, and with it the chat's ability to command the account.
+  { table: "billing_problems", label: "billing_problems", scope: "user_content" },
+  { table: "business_profiles", label: "business_profiles", scope: "user_content" },
+  { table: "credit_returns", label: "credit_returns", scope: "account" },
   { table: "telegram_links", label: "telegram_links", scope: "user_content" },
   // Redesign phase 2: the folder and its goal, both written by the person.
   // The MEMBERSHIP rows are entity_links, already listed elsewhere in this
@@ -724,6 +727,12 @@ export const NON_PERSONAL_TABLES = [
   // entry is allowed to be here. The connection a pairing produces IS
   // exported and erased: telegram_links, listed above.
   "telegram_pairings",
+  // A button the bot showed in Telegram: what it would do and what it was said
+  // to cost (src/lib/telegram/talk.ts). The same argument as the pairings: it
+  // carries a user_id, and api/cron/scheduled-runs deletes every row past two
+  // days, twice as long as a press on it counts. What the press did is in the
+  // agents and the jobs, which are exported.
+  "telegram_asks",
   // Keyed by team + invited email; rows belong to the team owner's
   // account and are covered via the team tables' own cascade.
   "team_members",

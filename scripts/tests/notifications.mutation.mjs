@@ -64,8 +64,8 @@ const MUTANTS = [
   {
     name: "a type nothing raises is listed as sent",
     file: TYPES,
-    from: 'SENT_NOTIFICATION_TYPES: readonly NotificationType[] = ["credits_low", "error_needs_attention"];',
-    to: 'SENT_NOTIFICATION_TYPES: readonly NotificationType[] = ["credits_low", "error_needs_attention", "website_published"];',
+    from: 'SENT_NOTIFICATION_TYPES: readonly NotificationType[] = ["credits_low", "error_needs_attention", "payment_failed"];',
+    to: 'SENT_NOTIFICATION_TYPES: readonly NotificationType[] = ["credits_low", "error_needs_attention", "payment_failed", "website_published"];',
   },
   {
     // §7c: the field nobody could complete, offered again.
@@ -78,7 +78,8 @@ const MUTANTS = [
     name: "a caller raises a type Settings does not show",
     file: OVERAGE,
     from: 'type: "credits_low",',
-    to: 'type: "payment_failed",',
+    // payment_failed is sent since 2027-01-01 (lib/billing/problems.ts), so it is a type nothing sends that is put here.
+    to: 'type: "agent_completed",',
   },
   // ------------------------------------------------------------------
   // RULE 1 — never a notification without value.

@@ -241,7 +241,9 @@
       "pilot": "IOWork",
       "footage": "Vídeos e som",
       "translations": "Traduções",
-      "sheets": "Folhas"
+      "sheets": "Folhas",
+      "business": "O meu negócio",
+      "usage": "Para onde foram os créditos"
     },
     "hints": {
       "chat": "Pergunte qualquer coisa — sem ligação a nenhum módulo.",
@@ -309,7 +311,9 @@
       "games": "Descreva um jogo, mude o plano com palavras e jogue aqui, isolado da sua conta.",
       "skills": "Procedimentos que você ensinou ao Ionexa uma vez, para que ele siga os mesmos passos todas as vezes. Por enquanto, isto apenas os mostra.",
       "payments": "Aceite pagamentos dos seus clientes. Conecte, crie produtos, receba.",
-      "pilot": "Controla o teu dispositivo com linguagem natural — diz ao IOWork o que fazer."
+      "pilot": "Controla o teu dispositivo com linguagem natural — diz ao IOWork o que fazer.",
+      "business": "O nome, os preços, o horário e as cores do teu negócio, uma vez para todas as ferramentas, e um cartão para os teus clientes.",
+      "usage": "O que cada ferramenta gastou este mês, cada cobrança e o que voltou."
     },
     "closeMenu": "Fechar o menu",
     "rail": {
@@ -352,7 +356,60 @@
       "aiTransparency": "Transparência da IA",
       "contact": "Contacto"
     },
-    "accountDeleted": "Sua conta e todos os seus dados foram excluídos permanentemente."
+    "accountDeleted": "Sua conta e todos os seus dados foram excluídos permanentemente.",
+    "home": {
+      "ask": "O que queres criar?",
+      "placeholder": "Escreve como dirias a um colega",
+      "go": "Começar",
+      "examples": "Exemplos",
+      "example1": "Cria um site para a minha padaria",
+      "example2": "Escreve uma proposta de catering para 120 pessoas",
+      "example3": "Que produtos vendem melhor no inverno?",
+      "toolsTitle": "As ferramentas, tal como são",
+      "toolsLead": "Ecrãs reais do Ionexa, com dados de exemplo.",
+      "sample": "Exemplo",
+      "site": {
+        "title": "Site",
+        "body": "Descreve-o, vê-o a ser escrito, muda o que quiseres por palavras e publica-o no seu endereço."
+      },
+      "document": {
+        "title": "Documentos",
+        "body": "Propostas, cartas, relatórios. O que falta fica assinalado, nunca inventado. Descarrega em Word e PDF."
+      },
+      "analyze": {
+        "title": "Análise",
+        "body": "Carrega um ficheiro com as vendas e pergunta. Cada número vem do teu ficheiro, não do modelo."
+      },
+      "slides": {
+        "title": "Diapositivos",
+        "body": "Uma apresentação com os teus números. Descarrega em PowerPoint com um gráfico que também lá se edita."
+      },
+      "posts": {
+        "title": "Publicações",
+        "body": "Uma ideia, um texto para cada rede à sua medida. Nada sai sem a tua aprovação."
+      },
+      "meetings": {
+        "title": "Reuniões",
+        "body": "Grava ou carrega: quem disse o quê, um resumo e o que falta fazer. Não guardamos o áudio."
+      },
+      "more": "E mais: {list}.",
+      "howTitle": "Como funciona",
+      "how1": {
+        "title": "Conhece o teu negócio",
+        "body": "O que lhe contas sobre produtos, preços e clientes, ele lembra em cada ferramenta. Podes ver, corrigir e apagar quando quiseres."
+      },
+      "how2": {
+        "title": "O custo antes de carregar",
+        "body": "Os trabalhos maiores mostram antes de começar cerca de quantos créditos vão gastar. Se o fornecedor falhar, não pagas."
+      },
+      "how3": {
+        "title": "Nada sai sem ti",
+        "body": "Publicar, enviar, pagar: esperam o teu «sim»."
+      },
+      "freeTitle": "Começa grátis",
+      "freeBody": "{credits} créditos por mês e o Chat, sem cartão. O que abre com um plano, como a memória e o Site, está nos preços.",
+      "prices": "Ver os preços"
+    }
   },
   "pricing": {
     "title": "Preços",
@@ -658,7 +715,8 @@
       "passwordRequirementsNotMet": "Escolha uma palavra-passe que cumpra todos os requisitos acima.",
       "failed": "Não conseguimos criar a conta. Verifica os dados e tenta outra vez — não te foi cobrado nada.",
       "checkEmailTitle": "Verifique o seu email",
-      "checkEmailBody": "Enviámos um link para {email}. Abra-o para confirmar o seu endereço e começar a usar a sua conta."
+      "checkEmailBody": "Enviámos um link para {email}. Abra-o para confirmar o seu endereço e começar a usar a sua conta.",
+      "buildIntent": "Vais criar: «{text}»"
     },
     "forgotPassword": {
       "title": "Redefinir senha",
@@ -2716,7 +2774,7 @@
       },
       "telegram": {
         "title": "Ionexa no Telegram",
-        "intro": "Liga a tua própria conversa do Telegram e o Ionexa trabalha também a partir de lá: tu escreves, ele constrói. Só conversas privadas — nunca um grupo.",
+        "intro": "Liga o teu próprio chat do Telegram e fala com o Ionexa também daí, como no Chat. Só chats privados, nunca um grupo.",
         "notReady": "O Telegram ainda não está ligado nesta instalação, por isso não há nada aqui para ligar. Não falta nada na tua conta.",
         "offerBody": "Escreve ao Ionexa pelo Telegram e ele constrói — sites, documentos, imagens, publicações. Vamos mostrar-te um código de uso único que dura dez minutos.",
         "connect": "Ligar",
@@ -2729,13 +2787,13 @@
         "cannotTitle": "O Ionexa não pode",
         "can": {
           "chat": "Responder-te no Telegram como faz no Chat, com a mesma memória e na tua língua.",
-          "make": "Fazer o que pedires — um site, um documento, uma imagem, uma publicação — depois de mostrar o preço e esperar o teu toque.",
-          "status": "Dizer-te como vai um trabalho, e pará-lo.",
-          "files": "Pegar numa foto ou num ficheiro que envies e guardá-lo nas Minhas coisas."
+          "make": "Executar os teus agentes, depois de mostrar o preço e esperar o teu Sim.",
+          "status": "Dizer-te o que está a decorrer e parar o IOWork no computador.",
+          "files": "Ler uma foto, um ficheiro ou uma mensagem de voz que envies."
         },
         "cannot": {
-          "approve": "Gastar um único crédito antes de teres tocado em Aprovar no preço.",
-          "publish": "Publicar nada — um site, uma aplicação, uma publicação — sem uma aprovação à parte para essa coisa em concreto.",
+          "approve": "Gastar mais créditos do que lhe permites para o dia.",
+          "publish": "Publicar, comprar ou enviar emails sozinho.",
           "secrets": "Enviar-te uma senha, uma chave ou um código, nem aceitar um teu numa mensagem.",
           "groups": "Trabalhar numa conversa de grupo. Só na única conversa privada que ligaste."
         },
@@ -2749,7 +2807,6 @@
         "expiredNow": "Este código expirou. Pede um novo.",
         "openInTelegram": "Abrir no Telegram",
         "cancel": "Cancelar",
-        "noWebhookYet": "O bot ainda não consegue responder a um código — essa é a peça seguinte. Até estar feita, não vai acontecer nada no Telegram quando enviares isto.",
         "presentedHeading": "És tu?",
         "presentedBody": "{who} enviou o teu código ao bot. Nada fica ligado até dizeres que é teu.",
         "presentedWarning": "Se não foste tu, toca em “Não sou eu”. Senão, quem tiver o teu código pode pedir ao Ionexa que trabalhe e gastar os teus créditos.",
@@ -2777,7 +2834,11 @@
           "rateLimited": "Demasiadas tentativas. Espera uma hora e tenta outra vez.",
           "not_started": "O código não foi criado. Tenta de novo.",
           "failed": "Não funcionou. Tenta de novo."
-        }
+        },
+        "daily": "Créditos que pode gastar num dia",
+        "dailyUsed": "Hoje: {used} de {limit}",
+        "dailySaved": "O limite foi guardado.",
+        "dailyFailed": "Não foi guardado. Tenta de novo."
       },
       "board": {
         "title": "Conexões",
@@ -3650,7 +3711,8 @@
         "contracts": "Contratos",
         "whiteboard": "Quadro branco",
         "dashboards": "Painéis",
-        "assistant": "Assistant"
+        "assistant": "Assistant",
+        "business": "O meu negócio"
       },
       "lines": {
         "site": "Um site a partir de uma descrição",
@@ -3692,7 +3754,8 @@
         "contracts": "Rever, comparar e verificar com uma lista",
         "whiteboard": "Fluxos, organogramas e ideias em notas",
         "dashboards": "Números e gráficos a partir dos seus dados",
-        "assistant": "Fala com ele e trabalha por ti"
+        "assistant": "Fala com ele e trabalha por ti",
+        "business": "Preços, horário e o teu cartão"
       },
       "comingSoonBadge": "Brevemente"
     },
@@ -5787,6 +5850,11 @@
           "a": "Abre as minhas publicações",
           "b": "Cria uma imagem para um café à beira-mar",
           "c": "Baixa o volume para 20"
+        },
+        "business": {
+          "a": "Uma foto da tua ementa, e os preços entram sozinhos",
+          "b": "Mudas um preço e ele é corrigido também no site",
+          "c": "Uma página para os teus clientes, com um código para a montra"
         }
       }
     },
@@ -8266,7 +8334,47 @@
     "usedWithRemaining": "{count, plural, one {# crédito usado} other {# créditos usados}} · {remaining, plural, one {# restante} other {# restantes}}",
     "unlimited": "Ilimitado — nenhum crédito usado",
     "unlimitedWouldHaveCost": "Ilimitado — teria custado {count, plural, one {# crédito} other {# créditos}}",
-    "freeMessage": "Mensagem gratuita · {count} restantes este mês"
+    "freeMessage": "Mensagem gratuita · {count} restantes este mês",
+    "notRight": {
+      "ask": "Não serve",
+      "title": "O que correu mal?",
+      "why": "Escolhe um motivo e {credits, plural, one {# crédito volta} other {# créditos voltam}} à tua conta. O que foi criado continua teu.",
+      "reasons": {
+        "wrong": "Tinha erros",
+        "ignored": "Não fez o que pedi",
+        "ugly": "Não gosto de como ficou",
+        "other": "Outra coisa"
+      },
+      "note": "Se quiseres, diz o que faltava",
+      "send": "{credits, plural, one {Recuperar # crédito} other {Recuperar # créditos}}",
+      "close": "Fechar",
+      "done": "Voltaram {credits}. Restam-te {left} para este mês.",
+      "part": "Voltaram {credits} de {of}: era o que restava do limite do mês.",
+      "late": "Passaram os dez minutos para este.",
+      "limit": "Chegaste ao limite de devoluções deste mês.",
+      "already": "Estes já voltaram.",
+      "often": "Devolveste muito do que criaste este mês. Escreve-nos na Ajuda o que não está bem e vemos juntos.",
+      "notReady": "A devolução ainda não está pronta: falta um passo na base de dados.",
+      "failed": "Não resultou. Os teus créditos não mudaram. Tenta de novo."
+    },
+    "usage": {
+      "title": "Para onde foram os créditos",
+      "why": "Este mês, do mesmo registo que guarda o teu saldo.",
+      "spent": "Gastos",
+      "back": "Voltaram",
+      "left": "Restam",
+      "empty": "Este mês nada foi cobrado.",
+      "byTool": "Por ferramenta",
+      "times": "{count, plural, one {uma vez} other {# vezes}}",
+      "byDay": "Por dia",
+      "list": "Cada cobrança",
+      "rule": "Durante {minutes} minutos podes recuperar os créditos de algo que não serve, até {credits} por mês.",
+      "wentBack": "{credits} voltaram",
+      "tooMany": "Foram contadas as {count} cobranças mais recentes.",
+      "failed": "{count, plural, =0 {O que falha no fornecedor não é cobrado.} one {Uma vez algo falhou ou paraste antes de ser feito, e não foi cobrado.} other {# vezes algo falhou ou paraste antes de ser feito, e não foi cobrado.}}",
+      "plan": "Plano e pacotes",
+      "other": "Outros"
+    }
   },
   "cookies": {
     "banner": {
@@ -8852,6 +8960,21 @@
       "is": "O painel de administração do proprietário.",
       "does": "Mostra contas de utilizadores, faturação, custo e receita da plataforma, com um registo de auditoria em cada abertura.",
       "doesNot": "Não mostra o que um utilizador escreveu — os seus chats, documentos e registos continuam privados."
+    },
+    "myBusiness": {
+      "is": "O que cada ferramenta precisa de saber do teu negócio: nome, preços, horário, perguntas de clientes, cores.",
+      "does": "Lê uma foto, um ficheiro ou uma página e propõe o que acrescentar. Quando um preço muda, encontra onde mais o escreveste e corrige-o com um toque. Também cria uma página para os teus clientes.",
+      "doesNot": "Não acrescenta nada sozinho, não adivinha preços e não muda o que já enviaste ou publicaste noutro sítio, como uma publicação no Instagram."
+    },
+    "skillStudio": {
+      "is": "Um procedimento que ensinas ao Ionexa uma vez, para seguir os mesmos passos sempre que for preciso.",
+      "does": "Escreve os passos a partir da tua descrição ou de uma conversa, mudas o que quiseres, e o Chat e os agentes seguem-nos quando pedes esse trabalho ou escreves / e o nome.",
+      "doesNot": "Não guarda palavras-passe nem chaves: se forem escritas, são retiradas. E não envia, compra nem apaga nada porque um passo o diz; vai perguntar-te."
+    },
+    "usage": {
+      "is": "Para onde foi cada crédito este mês.",
+      "does": "Mostra o que cada ferramenta gastou, cada dia e cada cobrança. Durante dez minutos podes recuperar os créditos de algo que não serve.",
+      "doesNot": "Não devolve dinheiro nem apaga o que foi criado. Há um limite mensal, um décimo dos créditos do teu plano."
     }
   },
   "helpCentre": {
@@ -10440,7 +10563,8 @@
       "revenue": "Receitas",
       "flags": "Interruptores",
       "reports": "Relatórios",
-      "auditLog": "Registo"
+      "auditLog": "Registo",
+      "payments": "Pagamentos"
     },
     "users": {
       "search": "Pesquisar por email ou nome...",
@@ -10575,6 +10699,24 @@
       "admin": "Admin",
       "action": "Ação",
       "target": "Destino"
+    },
+    "payments": {
+      "open": "Por pagar agora",
+      "none": "Nenhuma conta deve nada.",
+      "tries": "tentativas: {n}",
+      "next": "próxima: {day}",
+      "paused": "em pausa",
+      "compare": "Comparar o Stripe com as contas",
+      "same": "Está tudo certo: {n} subscrições.",
+      "paysNoPlan": "Paga no Stripe e não tem o plano",
+      "planNoPay": "Tem plano e não paga no Stripe",
+      "failed": "Não foi possível ler. Tenta de novo.",
+      "returns": {
+        "title": "O que foi devolvido, em 30 dias",
+        "none": "Ninguém carregou em «Não serve».",
+        "credits": "{count, plural, one {{shown} crédito} other {{shown} créditos}}",
+        "often": "Devolvem mais de 3 em 10: {who}"
+      }
     }
   },
   "suspended": {
@@ -10781,6 +10923,307 @@
         "deepl_translate": "Traduz com DeepL",
         "openai_generate": "Gera com OpenAI"
       }
+    }
+  },
+  "telegramBot": {
+    "privateOnly": "Só respondo num chat privado, não num grupo.",
+    "slow": "Demasiadas mensagens de uma vez. Escreve daqui a pouco.",
+    "connectFirst": "Este chat não está ligado a uma conta Ionexa. Abre as Ligações, carrega em Ligar no Telegram e envia-me o código.",
+    "openConnect": "Abrir as Ligações",
+    "codeUnknown": "Esse código está errado ou expirou. Pede um novo nas Ligações.",
+    "codeShown": "Encontrei o teu pedido. Volta ao Ionexa e confirma que este chat é teu.",
+    "open": "Abrir no Ionexa",
+    "dayOver": "O limite diário para o Telegram é de {limit} créditos e restam {left}. Mudas isso nas Ligações.",
+    "cannotRead": "Isso não consigo ler. Envia texto, uma mensagem de voz, uma foto ou um ficheiro.",
+    "onePhoto": "Leio uma foto de cada vez: esta ficou de fora.",
+    "forwarded": "Mensagem reencaminhada",
+    "fileLarge": "O ficheiro é grande demais para o Telegram. Carrega-o no Ionexa.",
+    "fileKind": "Leio PDF, Word, Excel, CSV e texto.",
+    "fileUnread": "O ficheiro não tem texto legível. Se for digitalizado, envia-o como foto.",
+    "voiceLong": "Ouço mensagens de voz até 5 minutos.",
+    "voiceMinutes": "Acabaram os minutos de voz do mês. Escreve-me a mensagem.",
+    "voiceUnheard": "Não ouvi palavras. Repete ou escreve.",
+    "noCredits": "Não há créditos suficientes para isto.",
+    "failed": "Algo não correu bem e nada foi cobrado. Tenta de novo.",
+    "hello": "Sou o Ionexa, também no Telegram.",
+    "what": "Escreve ou fala comigo como no Chat. Envia uma foto ou um ficheiro e eu leio. Nunca envies palavras-passe.",
+    "no": "Não",
+    "fresh": "Conversa nova. A anterior fica no Ionexa.",
+    "credits": "Tens {left} créditos. Hoje pelo Telegram: {today} de {limit}.",
+    "limitSet": "Feito. O limite diário é de {limit} créditos.",
+    "limitUp": "O limite é de {limit} créditos. Daqui só desce; sobe nas Ligações.",
+    "limitNow": "O limite diário é de {limit} créditos. Para menos, escreve /limit e um número.",
+    "disconnectSure": "Desligar este chat do Ionexa?",
+    "disconnectYes": "Desligar",
+    "disconnected": "Desligado. Já não respondo aqui.",
+    "running": "A decorrer",
+    "nothingRuns": "Não há nada a decorrer.",
+    "jobAgent": "Agente",
+    "jobOther": "Tarefa",
+    "waitsForYou": "espera por ti no computador",
+    "stopped": "O que o IOWork fazia no computador parou ({count}).",
+    "nothingToStop": "O IOWork não estava a fazer nada.",
+    "agentAsks": "Um agente pede a tua aprovação",
+    "allow": "Aprovar",
+    "allowed": "Aprovado.",
+    "denied": "Não aprovado.",
+    "noAgents": "Não tens nenhum agente com esse nome.",
+    "agents": "Os teus agentes",
+    "agentsHow": "Carrega num para ver quanto custa e executá-lo.",
+    "runAsk": "Executar agora? Cerca de {credits} créditos.",
+    "run": "Sim, executar",
+    "started": "Começou. O resultado chega aqui.",
+    "agentFailed": "O agente não conseguiu desta vez.",
+    "agentDone": "O agente terminou.",
+    "agentLater": "Ainda está a trabalhar. O resultado ficará no Ionexa.",
+    "gone": "Isto já não é válido.",
+    "left": "Certo, nada foi feito.",
+    "commands": {
+      "new": "Conversa nova",
+      "agents": "Os teus agentes",
+      "credits": "Quantos créditos tens",
+      "limit": "O limite diário",
+      "status": "O que está a decorrer",
+      "stop": "Parar o IOWork",
+      "help": "O que se pode fazer aqui",
+      "disconnect": "Desligar"
+    },
+    "moneyOut": "Anotado em Finanças: despesa de {amount}, {what}.",
+    "moneyIn": "Anotado em Finanças: receita de {amount}, {what}.",
+    "moneyUndo": "Apagar",
+    "moneyGone": "Apagado. Já não está em Finanças."
+  },
+  "billingProblem": {
+    "card": "no cartão terminado em {last4}",
+    "yourCard": "no teu cartão",
+    "failedTitle": "O pagamento de {amount} não passou",
+    "failedBody": "A tua subscrição do Ionexa, {amount}, não foi cobrada {card}.",
+    "reasons": {
+      "funds": "O banco diz que o saldo não chegava.",
+      "expired": "O cartão expirou.",
+      "card": "O banco não aceitou este cartão.",
+      "bank": "O banco não disse porquê."
+    },
+    "nextTry": "Tentamos de novo em {day}, às 10 da manhã, hora da Grécia. Se mudares de cartão ou pagares antes, não é preciso mais nada.",
+    "personTitle": "O teu banco pede que aproves o pagamento",
+    "personBody": "Os {amount} {card} precisam da tua aprovação. Não é uma recusa: abre a Faturação e carrega em Pagar agora.",
+    "pausedTitle": "O que publicas está em pausa",
+    "pausedBody": "Os {amount} não foram pagos após todas as tentativas. Os teus sites, apps e jogos não abrem para outros, e os agentes e automações pararam.",
+    "nothingLost": "Nada foi apagado. Entras como sempre e descarregas o que quiseres. Assim que for pago, tudo volta a abrir em minutos.",
+    "backTitle": "O pagamento passou",
+    "backBody": "Os {amount} foram pagos. Está tudo como antes.",
+    "cardEndsTitle": "O teu cartão expira dentro de uma semana",
+    "cardEndsBody": "O cartão terminado em {last4} paga a tua subscrição. Adiciona um novo para não haver interrupção.",
+    "pay": "Pagar agora",
+    "changeCard": "Mudar de cartão",
+    "see": "Ver a Faturação",
+    "closedTitle": "Temporariamente indisponível",
+    "closedBody": "Tenta novamente mais tarde."
+  },
+  "business": {
+    "title": "O meu negócio",
+    "why": "Escreve-o aqui uma vez. Chat, Site, Documentos, Diapositivos e Publicações usam estes preços e estes horários.",
+    "state": {
+      "saving": "A guardar",
+      "saved": "Guardado",
+      "unsaved": "Não guardado"
+    },
+    "read": {
+      "placeholder": "Fala-me do teu negócio, ou junta uma foto da ementa",
+      "attach": "Foto ou ficheiro",
+      "price": "Ler custa cerca de {credits, plural, one {# crédito} other {# créditos}}. Também podes escrever o endereço do teu site. À mão é grátis.",
+      "files": "Lê-os",
+      "site": "Do site «{name}»",
+      "chats": "Do que disseste no Chat",
+      "reading": "A ler. Nada entra sem o teu «sim»."
+    },
+    "found": {
+      "title": "{count, plural, one {Encontrei uma coisa} other {Encontrei # coisas}}",
+      "why": "Confirma tudo, sobretudo os preços. Tira o que não estiver certo.",
+      "keep": "{count, plural, one {Guarda-o} other {Guarda os #}}",
+      "leave": "Deixa-os",
+      "none": "Não encontrei nada que não esteja já aqui.",
+      "kept": "{count, plural, one {Acrescentado ao perfil} other {# acrescentados ao perfil}}"
+    },
+    "places": {
+      "title": "Noutro sítio está outro preço",
+      "why": "Só mudam os algarismos, sem créditos. O que lá estava fica no histórico.",
+      "says": "{name}: {was}, aqui {now}",
+      "put": "Corrige-o",
+      "all": "Corrige-os todos ({count})",
+      "open": "Abrir: {title}",
+      "done": "{count, plural, one {Um preço alterado} other {# preços alterados}}",
+      "busy": "{count, plural, one {Um está a ser escrito agora. Tenta daqui a pouco.} other {# estão a ser escritos agora. Tenta daqui a pouco.}}",
+      "note": "Preços do perfil",
+      "site": "Site",
+      "document": "Documento",
+      "slides": "Diapositivos",
+      "posts": "Publicações"
+    },
+    "basics": "O essencial",
+    "fields": {
+      "name": "Nome",
+      "kind": "O que é",
+      "kindExample": "Padaria, cabeleireiro, parque de campismo",
+      "about": "Em poucas palavras",
+      "tone": "Como falas com os teus clientes",
+      "toneExample": "Próximo, por tu, sem pontos de exclamação",
+      "phone": "Telefone",
+      "email": "Email",
+      "address": "Morada",
+      "link": "Ligação",
+      "linkName": "Nome da ligação",
+      "linkExample": "Reservas, Instagram",
+      "linkUrl": "Endereço da ligação",
+      "linkRemove": "Tirar a ligação {name}",
+      "linkAdd": "Ligação"
+    },
+    "prices": {
+      "title": "Produtos, serviços e preços",
+      "why": "Quando um preço muda, mostro-te onde mais está escrito.",
+      "currency": "Moeda",
+      "search": "Procurar na lista",
+      "name": "Nome do produto",
+      "priceOf": "Preço: {name}",
+      "noteOf": "Nota: {name}",
+      "note": "Nota: tamanho, peso, o que leva",
+      "remove": "Tirar {name}",
+      "newName": "Novo produto ou serviço",
+      "newPrice": "Preço",
+      "add": "Acrescentar",
+      "one": "Produto"
+    },
+    "hours": {
+      "title": "Horário",
+      "start": "Põe o teu horário",
+      "from": "{day}, das",
+      "to": "{day}, até",
+      "more": "{day}: reabre mais tarde",
+      "less": "{day}: tirar estas horas",
+      "closedOn": "Também fechado em",
+      "openOn": "Abrir de novo em {day}"
+    },
+    "contact": "Onde te encontram",
+    "faq": {
+      "title": "O que perguntam os clientes",
+      "why": "As respostas também vão no teu cartão.",
+      "one": "Pergunta",
+      "q": "Pergunta",
+      "qExample": "Têm estacionamento?",
+      "a": "Resposta",
+      "aExample": "Sim, três lugares atrás da loja.",
+      "add": "Pergunta",
+      "remove": "Tirar a pergunta: {q}"
+    },
+    "look": {
+      "title": "Logótipo e cores",
+      "why": "Site, Imagem e o teu cartão usam-nos.",
+      "logo": "O teu logótipo",
+      "logoAdd": "Pôr um logótipo",
+      "logoChange": "Mudar",
+      "colours": "Cores",
+      "colour": "Cor {n}",
+      "colourRemove": "Tirar a cor {n}",
+      "colourAdd": "Cor"
+    },
+    "make": {
+      "title": "Cria algo com isto",
+      "why": "Abre a ferramenta com a primeira frase escrita. Mudas e envias tu.",
+      "whyBlank": "Escreve primeiro o nome e alguns preços, para sair certo.",
+      "offer": {
+        "name": "Orçamento para um cliente",
+        "ask": "Escreve um orçamento para um cliente com os meus preços. O cliente pede: "
+      },
+      "menu": {
+        "name": "Ementa ou tabela de preços",
+        "ask": "Cria a minha tabela de preços para imprimir, com todos os produtos e preços, por categorias"
+      },
+      "site": {
+        "name": "Site",
+        "ask": "Cria o site do meu negócio, com os meus preços, o meu horário e os meus contactos"
+      },
+      "post": {
+        "name": "Publicação para uma festa",
+        "ask": "Uma publicação para a próxima festa, com um dos meus produtos e o horário em que estou aberto"
+      },
+      "reply": {
+        "name": "Um cliente perguntou",
+        "ask": "Escreve só a resposta ao meu cliente, pronta a enviar, com os meus preços e horário e no meu tom. A mensagem dele: "
+      },
+      "review": {
+        "name": "Resposta a uma avaliação",
+        "ask": "Escreve uma resposta educada a esta avaliação, em português e em inglês, sem prometer nada que não saibas. A avaliação: "
+      }
+    },
+    "card": {
+      "title": "O teu cartão",
+      "what": "Uma página para os teus clientes, com o que escreveste aqui. Põe o endereço no Instagram e o código na montra. O endereço fica o mesmo, mesmo que a feches e voltes a abrir.",
+      "see": "Ver o cartão",
+      "back": "Voltar aos dados",
+      "publish": "Publicar",
+      "isPublished": "Público",
+      "noName": "O teu nome aqui",
+      "openUntil": "Aberto até às {time}",
+      "closedNow": "Fechado agora",
+      "contact": "Contacto",
+      "call": "Ligar",
+      "map": "No mapa",
+      "prices": "Preços",
+      "hours": "Horário",
+      "closed": "Fechado",
+      "alsoClosed": "Também fechado em: {days}",
+      "faq": "Perguntas frequentes",
+      "madeWith": "Feito com o Ionexa"
+    },
+    "fail": {
+      "credits": "Não há créditos suficientes para o ler. Podes escrevê-lo à mão.",
+      "slow": "Demasiadas vezes em pouco tempo. Tenta mais tarde.",
+      "short": "Escreve mais um pouco, ou junta uma foto ou um ficheiro.",
+      "page": "Não consegui abrir essa página. Nada foi cobrado.",
+      "file": "Um ficheiro não pode ser lido. Tira-o e tenta de novo. Nada foi cobrado.",
+      "notReady": "A leitura não está disponível agora. Escreve à mão.",
+      "table": "Esta página ainda não consegue guardar nada: falta um passo na base de dados.",
+      "name": "Escreve primeiro o nome do negócio.",
+      "nothing": "Não encontrei lá nada sobre um negócio.",
+      "logo": "Essa imagem não abre. Tenta PNG ou JPG.",
+      "other": "Algo correu mal. O que vês aqui continua aqui."
+    },
+    "day": {
+      "says": "{count, plural, one {Amanhã} other {Daqui a # dias}}: {day}, {date}.",
+      "makePost": "Criar uma publicação",
+      "closed": "Vou estar fechado",
+      "no": "Este ano não",
+      "closedKept": "Está no teu horário e no teu cartão.",
+      "failed": "Não ficou guardado. Tenta de novo.",
+      "post": "Publicação para: {day}, {date}. Com um dos meus produtos e o horário em que estou aberto",
+      "names": {
+        "newYear": "Ano Novo",
+        "epiphany": "Dia de Reis",
+        "winterSales": "Começam os saldos de inverno",
+        "valentine": "Dia dos Namorados",
+        "smokeyThursday": "Tsiknopempti",
+        "cleanMonday": "Segunda-Feira Limpa",
+        "womensDay": "Dia da Mulher",
+        "march25": "25 de março, feriado nacional",
+        "goodFriday": "Sexta-Feira Santa ortodoxa",
+        "easter": "Páscoa ortodoxa",
+        "easterMonday": "Segunda-Feira de Páscoa ortodoxa",
+        "mayDay": "Primeiro de Maio",
+        "mothersDay": "Dia da Mãe",
+        "fathersDay": "Dia do Pai",
+        "whitMonday": "Segunda-Feira de Pentecostes ortodoxa",
+        "summerSales": "Começam os saldos de verão",
+        "august15": "15 de agosto",
+        "backToSchool": "Regresso às aulas",
+        "october28": "28 de outubro, feriado nacional",
+        "blackFriday": "Black Friday",
+        "christmas": "Natal",
+        "secondChristmas": "26 de dezembro"
+      }
+    },
+    "check": {
+      "says": "{name}: aqui {was}, no teu perfil {now}",
+      "title": "Antes de publicar"
     }
   }
 }

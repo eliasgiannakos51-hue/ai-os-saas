@@ -86,7 +86,7 @@ on no feature.** The panel says so next to each of them.
 | **Supabase** | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | The browser's and middleware's client | Nothing works | — | — | same page | **NOW** |
 | **Supabase** | `SUPABASE_SERVICE_ROLE_KEY` | Credits, settlement, admin reads | Credits and settlement break; the dashboard shell degrades to a zero balance rather than crashing | — | — | same page (**never** ships to the browser) | **NOW** |
 | **Vercel** | *(none)* | Hosting, cron, function limits | — | per seat and per usage | yes | vercel.com | **NOW** — but no key: the platform provides `VERCEL_*` itself |
-| **Vercel Cron** | `CRON_SECRET` | Authenticates all eighteen scheduled routes (seventeen under `/api/cron` plus `/api/weekly-digest`) | **Every cron route returns 503.** Credits are never reset, scheduled agents, automations and IOWork schedules never fire, contact, meeting-action and Assistant reminders never arrive, the weekly digest never goes out, stale live voice calls are never swept, a video or film whose page was closed is finished only if the provider's own call arrives, and nav_events is never pruned. It fails **closed** on purpose | free with Vercel | — | any random 32+ chars you generate yourself | **NOW** |
+| **Vercel Cron** | `CRON_SECRET` | Authenticates all nineteen scheduled routes (eighteen under `/api/cron` plus `/api/weekly-digest`) | **Every cron route returns 503.** Credits are never reset, scheduled agents, automations and IOWork schedules never fire, contact, meeting-action and Assistant reminders never arrive, the weekly digest never goes out, stale live voice calls are never swept, a video or film whose page was closed is finished only if the provider's own call arrives, and nav_events is never pruned. It fails **closed** on purpose | free with Vercel | — | any random 32+ chars you generate yourself | **NOW** |
 | **Resend** | `RESEND_API_KEY` | All outbound email | Thirteen senders fail. Since this session they each **say which variable is missing**; before it they logged `stage: "unhandled"` | per email, per month | yes | resend.com/api-keys | **NOW** |
 | **Resend** | `RESEND_FROM_EMAIL` | The sender address | Falls back to `onboarding@resend.dev`, which is **testing mode: real users receive nothing** and no error is raised | — | — | resend.com/domains (verify a domain first) | **NOW — the fallback silently delivers to nobody** |
 | **Web Push** | `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | The browser creating a push subscription at all | Settings says "not configured" and no notification is ever sent | free — it is a key pair you generate | — | `npx web-push generate-vapid-keys` | V5 |
@@ -104,6 +104,7 @@ on no feature.** The panel says so next to each of them.
 |---|---|---|---|---|---|---|---|
 | **Stripe** | `STRIPE_SECRET_KEY` | Checkout and the billing portal | No Checkout session, no portal. The product runs as a free tier and **nobody can pay**. Refused outright rather than half-completed | % of each transaction | no monthly fee | dashboard.stripe.com/apikeys | **NOW, to charge anybody** |
 | **Stripe** | `STRIPE_WEBHOOK_SECRET` | Verifying webhooks | **Every webhook is rejected, so a customer PAYS and is never upgraded.** The worst failure shape in the product, because Stripe reports success to the customer | — | — | dashboard.stripe.com/webhooks → your endpoint → Signing secret | **NOW, with the key above — never one without the other** |
+| **Stripe** | `BILLING_RETRIES_LIVE` | Lets this app ask the bank again for a real invoice that was refused (`on`; anything else is no) | Nothing is tried again with a live key: what Stripe's own settings do is all that happens. A test key needs no leave | — | — | set it after Smart Retries is turned off (`docs/BILLING.md`) | XP1 |
 | **Stripe** | `STRIPE_PRICE_STARTER` / `_GROWTH` / `_PROFESSIONAL` / `_ULTIMATE` / `_TEAM_SEAT` | The monthly plans | A plan with no price id cannot be bought | — | — | dashboard.stripe.com/products | **NOW** |
 | **Stripe** | `STRIPE_PRICE_*_ANNUAL` (×4) | Yearly billing at ten months' price | **Annual billing is not offered at all** — silently: the toggle is simply absent | — | — | same, one price per plan | V5 |
 | **Stripe** | `STRIPE_PRICE_CREDITS_10/25/50/100` | Credit packs | That pack cannot be bought | — | — | same | **NOW** |
@@ -242,7 +243,7 @@ works rather than filling a gap.
 ### α) Which are already in the code and missing?
 
 That question has a live answer rather than a written one:
-**`/dashboard/system-health`** lists all 51 variables grouped by level,
+**`/dashboard/system-health`** lists all 52 variables grouped by level,
 with the sentence for each, computed on the server and reduced to a
 boolean before it reaches the browser — no value ever crosses.
 `scripts/tests/capability-visibility.test.mjs` holds it to being built

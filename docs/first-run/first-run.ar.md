@@ -1,12 +1,12 @@
 # The first run — ar
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **653 strings**. The whole product is 8557, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8910, which is why this file exists.
 
-**Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 387 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
-## Tier 1 — THE SENTENCES — read these (25)
+## Tier 1 — THE SENTENCES — read these (29)
 
 _On the first screens, 12 words or more. This is prose somebody wrote, and prose is where a translation can be correct word by word and still read like nobody says that._
 
@@ -138,6 +138,30 @@ CSV أو مفصول بعلامات جدولة، حتى {max}. نقرؤه ونع�
 
 ### dashboard chrome
 
+**`billingProblem.nextTry`**
+
+> EN — We try again on {day}, at 10 in the morning, Greek time. If you change the card or pay before then, nothing else is needed.
+
+سنحاول مجددًا {day} الساعة 10 صباحًا بتوقيت اليونان. إذا غيّرت البطاقة أو دفعت قبل ذلك فلا حاجة لشيء آخر.
+
+**`billingProblem.nothingLost`**
+
+> EN — Nothing was deleted. You sign in as always and download what you want. Once it is paid, everything opens again within minutes.
+
+لم يُحذف شيء. تدخل كالمعتاد وتنزّل ما تريد. فور الدفع يُفتح كل شيء خلال دقائق.
+
+**`billingProblem.pausedBody`**
+
+> EN — The {amount} was not paid after every try. Your sites, apps and games do not open for others, and your agents and automations have stopped.
+
+لم تُدفع {amount} بعد كل المحاولات. مواقعك وتطبيقاتك وألعابك لا تفتح للآخرين، وتوقف الوكلاء والأتمتة.
+
+**`billingProblem.personBody`**
+
+> EN — The {amount} {card} needs your approval. It is not a refusal: open Billing and press Pay now.
+
+تحتاج {amount} {card} إلى موافقتك. هذا ليس رفضًا: افتح الفوترة واضغط «ادفع الآن».
+
 **`common.searchFailed`**
 
 > EN — Search is unavailable right now — this is not an empty result. Try again in a moment.
@@ -170,7 +194,7 @@ CSV أو مفصول بعلامات جدولة، حتى {max}. نقرؤه ونع�
 
 صف أي شيء — فكرة منتج، صفقة، ملاحظة من مستخدم، مؤشرًا — وسيصل تلقائيًا إلى الوحدة الصحيحة.
 
-## Tier 2 — The labels — skim these (387)
+## Tier 2 — The labels — skim these (403)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -193,6 +217,12 @@ _On the same screens, shorter than a sentence. Buttons, headings, menu items. A 
 > EN — and
 
 و
+
+**`auth.signup.buildIntent`**
+
+> EN — You will make: “{text}”
+
+ستصنع: «{text}»
 
 **`auth.signup.change`**
 
@@ -1244,6 +1274,78 @@ Website Builder
 
 تم فتح إنجاز: {achievement}
 
+**`billingProblem.card`**
+
+> EN — on the card ending in {last4}
+
+على البطاقة المنتهية بـ {last4}
+
+**`billingProblem.failedBody`**
+
+> EN — Your Ionexa subscription, {amount}, could not be charged {card}.
+
+لم يُخصم اشتراكك في Ionexa، {amount}، {card}.
+
+**`billingProblem.failedTitle`**
+
+> EN — The payment of {amount} did not go through
+
+لم تتم دفعة {amount}
+
+**`billingProblem.pausedTitle`**
+
+> EN — What you publish is paused
+
+ما تنشره متوقف مؤقتًا
+
+**`billingProblem.pay`**
+
+> EN — Pay now
+
+ادفع الآن
+
+**`billingProblem.personTitle`**
+
+> EN — Your bank asks you to approve the payment
+
+يطلب منك البنك الموافقة على الدفع
+
+**`billingProblem.reasons.bank`**
+
+> EN — The bank did not say why.
+
+لم يذكر البنك السبب.
+
+**`billingProblem.reasons.card`**
+
+> EN — The bank did not accept this card.
+
+لم يقبل البنك هذه البطاقة.
+
+**`billingProblem.reasons.expired`**
+
+> EN — The card has expired.
+
+انتهت صلاحية البطاقة.
+
+**`billingProblem.reasons.funds`**
+
+> EN — The bank says there was not enough money.
+
+يقول البنك إن الرصيد لم يكن كافيًا.
+
+**`billingProblem.see`**
+
+> EN — See Billing
+
+عرض الفوترة
+
+**`billingProblem.yourCard`**
+
+> EN — on your card
+
+على بطاقتك
+
 **`common.accountMenu`**
 
 > EN — Account menu
@@ -1369,6 +1471,12 @@ Website Builder
 > EN — Free message · {count} left this month
 
 رسالة مجانية · متبقٍ {count} هذا الشهر
+
+**`credits.notRight.ask`**
+
+> EN — This is not right
+
+هذا لا يناسبني
 
 **`credits.unlimited`**
 
@@ -1585,6 +1693,12 @@ Website Builder
 > EN — Browser agent
 
 وكيل المتصفّح
+
+**`sidebar.items.business`**
+
+> EN — My business
+
+عملي
 
 **`sidebar.items.businessAccounting`**
 
@@ -2204,6 +2318,12 @@ IOWork
 
 الترجمات
 
+**`sidebar.items.usage`**
+
+> EN — Where the credits went
+
+أين ذهب الرصيد
+
 **`sidebar.items.verifyCode`**
 
 > EN — Code Verification
@@ -2506,7 +2626,7 @@ IOWork
 
 حاول مرة أخرى
 
-## Tier 3 — Further in — only if you have time (241)
+## Tier 3 — Further in — only if you have time (258)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -2879,6 +2999,108 @@ _Reachable from these screens but deeper in: shared components, error states, th
 > EN — Top up
 
 إعادة الشحن
+
+**`credits.notRight.already`**
+
+> EN — These have already come back.
+
+هذه عادت من قبل.
+
+**`credits.notRight.close`**
+
+> EN — Close
+
+إغلاق
+
+**`credits.notRight.done`**
+
+> EN — {credits} came back. You have {left} more for this month.
+
+عاد {credits}. يتبقى لك {left} لهذا الشهر.
+
+**`credits.notRight.failed`**
+
+> EN — That did not work. Your credits have not changed. Try again.
+
+لم ينجح ذلك. رصيدك لم يتغير. حاول مجددًا.
+
+**`credits.notRight.late`**
+
+> EN — The ten minutes for this one have passed.
+
+انقضت الدقائق العشر لهذا.
+
+**`credits.notRight.limit`**
+
+> EN — You have reached this month’s limit for getting credits back.
+
+بلغت حد الاسترداد لهذا الشهر.
+
+**`credits.notRight.note`**
+
+> EN — If you like, say what was missing
+
+إن أردت، اكتب ما كان ناقصًا
+
+**`credits.notRight.notReady`**
+
+> EN — Getting credits back is not ready yet: a step in the database is missing.
+
+الاسترداد غير جاهز بعد: تنقص خطوة في قاعدة البيانات.
+
+**`credits.notRight.often`**
+
+> EN — You have returned much of what you made this month. Write to us in Help about what is going wrong, and we will look at it together.
+
+أعدت الكثير مما أنشأته هذا الشهر. اكتب لنا في المساعدة ما المشكلة لننظر فيها معًا.
+
+**`credits.notRight.part`**
+
+> EN — {credits} of {of} came back: that was what was left of this month’s limit.
+
+عاد {credits} من {of}: هذا ما تبقى من حد الشهر.
+
+**`credits.notRight.reasons.ignored`**
+
+> EN — It did not do what I asked
+
+لم ينفذ ما طلبته
+
+**`credits.notRight.reasons.other`**
+
+> EN — Something else
+
+شيء آخر
+
+**`credits.notRight.reasons.ugly`**
+
+> EN — I do not like how it came out
+
+لا يعجبني شكله
+
+**`credits.notRight.reasons.wrong`**
+
+> EN — It had mistakes
+
+كانت فيه أخطاء
+
+**`credits.notRight.send`**
+
+> EN — {credits, plural, one {Get # credit back} other {Get # credits back}}
+
+{credits, plural, zero {لا شيء للاسترداد} one {استرد رصيدًا واحدًا} two {استرد رصيدين} few {استرد # أرصدة} many {استرد # رصيدًا} other {استرد # رصيد}}
+
+**`credits.notRight.title`**
+
+> EN — What was wrong with it?
+
+ما الذي لم يكن مناسبًا؟
+
+**`credits.notRight.why`**
+
+> EN — Pick a reason and the {credits, plural, one {# credit goes} other {# credits go}} back to your account. What was made stays yours.
+
+اختر سببًا وسيعود {credits, plural, zero {لا رصيد} one {رصيد واحد} two {رصيدان} few {# أرصدة} many {# رصيدًا} other {# رصيد}} إلى حسابك. ويبقى ما أُنشئ لك.
 
 **`language.label`**
 

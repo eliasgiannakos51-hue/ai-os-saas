@@ -103,8 +103,18 @@ export const PALETTE_ALIASES: PaletteAliases = {
     el: ["μοντέλο", "μοντέλα", "δρομολόγηση"],
   },
   costs: {
-    en: ["costs", "spend", "usage", "credits", "billing"],
-    el: ["κόστος", "κόστη", "χρέωση", "χρεώσεις", "μονάδες"],
+    en: ["costs", "spend", "billing"],
+    el: ["κόστος", "κόστη", "μονάδες"],
+  },
+  // Where the credits went (2027-01-01): what a customer means by these words. Costs, above, is the owner's alone.
+  usage: {
+    en: ["usage", "credits", "charges"],
+    el: ["credits", "χρέωση", "χρεώσεις", "κατανάλωση"],
+  },
+  // «Η επιχείρησή μου» (2027-01-01).
+  business: {
+    en: ["my business", "prices", "opening hours", "brand"],
+    el: ["η επιχείρησή μου", "τιμές", "ωράριο", "τιμοκατάλογος"],
   },
   team: {
     en: ["team", "members", "colleagues", "seats", "invite"],

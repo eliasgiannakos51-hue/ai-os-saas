@@ -1,5 +1,5 @@
 -- ============================================================================
--- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (24, από 20261208000000).
+-- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (28, από 20261208000000).
 -- Επικόλλησέ το όλο στο Supabase SQL editor και πάτα Run, μία φορά.
 -- Τρέχει όλο ή τίποτα (begin … commit). Στο τέλος βγαίνει ένας πίνακας:
 -- μία γραμμή ανά migration, με «ok» δίπλα σε όσα είναι πια στη βάση.
@@ -1261,6 +1261,355 @@ create trigger user_skills_most before insert on public.user_skills
 comment on table public.user_skills is
   'A procedure taught once and followed again (directive 29): name, when_used, ordered steps, whether it is followed, and the ten versions before. Written by its own person through src/app/api/skills; a line that carries a password or a key is taken out before it arrives (src/lib/skills/write.ts).';
 
+-- ───────────────────────────── 20270106000000_telegram_talk.sql ─────────────────────────────
+-- ---------------------------------------------------------------------------
+-- IONEXA IN TELEGRAM, TALKING (the owner's «24. IONEXA ΣΤΟ TELEGRAM», parts 2 to 9):
+-- which conversation of Chat the connected chat goes on with, how many credits
+-- it may use in a day, what has been used today, the messages that were already
+-- answered, and the questions waiting for a press on a button.
+--
+-- How to undo: drop function if exists public.telegram_spend(uuid, integer);
+--              drop table if exists public.telegram_asks;
+--              drop table if exists public.telegram_seen;
+--              alter table public.telegram_links drop column if exists conversation_id,
+--                drop column if exists daily_credits, drop column if exists spent_on,
+--                drop column if exists spent_credits;
+--   (the bot stops answering; what was said stays in Chat, where it is kept.)
+--
+-- BEFORE THIS IS RUN the connection works as before and the bot answers nothing:
+-- src/app/api/telegram/webhook/route.ts stops at telegram_seen.
+--
+-- telegram_seen and telegram_asks are the server's alone, like telegram_pairings
+-- (20261031000001_telegram_link.sql): RLS on, no policy, nothing granted.
+-- telegram_asks is erased with the account; telegram_seen holds no person's data.
+-- Idempotent.
+-- ---------------------------------------------------------------------------
+
+alter table public.telegram_links add column if not exists conversation_id uuid references public.chat_conversations(id) on delete set null;
+-- The owner's «ημερήσιο όριο credits». Zero means: it answers commands and spends nothing.
+alter table public.telegram_links add column if not exists daily_credits integer not null default 100 check (daily_credits between 0 and 5000);
+alter table public.telegram_links add column if not exists spent_on date;
+alter table public.telegram_links add column if not exists spent_credits integer not null default 0 check (spent_credits >= 0);
+
+-- Telegram sends a message again until it is told it was received, so the same one
+-- can come twice. «u:<update>» is a message, «g:<album>» photos sent together.
+create table if not exists public.telegram_seen (
+  id text primary key check (char_length(id) <= 80),
+  created_at timestamptz not null default now()
+);
+create index if not exists telegram_seen_created_idx on public.telegram_seen (created_at);
+alter table public.telegram_seen enable row level security;
+revoke all on public.telegram_seen from anon, authenticated;
+comment on table public.telegram_seen is
+  'Telegram updates already answered (src/lib/telegram/talk.ts). Server only; swept after two days by api/cron/scheduled-runs.';
+
+-- A button carries the id of one of these and nothing else: what it does, and what
+-- it was said to cost, are here and not in the message.
+create table if not exists public.telegram_asks (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  kind text not null check (kind in ('agent_run', 'agent_approval', 'disconnect')),
+  target_id uuid,
+  credits integer not null default 0 check (credits >= 0),
+  status text not null default 'waiting' check (status in ('waiting', 'done', 'refused')),
+  created_at timestamptz not null default now(),
+  decided_at timestamptz
+);
+create index if not exists telegram_asks_user_idx on public.telegram_asks (user_id, created_at desc);
+alter table public.telegram_asks enable row level security;
+revoke all on public.telegram_asks from anon, authenticated;
+comment on table public.telegram_asks is
+  'Questions the bot asked with buttons (src/lib/telegram/talk.ts): answered once, within a day. Server only; swept after two days by api/cron/scheduled-runs.';
+
+-- Adds to what today's messages have used and says what it comes to, in one step, so
+-- two messages at once cannot both read the sum from before. The day is the owner's.
+create or replace function public.telegram_spend(p_user_id uuid, p_credits integer)
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  today date := (now() at time zone 'Europe/Athens')::date;
+  total integer;
+begin
+  update public.telegram_links
+     set spent_credits = case when spent_on = today then spent_credits else 0 end + greatest(0, p_credits),
+         spent_on = today,
+         last_used_at = now()
+   where user_id = p_user_id
+   returning spent_credits into total;
+  return total;
+end;
+$$;
+revoke all on function public.telegram_spend(uuid, integer) from public, anon, authenticated;
+grant execute on function public.telegram_spend(uuid, integer) to service_role;
+
+-- ───────────────────────────── 20270107000000_billing_problems.sql ─────────────────────────────
+-- ---------------------------------------------------------------------------
+-- A PAYMENT THAT FAILED (the owner's «31. ΧΡΕΩΣΕΙΣ, ΑΝΑΝΕΩΣΗ CREDITS, ΑΠΛΗΡΩΤΟΙ
+-- ΛΟΓΑΡΙΑΣΜΟΙ», parts 4 to 9): which invoice, how many times it was tried, when it
+-- is tried again, and whether what the account publishes is paused meanwhile.
+--
+-- How to undo: drop table if exists public.billing_problems;
+--              and run again the function public.suspended_user_ids() from
+--              20261115000000_account_suspension.sql, which this file widens.
+--   (an account that was paused is not paused any more; nothing of it was deleted.)
+--
+-- BEFORE THIS IS RUN a failed payment is what it was: Stripe's own retries and
+-- emails, and nothing here (src/lib/billing/problems.ts says it and goes on).
+--
+-- OF A CARD, THE LAST FOUR DIGITS and nothing else: the check below refuses
+-- anything longer. The rest is at Stripe.
+--
+-- Written by the server alone; its person may read it, for the line on top of
+-- the page. Erased with the account. Idempotent.
+-- ---------------------------------------------------------------------------
+
+create table if not exists public.billing_problems (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  stripe_invoice_id text not null unique check (char_length(stripe_invoice_id) <= 255),
+  amount_cents integer not null default 0 check (amount_cents >= 0),
+  currency text not null default 'eur' check (char_length(currency) = 3),
+  failures integer not null default 0 check (failures >= 0),
+  tries integer not null default 0 check (tries >= failures),
+  -- Stripe's own count of tries, so the same news brought twice is counted once.
+  seen_attempt integer not null default 0,
+  -- The bank asks for the person (3D Secure): not a refusal, and not counted as one.
+  needs_person boolean not null default false,
+  reason text not null default 'bank' check (reason in ('funds', 'expired', 'card', 'bank')),
+  last4 text check (last4 is null or last4 ~ '^[0-9]{4}$'),
+  pay_url text check (pay_url is null or pay_url like 'https://%'),
+  first_failed_at timestamptz not null default now(),
+  next_try_at timestamptz,
+  paused_at timestamptz,
+  resolved_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index if not exists billing_problems_user_idx on public.billing_problems (user_id, resolved_at);
+create index if not exists billing_problems_due_idx on public.billing_problems (next_try_at) where resolved_at is null;
+
+alter table public.billing_problems enable row level security;
+drop policy if exists "select_own_billing_problems" on public.billing_problems;
+create policy "select_own_billing_problems" on public.billing_problems for select using (auth.uid() = user_id);
+revoke all on public.billing_problems from anon;
+revoke insert, update, delete on public.billing_problems from authenticated;
+grant select on public.billing_problems to authenticated;
+comment on table public.billing_problems is
+  'A failed payment of a subscription, from the first refusal to the day it was paid (src/lib/billing/problems.ts). Of the card, the last four digits. paused_at: what the account publishes and what runs by itself is stopped; nothing is deleted.';
+
+-- What runs by itself asks this before it picks work, so an account that is paused is left out of
+-- all of it with no second list to keep: agents, automations, batches, reminders of leads.
+create or replace function public.suspended_user_ids()
+returns table (user_id uuid)
+language sql
+stable
+security definer
+set search_path = pg_catalog, pg_temp
+as $$
+  select u.id
+    from auth.users u
+   where u.raw_app_meta_data ->> 'suspended' = 'true'
+      or u.raw_user_meta_data ->> 'suspended' = 'true'
+      or (u.banned_until is not null and u.banned_until > now())
+  union
+  select b.user_id
+    from public.billing_problems b
+   where b.paused_at is not null and b.resolved_at is null;
+$$;
+revoke all on function public.suspended_user_ids() from public, anon, authenticated;
+grant execute on function public.suspended_user_ids() to service_role;
+
+-- ───────────────────────────── 20270108000000_business_profile.sql ─────────────────────────────
+-- ============================================================================
+-- «Η ΕΠΙΧΕΙΡΗΣΗ ΜΟΥ» (docs/MASTER.md, Part 18 §5.1, §4.1 and §5.2; 2027-01-01):
+-- what an account's business is (its name, hours, prices, what its customers
+-- ask, its colours), once, so that every tool writes with it; and the address
+-- of its public card, /b/<slug>.
+-- ============================================================================
+--
+-- ONE ROW FOR EACH ACCOUNT, and src/lib/business/profile.ts reads it through
+-- its own clean-up every time, whatever is in it.
+--
+-- THE ACCOUNT READS ITS OWN ROW AND WRITES ITS PROFILE. The card's address and
+-- whether it is published are the server's (src/app/api/business/card), so an
+-- account cannot take the name of somebody else's shop by writing a column.
+-- A card answers strangers through the server only, and only while published:
+-- nobody but its owner can read this table.
+--
+-- THE ADDRESS STAYS when a card is taken back, because it may be printed on a
+-- shop's window: published again, the same code opens it.
+--
+-- BEFORE THIS IS RUN every tool works as before and the page says that it
+-- cannot keep anything yet.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop table if exists public.business_profiles;
+--              (the profiles are lost; documents, sites and posts are elsewhere)
+-- ============================================================================
+
+create table if not exists public.business_profiles (
+  user_id uuid primary key default auth.uid() references auth.users(id) on delete cascade,
+  profile jsonb not null default '{}'::jsonb,
+  card_slug text unique,
+  card_published boolean not null default false,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+alter table public.business_profiles drop constraint if exists business_profiles_size_check;
+alter table public.business_profiles add constraint business_profiles_size_check
+  check (jsonb_typeof(profile) = 'object' and length(profile::text) <= 200000);
+
+alter table public.business_profiles drop constraint if exists business_profiles_slug_check;
+alter table public.business_profiles add constraint business_profiles_slug_check
+  check (card_slug is null or card_slug ~ '^[a-z0-9]([a-z0-9-]{1,46}[a-z0-9])$');
+
+alter table public.business_profiles enable row level security;
+
+revoke all on public.business_profiles from anon, authenticated;
+grant select on public.business_profiles to authenticated;
+-- user_id is in the second list because «write it, or write over it» names every column it was given;
+-- the policy below still refuses any other account's.
+grant insert (user_id, profile, updated_at), update (user_id, profile, updated_at) on public.business_profiles to authenticated;
+
+drop policy if exists "select_own_business_profiles" on public.business_profiles;
+create policy "select_own_business_profiles" on public.business_profiles
+  for select using (auth.uid() = user_id);
+
+drop policy if exists "insert_own_business_profiles" on public.business_profiles;
+create policy "insert_own_business_profiles" on public.business_profiles
+  for insert with check (auth.uid() = user_id);
+
+drop policy if exists "update_own_business_profiles" on public.business_profiles;
+create policy "update_own_business_profiles" on public.business_profiles
+  for update using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- ───────────────────────────── 20270109000000_credit_returns.sql ─────────────────────────────
+-- ============================================================================
+-- «ΔΕΝ ΜΟΥ ΚΑΝΕΙ» (docs/MASTER.md, Part 18 §2.1; 2027-01-01): the credits of a
+-- result that was no good go back to the person who paid for it, within a few
+-- minutes, once for each charge, up to a limit for the month.
+-- ============================================================================
+--
+-- THE LIMITS ARE GIVEN BY THE CALLER (src/lib/billing/returns.ts: a tenth of
+-- the plan's credits in a month, ten minutes, and nobody who returns more than
+-- three in ten of what they made), and are KEPT HERE, in one transaction that
+-- holds the account's own balance row: two presses at the same moment return
+-- one charge once.
+--
+-- ONLY A CHARGE FOR WORK IS RETURNED: a row that settle_reservation wrote. A
+-- purchase, a renewal or a correction by the owner is not one.
+--
+-- WHEN MORE WAS PAID THAN IS LEFT OF THE MONTH'S LIMIT, what is left goes back.
+--
+-- NOBODY SIGNED IN CALLS THIS OR WRITES THE TABLE: the server does, after its
+-- own checks (src/app/api/credits/returns). The account reads its own rows.
+--
+-- BEFORE THIS IS RUN nothing is offered and nothing else changes.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop function if exists public.return_credits(uuid, uuid, integer, integer, numeric, text, text);
+--              drop table if exists public.credit_returns;
+--              (credits that went back stay where they are)
+-- ============================================================================
+
+create table if not exists public.credit_returns (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  transaction_id uuid not null unique references public.credit_transactions(id) on delete cascade,
+  feature text not null default '',
+  credits integer not null check (credits > 0),
+  reason text not null check (reason in ('wrong', 'ignored', 'ugly', 'other')),
+  note text not null default '' check (length(note) <= 300),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists credit_returns_user_idx on public.credit_returns (user_id, created_at desc);
+
+alter table public.credit_returns enable row level security;
+revoke all on public.credit_returns from anon, authenticated;
+grant select on public.credit_returns to authenticated;
+
+drop policy if exists "select_own_credit_returns" on public.credit_returns;
+create policy "select_own_credit_returns" on public.credit_returns
+  for select using (auth.uid() = user_id);
+
+create or replace function public.return_credits(
+  p_user_id uuid,
+  p_transaction_id uuid,
+  p_month_cap integer,
+  p_minutes integer,
+  p_often numeric,
+  p_reason text,
+  p_note text
+)
+returns table (outcome text, credits integer, left_this_month integer)
+language plpgsql
+security definer
+set search_path = public
+as $$
+#variable_conflict use_column
+declare
+  v_paid public.credit_transactions%rowtype;
+  v_month timestamptz := date_trunc('month', now() at time zone 'utc') at time zone 'utc';
+  v_back integer;
+  v_returned integer;
+  v_times integer;
+  v_made integer;
+begin
+  -- The account's own balance row first: everything below is read after it is held.
+  perform 1 from public.user_credits c where c.user_id = p_user_id for update;
+  if not found then
+    return query select 'not_found'::text, 0, 0; return;
+  end if;
+
+  select coalesce(sum(r.credits), 0), count(*) into v_returned, v_times
+    from public.credit_returns r where r.user_id = p_user_id and r.created_at >= v_month;
+
+  select * into v_paid from public.credit_transactions t
+   where t.id = p_transaction_id and t.user_id = p_user_id and t.amount < 0
+     and t.description = 'AI usage (settled at real cost)';
+  if not found then
+    return query select 'not_found'::text, 0, greatest(p_month_cap - v_returned, 0); return;
+  end if;
+  if exists (select 1 from public.credit_returns r where r.transaction_id = p_transaction_id) then
+    return query select 'already'::text, 0, greatest(p_month_cap - v_returned, 0); return;
+  end if;
+  if v_paid.created_at < now() - make_interval(mins => p_minutes) then
+    return query select 'late'::text, 0, greatest(p_month_cap - v_returned, 0); return;
+  end if;
+  v_back := least(-v_paid.amount, p_month_cap - v_returned);
+  if v_back <= 0 then
+    return query select 'limit'::text, 0, 0; return;
+  end if;
+  select count(*) into v_made from public.credit_transactions t
+   where t.user_id = p_user_id and t.created_at >= v_month and t.amount < 0
+     and t.description = 'AI usage (settled at real cost)';
+  -- The first five are anybody's; after them, whoever returns most of what they make is not returning results.
+  if v_times >= 5 and (v_times + 1)::numeric / greatest(v_made, 1) > p_often then
+    return query select 'often'::text, 0, greatest(p_month_cap - v_returned, 0); return;
+  end if;
+
+  insert into public.credit_returns (user_id, transaction_id, feature, credits, reason, note)
+    values (p_user_id, p_transaction_id, v_paid.action_type, v_back, p_reason, left(coalesce(p_note, ''), 300));
+  update public.user_credits c
+    set credits_remaining = c.credits_remaining + v_back, updated_at = now()
+    where c.user_id = p_user_id;
+  insert into public.credit_transactions (user_id, amount, action_type, description)
+    values (p_user_id, v_back, 'credit_return', 'Returned: the result was no good');
+  return query select 'returned'::text, v_back, greatest(p_month_cap - v_returned - v_back, 0);
+end;
+$$;
+
+revoke all on function public.return_credits(uuid, uuid, integer, integer, numeric, text, text) from public, anon, authenticated;
+grant execute on function public.return_credits(uuid, uuid, integer, integer, numeric, text, text) to service_role;
+
 commit;
 
 -- Ο ΕΛΕΓΧΟΣ: μία γραμμή ανά migration.
@@ -1288,4 +1637,8 @@ union all select 21 as n, '20270102030000_user_translations.sql' as migration, c
 union all select 22 as n, '20270103000000_footage.sql' as migration, case when to_regclass('public.footage_takes') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 23 as n, '20270104000000_meeting_lines.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'meetings' and column_name = 'lines') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 24 as n, '20270105000000_skills_write.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'user_skills' and column_name = 'versions') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 25 as n, '20270106000000_telegram_talk.sql' as migration, case when to_regclass('public.telegram_asks') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'telegram_links' and column_name = 'daily_credits') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 26 as n, '20270107000000_billing_problems.sql' as migration, case when to_regclass('public.billing_problems') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 27 as n, '20270108000000_business_profile.sql' as migration, case when to_regclass('public.business_profiles') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 28 as n, '20270109000000_credit_returns.sql' as migration, case when to_regclass('public.credit_returns') is not null and to_regprocedure('public.return_credits(uuid,uuid,integer,integer,numeric,text,text)') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
 order by n;

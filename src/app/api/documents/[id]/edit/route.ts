@@ -12,6 +12,7 @@ import { resolvePricingConfig } from "@/lib/billing/pricing-config";
 import { effectiveCreditPriceEurForAccount } from "@/lib/billing/credit-formula";
 import { releaseReservation, reserveCredits, settleReservation } from "@/lib/billing/reservations";
 import { resolveLanguage } from "@/lib/text/resolve-language";
+import { businessBlock } from "@/lib/business/store";
 import { memoryPromptFor } from "@/lib/memory/store";
 import { memoryActiveFor } from "@/lib/memory/memory-policy";
 import { htmlToBlocks } from "@/lib/pdf/blocks";
@@ -147,9 +148,10 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     // records nothing in memory, so it follows Chat's own switch on
     // /dashboard/ai-memory (a surface of its own would need a value the
     // database's chat_memory_surface_check does not allow).
-    const memoryBlock = memoryActiveFor({ surface: "chat", user, planLimit: plan?.capabilities.chatMemoryLimit ?? 0 })
+    // What they wrote on «Η επιχείρησή μου» is not memory: it is there whether or not memory is on (lib/business/store.ts).
+    const memoryBlock = (memoryActiveFor({ surface: "chat", user, planLimit: plan?.capabilities.chatMemoryLimit ?? 0 })
       ? await memoryPromptFor(supabase, user.id, plan?.capabilities.chatMemoryLimit ?? 0)
-      : "";
+      : "") + (await businessBlock(supabase, user.id));
 
     let nextTitle = title;
     let next: ReturnType<typeof keepOnlyBlock> = null;

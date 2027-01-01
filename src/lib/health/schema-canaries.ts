@@ -694,6 +694,12 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     breaks: "a refunded or lost-dispute credit pack keeps its credits on the balance",
   },
   {
+    kind: "function",
+    fn: "telegram_spend",
+    migration: "20270106000000_telegram_talk.sql",
+    breaks: "what is spent in Telegram is not counted for the day, so the limit its person set there stops nothing",
+  },
+  {
     // Without the FUNCTION, nothing is ever added to the business's own
     // network — extraction is best-effort, never allowed to fail the chat
     // itself (lib/chat/memory.ts), the same shape memory_record above is
@@ -904,5 +910,36 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     column: "versions",
     migration: "20270105000000_skills_write.sql",
     breaks: "a skill is drafted and shown and «Κράτα τη» answers that it did not work: the table still refuses every write",
+  },
+  {
+    kind: "column",
+    table: "telegram_links",
+    column: "daily_credits",
+    migration: "20270106000000_telegram_talk.sql",
+    breaks: "the Telegram bot answers nothing: it stops before the first message it cannot mark as answered, and the Connect page shows the chat without its limit",
+  },
+  {
+    kind: "table",
+    table: "billing_problems",
+    migration: "20270107000000_billing_problems.sql",
+    breaks: "a payment that failed is Stripe's alone again: it is not tried at ten in the morning, nobody is told by IONEXA, and nothing is paused",
+  },
+  {
+    kind: "table",
+    table: "business_profiles",
+    migration: "20270108000000_business_profile.sql",
+    breaks: "«Η επιχείρησή μου» opens and says that it cannot keep anything: no tool learns the prices and the hours, and there is no card",
+  },
+  {
+    kind: "table",
+    table: "credit_returns",
+    migration: "20270109000000_credit_returns.sql",
+    breaks: "«Δεν μου κάνει» is offered beside what was spent and answers that it is not ready yet; nobody's credits go back",
+  },
+  {
+    kind: "function",
+    fn: "return_credits",
+    migration: "20270109000000_credit_returns.sql",
+    breaks: "«Δεν μου κάνει» answers that it is not ready yet: the limits and the return are this one function",
   },
 ];

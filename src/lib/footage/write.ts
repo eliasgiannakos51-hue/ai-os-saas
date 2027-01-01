@@ -1,6 +1,7 @@
 import "server-only";
 import type { User } from "@supabase/supabase-js";
 import { runCompletion } from "@/lib/ai/providers/complete";
+import { AI_TRUNCATED_STOP_REASON } from "@/lib/ai/providers/types";
 import { chargedStep, type ChargedStep } from "@/lib/billing/charged-step";
 import type { Picture } from "@/lib/images/picture-pixels";
 import { mergeChange, readPlan, type Look, type Plan, type Ratio, type Scene } from "@/lib/footage/plan";
@@ -55,6 +56,8 @@ export async function writeFootage(p: { user: User; kind: "video" | "film"; said
       );
       if (!outcome.ok) return { ok: false, kind: outcome.kind === "aborted" ? "aborted" : "provider", detail: `${outcome.kind}: ${outcome.detail}` };
       costs.record("generation", outcome.usage, outcome.reportedModel || outcome.model);
+      // Cut at the ceiling, its last scenes are missing and the rest would pass for the whole of it.
+      if (outcome.stopReason === AI_TRUNCATED_STOP_REASON) return { ok: false, kind: "unusable", detail: "cut at max_tokens" };
       const answer = outcome.toolCalls.find((c) => c.name === tool.name)?.input as Record<string, unknown> | undefined;
       const refused = typeof answer?.refused === "string" ? answer.refused.trim().slice(0, 400) : "";
       if (refused) return { ok: true, value: { ok: false, refused } };
@@ -101,6 +104,7 @@ export async function changeFootage(p: { user: User; plan: Plan; said: string; o
       );
       if (!outcome.ok) return { ok: false, kind: outcome.kind === "aborted" ? "aborted" : "provider", detail: `${outcome.kind}: ${outcome.detail}` };
       costs.record("edit", outcome.usage, outcome.reportedModel || outcome.model);
+      if (outcome.stopReason === AI_TRUNCATED_STOP_REASON) return { ok: false, kind: "unusable", detail: "cut at max_tokens" };
       const answer = outcome.toolCalls.find((c) => c.name === CHANGE_TOOL.name)?.input as Record<string, unknown> | undefined;
       const refused = typeof answer?.refused === "string" ? answer.refused.trim().slice(0, 400) : "";
       if (refused) return { ok: true, value: { ok: false, refused } };

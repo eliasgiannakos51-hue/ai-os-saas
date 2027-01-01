@@ -222,9 +222,9 @@ export function FilmStage({ prices, initialList, initialId = null }: { prices: F
   const shotTools = scene && plan && shown !== "script" && (
     <div className="image-toolbox max-w-none justify-start" role="toolbar" aria-label={scene.title} data-testid="film-toolbox">
       <span className="w-full text-body"><span className="font-medium text-foreground">{scene.title}</span>{scene.says && <span dir="auto" className="text-muted">{` · «${scene.says}»`}</span>}</span>
-      {choice("angle", tOld("angle"), scene.angle ?? "", [["", t("asWritten")], ...ANGLES.map((a) => [a, angles[a]] as [string, string])], (v) => set(scene, { angle: (v || null) as Scene["angle"] }))}
+      {choice("angle", tOld("cameraAngle"), scene.angle ?? "", [["", t("asWritten")], ...ANGLES.map((a) => [a, angles[a]] as [string, string])], (v) => set(scene, { angle: (v || null) as Scene["angle"] }))}
       {choice("light", tOld("light"), scene.light ?? "", [["", t("asWritten")], ...LIGHTS.map((a) => [a, lights[a]] as [string, string])], (v) => set(scene, { light: (v || null) as Scene["light"] }))}
-      {choice("move", tOld("move"), scene.move ?? "", [["", t("asWritten")], ...MOVES.map((a) => [a, moves[a]] as [string, string])], (v) => set(scene, { move: (v || null) as Scene["move"] }))}
+      {choice("move", tOld("cameraMove"), scene.move ?? "", [["", t("asWritten")], ...MOVES.map((a) => [a, moves[a]] as [string, string])], (v) => set(scene, { move: (v || null) as Scene["move"] }))}
       <button type="button" disabled={busy !== null || prices.picture === null || f.stateFor(scene).busy !== null} onClick={() => f.shoot("picture", [scene.id], prices.picture ?? 0)} data-testid="film-redraw" className={OPTION}>{t("drawAgain", { price: creditsText(prices.picture) })}</button>
       {reached >= 3 && f.stateFor(scene).picture && <button type="button" disabled={busy !== null || prices.clips === null || f.stateFor(scene).busy !== null} onClick={() => { const cost = clipPrice(scene); f.withConfirm(cost, async () => { await f.edit({ what: "settings", budget: Math.max(plan.budget ?? 0, project!.spent + cost + (shooting ? left : 0)) }); void f.call(`/api/footage/${project!.id}/shoot`, { what: "clip", scenes: [scene.id], credits: cost }, { what: "shoot" }); }); }} data-testid="film-reshoot" className={OPTION}>{t("filmAgain", { price: creditsText(clipPrice(scene)) })}</button>}
     </div>
@@ -341,7 +341,7 @@ export function FilmStage({ prices, initialList, initialId = null }: { prices: F
             <thead><tr className="text-muted"><th className="py-2 text-start font-medium">{t("length")}</th><th className="py-2 text-start font-medium">{t("film.shots")}</th><th className="py-2 text-end font-medium">{t("film.credits")}</th></tr></thead>
             <tbody>
               {[1, 10, 60, 180].map((m) => (
-                <tr key={m} className="border-t border-divider">
+                <tr key={m} className="film-cost">
                   <td className="py-2 text-foreground">{m < 60 ? t("minutes", { count: m }) : t("hours", { count: m / 60 })}</td>
                   <td className="py-2 text-body">{t("film.about", { count: Math.round((m * 60) / 12) })}</td>
                   <td className="py-2 text-end text-body">{whole(1) === null ? "–" : t("credits", { count: m <= 10 ? whole(m)! : whole(10)! * (m / 10) })}{m > 10 && <span className="block text-xs text-muted">{t("film.tooLong")}</span>}</td>

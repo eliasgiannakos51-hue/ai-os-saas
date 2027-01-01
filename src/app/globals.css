@@ -636,6 +636,7 @@ body {
     text-underline-offset: 0.3em;
     text-decoration-thickness: 1px;
   }
+  .film-cost { border-top: 1px solid rgb(var(--divider)); } /* a line of what a film comes to */
   .film-person { /* .cast: somebody, or somewhere, in the film */
     @apply flex w-full items-center gap-3 rounded-card bg-panel p-3 text-start transition-colors duration-150 hover:bg-panel-hover aria-pressed:ring-2 aria-pressed:ring-foreground;
     border: 1px solid rgb(var(--divider));

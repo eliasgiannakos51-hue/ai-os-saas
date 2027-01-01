@@ -5,6 +5,7 @@ import { stateOf } from "@/lib/footage/plan";
 import { TAKE_COLUMNS, ask, clipCredits, clipsReady, footageGate, pictureCredits, planOf, round, show, type ProjectRow, type TakeRow, type Wanted } from "@/lib/footage/make";
 import { UUID, refuse } from "@/lib/images/image-access";
 import { logApiError } from "@/lib/log-error";
+import { checkRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300; // @function-limit 300
@@ -30,6 +31,8 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   const what = body?.what === "clip" ? "clip" : body?.what === "picture" ? "picture" : null;
   const ids = Array.isArray(body?.scenes) ? [...new Set(body.scenes.filter((x): x is string => typeof x === "string"))] : [];
   if (!what || ids.length === 0) return refuse("invalid_body", 400);
+  const { allowed } = await checkRateLimit({ scope: "footage_shoot", identifier: user.id, maxAttempts: 200, windowMinutes: 60 });
+  if (!allowed) return refuse("rate_limited", 429);
   const gate = await footageGate(user);
   if (gate instanceof NextResponse) return gate;
   const perPicture = pictureCredits(gate);

@@ -8,6 +8,7 @@ import { writeFootage } from "@/lib/footage/write";
 import { refuse, removePictures, storePicture } from "@/lib/images/image-access";
 import { readReferences } from "@/lib/images/make-picture";
 import { logApiError } from "@/lib/log-error";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { resolveLanguage } from "@/lib/text/resolve-language";
 import { SUPPORTED_LOCALES } from "@/i18n/constants";
 import { workSignal } from "@/lib/work/stop";
@@ -62,6 +63,8 @@ export async function POST(request: Request) {
   if (said.length > MAX_SAID) return refuse("too_long", 400, { limit: MAX_SAID });
   const seconds = film ? 60 * Number(body.minutes) : Number(body.seconds);
   if (film ? !(FILM_MINUTES as readonly number[]).includes(Number(body.minutes)) : !Number.isInteger(seconds) || seconds < MIN_SCENE_SECONDS || seconds > MAX_VIDEO_LENGTH) return refuse("invalid_body", 400);
+  const { allowed } = await checkRateLimit({ scope: "footage_new", identifier: user.id, maxAttempts: 40, windowMinutes: 60 });
+  if (!allowed) return refuse("rate_limited", 429);
   const gate = await footageGate(user);
   if (gate instanceof NextResponse) return gate;
   if (pictureCredits(gate) === null) return refuse("not_configured", 503);

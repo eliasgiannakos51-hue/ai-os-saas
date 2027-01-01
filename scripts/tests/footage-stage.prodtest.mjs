@@ -19,7 +19,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import sharp from "sharp";
 import { loadTs } from "./load-ts.mjs";
-import { DESKTOP, MOCK_USER, PHONE, scorer, startStage, until } from "./lib/stage-app.mjs";
+import { DESKTOP, PHONE, scorer, startStage, until } from "./lib/stage-app.mjs";
 
 const run = promisify(execFile);
 const { check, done } = scorer();
@@ -212,7 +212,7 @@ try {
     hold = true;
     await press(page.locator(`[data-testid="${primary}"]:visible`).first());
     await agree();
-    await until(async () => takes("clip", "working").length === 4, 30_000);
+    await until(async () => takes("clip", "working").length === 4 && calls.filter((c) => c.model === "flux-3.1-video").length === 4, 30_000);
     const films = calls.filter((c) => c.model === "flux-3.1-video");
     check("four clips asked for, each beginning as its own picture, for its seconds", films.length === 4 && films.every((c) => c.body.start_frame?.length > 500 && c.body.mode === "fast" && c.body.resolution === "hd" && c.body.aspect_ratio === "9:16" && c.body.safety_tolerance === 2) && films.map((c) => c.body.duration).sort().join() === "7,7,8,8", films.map((c) => [c.body.duration, c.body.mode, c.body.aspect_ratio]));
     await p.shot(`video-stage-filming-${device.label}`);
@@ -349,6 +349,23 @@ try {
     const shots = calls.slice(4);
     check("every shot is drawn with the pictures of who is in it and where", shots.length === 5 && shots.every((c) => (c.body.images ?? []).length >= 2), shots.map((c) => (c.body.images ?? []).length));
     await ready("Εγκρίνω");
+    // One shot, by hand: another angle is another picture of it, and of it alone.
+    await press(page.locator('[data-testid="film-shot"][data-value="s2"]'));
+    const tools = await page.getByTestId("film-toolbox").innerText();
+    check("a shot chosen: its angle, its light and its camera, in words", /Γωνία κάμερας/.test(tools) && /Φωτισμός/.test(tools) && /Κίνηση κάμερας/.test(tools) && !/dashboard\./.test(tools), tools);
+    await page.getByTestId("film-pick-angle").selectOption("low");
+    await until(async () => store.footage_projects[0].plan.scenes[1].rev === 2);
+    await ready("Σχεδίασε 1");
+    await p.shot(`film-stage-shot-${device.label}`);
+    await press(button());
+    await until(async () => takes("picture").length === 10, 30_000);
+    check("another angle is drawn again, and no other shot is", /looking up/.test(calls.at(-1).prompt) && calls.length === 10);
+    await ready("Εγκρίνω");
+    await page.getByTestId("film-pick-move").selectOption("pan");
+    await until(async () => store.footage_projects[0].plan.scenes[1].rev === 3);
+    await page.waitForTimeout(1500);
+    check("another movement of the camera keeps the picture", calls.length === 10 && (await button().innerText()).includes("Εγκρίνω"), await button().innerText());
+    await press(page.locator('[data-testid="film-shot"][data-value="s2"][aria-pressed="true"]'));
     await press(button());
     await ready("Ξεκίνα το γύρισμα");
     const price = Number((await button().innerText()).match(/(\d[\d.]*) credits/)?.[1].replace(/\./g, ""));
@@ -434,5 +451,5 @@ try {
   await app.close();
   provider.close();
 }
-void MOCK_USER;
-process.exit(done() > 0 ? 1 : 0);
+const failed = done();
+process.exit(failed > 0 ? 1 : 0);

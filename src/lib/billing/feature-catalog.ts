@@ -1438,7 +1438,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     group: "make",
     minPlan: "starter",
     pages: ["video-studio"],
-    routes: ["video/compose", "footage", "footage/[id]", "footage/[id]/change", "footage/[id]/shoot"],
+    routes: ["video/compose", "footage", "footage/[id]", "footage/[id]/change", "footage/[id]/shoot", "webhooks/footage", "cron/footage"],
     charges: true,
     notSold: "Built 2026-12-19 without a video provider (motion graphics from a storyboard, drawn and recorded in the browser), behind the switch 'video-tool'; filmed scene by scene since 2027-01-03 (FLUX 3.1 Video, src/lib/footage), behind 'video-stage'. Kept out of the price table until the owner opens it and decides what the row says.",
     enforcedIn: "src/app/dashboard/video-studio/page.tsx",

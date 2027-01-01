@@ -7,6 +7,7 @@ import { MAX_SAID } from "@/lib/footage/words";
 import { changeFootage } from "@/lib/footage/write";
 import { UUID, refuse } from "@/lib/images/image-access";
 import { logApiError } from "@/lib/log-error";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { resolveLanguage } from "@/lib/text/resolve-language";
 import { SUPPORTED_LOCALES } from "@/i18n/constants";
 import { workSignal } from "@/lib/work/stop";
@@ -37,6 +38,8 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   if (said.length > MAX_SAID) return refuse("too_long", 400, { limit: MAX_SAID });
   const only = typeof body?.scene === "string" ? (plan.scenes.find((s) => s.id === body.scene) ?? null) : null;
   if (typeof body?.scene === "string" && !only) return refuse("not_found", 404);
+  const { allowed } = await checkRateLimit({ scope: "footage_change", identifier: user.id, maxAttempts: 200, windowMinutes: 60 });
+  if (!allowed) return refuse("rate_limited", 429);
   const gate = await footageGate(user);
   if (gate instanceof NextResponse) return gate;
   const work = await workSignal(request, user);

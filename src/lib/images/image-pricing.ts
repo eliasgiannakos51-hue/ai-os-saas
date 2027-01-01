@@ -54,11 +54,9 @@ export function imageCreditsOnAccount(
   usd: number,
   plan: { slug?: string | null; price: number | "custom"; monthlyCredits: number | "custom" } | null,
   purchasedPackPriceEur: number | null,
-  config: PricingConfig = resolvePricingConfig(),
-  /** A clip is priced by this same formula under its own name (lib/footage/make.ts). */
-  feature: string = IMAGE_FEATURE
+  config: PricingConfig = resolvePricingConfig()
 ): number {
-  const margin = resolveMarginFor(feature, plan?.slug ?? null, config).margin;
+  const margin = resolveMarginFor(IMAGE_FEATURE, plan?.slug ?? null, config).margin;
   return creditsForRealCostOnAccount(usdToEur(usd, config), plan, purchasedPackPriceEur, config, margin);
 }
 

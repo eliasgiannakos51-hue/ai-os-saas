@@ -31,11 +31,10 @@ export function generateMetadata(): Promise<Metadata> {
 export default async function VideoStudioPage(props: { searchParams: Promise<{ record?: string; ask?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const [tool, stage] = await Promise.all([isFeatureOn("video-tool", user), isFeatureOn("video-stage", user)]);
-  if (tool) {
+  if (await isFeatureOn("video-tool", user)) {
+    const [stage, params] = await Promise.all([isFeatureOn("video-stage", user), props.searchParams]);
     const start = stage ? await footageStart(user, "video") : null;
     if (start) {
-      const params = await props.searchParams;
       return (
         <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
           <VideoStage prices={start.prices} initialList={start.list} initialId={readRequestedId(params.record)} initialText={readExampleParam(params.ask)} />

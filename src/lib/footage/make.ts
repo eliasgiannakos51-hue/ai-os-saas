@@ -5,6 +5,9 @@ import type { User } from "@supabase/supabase-js";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { recordAiCallForDailySpend, fingerprintRequest } from "@/lib/ai-circuit-breaker";
 import { CostAccumulator } from "@/lib/billing/cost-accumulator";
+import { creditsForRealCostOnAccount, usdToEur } from "@/lib/billing/credit-formula";
+import { resolveMarginFor } from "@/lib/billing/margin-policy";
+import { resolvePricingConfig } from "@/lib/billing/pricing-config";
 import { hasActiveBetaBypass } from "@/lib/beta";
 import { hasEnoughCredits } from "@/lib/billing/credits";
 import { releaseReservation, reserveCredits, settleReservation } from "@/lib/billing/reservations";
@@ -58,7 +61,11 @@ export const clipsReady = () => Boolean(bflKey());
 
 export type FootageGate = ImageGate;
 export const footageGate = (user: User) => imageGate(user);
-export const clipCredits = (gate: FootageGate, mode: ClipMode, size: ClipSize, seconds: number) => imageCreditsOnAccount(clipUsd(mode, size, seconds), gate.plan, gate.packPriceEur, undefined, CLIP_FEATURE);
+/** One clip on this account: the formula every other charge has (lib/images/image-pricing.ts says why), under its own name. */
+export function clipCredits(gate: FootageGate, mode: ClipMode, size: ClipSize, seconds: number): number {
+  const config = resolvePricingConfig();
+  return creditsForRealCostOnAccount(usdToEur(clipUsd(mode, size, seconds), config), gate.plan, gate.packPriceEur, config, resolveMarginFor(CLIP_FEATURE, gate.plan?.slug ?? null, config).margin);
+}
 /** One draft picture, on this account: null when no provider's key is set. */
 export function pictureCredits(gate: FootageGate): number | null {
   const steps = makeSteps("draft", pictureKeys());
@@ -250,8 +257,10 @@ async function look(user: User, gate: FootageGate, row: TakeRow): Promise<void> 
   if (!(await take(row.id, ["storing"], { status: "ready", path, provider_url: null, finished_at: new Date().toISOString() }))) return;
   const costs = new CostAccumulator();
   costs.recordExternal("generation", { provider: "black-forest-labs", usdCost: clipUsd(row.mode ?? "normal", row.size ?? "720p", row.seconds), units: row.seconds, unit: "second" });
+  const { isAdmin } = gate;
   const isBeta = await hasActiveBetaBypass(user);
-  const settled = await settleReservation({ userId: row.user_id, reservationId: row.reservation_id ?? "", feature: CLIP_FEATURE, costs, plan: gate.plan, bypassCharge: gate.isAdmin || isBeta, metadata: { project: row.project_id, scene: row.scene, seconds: row.seconds, size: row.size, mode: row.mode, model: CLIP_MODEL } });
+  const bypass = isAdmin || isBeta;
+  const settled = await settleReservation({ userId: row.user_id, reservationId: row.reservation_id ?? "", feature: CLIP_FEATURE, costs, plan: gate.plan, bypassCharge: bypass, metadata: { project: row.project_id, scene: row.scene, seconds: row.seconds, size: row.size, mode: row.mode, model: CLIP_MODEL } });
   if (settled.creditsCharged !== row.credits) await admin().from("footage_takes").update({ credits: settled.creditsCharged }).eq("id", row.id);
 }
 

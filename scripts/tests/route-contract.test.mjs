@@ -212,6 +212,11 @@ const askedNothing = routes.filter((f) => {
 // is built before this object exists and never reads it.
 // ---------------------------------------------------------------------
 const OUTSIDE_EVERY_POPULATION = {
+  "src/app/api/webhooks/footage/route.ts": {
+    has: ["bound:rate_limit"],
+    why:
+      "Black Forest Labs calls it when a clip is ready; no screen does. Identity is an HMAC of the take's id in the X-Webhook-Secret header, made and compared by isTheirCall() in lib/footage/make.ts, which the identity detector cannot see from this file. It reads nothing of the body and inserts nothing: it makes the server look at the take it already has, whose row it reads by the id that was signed. checkRateLimit with scope \"footage_webhook\" bounds it per take.",
+  },
   "src/app/api/iowork/device/poll/route.ts": {
     has: ["bound:rate_limit"],
     why:

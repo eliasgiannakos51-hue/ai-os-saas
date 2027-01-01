@@ -623,6 +623,10 @@ const NO_SESSION_BY_DESIGN = {
     "row already final, so a replayed answer cannot turn 'refused' into 'done'. " +
     "Rate-limited to 2400/hour per device.",
   "src/app/api/webhooks/stripe/route.ts": "authenticated by Stripe signature, not a cookie",
+  "src/app/api/webhooks/footage/route.ts":
+    "Black Forest Labs saying a clip is ready. Authenticated by what we gave them for that one take: an HMAC of its id under the service key, compared in constant time (lib/footage/make.ts isTheirCall); without it, 401 before anything is read. Nothing in the body is read either: it only makes the server look at the address it kept itself. Thirty in ten minutes per take.",
+  "src/app/api/cron/footage/route.ts":
+    "authenticated by CRON_SECRET (lib/cron-auth.ts), which fails CLOSED. It finishes the clips of videos and films whose page was closed: fetches each from the provider, keeps it in its owner's own folder and settles the hold that owner's press took, or gives the hold back. It reads no request body; suspended accounts are skipped.",
   "src/app/api/discord/interactions/route.ts":
     "Discord's Interactions Endpoint (the owner's Discord directive, 2026-11-05): " +
     "authenticated by verifyInteraction's Ed25519 signature over the timestamp plus " +

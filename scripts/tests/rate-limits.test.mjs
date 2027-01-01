@@ -273,6 +273,8 @@ console.log("== 6. which routes can reach a provider call, and what bounds them 
   // here for a reason that was read; anything else is a failure.
   const ALLOWED = new Map([
     [path.join("images", "[id]", "change"), "asks checkAiCallAllowed two calls down: paidPicture (lib/images/paid-picture.ts) begins with spendingAllowed (lib/images/image-access.ts), and nothing is made before it answers; scripts/tests/image-stage.test.mjs holds that order"],
+    ["footage", "the writing goes through chargedStep (lib/billing/charged-step.ts), which asks checkAiCallAllowed first, two calls down in lib/footage/write.ts; each picture and clip asks it again in lib/footage/make.ts (spendingAllowed)"],
+    [path.join("footage", "[id]", "change"), "the same two calls down: changeFootage in lib/footage/write.ts is a chargedStep"],
     ["cron/agent-batches", "cron: CRON_SECRET, fires on a schedule, not on demand"],
     ["cron/automation-flows", "cron: CRON_SECRET, fires on a schedule, not on demand; every AI box it runs passes checkAiCallAllowed in lib/automations/runner.ts"],
     ["jobs", "GET. imports reapJob for the stale-job sweep; makes no provider call itself"],

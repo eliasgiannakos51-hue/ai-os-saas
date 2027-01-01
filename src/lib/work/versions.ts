@@ -23,6 +23,7 @@ export const VERSION_TOOLS = {
   slides: { table: "ai_presentations", body: "slides" },
   posts: { table: "generated_posts", body: "posts" },
   research: { table: "research_reports", body: "sections" },
+  coding: { table: "code_sessions", body: "files" },
 } as const;
 export type VersionTool = keyof typeof VERSION_TOOLS;
 

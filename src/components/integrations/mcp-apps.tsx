@@ -31,12 +31,25 @@ type PlanState = {
   credits: number | null;
 };
 
-export function McpApps({ initialServers, cap }: { initialServers: McpServerSummary[]; cap: number }) {
+export function McpApps({ initialServers, cap, view = null, onServers, onSignIn }: {
+  initialServers: McpServerSummary[];
+  cap: number;
+  /** One part of it, inside the approved screen (components/integrations/connect-board.tsx): the form, or one app. None: all of it, as before. */
+  view?: { kind: "add" } | { kind: "server"; id: string } | null;
+  onServers?: (servers: McpServerSummary[]) => void;
+  /** An app that wants a sign-in and not a token: true when the person is on the way to it. */
+  onSignIn?: (name: string, url: string) => Promise<boolean>;
+}) {
   const t = useTranslations("dashboard.integrations.mcp");
   const router = useRouter();
   const { addToast } = useToast();
   const limitText = useLimitText();
-  const [servers, setServers] = useState(initialServers);
+  const [servers, setList] = useState(initialServers);
+  const setServers = (next: (list: McpServerSummary[]) => McpServerSummary[]) => {
+    const made = next(servers);
+    setList(made);
+    onServers?.(made);
+  };
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
   const [token, setToken] = useState("");
@@ -87,6 +100,7 @@ export function McpApps({ initialServers, cap }: { initialServers: McpServerSumm
       });
       const data = await res.json();
       if (!data.ok) {
+        if (data.code === "unauthorized" && !token.trim() && onSignIn && (await onSignIn(name.trim(), url.trim()))) return;
         addToast(say(data.code), "error");
         return;
       }
@@ -206,17 +220,18 @@ export function McpApps({ initialServers, cap }: { initialServers: McpServerSumm
     setPlans((p) => ({ ...p, [id]: undefined }));
   }
 
+  const drawn = view?.kind === "server" ? servers.filter((s) => s.id === view.id) : servers;
   return (
-    <section className="mt-8 space-y-4" data-testid="mcp-apps" aria-labelledby="mcp-title">
-      <div>
+    <section className={`space-y-4 ${view ? "" : "mt-8"}`} data-testid="mcp-apps" aria-labelledby={view ? undefined : "mcp-title"}>
+      {!view && <div>
         <h2 id="mcp-title" className="flex items-center gap-2 text-sm font-medium text-foreground">
           <Plug className="h-4 w-4" aria-hidden="true" />
           {t("title")}
         </h2>
         <p className="mt-1 text-xs leading-relaxed text-muted">{t("intro")}</p>
-      </div>
+      </div>}
 
-      <form onSubmit={add} className="surface-tight space-y-3" data-testid="mcp-add-form">
+      {view?.kind !== "server" && <form onSubmit={add} className="surface-tight space-y-3" data-testid="mcp-add-form">
         <label className="block text-xs text-muted">
           {t("nameLabel")}
           <input
@@ -265,17 +280,17 @@ export function McpApps({ initialServers, cap }: { initialServers: McpServerSumm
         >
           {adding ? t("adding") : t("add")}
         </button>
-      </form>
+      </form>}
 
-      {servers.length === 0 ? (
+      {view?.kind === "add" ? null : drawn.length === 0 ? (
         <p className="text-xs text-muted" data-testid="mcp-empty">{t("empty")}</p>
       ) : (
         <ul className="space-y-3">
-          {servers.map((server) => {
+          {drawn.map((server) => {
             const plan = plans[server.id];
             return (
               <li key={server.id} className="surface-tight space-y-3" data-testid="mcp-server">
-                <div className="flex flex-wrap items-start justify-between gap-2">
+                {!view && <div className="flex flex-wrap items-start justify-between gap-2">
                   <div className="min-w-0">
                     <p className="break-words text-sm font-medium text-foreground">{server.name}</p>
                     <p className="break-all text-[11px] text-muted">{server.host}</p>
@@ -308,16 +323,16 @@ export function McpApps({ initialServers, cap }: { initialServers: McpServerSumm
                       <Trash2 className="h-4 w-4" aria-hidden="true" />
                     </button>
                   </div>
-                </div>
+                </div>}
 
-                <ul className="flex flex-wrap gap-1.5" aria-label={t("toolsLabel")}>
+                {!view && <ul className="flex flex-wrap gap-1.5" aria-label={t("toolsLabel")}>
                   {server.tools.map((tool) => (
                     <li key={tool.name} className="rounded-item bg-panel-hover px-2 py-1 text-[11px] text-foreground" title={tool.description}>
                       {tool.name}
                       <span className="ms-1 text-muted">{tool.readOnly ? t("readOnly") : t("needsPress")}</span>
                     </li>
                   ))}
-                </ul>
+                </ul>}
 
                 <div className="flex gap-2">
                   <input
@@ -396,7 +411,7 @@ export function McpApps({ initialServers, cap }: { initialServers: McpServerSumm
           })}
         </ul>
       )}
-      <p className="text-[11px] text-muted">{t("limitNote", { cap })}</p>
+      {view?.kind !== "server" && <p className="text-[11px] text-muted">{t("limitNote", { cap })}</p>}
     </section>
   );
 }

@@ -559,8 +559,8 @@ const MUTANTS = [
   {
     name: "editor: the field is drawn twice, so opening work remounts it and puts the quick job's text back",
     file: EDITOR,
-    from: '{work && phoneView === "chat" && (',
-    to: '{field}{work && phoneView === "chat" && (',
+    from: '{work && !beside && phoneView === "chat" && (',
+    to: '{field}{work && !beside && phoneView === "chat" && (',
     expect: "drawn once, so it stays mounted",
   },
   {

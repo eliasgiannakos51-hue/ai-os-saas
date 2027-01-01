@@ -50,7 +50,10 @@ check("the table has a column for the ciphertext and none for a plaintext token"
 check("the store never logs a token: its errors go through safeErrorDetail", /logApiError\("mcp:decrypt", safeErrorDetail\(err\)/.test(store));
 check("the browser's type of a server has a flag for a token and no token", /hasToken: boolean;/.test(types) && !/\btoken\s*[:?]/.test(types.replace(/hasToken/g, "")));
 check("the store's summary carries hasToken, never the ciphertext", /hasToken: Boolean\(row\.auth_token_encrypted\)/.test(store) && !/auth_token_encrypted:/.test(store.slice(store.indexOf("function summarise"), store.indexOf("export async function listMcpServers"))));
-check("only getMcpServerForUse decrypts, and it is the only function that returns a token", (store.match(/decryptSecret\(/g) ?? []).length === 1 && /export async function getMcpServerForUse/.test(store));
+// Three places since 2027-01-02: the one that hands a token to a call, and two
+// that hand it to nobody: readKeep (what renews a sign-in) and the end of a
+// connection, which tells the app it is over.
+check("a token is decrypted in three places, and only getMcpServerForUse returns one", (store.match(/decryptSecret\(/g) ?? []).length === 3 && /\nfunction readKeep\([\s\S]{0,160}decryptSecret\(text, tokenContext\(userId, "mcp", "oauth"\)\)/.test(store) && /if \(keep\) await revokeAccess\(keep, [^;]*decryptSecret\([^;]*;/.test(store) && (store.match(/return \{[^}]*\btoken\b[^}]*\}/g) ?? []).length === 1 && /export async function getMcpServerForUse/.test(store));
 const usesToken = Object.entries(routes).filter(([, src]) => /found\.token/.test(src)).map(([k]) => k).sort();
 check("...and the token goes only to the three routes that call the app (refresh, run, call)", usesToken.join(",") === "call,refresh,run", usesToken.join(","));
 const responseBodies = (src) => [...src.matchAll(/NextResponse\.json\(([\s\S]*?)\);/g)].map((m) => m[1].replace(/"[^"]*"/g, '""'));
@@ -79,9 +82,11 @@ for (const [name, src] of Object.entries(routes)) {
 const exported = [...store.matchAll(/export async function (\w+)\(\s*([^)]*)\)/g)].map((m) => ({ name: m[1], params: m[2] }));
 check(`the store's functions were read (${exported.length})`, exported.length >= 6, exported.map((e) => e.name).join(", "));
 check("every store function takes the user id: none takes a row id alone", exported.every((e) => /\buserId\b|params: \{[\s\S]*userId/.test(e.params) || /params:/.test(e.params)), exported.filter((e) => !/\buserId\b/.test(e.params) && !/params:/.test(e.params)).map((e) => e.name).join(", "));
-const queries = store.split(/createAdminClient\(\)/).length - 1;
-const scoped = (store.match(/\.eq\("user_id", (userId|params\.userId)\)/g) ?? []).length;
-check(`every read, update and delete of a row is scoped by user_id (${scoped}: list, count, delete, save, get)`, scoped >= 5 && /insert\(\{\s*user_id: params\.userId/.test(store), `${queries} clients, ${scoped} scopes`);
+// EVERY ONE OF THEM, not five of them: with nine queries in the file a count of five still
+// passed when the list lost its owner (found 2027-01-02 by the suite's own mutation).
+const queries = store.split(/\.from\("mcp_servers"\)/).slice(1).map((rest) => rest.slice(0, rest.indexOf(";")));
+const loose = queries.filter((q) => !/\.insert\(\{\s*user_id: params\.userId/.test(q) && !/\.eq\("user_id", (?:params\.)?userId\)/.test(q));
+check(`every read, update and delete of a row is scoped by user_id (${queries.length} queries)`, queries.length >= 8 && loose.length === 0, loose.map((q) => q.slice(0, 90)).join("\n        "));
 check("a row is fetched by id AND user together, never by id alone",
   (store.match(/\.eq\("id", id\)\s*\.eq\("user_id", userId\)/g) ?? []).length >= 3 && !/\.eq\("id", id\)\s*\.(maybeSingle|single|select)/.test(store));
 for (const [name, src] of Object.entries(routes)) {

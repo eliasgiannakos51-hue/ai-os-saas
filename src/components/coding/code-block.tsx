@@ -15,7 +15,7 @@ import { downloadTextFile, suggestedFileName } from "@/lib/coding/download";
 // forever. Here the code goes through React's normal text handling like
 // any other string, so a highlighting bug stays a highlighting bug.
 
-const CLASSES: Record<TokenKind, string> = {
+export const TOKEN_CLASSES: Record<TokenKind, string> = {
   plain: "text-foreground",
   comment: "text-muted italic",
   string: "text-success",
@@ -92,7 +92,7 @@ export function CodeBlock({
       <pre className="overflow-x-auto px-3 py-3 text-xs leading-relaxed">
         <code>
           {tokens.map((token, index) => (
-            <span key={index} className={CLASSES[token.kind]}>
+            <span key={index} className={TOKEN_CLASSES[token.kind]}>
               {token.text}
             </span>
           ))}

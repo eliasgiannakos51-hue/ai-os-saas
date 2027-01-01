@@ -160,7 +160,8 @@ export type ShellWork = {
    *  the spacer; the old shell, beside the title. */
   actions?: ReactNode;
   body: ReactNode;
-  mode?: { value: ShellMode; onChange: (next: ShellMode) => void };
+  /** `proLabel`: the second level's own name where the owner gave it one (Coding's «Workshop»). */
+  mode?: { value: ShellMode; onChange: (next: ShellMode) => void; proLabel?: string };
   /** The editor layout only: a tool's own control beside the title
    *  (Site's computer | phone). */
   controls?: ReactNode;
@@ -169,6 +170,10 @@ export type ShellWork = {
   status?: string | null;
   /** The editor layout only: the one white button. */
   primary?: ShellPrimary | null;
+  /** The editor layout only, on a computer: the conversation and the field stay
+   *  beside the work, on its left, instead of floating over it. Coding's
+   *  approved screen is this one (20-Coding.png). */
+  beside?: boolean;
   /** The editor layout only: the 288px settings panel on the right. While
    *  it is there the tool's `options` are not drawn in the field — the
    *  panel carries them (14-Image.png). Omit for no panel. */
@@ -185,7 +190,7 @@ export const ToolShell = forwardRef<ChatComposerHandle, Props>(function ToolShel
   // open to (read once in app/dashboard/layout.tsx). Everything below this
   // line is the shell every other reader has, untouched.
   if (editor) {
-    return <EditorShell ref={ref} {...props} modeSwitch={work?.mode ? <ShellModeSwitch value={work.mode.value} onChange={work.mode.onChange} /> : null} />;
+    return <EditorShell ref={ref} {...props} modeSwitch={work?.mode ? <ShellModeSwitch {...work.mode} /> : null} />;
   }
   const showEmpty = Boolean(empty) && turns.length === 0 && !work;
   return (
@@ -373,7 +378,7 @@ export const ToolShell = forwardRef<ChatComposerHandle, Props>(function ToolShel
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </button>
             <p className="min-w-0 flex-1 break-words px-1 text-sm font-medium text-foreground">{work.title}</p>
-            {work.mode && <ShellModeSwitch value={work.mode.value} onChange={work.mode.onChange} />}
+            {work.mode && <ShellModeSwitch {...work.mode} />}
             {work.actions}
             <button type="button" onClick={onCloseWork} aria-label={t("close")} data-testid="tool-shell-close" className={`${ACTION} hidden lg:inline-flex`}>
               <X className="h-4 w-4" aria-hidden="true" />
@@ -436,7 +441,7 @@ export function workIsBeside(): boolean {
  * background, which is the product's "selected" pair everywhere, and the
  * field's send stays the only filled button.
  */
-export function ShellModeSwitch({ value, onChange }: { value: ShellMode; onChange: (next: ShellMode) => void }) {
+export function ShellModeSwitch({ value, onChange, proLabel }: { value: ShellMode; onChange: (next: ShellMode) => void; proLabel?: string }) {
   const t = useTranslations("dashboard.toolShell");
   // BOTH KEYS WRITTEN OUT, not t(`mode.${mode}`). A template-literal key
   // is a key lib/i18n/message-slices.ts cannot see, which is what makes a
@@ -445,7 +450,7 @@ export function ShellModeSwitch({ value, onChange }: { value: ShellMode; onChang
   // message slicer sees them all»). Two levels, two literals.
   const modes: { mode: ShellMode; label: string }[] = [
     { mode: "simple", label: t("mode.simple") },
-    { mode: "pro", label: t("mode.pro") },
+    { mode: "pro", label: proLabel ?? t("mode.pro") },
   ];
   return (
     <div

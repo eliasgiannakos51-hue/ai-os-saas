@@ -2,7 +2,8 @@ import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logApiError } from "@/lib/log-error";
 import { encryptSecret, decryptSecret, tokenContext, safeErrorDetail } from "@/lib/integrations/crypto";
-import type { McpServerSummary, McpToolSummary } from "@/lib/mcp/types";
+import { renewAccess, revokeAccess, type OAuthKeep } from "@/lib/mcp/oauth";
+import type { McpServerSummary, McpToolSummary, McpUse } from "@/lib/mcp/types";
 
 /**
  * Apps connected by address, as the server keeps them. Every read and write
@@ -24,7 +25,19 @@ type Row = {
   tools_checked_at: string | null;
   status: "connected" | "error";
   created_at: string;
+  // 20270102010000_mcp_sign_in.sql: not there until it is run.
+  oauth_encrypted?: string | null;
+  activity?: unknown;
 };
+
+const KEPT_USES = 20;
+
+function readUses(raw: unknown): McpUse[] {
+  return (Array.isArray(raw) ? raw : []).flatMap((u) => {
+    const r = u as Partial<McpUse> | null;
+    return r && typeof r.at === "string" && typeof r.tool === "string" ? [{ at: r.at, tool: r.tool, ok: r.ok === true, pressed: r.pressed === true }] : [];
+  }).slice(0, KEPT_USES);
+}
 
 function summarise(row: Row): McpServerSummary {
   let host = "";
@@ -43,6 +56,8 @@ function summarise(row: Row): McpServerSummary {
     status: row.status,
     hasToken: Boolean(row.auth_token_encrypted),
     createdAt: row.created_at,
+    signedIn: Boolean(row.oauth_encrypted),
+    activity: readUses(row.activity),
   };
 }
 
@@ -75,6 +90,8 @@ export async function addMcpServer(params: {
   url: string;
   token: string | null;
   tools: McpToolSummary[];
+  /** With a sign-in: what keeps it alive. */
+  oauth?: OAuthKeep;
 }): Promise<{ ok: true; server: McpServerSummary } | { ok: false; reason: "duplicate" | "error" }> {
   const { data, error } = await createAdminClient()
     .from("mcp_servers")
@@ -86,6 +103,7 @@ export async function addMcpServer(params: {
       tools: params.tools,
       tools_checked_at: new Date().toISOString(),
       status: "connected",
+      ...(params.oauth ? { oauth_encrypted: keepText(params.userId, params.oauth) } : {}),
     })
     .select("*")
     .single();
@@ -97,7 +115,44 @@ export async function addMcpServer(params: {
   return { ok: true, server: summarise(data as Row) };
 }
 
+const keepText = (userId: string, keep: OAuthKeep) => encryptSecret(JSON.stringify(keep), tokenContext(userId, "mcp", "oauth"));
+
+function readKeep(userId: string, text: string | null | undefined): OAuthKeep | null {
+  if (!text) return null;
+  const keep = JSON.parse(decryptSecret(text, tokenContext(userId, "mcp", "oauth"))) as OAuthKeep;
+  return typeof keep?.clientId === "string" && typeof keep.tokenEndpoint === "string" ? keep : null;
+}
+
+/** Signed in to again: the same row, with the new access. */
+export async function reconnectMcpServer(userId: string, url: string, access: { token: string; oauth: OAuthKeep; tools: McpToolSummary[] }): Promise<boolean> {
+  const { data, error } = await createAdminClient()
+    .from("mcp_servers")
+    .update({ auth_token_encrypted: encryptSecret(access.token, tokenContext(userId, "mcp", "access")), oauth_encrypted: keepText(userId, access.oauth), tools: access.tools, tools_checked_at: new Date().toISOString(), status: "connected" })
+    .eq("user_id", userId)
+    .eq("url", url)
+    .select("id");
+  if (error) logApiError("mcp:reconnect", error, { userId });
+  return (data ?? []).length > 0;
+}
+
+/** One line for the person: what the app was asked. A write that fails is logged and stops nothing. */
+export async function recordMcpUse(userId: string, id: string, use: McpUse): Promise<void> {
+  const admin = createAdminClient();
+  const { data, error } = await admin.from("mcp_servers").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
+  if (error || !data || !("activity" in data)) return;
+  const { error: saveError } = await admin.from("mcp_servers").update({ activity: [use, ...readUses((data as Row).activity)].slice(0, KEPT_USES) }).eq("id", id).eq("user_id", userId);
+  if (saveError) logApiError("mcp:activity", saveError, { userId });
+}
+
 export async function deleteMcpServer(userId: string, id: string): Promise<boolean> {
+  // THE APP IS TOLD FIRST, while there is still something to tell it with. Our copy goes whatever it answers.
+  const { data: row } = await createAdminClient().from("mcp_servers").select("*").eq("id", id).eq("user_id", userId).maybeSingle();
+  try {
+    const keep = readKeep(userId, (row as Row | null)?.oauth_encrypted);
+    if (keep) await revokeAccess(keep, (row as Row).auth_token_encrypted ? decryptSecret((row as Row).auth_token_encrypted!, tokenContext(userId, "mcp", "access")) : null);
+  } catch (err) {
+    logApiError("mcp:revoke", safeErrorDetail(err), { userId });
+  }
   const { data, error } = await createAdminClient().from("mcp_servers").delete().eq("id", id).eq("user_id", userId).select("id");
   if (error) {
     logApiError("mcp:delete", error, { userId });
@@ -135,6 +190,24 @@ export async function getMcpServerForUse(
       logApiError("mcp:decrypt", safeErrorDetail(err), { userId });
       return { ok: false, reason: "undecryptable" };
     }
+  }
+  // ACCESS THAT IS RUNNING OUT IS RENEWED BEFORE IT IS USED. One the app will not
+  // renew is left as it is: the call that follows is refused by the app itself,
+  // and the screen asks for the sign-in again.
+  try {
+    const keep = readKeep(userId, row.oauth_encrypted);
+    if (keep?.expiresAt && keep.expiresAt < Date.now() + 60_000 && keep.refreshToken) {
+      const access = await renewAccess(keep);
+      token = access.accessToken;
+      const { error: saveError } = await createAdminClient()
+        .from("mcp_servers")
+        .update({ auth_token_encrypted: encryptSecret(access.accessToken, tokenContext(userId, "mcp", "access")), oauth_encrypted: keepText(userId, { ...keep, refreshToken: access.refreshToken, expiresAt: access.expiresAt }) })
+        .eq("id", id)
+        .eq("user_id", userId);
+      if (saveError) logApiError("mcp:renew", saveError, { userId });
+    }
+  } catch (err) {
+    logApiError("mcp:renew", safeErrorDetail(err), { userId });
   }
   return { ok: true, summary: summarise(row), token };
 }

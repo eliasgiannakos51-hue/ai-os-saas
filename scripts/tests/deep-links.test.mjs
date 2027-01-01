@@ -323,7 +323,7 @@ for (const l of favLinks) {
 // links now start from a variable (RecordsApi.base, components/app-builder/
 // app-runner.tsx), because the same form and list also talk to an app's
 // public address; the links themselves are all still there.
-const DEEP_LINK_FLOOR = 94; // 90 -> 94 on 2027-01-01: Posts, Research and Analyze open the document, the deck or the post they made. 87 -> 90 on 2026-12-31: the Assistant's rooms link to their tools. 86 -> 87 on 2026-12-30: the Assistant opens /dashboard/deep-research?brief= for a research request
+const DEEP_LINK_FLOOR = 95; // 94 -> 95 on 2027-01-02: Connect sends its tools' people to where an app is used. 90 -> 94 on 2027-01-01: Posts, Research and Analyze open the document, the deck or the post they made. 87 -> 90 on 2026-12-31: the Assistant's rooms link to their tools. 86 -> 87 on 2026-12-30: the Assistant opens /dashboard/deep-research?brief= for a research request
 reportBaseline("DEEP_LINK_FLOOR", DEEP_LINK_FLOOR, emitted.size);
 check(
   `the app was scanned for deep links (${emitted.size} distinct, over ${files.length} files)`,

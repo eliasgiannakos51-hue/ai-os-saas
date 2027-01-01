@@ -28,13 +28,14 @@ import { useCredits } from "@/components/credits/credits-context";
  */
 export function useCostEstimate(
   action: ActionProfileKey,
-  params: { inputChars: number; imageCount?: number }
+  params: { inputChars: number; imageCount?: number; model?: string }
 ) {
   const { accountCreditPriceEur, planSlug } = useCredits();
   const estimate = estimateForAction(
     action,
     {
-      model: WEBSITE_BUILDER_MODEL,
+      // The tool's own model where the person chooses one (Coding's «Power»).
+      model: params.model ?? WEBSITE_BUILDER_MODEL,
       inputChars: params.inputChars,
       imageCount: params.imageCount,
       planSlug,

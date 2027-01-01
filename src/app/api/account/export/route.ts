@@ -147,7 +147,8 @@ export async function GET() {
     if (await isFeatureOn("export-all", user)) {
       const [sites, games, apps, files] = await Promise.all([
         supabase.from("user_websites").select("name, html_content, pages").eq("user_id", user.id).limit(MAX_ROWS_PER_TABLE),
-        supabase.from("user_games").select("title, html").eq("user_id", user.id).limit(MAX_ROWS_PER_TABLE),
+        // `*`: its pictures (`art`) are in the file too, once 20270102000000_game_public.sql has run.
+        supabase.from("user_games").select("*").eq("user_id", user.id).limit(MAX_ROWS_PER_TABLE),
         supabase.from("rebuild_projects").select("title, html").eq("user_id", user.id).limit(MAX_ROWS_PER_TABLE),
         collectExportFiles(createAdminClient().storage, user.id),
       ]);

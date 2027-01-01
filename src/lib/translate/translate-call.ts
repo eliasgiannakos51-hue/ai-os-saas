@@ -13,6 +13,7 @@ import {
   translateBatches,
   translateEditMessage,
   translateEditSystemPrompt,
+  translateFileSystemPrompt,
   translateSystemPrompt,
   translateTextSystemPrompt,
   type TranslateStyle,
@@ -155,6 +156,12 @@ export async function translateTextPieces(params: {
   return translateWithSystem({ ...rest, system: translateTextSystemPrompt(params.target, style, glossary) });
 }
 
+/** The same calls, for the words of a file, some of them with marks (lib/translate/office.ts). */
+export async function translateMarkedPieces(params: { pieces: readonly { text: string }[]; target: string; style: TranslateStyle; glossary?: readonly string[]; costs: CostAccumulator; userId?: string; signal?: AbortSignal }): Promise<TranslateOutcome> {
+  const { style, glossary, pieces, ...rest } = params;
+  return translateWithSystem({ ...rest, pieces: pieces.map((p) => ({ text: p.text, kind: "plain" as const })), system: translateFileSystemPrompt(params.target, style, glossary) });
+}
+
 export type ParagraphEditOutcome = { ok: true; text: string } | { ok: false; kind: "aborted" | "provider" | "unusable"; detail: string };
 
 /** ONE paragraph, changed by an instruction (package 3) — one call, no batching. */
@@ -162,6 +169,8 @@ export async function translateParagraphEdit(params: {
   target: string;
   style: TranslateStyle;
   paragraph: string;
+  /** What the paragraph translates, where the screen has it. */
+  original?: string;
   instruction: string;
   glossary?: readonly string[];
   costs: CostAccumulator;
@@ -169,7 +178,7 @@ export async function translateParagraphEdit(params: {
   signal?: AbortSignal;
 }): Promise<ParagraphEditOutcome> {
   const system = translateEditSystemPrompt(params.target, params.style, params.glossary);
-  const message = translateEditMessage(params.target, params.paragraph, params.instruction);
+  const message = translateEditMessage(params.target, params.paragraph, params.instruction, params.original);
   let outcome: AiOutcome;
   try {
     outcome = await runCompletion(

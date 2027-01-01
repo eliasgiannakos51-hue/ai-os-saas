@@ -18,7 +18,7 @@ import { effectiveCreditPriceEurForAccount } from "@/lib/billing/credit-formula"
 import { releaseReservation, reserveCredits, settleReservation } from "@/lib/billing/reservations";
 import { runCompletion } from "@/lib/ai/providers/complete";
 import { callMcpTool, McpError } from "@/lib/mcp/client";
-import { getMcpServerForUse } from "@/lib/mcp/store";
+import { getMcpServerForUse, recordMcpUse } from "@/lib/mcp/store";
 import { buildPlanPrompt, PLAN_TOOL, PLAN_TOOL_NAME, readPlan } from "@/lib/mcp/plan";
 import { MCP_LIMITS } from "@/lib/mcp/types";
 import { workSignal } from "@/lib/work/stop";
@@ -142,9 +142,11 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
     if (!chosen.readOnly) return NextResponse.json({ ok: true, plan: chosen, needsApproval: true, creditsCharged: settlement.creditsCharged });
     try {
       const result = await callMcpTool(found.summary.url, found.token, chosen.tool, chosen.arguments);
+      await recordMcpUse(user.id, id, { at: new Date().toISOString(), tool: chosen.tool, pressed: false, ok: !result.isError });
       return NextResponse.json({ ok: true, plan: chosen, result, creditsCharged: settlement.creditsCharged });
     } catch (err) {
       const code = err instanceof McpError ? err.kind : "call_failed";
+      await recordMcpUse(user.id, id, { at: new Date().toISOString(), tool: chosen.tool, pressed: false, ok: false });
       if (!(err instanceof McpError)) logApiError("/api/mcp/run", err, { stage: "call" });
       return NextResponse.json({ ok: false, code, plan: chosen, creditsCharged: settlement.creditsCharged }, { status: 422 });
     }

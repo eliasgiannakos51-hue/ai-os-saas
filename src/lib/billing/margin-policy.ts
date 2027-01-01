@@ -323,6 +323,7 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   dataQuestion: "data_analysis",
   // V4 #20.
   codeAssist: "code_assist",
+  codeChange: "code_assist",
   // «Τα δικά μου», 2026-10-22: one question over the account's own rows.
   myStuffAsk: "my_stuff_ask",
   // Connect by address, 2026-10-26: the model call that turns a request

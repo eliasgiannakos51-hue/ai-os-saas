@@ -57,6 +57,8 @@
      shown on white, because that is what it will look like when it is
      published. It is the page's paper, not part of the app's palette. */
   --paper: 255 255 255;
+  /* A paragraph that is chosen on that page (docs/design/approved/06-Translate.png). */
+  --paper-lit: 253 240 204;
 
   /* Charts: shades of the text colour, never hues (the design has no
      accent colour to give a series). */
@@ -472,6 +474,10 @@ body {
   .code-panel-header {
     @apply flex items-center justify-between gap-2 border-b border-border px-3 py-2;
   }
+  /* A card that is closed is its header alone: no line under it. */
+  .code-panel-header:last-child {
+    border-bottom-width: 0;
+  }
   .code-action-button {
     @apply inline-flex min-h-[44px] items-center gap-1.5 rounded-item border border-border px-3 text-[11px] text-foreground hover:bg-panel-hover;
   }
@@ -548,6 +554,12 @@ body {
   }
   .doc-paper { /* .paper in docs/design/approved/src/11-Document.html: the page, centred, white, its ink */
     @apply mx-auto w-full max-w-[740px] flex-1 rounded-t-item bg-paper px-5 pb-10 pt-7 text-button-ink sm:px-[52px] sm:pt-9;
+  }
+  .paper-cell { /* a sheet's cell on its page (components/translate/pages.tsx): the line under each row */
+    border-bottom: 1px solid rgb(var(--button-ink) / 0.08);
+  }
+  .paper-piece { /* words of a page that can be pressed: the marker pen's own corner, as in docs/design/approved/06-Translate.png */
+    border-radius: 3px;
   }
   .editor-menu { /* «More» under the bar (components/shell/more-menu.tsx) */
     @apply absolute end-0 top-full z-30 mt-2 flex w-64 flex-col gap-0.5 rounded-card border border-border bg-panel p-1.5;

@@ -520,6 +520,9 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   // tracker (source = 'note'). ai_coding_requests stays registered too —
   // the import copied rows, it did not move them.
   { table: "code_sessions", label: "code_sessions", scope: "user_content" },
+  // Each text or file translated on the new screen: its words and every language's answer
+  // (20270102030000_user_translations.sql). The file itself is a user_files row.
+  { table: "user_translations", label: "translations", scope: "user_content" },
   // «Τα δικά μου» (2026-10-22): the question/answer history of its own
   // cross-tool search — not a copy of anything it reads, just this
   // tool's own session rows.

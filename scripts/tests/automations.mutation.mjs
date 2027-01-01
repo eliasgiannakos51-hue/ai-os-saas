@@ -213,7 +213,7 @@ const MUTANTS = [
   {
     name: "the shared bar stops drawing the switch, so a tool must make its own",
     file: SHELL,
-    from: "{work.mode && <ShellModeSwitch value={work.mode.value} onChange={work.mode.onChange} />}\n",
+    from: "{work.mode && <ShellModeSwitch {...work.mode} />}\n",
     to: "",
     expect: "the switch is declared and drawn by the shared shell",
   },

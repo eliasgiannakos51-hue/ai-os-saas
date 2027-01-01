@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { logApiError } from "@/lib/log-error";
+import { readStored, readTalk, toStored } from "@/lib/coding/stage";
+import { checkRateLimit } from "@/lib/rate-limit";
+import { SITTING_MINUTES, keepVersion } from "@/lib/work/versions";
 
 export const dynamic = "force-dynamic";
 
@@ -26,6 +29,50 @@ function refuse(code: string, status: number): NextResponse {
  * boundary — this is belt and suspenders, matching every other session
  * route in this codebase, e.g. api/images/[id]/route.ts).
  */
+/** One session with the files of its task (the switch "coding-stage"); `select("*")`, so it also opens before 20270102020000_code_project.sql is run. */
+export async function GET(_request: Request, props: { params: Promise<{ id: string }> }) {
+  const { id } = await props.params;
+  if (!UUID.test(id)) return refuse("not_found", 404);
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return refuse("not_signed_in", 401);
+  const { data, error } = await supabase.from("code_sessions").select("*").eq("id", id).eq("user_id", user.id).maybeSingle();
+  if (error) {
+    logApiError("/api/coding/sessions/[id]", error, { stage: "read" });
+    return refuse("failed", 500);
+  }
+  if (!data) return refuse("not_found", 404);
+  return NextResponse.json({ ok: true, session: { id, title: String(data.title ?? ""), files: data.files ?? null, talk: readTalk(data.talk) } });
+}
+
+/**
+ * THE FILES AS THE PERSON LEFT THEM: accepted, rejected, typed over. `keep` names
+ * a restore point to save first («Discard»); typing saves one a sitting.
+ */
+async function saveFiles(id: string, body: Record<string, unknown>): Promise<NextResponse> {
+  const files = readStored(body.files);
+  if (!files) return refuse("bad_files", 400);
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return refuse("not_signed_in", 401);
+  const { allowed } = await checkRateLimit({ scope: "coding_files", identifier: user.id, maxAttempts: 600, windowMinutes: 60 });
+  if (!allowed) return refuse("rate_limited", 429);
+  const { data: was, error: readError } = await supabase.from("code_sessions").select("id, title, files").eq("id", id).eq("user_id", user.id).maybeSingle();
+  if (readError) {
+    logApiError("/api/coding/sessions/[id]", readError, { stage: "files_read" });
+    return refuse("not_saved", 500);
+  }
+  if (!was) return refuse("not_found", 404);
+  const named = typeof body.keep === "string" ? body.keep : "";
+  if (named || body.hand === true) await keepVersion(supabase, { userId: user.id, tool: "coding", itemId: id, title: String(was.title ?? ""), content: was.files, note: named, ...(named ? {} : { everyMinutes: SITTING_MINUTES }) });
+  const { error } = await supabase.from("code_sessions").update({ files: toStored(files), ...(Array.isArray(body.talk) ? { talk: readTalk(body.talk) } : {}) }).eq("id", id).eq("user_id", user.id);
+  if (error) {
+    logApiError("/api/coding/sessions/[id]", error, { stage: "files" });
+    return refuse("not_saved", 500);
+  }
+  return NextResponse.json({ ok: true });
+}
+
 export async function PATCH(request: Request, props: { params: Promise<{ id: string }> }) {
   const { id } = await props.params;
   if (!UUID.test(id)) return refuse("not_found", 404);
@@ -35,6 +82,7 @@ export async function PATCH(request: Request, props: { params: Promise<{ id: str
   } catch {
     return refuse("invalid_body", 400);
   }
+  if (body.files !== undefined) return saveFiles(id, body);
   const title = typeof body.title === "string" ? body.title.trim() : "";
   if (!title || title.length > MAX_TITLE_CHARS) return refuse("invalid_title", 400);
 

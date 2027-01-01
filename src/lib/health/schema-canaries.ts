@@ -858,4 +858,31 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     migration: "20270101010000_assistant_task_url.sql",
     breaks: "an approved post still rings at its hour, but a press on the notification opens the Assistant's day instead of the post",
   },
+  {
+    kind: "column",
+    table: "user_games",
+    column: "public_slug",
+    migration: "20270102000000_game_public.sql",
+    breaks: "a game cannot be published at its own address and takes no picture of the person's own; making and playing it work as before",
+  },
+  {
+    kind: "column",
+    table: "mcp_servers",
+    column: "oauth_encrypted",
+    migration: "20270102010000_mcp_sign_in.sql",
+    breaks: "an app that is signed in to (Notion, Canva, Figma…) cannot be connected, and what each app was asked lately is not shown; an app with a pasted key works as before",
+  },
+  {
+    kind: "column",
+    table: "code_sessions",
+    column: "files",
+    migration: "20270102020000_code_project.sql",
+    breaks: "a task on the new Coding screen is not kept when the page closes, and the screen says so; the sessions of before open as they did",
+  },
+  {
+    kind: "table",
+    table: "user_translations",
+    migration: "20270102030000_user_translations.sql",
+    breaks: "a translation on the new Translate screen is made and downloaded as usual, and is not kept for another day; the screen says so",
+  },
 ];

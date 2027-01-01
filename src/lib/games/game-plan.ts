@@ -105,6 +105,13 @@ export const GAME_TOOL = {
   inputSchema: { type: "object" as const, properties: { html: { type: "string" } }, required: ["html"] },
 };
 
+/** One part of a game that is already written: the game changed there, and that part's words with it (the switch "games-stage"). */
+export const PART_TOOL = {
+  name: "write_game",
+  description: "The whole game as ONE complete HTML document, and the changed part's own text.",
+  inputSchema: { type: "object" as const, properties: { html: { type: "string" }, text: { type: "string" } }, required: ["html", "text"] },
+};
+
 export function planMessage(description: string, locale: string): string {
   return [
     `Plan this game. Write the title and every box in ${languageNameFor(locale)}.`,
@@ -143,14 +150,36 @@ const BUILD_RULES = [
   "Under 30,000 characters. The visible words in the language you are told.",
 ];
 
-export function buildMessage(plan: GamePlan, locale: string): string {
-  return [`Write this game. Visible words in ${languageNameFor(locale)}.`, ...BUILD_RULES.map((r) => `- ${r}`), "", "THE PLAN:", fence(planText(plan))].join("\n");
+const withRule = (art: string) => (art ? [`- ${art}`] : []);
+
+export function buildMessage(plan: GamePlan, locale: string, art = ""): string {
+  return [`Write this game. Visible words in ${languageNameFor(locale)}.`, ...BUILD_RULES.map((r) => `- ${r}`), ...withRule(art), "", "THE PLAN:", fence(planText(plan))].join("\n");
 }
 
-export function changeMessage(html: string, instruction: string, locale: string): string {
+/** ONE PART OF THE WRITTEN GAME, as its box says it, changed: the rest of the game stays as it is. */
+export function partMessage(plan: GamePlan, kind: GameBoxKind, html: string, instruction: string, locale: string, art = ""): string {
+  const now = plan.boxes.find((b) => b.kind === kind)?.text ?? "";
+  return [
+    `Change ONE part of this game as asked — its ${kind} — and return the WHOLE changed document, with that part's text rewritten to say what it is now (in ${languageNameFor(locale)}, at most ${MAX_BOX_CHARS} characters). Whatever does not belong to the ${kind} stays exactly as it is. Visible words in ${languageNameFor(locale)}.`,
+    ...BUILD_RULES.map((r) => `- ${r}`),
+    ...withRule(art),
+    "",
+    `THE ${kind.toUpperCase()} AS THEY ARE:`,
+    fence(now),
+    "",
+    "THE GAME:",
+    fence(html),
+    "",
+    "WHAT TO CHANGE:",
+    fence(instruction),
+  ].join("\n");
+}
+
+export function changeMessage(html: string, instruction: string, locale: string, art = ""): string {
   return [
     `Change this game as asked and return the WHOLE changed document. Change only what is asked; everything else stays exactly as it is. Visible words in ${languageNameFor(locale)}.`,
     ...BUILD_RULES.map((r) => `- ${r}`),
+    ...withRule(art),
     "",
     "THE GAME:",
     fence(html),

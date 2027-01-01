@@ -3,7 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { logApiError } from "@/lib/log-error";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { callMcpTool, McpError } from "@/lib/mcp/client";
-import { getMcpServerForUse } from "@/lib/mcp/store";
+import { getMcpServerForUse, recordMcpUse } from "@/lib/mcp/store";
 import { needsApproval } from "@/lib/mcp/plan";
 import { MCP_LIMITS } from "@/lib/mcp/types";
 
@@ -44,7 +44,12 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
       return NextResponse.json({ ok: false, code: "approval_required" }, { status: 409 });
     }
 
-    const result = await callMcpTool(found.summary.url, found.token, tool.name, args as Record<string, unknown>);
+    const use = { at: new Date().toISOString(), tool: tool.name, pressed: body.approved === true };
+    const result = await callMcpTool(found.summary.url, found.token, tool.name, args as Record<string, unknown>).catch(async (err) => {
+      await recordMcpUse(user.id, id, { ...use, ok: false });
+      throw err;
+    });
+    await recordMcpUse(user.id, id, { ...use, ok: !result.isError });
     return NextResponse.json({ ok: true, result });
   } catch (err) {
     if (err instanceof McpError) return NextResponse.json({ ok: false, code: err.kind }, { status: 422 });

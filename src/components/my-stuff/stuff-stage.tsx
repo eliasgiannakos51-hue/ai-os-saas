@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowLeft, AudioLines, ChevronDown, Clock, FileText, Film, FolderPlus, Globe, Languages, Link2, Megaphone, Presentation, Search, Share2, Sparkles, X } from "lucide-react";
+import { ArrowLeft, AudioLines, ChevronDown, Clock, FileText, Film, FolderPlus, Globe, Headphones, Languages, Link2, Megaphone, Presentation, Search, Share2, Sparkles, X } from "lucide-react";
 import { MoreMenu, type MoreItem } from "@/components/shell/more-menu";
 import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
@@ -42,7 +42,7 @@ type Known = Shown & { usedIn: LinkedEntity[]; madeFrom: { title: string; href: 
  * a press with its price on it. Nothing here writes to a tool: what is done to a thing is
  * done in its own tool, one press away.
  */
-export function StuffStage({ start, projects, askPrice, sendable, toVideo }: {
+export function StuffStage({ start, projects, askPrice, sendable, toVideo, listen = false }: {
   start: StuffStart;
   projects: readonly { id: string; name: string }[];
   /** About what a question costs; null when it costs this person nothing. */
@@ -50,6 +50,8 @@ export function StuffStage({ start, projects, askPrice, sendable, toVideo }: {
   /** Which tools «Send to…» may offer: the ones that are open to this person. */
   sendable: readonly SendTarget["id"][];
   toVideo: boolean;
+  /** «Άκου μια σύνοψη» (the switch "listen-doc", with the voices there). */
+  listen?: boolean;
 }) {
   const t = useTranslations("dashboard.stuff"), tOld = useTranslations("dashboard.myStuff"), tCredits = useTranslations("credits"), tShell = useTranslations("dashboard.toolShell");
   const locale = useLocale(), madeWith = useMadeWith(), { addToast } = useToast();
@@ -145,7 +147,7 @@ export function StuffStage({ start, projects, askPrice, sendable, toVideo }: {
 
         {open && (
           <aside aria-label={open.title || untitled} className="stuff-panel" data-testid="stuff-panel" data-key={open.key}>
-            <Panel key={open.key} item={open} project={s.inProjects[open.key]} made={madeWith(open.kind)} sendable={sendable} toVideo={toVideo} onBack={wide ? null : () => setChosen(null)} onChanged={s.refresh} toast={(text) => addToast(text, "error")} moreLabel={tShell("editor.more")} />
+            <Panel key={open.key} item={open} project={s.inProjects[open.key]} made={madeWith(open.kind)} sendable={sendable} toVideo={toVideo} listen={listen} onBack={wide ? null : () => setChosen(null)} onChanged={s.refresh} toast={(text) => addToast(text, "error")} moreLabel={tShell("editor.more")} />
           </aside>
         )}
         {history && (
@@ -195,8 +197,8 @@ function Row({ item, on, made, project, day, untitled, onPress }: { item: MyStuf
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
 
-function Panel({ item, project, made, sendable, toVideo, onBack, onChanged, toast, moreLabel }: { item: MyStuffItem; project: { id: string; name: string } | undefined; made: string; sendable: readonly SendTarget["id"][]; toVideo: boolean; onBack: (() => void) | null; onChanged: () => void; toast: (text: string) => void; moreLabel: string }) {
-  const t = useTranslations("dashboard.stuff"), tOld = useTranslations("dashboard.myStuff"), tNames = useTranslations("dashboard.tools.names");
+function Panel({ item, project, made, sendable, toVideo, listen, onBack, onChanged, toast, moreLabel }: { item: MyStuffItem; project: { id: string; name: string } | undefined; made: string; sendable: readonly SendTarget["id"][]; toVideo: boolean; listen: boolean; onBack: (() => void) | null; onChanged: () => void; toast: (text: string) => void; moreLabel: string }) {
+  const t = useTranslations("dashboard.stuff"), tOld = useTranslations("dashboard.myStuff"), tNames = useTranslations("dashboard.tools.names"), tListen = useTranslations("dashboard.speech");
   const locale = useLocale();
   const [known, setKnown] = useState<Known | null>(null);
   const [looking, setLooking] = useState(true);
@@ -222,7 +224,9 @@ function Panel({ item, project, made, sendable, toVideo, onBack, onChanged, toas
     window.location.assign(target.page);
   }
   const url = known?.preview?.as === "picture" ? known.preview.url : null;
+  const heard = table === "user_files" ? "file" : table === "user_documents" ? "document" : null;
   const sends: MoreItem[] = [
+    ...(listen && heard ? [{ id: "listen", label: tListen("listen"), icon: <Headphones className="h-4 w-4" aria-hidden="true" />, onSelect: () => window.location.assign(`/dashboard/audio?from=${heard}:${encodeURIComponent(item.id)}`), testId: "stuff-send-listen" }] : []),
     ...(toVideo && url && item.kind === "images" ? [{ id: "video", label: t("toVideo"), icon: <Film className="h-4 w-4" aria-hidden="true" />, onSelect: () => window.location.assign(`/dashboard/video-studio?photo=${encodeURIComponent(url)}`), testId: "stuff-send-video" }] : []),
     ...(WORDED.includes(item.kind) ? SEND_TARGETS.filter((x) => sendable.includes(x.id) && x.id !== (item.kind === "chat" || item.kind === "file" ? null : MADE_WITH[item.kind])).map((x) => { const Icon = SEND_ICON[x.id]; return { id: x.id, label: tNames(x.id), icon: <Icon className="h-4 w-4" aria-hidden="true" />, onSelect: () => void send(x), testId: `stuff-send-${x.id}` }; }) : []),
   ];

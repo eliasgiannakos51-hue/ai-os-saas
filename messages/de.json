@@ -7851,7 +7851,8 @@
         "voiceGone": "Eine dieser Stimmen gibt es nicht mehr. Wähle eine andere.",
         "unavailable": "Der Anbieter antwortet nicht. Nichts wurde berechnet.",
         "failed": "Etwas ging schief. Nichts ging verloren.",
-        "offline": "Keine Verbindung. Versuch es noch einmal."
+        "offline": "Keine Verbindung. Versuch es noch einmal.",
+        "noDocument": "Dieses Dokument gibt es nicht mehr oder es hat keinen lesbaren Text."
       },
       "avatar": {
         "heading": "Was soll dein Moderator sagen?",
@@ -7884,6 +7885,11 @@
         "underway": "Wird gefilmt · {done} / {count}",
         "download": "Video herunterladen",
         "facts": "{time} in {ratio}"
+      },
+      "listen": "Zusammenfassung anhören",
+      "from": {
+        "ask": "Sag mir das Wichtigste.",
+        "cut": "{title} (nur der Anfang)"
       }
     },
     "cut": {

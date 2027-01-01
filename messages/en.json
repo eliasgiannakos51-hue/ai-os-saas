@@ -7851,7 +7851,8 @@
         "voiceGone": "One of these voices is not available any more. Choose another.",
         "unavailable": "The maker is not answering. Nothing was charged.",
         "failed": "Something went wrong. Nothing was lost.",
-        "offline": "No connection. Try again."
+        "offline": "No connection. Try again.",
+        "noDocument": "That document is not there any more, or has no text that can be read."
       },
       "avatar": {
         "heading": "What should your presenter say?",
@@ -7884,6 +7885,11 @@
         "underway": "Filming · {done} / {count}",
         "download": "Download video",
         "facts": "{time} · {ratio}"
+      },
+      "listen": "Listen to a summary",
+      "from": {
+        "ask": "Tell me the most important things.",
+        "cut": "{title} (only its beginning)"
       }
     },
     "cut": {

@@ -19,6 +19,7 @@ import { ChosenBox, OPTION, ToolShell, type ShellTurn } from "@/components/shell
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { SequencePlayer } from "@/components/video/sequence-player";
 import { creditsForRealCostOnRate, needsLargeActionConfirmation, usdToEur } from "@/lib/billing/credit-formula";
+import { SOURCE_WORDS, type SourceSeen } from "@/lib/footage/source-words";
 import { estimateForAction } from "@/lib/billing/estimate";
 import { DEFAULTS } from "@/lib/billing/pricing-config";
 import { peaksOf, wavBytes } from "@/lib/audio/render";
@@ -56,7 +57,7 @@ type Sound = { key: string; bytes: Uint8Array<ArrayBuffer>; url: string; peaks: 
 /** Its shape, and not how loud it is: a quiet voice has one too. */
 const loudest = (peaks: number[]) => { const most = Math.max(...peaks, 0.01); return peaks.map((p) => p / most); };
 
-export function AudioStage({ rate, avatar: filmPrices = null, initialList, initialId = null }: { rate: SpeechRate; avatar?: TalkingPrices | null; initialList: { id: string; title: string; updatedAt: string }[]; initialId?: string | null }) {
+export function AudioStage({ rate, avatar: filmPrices = null, initialList, initialId = null, from: opened = null }: { /** A document of theirs to be said aloud in short (the switch "listen-doc"). */ from?: SourceSeen | null; rate: SpeechRate; avatar?: TalkingPrices | null; initialList: { id: string; title: string; updatedAt: string }[]; initialId?: string | null }) {
   const t = useTranslations("dashboard.speech");
   const tNames = useTranslations("dashboard.tools.names");
   const tImages = useTranslations("dashboard.images");
@@ -95,6 +96,9 @@ export function AudioStage({ rate, avatar: filmPrices = null, initialList, initi
   const [confirming, setConfirming] = useState<{ credits: number; go: () => void } | null>(null);
   const [length, setLength] = useState(0);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [from, setFrom] = useState(opened);
+  // What is usually wanted of it is already in the field, to be sent as it is or changed.
+  useEffect(() => { if (opened) composer.current?.setText(t("from.ask")); /* eslint-disable-next-line react-hooks/exhaustive-deps -- once, for the address it was opened with */ }, []);
 
   const say = (role: "user" | "tool", text: string) => { if (text) setTurns((all) => [...all, { id: `${role}${all.length}`, role, text }]); };
   const creditsText = (n: number) => t("credits", { count: n });
@@ -142,6 +146,7 @@ export function AudioStage({ rate, avatar: filmPrices = null, initialList, initi
     if (not) return not;
     switch (String(data?.code ?? "")) {
       case "too_short": return t("errors.tooShort");
+      case "no_document": return t("errors.noDocument");
       case "too_long": return t("errors.tooLong", { limit: Number(data?.limit ?? 0) });
       case "insufficient_credits": return t("errors.credits");
       case "rate_limited":
@@ -224,7 +229,7 @@ export function AudioStage({ rate, avatar: filmPrices = null, initialList, initi
   const askPrice = typing ? null
     : plan ? estimate("speechChange", speechChangeSystem("en", line).length + speechChangeMessage(plan, draft).length) + (line && spoken.has(line.id) ? speechPrice(Math.max(line.text.length, 80)) : 0)
       : exact && kind !== "podcast" ? null
-        : estimate("speechWrite", speechSystem({ kind: kind === "other" ? "voice" : kind, language: "en", seconds: kind === "podcast" ? minutes * 60 : seconds, style, names: ["Aaaa", "Bbbb"] }).length + askMessage(draft).length);
+        : estimate("speechWrite", speechSystem({ kind: kind === "other" ? "voice" : kind, language: "en", seconds: kind === "podcast" ? minutes * 60 : seconds, style, names: ["Aaaa", "Bbbb"] }).length + askMessage(draft).length + (from ? from.chars + SOURCE_WORDS : 0));
 
   async function speakAll() {
     if (!project) return;
@@ -265,7 +270,7 @@ export function AudioStage({ rate, avatar: filmPrices = null, initialList, initi
       return void call(`/api/speech/${project.id}/change`, { said: text, line: line?.id, again: Boolean(line && spoken.has(line.id)) }, "change").then((data) => { if (data) say("tool", data.unspoken ? `${String(data.reply ?? "")} ${refusal({ code: data.unspoken })}`.trim() : String(data.reply ?? "") || t("changed")); });
     }
     const speechKind: SpeechKind = kind === "other" ? "voice" : kind;
-    void call("/api/speech", { kind: speechKind, style, exact: exact && speechKind !== "podcast", ...(speechKind === "avatar" ? { avatar: who } : {}), said: text, seconds: speechKind === "podcast" ? minutes * 60 : seconds, voices: picked.filter((v): v is Voice => v !== null).map((v) => v.id) }, "write").then((data) => { if (data) { setChosen(null); say("tool", String(data.reply ?? "") || t("written")); } });
+    void call("/api/speech", { kind: speechKind, style, exact: exact && speechKind !== "podcast", ...(from && !exact ? { from: from.key } : {}), ...(speechKind === "avatar" ? { avatar: who } : {}), said: text, seconds: speechKind === "podcast" ? minutes * 60 : seconds, voices: picked.filter((v): v is Voice => v !== null).map((v) => v.id) }, "write").then((data) => { if (data) { setFrom(null); setChosen(null); say("tool", String(data.reply ?? "") || t("written")); } });
   }
   const name = project ? project.title.replace(/[^\p{L}\p{M}\p{N} _-]+/gu, "").trim().slice(0, 60) || "audio" : "audio";
   async function download() {
@@ -457,6 +462,7 @@ export function AudioStage({ rate, avatar: filmPrices = null, initialList, initi
       }}
       footer={
         <>
+          {from && !plan && <ChosenBox label={from.cut ? t("from.cut", { title: from.title }) : from.title} onClear={() => setFrom(null)} />}
           {line && plan && <ChosenBox label={typing ? t("wordsOf", { n: plan.lines.indexOf(line) + 1 }) : t("lineN", { n: plan.lines.indexOf(line) + 1 })} onClear={() => { if (typing) setTyping(false); else setChosen(null); }} />}
           {busy === null && askPrice !== null && <FieldCost text={tEstimate("approx", { count: askPrice })}><span className="text-xs text-muted">{creditsText(askPrice)}</span></FieldCost>}
           {confirming && <LargeActionConfirm credits={confirming.credits} onConfirm={() => { const { go } = confirming; setConfirming(null); go(); }} onCancel={() => setConfirming(null)} />}

@@ -7851,7 +7851,8 @@
         "voiceGone": "L’une de ces voix n’existe plus. Choisissez-en une autre.",
         "unavailable": "Le fournisseur ne répond pas. Rien n’a été débité.",
         "failed": "Un problème est survenu. Rien n’a été perdu.",
-        "offline": "Pas de connexion. Réessayez."
+        "offline": "Pas de connexion. Réessayez.",
+        "noDocument": "Ce document n’existe plus, ou n’a pas de texte lisible."
       },
       "avatar": {
         "heading": "Que doit dire votre présentateur ?",
@@ -7884,6 +7885,11 @@
         "underway": "En tournage · {done} / {count}",
         "download": "Télécharger la vidéo",
         "facts": "{time} en {ratio}"
+      },
+      "listen": "Écouter un résumé",
+      "from": {
+        "ask": "Dis-moi l’essentiel.",
+        "cut": "{title} (le début seulement)"
       }
     },
     "cut": {

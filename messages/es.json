@@ -7851,7 +7851,8 @@
         "voiceGone": "Una de estas voces ya no existe. Elige otra.",
         "unavailable": "El proveedor no responde. No se cobró nada.",
         "failed": "Algo salió mal. No se perdió nada.",
-        "offline": "Sin conexión. Inténtalo de nuevo."
+        "offline": "Sin conexión. Inténtalo de nuevo.",
+        "noDocument": "Ese documento ya no está, o no tiene texto que se pueda leer."
       },
       "avatar": {
         "heading": "¿Qué debe decir tu presentador?",
@@ -7884,6 +7885,11 @@
         "underway": "Filmando · {done} / {count}",
         "download": "Descargar el vídeo",
         "facts": "{time} en {ratio}"
+      },
+      "listen": "Escuchar un resumen",
+      "from": {
+        "ask": "Dime lo más importante.",
+        "cut": "{title} (solo el principio)"
       }
     },
     "cut": {

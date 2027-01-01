@@ -1,3 +1,4 @@
+import { canListen } from "@/lib/footage/source";
 import { pageTitle } from "@/lib/page-title";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
@@ -85,6 +86,7 @@ export default async function DocumentsPage(props: { searchParams?: Promise<{ re
           initialText={readExampleParam(searchParams?.ask)}
           stage={await isFeatureOn("document-stage", user)}
           client={await isFeatureOn("client-link", user)}
+          listen={await canListen(user)}
         />
       </div>
     );

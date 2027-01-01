@@ -7851,7 +7851,8 @@
         "voiceGone": "其中一个声音已经不可用，请另选一个。",
         "unavailable": "提供方没有响应，没有扣费。",
         "failed": "出了点问题，没有丢失任何内容。",
-        "offline": "没有网络，请重试。"
+        "offline": "没有网络，请重试。",
+        "noDocument": "该文档已不存在，或没有可读取的文字。"
       },
       "avatar": {
         "heading": "主持人要说什么？",
@@ -7884,6 +7885,11 @@
         "underway": "正在拍摄 · {done} / {count}",
         "download": "下载视频",
         "facts": "{time}，{ratio}"
+      },
+      "listen": "听摘要",
+      "from": {
+        "ask": "告诉我最重要的内容。",
+        "cut": "{title}（仅开头）"
       }
     },
     "cut": {

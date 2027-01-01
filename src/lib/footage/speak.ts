@@ -1,3 +1,4 @@
+import { speechMessage, type SpeechSource } from "@/lib/footage/source-words";
 import "server-only";
 import type { User } from "@supabase/supabase-js";
 import { runCompletion } from "@/lib/ai/providers/complete";
@@ -95,11 +96,11 @@ async function ask<T>(p: { user: User; action: "speechWrite" | "speechChange"; r
 }
 const text = (v: unknown, most: number) => (typeof v === "string" ? v.trim().slice(0, most) : "");
 
-export function writeSpeech(p: { user: User; kind: SpeechKind; said: string; language: string; seconds: number; style: SpeechStyle; voices: readonly Voice[]; signal?: AbortSignal }) {
+export function writeSpeech(p: { user: User; kind: SpeechKind; said: string; language: string; seconds: number; style: SpeechStyle; voices: readonly Voice[]; source?: SpeechSource | null; signal?: AbortSignal }) {
   return ask<{ title: string; reply: string; plan: SpeechPlan }>({
     user: p.user, action: "speechWrite", route: "/api/speech", tool: SPEECH_TOOL, signal: p.signal,
-    system: speechSystem({ ...p, names: p.voices.map((v) => v.name) }), message: askMessage(p.said), metadata: { kind: p.kind, seconds: p.seconds },
-    read: (a) => { const plan = readSpeech({ kind: p.kind, style: p.style, voices: p.voices, lines: a.lines }); return plan ? { plan, title: text(a.title, 120) || p.said.slice(0, 60), reply: text(a.reply, 400) } : null; },
+    system: speechSystem({ ...p, names: p.voices.map((v) => v.name) }), message: speechMessage(p.said, p.source ?? null), metadata: { kind: p.kind, seconds: p.seconds, document: Boolean(p.source) },
+    read: (a) => { const plan = readSpeech({ kind: p.kind, style: p.style, voices: p.voices, lines: a.lines }); return plan ? { plan, title: text(a.title, 120) || p.source?.title || p.said.slice(0, 60), reply: text(a.reply, 400) } : null; },
   });
 }
 export function changeSpeech(p: { user: User; plan: SpeechPlan; said: string; only: SpeechLine | null; language: string; signal?: AbortSignal }) {

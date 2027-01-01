@@ -1073,12 +1073,14 @@ comment on table public.user_translations is
 
 -- ───────────────────────────── 20270103000000_footage.sql ─────────────────────────────
 -- ============================================================================
--- VIDEOS AND FILMS, SHOT BY SHOT (the owner's «19. VIDEO» and «20. FILMS»,
--- 2027-01-03; docs/design/approved/15-Video.png, 16-Films.png).
+-- VIDEOS AND FILMS, SHOT BY SHOT, AND SPEECH, LINE BY LINE (the owner's «19. VIDEO»,
+-- «20. FILMS», «17. AUDIO» and «21. AVATARS», 2027-01-03; docs/design/approved/
+-- 15-Video.png, 16-Films.png, 18-Avatars.png, 19-Audio.png).
 --
--- footage_projects — one video or film: its scenes, people, places and how the next
---   clips are made (src/lib/footage/plan.ts reads and bounds `plan`).
--- footage_takes — one row for every picture or clip asked for: waiting, being made,
+-- footage_projects — one video, film, presenter's video, voice-over or podcast: its scenes
+--   or its lines, and how the next takes are made (src/lib/footage/plan.ts reads and
+--   bounds `plan`).
+-- footage_takes — one row for every picture, clip or spoken line asked for: waiting, being made,
 --   ready, or not. A clip takes minutes at the provider, so the row is what remembers it
 --   when the page is closed: the provider's answer, the page that is open, or the sweep
 --   every five minutes (api/cron/footage) finishes it.
@@ -1107,7 +1109,7 @@ comment on table public.user_translations is
 create table if not exists public.footage_projects (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
-  kind text not null check (kind in ('video', 'film')),
+  kind text not null check (kind in ('video', 'film', 'avatar', 'voice', 'podcast')),
   title text not null check (length(title) between 1 and 200),
   plan jsonb not null check (jsonb_typeof(plan) = 'object' and length(plan::text) <= 600000),
   created_at timestamptz not null default now(),
@@ -1121,11 +1123,12 @@ create table if not exists public.footage_takes (
   user_id uuid not null references auth.users(id) on delete cascade,
   scene text not null check (length(scene) between 1 and 16),
   rev integer not null default 1,
-  kind text not null check (kind in ('picture', 'clip')),
+  kind text not null check (kind in ('picture', 'clip', 'voice')),
   status text not null default 'waiting' check (status in ('waiting', 'working', 'storing', 'ready', 'failed', 'refused', 'stopped')),
   mode text check (mode in ('normal', 'high')),
   size text check (size in ('720p', '1080p', '2K', '4K')),
   seconds integer not null default 0 check (seconds between 0 and 60),
+  ms integer not null default 0 check (ms >= 0),
   credits integer not null default 0 check (credits >= 0),
   path text,
   provider_url text,
@@ -1169,9 +1172,9 @@ create trigger set_updated_at before update on public.footage_projects
 update storage.buckets set file_size_limit = 524288000 where id = 'ai-images' and coalesce(file_size_limit, 0) < 524288000;
 
 comment on table public.footage_projects is
-  'One video or film: its scenes, people and places (src/lib/footage/plan.ts).';
+  'One video, film, presenter''s video, voice-over or podcast: its scenes or its lines (src/lib/footage/plan.ts).';
 comment on table public.footage_takes is
-  'One picture or clip asked for, from waiting to ready; written by the server alone (src/lib/footage/make.ts).';
+  'One picture, clip or spoken line asked for, from waiting to ready; written by the server alone (src/lib/footage/make.ts).';
 
 commit;
 

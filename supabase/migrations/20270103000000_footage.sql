@@ -11,7 +11,7 @@
 --
 -- WHO WRITES WHAT. A project is the account's own to read, change and delete. A take is
 -- written by the server alone: it says what was paid and where the file is. The account
--- reads its own, without the provider's address.
+-- reads its own. (The provider's address in it opens with our key and no other.)
 --
 -- The files are in the bucket of the Image tool (ai-images), under the person's own
 -- folder, so that everything that already deletes or exports that folder covers them.
@@ -86,7 +86,7 @@ create policy "select_own_footage_takes" on public.footage_takes
 revoke all on public.footage_projects from anon, authenticated;
 grant select, insert, update, delete on public.footage_projects to authenticated;
 revoke all on public.footage_takes from anon, authenticated;
-grant select (id, project_id, user_id, scene, rev, kind, status, mode, size, seconds, credits, path, created_at, started_at, finished_at) on public.footage_takes to authenticated;
+grant select on public.footage_takes to authenticated;
 
 drop trigger if exists set_updated_at on public.footage_projects;
 create trigger set_updated_at before update on public.footage_projects

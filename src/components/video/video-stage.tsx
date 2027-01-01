@@ -250,6 +250,8 @@ export function VideoStage({ prices, initialList, initialId = null, initialText 
     status: filmed === 0 ? t("video.drafts", { count: inIt.length }) : t("video.finals", { done: filmed, count: inIt.length }),
     primary,
     actions: (
+      <>
+      {filmed > 0 && <button type="button" onClick={() => window.location.assign(`/dashboard/editing?footage=${project.id}`)} data-testid="video-editing" className="btn-outline max-lg:hidden">{t("toEditing")}</button>}
       <MoreMenu
         label={tShell("editor.more")}
         backLabel={tShell("editor.more")}
@@ -261,6 +263,7 @@ export function VideoStage({ prices, initialList, initialId = null, initialText 
           { id: "delete", label: t("delete"), icon: <Trash2 className="h-4 w-4" aria-hidden="true" />, onSelect: () => { if (window.confirm(t("deleteConfirm"))) void f.remove(project.id).then(() => setChosen(null)); }, testId: "video-delete" },
         ]}
       />
+      </>
     ),
     panel,
     body: (

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { suspendedIn, suspendedUserIds } from "@/lib/auth/suspended-accounts";
 import { checkCronAuth } from "@/lib/cron-auth";
 import { roundFor } from "@/lib/footage/make";
 import { logApiError } from "@/lib/log-error";
@@ -24,7 +25,9 @@ export async function GET(request: Request) {
   if (!auth.ok) return NextResponse.json({ ok: false, error: auth.error }, { status: auth.status });
   const began = Date.now();
   try {
-    const takes = () => createAdminClient().from("footage_takes").select("project_id");
+    const admin = createAdminClient();
+    const suspended = await suspendedUserIds(admin, "/api/cron/footage");
+    const takes = () => admin.from("footage_takes").select("project_id").not("user_id", "in", suspendedIn(suspended));
     const { data: making, error } = await takes().in("status", ["working", "storing"]).order("created_at", { ascending: true }).limit(500);
     // Before its migration is run there is nothing to sweep.
     if (error) return NextResponse.json({ ok: true, projects: 0, note: "no table yet" });

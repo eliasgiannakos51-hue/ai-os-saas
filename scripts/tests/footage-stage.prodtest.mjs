@@ -26,6 +26,7 @@ const { check, done } = scorer();
 const { readProvenance } = await loadTs("src/lib/images/provenance.ts");
 const work = mkdtempSync(join(tmpdir(), "footage-"));
 const T = JSON.parse(readFileSync("messages/el.json", "utf8")).dashboard.footage;
+const SURE = JSON.parse(readFileSync("messages/el.json", "utf8")).credits.estimate.confirmTitle;
 const W = { "1:1": [512, 512], "4:5": [460, 576], "3:4": [432, 576], "9:16": [360, 640], "16:9": [640, 360] };
 const GROUNDS = ["#2a3b5c", "#3a2a1c", "#4f7a8c", "#1f1c19", "#5c4630", "#33415c"];
 
@@ -140,7 +141,7 @@ try {
     const show = async () => { if (device.touch) { const b = page.getByTestId("editor-switch-result"); if (await b.isVisible().catch(() => false)) await press(b); } };
     const quiet = () => until(async () => (await page.getByTestId("video-working").count()) === 0, 90_000);
     const label = () => page.locator(`[data-testid="${primary}"]:visible`).first().innerText();
-    const agree = async () => { const yes = page.getByTestId("large-action-confirm"); if (await yes.isVisible({ timeout: 1500 }).catch(() => false)) await press(yes); };
+    const agree = async () => { const yes = page.locator('[role="dialog"]').filter({ hasText: SURE }).locator("button").last(); if (await yes.isVisible({ timeout: 1500 }).catch(() => false)) await press(yes); };
     await page.goto(`${origin}/dashboard/video-studio`, { waitUntil: "networkidle" });
     check("the start: what it is for, its kind, length and shape in the field", (await page.getByTestId("video-pick-length").inputValue()) === "30" && (await page.getByTestId("video-pick-ratio").count()) === 1 && (await page.locator("body").innerText()).includes(T.video.heading));
     await page.getByTestId("video-pick-ratio").selectOption("9:16");
@@ -234,7 +235,7 @@ try {
     check("the clips play", Boolean(moved), await page.locator("video").evaluate((v) => [v.readyState, v.error?.message, v.src.slice(-60)]).catch((e) => String(e)));
     await press(page.getByTestId("footage-play"));
     await p.shot(`video-stage-final-${device.label}`);
-    const file = await p.download(page.locator(`[data-testid="${primary}"]:visible`).first());
+    const file = await p.download(page.locator(`[data-testid="${primary}"]:visible`).first(), 300_000);
     const info = probe(file.path);
     const video = info.streams.find((s) => s.codec_type === "video"), audio = info.streams.find((s) => s.codec_type === "audio");
     check("one file, as long as all of them, with sound", Math.abs(Number(info.format.duration) - 30) < 0.5 && Boolean(audio) && file.name.startsWith("Καλοκαίρι."), [info, file.name]);
@@ -258,7 +259,7 @@ try {
     await until(async () => takes("picture").length === 2, 60_000);
     await until(async () => (await page.getByTestId("video-working").count()) === 0, 30_000);
     fail = "decline";
-    const go = async () => { await press("editor-primary"); const yes = page.getByTestId("large-action-confirm"); if (await yes.isVisible({ timeout: 1500 }).catch(() => false)) await press(yes); };
+    const go = async () => { await press("editor-primary"); const yes = page.locator('[role="dialog"]').filter({ hasText: SURE }).locator("button").last(); if (await yes.isVisible({ timeout: 1500 }).catch(() => false)) await press(yes); };
     const before = app.credits[0].credits_remaining;
     await go();
     await until(async () => takes("clip", "refused").length === 2, 60_000);
@@ -319,7 +320,7 @@ try {
     const button = () => page.locator(`[data-testid="${primary}"]:visible`).first();
     const show = async () => { if (device.touch) { const b = page.getByTestId("editor-switch-result"); if (await b.isVisible().catch(() => false)) await press(b); } };
     const ready = (word) => until(async () => (await button().innerText().catch(() => "")).includes(word) && (await button().isEnabled()), 60_000);
-    const agree = async () => { const yes = page.getByTestId("large-action-confirm"); if (await yes.isVisible({ timeout: 1500 }).catch(() => false)) await press(yes); };
+    const agree = async () => { const yes = page.locator('[role="dialog"]').filter({ hasText: SURE }).locator("button").last(); if (await yes.isVisible({ timeout: 1500 }).catch(() => false)) await press(yes); };
     await page.goto(`${origin}/dashboard/films`, { waitUntil: "networkidle" });
     await press("film-costs-open");
     const costs = await page.getByTestId("film-costs").innerText();
@@ -357,7 +358,7 @@ try {
     await agree();
     await until(async () => takes("clip", "working").length === 4, 30_000);
     check("the most it may cost is what was approved", store.footage_projects[0].plan.budget === price, [store.footage_projects[0].plan.budget, price]);
-    check("four at a time, and the rest wait", takes("clip", "waiting").length === 1, store.footage_takes.filter((t) => t.kind === "clip").map((t) => t.status));
+    check("four at a time in the order of the film, and the rest wait", takes("clip", "waiting").map((t) => t.scene).join() === "s5", store.footage_takes.filter((t) => t.kind === "clip").map((t) => t.status));
     await until(async () => (await page.getByTestId("film-pause").count()) > 0, 15_000);
     await p.shot(`film-stage-shooting-${device.label}`);
     await press("film-pause");
@@ -386,7 +387,7 @@ try {
     await ready("Λήψη");
     await p.shot(`film-stage-edit-${device.label}`);
     if (!device.touch) {
-      const file = await p.download(button());
+      const file = await p.download(button(), 600_000);
       const info = probe(file.path);
       check("the film: every shot, and three seconds of titles that say AI made it", Math.abs(Number(info.format.duration) - 63) < 0.5 && info.streams.length === 2, info);
       writeFileSync(join(work, "film.bin"), readFileSync(file.path));

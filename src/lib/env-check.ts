@@ -289,7 +289,7 @@ export const ENV_REQUIREMENTS: EnvRequirement[] = [
   {
     name: "BFL_API_KEY",
     level: "optional",
-    what: "Black Forest Labs (FLUX 3) pictures: the Image tool on the approved screen (image-stage), drafts and changes, and everything when there is no Google key",
+    what: "Black Forest Labs (FLUX 3) pictures: the Image tool on the approved screen (image-stage), drafts and changes, and everything when there is no Google key; the drafts and the clips of Video and Films (video-stage, film-stage)",
     fallback: "the Image tool uses Google alone (GEMINI_API_KEY or GOOGLE_API_KEY); with neither it makes designs and no photos",
     secret: true,
   },

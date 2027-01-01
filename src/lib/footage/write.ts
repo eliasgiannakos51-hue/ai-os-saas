@@ -87,7 +87,16 @@ export async function changeFootage(p: { user: User; plan: Plan; said: string; o
     metadata: { kind: p.plan.kind, one: Boolean(p.only) },
     run: async (costs) => {
       const outcome = await runCompletion(
-        { purpose: "create", model: WRITER_MODEL, maxTokens: WRITER_MAX_TOKENS, system: [{ type: "text", text: system }], messages: [{ role: "user", content: message }], tools: [CHANGE_TOOL], toolChoice: { type: "tool", name: CHANGE_TOOL.name }, requires: ["tool_calling"] },
+        {
+          purpose: "create",
+          model: WRITER_MODEL,
+          maxTokens: WRITER_MAX_TOKENS,
+          system: [{ type: "text", text: system }],
+          messages: [{ role: "user", content: message }],
+          tools: [CHANGE_TOOL],
+          toolChoice: { type: "tool", name: CHANGE_TOOL.name },
+          requires: ["tool_calling"],
+        },
         { userId: p.user.id, signal: p.signal },
       );
       if (!outcome.ok) return { ok: false, kind: outcome.kind === "aborted" ? "aborted" : "provider", detail: `${outcome.kind}: ${outcome.detail}` };

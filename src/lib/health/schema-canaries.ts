@@ -885,4 +885,10 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     migration: "20270102030000_user_translations.sql",
     breaks: "a translation on the new Translate screen is made and downloaded as usual, and is not kept for another day; the screen says so",
   },
+  {
+    kind: "table",
+    table: "footage_takes",
+    migration: "20270103000000_footage.sql",
+    breaks: "Video and Films stay as they were before the approved screens: the pages ask for the table first",
+  },
 ];

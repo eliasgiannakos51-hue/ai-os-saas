@@ -279,7 +279,9 @@ export async function round(user: User, project: ProjectRow, { pictures }: { pic
   let room = plan.budget === null ? Infinity : plan.budget - spent;
   const begin = async (r: TakeRow) => take(r.id, ["waiting"], { status: "working", started_at: new Date().toISOString() });
 
-  const clips = [...rows].reverse().filter((r) => r.kind === "clip" && r.status === "waiting").slice(0, Math.max(0, CLIPS_AT_ONCE - rows.filter((r) => r.kind === "clip" && r.status === "working").length));
+  // In the order of the film: everything that was asked for together has the same moment.
+  const turn = (r: TakeRow) => plan.scenes.findIndex((s) => s.id === r.scene);
+  const clips = rows.filter((r) => r.kind === "clip" && r.status === "waiting").sort((a, b) => turn(a) - turn(b)).slice(0, Math.max(0, CLIPS_AT_ONCE - rows.filter((r) => r.kind === "clip" && r.status === "working").length));
   await Promise.all(clips.map(async (r) => {
     if (r.credits > room) return;
     room -= r.credits;
@@ -290,7 +292,7 @@ export async function round(user: User, project: ProjectRow, { pictures }: { pic
   if (!pictures) return;
   for (;;) {
     rows = await rowsOf(project.id);
-    const waiting = [...rows].reverse().filter((r) => r.kind === "picture" && r.status === "waiting");
+    const waiting = rows.filter((r) => r.kind === "picture" && r.status === "waiting").sort((a, b) => turn(a) - turn(b));
     if (waiting.length === 0) return;
     // People and places first, and then ONE scene before the rest: the others are drawn after it.
     const before = waiting.filter((r) => !plan.scenes.some((s) => s.id === r.scene));

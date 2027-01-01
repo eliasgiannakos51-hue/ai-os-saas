@@ -348,6 +348,10 @@ try {
     await ar.say("كعكة سمسم");
     await until(async () => (await ar.page.locator('[data-testid="image-variant"]:visible').count()) === 4, 40_000);
     await ar.shot("image-stage-ar");
+    // Chinese has no spaces to break a line at: a long description must still fit the phone.
+    await ar.say("一块刚出炉的希腊芝麻蛋糕放在大理石桌面上早晨的阳光从左边的窗户照进来背景虚化");
+    await until(async () => (await ar.page.locator("body").innerText()).includes("芝麻蛋糕"), 20_000);
+    check("Chinese, without a space in it, fits the phone", (await ar.sideways()) <= 0, await ar.sideways());
     check("right to left on a phone, nothing past the edge", (await ar.sideways()) <= 0, await ar.sideways());
     await ar.context.close();
     app.setFlags({ "image-stage": "off" });

@@ -252,7 +252,8 @@ const DECLARED = {
   "files/[id]/view": { bound: "limited", scope: "file_download", why: "the same signed URL as the download, opened at a page; the same scope, so the two cannot be added together to mint more" },
   "files/[id]": { bound: "none", why: "DELETE removes an object. Deleting is the cheap direction and refusing to delete costs the user storage they are paying for." },
   "images/[id]/download": { bound: "limited", scope: "image_download", why: "mints a signed URL to a picture already paid for; the bytes leave Supabase, not this process" },
-  "images/[id]": { bound: "none", why: "DELETE removes the person's own pictures and their row. Deleting is the cheap direction, and refusing it keeps files they asked to be rid of." },
+  "images/brand": { bound: "limited", scope: "brand_logo", why: "one logo an account keeps, made smaller with sharp in this process and stored under its own one name, so a second replaces the first; thirty an hour" },
+  "images/[id]": { bound: "limited", scope: "image_layers", why: "PATCH writes the words and the logo of a picture, or goes back to the one before (600 an hour: a drag is a write); DELETE removes the person's own pictures and their row. Deleting is the cheap direction, and refusing it keeps files they asked to be rid of." },
   "account/export": { bound: "limited", scope: "account_export", why: "behind export-all it reads the person's own stored files through Storage into one .zip (lib/account/export-archive.ts); five exports an hour per account, and each archive capped at EXPORT_FILES_MAX_BYTES and EXPORT_FILES_MAX_COUNT, what does not fit named rather than read" },
 
   // --- outbound messages: free APIs, but an unbounded relay all the same ---

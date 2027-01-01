@@ -13,6 +13,7 @@ const PIXELS = "src/lib/images/picture-pixels.ts";
 const MAKE = "src/lib/images/make-picture.ts";
 const WORDS = "src/lib/images/picture-words.ts";
 const CHANGE = "src/app/api/images/[id]/change/route.ts";
+const PAID = "src/lib/images/paid-picture.ts";
 const DOTS = "scripts/tests/image-pixels.itest.mjs";
 
 const MUTANTS = [
@@ -29,7 +30,8 @@ const MUTANTS = [
   { name: "green stays on the subject's edge", gate: DOTS, file: PIXELS, from: "if (green) g = Math.min(g, Math.max(r, b) + Math.round(8 * a));", to: "if (green) g = g;", expect: "no green is left on its edge" },
   { name: "an answer may name any address to fetch", file: MAKE, from: '(url.hostname === "bfl.ai" || url.hostname.endsWith(".bfl.ai"))', to: "true", expect: "a picture is fetched only from the provider's own addresses" },
   { name: "a changed picture goes without the label", file: CHANGE, from: "Buffer.from(markAiMade(result.data))", to: "result.data", expect: "both stores put the label in" },
+  { name: "a picture is made before anyone asks whether it may be", file: PAID, from: "  const spend = await spendingAllowed(user, gate, p.endpoint, fingerprintRequest(p.fingerprint, p.endpoint));", to: "  const early = await p.run(new CostAccumulator()); void early;\n  const spend = await spendingAllowed(user, gate, p.endpoint, fingerprintRequest(p.fingerprint, p.endpoint));", expect: "the breaker and the ceiling are asked before" },
   { name: "a picture stays locked after a failure", file: CHANGE, from: "  } finally {\n    await releaseImage(user.id, id);\n  }", to: "  } finally {\n  }", expect: "let go whatever happens" },
 ];
 
-runMutations({ name: "image-stage", gate: "scripts/tests/image-stage.test.mjs", targets: [MODELS, LAYERS, MARK, PIXELS, MAKE, WORDS, CHANGE], mutants: MUTANTS });
+runMutations({ name: "image-stage", gate: "scripts/tests/image-stage.test.mjs", targets: [MODELS, LAYERS, MARK, PIXELS, MAKE, WORDS, CHANGE, PAID], mutants: MUTANTS });

@@ -15,6 +15,8 @@ export type Layer = TextLayer | LogoLayer;
 
 export const MAX_LAYERS = 12;
 export const MAX_LAYER_TEXT = 200;
+/** What words on a picture can be drawn in; the first is what they start as. They belong to the picture's file, not to the screen's palette. */
+export const LAYER_COLOURS = ["#ffffff", "#111111", "#f2c230", "#c62828", "#1d4ed8", "#2e7d32"] as const;
 const COLOR = /^#[0-9a-f]{6}$/i;
 const within = (v: unknown, low: number, high: number): v is number => typeof v === "number" && Number.isFinite(v) && v >= low && v <= high;
 

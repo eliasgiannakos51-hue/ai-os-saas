@@ -581,7 +581,7 @@ body {
     @apply absolute bottom-2 start-2 inline-flex h-6 min-w-6 items-center justify-center rounded-item bg-background/70 px-1.5 text-xs font-semibold text-foreground;
   }
   .image-dot { /* a colour */
-    @apply inline-block h-6 w-6 rounded-full;
+    @apply inline-block h-6 w-6 rounded-full aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-panel;
     border: 1px solid rgb(var(--divider));
   }
   .image-toolbox { /* what the open tool asks, under the picture */

@@ -20,7 +20,7 @@ import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { needsLargeActionConfirmation } from "@/lib/billing/credit-formula";
 import { DEFAULTS } from "@/lib/billing/pricing-config";
 import { MAX_IMAGE_DESCRIPTION_CHARS, MAX_IMAGE_INSTRUCTION_CHARS, MAX_SAME_PRODUCT_IMAGES, STAGE_ASPECTS, imageFilename, rowAspect, type ShownImage, type StageAspect } from "@/lib/images/image-studio";
-import { MAX_LAYERS, MAX_LAYER_TEXT, type Layer, type TextLayer } from "@/lib/images/layers";
+import { LAYER_COLOURS, MAX_LAYERS, MAX_LAYER_TEXT, type Layer, type TextLayer } from "@/lib/images/layers";
 import { PICTURE_COUNTS, PICTURE_QUALITIES, PICTURE_SIZES, PICTURE_STYLES, type PictureCount, type PicturePrices, type PictureQuality, type PictureSize, type PictureStyle } from "@/lib/images/picture-models";
 import { ALL_TOOLS } from "@/lib/nav/all-tools";
 import { useFormatRelativeTime } from "@/lib/use-relative-time";
@@ -44,7 +44,6 @@ type Busy = { what: "make" | "change" | "final"; n?: number } | null;
 type Brand = { name: string | null; colours: { said: string; hex: string | null }[]; logo: string | null };
 
 const RATIO: Record<StageAspect, string> = { "1:1": "1 / 1", "4:5": "4 / 5", "9:16": "9 / 16", "16:9": "16 / 9", "3:2": "3 / 2" };
-const COLOURS = ["#ffffff", "#111111", "#f2c230", "#c62828", "#1d4ed8", "#2e7d32"];
 const SIDE = 1536;
 
 /** A picture of the person's own, small enough to send: the server makes its own check of it. */
@@ -193,7 +192,7 @@ export function ImageStage({ initialImages, initialOpenId = null, prices, design
   // -- making --
   async function make(description: string, ad: { id: string; variant: number } | null) {
     // An advertisement's words are the person's, set on top of it: the model draws none.
-    const title: TextLayer[] = ad ? [{ id: "title", kind: "text", text: description.slice(0, MAX_LAYER_TEXT), x: 0.5, y: 0.14, size: 0.07, color: "#ffffff", bold: true, plate: false }] : [];
+    const title: TextLayer[] = ad ? [{ id: "title", kind: "text", text: description.slice(0, MAX_LAYER_TEXT), x: 0.5, y: 0.14, size: 0.07, color: LAYER_COLOURS[0], bold: true, plate: false }] : [];
     const data = await call("/api/images/pictures", { description: ad && shown ? `${shown.prompt}\n\n${description}` : description, aspect, quality, count, style, web, references, brand: brandOn, ...(ad ? { ad: true, from: ad, layers: title } : {}) }, { what: "make" });
     if (!data) return;
     const image = data.image as ShownImage;
@@ -338,7 +337,7 @@ export function ImageStage({ initialImages, initialOpenId = null, prices, design
       if (makePrice === null) return say("tool", tOld("notConfigured"));
       return withConfirm(makePrice, () => void make(text.slice(0, MAX_IMAGE_DESCRIPTION_CHARS), null));
     }
-    if (tool === "text") return addLayer({ id: fresh(), kind: "text", text: text.slice(0, MAX_LAYER_TEXT), x: 0.5, y: layers.length === 0 ? 0.14 : 0.5, size: 0.07, color: "#ffffff", bold: true, plate: false });
+    if (tool === "text") return addLayer({ id: fresh(), kind: "text", text: text.slice(0, MAX_LAYER_TEXT), x: 0.5, y: layers.length === 0 ? 0.14 : 0.5, size: 0.07, color: LAYER_COLOURS[0], bold: true, plate: false });
     const instruction = text.slice(0, MAX_IMAGE_INSTRUCTION_CHARS);
     if (design && variant) return withConfirm(Math.ceil(designPrice / 2), () => void change("words", instruction));
     if (tool === "ad") { if (makePrice === null) return say("tool", tOld("notConfigured")); say("user", text); return withConfirm(makePrice, () => void make(text.slice(0, 600), { id: shown.id, variant: main.index })); }
@@ -422,8 +421,8 @@ export function ImageStage({ initialImages, initialOpenId = null, prices, design
       ))}
     </div>
   );
-  const colourDots = (now: string, press: (c: string) => void) => [...new Set([...(brand?.colours.flatMap((c) => (c.hex ? [c.hex] : [])) ?? []), ...COLOURS])].slice(0, 8).map((c) => (
-    <button key={c} type="button" aria-label={c} aria-pressed={now === c} onClick={() => press(c)} data-testid="image-colour" className={`image-dot ${now === c ? "ring-2 ring-foreground ring-offset-2 ring-offset-panel" : ""}`} style={{ background: c }} />
+  const colourDots = (now: string, press: (c: string) => void) => [...new Set([...(brand?.colours.flatMap((c) => (c.hex ? [c.hex] : [])) ?? []), ...LAYER_COLOURS])].slice(0, 8).map((c) => (
+    <button key={c} type="button" aria-label={c} aria-pressed={now === c} onClick={() => press(c)} data-testid="image-colour" className="image-dot" style={{ background: c }} />
   ));
   const toolBox = tool && tool !== "ad" && main && (
     <div className="image-toolbox" data-testid="image-toolbox">

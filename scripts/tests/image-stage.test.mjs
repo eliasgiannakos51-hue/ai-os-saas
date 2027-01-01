@@ -99,6 +99,9 @@ console.log("\nthe routes");
   }
   const change = code(files.change);
   ok("the picture is claimed before it is changed, and let go whatever happens", change.indexOf("claimImage(") < change.indexOf("paidPicture<") && /finally \{\s*await releaseImage\(user\.id, id\);/.test(change));
+  const paid = code("src/lib/images/paid-picture.ts");
+  const spending = code("src/lib/images/image-access.ts").split("async function spendingAllowed(")[1] ?? "";
+  ok("the breaker and the ceiling are asked before a picture is paid for, and the credits are held before it is made", paid.indexOf("await spendingAllowed(") > 0 && paid.indexOf("await spendingAllowed(") < paid.indexOf("await reserveCredits(") && paid.indexOf("await reserveCredits(") < paid.indexOf("await p.run(") && /^[^\n]*\n\s*const breaker = await checkAiCallAllowed\(/.test(spending));
   ok("both stores put the label in", /markAiMade\(result\.data\)/.test(change) && /markAiMade\(one\.data\)/.test(code(files.pictures)));
   ok("a model's answer never lands outside the painted area", /result = await insideOnly\(source\.data, made\.data/.test(change));
   const make = code("src/lib/images/make-picture.ts");

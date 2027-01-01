@@ -118,9 +118,9 @@ const MUTANTS = [
   {
     name: "the page claims the Gemini key is always there",
     file: PAGE,
-    from: "imageKey: Boolean(imageApiKey())",
-    to: "imageKey: true",
-    expect: "hands the grid `live`",
+    from: "const imageKey = Boolean(imageApiKey()) ||",
+    to: "const imageKey = true ||",
+    expect: "asks each switch for the person looking",
   },
   {
     name: "the page reads the switches' table itself, not through isFeatureOn",

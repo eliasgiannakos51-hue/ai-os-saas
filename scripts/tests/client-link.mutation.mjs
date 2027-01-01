@@ -30,7 +30,7 @@ const MUTANTS = [
   { name: "an account writes the comments itself", file: SQL, from: "revoke all on public.client_comments from anon, authenticated;", to: "", expect: "nobody writes the tables but the server" },
   { name: "anybody ticks a comment", file: MARKS, from: '.eq("id", id).eq("user_id", user.id)', to: '.eq("id", id)', expect: "the owner ticks and removes their own" },
   { name: "every link of the account goes", file: OWNER, from: '.delete().eq("user_id", a.userId).eq("kind", a.kind).eq("item_id", a.id)', to: '.delete().eq("user_id", a.userId)', expect: "the owner ticks and removes their own" },
-  { name: "the bell opens a page that is not there", file: OPEN, from: "/dashboard/images?record=", to: "/dashboard/create/image?record=", expect: "the bell opens the tool it is about" },
+  { name: "the bell opens a page that is not there", file: RULES, from: "/dashboard/images?record=", to: "/dashboard/create/image?record=", expect: "the bell opens the tool it is about" },
   { name: "a comment is cut where its owner reads it", file: MENU, from: "whitespace-pre-line break-words ${c.done", to: "line-clamp-2 break-words ${c.done", expect: "a change starts from a press" },
   { name: "ticked though nothing changed", file: MENU, from: "if (await onUse(c)) await ask", to: "await onUse(c); await ask", expect: "it is ticked only when the change was made" },
   { name: "the whole document is rewritten for one part", file: DOC, from: "sectionsOf(open.blocks).find(", to: "[].find(", expect: "document: behind the switch" },

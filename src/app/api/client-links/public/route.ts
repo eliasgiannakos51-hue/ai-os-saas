@@ -8,7 +8,7 @@ import { createNotification } from "@/lib/notifications/store";
 import { emailLocaleFor, emailTranslator } from "@/lib/email/email-locale";
 
 import { isPaused } from "@/lib/billing/problems";
-import { MOST_COMMENTS, MOST_NAME, plain, readComment, type ClientKind } from "@/lib/client-link/rules";
+import { CLIENT_HOME, MOST_COMMENTS, MOST_NAME, plain, readComment } from "@/lib/client-link/rules";
 import { commentsFor, itemOf, linkAt, markOf, toComment } from "@/lib/client-link/store";
 
 export const dynamic = "force-dynamic";
@@ -23,7 +23,6 @@ export const dynamic = "force-dynamic";
  *
  * LIMITS: thirty an hour from one place, sixty an hour on one link, two hundred on a link for good.
  */
-const HOME: Record<ClientKind, string> = { document: "/dashboard/documents?record=", slides: "/dashboard/presentations?record=", posts: "/dashboard/posts?record=", image: "/dashboard/images?record=" };
 const no = (code: string, status: number) => NextResponse.json({ ok: false, code }, { status });
 
 export async function POST(request: Request) {
@@ -45,7 +44,7 @@ export async function POST(request: Request) {
     const many = await checkRateLimit({ scope: "client_comment_link", identifier: link.id, maxAttempts: 60, windowMinutes: 60 });
     if (!many.allowed) return no("rate_limited", 429);
 
-    const t = emailTranslator(await emailLocaleFor(link.user_id)), url = `${HOME[link.kind]}${link.item_id}`, tell = (title: string, words = "") => createNotification({ userId: link.user_id, source: "client_link", title, body: words, url });
+    const t = emailTranslator(await emailLocaleFor(link.user_id)), url = `${CLIENT_HOME[link.kind]}${link.item_id}`, tell = (title: string, words = "") => createNotification({ userId: link.user_id, source: "client_link", title, body: words, url });
     if (body.what === "approve") {
       const by = plain(body.author, MOST_NAME).replace(/\n/g, " ");
       if (!by) return no("no_name", 400);

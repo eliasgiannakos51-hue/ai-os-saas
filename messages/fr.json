@@ -11415,5 +11415,74 @@
     "copied": "Ce personnage ou cette marque appartient à quelqu’un d’autre. Décris-m’en un à toi.",
     "watermark": "Je n’enlève ni filigrane, ni signature, ni marque d’une image.",
     "free": "Rien ne t’a été facturé."
+  },
+  "morning": {
+    "title": "Bonjour",
+    "settings": {
+      "title": "Note du matin",
+      "why": "Chaque matin, en quelques lignes : ce que tu as aujourd’hui, ce qui attend une réponse et ce qui a changé dans tes chiffres. S’il n’y a rien, rien n’est envoyé. Aucun crédit.",
+      "wanted": "M’envoyer chaque matin",
+      "hour": "À quelle heure",
+      "telegram": "Aussi dans mon Telegram",
+      "show": "Montre-moi celle d’aujourd’hui",
+      "none": "Aujourd’hui elle ne dirait rien, donc elle ne partirait pas.",
+      "notReady": "Ce n’est pas encore prêt : il manque une étape dans la base de données.",
+      "failed": "Ça n’a pas marché. Réessaie."
+    },
+    "note": {
+      "at": "{time}: {what}",
+      "due": "Aujourd’hui : {what}",
+      "call": "À contacter aujourd’hui : {what}",
+      "moneyBoth": "Hier, {income} sont entrés et {expense} sont sortis.",
+      "moneyIn": "Hier, {income} sont entrés.",
+      "moneyOut": "Hier, {expense} sont sortis.",
+      "weekSame": "La semaine s’est terminée à {income}, comme la précédente.",
+      "weekUp": "La semaine s’est terminée à {income}, {percent} % de plus que la précédente.",
+      "weekDown": "La semaine s’est terminée à {income}, {percent} % de moins que la précédente.",
+      "postOn": "Ta publication sort sur {platform}",
+      "made": {
+        "said": "Le mois dernier ({month}), tu as créé : {what}.",
+        "documents": {
+          "one": "{count} document",
+          "other": "{count} documents"
+        },
+        "slides": {
+          "one": "{count} présentation",
+          "other": "{count} présentations"
+        },
+        "images": {
+          "one": "{count} image",
+          "other": "{count} images"
+        },
+        "posts": {
+          "one": "{count} série de publications",
+          "other": "{count} séries de publications"
+        },
+        "sites": {
+          "one": "{count} site",
+          "other": "{count} sites"
+        }
+      },
+      "more": {
+        "one": "Et encore {count} aujourd’hui",
+        "other": "Et encore {count} aujourd’hui"
+      },
+      "comments": {
+        "one": "{count} commentaire de client attend",
+        "other": "{count} commentaires de clients attendent"
+      },
+      "posts": {
+        "one": "{count} publication attend ton accord",
+        "other": "{count} publications attendent ton accord"
+      },
+      "forms": {
+        "one": "{count} message est arrivé hier depuis ton site",
+        "other": "{count} messages sont arrivés hier depuis ton site"
+      },
+      "idea": {
+        "one": "Demain : {day}. Une publication, ou tes horaires ?",
+        "other": "Dans {count} jours : {day}. Une publication, ou tes horaires ?"
+      }
+    }
   }
 }

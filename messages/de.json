@@ -11415,5 +11415,74 @@
     "copied": "Diese Figur oder Marke gehört jemand anderem. Beschreib mir eine eigene.",
     "watermark": "Ich entferne kein Wasserzeichen, keine Signatur und kein Zeichen von fremden Bildern.",
     "free": "Dir wurde nichts berechnet."
+  },
+  "morning": {
+    "title": "Guten Morgen",
+    "settings": {
+      "title": "Morgennotiz",
+      "why": "Jeden Morgen in wenigen Zeilen: was heute ansteht, was auf Antwort wartet und was sich bei deinen Zahlen geändert hat. Gibt es nichts, wird nichts gesendet. Kostet keine Credits.",
+      "wanted": "Jeden Morgen senden",
+      "hour": "Um wie viel Uhr",
+      "telegram": "Auch in mein Telegram",
+      "show": "Die von heute zeigen",
+      "none": "Heute stünde nichts darin, also würde nichts gesendet.",
+      "notReady": "Noch nicht bereit: In der Datenbank fehlt ein Schritt.",
+      "failed": "Das hat nicht geklappt. Versuch es noch einmal."
+    },
+    "note": {
+      "at": "{time}: {what}",
+      "due": "Heute: {what}",
+      "call": "Heute sprechen mit: {what}",
+      "moneyBoth": "Gestern kamen {income} herein und {expense} gingen hinaus.",
+      "moneyIn": "Gestern kamen {income} herein.",
+      "moneyOut": "Gestern gingen {expense} hinaus.",
+      "weekSame": "Die Woche schloss mit {income}, wie die davor.",
+      "weekUp": "Die Woche schloss mit {income}, {percent} % mehr als die davor.",
+      "weekDown": "Die Woche schloss mit {income}, {percent} % weniger als die davor.",
+      "postOn": "Dein Beitrag erscheint auf {platform}",
+      "made": {
+        "said": "Im vergangenen Monat ({month}) hast du erstellt: {what}.",
+        "documents": {
+          "one": "{count} Dokument",
+          "other": "{count} Dokumente"
+        },
+        "slides": {
+          "one": "{count} Präsentation",
+          "other": "{count} Präsentationen"
+        },
+        "images": {
+          "one": "{count} Bild",
+          "other": "{count} Bilder"
+        },
+        "posts": {
+          "one": "{count} Beitragsset",
+          "other": "{count} Beitragssets"
+        },
+        "sites": {
+          "one": "{count} Website",
+          "other": "{count} Websites"
+        }
+      },
+      "more": {
+        "one": "Und noch {count} für heute",
+        "other": "Und noch {count} für heute"
+      },
+      "comments": {
+        "one": "{count} Kundenkommentar wartet",
+        "other": "{count} Kundenkommentare warten"
+      },
+      "posts": {
+        "one": "{count} Beitrag wartet auf deine Freigabe",
+        "other": "{count} Beiträge warten auf deine Freigabe"
+      },
+      "forms": {
+        "one": "{count} Nachricht kam gestern über deine Website",
+        "other": "{count} Nachrichten kamen gestern über deine Website"
+      },
+      "idea": {
+        "one": "Morgen: {day}. Ein Beitrag oder deine Öffnungszeiten?",
+        "other": "In {count} Tagen: {day}. Ein Beitrag oder deine Öffnungszeiten?"
+      }
+    }
   }
 }

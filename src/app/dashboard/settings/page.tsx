@@ -20,6 +20,7 @@ import { findSampleImport } from "@/lib/sample-data/apply";
 import { LoginActivity, type KnownDevice } from "@/components/settings/login-activity";
 import { ExportDataButton } from "@/components/settings/export-data-button";
 import { isFeatureOn } from "@/lib/flags/flags";
+import { MorningSettings } from "@/components/settings/morning-settings";
 import { DangerZone } from "@/components/settings/danger-zone";
 import { PaymentProblem } from "@/components/billing/payment-problem";
 import { BillingSummary } from "@/components/settings/billing-summary";
@@ -360,6 +361,8 @@ export default async function SettingsPage() {
             sits above the email panel because the email panel is now the
             narrower question: which of OUR emails you want at all. */}
         <NotificationSettings userId={user.id} />
+
+        {(await isFeatureOn("morning", user)) && <MorningSettings />}
 
         <EmailNotificationSettings
           userId={user.id}

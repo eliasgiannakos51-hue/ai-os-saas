@@ -11415,5 +11415,74 @@
     "copied": "Esta personagem ou marca é de outra pessoa. Descreve-me uma tua.",
     "watermark": "Não tiro marcas de água, assinaturas nem logótipos de uma imagem alheia.",
     "free": "Não te foi cobrado nada."
+  },
+  "morning": {
+    "title": "Bom dia",
+    "settings": {
+      "title": "Nota da manhã",
+      "why": "Todas as manhãs, em poucas linhas: o que tens hoje, o que espera resposta e o que mudou nos teus números. Quando não há nada, nada é enviado. Não gasta créditos.",
+      "wanted": "Enviar-me todas as manhãs",
+      "hour": "A que horas",
+      "telegram": "Também no meu Telegram",
+      "show": "Mostra-me a de hoje",
+      "none": "Hoje não diria nada, por isso não sairia.",
+      "notReady": "Ainda não está pronto: falta um passo na base de dados.",
+      "failed": "Não resultou. Tenta de novo."
+    },
+    "note": {
+      "at": "{time}: {what}",
+      "due": "Hoje: {what}",
+      "call": "Falar hoje com: {what}",
+      "moneyBoth": "Ontem entraram {income} e saíram {expense}.",
+      "moneyIn": "Ontem entraram {income}.",
+      "moneyOut": "Ontem saíram {expense}.",
+      "weekSame": "A semana fechou com {income}, como a anterior.",
+      "weekUp": "A semana fechou com {income}, {percent}% acima da anterior.",
+      "weekDown": "A semana fechou com {income}, {percent}% abaixo da anterior.",
+      "postOn": "Sai a tua publicação no {platform}",
+      "made": {
+        "said": "No mês que fechou ({month}) fizeste: {what}.",
+        "documents": {
+          "one": "{count} documento",
+          "other": "{count} documentos"
+        },
+        "slides": {
+          "one": "{count} apresentação",
+          "other": "{count} apresentações"
+        },
+        "images": {
+          "one": "{count} imagem",
+          "other": "{count} imagens"
+        },
+        "posts": {
+          "one": "{count} conjunto de publicações",
+          "other": "{count} conjuntos de publicações"
+        },
+        "sites": {
+          "one": "{count} site",
+          "other": "{count} sites"
+        }
+      },
+      "more": {
+        "one": "E mais {count} para hoje",
+        "other": "E mais {count} para hoje"
+      },
+      "comments": {
+        "one": "{count} comentário de cliente à espera",
+        "other": "{count} comentários de clientes à espera"
+      },
+      "posts": {
+        "one": "{count} publicação espera a tua aprovação",
+        "other": "{count} publicações esperam a tua aprovação"
+      },
+      "forms": {
+        "one": "{count} mensagem chegou ontem do teu site",
+        "other": "{count} mensagens chegaram ontem do teu site"
+      },
+      "idea": {
+        "one": "Amanhã: {day}. Uma publicação ou o teu horário?",
+        "other": "Daqui a {count} dias: {day}. Uma publicação ou o teu horário?"
+      }
+    }
   }
 }

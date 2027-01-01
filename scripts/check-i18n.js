@@ -46,6 +46,9 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // The morning note (2027-01-01): a document is «document» in French too.
+  "fr:morning.note.made.documents.one",
+  "fr:morning.note.made.documents.other",
   // What the bot says in Telegram (2027-01-01): «No» and «Agent» are the words there too.
   "es:telegramBot.no", "it:telegramBot.no", "fr:telegramBot.jobAgent", "de:telegramBot.jobAgent",
   // The name of a skill (2027-01-01): «Name» is the word in German too.
@@ -1193,6 +1196,8 @@ const LOCALE_ALLOWED = new Set([
 ]);
 
 const INTENTIONALLY_IDENTICAL = new Set([
+  // The morning note (2027-01-01): an hour and what the person wrote themselves.
+  "morning.note.at",
   // «Tech» is a borrowed style label, the same word across these locales.
   "dashboard.editing.cine.styles.tech",
   // The assistant's full-screen panel (2026-12-29): «Credits» is the

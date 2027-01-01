@@ -11415,5 +11415,74 @@
     "copied": "このキャラクターやマークはほかの人のものです。あなた自身のものを教えてください。",
     "watermark": "ほかの人の画像から、透かし、署名、マークを消すことはしません。",
     "free": "料金はかかっていません。"
+  },
+  "morning": {
+    "title": "おはようございます",
+    "settings": {
+      "title": "朝のまとめ",
+      "why": "毎朝、数行で。今日の予定、返事を待っているもの、数字の変化をお知らせします。何もない日は送りません。クレジットは使いません。",
+      "wanted": "毎朝受け取る",
+      "hour": "時刻",
+      "telegram": "Telegram にも送る",
+      "show": "今日の分を見る",
+      "none": "今日はお知らせすることがないので、送られません。",
+      "notReady": "まだ使えません。データベースの設定が一つ残っています。",
+      "failed": "できませんでした。もう一度どうぞ。"
+    },
+    "note": {
+      "at": "{time}: {what}",
+      "due": "今日: {what}",
+      "call": "今日連絡する相手: {what}",
+      "moneyBoth": "昨日の入金は {income}、出金は {expense}。",
+      "moneyIn": "昨日の入金は {income}。",
+      "moneyOut": "昨日の出金は {expense}。",
+      "weekSame": "先週の入金は {income}。その前の週と同じです。",
+      "weekUp": "先週の入金は {income}。その前の週より {percent}% 多くなりました。",
+      "weekDown": "先週の入金は {income}。その前の週より {percent}% 少なくなりました。",
+      "postOn": "{platform} に投稿が出ます",
+      "made": {
+        "said": "先月（{month}）に作ったもの: {what}。",
+        "documents": {
+          "one": "文書 {count} 件",
+          "other": "文書 {count} 件"
+        },
+        "slides": {
+          "one": "スライド {count} 件",
+          "other": "スライド {count} 件"
+        },
+        "images": {
+          "one": "画像 {count} 枚",
+          "other": "画像 {count} 枚"
+        },
+        "posts": {
+          "one": "投稿セット {count} 件",
+          "other": "投稿セット {count} 件"
+        },
+        "sites": {
+          "one": "サイト {count} 件",
+          "other": "サイト {count} 件"
+        }
+      },
+      "more": {
+        "one": "今日はほかに {count} 件",
+        "other": "今日はほかに {count} 件"
+      },
+      "comments": {
+        "one": "お客様のコメント {count} 件が返事待ちです",
+        "other": "お客様のコメント {count} 件が返事待ちです"
+      },
+      "posts": {
+        "one": "承認待ちの投稿が {count} 件あります",
+        "other": "承認待ちの投稿が {count} 件あります"
+      },
+      "forms": {
+        "one": "昨日、サイトからメッセージが {count} 件届きました",
+        "other": "昨日、サイトからメッセージが {count} 件届きました"
+      },
+      "idea": {
+        "one": "明日は{day}。投稿や営業時間の用意はいかがですか？",
+        "other": "{count} 日後は{day}。投稿や営業時間の用意はいかがですか？"
+      }
+    }
   }
 }

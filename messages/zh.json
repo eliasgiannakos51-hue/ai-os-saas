@@ -11415,5 +11415,74 @@
     "copied": "这个角色或标志属于他人。请描述一个你自己的。",
     "watermark": "我不会去除他人图片上的水印、签名或标志。",
     "free": "未扣除任何积分。"
+  },
+  "morning": {
+    "title": "早上好",
+    "settings": {
+      "title": "晨间摘要",
+      "why": "每天早上用几行字告诉你：今天有什么、什么在等你回复、数字有什么变化。没有内容就不发送。不消耗积分。",
+      "wanted": "每天早上发给我",
+      "hour": "几点",
+      "telegram": "也发到我的 Telegram",
+      "show": "看看今天的",
+      "none": "今天没有内容，所以不会发送。",
+      "notReady": "尚未就绪：数据库还缺一个步骤。",
+      "failed": "未成功，请重试。"
+    },
+    "note": {
+      "at": "{time}: {what}",
+      "due": "今天：{what}",
+      "call": "今天要联系：{what}",
+      "moneyBoth": "昨天收入 {income}，支出 {expense}。",
+      "moneyIn": "昨天收入 {income}。",
+      "moneyOut": "昨天支出 {expense}。",
+      "weekSame": "上周收入 {income}，与前一周相同。",
+      "weekUp": "上周收入 {income}，比前一周高 {percent}%。",
+      "weekDown": "上周收入 {income}，比前一周低 {percent}%。",
+      "postOn": "你的帖子将在 {platform} 发布",
+      "made": {
+        "said": "上个月（{month}）你制作了：{what}。",
+        "documents": {
+          "one": "{count} 份文档",
+          "other": "{count} 份文档"
+        },
+        "slides": {
+          "one": "{count} 份演示文稿",
+          "other": "{count} 份演示文稿"
+        },
+        "images": {
+          "one": "{count} 张图片",
+          "other": "{count} 张图片"
+        },
+        "posts": {
+          "one": "{count} 组帖子",
+          "other": "{count} 组帖子"
+        },
+        "sites": {
+          "one": "{count} 个网站",
+          "other": "{count} 个网站"
+        }
+      },
+      "more": {
+        "one": "今天还有 {count} 项",
+        "other": "今天还有 {count} 项"
+      },
+      "comments": {
+        "one": "{count} 条客户评论等待处理",
+        "other": "{count} 条客户评论等待处理"
+      },
+      "posts": {
+        "one": "{count} 条帖子等待你批准",
+        "other": "{count} 条帖子等待你批准"
+      },
+      "forms": {
+        "one": "昨天你的网站收到 {count} 条消息",
+        "other": "昨天你的网站收到 {count} 条消息"
+      },
+      "idea": {
+        "one": "明天是{day}。要写一条帖子或更新营业时间吗？",
+        "other": "{count} 天后是{day}。要写一条帖子或更新营业时间吗？"
+      }
+    }
   }
 }

@@ -54,8 +54,8 @@ const menu = code("src/components/client-link/client-link-menu.tsx");
 check("a change starts from a press, with the words whole in front of who presses and its price on it", /onClick=\{\(\) => void use\(c\)\}/.test(menu) && /whitespace-pre-line break-words \$\{c\.done/.test(menu) && !/line-clamp|truncate/.test(menu) && /tEstimate\("approx", \{ count: credits \}\)/.test(menu) && (menu.match(/onUse\(/g) ?? []).length === 1);
 check("it is ticked only when the change was made", /if \(await onUse\(c\)\) await ask\("\/api\/client-links\/comments", "PATCH"/.test(menu));
 
-const homes = [...open.matchAll(/(document|slides|posts|image): "\/dashboard\/([a-z-]+)\?record="/g)];
-check("the bell opens the tool it is about, and each is a page that exists", homes.length >= 4 && homes.length === R.CLIENT_KINDS.length && homes.every((m) => existsSync(`src/app/dashboard/${m[2]}/page.tsx`)), homes.map((m) => m[2]));
+const homes = [...code("src/lib/client-link/rules.ts").matchAll(/(document|slides|posts|image): "\/dashboard\/([a-z-]+)\?record="/g)];
+check("the bell opens the tool it is about, and each is a page that exists", /const t = .*url = `\$\{CLIENT_HOME\[link\.kind\]\}\$\{link\.item_id\}`/.test(open) && homes.length >= 4 && homes.length === R.CLIENT_KINDS.length && homes.every((m) => existsSync(`src/app/dashboard/${m[2]}/page.tsx`)), homes.map((m) => m[2]));
 
 console.log("\n== 5. in the four tools ==");
 for (const [file, kind, at] of [["src/components/documents/documents-shell.tsx", "document", "sectionsOf(open.blocks)"], ["src/components/presentations/presentations-shell.tsx", "slides", "Number(c.part)"], ["src/components/posts/posts-shell.tsx", "posts", "p.platform === c.part"], ["src/components/images/image-stage.tsx", "image", "String(v.index) === c.part"]]) {

@@ -697,6 +697,7 @@ if (!DB) {
     iowork_pairings: "pending ten-minute pairing codes for a computer (20261031000000_iowork_devices.sql); a code readable from the browser could be harvested and claimed",
     telegram_pairings: "pending ten-minute Telegram connection codes (20261031000001_telegram_link.sql); the same harvesting argument as iowork_pairings",
     telegram_asks: "buttons the bot showed and what each would do (20270106000000_telegram_talk.sql); an account that could write one could approve what it was never asked",
+    content_refusals: "what an account asked for that is not made (20270111000000_reports.sql); only the owner's page counts them, and an account that could read or delete its own would know how many are left",
     telegram_seen: "ids of Telegram messages already answered (20270106000000_telegram_talk.sql); no person in it, and only the webhook reads it",
     admin_audit_log: "every admin action, by whom and on whom (20261110000000_admin_audit_log.sql, 20261111000000_admin_audit_log_rls.sql); written and read only by the owner's admin page through the service role",
     pending_deletions: "scheduled account deletions and their cancel-link hashes (20261108000000_pending_deletions.sql, 20261112000000_pending_deletions_one_open.sql); src/lib/account/pending-deletion.ts reaches it with the admin client only",

@@ -932,6 +932,12 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
   },
   {
     kind: "table",
+    table: "morning_notes",
+    migration: "20270112000000_morning_notes.sql",
+    breaks: "the morning note in Settings says that it is not ready yet, and nobody gets one",
+  },
+  {
+    kind: "table",
     table: "content_refusals",
     migration: "20270111000000_reports.sql",
     breaks: "what is not made is still refused, but the owner's list of accounts that ask again and again stays empty",

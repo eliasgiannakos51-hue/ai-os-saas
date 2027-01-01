@@ -7,6 +7,9 @@ export const CLIENT_KINDS = ["document", "slides", "posts", "image"] as const;
 export type ClientKind = (typeof CLIENT_KINDS)[number];
 export const isClientKind = (v: unknown): v is ClientKind => typeof v === "string" && (CLIENT_KINDS as readonly string[]).includes(v);
 
+/** Where each opens for its owner: what the bell and the morning note lead to. */
+export const CLIENT_HOME: Record<ClientKind, string> = { document: "/dashboard/documents?record=", slides: "/dashboard/presentations?record=", posts: "/dashboard/posts?record=", image: "/dashboard/images?record=" };
+
 export const LINK_TOKEN = /^[A-Za-z0-9_-]{32}$/;
 export const ITEM_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** A part of a result: a document's section by its first block, a slide or a picture by its number, a post by its network. */

@@ -8,16 +8,52 @@
 // copy of this; the package checks of 2026-10-08
 // (research-slides.prodtest.mjs, file-pages.prodtest.mjs) share this one.
 //
-// What it does: eq / neq / is.null / in / gte / lte / gt / lt filters, order
+// What it does: eq / neq / is.null / in / gte / lte / gt / lt filters, `or`
+// and `and` groups of them (2027-01-01), order
 // and limit, the count header, a single object (or 406 PGRST116) when
 // .single() asks for one, insert (POST), update (PATCH) and delete, and
 // the RPCs a test names. Tables it is not given fall through to the
 // stand-in, unchanged.
 import { randomUUID } from "node:crypto";
 
+/** One filter on one cell, as PostgREST means it. */
+function holds(cell, op, value) {
+  if (op === "eq" && String(cell) !== value) return false;
+  if (op === "neq" && String(cell) === value) return false;
+  if (op === "is" && value === "null" && cell !== null && cell !== undefined) return false;
+  if (op === "not" && value === "is.null" && (cell === null || cell === undefined)) return false;
+  if (op === "in") {
+    const set = value.replace(/^\(|\)$/g, "").split(",").map((s) => s.replace(/"/g, ""));
+    if (!set.includes(String(cell))) return false;
+  }
+  if (op === "gte" && !(String(cell) >= value)) return false;
+  if (op === "lte" && !(String(cell) <= value)) return false;
+  if (op === "gt" && !(String(cell) > value)) return false;
+  if (op === "lt" && !(String(cell) < value)) return false;
+  return true;
+}
+/** `(a.is.null,and(b.gte.x,b.lt.y))`: the commas that stand outside the brackets, and `and` or `or` inside them. */
+function group(row, text, all) {
+  const parts = [];
+  let depth = 0, from = 1;
+  for (let i = 1; i < text.length; i++) {
+    if (text[i] === "(") depth++;
+    else if ((text[i] === "," || i === text.length - 1) && depth === 0) { parts.push(text.slice(from, i)); from = i + 1; }
+    else if (text[i] === ")") depth--;
+  }
+  const one = (part) => {
+    const inner = part.match(/^(and|or)(\(.*\))$/);
+    if (inner) return group(row, inner[2], inner[1] === "and");
+    const [col, op, ...rest] = part.split(".");
+    return holds(row[col], op, rest.join("."));
+  };
+  return all ? parts.every(one) : parts.some(one);
+}
+
 function matches(row, url) {
   for (const [key, raw] of url.searchParams) {
     if (["select", "order", "limit", "offset", "on_conflict", "columns"].includes(key)) continue;
+    if (key === "or" || key === "and") { if (!group(row, raw, key === "and")) return false; continue; }
     const [op, ...rest] = raw.split(".");
     const value = rest.join(".");
     // A FIELD INSIDE A jsonb COLUMN. PostgREST spells it
@@ -34,18 +70,7 @@ function matches(row, url) {
           return json && typeof json === "object" ? json[field] : undefined;
         })()
       : row[key];
-    if (op === "eq" && String(cell) !== value) return false;
-    if (op === "neq" && String(cell) === value) return false;
-    if (op === "is" && value === "null" && cell !== null && cell !== undefined) return false;
-    if (op === "not" && value === "is.null" && (cell === null || cell === undefined)) return false;
-    if (op === "in") {
-      const set = value.replace(/^\(|\)$/g, "").split(",").map((s) => s.replace(/"/g, ""));
-      if (!set.includes(String(cell))) return false;
-    }
-    if (op === "gte" && !(String(cell) >= value)) return false;
-    if (op === "lte" && !(String(cell) <= value)) return false;
-    if (op === "gt" && !(String(cell) > value)) return false;
-    if (op === "lt" && !(String(cell) < value)) return false;
+    if (!holds(cell, op, value)) return false;
   }
   return true;
 }

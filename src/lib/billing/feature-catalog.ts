@@ -1556,6 +1556,20 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     cell: () => ({ type: "cross" }),
   },
   {
+    // THE MORNING NOTE (2027-01-01, docs/MASTER.md Part 18 §5.11): what today has, in a few lines, written by code. No model and no charge; off until somebody turns it on in Settings.
+    id: "morningNote",
+    group: "see",
+    minPlan: "free",
+    pages: [],
+    sidebar: [],
+    routes: ["morning", "cron/morning"],
+    charges: false,
+    notSold: "Not sold and not reachable: the setting is not drawn and the address answers 404 for anyone the switch 'morning' is not open to, which starts with the owner and the test account.",
+    enforcedIn: "src/app/api/morning/route.ts",
+    enforcedSymbol: 'if (!(await isFeatureOn("morning", user)))',
+    cell: () => ({ type: "cross" }),
+  },
+  {
     // A LINK FOR THE CUSTOMER (2027-01-01, docs/MASTER.md Part 18 §5.9): a result opened, commented and approved with no account. No model and no charge; a comment made a change is the tool's own edit, at its own price.
     id: "clientLink",
     group: "make",

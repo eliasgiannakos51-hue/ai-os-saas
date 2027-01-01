@@ -11415,5 +11415,74 @@
     "copied": "Questo personaggio o marchio è di qualcun altro. Descrivimene uno tuo.",
     "watermark": "Non tolgo filigrane, firme o marchi da un’immagine altrui.",
     "free": "Non ti è stato addebitato niente."
+  },
+  "morning": {
+    "title": "Buongiorno",
+    "settings": {
+      "title": "Nota del mattino",
+      "why": "Ogni mattina, in poche righe: che cosa hai oggi, che cosa aspetta risposta e che cosa è cambiato nei tuoi numeri. Se non c’è niente, non arriva niente. Non costa crediti.",
+      "wanted": "Inviamela ogni mattina",
+      "hour": "A che ora",
+      "telegram": "Anche nel mio Telegram",
+      "show": "Mostrami quella di oggi",
+      "none": "Oggi non direbbe niente, quindi non partirebbe.",
+      "notReady": "Non è ancora pronto: manca un passaggio nel database.",
+      "failed": "Non ha funzionato. Riprova."
+    },
+    "note": {
+      "at": "{time}: {what}",
+      "due": "Oggi: {what}",
+      "call": "Da sentire oggi: {what}",
+      "moneyBoth": "Ieri sono entrati {income} e usciti {expense}.",
+      "moneyIn": "Ieri sono entrati {income}.",
+      "moneyOut": "Ieri sono usciti {expense}.",
+      "weekSame": "La settimana si è chiusa con {income}, come la precedente.",
+      "weekUp": "La settimana si è chiusa con {income}, il {percent}% in più della precedente.",
+      "weekDown": "La settimana si è chiusa con {income}, il {percent}% in meno della precedente.",
+      "postOn": "Esce il tuo post su {platform}",
+      "made": {
+        "said": "Il mese scorso ({month}) hai creato: {what}.",
+        "documents": {
+          "one": "{count} documento",
+          "other": "{count} documenti"
+        },
+        "slides": {
+          "one": "{count} presentazione",
+          "other": "{count} presentazioni"
+        },
+        "images": {
+          "one": "{count} immagine",
+          "other": "{count} immagini"
+        },
+        "posts": {
+          "one": "{count} serie di post",
+          "other": "{count} serie di post"
+        },
+        "sites": {
+          "one": "{count} sito",
+          "other": "{count} siti"
+        }
+      },
+      "more": {
+        "one": "E ancora {count} per oggi",
+        "other": "E altri {count} per oggi"
+      },
+      "comments": {
+        "one": "{count} commento di un cliente aspetta",
+        "other": "{count} commenti di clienti aspettano"
+      },
+      "posts": {
+        "one": "{count} post aspetta la tua approvazione",
+        "other": "{count} post aspettano la tua approvazione"
+      },
+      "forms": {
+        "one": "{count} messaggio è arrivato ieri dal tuo sito",
+        "other": "{count} messaggi sono arrivati ieri dal tuo sito"
+      },
+      "idea": {
+        "one": "Domani: {day}. Un post o i tuoi orari?",
+        "other": "Tra {count} giorni: {day}. Un post o i tuoi orari?"
+      }
+    }
   }
 }

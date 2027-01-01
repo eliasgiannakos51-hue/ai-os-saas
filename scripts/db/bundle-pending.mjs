@@ -51,6 +51,7 @@ const PROOF = {
   "20261224000000_open_memory_import.sql": "(select audience from public.feature_flags where key = 'memory-import') = 'everyone'",
   "20270107000000_billing_problems.sql": "to_regclass('public.billing_problems') is not null",
   "20270108000000_business_profile.sql": "to_regclass('public.business_profiles') is not null",
+  "20270112000000_morning_notes.sql": "to_regclass('public.morning_notes') is not null",
   "20270111000000_reports.sql": "to_regclass('public.reports') is not null and to_regclass('public.content_refusals') is not null",
   "20270110000000_client_links.sql": "to_regclass('public.client_links') is not null and to_regclass('public.client_comments') is not null",
   "20270109000000_credit_returns.sql": "to_regclass('public.credit_returns') is not null and to_regprocedure('public.return_credits(uuid,uuid,integer,integer,numeric,text,text)') is not null",

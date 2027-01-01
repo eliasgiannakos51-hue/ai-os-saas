@@ -1,5 +1,5 @@
 -- ============================================================================
--- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (30, από 20261208000000).
+-- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (31, από 20261208000000).
 -- Επικόλλησέ το όλο στο Supabase SQL editor και πάτα Run, μία φορά.
 -- Τρέχει όλο ή τίποτα (begin … commit). Στο τέλος βγαίνει ένας πίνακας:
 -- μία γραμμή ανά migration, με «ok» δίπλα σε όσα είναι πια στη βάση.
@@ -1755,6 +1755,48 @@ create index if not exists content_refusals_user_idx on public.content_refusals 
 alter table public.content_refusals enable row level security;
 revoke all on public.content_refusals from anon, authenticated;
 
+-- ───────────────────────────── 20270112000000_morning_notes.sql ─────────────────────────────
+-- ============================================================================
+-- THE MORNING NOTE (docs/MASTER.md, Part 18 §5.11 and §5.12; 2027-01-01): who
+-- wants one, at what hour of their own day, and the last day one went out.
+-- ============================================================================
+--
+-- NOTHING IS IN HERE BUT THE WISH. What a note says is read from the account's
+-- own tables at the hour it is sent (src/lib/morning/collect.ts) and is kept in
+-- user_notifications as every other bell.
+--
+-- OFF UNTIL SOMEBODY TURNS IT ON. `last_day` is the server's: it is claimed in
+-- one statement before a note is made, so two runs never send two.
+--
+-- BEFORE THIS IS RUN the setting says that it is not ready yet.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop table if exists public.morning_notes;
+--              (nobody gets a morning note; the ones that were sent stay in the bell)
+-- ============================================================================
+
+create table if not exists public.morning_notes (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  wanted boolean not null default false,
+  hour smallint not null default 8 check (hour between 5 and 11),
+  timezone text not null default 'Europe/Athens' check (length(timezone) between 1 and 60),
+  telegram boolean not null default false,
+  last_day date,
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists morning_notes_wanted_idx on public.morning_notes (hour) where wanted;
+
+alter table public.morning_notes enable row level security;
+revoke all on public.morning_notes from anon, authenticated;
+grant select, insert (user_id, wanted, hour, timezone, telegram, updated_at), update (user_id, wanted, hour, timezone, telegram, updated_at) on public.morning_notes to authenticated;
+
+drop policy if exists "own_morning_note" on public.morning_notes;
+create policy "own_morning_note" on public.morning_notes
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
 commit;
 
 -- Ο ΕΛΕΓΧΟΣ: μία γραμμή ανά migration.
@@ -1788,4 +1830,5 @@ union all select 27 as n, '20270108000000_business_profile.sql' as migration, ca
 union all select 28 as n, '20270109000000_credit_returns.sql' as migration, case when to_regclass('public.credit_returns') is not null and to_regprocedure('public.return_credits(uuid,uuid,integer,integer,numeric,text,text)') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 29 as n, '20270110000000_client_links.sql' as migration, case when to_regclass('public.client_links') is not null and to_regclass('public.client_comments') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 30 as n, '20270111000000_reports.sql' as migration, case when to_regclass('public.reports') is not null and to_regclass('public.content_refusals') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 31 as n, '20270112000000_morning_notes.sql' as migration, case when to_regclass('public.morning_notes') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
 order by n;

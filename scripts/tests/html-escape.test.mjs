@@ -105,7 +105,7 @@ for (const f of files) {
 check("no file defines its own HTML escaper", local.length === 0, local.join(", "));
 check(
   "the narrow escaper is used only where its exception was argued",
-  narrowUsers.every((f) => ["src/lib/notify/channels/telegram.ts", "src/lib/telegram/format.ts", "src/lib/telegram/talk.ts"].includes(f)),
+  narrowUsers.every((f) => ["src/lib/morning/send.ts", "src/lib/notify/channels/telegram.ts", "src/lib/telegram/format.ts", "src/lib/telegram/talk.ts"].includes(f)),
   narrowUsers.join(", ")
 );
 check("...and never in an address: a link in a message is the full escaper's", /href="\$\{escapeHtml\(url\)\}"/.test(readFileSync("src/lib/telegram/format.ts", "utf8")) && !narrowUsers.some((f) => /href="\$\{(?:safe|escapeTelegramHtml)\(/.test(readFileSync(f, "utf8"))));

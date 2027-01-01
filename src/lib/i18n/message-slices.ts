@@ -111,6 +111,8 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       "business",
       // A link for the customer: the panel in four tools' bars (2027-01-01).
       "clientLink",
+      // The morning note, in Settings (components/settings/morning-settings.tsx, 2027-01-01).
+      "morning",
       // «Πρόβλημα;», and what was wrong with an answer (2027-01-01).
       "reports",
       // Why something is not made (components/safety/use-not-allowed.ts, 2027-01-01).

@@ -11362,5 +11362,74 @@
     "copied": "This character or mark belongs to somebody else. Describe one of your own.",
     "watermark": "I do not take a watermark, a signature or a mark off somebody’s picture.",
     "free": "You were not charged."
+  },
+  "morning": {
+    "title": "Good morning",
+    "settings": {
+      "title": "Morning note",
+      "why": "Every morning, in a few lines: what you have today, what waits for an answer and what changed in your numbers. When there is nothing, nothing is sent. It costs no credits.",
+      "wanted": "Send it to me every morning",
+      "hour": "At what time",
+      "telegram": "On Telegram too",
+      "show": "Show me today’s",
+      "none": "Today it would say nothing, so it would not go out.",
+      "notReady": "It is not ready yet: a step in the database is missing.",
+      "failed": "That did not work. Try again."
+    },
+    "note": {
+      "at": "{time}: {what}",
+      "due": "Today: {what}",
+      "call": "Talk today with: {what}",
+      "moneyBoth": "Yesterday {income} came in and {expense} went out.",
+      "moneyIn": "Yesterday {income} came in.",
+      "moneyOut": "Yesterday {expense} went out.",
+      "weekSame": "The week closed with {income}, the same as the one before.",
+      "weekUp": "The week closed with {income}, {percent}% above the one before.",
+      "weekDown": "The week closed with {income}, {percent}% below the one before.",
+      "postOn": "Your post goes out on {platform}",
+      "made": {
+        "said": "In the month that ended ({month}) you made: {what}.",
+        "documents": {
+          "one": "{count} document",
+          "other": "{count} documents"
+        },
+        "slides": {
+          "one": "{count} presentation",
+          "other": "{count} presentations"
+        },
+        "images": {
+          "one": "{count} picture",
+          "other": "{count} pictures"
+        },
+        "posts": {
+          "one": "{count} set of posts",
+          "other": "{count} sets of posts"
+        },
+        "sites": {
+          "one": "{count} website",
+          "other": "{count} websites"
+        }
+      },
+      "more": {
+        "one": "And {count} more today",
+        "other": "And {count} more today"
+      },
+      "comments": {
+        "one": "{count} customer comment is waiting",
+        "other": "{count} customer comments are waiting"
+      },
+      "posts": {
+        "one": "{count} post is waiting for your approval",
+        "other": "{count} posts are waiting for your approval"
+      },
+      "forms": {
+        "one": "{count} message came yesterday from your site",
+        "other": "{count} messages came yesterday from your site"
+      },
+      "idea": {
+        "one": "Tomorrow: {day}. A post, or your hours for that day?",
+        "other": "In {count} days: {day}. A post, or your hours for that day?"
+      }
+    }
   }
 }

@@ -347,7 +347,7 @@ console.log("\n== 8. «something like X» → capabilities as boxes, before the 
   ok("features: the app cap is read BEFORE anything is spent, same protection as the plan's own, so a Free account at its limit is never charged to see capabilities for an app it cannot keep", /\(count \?\? 0\) >= gate\.cap\) return NextResponse\.json\(\{ ok: false, code: "limit_reached"/.test(route) && route.indexOf("gate.cap") < route.indexOf("chargedRebuildStep("));
 
   const create = read("src/app/api/rebuild/route.ts");
-  ok("the plan route reads kept features from the body, clipped and bounded, never trusted further than any box", /Array\.isArray\(body\.features\)/.test(create) && /\.slice\(0, MAX_FEATURE_CHARS\)/.test(create) && /\.slice\(0, MAX_FEATURES\)/.test(create) && /features,\s*brand,\s*costs,/.test(create));
+  ok("the plan route reads kept features from the body, clipped and bounded, never trusted further than any box", /Array\.isArray\(body\.features\)/.test(create) && /body\.features[^;]*?\.slice\(0, MAX_FEATURE_CHARS\)\)\.slice\(0, MAX_FEATURES\)/.test(create) && /features,\s*brand,\s*costs,/.test(create));
 
   const est = await loadTs("src/lib/billing/estimate.ts");
   const margin = await loadTs("src/lib/billing/margin-policy.ts");

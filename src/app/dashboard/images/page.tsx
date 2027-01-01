@@ -43,7 +43,7 @@ export default async function ImagesPage(props: { searchParams: Promise<{ record
   // size downloaded. Below the plan's tier the wall below; without the
   // provider's key the shell says so (`configured`) and the All tools tile
   // is not drawn (lib/nav/all-tools.ts, availableTools).
-  const plan = await resolveEffectivePlan(user);
+  const [plan, stage] = await Promise.all([resolveEffectivePlan(user), isFeatureOn("image-stage", user)]);
   const included = isAdminEmail(user.email) || planMeetsMinimum(plan?.slug ?? "free", IMAGE_MIN_PLAN);
   // A PLAN BELOW THE TOOL'S: the wall names the tool and the plan it
   // comes with, under the same name as the tab.
@@ -76,7 +76,6 @@ export default async function ImagesPage(props: { searchParams: Promise<{ record
     .order("created_at", { ascending: false })
     .limit(RECENT_IMAGES);
   // The pictures and the account's prices, side by side (navigation-cost.test.mjs: at most four waits in a row).
-  const stage = await isFeatureOn("image-stage", user);
   const [images, packPriceEur] = await Promise.all([showImages((data ?? []) as ImageRow[], user.id, stage), getPurchasedPackCreditPriceEur(user.id)]);
   const designPrice = (await designCredits(plan, packPriceEur)) * DESIGN_VARIANTS;
   const searchParams = await props.searchParams;

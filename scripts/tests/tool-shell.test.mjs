@@ -108,8 +108,11 @@ for (const f of users) {
     }
   }
   // COUNTED BY KEY: every option is an element in the array, and React
-  // needs each to carry a key, so the keys are the options.
-  const options = (block.match(/\bkey="[^"]+"/g) ?? []).length;
+  // needs each to carry a key, so the keys are the options. Or by the small
+  // `choice("…", …)` of the approved screens, whose first word is the key
+  // (2027-01-04: until then those counted as none, and Audio has only those).
+  // One key in two branches of a condition is one option: only one is drawn.
+  const options = new Set([...block.matchAll(/\b(?:key=|choice\()"([^"]+)"/g)].map((m) => m[1])).size;
   check(`${f}: ${options} options, at most four`, options <= 4 && (at < 0 || options >= 1), block.slice(0, 120));
   // EXAMPLES ON THE EMPTY LANDING, the same bracket-matched reasoning as
   // options above (a key inside an example's own text could end "]" early

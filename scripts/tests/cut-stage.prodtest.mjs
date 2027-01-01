@@ -188,7 +188,7 @@ try {
     let told = null;
     writer = (body) => { told = body; const text = JSON.stringify(body.messages); const shots = [...text.matchAll(/\{\\\\?"id\\\\?":\\\\?"(s\d+)\\\\?",\\\\?"media\\\\?":\\\\?"(f\d)\\\\?"/g)].map((m) => [m[1], m[2]]); return { reply: "Πρώτα η παραλία, μετά ο φούρνος.", title: "Καλοκαίρι", shots: [{ id: shots.find((s) => s[1] === "f3")[0], media: "f3", from: 0, to: 3, zoom: "in" }, { id: shots.find((s) => s[1] === "f1")[0], media: "f1", from: 0, to: 2 }, { media: "f2", from: 0, to: 3, speed: 1.5 }, { media: "f99", from: 0, to: 3 }] }; };
     const before = app.credits[0].credits_remaining;
-    await press(page.getByTestId("box-clear").or(page.getByTestId("editor-chip-clear")).first()).catch(() => {});
+    await press(page.locator('[data-testid="cut-box"][data-kind="sub"][aria-pressed="true"]').first());
     await say("Βάλε πρώτα την παραλία, 7 δευτερόλεπτα όλο");
     await until(async () => (await total()) === "0:07", 30_000);
     await quiet();
@@ -230,7 +230,7 @@ try {
     if (!device.touch) {
       await press("cut-versions");
       check("the versions before each thing that was said", (await page.getByTestId("cut-version").count()) >= 2, await page.getByTestId("cut-version").count());
-      await press(page.getByTestId("cut-version").last());
+      await press(page.getByTestId("cut-version").first());
       await until(async () => (await total()) !== "0:06");
       check("gone back to one", (await total()) !== "0:06", await total());
       await p.shot("cut-restored");
@@ -242,7 +242,7 @@ try {
       await say("Βγάλε δύο σύντομα");
       await until(async () => (await page.locator("body").innerText()).includes("και τα 2 στη λίστα"), 20_000);
       await quiet();
-      await press(page.getByTestId("tool-shell-history-toggle").first());
+      if ((await page.getByTestId("tool-shell-history").getAttribute("data-open")) !== "true") await press(page.getByTestId("tool-shell-history-toggle").first());
       const rows = await page.getByTestId("tool-shell-history").innerText();
       check("each is a montage of its own, in the list", rows.includes("Το ψωμί") && rows.includes("Η ώρα"), rows);
       await press(page.locator('[data-testid="tool-shell-history"] button').filter({ hasText: "Η ώρα" }).first());

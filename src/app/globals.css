@@ -689,7 +689,7 @@ body {
     @apply pointer-events-none absolute bottom-0 top-6 z-10 w-0.5 bg-foreground;
   }
   .cut-rail { /* .rail of this screen: six tools */
-    @apply grid w-full grid-cols-6 gap-1 rounded-card bg-panel p-1.5 lg:flex lg:w-[78px] lg:shrink-0 lg:flex-col;
+    @apply grid w-full grid-cols-6 gap-1 rounded-card bg-panel p-1.5 lg:flex lg:w-[78px] lg:shrink-0 lg:flex-col lg:self-start;
     border: 1px solid rgb(var(--divider));
   }
   .cut-side { /* beside the preview: its press, its time, and what the open tool asks */

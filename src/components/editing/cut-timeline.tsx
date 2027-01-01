@@ -31,7 +31,7 @@ export function CutTimeline({ cut, media, now, chosen, disabled, onChoose, onSee
 
   const total = Math.max(1, totalOf(cut));
   const labels = width < 600 ? 64 : LABELS;
-  const scale = (Math.max(200, width - labels - 16) / total) * zoom;
+  const scale = (Math.max(200, width - labels - (width < 600 ? 20 : 40)) / total) * zoom;
   const step = STEPS.find((s) => s * scale >= 64) ?? STEPS.at(-1)!;
   const laid = layout(cut), subs = laidSubs(cut);
   const nameOf = (id: string) => media.find((m) => m.id === id)?.name ?? "";

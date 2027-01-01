@@ -423,7 +423,7 @@ export const EditorShell = forwardRef<ChatComposerHandle, Props>(function Editor
                 beside
                   ? "flex shrink-0 flex-col items-center gap-2 px-4 pb-3 pt-2 lg:col-start-1 lg:row-start-2 lg:px-6 lg:pb-[22px]"
                   : work
-                  ? `flex shrink-0 flex-col items-center gap-2 px-4 pb-3 pt-2 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-0 lg:z-10 lg:px-6 lg:pb-[22px] lg:pt-0 ${panel ? "lg:end-72" : ""}`
+                  ? `flex shrink-0 flex-col items-center gap-2 px-4 pb-3 pt-2 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-0 lg:z-10 lg:px-6 lg:pb-[22px] lg:pt-0 ${panel ? "lg:end-72" : ""} ${work.dock ? "lg:max-[1439px]:pe-[270px]" : ""}`
                   : "flex shrink-0 flex-col items-center px-4 pb-4 sm:px-6 sm:pb-6"
               }
             >

@@ -113,6 +113,9 @@ const DECLARED = {
  * naming a file that no longer calls runCompletion fails too.
  */
 const ROUTED = {
+  "src/lib/editing/cut-write.ts": {
+    note: "Editing on a timeline (2027-01-05). One forced-tool-use call site: writeCut answers with the list of a montage (edit_video, videoCut; from api/editing/cut). It runs inside lib/billing/charged-step.ts chargedStep, held on every character sent and 1,400 more for each small picture. Recorded BEFORE the answer is read, so a list that cannot be used still SETTLES; a Stop and a provider failure release, and one cut at the ceiling is refused. The words of subtitles are not a language-model call: api/editing/subtitles holds and charges each piece of sound at the provider's list price (lib/images/paid-picture.ts). Everything done by hand, and the making of the file, is on the person's device and free.",
+  },
   "src/lib/footage/speak.ts": {
     note: "Audio and Avatars (2027-01-04). Two forced-tool-use call sites: writeSpeech writes every line that will be said (write_speech, speechWrite; from api/speech) and changeSpeech the ones that change (change_speech, speechChange; from api/speech/[id]/change). Both run inside lib/billing/charged-step.ts chargedStep, held on every character sent. Recorded BEFORE the answer is read, so lines that cannot be used still SETTLE; a Stop and a provider failure release, and one cut at the ceiling is refused. Text that is the person's own is not sent here at all. Speaking is not a language-model call: speak() in the same file holds for every line and charges the ones that were kept, at the provider's list price for characters (lib/images/paid-picture.ts).",
   },

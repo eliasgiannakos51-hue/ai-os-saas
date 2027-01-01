@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { getCurrentUserResult } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
+import { TodayBand } from "@/components/goals/today-band";
+import { isFeatureOn } from "@/lib/flags/flags";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { ErrorMessage } from "@/components/error-message";
 import { MissionList } from "@/components/mission/mission-list";
@@ -143,6 +145,8 @@ export default async function MissionPage() {
         <PageHeader helpKey="help.mission" helpArticle="create-mission" icon={MISSION_ICON} title={t("title")} description={t("description")} />
 
 
+        {/* Two to four things for today (docs/QUEUE.md GO45.1; the switch "goals-today"). */}
+        {(await isFeatureOn("goals-today", user)) && <TodayBand />}
         <ScheduledRunsList runs={pendingRuns} />
 
         {error && <ErrorMessage detail={`loading missions: ${error.message}`} />}

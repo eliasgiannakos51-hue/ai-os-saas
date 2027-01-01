@@ -116,6 +116,8 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       "receipt",
       // A link for the customer: the panel in four tools' bars (2027-01-01).
       "clientLink",
+      // «Σήμερα» on top of Goals (2027-01-01).
+      "goalsToday",
       // A meeting tells the contact (2027-01-01).
       "meetingContact",
       // Helpers of one's own: their page, the Chat's column and the name beside a talk (2027-01-01).

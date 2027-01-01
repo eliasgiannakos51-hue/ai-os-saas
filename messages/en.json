@@ -11715,5 +11715,16 @@
     "noContact": "Choose a contact, or write a name.",
     "noNote": "There is nothing to write.",
     "failed": "That did not work. What you wrote is still here: try again."
+  },
+  "goalsToday": {
+    "title": "Today",
+    "ofGoal": "For: {goal}",
+    "late": "It was for {day}",
+    "fromMeeting": "From a meeting",
+    "inSales": "From Sales",
+    "talkTo": "Talk to: {name}",
+    "left": "{count, plural, one {# more is waiting} other {# more are waiting}}",
+    "changed": "It changed meanwhile. I read them again.",
+    "failed": "It was not marked. Try again."
   }
 }

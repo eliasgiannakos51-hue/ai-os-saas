@@ -11768,5 +11768,16 @@
     "noContact": "请选择联系人，或写一个名字。",
     "noNote": "没有可写的内容。",
     "failed": "未成功。你写的内容还在：请再试一次。"
+  },
+  "goalsToday": {
+    "title": "今天",
+    "ofGoal": "目标：{goal}",
+    "late": "原定 {day}",
+    "fromMeeting": "来自会议",
+    "inSales": "来自销售",
+    "talkTo": "联系：{name}",
+    "left": "还有 {count} 项在等待",
+    "changed": "期间有变化，已重新读取。",
+    "failed": "未能标记。请再试一次。"
   }
 }

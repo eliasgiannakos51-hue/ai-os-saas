@@ -11768,5 +11768,16 @@
     "noContact": "Choisis un contact, ou écris un nom.",
     "noNote": "Il n’y a rien à écrire.",
     "failed": "Ça n’a pas marché. Ton texte est toujours là : réessaie."
+  },
+  "goalsToday": {
+    "title": "Aujourd’hui",
+    "ofGoal": "Pour : {goal}",
+    "late": "C’était pour le {day}",
+    "fromMeeting": "D’une réunion",
+    "inSales": "Depuis Ventes",
+    "talkTo": "Parle à : {name}",
+    "left": "{count, plural, one {# autre attend} other {# autres attendent}}",
+    "changed": "Ça a changé entre-temps. J’ai relu.",
+    "failed": "Non marqué. Réessaie."
   }
 }

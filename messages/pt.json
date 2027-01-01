@@ -11768,5 +11768,16 @@
     "noContact": "Escolhe um contacto ou escreve um nome.",
     "noNote": "Não há nada para escrever.",
     "failed": "Não funcionou. O que escreveste ainda está aqui: tenta outra vez."
+  },
+  "goalsToday": {
+    "title": "Hoje",
+    "ofGoal": "Para: {goal}",
+    "late": "Era para {day}",
+    "fromMeeting": "De uma reunião",
+    "inSales": "Das Vendas",
+    "talkTo": "Fala com: {name}",
+    "left": "{count, plural, one {Mais # à espera} other {Mais # à espera}}",
+    "changed": "Mudou entretanto. Li outra vez.",
+    "failed": "Não ficou marcado. Tenta outra vez."
   }
 }

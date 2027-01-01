@@ -11768,5 +11768,16 @@
     "noContact": "Wähle einen Kontakt oder schreib einen Namen.",
     "noNote": "Es gibt nichts einzutragen.",
     "failed": "Das hat nicht geklappt. Dein Text ist noch da: Versuch es noch einmal."
+  },
+  "goalsToday": {
+    "title": "Heute",
+    "ofGoal": "Für: {goal}",
+    "late": "War für {day} gedacht",
+    "fromMeeting": "Aus einem Treffen",
+    "inSales": "Aus dem Vertrieb",
+    "talkTo": "Sprich mit: {name}",
+    "left": "{count, plural, one {# weitere Sache wartet} other {# weitere Sachen warten}}",
+    "changed": "Es hat sich inzwischen geändert. Ich habe neu gelesen.",
+    "failed": "Nicht markiert. Versuch es noch einmal."
   }
 }

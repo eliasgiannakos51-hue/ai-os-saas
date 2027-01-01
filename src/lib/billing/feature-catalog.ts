@@ -916,6 +916,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     sidebar: ["/dashboard/mission", "/dashboard/reflection"],
     pages: ["mission", "reflection"],
     routes: [
+      "goals/today",
       "mission/plan",
       "mission/review",
       "mission/schedule-step",

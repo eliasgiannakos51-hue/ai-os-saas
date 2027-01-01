@@ -146,6 +146,8 @@ struct WaitingView {
     /// Usual folders it needs that are not allowed yet («Documents»): the
     /// card offers «Επίτρεψε και συνέχισε» instead of Approve.
     needs_folders: Vec<String>,
+    /// Each thing it will do, with its places (Waiting::lines).
+    lines: Vec<iowork_agent::agent::Line>,
 }
 
 #[derive(Serialize)]
@@ -309,12 +311,15 @@ fn view(inner: &Inner) -> StatusView {
         account: inner.config.account.clone(),
         code: inner.pairing.as_ref().map(|(c, _)| c.clone()),
         folders: inner.agent.roots.labels(),
-        waiting: inner.agent.waiting().iter().map(|w| WaitingView { id: w.id.clone(), summary: w.summary.clone(), screen: w.is_screen(), irreversible: w.is_irreversible(), steps: w.step_count(), needs_folders: w.needs_folders().map(|f| f.to_vec()).unwrap_or_default() }).collect(),
+        waiting: inner.agent.waiting().iter().map(|w| WaitingView { id: w.id.clone(), summary: w.summary.clone(), screen: w.is_screen(), irreversible: w.is_irreversible(), steps: w.step_count(), needs_folders: w.needs_folders().map(|f| f.to_vec()).unwrap_or_default(), lines: w.lines(&inner.agent.roots) }).collect(),
         stopped: inner.agent.is_stopped(),
         trust: inner.agent.trust(),
         error: inner.error.clone(),
     }
 }
+
+/// The ids of what this window does by itself.
+const LOCAL: &str = "local-";
 
 /// Send reports without holding the lock across the network.
 fn send(shared: &Shared, reports: Vec<Report>) {
@@ -327,6 +332,10 @@ fn send(shared: &Shared, reports: Vec<Report>) {
     };
     let (Ok(c), Some(token)) = (c, token) else { return };
     for mut r in reports {
+        // Pressed here and never asked by IONEXA (undo_here): nobody there waits for it.
+        if r.id.starts_with(LOCAL) {
+            continue;
+        }
         // Which build answered: IONEXA tells the person their IOWork is an
         // old copy when a refusal comes without it (2026-12-07 — the owner's
         // Mac kept answering from the copy installed before the fixes).
@@ -1061,6 +1070,66 @@ async fn stop_all(app: AppHandle, state: State<'_, Shared>) -> Result<(), String
     Ok(())
 }
 
+/// The field at the foot of the window: the words, and the names of what is in the allowed
+/// folders, go to IONEXA; the plan comes with the next poll and waits here for the press.
+#[tauri::command]
+async fn ask(state: State<'_, Shared>, words: String) -> Result<iowork_agent::client::Asked, String> {
+    let shared: Shared = (*state).clone();
+    let words = words.trim().to_string();
+    if words.is_empty() {
+        return Err("nothing was written".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let (c, token, roots) = {
+            let inner = lock(&shared);
+            (client(&inner)?, inner.token.clone().ok_or_else(|| "connect this computer first".to_string())?, inner.agent.roots.clone())
+        };
+        let names: Vec<String> = iowork_core::ops::names(&roots, MOST_NAMES).iter().filter_map(|p| roots.to_label(p)).collect();
+        c.ask(&token, &words, &names).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+/// As many names as IONEXA reads (MAX_FILE_NAMES, lib/pilot/ai-plan.ts).
+const MOST_NAMES: usize = 600;
+/// Past this a folder is «so many and more»: counting a whole disk is not what the window is for.
+const MOST_COUNTED: usize = 5000;
+
+#[derive(Serialize)]
+struct FolderCount {
+    label: String,
+    files: usize,
+    more: bool,
+}
+
+/// How many files each allowed folder holds, in the order of `status`.folders. Off the
+/// window's threads: a big folder takes a moment.
+#[tauri::command]
+async fn folder_counts(state: State<'_, Shared>) -> Result<Vec<FolderCount>, String> {
+    let roots = lock(&state).agent.roots.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        roots.labels().into_iter().zip(roots.list()).map(|(label, root)| {
+            let files = iowork_core::ops::count_files(root, MOST_COUNTED);
+            FolderCount { label, files, more: files >= MOST_COUNTED }
+        }).collect()
+    })
+    .await
+    .map_err(|e| e.to_string())
+}
+
+/// «Undo» beside something done: the press is the approval, here on the computer.
+#[tauri::command]
+fn undo_here(app: AppHandle, state: State<'_, Shared>, plan: String) -> Result<(), String> {
+    let id = format!("{LOCAL}{}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_millis()).unwrap_or(0));
+    let cmd = serde_json::from_value(serde_json::json!({ "id": id, "kind": "undo", "args": { "plan_id": plan }, "summary": "undo" })).map_err(|e| e.to_string())?;
+    let report = lock(&state).agent.receive(cmd);
+    if report.status != "awaiting_approval" {
+        return Err(report.result["reason"].as_str().unwrap_or("it could not be undone").to_string());
+    }
+    approve_now(&app, state.inner(), &id);
+    Ok(())
+}
+
 #[tauri::command]
 fn resume(app: AppHandle, state: State<'_, Shared>) {
     lock(&state).agent.resume();
@@ -1346,7 +1415,7 @@ fn run_loop(app: AppHandle, shared: Shared) {
                     let (auto, folders_only) = {
                         let inner = lock(&shared);
                         let folders = inner.agent.trust() && !inner.agent.is_stopped()
-                            && inner.agent.waiting().iter().any(|w| w.id == id && w.needs_folders().is_some());
+                            && inner.agent.waiting().iter().any(|w| w.id == id && !w.press && w.needs_folders().is_some());
                         (inner.agent.auto_approves(&id), folders)
                     };
                     if auto {
@@ -1472,7 +1541,7 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
-            status, pair_start, add_folder, remove_folder, approve, refuse, stop_all, resume, disconnect, activity, stop_screen, set_trust, allow_folders, version_info, open_download, update_now,
+            status, pair_start, add_folder, remove_folder, approve, refuse, stop_all, resume, disconnect, activity, stop_screen, set_trust, allow_folders, version_info, open_download, update_now, ask, folder_counts, undo_here,
             hand_control::hand_mode, hand_control::hand_move, hand_control::hand_button, hand_control::hand_scroll, hand_control::hand_stop
         ])
         .build(tauri::generate_context!())

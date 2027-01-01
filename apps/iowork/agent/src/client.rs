@@ -36,6 +36,19 @@ pub enum ClientError {
     Network(String),
 }
 
+/// What IONEXA answers to words asked from this window.
+#[derive(Debug, Default, Clone, Deserialize, serde::Serialize, PartialEq)]
+pub struct Asked {
+    /// A plan is on its way with the next poll, to wait here for the press.
+    #[serde(default)]
+    pub queued: bool,
+    #[serde(default)]
+    pub say: String,
+    /// A page it answers with, for the person to open themselves.
+    #[serde(default)]
+    pub url: Option<String>,
+}
+
 #[derive(Debug, Clone, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct PairStart {
@@ -244,6 +257,20 @@ impl Client {
             .iter()
             .filter_map(|e| Some((e["to"].as_str()?.to_string(), e["subject"].as_str().unwrap_or("").to_string(), e["body"].as_str()?.to_string())))
             .collect())
+    }
+
+    /// The person's words from this window's own field, with the names of what is in the
+    /// folders they allowed. What comes back runs nothing: a plan arrives with the next poll
+    /// and waits for the press here (`press` in its args).
+    pub fn ask(&self, token: &str, words: &str, files: &[String]) -> Result<Asked, ClientError> {
+        self.agent
+            .post(&format!("{}/api/iowork/device/ask", self.base))
+            .timeout(Duration::from_secs(290))
+            .set("Authorization", &format!("Bearer {token}"))
+            .send_json(json!({ "words": words, "files": files }))
+            .map_err(err)?
+            .into_json()
+            .map_err(|e| ClientError::Network(e.to_string()))
     }
 
     pub fn report(&self, token: &str, report: &Report) -> Result<(), ClientError> {

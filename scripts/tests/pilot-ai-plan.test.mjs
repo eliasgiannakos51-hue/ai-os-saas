@@ -45,11 +45,13 @@ check("his command (2026-12-03) is about content nobody here can read", a.asksAb
 check("…and so is one in Greek and one in English", a.asksAboutUnreadable("κάνε περίληψη του άρθρου", "") && a.asksAboutUnreadable("summarise this video", ""));
 check("a recipe is not: the model may write that note", !a.asksAboutUnreadable("κράτα μου σημειώσεις για το πώς φτιάχνεται καρμπονάρα", ""));
 check("the prompt says MUST be open, never note", /action MUST be open[\s\S]{0,120}NEVER note/.test(a.pilotSystemPrompt("el")));
-const routeSrc = readFileSync("src/app/api/pilot/plan/route.ts", "utf8").replace(/\/\/.*$/gm, "");
+// The planner itself is shared with the desktop app's own field (lib/pilot/plan-words.ts); the route is the page's door to it.
+const planner = readFileSync("src/lib/pilot/plan-words.ts", "utf8").replace(/\/\/.*$/gm, "");
+const routeSrc = planner;
 check("the route drops such a note whatever the model said", /read\.kind === "note" && asksAboutUnreadable\(command, decodeGreekKeyboard\(command\)\)[\s\S]{0,120}reason: "content_not_readable"/.test(routeSrc));
 
 console.log("\n== 4. the route ==");
-const route = readFileSync("src/app/api/pilot/plan/route.ts", "utf8").replace(/\/\/.*$/gm, "");
+const route = `${readFileSync("src/app/api/pilot/plan/route.ts", "utf8").replace(/\/\/.*$/gm, "")}\n${planner}`;
 check("behind the same switch as the page", /isFeatureOn\("iowork-tool", user\)/.test(route));
 check("reserves before the call, settles after, releases on nothing", /reserveCredits\(/.test(route) && /settleReservation\(/.test(route) && (route.match(/releaseReservation\(/g) ?? []).length >= 2);
 check("the circuit breaker runs first", route.indexOf("checkAiCallAllowed(") < route.indexOf("runCompletion("));

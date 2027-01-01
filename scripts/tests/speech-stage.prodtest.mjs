@@ -170,8 +170,11 @@ try {
     await p.shot(`speech-start-${device.label}`);
     const before = app.credits[0].credits_remaining;
     await page.getByTestId("voice-hear").first().click();
-    await until(async () => spoken.length === 1, 15_000);
-    check("a voice is heard in the page's language, free", spoken[0].text === "Γεια σου. Έτσι ακούγομαι." && app.credits[0].credits_remaining === before && [...objects.keys()].some((k) => k === `shared/voices/${VOICES[0].voice_id}-el.mp3`), [spoken, [...objects.keys()]]);
+    const kept = `shared/voices/${VOICES[0].voice_id}-el.mp3`;
+    await until(async () => objects.has(kept), 15_000);
+    await page.waitForTimeout(500);
+    // Spoken once for everybody: the second device of this walk hears the one that was kept.
+    check("a voice is heard in the page's language, free, and made only once", objects.has(kept) && app.credits[0].credits_remaining === before && (device.touch ? spoken.length === 0 : spoken.length === 1 && spoken[0].text === "Γεια σου. Έτσι ακούγομαι."), [spoken, [...objects.keys()]]);
     await page.waitForTimeout(600);
     await page.getByTestId("voice-hear").first().click().catch(() => {});
     spoken.length = 0;
@@ -367,7 +370,7 @@ try {
     await press(page.locator('[data-testid="avatar-presenter"][data-value="p3"]'));
     await press(page.locator('[data-testid="avatar-ratio"][data-value="9:16"]'));
     await p.say("Τι νέο έχει ο φούρνος μου");
-    await until(async () => store.footage_projects.length === 1, 20_000);
+    if (!(await until(async () => store.footage_projects.length === 1, 20_000))) check("it was written", false, (await page.locator("body").innerText()).slice(-600));
     await show();
     await until(async () => (await page.getByTestId("speech-line").count()) === 2, 15_000);
     await quiet();

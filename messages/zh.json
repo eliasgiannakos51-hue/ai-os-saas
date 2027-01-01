@@ -7406,7 +7406,8 @@
         "podcast": "播客",
         "other": "音乐、音效、降噪",
         "avatar": "实拍主持人",
-        "drawn": "手绘主持人"
+        "drawn": "手绘主持人",
+        "clean": "降噪"
       },
       "style": {
         "title": "风格",

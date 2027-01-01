@@ -90,7 +90,8 @@ export default function PrivacyPage() {
           </li>
           <li>
             <span className="text-foreground/90">ElevenLabs</span> — only if
-            you ask for text to be read aloud: receives that text.
+            you ask for text to be read aloud, or make a voice in the Audio or
+            Avatars tool: receives that text.
           </li>
           <li>
             <span className="text-foreground/90">Stripe</span> — payments.
@@ -119,9 +120,10 @@ export default function PrivacyPage() {
           </li>
           <li>
             <span className="text-foreground/90">Black Forest Labs</span> —
-            only if you use the Image, Video or Films tool: it receives the
-            description you write and any picture you give it or change, and
-            makes the pictures and the clips. It does not receive your account
+            only if you use the Image, Video, Films or Avatars tool: it
+            receives the description you write, any picture you give it or
+            change and, for a presenter, the line that was spoken, and makes
+            the pictures and the clips. It does not receive your account
             details.
           </li>
           <li>

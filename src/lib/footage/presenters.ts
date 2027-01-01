@@ -19,8 +19,15 @@ import { logApiError } from "@/lib/log-error";
  */
 const pathOf = (p: Presenter, b: Backdrop, r: Ratio) => `shared/presenters/${p}-${b}-${r.replace(":", "x")}.png`;
 
-async function draw(p: Presenter, b: Backdrop, r: Ratio): Promise<Buffer | null> {
+/** Being drawn on this server right now: whoever asks meanwhile waits for the same one. */
+const drawing = new Map<string, Promise<Buffer | null>>();
+function draw(p: Presenter, b: Backdrop, r: Ratio): Promise<Buffer | null> {
   const path = pathOf(p, b, r);
+  const now = drawing.get(path) ?? drawOnce(p, b, r, path).finally(() => drawing.delete(path));
+  drawing.set(path, now);
+  return now;
+}
+async function drawOnce(p: Presenter, b: Backdrop, r: Ratio, path: string): Promise<Buffer | null> {
   const have = await readPicture(path);
   if (have) return have.data;
   const steps = makeSteps("high", pictureKeys());

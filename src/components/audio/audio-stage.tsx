@@ -52,6 +52,9 @@ export type TalkingPrices = Record<ClipMode, Record<ClipSize, number[]>>;
 type Busy = "write" | "change" | "speak" | "film" | "file" | null;
 type Sound = { key: string; bytes: Uint8Array<ArrayBuffer>; url: string; peaks: number[]; seconds: number };
 
+/** Its shape, and not how loud it is: a quiet voice has one too. */
+const loudest = (peaks: number[]) => { const most = Math.max(...peaks, 0.01); return peaks.map((p) => p / most); };
+
 export function AudioStage({ rate, avatar: filmPrices = null, initialList, initialId = null }: { rate: SpeechRate; avatar?: TalkingPrices | null; initialList: { id: string; title: string; updatedAt: string }[]; initialId?: string | null }) {
   const t = useTranslations("dashboard.speech");
   const tNames = useTranslations("dashboard.tools.names");
@@ -126,7 +129,7 @@ export function AudioStage({ rate, avatar: filmPrices = null, initialList, initi
       const heard = await new OfflineAudioContext(1, 1, 44_100).decodeAudioData(bytes.slice().buffer).catch(() => null);
       if (!live) return;
       const url = URL.createObjectURL(new Blob([bytes], { type: "audio/mpeg" }));
-      setSound((was) => { if (was) URL.revokeObjectURL(was.url); return { key, bytes, url, peaks: heard ? peaksOf([heard.getChannelData(0)]) : Array.from({ length: 96 }, () => 0.3), seconds: heard?.duration ?? times.total / 1000 }; });
+      setSound((was) => { if (was) URL.revokeObjectURL(was.url); return { key, bytes, url, peaks: heard ? loudest(peaksOf([heard.getChannelData(0)])) : Array.from({ length: 96 }, () => 0.3), seconds: heard?.duration ?? times.total / 1000 }; });
     })().catch(() => { if (live) say("tool", t("errors.offline")); });
     return () => { live = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- put together again when a take is another one, and not at every render
@@ -292,7 +295,7 @@ export function AudioStage({ rate, avatar: filmPrices = null, initialList, initi
   );
   const choice = (id: string, label: string, value: string, all: [string, string][], press: (v: string) => void) => (
     <label key={id} className={`${OPTION} relative`}>
-      <span>{label}</span>
+      <span className="max-sm:sr-only">{label}</span>
       <select value={value} onChange={(e) => press(e.target.value)} data-testid={`speech-pick-${id}`} className="appearance-none bg-transparent pe-4 text-foreground outline-none">
         {all.map(([v, n]) => <option key={v} value={v}>{n}</option>)}
       </select>
@@ -360,6 +363,7 @@ export function AudioStage({ rate, avatar: filmPrices = null, initialList, initi
     controls: cast ? undefined : (
       <div className="editor-seg" role="group" aria-label={t("kind.title")}>
         {(["voice", "podcast"] as const).map((k) => <button key={k} type="button" aria-pressed={plan.kind === k} onClick={() => { if (plan.kind !== k) { close(); setKind(k); } }} data-testid="speech-tab" data-value={k} className="editor-seg-option">{kinds[k]}</button>)}
+        <button type="button" aria-pressed={false} onClick={() => { close(); setKind("other"); }} data-testid="speech-tab" data-value="other" className="editor-seg-option">{t("kind.clean")}</button>
       </div>
     ),
     primary: left.length > 0
@@ -396,7 +400,7 @@ export function AudioStage({ rate, avatar: filmPrices = null, initialList, initi
             scenes={plan.lines.map((l) => { const busyOne = clipOf(l, isBusy), bad = clipOf(l, (x) => x.status === "failed" || x.status === "refused"), good = clipOf(l, (x) => x.status === "ready"); return { id: l.id, title: l.text, seconds: good?.seconds ?? clipSeconds(spoken.get(l.id)?.ms ?? 5000), picture: `/api/speech/presenters/${cast.presenter}?backdrop=${cast.backdrop}&ratio=${encodeURIComponent(cast.ratio)}`, clip: good?.url ?? null, words: "", note: busyOne ? t("avatar.making") : bad && !good ? (bad.status === "refused" ? t("errors.refused") : t("avatar.failed")) : null }; })}
           />
         )}
-        {cast && !sound ? null : sound ? <SpeechPlayer src={sound.url} peaks={sound.peaks} seconds={sound.seconds} onTime={setNow} seekTo={seekTo} /> : <div className="speech-player text-sm text-muted" data-testid="speech-silent">{t("notYet")}</div>}
+        {cast && (!sound || filmed.length === plan.lines.length) ? null : sound ? <SpeechPlayer src={sound.url} peaks={sound.peaks} seconds={sound.seconds} onTime={setNow} seekTo={seekTo} /> : <div className="speech-player text-sm text-muted" data-testid="speech-silent">{t("notYet")}</div>}
         {working}
         <h3 className="text-[13px] font-medium text-muted">{t("script", { count: plan.lines.length })}</h3>
         <ol className="flex flex-col gap-1.5" data-testid="speech-lines">

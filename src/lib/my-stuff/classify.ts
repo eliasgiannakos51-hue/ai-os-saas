@@ -94,6 +94,8 @@ const TERMS: Record<SimpleKind, string[]> = {
   translation: ["translation", "translations", "translated", "translate", "μετάφραση", "μεταφράσεις", "μετέφρασα"],
   games: ["game", "games", "παιχνίδι", "παιχνίδια"],
   sheets: ["sheet", "sheets", "budget", "table", "tables", "φύλλο", "φύλλα", "πίνακας", "πίνακες", "προϋπολογισμός"],
+  whiteboard: ["whiteboard", "whiteboards", "board", "diagram", "flowchart", "mindmap", "διάγραμμα", "διαγράμματα", "πίνακας ιδεών", "οργανόγραμμα"],
+  dashboards: ["dashboard", "dashboards", "chart", "charts", "kpi", "γράφημα", "γραφήματα", "δείκτες"],
 };
 
 /** Every kind this question scored on, strongest first; every kind at all

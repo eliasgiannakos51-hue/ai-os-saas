@@ -6,6 +6,9 @@ import { formatDate } from "@/lib/format-number";
 import { FileText, Plus, Search, Trash2, Bot } from "lucide-react";
 import { foldForMatch } from "@/lib/text/unicode-patterns";
 import { titleFromBody, type Note } from "@/lib/notes/notes";
+import { VoiceDictation } from "@/components/voice/voice-dictation";
+import { joinHeard } from "@/lib/voice/dictation";
+import { useVoiceAvailability } from "@/components/voice/voice-availability";
 
 /**
  * NOTES — the person's own notes (owner, 2026-12-03).
@@ -21,7 +24,7 @@ import { titleFromBody, type Note } from "@/lib/notes/notes";
  */
 const SAVE_AFTER_MS = 800;
 
-export function NotesShell() {
+export function NotesShell({ voice = false }: { voice?: boolean }) {
   const t = useTranslations("dashboard.notes");
   const locale = useLocale();
   const [notes, setNotes] = useState<Note[] | null>(null);
@@ -46,6 +49,9 @@ export function NotesShell() {
   }, []);
 
   const open = notes?.find((n) => n.id === openId) ?? null;
+  // What is heard comes in piece by piece, each after the last, whichever note was open when it was said.
+  const body = useRef(""), mic = useVoiceAvailability();
+  body.current = open?.body ?? "";
 
   const shown = useMemo(() => {
     if (!notes) return [];
@@ -194,6 +200,12 @@ export function NotesShell() {
                   <> · <a href={open.sourceUrl} target="_blank" rel="noopener noreferrer" className="underline">{t("sourceLink")}</a></>
                 )}
               </p>
+            )}
+            {voice && mic.transcribeAvailable && mic.hasMinutes && (
+              <div className="mt-2 flex items-center gap-2 text-[13px] text-muted" data-testid="note-voice">
+                <VoiceDictation key={open.id} field={() => body.current} onText={(text) => { const next = joinHeard(body.current, text); body.current = next; edit({ body: next }); }} />
+                <span>{t("speak")}</span>
+              </div>
             )}
             <textarea value={open.body} onChange={(e) => edit({ body: e.target.value })} onBlur={() => void flush()}
               aria-label={t("bodyLabel")} placeholder={t("bodyPlaceholder")}

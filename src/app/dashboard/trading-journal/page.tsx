@@ -7,6 +7,8 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { TradingDisclaimer } from "@/components/trading/trading-disclaimer";
+import { BacktestCard } from "@/components/trading/backtest-card";
+import { isFeatureOn } from "@/lib/flags/flags";
 import { JournalStats } from "@/components/trading/journal-stats";
 import { RuleEditor } from "@/components/trading/rule-editor";
 import { loadJournal } from "@/lib/trading/load";
@@ -126,6 +128,7 @@ export default async function TradingJournalPage(
           )}
         </div>
       )}
+      {(await isFeatureOn("backtest", user)) && <BacktestCard />}
     </div>
   );
 }

@@ -797,7 +797,8 @@
       "successTitle": "削除を取り消しました",
       "successBody": "アカウントは安全です。予定されていた削除は取り消されました。",
       "backToDashboard": "ダッシュボードに戻る",
-      "home": "ホームへ"
+      "home": "ホームへ",
+      "linkInvalid": "このリンクは無効か、すでに使われたか、削除が完了しています。"
     }
   },
   "settings": {
@@ -924,7 +925,9 @@
       "cancelDeletion": "削除を取り消す",
       "cancelling": "取り消し中...",
       "cancelledOk": "✓ 削除を取り消しました — アカウントは安全です",
-      "cancelFailed": "取り消せませんでした — もう一度お試しいただくか、お送りしたメールのリンクをお使いください。"
+      "cancelFailed": "取り消せませんでした — もう一度お試しいただくか、お送りしたメールのリンクをお使いください。",
+      "tooMany": "申請の回数が多すぎます。後でもう一度お試しください。",
+      "emailNotSent": "確認メールを送れなかったため、何も始まっていません。もう一度お試しください。"
     },
     "emailNotifications": {
       "title": "メール通知",
@@ -3986,7 +3989,9 @@
         "audio": "音声",
         "translation": "翻訳",
         "games": "ゲーム",
-        "sheets": "シート"
+        "sheets": "シート",
+        "whiteboard": "ホワイトボード",
+        "dashboards": "ダッシュボード"
       },
       "errors": {
         "empty": "質問を入力してください。",
@@ -6760,7 +6765,8 @@
       "deleteNo": "残す",
       "byPilot": "IOWorkが作成",
       "sourceLink": "読み取った内容",
-      "loadFailed": "メモを読み込めませんでした。ページを再読み込みしてください。"
+      "loadFailed": "メモを読み込めませんでした。ページを再読み込みしてください。",
+      "speak": "書く代わりに話してください"
     },
     "audio": {
       "effectPrefix": "効果音：",
@@ -11779,5 +11785,207 @@
     "left": "ほかに {count} 件あります",
     "changed": "その間に変わりました。読み直しました。",
     "failed": "印を付けられませんでした。もう一度お試しください。"
+  },
+  "financeMonth": {
+    "names": {
+      "sales": "売上",
+      "other_income": "その他の収入",
+      "goods": "商品と材料",
+      "rent": "家賃",
+      "utilities": "電気・水道・電話",
+      "staff": "人件費",
+      "taxes": "税金と社会保険",
+      "marketing": "広告",
+      "travel": "交通と配送",
+      "equipment": "設備と修理",
+      "services": "税理士・定期契約・銀行",
+      "other": "その他"
+    },
+    "file": {
+      "summary": "まとめ",
+      "entries": "記録",
+      "day": "日付",
+      "kind": "種類",
+      "what": "内容",
+      "category": "分類",
+      "amount": "金額 (€)",
+      "note": "分類は各記録の言葉から読み取ったもので、修正が必要な場合があります。税務書類ではありません。"
+    },
+    "auto": {
+      "sale": "売上: {what}",
+      "saleOnly": "Ionexa での売上",
+      "fee": "Ionexa の決済手数料",
+      "refund": "顧客への返金"
+    },
+    "title": "今月の収支",
+    "previous": "前の月",
+    "next": "次の月",
+    "income": "収入",
+    "expense": "支出",
+    "left": "残り",
+    "empty": "この月の記録はまだありません。",
+    "failed": "読み込めませんでした。もう一度お試しください。",
+    "tryAgain": "もう一度",
+    "changed": "前の月からの変化",
+    "more": "{name}: {amount} 増",
+    "less": "{name}: {amount} 減",
+    "entries": "{count, plural, other {# 件の記録を見る}}",
+    "why": "分類は書いた言葉から読み取ります。違っていたら直してください。同じ言葉の次の記録もそれに従います。",
+    "categoryOf": "分類: {what}",
+    "unnamed": "説明なし",
+    "notSaved": "分類を変更できませんでした。もう一度お試しください。",
+    "forAccountant": "税理士用の Excel",
+    "tax": "税金や消費税については税理士に確認してください。",
+    "cut": "記録が多すぎて、すべては入りません。合計は一部だけです。"
+  },
+  "dashboardLive": {
+    "columns": {
+      "contact": "連絡先",
+      "stage": "段階",
+      "added": "追加日",
+      "moved": "段階が変わった日"
+    },
+    "told": {
+      "above": "「{what}」が {limit} を上回りました",
+      "below": "「{what}」が {limit} を下回りました",
+      "now": "現在は {value} です。ダッシュボード「{name}」。"
+    },
+    "own": "自分のデータから",
+    "ownWhy": "開くたびに読み直します。",
+    "finance": "お金の管理",
+    "sales": "営業",
+    "again": "読み直す",
+    "readAt": "{time} に読み取り",
+    "nothing": "まだ何もありません。",
+    "notRead": "読み直せませんでした。前回の内容を表示しています。",
+    "withinDay": "今日のみ",
+    "withinWeek": "今週のみ",
+    "withinMonth": "今月のみ",
+    "withinYear": "今年のみ",
+    "watch": "「{what}」の通知",
+    "tellMe": "知らせる条件",
+    "goesAbove": "上回ったら",
+    "goesBelow": "下回ったら",
+    "limit": "基準の数",
+    "set": "通知を設定",
+    "stop": "通知をやめる",
+    "close": "閉じる",
+    "onAbove": "{limit} を上回ったら知らせます",
+    "onBelow": "{limit} を下回ったら知らせます",
+    "already": "すでに条件を満たしています。次に起きたときに知らせます。",
+    "how": "15 分ごとに確認します。離れている間もです。ベルに届きます。",
+    "wrongLimit": "数字を入力してください（例: 1000）。",
+    "notSet": "通知を設定できませんでした。もう一度お試しください。",
+    "notReady": "通知はまだ使えません。データベースの手順が一つ残っています。",
+    "tooMany": "通知はすでに 20 件あります。一つやめると追加できます。"
+  },
+  "boardOut": {
+    "toSlides": "スライドにする",
+    "making": "作成中…",
+    "made": "{count, plural, other {# 枚のスライドができました。}}",
+    "left": "{count, plural, other {# 枚は入りませんでした。}}",
+    "open": "開く",
+    "empty": "スライドにする言葉がありません。まず何か書いてください。",
+    "failed": "スライドを作成できませんでした。もう一度お試しください。"
+  },
+  "privateChat": {
+    "examples": {
+      "salary": "恩知らずに見えずに昇給をお願いするには？",
+      "partner": "共同経営者が負担分を払いません。どう伝えれば？",
+      "worry": "仕事で不安なことを整理したい。"
+    },
+    "title": "プライベートな会話",
+    "heading": "どこにも残りません",
+    "why": "ここに書いたことは保存されず、メモリにも入りません。ページを閉じるか再読み込みすると消えます。残るのは料金だけで、言葉は残りません。答えはチャットと同じく AI モデルが書きます。",
+    "placeholder": "何でも書いてください…",
+    "again": "消して最初から",
+    "noCredits": "credits が足りません。",
+    "busy": "質問が多すぎます。少し待ってからお試しください。",
+    "tooLong": "長すぎます。短く書いてください。",
+    "stopped": "停止しました。",
+    "failed": "返事が届きませんでした。もう一度お試しください。"
+  },
+  "backtest": {
+    "reasons": {
+      "stop": "ストップ",
+      "target": "目標",
+      "signal": "シグナル終了",
+      "days": "日数終了",
+      "end": "ファイルの終わり"
+    },
+    "title": "過去の値動きで戦略を試す",
+    "why": "日ごとの価格のファイル（CSV）を選んでください。計算はこの端末で行い、ファイルはどこにも送りません。",
+    "pick": "価格ファイルを選ぶ",
+    "days": "{count, plural, other {# 日分（{from} ～ {to}）}}",
+    "onlyClose": "終値だけのファイルです。日中のストップは分かりません。",
+    "skipped": "{count, plural, other {# 行は読めませんでした。}}",
+    "buyWhen": "買う条件",
+    "above": "終値が平均を上回る",
+    "below": "終値が平均を下回る",
+    "high": "新高値をつける",
+    "rsi": "大きく下げた（RSI）",
+    "over": "何日間で",
+    "level": "RSI がこれ未満",
+    "stop": "ストップ（％下）",
+    "target": "目標（％上）",
+    "most": "最長日数",
+    "cost": "1回の手数料（％）",
+    "empty": "空欄は「なし」です。",
+    "run": "試す",
+    "result": "こうなっていました",
+    "total": "合計（手数料込み）",
+    "holding": "ただ持っていた場合",
+    "trades": "取引回数",
+    "wins": "勝ち",
+    "average": "平均の結果",
+    "fall": "最大の下落",
+    "few": "{count, plural, =0 {この期間に取引はありませんでした。} other {# 回の取引では少なすぎて意味がありません。結果は偶然かもしれません。}}",
+    "honest": "起こり得たことを示すもので、今後を示すものではありません。終値で判断し、翌日の始値で実行します。投資助言ではありません。",
+    "list": "{count, plural, other {# 回の取引を見る}}",
+    "unread": "日付と価格が見つかりません。日付の列と終値の列が必要です。",
+    "short": "日数が足りません。最低 {least} 日必要です。",
+    "wrong": "数字を確認してください。足りないか、あり得ない値があります。"
+  },
+  "businessToday": {
+    "title": "今日",
+    "quiet": "今日の予定も、返事を待つものもありません。",
+    "week": "今週",
+    "income": "収入",
+    "expense": "支出",
+    "up": "前の週より {amount} 増",
+    "down": "前の週より {amount} 減",
+    "same": "前の週と同じ",
+    "changed": "変わったこと",
+    "more": "{name}: {amount} 増",
+    "less": "{name}: {amount} 減",
+    "sameDays": "月曜から今日まで。前の週の同じ日と並べています。",
+    "noBefore": "前の週の記録がないため、比較はありません。",
+    "open": "お金の管理を開く",
+    "failed": "読み込めませんでした。",
+    "again": "もう一度"
+  },
+  "evening": {
+    "title": "こんばんは",
+    "settings": {
+      "title": "夜のまとめ",
+      "why": "毎晩、数行で：今日できたこと、残ったこと、明日の予定。何もなければ送りません。credits はかかりません。",
+      "wanted": "毎晩送る",
+      "hour": "何時に",
+      "telegram": "Telegram にも送る",
+      "show": "今夜の分を見る",
+      "none": "今夜は書くことがないので送られません。",
+      "notReady": "まだ使えません。データベースの手順が一つ残っています。",
+      "failed": "うまくいきませんでした。もう一度お試しください。"
+    },
+    "note": {
+      "done": "今日できたこと: {what}",
+      "made": "今日作ったもの: {what}。",
+      "moneyBoth": "今日は {income} の収入と {expense} の支出がありました。",
+      "moneyIn": "今日は {income} の収入がありました。",
+      "moneyOut": "今日は {expense} の支出がありました。",
+      "left": "残っていること: {what}",
+      "tomorrow": "明日: {what}",
+      "andMore": "{what}、ほか {count} 件"
+    }
   }
 }

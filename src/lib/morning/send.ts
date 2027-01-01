@@ -49,7 +49,8 @@ export async function sendMorning(row: Row, now: Date): Promise<Went> {
   return "sent";
 }
 
-async function toTelegram(admin: SupabaseClient, userId: string, title: string, lines: readonly Line[]): Promise<void> {
+/** The evening note goes the same way (lib/evening/send.ts). */
+export async function toTelegram(admin: SupabaseClient, userId: string, title: string, lines: readonly Line[]): Promise<void> {
   const { data } = await admin.from("telegram_links").select("chat_id_encrypted").eq("user_id", userId).maybeSingle();
   if (!data?.chat_id_encrypted) return;
   const site = getSiteUrl();

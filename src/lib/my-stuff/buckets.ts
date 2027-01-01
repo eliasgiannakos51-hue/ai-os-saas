@@ -41,7 +41,7 @@ export const MORE_BUCKETS: readonly MyStuffBucket[] = ["video", "audio", "sitesA
 export const BUCKET_KINDS: Record<MyStuffBucket, readonly MyStuffKind[]> = {
   documents: ["document", "research", "slides", "posts", "file", "translation"],
   images: ["images"],
-  data: ["analysis", "sheets", "finance", "sales", "trading"],
+  data: ["analysis", "sheets", "dashboards", "finance", "sales", "trading"],
   video: ["video", "films", "avatars"],
   audio: ["audio"],
   sitesApps: ["site", "apps", "games"],

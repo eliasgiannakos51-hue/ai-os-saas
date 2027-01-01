@@ -17,7 +17,7 @@ import { releaseReservation, reserveCredits, settleReservation } from "@/lib/bil
 import { resolveLanguage } from "@/lib/text/resolve-language";
 import { SUPPORTED_LOCALES } from "@/i18n/constants";
 import { workSignal } from "@/lib/work/stop";
-import { DASH_MAX_TOKENS, DASH_MODEL, DASH_TOOL, MAX_DASH_ASK, dashSystemPrompt, profileText, readDashboard, type ColumnProfile } from "@/lib/dashboards/spec";
+import { DASH_MAX_TOKENS, DASH_MODEL, DASH_TOOL, LIVE_DASH_TOOL, LIVE_RULE, MAX_DASH_ASK, dashSystemPrompt, profileText, readDashboard, type ColumnProfile } from "@/lib/dashboards/spec";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 120; // @function-limit 120
@@ -76,7 +76,9 @@ export async function POST(request: Request) {
       if (!ceiling.allowed) return NextResponse.json({ ok: false, code: "rate_limited" }, { status: 429 });
     }
     const plan = await resolveEffectivePlan(user);
-    const system = dashSystemPrompt(resolveLanguage(said, uiLocale));
+    // «This month» as part of a tile, where the data is read again (the switch "dashboard-live").
+    const live = body.live === true && (await isFeatureOn("dashboard-live", user));
+    const system = `${dashSystemPrompt(resolveLanguage(said, uiLocale))}${live ? `\n${LIVE_RULE}` : ""}`;
     const editing = tile !== null;
     const message = `${profileText(profile, rows)}\n\n${editing ? `The tile: ${JSON.stringify(tile)}\nInstruction: ${said}` : `The dashboard asked for: ${said}`}`;
     const pricingConfig = resolvePricingConfig();
@@ -106,7 +108,7 @@ export async function POST(request: Request) {
         maxTokens: DASH_MAX_TOKENS,
         system: [{ type: "text", text: system }],
         messages: [{ role: "user", content: message }],
-        tools: [DASH_TOOL],
+        tools: [live ? LIVE_DASH_TOOL : DASH_TOOL],
         toolChoice: { type: "tool", name: DASH_TOOL.name },
         requires: ["tool_calling"],
       },

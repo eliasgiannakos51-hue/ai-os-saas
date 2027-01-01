@@ -157,7 +157,7 @@ check("...before the error log is scrubbed", erase > 0 && erase < route.indexOf(
 check("...before the subscription is cancelled", erase > 0 && erase < route.indexOf("stripe.subscriptions.cancel"));
 check("...and before the account itself is deleted", erase > 0 && erase < route.indexOf("admin.auth.admin.deleteUser"));
 const fail = route.slice(erase, route.indexOf("forget_user_in_production_errors"));
-check("a failure gives the link back, so the person can try again", /catch \(objectsError\)[\s\S]*\.update\(\{ used_at: null \}\)[\s\S]*Your link still works/.test(fail), fail.slice(0, 400));
+check("a failure gives the link back, so the person can try again", /catch \(objectsError\)[\s\S]*\.update\(\{ used_at: null \}\)[\s\S]*code: "files_retry"/.test(fail), fail.slice(0, 400));
 check("...and returns before anything else is deleted", /catch \(objectsError\)[\s\S]*return NextResponse\.json/.test(fail));
 
 console.log("\n== 4. what the page says, in the reader's language ==");

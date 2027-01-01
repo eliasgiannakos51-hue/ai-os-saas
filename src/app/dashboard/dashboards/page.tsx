@@ -25,7 +25,7 @@ export default async function DashboardsPage(props: { searchParams: Promise<{ re
   if (await isFeatureOn("dashboards-tool", user)) {
     return (
       <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
-        <DashboardsShell openId={readRequestedId((await props.searchParams).record)} link={await isFeatureOn("view-link", user)} />
+        <DashboardsShell openId={readRequestedId((await props.searchParams).record)} link={await isFeatureOn("view-link", user)} live={await isFeatureOn("dashboard-live", user)} />
       </div>
     );
   }

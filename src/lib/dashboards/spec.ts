@@ -37,6 +37,8 @@ export type Tile = {
   period: Period | null;
   /** Only rows whose column equals this value, as typed in the data. */
   filter: { column: string; equals: string } | null;
+  /** Only rows whose day falls in this day, week, month or year, counted each time it is read (the switch "dashboard-live"). */
+  within?: { column: string; period: Period };
   /** A chart's bars or a table's rows, the largest first; at most this many. */
   limit: number;
 };
@@ -48,10 +50,26 @@ export const DASH_MAX_TOKENS = 3000;
 export const MAX_DASH_ASK = 2000;
 export const SAMPLE_VALUES = 5;
 
-/** A number as people type it: «1.234,56», «1,234.56», «€ 12», «45%». Not a date, not a phone number. */
-export function parseNumber(raw: string): number | null {
-  let s = raw.trim().replace(/[€$£%\s]/g, "");
+const bare = (raw: string) => raw.trim().replace(/[€$£%\s]/g, "");
+/** «1.250» with nothing else beside it: a thousand and more in Greece, one and a quarter in an Excel file. */
+const DOT_GROUP = /^[-+]?[1-9]\d{0,2}\.\d{3}$/;
+/**
+ * What the dot of «1.250» stands for IN THIS COLUMN (found 2027-01-01: a Greek file's «1.250» was added up as 1,25).
+ * Thousands, when another cell has a comma for its decimals, or when every dot there is stands before exactly three digits;
+ * a decimal as soon as one cell says so («0.5», «12.75»). A number that a program wrote never looks
+ * like the first (sources.ts asWritten).
+ */
+export function dotsAreThousands(values: readonly string[]): boolean {
+  const all = values.map(bare);
+  if (!all.some((v) => DOT_GROUP.test(v))) return false;
+  return all.some((v) => /\d,\d{1,2}$/.test(v)) || !all.some((v) => v.includes(".") && !DOT_GROUP.test(v) && !/\d\.\d{3}\.\d{3}/.test(v));
+}
+
+/** A number as people type it: «1.234,56», «1,234.56», «€ 12», «45%». Not a date, not a phone number. `thousands`: what dotsAreThousands says of its column. */
+export function parseNumber(raw: string, thousands = false): number | null {
+  let s = bare(raw);
   if (!s || !/^[-+]?[\d.,]+$/.test(s)) return null;
+  if (thousands && DOT_GROUP.test(s)) return Number(s.replace(".", ""));
   const lastComma = s.lastIndexOf(","), lastDot = s.lastIndexOf(".");
   // The later of , and . is the decimal mark when the other also appears; a lone «,» followed by 1-2 digits is Greek decimal.
   if (lastComma > -1 && lastDot > -1) s = lastComma > lastDot ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
@@ -74,6 +92,10 @@ function iso(y: number, mo: number, d: number): string | null {
   if (mo < 1 || mo > 12 || d < 1 || d > 31 || y < 1900 || y > 2200) return null;
   return `${y}-${String(mo).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
 }
+
+const isPeriod = (v: unknown): v is Period => v === "day" || v === "week" || v === "month" || v === "year";
+/** Today where the person is, as the days in their data are written. */
+export const dayHere = (d = new Date()): string => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 /** What the model may read about the data: names, kinds, how many different values, a few examples. Never the rows. */
 export function profileTable(t: Table): ColumnProfile[] {
@@ -103,6 +125,8 @@ export function readDashboard(raw: unknown, profile: ColumnProfile[]): Dashboard
     const period = by && names.get(by) === "date" ? ((["day", "week", "month", "year"].includes(String(t.period)) ? t.period : "month") as Period) : null;
     const f = t.filter && typeof t.filter === "object" ? (t.filter as Record<string, unknown>) : null;
     const filter = f && typeof f.column === "string" && names.has(f.column) && typeof f.equals === "string" ? { column: f.column, equals: f.equals.slice(0, 120) } : null;
+    const w = t.within && typeof t.within === "object" ? (t.within as Record<string, unknown>) : null;
+    const within = w && typeof w.column === "string" && names.get(w.column) === "date" && isPeriod(w.period) ? { column: w.column, period: w.period } : null;
     tiles.push({
       id: typeof t.id === "string" && t.id ? t.id.slice(0, 40) : `t${tiles.length + 1}`,
       kind,
@@ -112,6 +136,7 @@ export function readDashboard(raw: unknown, profile: ColumnProfile[]): Dashboard
       by,
       period,
       filter,
+      ...(within ? { within } : {}),
       limit: Math.max(3, Math.min(24, Math.round(Number(t.limit) || 12))),
     });
   }
@@ -145,12 +170,15 @@ function aggregate(values: number[], agg: Aggregate, count: number): number {
 export type Computed = { kind: "value"; value: number; rows: number } | { kind: "series"; points: { label: string; value: number }[]; rows: number; cut: number };
 
 /** A tile worked out from the WHOLE table: the filter, then the measure per row, then the split. */
-export function computeTile(tile: Tile, t: Table): Computed {
+export function computeTile(tile: Tile, t: Table, today: string = dayHere()): Computed {
   const col = (name: string | null) => (name ? t.headers.indexOf(name) : -1);
   const fi = tile.filter ? col(tile.filter.column) : -1;
-  const rows = fi < 0 ? t.rows : t.rows.filter((r) => (r[fi] ?? "").trim() === tile.filter!.equals);
+  const wi = tile.within ? col(tile.within.column) : -1, now = tile.within ? bucket(today, tile.within.period) : "";
+  const inside = (r: string[]) => { const day = parseDate(r[wi] ?? ""); return day !== null && bucket(day, tile.within!.period) === now; };
+  const rows = t.rows.filter((r) => (fi < 0 || (r[fi] ?? "").trim() === tile.filter!.equals) && (wi < 0 || inside(r)));
   const mi = col(tile.measure);
-  const valueOf = (r: string[]) => (mi < 0 ? null : parseNumber(r[mi] ?? ""));
+  const thousands = mi >= 0 && dotsAreThousands(t.rows.map((r) => r[mi] ?? ""));
+  const valueOf = (r: string[]) => (mi < 0 ? null : parseNumber(r[mi] ?? "", thousands));
   if (tile.kind === "number" || !tile.by) {
     const values = rows.map(valueOf).filter((v): v is number => v !== null);
     return { kind: "value", value: aggregate(values, tile.agg, rows.length), rows: rows.length };
@@ -223,3 +251,25 @@ export function dashSystemPrompt(language: string): string {
 export function profileText(profile: ColumnProfile[], rows: number): string {
   return `${rows} rows. Columns:\n${profile.map((p) => `- «${p.name}» (${p.kind}, ${p.distinct} different values), e.g. ${p.samples.map((s) => `«${s}»`).join(", ")}`).join("\n")}`;
 }
+
+/** The same, when a tile may also be «this month» (the switch "dashboard-live"). */
+export const LIVE_DASH_TOOL = {
+  ...DASH_TOOL,
+  inputSchema: {
+    ...DASH_TOOL.inputSchema,
+    properties: {
+      ...DASH_TOOL.inputSchema.properties,
+      tiles: {
+        type: "array",
+        items: {
+          ...DASH_TOOL.inputSchema.properties.tiles.items,
+          properties: {
+            ...DASH_TOOL.inputSchema.properties.tiles.items.properties,
+            within: { type: "object", description: "only the rows of the CURRENT day, week, month or year, by a date column: for «this month», «today»", properties: { column: { type: "string", description: "a DATE column's exact name" }, period: { type: "string", enum: ["day", "week", "month", "year"] } }, required: ["column", "period"] },
+          },
+        },
+      },
+    },
+  },
+} as const;
+export const LIVE_RULE = "The data is read again each time the dashboard opens. For «this month», «this week», «today» use `within` with a date column; never a filter on a date you wrote yourself, and never a period in a title that `within` does not hold.";

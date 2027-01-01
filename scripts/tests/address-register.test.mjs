@@ -129,6 +129,25 @@ console.log("\n== 2. Greek says εσύ, everywhere, without exception ==");
   );
 }
 
+console.log("\n== 2β. «σας» and «Περιγράψτε», which the two readers above do not see (docs/QUEUE.md FD1) ==");
+{
+  // FOUND 2026-11-04 and left for its own round: the formal reader knows the
+  // verbs by their endings and by a list, and passed «με τα λόγια σας» and
+  // «Περιγράψτε». On 2027-01-01 there were 25 of them in the file; all were
+  // read by hand and are in the singular now.
+  const SAS = new RegExp(B0 + "[σΣ]ας" + B1, "u"), IMPERATIVE = new RegExp(B0 + "(?!\\p{L}*μαστε" + B1 + ")\\p{L}{2,}(?:στε|ψτε|ξτε)" + B1, "u");
+  // Words that are not said to the reader: somebody else says them, to their own public.
+  const SPOKEN_TO_A_PUBLIC = {
+    "dashboard.avatars.empty.examples.product": "what the presenter says to a shop's customers",
+    "dashboard.editing.clips.unknown": "«Γεια σας» is the caption in an example",
+  };
+  check("both are seen where they are", SAS.test("με τα λόγια σας…") && IMPERATIVE.test("Περιγράψτε την αλλαγή") && IMPERATIVE.test("τρέξτε τον") && !IMPERATIVE.test("όπου είμαστε και κατευθυνόμαστε") && !SAS.test("τις μάσας"));
+  const found = el.filter(([k, t]) => !(k in SPOKEN_TO_A_PUBLIC) && (SAS.test(t) || IMPERATIVE.test(t)));
+  check(`no Greek string says «σας» to the reader, or tells them in the plural what to do (${found.length})`, found.length === 0, found.slice(0, 12).map(([k, t]) => `${k}\n          ${t.slice(0, 90)}`).join("\n        "));
+  const stale = Object.keys(SPOKEN_TO_A_PUBLIC).filter((k) => { const row = el.find(([key]) => key === k); return !row || !(SAS.test(row[1]) || IMPERATIVE.test(row[1])); });
+  check("every exception is still one", stale.length === 0, stale.join(", "));
+}
+
 console.log("\n== 3. the other five languages, measured and NOT gated ==");
 {
   // WHY NOT GATED, per language, because "we did not get to it" would be

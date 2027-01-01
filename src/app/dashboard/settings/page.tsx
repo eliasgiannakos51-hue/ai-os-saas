@@ -21,6 +21,7 @@ import { LoginActivity, type KnownDevice } from "@/components/settings/login-act
 import { ExportDataButton } from "@/components/settings/export-data-button";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { MorningSettings } from "@/components/settings/morning-settings";
+import { EveningSettings } from "@/components/settings/evening-settings";
 import { WaitingNumber } from "@/components/waiting/waiting-number";
 import { DangerZone } from "@/components/settings/danger-zone";
 import { PaymentProblem } from "@/components/billing/payment-problem";
@@ -365,6 +366,7 @@ export default async function SettingsPage() {
         <NotificationSettings userId={user.id} />
 
         {(await isFeatureOn("morning", user)) && <MorningSettings />}
+        {(await isFeatureOn("evening-note", user)) && <EveningSettings />}
 
         <EmailNotificationSettings
           userId={user.id}

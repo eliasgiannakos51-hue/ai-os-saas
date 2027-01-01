@@ -429,6 +429,32 @@ function sessionIsPaid(session: Stripe.Checkout.Session, eventId: string): boole
 }
 
 /**
+ * IONEXA PAYMENTS: a customer's subscription to one of our user's products renewed. Its first payment is the
+ * checkout's own; the ones after it were written nowhere (found 2027-01-01). True when the invoice is of such a
+ * subscription, which is no plan of ours: nothing else is done with it.
+ */
+async function recordSoldRenewal(invoice: Stripe.Invoice): Promise<boolean> {
+  const sold = invoice.parent?.subscription_details?.metadata;
+  if (sold?.platform !== "ionexa_payments") return false;
+  if (invoice.billing_reason !== "subscription_cycle" || !invoice.id || !(invoice.amount_paid > 0)) return true;
+  const { recordPayment } = await import("@/lib/payments/checkout");
+  await recordPayment({
+    userId: sold.ionexa_user_id,
+    accountId: sold.ionexa_account_id,
+    productId: sold.ionexa_product_id || null,
+    stripePaymentIntentId: null,
+    stripeCheckoutSessionId: invoice.id,
+    amountCents: invoice.amount_paid,
+    currency: invoice.currency ?? "eur",
+    feeCents: Math.round(invoice.amount_paid * 0.025),
+    customerEmail: invoice.customer_email ?? null,
+    customerName: invoice.customer_name ?? null,
+    description: sold.ionexa_product_id ? `Product ${sold.ionexa_product_id}` : "Ionexa Payment",
+  });
+  return true;
+}
+
+/**
  * A REFUND OR A LOST DISPUTE TAKES THE PACK'S CREDITS BACK (2026-11-05,
  * ΑΣ-4.18).
  *
@@ -766,7 +792,10 @@ export async function POST(request: Request) {
               customerName: session.customer_details?.name ?? null,
             });
           }
-          // One-time mode (or subscription first payment): record payment.
+          // One-time mode (or subscription first payment): record payment, once the money is there. A
+          // delayed payment completes its checkout unpaid and was written as «succeeded» then, and again
+          // when it went through (found 2027-01-01).
+          if (!sessionIsPaid(session, event.id)) break;
           const { recordPayment } = await import("@/lib/payments/checkout");
           await recordPayment({
             userId: session.metadata.ionexa_user_id,
@@ -873,6 +902,7 @@ export async function POST(request: Request) {
         // doesn't fire customer.subscription.updated, so this is the event
         // that actually resets credits for an unchanged subscription.
         const invoice = event.data.object as Stripe.Invoice;
+        if (await recordSoldRenewal(invoice)) break;
         if (invoice.id) await paymentSettled(invoice.id);
         const subscriptionRef = invoice.parent?.subscription_details?.subscription;
         const subscriptionId = typeof subscriptionRef === "string" ? subscriptionRef : subscriptionRef?.id;

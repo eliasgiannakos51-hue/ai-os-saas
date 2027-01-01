@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Search } from "lucide-react";
+import { EyeOff, Search } from "lucide-react";
 import { ConversationRows } from "@/components/dashboard/conversation-rows";
 import { CHATS_HREF } from "@/lib/nav/rail";
 import { displayConversationTitle } from "@/lib/chat/conversation-title";
@@ -42,6 +42,7 @@ export function ConversationColumn({
   conversations,
   projects,
   helpers = false,
+  privateTalk = false,
   activeId,
   onNavigate,
   onOpen,
@@ -53,6 +54,8 @@ export function ConversationColumn({
   projects: readonly SidebarProject[];
   /** The way to their own helpers (the switch "own-helpers"). */
   helpers?: boolean;
+  /** The way to a talk that is kept nowhere (the switch "private-chat"). */
+  privateTalk?: boolean;
   activeId: string | null;
   /** Called when a row navigates, so the phone's overlay can close
    *  behind it. Nothing on a computer, where the column stays put. */
@@ -63,7 +66,7 @@ export function ConversationColumn({
   /** Forwarded straight to ConversationRows — see its own note. */
   onDeleted?: (id: string) => void;
 }) {
-  const t = useTranslations("dashboard.chat"), tHelpers = useTranslations("helpers");
+  const t = useTranslations("dashboard.chat"), tHelpers = useTranslations("helpers"), tPrivate = useTranslations("privateChat");
   const [query, setQuery] = useState("");
 
   // FOLDED, NOT lowercased. «Αύρα» has to be found by «αυρα»: Greek
@@ -114,6 +117,12 @@ export function ConversationColumn({
         <Link href="/dashboard/helpers" onClick={onNavigate} data-testid="chat-helpers" className="flex min-h-[44px] items-center gap-2 px-3 text-sm text-muted hover:text-foreground">
           <HELPERS_ICON className="h-4 w-4 shrink-0" aria-hidden="true" />
           {tHelpers("title")}
+        </Link>
+      )}
+      {privateTalk && (
+        <Link href="/dashboard/chat?private=1" onClick={onNavigate} data-testid="chat-private" className="flex min-h-[44px] items-center gap-2 px-3 text-sm text-muted hover:text-foreground">
+          <EyeOff className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {tPrivate("title")}
         </Link>
       )}
       <Link

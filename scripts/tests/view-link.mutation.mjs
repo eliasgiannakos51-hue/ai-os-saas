@@ -26,7 +26,7 @@ const MUTANTS = [
   { name: "a talk's address gives a picture", file: STORE, from: '  if (link.kind !== "image") return null;\n', to: "", expect: "a picture's address answers only" },
   { name: "made with the switch closed", file: OWNER, from: '  if (!(await linkIsOpen(kind, user))) return NextResponse.json({ ok: false, code: "not_enabled" }, { status: 404 });\n', to: "", expect: "the switch of each kind is asked" },
   { name: "without the migration it only fails", file: OWNER, from: '    if (error?.code === "23514") return NextResponse.json({ ok: false, code: "not_ready" }, { status: 503 });\n', to: "", expect: "before the migration" },
-  { name: "the page shows what was stored a minute ago", file: DASH, from: " before={saveNow}", to: "", expect: "the button is in the three tools" },
+  { name: "the page shows what was stored a minute ago", file: DASH, from: "id={savedId} before={saveNow} disabled={running}", to: "id={savedId} disabled={running}", expect: "the button is in the three tools" },
 ];
 
 runMutations({ name: "view-link", gate: "scripts/tests/view-link.test.mjs", targets: [VIEW, STORE, RULES, OWNER, OPEN, PAGE, MENU, DASH], mutants: MUTANTS });

@@ -57,6 +57,10 @@
       "schedule": "*/15 * * * *"
     },
     {
+      "path": "/api/cron/dashboard-alerts",
+      "schedule": "*/15 * * * *"
+    },
+    {
       "path": "/api/cron/morning",
       "schedule": "*/15 * * * *"
     },

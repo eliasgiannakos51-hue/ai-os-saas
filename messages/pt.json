@@ -797,7 +797,8 @@
       "successTitle": "Eliminação cancelada",
       "successBody": "A sua conta está segura. A eliminação agendada foi cancelada.",
       "backToDashboard": "Voltar ao painel",
-      "home": "Ir para a página inicial"
+      "home": "Ir para a página inicial",
+      "linkInvalid": "Este link já não é válido, já foi usado, ou a eliminação foi feita."
     }
   },
   "settings": {
@@ -924,7 +925,9 @@
       "cancelDeletion": "Cancelar eliminação",
       "cancelling": "A cancelar...",
       "cancelledOk": "✓ eliminação cancelada — a sua conta está segura",
-      "cancelFailed": "Não conseguimos cancelar — tenta outra vez ou usa o link do email que te enviámos."
+      "cancelFailed": "Não conseguimos cancelar — tenta outra vez ou usa o link do email que te enviámos.",
+      "tooMany": "Pediste demasiadas vezes. Tenta mais tarde.",
+      "emailNotSent": "O email de confirmação não foi enviado, por isso nada começou. Tenta de novo."
     },
     "emailNotifications": {
       "title": "Notificações por e-mail",
@@ -3986,7 +3989,9 @@
         "audio": "Áudio",
         "translation": "Traduções",
         "games": "Jogos",
-        "sheets": "Folhas"
+        "sheets": "Folhas",
+        "whiteboard": "Quadro branco",
+        "dashboards": "Painéis"
       },
       "errors": {
         "empty": "Escreve uma pergunta.",
@@ -6760,7 +6765,8 @@
       "deleteNo": "Manter",
       "byPilot": "Escrita pelo IOWork",
       "sourceLink": "o que leu",
-      "loadFailed": "Não foi possível carregar as notas. Recarrega a página."
+      "loadFailed": "Não foi possível carregar as notas. Recarrega a página.",
+      "speak": "Diz em vez de escrever"
     },
     "audio": {
       "effectPrefix": "Efeito sonoro:",
@@ -11779,5 +11785,207 @@
     "left": "{count, plural, one {Mais # à espera} other {Mais # à espera}}",
     "changed": "Mudou entretanto. Li outra vez.",
     "failed": "Não ficou marcado. Tenta outra vez."
+  },
+  "financeMonth": {
+    "names": {
+      "sales": "Vendas",
+      "other_income": "Outras receitas",
+      "goods": "Mercadorias e materiais",
+      "rent": "Renda",
+      "utilities": "Luz, água, telefone",
+      "staff": "Pessoal",
+      "taxes": "Impostos e contribuições",
+      "marketing": "Publicidade",
+      "travel": "Deslocações e envios",
+      "equipment": "Equipamento e reparações",
+      "services": "Contabilista, assinaturas, banco",
+      "other": "Outros"
+    },
+    "file": {
+      "summary": "Resumo",
+      "entries": "Entradas",
+      "day": "Dia",
+      "kind": "Tipo",
+      "what": "O que era",
+      "category": "Categoria",
+      "amount": "Valor (€)",
+      "note": "As categorias foram lidas das palavras de cada entrada e podem precisar de correção. Não são documentos fiscais."
+    },
+    "auto": {
+      "sale": "Venda: {what}",
+      "saleOnly": "Venda pela Ionexa",
+      "fee": "Comissão de pagamento Ionexa",
+      "refund": "Reembolso a um cliente"
+    },
+    "title": "O mês",
+    "previous": "O mês anterior",
+    "next": "O mês seguinte",
+    "income": "Receitas",
+    "expense": "Despesas",
+    "left": "Sobra",
+    "empty": "Não registaste nada para este mês.",
+    "failed": "O mês não foi lido. Tenta de novo.",
+    "tryAgain": "Tenta de novo",
+    "changed": "O que mudou desde o mês anterior",
+    "more": "{name}: mais {amount}",
+    "less": "{name}: menos {amount}",
+    "entries": "{count, plural, one {Ver a # entrada} many {Ver as # entradas} other {Ver as # entradas}}",
+    "why": "A categoria é lida das palavras que escreveste. Se alguma estiver errada, muda-a: as próximas com as mesmas palavras seguem-na.",
+    "categoryOf": "Categoria: {what}",
+    "unnamed": "Sem descrição",
+    "notSaved": "A categoria não mudou. Tenta de novo.",
+    "forAccountant": "Excel para o contabilista",
+    "tax": "Para impostos e IVA, pergunta ao teu contabilista.",
+    "cut": "Há demasiadas entradas e não cabem todas. Os totais estão incompletos."
+  },
+  "dashboardLive": {
+    "columns": {
+      "contact": "Contacto",
+      "stage": "Etapa",
+      "added": "Adicionado",
+      "moved": "Mudança de etapa"
+    },
+    "told": {
+      "above": "«{what}» passou de {limit}",
+      "below": "«{what}» desceu abaixo de {limit}",
+      "now": "Agora é {value}. No painel «{name}»."
+    },
+    "own": "Dos teus dados",
+    "ownWhy": "São lidos de novo cada vez que o abres.",
+    "finance": "Finanças",
+    "sales": "Vendas",
+    "again": "Ler de novo",
+    "readAt": "Lido às {time}",
+    "nothing": "Ainda não há nada aí.",
+    "notRead": "Não foi lido de novo. Mostra o que tinha da última vez.",
+    "withinDay": "só hoje",
+    "withinWeek": "só esta semana",
+    "withinMonth": "só este mês",
+    "withinYear": "só este ano",
+    "watch": "Aviso para «{what}»",
+    "tellMe": "Avisa-me quando",
+    "goesAbove": "passar de",
+    "goesBelow": "descer abaixo de",
+    "limit": "O limite",
+    "set": "Pôr o aviso",
+    "stop": "Tirar",
+    "close": "Fechar",
+    "onAbove": "Aviso-te quando passar de {limit}",
+    "onBelow": "Aviso-te quando descer abaixo de {limit}",
+    "already": "Já passou. Aviso-te da próxima vez que acontecer.",
+    "how": "Vejo de quarto em quarto de hora, mesmo quando não estás. Aparece no sino.",
+    "wrongLimit": "Escreve um número, por exemplo 1000.",
+    "notSet": "O aviso não foi posto. Tenta de novo.",
+    "notReady": "O aviso ainda não está pronto: falta um passo na base de dados.",
+    "tooMany": "Já tens 20 avisos. Tira um para pôr outro."
+  },
+  "boardOut": {
+    "toSlides": "Para uma apresentação",
+    "making": "A fazer…",
+    "made": "{count, plural, one {Está pronta uma apresentação de # diapositivo.} many {Está pronta uma apresentação de # diapositivos.} other {Está pronta uma apresentação de # diapositivos.}}",
+    "left": "{count, plural, one {# diapositivo não coube.} many {# diapositivos não couberam.} other {# diapositivos não couberam.}}",
+    "open": "Abrir",
+    "empty": "O quadro não tem palavras para uma apresentação. Escreve primeiro alguma coisa.",
+    "failed": "A apresentação não foi feita. Tenta de novo."
+  },
+  "privateChat": {
+    "examples": {
+      "salary": "Como peço um aumento sem parecer ingrato?",
+      "partner": "O meu sócio não paga a parte dele. O que lhe digo?",
+      "worry": "Algo no trabalho preocupa-me e quero pô-lo em ordem."
+    },
+    "title": "Conversa privada",
+    "heading": "Não fica guardada em lado nenhum",
+    "why": "O que escreves aqui não é guardado nem entra na tua memória. Se fechares ou recarregares a página, perde-se. Só fica a cobrança, sem as palavras. A resposta é escrita pelo modelo de IA, como no Chat.",
+    "placeholder": "Escreve o que quiseres…",
+    "again": "Apagar e recomeçar",
+    "noCredits": "Os credits não chegam.",
+    "busy": "Demasiadas perguntas de uma vez. Tenta daqui a pouco.",
+    "tooLong": "É demasiado longo. Escreve mais curto.",
+    "stopped": "Parado.",
+    "failed": "Não chegou resposta. Tenta de novo."
+  },
+  "backtest": {
+    "reasons": {
+      "stop": "stop",
+      "target": "objetivo",
+      "signal": "fim do sinal",
+      "days": "dias esgotados",
+      "end": "fim do ficheiro"
+    },
+    "title": "Experimenta uma estratégia no passado",
+    "why": "Junta um ficheiro de preços diários (CSV). É calculado aqui, no teu dispositivo: o ficheiro não é enviado para lado nenhum.",
+    "pick": "Escolher ficheiro de preços",
+    "days": "{count, plural, one {# dia, de {from} a {to}} many {# dias, de {from} a {to}} other {# dias, de {from} a {to}}}",
+    "onlyClose": "O ficheiro só tem preços de fecho: um stop durante o dia não se vê.",
+    "skipped": "{count, plural, one {# linha não foi lida.} many {# linhas não foram lidas.} other {# linhas não foram lidas.}}",
+    "buyWhen": "Compra quando o preço",
+    "above": "fecha acima da sua média",
+    "below": "fecha abaixo da sua média",
+    "high": "faz um novo máximo",
+    "rsi": "caiu muito (RSI)",
+    "over": "Em quantos dias",
+    "level": "RSI abaixo de",
+    "stop": "Stop, % abaixo",
+    "target": "Objetivo, % acima",
+    "most": "Dias no máximo",
+    "cost": "Custo de cada ordem, %",
+    "empty": "Vazio significa nenhum.",
+    "run": "Experimentar",
+    "result": "O que teria acontecido",
+    "total": "No total, após custos",
+    "holding": "Se apenas o tivesses mantido",
+    "trades": "Operações",
+    "wins": "Ganhadoras",
+    "average": "Resultado médio",
+    "fall": "Maior queda",
+    "few": "{count, plural, =0 {Não houve nenhuma operação nesses dias.} one {Uma operação é muito pouco para significar algo. O resultado pode ser sorte.} many {# operações são muito poucas para significar algo. O resultado pode ser sorte.} other {# operações são muito poucas para significar algo. O resultado pode ser sorte.}}",
+    "honest": "Mostra o que teria acontecido, não o que vai acontecer. Decide no fecho e age na abertura seguinte. Não é aconselhamento de investimento.",
+    "list": "{count, plural, one {Ver a operação} many {Ver as # operações} other {Ver as # operações}}",
+    "unread": "Não encontrei datas nem preços neste ficheiro. É precisa uma coluna com a data e outra com o preço de fecho.",
+    "short": "Poucos dias: são precisos pelo menos {least}.",
+    "wrong": "Vê os números: falta algum ou não é possível."
+  },
+  "businessToday": {
+    "title": "O dia",
+    "quiet": "Não tens nada para hoje e nada espera resposta.",
+    "week": "Esta semana",
+    "income": "Receitas",
+    "expense": "Despesas",
+    "up": "mais {amount} do que na semana anterior",
+    "down": "menos {amount} do que na semana anterior",
+    "same": "Igual à semana anterior",
+    "changed": "O que mudou",
+    "more": "{name}: mais {amount}",
+    "less": "{name}: menos {amount}",
+    "sameDays": "De segunda até hoje, ao lado dos mesmos dias da semana anterior.",
+    "noBefore": "Na semana anterior não registaste nada, por isso não há comparação.",
+    "open": "Abrir Finanças",
+    "failed": "O dia não foi lido.",
+    "again": "Tenta de novo"
+  },
+  "evening": {
+    "title": "Boa noite",
+    "settings": {
+      "title": "Balanço da noite",
+      "why": "Todas as noites, em poucas linhas: o que se fez hoje, o que ficou e o que traz amanhã. Se não houver nada, nada é enviado. Não custa credits.",
+      "wanted": "Envia-me todas as noites",
+      "hour": "A que horas",
+      "telegram": "Também no meu Telegram",
+      "show": "Mostra-me o de hoje",
+      "none": "Hoje não diria nada, por isso não seria enviado.",
+      "notReady": "Ainda não está pronto: falta um passo na base de dados.",
+      "failed": "Não resultou. Tenta de novo."
+    },
+    "note": {
+      "done": "Feito hoje: {what}",
+      "made": "Hoje fizeste: {what}.",
+      "moneyBoth": "Hoje entraram {income} e saíram {expense}.",
+      "moneyIn": "Hoje entraram {income}.",
+      "moneyOut": "Hoje saíram {expense}.",
+      "left": "Ficaram: {what}",
+      "tomorrow": "Amanhã: {what}",
+      "andMore": "{what} e mais {count}"
+    }
   }
 }

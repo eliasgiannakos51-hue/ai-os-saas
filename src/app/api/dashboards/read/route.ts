@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { logApiError } from "@/lib/log-error";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { asWritten } from "@/lib/dashboards/sources";
 import { MAX_UPLOAD_BYTES, readUpload } from "@/lib/data-analysis/store";
 
 export const dynamic = "force-dynamic";
@@ -32,7 +33,9 @@ export async function POST(request: Request) {
     const outcome = readUpload(Buffer.from(await file.arrayBuffer()));
     if (!outcome.ok) return NextResponse.json({ ok: false, code: "unreadable", detail: outcome.reason }, { status: 400 });
     const { dataset } = outcome;
-    return NextResponse.json({ ok: true, table: { headers: dataset.headers, rows: dataset.rows }, truncated: dataset.truncated, name: file.name.slice(0, 120) });
+    // An Excel file holds numbers, not words for them: its 1.125 is never a thousand and more.
+    const rows = /\.xlsx$/i.test(file.name) ? dataset.rows.map((r) => r.map(asWritten)) : dataset.rows;
+    return NextResponse.json({ ok: true, table: { headers: dataset.headers, rows }, truncated: dataset.truncated, name: file.name.slice(0, 120) });
   } catch (err) {
     logApiError("/api/dashboards/read", err);
     return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });

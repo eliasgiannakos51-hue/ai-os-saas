@@ -14,7 +14,7 @@ export async function GET() {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ ok: false, error: "Not authenticated." }, { status: 401 });
+      return NextResponse.json({ ok: false, code: "not_authenticated" }, { status: 401 });
     }
 
     const admin = createAdminClient();
@@ -33,7 +33,7 @@ export async function GET() {
   } catch (err) {
     logApiError("/api/delete-account/status", err);
     return NextResponse.json(
-      { ok: false, error: "Something went wrong." },
+      { ok: false, code: "retry" },
       { status: 500 },
     );
   }
@@ -47,7 +47,7 @@ export async function POST() {
     } = await supabase.auth.getUser();
 
     if (!user) {
-      return NextResponse.json({ ok: false, error: "Not authenticated." }, { status: 401 });
+      return NextResponse.json({ ok: false, code: "not_authenticated" }, { status: 401 });
     }
 
     // Every open schedule of the account, and success when at least one
@@ -63,7 +63,7 @@ export async function POST() {
     }
     if (cancelled === 0) {
       return NextResponse.json(
-        { ok: false, error: "No active pending deletion found." },
+        { ok: false, code: "not_found" },
         { status: 404 },
       );
     }
@@ -72,7 +72,7 @@ export async function POST() {
   } catch (err) {
     logApiError("/api/delete-account/status:cancel", err);
     return NextResponse.json(
-      { ok: false, error: "Something went wrong." },
+      { ok: false, code: "retry" },
       { status: 500 },
     );
   }

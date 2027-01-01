@@ -4,6 +4,8 @@ import { checkCronAuth } from "@/lib/cron-auth";
 import { logApiError } from "@/lib/log-error";
 import { suspendedIn, suspendedUserIds } from "@/lib/auth/suspended-accounts";
 import { sendMorning, type Row, type Went } from "@/lib/morning/send";
+import { sendEvening, type EveningRow } from "@/lib/evening/send";
+import { isMissingColumn } from "@/lib/assistant/missing-table";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -33,9 +35,25 @@ export async function GET(request: Request) {
         went[await sendMorning(row, now).catch((err): "failed" => { logApiError("/api/cron/morning", err, { userId: row.user_id }); return "failed"; })]++;
       }
     }));
-    return NextResponse.json({ ok: true, ...went });
+    return NextResponse.json({ ok: true, ...went, evenings: await evenings(admin, suspended, now, started) });
   } catch (err) {
     logApiError("/api/cron/morning", err);
     return NextResponse.json({ ok: false }, { status: 500 });
   }
+}
+
+/** And the evenings (lib/evening/send.ts), in the time that is left: before 20270118000000_evening_note.sql has been run there are none. */
+async function evenings(admin: ReturnType<typeof createAdminClient>, suspended: Awaited<ReturnType<typeof suspendedUserIds>>, now: Date, started: number): Promise<number> {
+  const { data, error } = await admin.from("morning_notes").select("user_id, evening, evening_hour, timezone, telegram, last_evening").eq("evening", true).not("user_id", "in", suspendedIn(suspended)).order("last_evening", { ascending: true, nullsFirst: true }).limit(MOST_ROWS);
+  if (isMissingColumn(error)) return 0;
+  if (error) throw error;
+  const rows = (data ?? []) as EveningRow[];
+  let next = 0, sent = 0;
+  await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+    while (next < rows.length && Date.now() - started < STOP_MS) {
+      const row = rows[next++];
+      if ((await sendEvening(row, now).catch((err) => { logApiError("/api/cron/morning", err, { userId: row.user_id, stage: "evening" }); return "failed" as const; })) === "sent") sent++;
+    }
+  }));
+  return sent;
 }

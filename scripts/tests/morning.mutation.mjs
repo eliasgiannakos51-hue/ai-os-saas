@@ -32,7 +32,7 @@ const MUTANTS = [
   { name: "Telegram whether or not they asked", file: SEND, from: "if (row.telegram) await toTelegram(", to: "await toTelegram(", expect: "Telegram only where it was asked for" },
   { name: "what they wrote is markup", file: SEND, from: '${safe(l.text)}</a>', to: "${l.text}</a>", expect: "Telegram only where it was asked for" },
   { name: "anybody starts the run", file: CRON, from: "const auth = checkCronAuth(request);", to: "const auth = { ok: true as const };", expect: "the run is the server's own" },
-  { name: "suspended accounts too", file: CRON, from: '.not("user_id", "in", suspendedIn(suspended))', to: "", expect: "the run is the server's own" },
+  { name: "suspended accounts too", file: CRON, from: '.eq("wanted", true).not("user_id", "in", suspendedIn(suspended))', to: '.eq("wanted", true)', expect: "the run is the server's own" },
   { name: "on by itself", file: SQL, from: "wanted boolean not null default false", to: "wanted boolean not null default true", expect: "the person turns it on" },
   { name: "the setting says it is on", file: ROUTE, from: "data ?? { wanted: false,", to: "data ?? { wanted: true,", expect: "the person turns it on" },
 ];

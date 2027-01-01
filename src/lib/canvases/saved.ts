@@ -7,6 +7,7 @@
  */
 import { readBoard, type Board } from "@/lib/whiteboard/board";
 import { profileTable, readDashboard, type Dashboard, type Table } from "@/lib/dashboards/spec";
+import { readSource, type LiveSource } from "@/lib/dashboards/source";
 
 export const CANVAS_KINDS = ["whiteboard", "dashboard"] as const;
 export type CanvasKind = (typeof CANVAS_KINDS)[number];
@@ -18,7 +19,7 @@ export const MAX_SAVED_CHARS = 1_500_000;
 
 export const isCanvasKind = (v: unknown): v is CanvasKind => (CANVAS_KINDS as readonly unknown[]).includes(v);
 
-export type DashboardContent = { dashboard: Dashboard; table: Table | null; tableCut: boolean };
+export type DashboardContent = { dashboard: Dashboard; table: Table | null; tableCut: boolean; /** Where its data is read again from; nothing for a file. */ from?: LiveSource };
 
 /** A table as the page may send it: strings only, the header's width, within the limits. */
 export function readTable(raw: unknown): { table: Table | null; cut: boolean } {
@@ -48,5 +49,6 @@ export function readContent(kind: CanvasKind, raw: unknown): Board | DashboardCo
   const { table, cut } = readTable(o.table);
   // Tiles are checked against the columns of the data saved with them, so a tile never names a column that is not there.
   const dashboard = readDashboard(o.dashboard, table ? profileTable(table) : []);
-  return { dashboard, table, tableCut: cut || o.tableCut === true };
+  const from = readSource(o.from);
+  return { dashboard, table, tableCut: cut || o.tableCut === true, ...(from ? { from } : {}) };
 }

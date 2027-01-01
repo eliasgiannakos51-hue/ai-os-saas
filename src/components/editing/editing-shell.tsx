@@ -13,6 +13,7 @@ import { CineEditor } from "@/components/editing/cine-editor";
 import { ACTION, OPTION, ToolShell, type ShellTurn } from "@/components/shell/tool-shell";
 import { joinScenes } from "@/lib/footage/join";
 import { stateOf, wordsOn } from "@/lib/footage/plan";
+import { bringSpeech } from "@/components/audio/bring-speech";
 import type { Project } from "@/components/video/use-footage";
 
 type Turn = { id: string; role: "user" | "tool"; text: string };
@@ -68,7 +69,14 @@ export function EditingShell({ cineAuto = false, cineOpen = false, cineFromCompu
   const tFootage = useTranslations("dashboard.footage");
   const [bringing, setBringing] = useState<number | null>(null);
   useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get("footage");
+    const query = new URLSearchParams(window.location.search);
+    const id = query.get("footage"), speech = query.get("speech");
+    if (speech) {
+      // And what Audio said: its one file, put together the same way.
+      window.history.replaceState(null, "", window.location.pathname);
+      void bringSpeech(speech).then((file) => (file ? take(file) : say("tool", tFootage("errors.join"))));
+      return;
+    }
     if (!id) return;
     window.history.replaceState(null, "", window.location.pathname);
     let live = true;

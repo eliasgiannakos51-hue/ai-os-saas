@@ -158,3 +158,10 @@ export function sceneClip(plan: Plan, scene: Scene): string {
     NO_LETTERS,
   ].filter(Boolean).join("\n");
 }
+
+/** An invented presenter in front of a place, for everybody who picks them (lib/footage/presenters.ts). */
+export const presenterPicture = (look: string, place: string, ratio: Ratio) =>
+  ["One picture: an invented person who is about to speak to the camera, seen from the chest up, in the middle, looking straight into it, a friendly and calm face, mouth closed, hands out of the frame.", LOOK.realistic, "They must not resemble any real or famous person.", NO_LETTERS, `It is ${SHAPE[ratio]}.`, "", `The person: ${look}.`, `Behind them: ${place}.`].join("\n");
+/** The same person says the line that is given as sound. */
+export const presenterClip = (says: string) =>
+  ["The person from image 1, in the same place, clothes and light, looks into the camera and delivers audio 1 from its very first moment, lip-synced to every word, at a natural pace, with small natural movements of the head, eyes and shoulders. After the last word they stay quiet and look on with a slight smile.", "The framing of image 1, one continuous shot, the camera does not move. No music, no other sound than audio 1.", NO_LETTERS, `What they say: "${says}"`].join("\n");

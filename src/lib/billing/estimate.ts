@@ -465,6 +465,20 @@ export const ACTION_PROFILES = {
     baseOutputChars: 1500,
     outputCharsPerInputChar: 0,
   },
+  // What is said in a voice-over or a podcast (api/speech), line by line: five minutes are
+  // some 4,200 characters, twenty some 17,000. The caller counts everything it sends.
+  speechWrite: {
+    systemPromptTokens: 600,
+    auxiliaryCalls: [],
+    baseOutputChars: 5500,
+    outputCharsPerInputChar: 0,
+  },
+  speechChange: {
+    systemPromptTokens: 500,
+    auxiliaryCalls: [],
+    baseOutputChars: 600,
+    outputCharsPerInputChar: 0,
+  },
   // A VIDEO AS A STORYBOARD (api/video/compose, 2026-12-19): one forced
   // write_storyboard call — scenes, SVG illustrations and optional music,
   // up to about 60,000 characters of JSON.

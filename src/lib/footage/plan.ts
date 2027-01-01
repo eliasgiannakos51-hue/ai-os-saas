@@ -270,7 +270,7 @@ export function freshId(taken: readonly string[], letter = "s"): string {
 
 /** One thing made or being made for a scene, a person or a place: a row of `footage_takes`. */
 export type TakeStatus = "waiting" | "working" | "storing" | "ready" | "failed" | "refused" | "stopped";
-export type Take = { id: string; scene: string; rev: number; kind: "picture" | "clip"; status: TakeStatus; mode: ClipMode | null; size: ClipSize | null; seconds: number; credits: number; url: string | null; createdAt: string };
+export type Take = { id: string; scene: string; rev: number; kind: "picture" | "clip" | "voice"; status: TakeStatus; mode: ClipMode | null; size: ClipSize | null; seconds: number; /** A spoken line's own length. */ ms: number; credits: number; url: string | null; createdAt: string };
 
 const BUSY: readonly TakeStatus[] = ["waiting", "working", "storing"];
 export const isBusy = (t: Pick<Take, "status">) => BUSY.includes(t.status);

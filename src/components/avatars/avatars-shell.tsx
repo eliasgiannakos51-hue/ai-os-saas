@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Download, Mic, Play, Square, UserRound, RectangleHorizontal, Image as ImageIcon, AudioLines } from "lucide-react";
 import { ToolShell, OPTION, type ShellTurn } from "@/components/shell/tool-shell";
@@ -19,7 +19,7 @@ import { MAX_SPEAK_CHARS } from "@/lib/voice/voice-pricing";
 type Voice = "device" | "studio";
 type Sound = { buffer: AudioBuffer; levels: number[]; name: string };
 
-export function AvatarsShell() {
+export function AvatarsShell({ leading }: { /** The way back to the filmed presenters, on the approved screen (components/audio/audio-stage.tsx). */ leading?: ReactNode } = {}) {
   const t = useTranslations("dashboard.avatars");
   const tNames = useTranslations("dashboard.tools.names");
   const { refresh: refreshCredits } = useCredits();
@@ -332,6 +332,7 @@ export function AvatarsShell() {
   return (
     <ToolShell
       name={tNames("avatars")}
+      help={leading}
       turns={turns}
       placeholder={voice === "studio" ? t("placeholderStudio") : t("placeholder")}
       sending={busy}

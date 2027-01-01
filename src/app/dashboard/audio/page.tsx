@@ -5,7 +5,10 @@ import { getTranslations } from "next-intl/server";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { ComingSoonShell } from "@/components/tools/coming-soon-shell";
 import { AudioShell } from "@/components/audio/audio-shell";
+import { AudioStage } from "@/components/audio/audio-stage";
 import { isFeatureOn } from "@/lib/flags/flags";
+import { speechStart } from "@/lib/footage/page-data";
+import { readRequestedId } from "@/lib/library/requested";
 
 export const dynamic = "force-dynamic";
 
@@ -19,11 +22,24 @@ export function generateMetadata(): Promise<Metadata> {
  * Behind the switch "audio-tool"; anyone it is not open to gets the
  * Coming Soon screen, and the All tools tile follows the same switch
  * (src/lib/nav/all-tools.ts).
+ *
+ * THE APPROVED SCREEN (docs/design/approved/19-Audio.png) for whoever "audio-stage" is
+ * open to, once there is the voices' key and its table: a voice-over or a podcast, line by
+ * line, with the one above as its other kind (components/audio/audio-stage.tsx).
  */
-export default async function AudioPage() {
+export default async function AudioPage(props: { searchParams: Promise<{ record?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (await isFeatureOn("audio-tool", user)) {
+    const [stage, params] = await Promise.all([isFeatureOn("audio-stage", user), props.searchParams]);
+    const start = stage ? await speechStart(user) : null;
+    if (start) {
+      return (
+        <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
+          <AudioStage rate={start.rate} initialList={start.list} initialId={readRequestedId(params.record)} />
+        </div>
+      );
+    }
     return (
       <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
         <AudioShell />

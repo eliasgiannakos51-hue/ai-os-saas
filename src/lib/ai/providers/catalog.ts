@@ -39,8 +39,8 @@ import type { AiCapability, AiProvider } from "@/lib/ai/providers/types";
  *   claude-sonnet-4-6   1,024 tokens
  *   claude-haiku-4-5    4,096 tokens   <- FOUR TIMES Sonnet's, on the
  *                                         CHEAPER model
- *   openai/gpt-5        1,024 tokens, automatic, no markers
- *   google/gemini-2.5-pro 2,048 tokens
+ *   openai/gpt-6-sol        1,024 tokens, automatic, no markers
+ *   google/gemini-3.8-flash 2,048 tokens
  *   groq/*              NO PROMPT CACHING AT ALL
  *
  * Routing a chat turn with a 20,000-token cached prefix "down" to Groq to
@@ -140,21 +140,6 @@ const ANTHROPIC_MODELS: CatalogModel[] = [
     capabilities: [...BASE, "prompt_caching", "server_web_search", "vision", "batch"],
   },
   {
-    // The "deep" agent depth (lib/agents/agent-depth.ts) asks for this id.
-    // Until 2026-10-05 it was not here, so runCompletion found no catalog
-    // row, assumed "mid" and served the deep agent's final write with
-    // Sonnet — while its research passes, which call the SDK directly,
-    // ran on Opus (docs/FEATURES.md, "Τι βρήκα" 2). The gate that every
-    // model id the app names resolves here is router-model-table.test.mjs.
-    id: "claude-opus-4-5",
-    provider: "anthropic",
-    inputPerMTok: 5,
-    outputPerMTok: 25,
-    cacheMinimumTokens: 4096,
-    tier: "large",
-    capabilities: [...BASE, "prompt_caching", "server_web_search", "vision", "batch"],
-  },
-  {
     id: "claude-haiku-4-5",
     provider: "anthropic",
     inputPerMTok: 1,
@@ -172,31 +157,37 @@ const ANTHROPIC_MODELS: CatalogModel[] = [
  * place, and a request carrying Anthropic's markers is not an error, the
  * markers are simply ignored. The 1,024-token minimum still applies, and
  * it is still silent below that.
+ *
+ * THE GPT-6 ROWS REPLACED gpt-5, gpt-5-mini (shut down 2026-12-11) and
+ * gpt-4.1 (2027-01-14) on 2027-01-01. gpt-6-sol and not the newer 6.2:
+ * that one refuses function calls on Chat Completions, and every forced
+ * tool of this app goes through there (adapters/openai.ts). Dates and
+ * replacements of every provider: lib/ai/model-retirements.ts.
  */
 const OPENAI_MODELS: CatalogModel[] = [
   {
-    id: "openai/gpt-5",
+    id: "openai/gpt-6-sol",
     provider: "openai",
-    inputPerMTok: 1.25,
+    inputPerMTok: 2,
     outputPerMTok: 10,
     cacheMinimumTokens: 1024,
     tier: "large",
     capabilities: [...BASE, "prompt_caching", "vision", "batch"],
   },
   {
-    id: "openai/gpt-5-mini",
+    id: "openai/gpt-6-luna",
     provider: "openai",
-    inputPerMTok: 0.25,
-    outputPerMTok: 2,
+    inputPerMTok: 0.1,
+    outputPerMTok: 0.5,
     cacheMinimumTokens: 1024,
     tier: "small",
     capabilities: [...BASE, "prompt_caching", "vision", "batch"],
   },
   {
-    id: "openai/gpt-4.1",
+    id: "openai/gpt-6.1-terra",
     provider: "openai",
-    inputPerMTok: 2,
-    outputPerMTok: 8,
+    inputPerMTok: 1,
+    outputPerMTok: 5,
     cacheMinimumTokens: 1024,
     tier: "mid",
     capabilities: [...BASE, "prompt_caching", "vision", "batch"],
@@ -204,27 +195,31 @@ const OPENAI_MODELS: CatalogModel[] = [
 ];
 
 /**
- * GOOGLE. Implicit caching on the 2.5 family, with a minimum that DIFFERS
- * BETWEEN FLASH AND PRO — 1,024 against 2,048. A route between two models
- * of the same family can therefore lose the cache, which is not something
- * anybody expects to have to check.
+ * GOOGLE. Implicit caching, with a minimum that differs from one model to
+ * the next, so a route between two of the same family can lose the cache.
+ * 4,096 is the highest Google has named for the family: a prefix below it
+ * is counted here as not cached, which can only overstate a cost.
+ *
+ * Since 2026-12-01 a call that names gemini-2.5-pro or 2.5-flash is
+ * answered by these two and billed at their rates, so these are the names
+ * that say what is paid (2027-01-01).
  */
 const GOOGLE_MODELS: CatalogModel[] = [
   {
-    id: "google/gemini-2.5-pro",
+    id: "google/gemini-3.8-flash",
     provider: "google",
-    inputPerMTok: 1.25,
-    outputPerMTok: 10,
-    cacheMinimumTokens: 2048,
+    inputPerMTok: 1.5,
+    outputPerMTok: 7.5,
+    cacheMinimumTokens: 4096,
     tier: "large",
     capabilities: [...BASE, "prompt_caching", "vision"],
   },
   {
-    id: "google/gemini-2.5-flash",
+    id: "google/gemini-3.5-flash-lite",
     provider: "google",
     inputPerMTok: 0.3,
     outputPerMTok: 2.5,
-    cacheMinimumTokens: 1024,
+    cacheMinimumTokens: 4096,
     tier: "small",
     capabilities: [...BASE, "prompt_caching", "vision"],
   },
@@ -236,25 +231,25 @@ const GOOGLE_MODELS: CatalogModel[] = [
  * That is the whole reason `cacheMinimumTokens: null` exists as a value.
  * A 20,000-token cached prefix that costs ~$0.006 to read on Sonnet costs
  * full input price here on every single request — and at Groq's rates
- * that is $0.0118, twice as much, on the provider chosen to be cheaper.
+ * that is $0.0066, a little more, on the provider chosen to be cheaper.
  * The arithmetic is in cache-policy.ts and the layer will say so rather
  * than let it be discovered on a bill.
  */
 const GROQ_MODELS: CatalogModel[] = [
   {
-    id: "groq/llama-3.3-70b-versatile",
+    id: "groq/openai/gpt-oss-120b",
     provider: "groq",
-    inputPerMTok: 0.59,
-    outputPerMTok: 0.79,
+    inputPerMTok: 0.33,
+    outputPerMTok: 0.71,
     cacheMinimumTokens: null,
     tier: "mid",
     capabilities: [...BASE],
   },
   {
-    id: "groq/llama-3.1-8b-instant",
+    id: "groq/openai/gpt-oss-20b",
     provider: "groq",
-    inputPerMTok: 0.05,
-    outputPerMTok: 0.08,
+    inputPerMTok: 0.17,
+    outputPerMTok: 0.36,
     cacheMinimumTokens: null,
     tier: "small",
     capabilities: [...BASE],

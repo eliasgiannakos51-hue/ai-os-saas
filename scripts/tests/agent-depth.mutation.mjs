@@ -79,7 +79,7 @@ const MUTANTS = [
   {
     name: "deep runs on the same model as standard, so the ladder collapses",
     file: DEPTH,
-    from: '  deep: {\n    model: "claude-opus-4-5",',
+    from: '  deep: {\n    model: "claude-opus-4-6",',
     to: '  deep: {\n    model: "claude-sonnet-4-6",',
   },
   {
@@ -91,7 +91,7 @@ const MUTANTS = [
   {
     name: "a tier's model is not in the pricing table, so it bills at the worst rate",
     file: DEPTH,
-    from: '  deep: {\n    model: "claude-opus-4-5",',
+    from: '  deep: {\n    model: "claude-opus-4-6",',
     to: '  deep: {\n    model: "claude-opus-9-9",',
   },
   {

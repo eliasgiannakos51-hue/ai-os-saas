@@ -8,6 +8,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { CapabilityStatus, type CapabilityRow } from "@/components/system-health/capability-status";
 import { ENV_REQUIREMENTS, environmentWarnings } from "@/lib/env-check";
+import { modelWarnings } from "@/lib/ai/model-retirements";
+import { AI_CATALOG } from "@/lib/ai/providers/catalog";
 import { EnvWarnings } from "@/components/system-health/env-warnings";
 import { DbExposure, type ExposureRow } from "@/components/system-health/db-exposure";
 import { ADMIN_EMAILS, isAdminEmail } from "@/lib/auth/admin-emails";
@@ -78,7 +80,7 @@ export default async function SystemHealthPage() {
   // two variables — see environmentWarnings' own comment for the one that
   // made this necessary. Computed here, on the server; only prose and
   // variable NAMES cross.
-  const warnings = environmentWarnings();
+  const warnings = [...environmentWarnings(), ...modelWarnings(AI_CATALOG.map((m) => m.id))];
 
   // WHAT THE DATABASE ITSELF SAYS IT EXPOSES. Read with the service-role
   // client because db_exposure_report() is SECURITY DEFINER and revoked

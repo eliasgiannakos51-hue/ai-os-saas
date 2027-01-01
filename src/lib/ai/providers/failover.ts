@@ -15,10 +15,13 @@ import type { AiAttemptOutcome } from "@/lib/ai/providers/types";
  *   removes the pressure that gets it fixed: an error that "recovers" is
  *   an error nobody looks at.
  *
- *   A 404 IS OUR CATALOG. It means we asked a provider for a model it
- *   does not serve — a wrong row in catalog.ts, which will be wrong on
- *   every request forever. Failing over hides a permanent bug behind a
- *   working feature, which is the worst of both.
+ *   A 404 IS A MODEL THAT IS GONE, and it fails over (2027-01-01; until
+ *   then it did not, because it meant a wrong row in catalog.ts that
+ *   failing over would hide). On that day seven of this catalog's rows
+ *   named models their providers had turned off or were about to, and a
+ *   person who asks for a text is not helped by an error about it. It is
+ *   not hidden: complete.ts writes every one to the error log by name,
+ *   and lib/ai/model-retirements.ts is what a gate holds the rows to.
  *
  *   AN UNKNOWN ERROR IS NOT AN INVITATION. Anything this function cannot
  *   place stays put. Spending real money at a second provider on the
@@ -94,6 +97,7 @@ export function classifyError(err: unknown): ErrorClassification {
   if (status === 400 && /credit balance|billing|insufficient (credit|funds|quota)|quota exceeded/i.test(String((err as { message?: unknown })?.message ?? ""))) {
     return { outcome: "auth_error", failover: true, status };
   }
+  if (status === 404) return { outcome: "bad_request", failover: true, status };
   if (status >= 400) return { outcome: "bad_request", failover: false, status };
 
   return { outcome: "unknown_error", failover: false, status };

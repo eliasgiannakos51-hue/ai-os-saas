@@ -136,11 +136,11 @@ console.log("\n== The three that cannot search refuse, rather than answer unsour
 // ---------------------------------------------------------------------
 {
   const OTHERS = [
-    ["openai", "src/lib/ai/providers/adapters/openai.ts", "callOpenAi", "openai/gpt-5",
+    ["openai", "src/lib/ai/providers/adapters/openai.ts", "callOpenAi", "openai/gpt-6-sol",
       { choices: [{ message: { content: "Athens." } }], usage: {} }],
-    ["google", "src/lib/ai/providers/adapters/google.ts", "callGoogle", "google/gemini-2.5-flash",
+    ["google", "src/lib/ai/providers/adapters/google.ts", "callGoogle", "google/gemini-3.5-flash-lite",
       { candidates: [{ content: { parts: [{ text: "Athens." }] } }], usageMetadata: {} }],
-    ["groq", "src/lib/ai/providers/adapters/groq.ts", "callGroq", "groq/llama-3.3-70b-versatile",
+    ["groq", "src/lib/ai/providers/adapters/groq.ts", "callGroq", "groq/openai/gpt-oss-120b",
       { choices: [{ message: { content: "Athens." } }], usage: {} }],
   ];
   for (const [name, file, exportName, model, reply] of OTHERS) {

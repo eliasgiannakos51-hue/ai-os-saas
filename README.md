@@ -639,8 +639,9 @@ what Voice transcription uses) does **not** silently reroute your chat.
 **What fails over and what does not.** 5xx, 529, 429, timeouts and network
 failures move to the next provider. A **400 does not** — it is our bug, and
 paying a second vendor to reject the same malformed request hides it. A
-**404 does not** — it means the model catalog is wrong, permanently. An
-error nobody can classify does not either.
+**404 does**, since 2027-01-01: it is a model its provider turned off, the
+next one answers, and the error log names it. An error nobody can classify
+does not.
 
 > ### ⚠️ The cache minimum, and why a cheaper provider can cost more
 >
@@ -653,8 +654,8 @@ error nobody can classify does not either.
 > | `claude-sonnet-4-6` | 1,024 tokens |
 > | `claude-haiku-4-5` | **4,096 tokens** |
 > | `openai/gpt-*` | 1,024 tokens (automatic, no markers) |
-> | `google/gemini-2.5-flash` | 1,024 tokens |
-> | `google/gemini-2.5-pro` | 2,048 tokens |
+> | `google/gemini-3.5-flash-lite` | 4,096 tokens |
+> | `google/gemini-3.8-flash` | 4,096 tokens |
 > | `groq/*` | **no prompt cache at all** |
 >
 > The minimum is **not** monotonic with price. Routing a call with a

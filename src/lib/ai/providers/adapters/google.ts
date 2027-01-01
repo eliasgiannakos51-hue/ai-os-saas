@@ -58,6 +58,7 @@ type GeminiResponse = {
     promptTokenCount?: number;
     candidatesTokenCount?: number;
     cachedContentTokenCount?: number;
+    thoughtsTokenCount?: number;
   } | null;
 };
 
@@ -99,6 +100,8 @@ export async function callGoogle(call: AdapterCall): Promise<AdapterResponse> {
     generationConfig: {
       maxOutputTokens: request.maxTokens,
       ...(request.temperature !== undefined ? { temperature: request.temperature } : {}),
+      // Gemini 3 thinks inside maxOutputTokens: as little as it takes.
+      thinkingConfig: { thinkingLevel: "low" },
     },
   };
   if (system) body.systemInstruction = { parts: [{ text: system }] };
@@ -164,7 +167,8 @@ export async function callGoogle(call: AdapterCall): Promise<AdapterResponse> {
     toolCalls,
     usage: {
       input_tokens: split.input_tokens,
-      output_tokens: raw.usageMetadata?.candidatesTokenCount ?? 0,
+      // What it thought is billed as output and reported beside the answer, not in it.
+      output_tokens: (raw.usageMetadata?.candidatesTokenCount ?? 0) + (raw.usageMetadata?.thoughtsTokenCount ?? 0),
       cache_read_input_tokens: split.cache_read_input_tokens,
     },
     stopReason: normaliseStopReason(candidate?.finishReason),

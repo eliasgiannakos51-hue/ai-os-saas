@@ -42,14 +42,14 @@ const MUTANTS = [
   {
     name: "the deep agent's model drops out of the catalog again",
     file: CATALOG,
-    from: '    id: "claude-opus-4-5",',
-    to: '    id: "claude-opus-4-5-gone",',
+    from: '    id: "claude-opus-4-6",',
+    to: '    id: "claude-opus-4-6-gone",',
     expect: "every one resolves in the catalog",
   },
   {
     name: "the complex fallback stays with the same provider",
     file: JSON_TABLE,
-    from: '"fallback": "openai/gpt-4.1"',
+    from: '"fallback": "openai/gpt-6.1-terra"',
     to: '"fallback": "claude-opus-4-6"',
     expect: "complex: the fallback is from another provider",
   },

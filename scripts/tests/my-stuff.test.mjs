@@ -53,7 +53,7 @@ const messages = Object.fromEntries(LOCALES.map((l) => [l, JSON.parse(readFileSy
 const lookup = (obj, dotted) => dotted.split(".").reduce((o, k) => (o == null ? o : o[k]), obj);
 
 // =====================================================================
-console.log("\n== 1. sources: every kind the Library has, plus eight more, nothing moved ==");
+console.log("\n== 1. sources: every kind the Library has, plus fifteen more, nothing moved ==");
 // =====================================================================
 
 // 12 -> 15, 2026-10-28, Κομμάτι 3 (filters: All/Documents/Images/Data/
@@ -63,11 +63,13 @@ console.log("\n== 1. sources: every kind the Library has, plus eight more, nothi
 // so an account without it never has a row here either; see
 // src/lib/my-stuff/sources.ts's own comment on why that needs no extra
 // gate in this file).
-eq("fifteen kinds in all", sources.MY_STUFF_KINDS.length, 15);
+// 15 -> 22, 2027-01-01: what the studios make (Video, Films, Avatars and Audio
+// in one table, Translate, Games, Sheets).
+eq("twenty-two kinds in all", sources.MY_STUFF_KINDS.length, 22);
 for (const libraryKind of library.LIBRARY_KINDS) {
   ok(`"${libraryKind}" (a Library kind) is one of my-stuff's own`, sources.MY_STUFF_KINDS.includes(libraryKind));
 }
-for (const extra of ["chat", "coding", "finance", "sales", "trading", "images", "meetings", "apps"]) {
+for (const extra of ["chat", "coding", "finance", "sales", "trading", "images", "meetings", "apps", "video", "films", "avatars", "audio", "translation", "games", "sheets"]) {
   ok(`"${extra}" is a my-stuff kind the Library does not have`, sources.MY_STUFF_KINDS.includes(extra) && !library.LIBRARY_KINDS.includes(extra));
 }
 // THE SEVEN SHARED KINDS ARE TEXTUALLY THE LIBRARY'S OWN DEFINITION, IN
@@ -309,7 +311,8 @@ console.log("\n== 8. navigation and i18n: every locale, open to everybody (2026-
   const flagsSrc = readFileSync("src/lib/flags/flags.ts", "utf8");
   ok("the switch is gone from flags.ts", !/"my-stuff":/.test(flagsSrc));
   for (const f of ["src/app/dashboard/my-stuff/page.tsx", "src/app/api/my-stuff/ask/route.ts", "src/app/api/my-stuff/browse/route.ts"]) {
-    ok(`${f} reads no switch`, !/isFeatureOn|not_enabled/.test(readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")));
+    // The approved screen is behind "stuff-stage" (2027-01-01) and the tool itself is not: with it off the page is the one everybody had.
+    ok(`${f} reads no switch of its own`, !/isFeatureOn\((?!"stuff-stage")|not_enabled/.test(readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "")));
   }
   const pageSrc = readFileSync("src/app/dashboard/my-stuff/page.tsx", "utf8");
   ok("...but the page still sends a signed-out visitor to sign in", /if \(!user\) redirect\("\/login"\)/.test(pageSrc));

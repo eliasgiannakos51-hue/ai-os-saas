@@ -491,7 +491,9 @@ const BASELINE = {
   // link and history button are both the outline/icon style, same as
   // everywhere else the owner's quality criteria ask for fewer filled
   // controls, not more.
-  "dashboard/my-stuff/page.tsx": 0,
+  // ONE since 2027-01-01, for whoever the switch "stuff-stage" is open to: Open, on
+  // the thing that is chosen (docs/design/approved/01-MyStuff.png).
+  "dashboard/my-stuff/page.tsx": 1,
   // V6 #1. ONE, and it is Keep — the action the feature is named for and
   // the only one on the page that writes a row somebody reads tomorrow.
   // Transcribe is an outline control on purpose; see the comment at that
@@ -533,7 +535,10 @@ const BASELINE = {
   // μέσα στο project"): project-flow-field.tsx's own send button, a
   // third real, different action (plan one sentence into the open
   // project) — not a restyle of either control above it.
-  "dashboard/projects/page.tsx": 3,
+  // 3 -> 5 on 2027-01-01: the approved screen ("projects-stage") has two of its own,
+  // the send of its field and, while a project is being made, Create. They are never on
+  // one screen with each other or with the three above, which are the screen of before.
+  "dashboard/projects/page.tsx": 5,
   // Now a bare redirect (?id= into the page above) — no UI, no control.
   "dashboard/projects/[id]/page.tsx": 0,
   "dashboard/published/page.tsx": 1,

@@ -2,6 +2,7 @@ import { pageTitle } from "@/lib/page-title";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { readRequestedId } from "@/lib/library/requested";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/dashboard/page-header";
@@ -46,7 +47,7 @@ export function generateMetadata(): Promise<Metadata> {
  * computes them and passes them as props; the workspace never derives
  * them, and scripts/tests/meetings.test.mjs holds that.
  */
-export default async function MeetingsPage() {
+export default async function MeetingsPage(props: { searchParams: Promise<{ record?: string }> }) {
   const t = await getTranslations("dashboard.meetings");
   const user = await getCurrentUser();
   if (!user) redirect("/login");
@@ -166,7 +167,7 @@ export default async function MeetingsPage() {
     const rows = ((data ?? []) as MeetingRow[]).map((m): StageMeeting => ({ ...m, lines: readLines(more.get(m.id)?.lines), speakers: readNames(more.get(m.id)?.speakers), told: more.get(m.id)?.told === true }));
     return (
       <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
-        <MeetingStage limits={meetingLimits()} price={price} meetings={rows} keptActions={actions ?? []} questions={questions ?? []} projects={goals?.projects ?? null} />
+        <MeetingStage limits={meetingLimits()} price={price} meetings={rows} keptActions={actions ?? []} questions={questions ?? []} projects={goals?.projects ?? null} openId={readRequestedId((await props.searchParams).record)} />
       </div>
     );
   }

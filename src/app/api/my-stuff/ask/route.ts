@@ -22,13 +22,12 @@ import { releaseReservation, reserveCredits, settleReservation } from "@/lib/bil
 import { runCompletion } from "@/lib/ai/providers/complete";
 import { kindsToRead } from "@/lib/my-stuff/classify";
 import { loadMyStuffCandidates } from "@/lib/my-stuff/ask-store";
-import { buildMyStuffPrompt, citationsFor, renderMyStuffContext, MY_STUFF_MAX_QUESTION_CHARS, type MyStuffCitation } from "@/lib/my-stuff/ask-context";
+import { buildMyStuffPrompt, citationsFor, renderMyStuffContext, MY_STUFF_MAX_QUESTION_CHARS, MY_STUFF_MODEL as MODEL, type MyStuffCitation } from "@/lib/my-stuff/ask-context";
 import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60; // @function-limit 60
 
-const MODEL = "claude-sonnet-4-6";
 // A short answer about a handful of records, not a report — bounded so a
 // run that somehow drifted off-task cannot turn one question into a long
 // generation nobody asked for or budgeted.

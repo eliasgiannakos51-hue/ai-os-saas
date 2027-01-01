@@ -57,6 +57,8 @@ export type ProjectMemberView = {
   titleKey: string;
   headline: string;
   createdAt: string;
+  /** What it is in My Stuff (lib/my-stuff/sources.ts), so that it is drawn and named as it is there; null for what is not there. */
+  kind: string | null;
 };
 
 export type ProjectHeader = {
@@ -257,18 +259,15 @@ export function projectContextModules(members: ReadonlyArray<ProjectMemberRef>):
  * `lib/library/sources.ts`'s own `site`/`posts`/`document` entries,
  * `images` against `lib/my-stuff/sources.ts`'s own `images` entry.
  *
- * `video` HAS NO SUCH ENTRY TO CHECK AGAINST — Video (task #90-97,
- * `docs/NEEDS-FROM-ELIAS.md`) is a provider-comparison table today, no
- * generator writes a row yet. `ai_videos` is real (the baseline schema,
- * already read by this very file's own `RESULT_TABLES` above) and this
- * box reads it honestly: zero now, because nothing makes a video yet,
- * not a placeholder standing in for a number nobody can compute.
+ * `video` is the studios' own table since 2027-01-01 (footage_projects:
+ * Video, Films and Avatars — and Audio, whose voice-overs are counted here
+ * too). Until then it was `ai_videos`, which nothing had ever written to.
  */
 export const PROJECT_KIND_TABLES: ReadonlyArray<{ kind: "site" | "posts" | "images" | "video" | "documents"; table: string }> = [
   { kind: "site", table: "user_websites" },
   { kind: "posts", table: "generated_posts" },
   { kind: "images", table: "generated_images" },
-  { kind: "video", table: "ai_videos" },
+  { kind: "video", table: "footage_projects" },
   { kind: "documents", table: "user_documents" },
 ];
 

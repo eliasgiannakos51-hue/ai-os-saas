@@ -86,6 +86,14 @@ const TERMS: Record<SimpleKind, string[]> = {
     "app", "apps", "application", "applications",
     "εφαρμογή", "εφαρμογές",
   ],
+  // AND WHAT THE STUDIOS MAKE (2027-01-01).
+  video: ["video", "videos", "clip", "clips", "reel", "reels", "βίντεο"],
+  films: ["film", "films", "movie", "movies", "scenario", "screenplay", "ταινία", "ταινίες", "σενάριο"],
+  avatars: ["avatar", "avatars", "presenter", "presenters", "άβαταρ", "παρουσιαστής", "παρουσιάστρια"],
+  audio: ["audio", "voiceover", "podcast", "podcasts", "narration", "ήχος", "ήχο", "εκφώνηση", "αφήγηση"],
+  translation: ["translation", "translations", "translated", "translate", "μετάφραση", "μεταφράσεις", "μετέφρασα"],
+  games: ["game", "games", "παιχνίδι", "παιχνίδια"],
+  sheets: ["sheet", "sheets", "budget", "table", "tables", "φύλλο", "φύλλα", "πίνακας", "πίνακες", "προϋπολογισμός"],
 };
 
 /** Every kind this question scored on, strongest first; every kind at all

@@ -1505,7 +1505,7 @@ for (const file of sources) {
   const src = stripComments(readFileSync(file, "utf8"));
   // ident -> namespace, for both the client hook and the server helper.
   const hooks = {};
-  for (const m of src.matchAll(/const (\w+) = (?:await )?(?:useTranslations|getTranslations)\(\s*"([^"]+)"\s*\)/g)) {
+  for (const m of src.matchAll(/(?:const |, )(\w+) = (?:await )?(?:useTranslations|getTranslations)\(\s*"([^"]+)"\s*\)/g)) {
     hooks[m[1]] = m[2];
   }
   for (const [ident, ns] of Object.entries(hooks)) {

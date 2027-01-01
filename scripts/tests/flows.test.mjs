@@ -249,7 +249,8 @@ const page = code("src/app/dashboard/projects/page.tsx");
 // next home for the one-sentence idea, scoped to a project already
 // open rather than asked for again at the top of this page.
 check("ProjectsShell for everybody, not FlowShell — this route no longer mounts it",
-  /<ProjectsShell\b/.test(page) && !/<FlowShell\b/.test(page) && !/isFeatureOn/.test(page));
+  // The approved screen is behind "projects-stage", and everybody else has the one of before.
+  /<ProjectsShell\b/.test(page) && !/<FlowShell\b/.test(page) && !/isFeatureOn\((?!"projects-stage")/.test(page));
 
 // ---------------------------------------------------------------------
 console.log("\n== 6. the database and the words ==");

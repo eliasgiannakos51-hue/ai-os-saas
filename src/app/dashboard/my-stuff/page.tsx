@@ -4,6 +4,10 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { pageTitle } from "@/lib/page-title";
 import { MyStuffWorkspace } from "@/components/my-stuff/my-stuff-workspace";
+import { isFeatureOn } from "@/lib/flags/flags";
+import { StuffStage } from "@/components/my-stuff/stuff-stage";
+import { projectsOf } from "@/lib/my-stuff/projects-of";
+import { stageStart } from "@/lib/my-stuff/stage-data";
 import { loadMyStuff } from "@/lib/my-stuff/load";
 import type { MyStuffSession, MyStuffSessionTurn } from "@/lib/my-stuff/types";
 import { readExampleParam } from "@/lib/overview/first-screen-examples";
@@ -56,6 +60,20 @@ export default async function MyStuffPage(props: { searchParams?: Promise<{ ask?
   }));
 
   const initialQuery = readExampleParam(searchParams?.ask) ?? "";
+  // THE APPROVED SCREEN (docs/design/approved/01-MyStuff.png), for whoever the switch is open to.
+  if (await isFeatureOn("stuff-stage", user)) {
+    const [{ items, failed }, inProjects, projects, more] = await Promise.all([
+      loadMyStuff(supabase, user.id, { kinds: null, query: initialQuery }),
+      projectsOf(supabase, user.id),
+      supabase.from("projects").select("id, name").eq("user_id", user.id).order("created_at", { ascending: false }).limit(100),
+      stageStart(user),
+    ]);
+    return (
+      <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
+        <StuffStage start={{ items, failed, inProjects, query: initialQuery, sessions }} projects={(projects.data ?? []).map((p) => ({ id: String(p.id), name: String(p.name ?? "") }))} {...more} />
+      </div>
+    );
+  }
   const { items, failed } = await loadMyStuff(supabase, user.id, { kinds: null, query: initialQuery });
 
   // THE PROJECT FILTER'S OWN DROPDOWN (Κομμάτι 3) — loaded here, the same

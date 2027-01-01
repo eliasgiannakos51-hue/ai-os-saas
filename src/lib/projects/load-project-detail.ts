@@ -14,8 +14,10 @@
  * simply is not here").
  */
 import { createClient } from "@/lib/supabase/server";
+import { logApiError } from "@/lib/log-error";
 import { getSiteUrl } from "@/lib/site-url";
 import { getLinkableModuleByTable } from "@/lib/knowledge-graph";
+import { kindOfRow } from "@/lib/my-stuff/sources";
 import {
   IN_PROJECT,
   projectEdgeFilter,
@@ -32,6 +34,8 @@ export type ProjectDetailData = {
   members: ProjectMemberView[];
   rowsPerModule: number;
 };
+
+const dayOf = (table: string) => (table === "user_files" ? "uploaded_at" : "created_at");
 
 export async function loadProjectDetail(
   supabase: Awaited<ReturnType<typeof createClient>>,
@@ -75,12 +79,16 @@ export async function loadProjectDetail(
   for (const [table, ids] of byTable) {
     const config = getLinkableModuleByTable(table);
     if (!config) continue;
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from(table)
-      .select(`id, ${config.headlineKey}, created_at`)
+      // The studios share one table, and there the row says which of them it is. A file's day is
+      // `uploaded_at`: asked for a `created_at` it has not, the database refused the whole read, and a
+      // file put in a project was never seen there (found 2027-01-01).
+      .select(`id, ${config.headlineKey}, ${dayOf(table)}${table === "footage_projects" ? ", kind" : ""}`)
       .eq("user_id", ownerId)
       .in("id", ids)
       .limit(ids.length);
+    if (error) logApiError("projects:detail", error, { table });
     for (const row of data ?? []) {
       // THROUGH unknown ON PURPOSE — see projects/[id]/page.tsx's own
       // comment this was copied from: the column list is built from the
@@ -93,7 +101,8 @@ export async function loadProjectDetail(
         slug: config.slug,
         titleKey: config.titleKey,
         headline: String(record[config.headlineKey] ?? "").slice(0, 200),
-        createdAt: String(record.created_at ?? ""),
+        createdAt: String(record[dayOf(table)] ?? ""),
+        kind: kindOfRow(table, record),
       });
     }
   }

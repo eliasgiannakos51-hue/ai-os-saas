@@ -6,6 +6,8 @@ import { pageTitle } from "@/lib/page-title";
 import { IN_PROJECT, PROJECTS_TABLE, type ProjectStatus } from "@/lib/projects/project";
 import { loadProjectDetail } from "@/lib/projects/load-project-detail";
 import { loadFlowPage } from "@/lib/flows/page-data";
+import { ProjectsStage } from "@/components/projects/projects-stage";
+import { isFeatureOn } from "@/lib/flags/flags";
 import { ProjectsShell, type ProjectRow } from "@/components/projects/projects-shell";
 import { readExampleParam } from "@/lib/overview/first-screen-examples";
 
@@ -70,15 +72,17 @@ export default async function ProjectsPage(props: { searchParams?: Promise<{ id?
 
   const { data: edges } = await supabase
     .from("entity_links")
-    .select("target_id")
+    .select("target_id, created_at")
     .eq("relationship_type", IN_PROJECT)
     .eq("target_table", PROJECTS_TABLE)
     .limit(5_000);
 
-  const counts = new Map<string, number>();
+  const counts = new Map<string, number>(), lastAt = new Map<string, string>();
   for (const edge of edges ?? []) {
     const id = String((edge as { target_id?: unknown }).target_id ?? "");
     if (id) counts.set(id, (counts.get(id) ?? 0) + 1);
+    const at = String((edge as { created_at?: unknown }).created_at ?? "");
+    if (id && at > (lastAt.get(id) ?? "")) lastAt.set(id, at);
   }
 
   const projects: ProjectRow[] = (rows ?? []).map((row) => ({
@@ -108,6 +112,15 @@ export default async function ProjectsPage(props: { searchParams?: Promise<{ id?
   // when NO project had an opinion.
   const defaultFlowColour = detail?.header.primaryColour ?? flowPage?.brandColour ?? null;
   const initialGoal = readExampleParam(searchParams?.ask) ?? "";
+
+  // THE APPROVED SCREEN (docs/design/approved/24-Projects.png), for whoever the switch is open to.
+  if (await isFeatureOn("projects-stage", user)) {
+    return (
+      <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
+        <ProjectsStage projects={projects.map((p) => ({ ...p, lastAt: lastAt.get(p.id) ?? p.createdAt }))} selectedId={detail ? selectedId : null} detail={detail} initialGoal={initialGoal} flows={flowPage?.flows ?? []} flowPrices={flowPage?.prices ?? null} flowAvailable={flowPage?.available ?? null} defaultFlowColour={defaultFlowColour} />
+      </div>
+    );
+  }
 
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">

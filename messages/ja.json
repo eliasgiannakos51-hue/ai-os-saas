@@ -238,7 +238,10 @@
       "games": "ゲーム",
       "skills": "スキル",
       "payments": "決済",
-      "pilot": "IOWork"
+      "pilot": "IOWork",
+      "footage": "動画と音声",
+      "translations": "翻訳",
+      "sheets": "シート"
     },
     "hints": {
       "chat": "何でも聞けます — どのモジュールにも紐づきません。",
@@ -3867,7 +3870,14 @@
         "trading": "トレーディング",
         "images": "画像",
         "meetings": "会議",
-        "apps": "アプリ"
+        "apps": "アプリ",
+        "video": "動画",
+        "films": "映画",
+        "avatars": "アバター",
+        "audio": "音声",
+        "translation": "翻訳",
+        "games": "ゲーム",
+        "sheets": "シート"
       },
       "errors": {
         "empty": "質問を入力してください。",
@@ -7685,6 +7695,43 @@
       "why": "録音が、要約と、やることの一覧と、だれが何を言ったかになります。",
       "lineAt": "{time}の行",
       "new": "新規"
+    },
+    "stuff": {
+      "uploaded": "アップロード",
+      "chat": "Ionexa チャット",
+      "field": "作ったものやアップロードしたものを検索・質問…",
+      "ask": "これについて質問：「{words}」",
+      "name": "名前",
+      "madeWith": "作成ツール",
+      "date": "日付",
+      "any": "すべて",
+      "sort": "並べ替え",
+      "sorts": {
+        "newest": "新しい順",
+        "oldest": "古い順",
+        "az": "A から Z",
+        "za": "Z から A"
+      },
+      "nothing": "まだ何もありません。各ツールで作ったものやアップロードしたものがここに表示されます。",
+      "usedIn": "使用先",
+      "inProject": "プロジェクト：{name}",
+      "shared": "見られる人",
+      "onlyYou": "あなただけ",
+      "toProject": "プロジェクトに追加",
+      "sendTo": "送る…",
+      "linkTo": "リンクする…",
+      "toVideo": "動画にして動かす",
+      "noPreview": "画像がありません。開いて確認してください。",
+      "noWords": "送れる文章がありません。",
+      "notSent": "このブラウザでは移せませんでした。文章をコピーしてください。",
+      "facts": {
+        "pages": "{count, plural, other {# ページ}}",
+        "version": "バージョン {count}",
+        "slides": "{count, plural, other {スライド # 枚}}",
+        "posts": "{count, plural, other {投稿 # 件}}",
+        "scenes": "{count, plural, other {シーン # 件}}",
+        "rows": "{count, plural, other {# 行}}"
+      }
     }
   },
   "module": {
@@ -9530,6 +9577,26 @@
       "tooLong": "その名前は {limit} 文字を超えています。",
       "failed": "うまくいきませんでした — もう一度お試しください。",
       "limitReached": "プランの {limit} 件のプロジェクトをすべて使いました。追加するにはアップグレードしてください。"
+    },
+    "stage": {
+      "new": "新しいプロジェクト",
+      "updated": "{day}に更新",
+      "leave": "キャンセル",
+      "finish": "完了にする",
+      "again": "もう一度有効にする",
+      "more": "その他",
+      "knows": "このプロジェクトについて Ionexa が知っていること",
+      "usedHere": "ここで作るすべてに使われます",
+      "addFact": "知っておいてほしいことを追加…",
+      "edit": "変更",
+      "keep": "保存",
+      "forget": "忘れる",
+      "tooMuch": "1つのプロジェクトが覚えられる量を超えています。短くしてください。",
+      "recent": "最近",
+      "nothing": "まだ何もありません。下で頼むか、「マイデータ」から追加してください。",
+      "field": "質問する、またはこのプロジェクトのために作る…",
+      "brandKit": "ブランドキット",
+      "priceFirst": "実行する前に料金が表示されます"
     }
   },
   "finance": {

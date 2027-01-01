@@ -1,6 +1,7 @@
 import { pageTitle } from "@/lib/page-title";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { readRequestedId } from "@/lib/library/requested";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { SheetsShell } from "@/components/sheets/sheets-shell";
@@ -28,7 +29,7 @@ export function generateMetadata(): Promise<Metadata> {
  * there is no billing wall and no table for Sheets yet (Κομμάτι 5 needs
  * one; this piece is the screen).
  */
-export default async function SheetsPage() {
+export default async function SheetsPage(props: { searchParams: Promise<{ record?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (!(await isFeatureOn("sheets-tool", user))) {
@@ -46,7 +47,7 @@ export default async function SheetsPage() {
 
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
-      <SheetsShell />
+      <SheetsShell openId={readRequestedId((await props.searchParams).record)} />
     </div>
   );
 }

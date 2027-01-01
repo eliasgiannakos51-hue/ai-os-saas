@@ -10,6 +10,7 @@ import { Tooltip } from "@/components/ui/tooltip";
 import { Logo } from "@/components/logo";
 import { displayNameFromEmail } from "@/lib/greeting";
 import { MAIN_SIDEBAR_GROUPS, SETTINGS_GROUP, sidebarGroups, type SidebarItem } from "@/lib/sidebar-nav";
+import { ALL_TOOLS } from "@/lib/nav/all-tools";
 import { ITEM_LABEL_KEYS } from "@/lib/sidebar-label-keys";
 import { RAIL_ROWS, SETTINGS_HREF, activeRail, type DrawnRailKey, type RailKey } from "@/lib/nav/rail";
 import type { RecentAction, RecentTool } from "@/lib/nav/recent-tools";
@@ -125,7 +126,9 @@ export function Sidebar({
   const active = activeRail(
     pathname,
     list.map((r) => r.href),
-    tools.map((i) => i.href),
+    // The squares of All tools as well: a tool with no row of its own in the groups (My Stuff,
+    // Translate, the studios) lit nothing at all.
+    [...tools.map((i) => i.href), ...ALL_TOOLS.map((tool) => tool.href)],
     rows
   );
   const isRowActive = (key: RailKey) => Boolean(active && "key" in active && active.key === key);

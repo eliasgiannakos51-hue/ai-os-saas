@@ -1021,7 +1021,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       "open to everyone since 2026-10-23 (no switch); the plan tier is the owner's to confirm, " +
       "so it is published as a row when he does",
     pages: ["my-stuff"],
-    routes: ["my-stuff/ask", "my-stuff/browse", "my-stuff/sessions/[id]", "my-stuff/details"],
+    routes: ["my-stuff/ask", "my-stuff/browse", "my-stuff/sessions/[id]", "my-stuff/details", "my-stuff/preview"],
     charges: true,
     enforcedIn: "src/app/api/my-stuff/ask/route.ts",
     enforcedSymbol: "reserveCredits",

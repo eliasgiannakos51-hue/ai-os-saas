@@ -189,4 +189,10 @@ export const LINK_ONLY_MODULES: LinkableModule[] = [
     headlineKey: "title",
     fields: [],
   },
+  // WHAT THE STUDIOS MAKE (2027-01-01): one table for Video, Films, Avatars and Audio, and
+  // one each for Translate, Games and Sheets.
+  { slug: "footage", titleKey: "sidebar.items.footage", table: "footage_projects", headlineKey: "title", fields: [] },
+  { slug: "translations", titleKey: "sidebar.items.translations", table: "user_translations", headlineKey: "title", fields: [] },
+  { slug: "games", titleKey: "sidebar.items.games", table: "user_games", headlineKey: "title", fields: [] },
+  { slug: "sheets", titleKey: "sidebar.items.sheets", table: "user_sheets", headlineKey: "title", fields: [] },
 ];

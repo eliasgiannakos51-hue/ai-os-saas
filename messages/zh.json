@@ -238,7 +238,10 @@
       "games": "游戏",
       "skills": "技能",
       "payments": "收款",
-      "pilot": "IOWork"
+      "pilot": "IOWork",
+      "footage": "视频与声音",
+      "translations": "译文",
+      "sheets": "表格"
     },
     "hints": {
       "chat": "什么都可以问——不绑定任何模块。",
@@ -3867,7 +3870,14 @@
         "trading": "交易",
         "images": "图片",
         "meetings": "会议",
-        "apps": "应用"
+        "apps": "应用",
+        "video": "视频",
+        "films": "影片",
+        "avatars": "数字人",
+        "audio": "音频",
+        "translation": "译文",
+        "games": "游戏",
+        "sheets": "表格"
       },
       "errors": {
         "empty": "请写一个问题。",
@@ -7685,6 +7695,43 @@
       "why": "一段录音变成摘要、待办清单，以及谁说了什么。",
       "lineAt": "{time} 的那一行",
       "new": "新建"
+    },
+    "stuff": {
+      "uploaded": "已上传",
+      "chat": "Ionexa 聊天",
+      "field": "搜索或询问你制作或上传的任何内容…",
+      "ask": "询问：“{words}”",
+      "name": "名称",
+      "madeWith": "制作工具",
+      "date": "日期",
+      "any": "全部",
+      "sort": "排序",
+      "sorts": {
+        "newest": "最近",
+        "oldest": "最早",
+        "az": "A 到 Z",
+        "za": "Z 到 A"
+      },
+      "nothing": "这里还没有内容。你在各个工具中制作的和上传的都会显示在这里。",
+      "usedIn": "用于",
+      "inProject": "项目：{name}",
+      "shared": "谁能看到",
+      "onlyYou": "只有你",
+      "toProject": "加入项目",
+      "sendTo": "发送到…",
+      "linkTo": "关联到…",
+      "toVideo": "视频，让它动起来",
+      "noPreview": "没有它的图片。打开即可查看。",
+      "noWords": "里面没有可以发送的文字。",
+      "notSent": "此浏览器未能带过去。请复制文字。",
+      "facts": {
+        "pages": "{count, plural, other {# 页}}",
+        "version": "第 {count} 版",
+        "slides": "{count, plural, other {# 张幻灯片}}",
+        "posts": "{count, plural, other {# 篇帖子}}",
+        "scenes": "{count, plural, other {# 个场景}}",
+        "rows": "{count, plural, other {# 行}}"
+      }
     }
   },
   "module": {
@@ -9530,6 +9577,26 @@
       "tooLong": "名称超过 {limit} 个字符。",
       "failed": "没成功——再试一次。",
       "limitReached": "你已用完方案中的 {limit} 个项目。升级后可添加更多。"
+    },
+    "stage": {
+      "new": "新建项目",
+      "updated": "更新于{day}",
+      "leave": "取消",
+      "finish": "标记为已完成",
+      "again": "重新启用",
+      "more": "更多",
+      "knows": "Ionexa 对这个项目的了解",
+      "usedHere": "用于你在这里制作的一切",
+      "addFact": "添加它应该知道的事…",
+      "edit": "修改",
+      "keep": "保留",
+      "forget": "忘掉",
+      "tooMuch": "超出了一个项目能记住的内容。请写短一些。",
+      "recent": "最近",
+      "nothing": "还没有内容。在下方提出需求，或从“我的资料”中添加。",
+      "field": "提问，或为这个项目制作内容…",
+      "brandKit": "品牌套件",
+      "priceFirst": "运行之前你会先看到价格"
     }
   },
   "finance": {

@@ -1,9 +1,11 @@
 "use client";
 
-import { createContext, useCallback, useContext, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { useToast } from "@/components/toast/toast-context";
-import { readUsageReceipt, type UsageReceipt } from "@/lib/billing/usage-receipt";
+import { NotRight } from "@/components/credits/not-right";
+import { readPlainCharge, readUsageReceipt, type UsageReceipt } from "@/lib/billing/usage-receipt";
+import type { Charge } from "@/lib/billing/returns";
 
 type CreditsContextValue = {
   credits: number | null;
@@ -39,6 +41,10 @@ type CreditsContextValue = {
    */
   reportUsage: (payload: unknown) => Promise<void>;
   isAdmin: boolean;
+  /** «Δεν μου κάνει» is open to this account (the switch "fair-credits"). */
+  returns: boolean;
+  /** Opens the question for one charge; `done` hears that it went back. */
+  askBack: (charge: Charge, done?: () => void) => void;
 };
 
 const CreditsContext = createContext<CreditsContextValue | null>(null);
@@ -61,6 +67,7 @@ export function CreditsProvider({
   initialCreditPriceEur = null,
   initialPlanSlug = null,
   isAdmin = false,
+  returns = false,
   children,
 }: {
   initialCredits: number | null;
@@ -68,6 +75,7 @@ export function CreditsProvider({
   initialCreditPriceEur?: number | null;
   initialPlanSlug?: string | null;
   isAdmin?: boolean;
+  returns?: boolean;
   children: ReactNode;
 }) {
   const { addToast } = useToast();
@@ -76,14 +84,17 @@ export function CreditsProvider({
   const [total, setTotal] = useState<number | null>(initialTotal);
   const [accountCreditPriceEur, setRate] = useState<number | null>(initialCreditPriceEur);
   const [planSlug, setPlanSlug] = useState<string | null>(initialPlanSlug);
+  const [asked, setAsked] = useState<{ charge: Charge; done?: () => void } | null>(null);
 
   // Returns the new balance so a caller can put it in the same message as
   // the charge ("Used 109 credits - 24,891 left") without a second read.
-  const refresh = useCallback(async (): Promise<number | null> => {
+  const known = useRef<number | null>(initialCredits);
+  const read = useCallback(async (): Promise<number | null> => {
     try {
       const res = await fetch("/api/credits/balance");
       const data = await res.json();
       if (res.ok && data?.ok && typeof data.credits === "number") {
+        known.current = data.credits;
         setCredits(data.credits);
         if (typeof data.total === "number") setTotal(data.total);
         if (typeof data.creditPriceEur === "number") setRate(data.creditPriceEur);
@@ -97,13 +108,28 @@ export function CreditsProvider({
     return null;
   }, []);
 
+  // «Δεν μου κάνει» stands beside what was spent, for every tool: this is the one place each of them comes to.
+  const say = useCallback(async (spent: number, remaining: number | null) => {
+    const said = remaining !== null ? t("usedWithRemaining", { count: spent, remaining }) : t("used", { count: spent });
+    const charge = returns ? await fetch("/api/credits/returns").then((r) => r.json()).then((d): Charge | null => (d?.ok ? d.charge : null)).catch(() => null) : null;
+    addToast(said, "success", charge ? { label: t("notRight.ask"), testId: "credit-return-ask", onPress: () => setAsked({ charge }) } : undefined);
+  }, [addToast, t, returns]);
+
+  // HALF THE TOOLS ONLY ASK FOR THE BALANCE AGAIN when they have finished. Less than before is
+  // something that was paid for, so it is said for them too (the switch "fair-credits").
+  const refresh = useCallback(async (): Promise<number | null> => {
+    const before = known.current, now = await read();
+    if (returns && before !== null && now !== null && now < before) void say(before - now, now);
+    return now;
+  }, [read, say, returns]);
+
   const reportUsage = useCallback(
     async (payload: unknown) => {
-      const receipt: UsageReceipt | null = readUsageReceipt(payload);
+      const receipt: UsageReceipt | null = readUsageReceipt(payload) ?? (returns ? readPlainCharge(payload) : null);
       // The balance is re-read even without a receipt: an action that
       // billed through a path this component cannot see still moved it.
-      const remaining = await refresh();
-      if (!receipt) return;
+      const before = known.current, remaining = await read();
+      if (!receipt) { if (returns && before !== null && remaining !== null && remaining < before) void say(before - remaining, remaining); return; }
 
       // A free chat message says how many are left, because that is the
       // number the user is actually tracking.
@@ -122,21 +148,18 @@ export function CreditsProvider({
       }
       // Zero is not worth interrupting anyone for.
       if (receipt.creditsCharged <= 0) return;
-      addToast(
-        remaining !== null
-          ? t("usedWithRemaining", { count: receipt.creditsCharged, remaining })
-          : t("used", { count: receipt.creditsCharged }),
-        "success"
-      );
+      void say(receipt.creditsCharged, remaining);
     },
-    [refresh, addToast, t]
+    [read, say, addToast, t, returns]
   );
+  const askBack = useCallback((charge: Charge, done?: () => void) => setAsked({ charge, done }), []);
 
   return (
     <CreditsContext.Provider
-      value={{ credits, total, accountCreditPriceEur, planSlug, refresh, reportUsage, isAdmin }}
+      value={{ credits, total, accountCreditPriceEur, planSlug, refresh, reportUsage, isAdmin, returns, askBack }}
     >
       {children}
+      {asked && <NotRight charge={asked.charge} onClose={() => setAsked(null)} onBack={() => { asked.done?.(); void read(); }} />}
     </CreditsContext.Provider>
   );
 }

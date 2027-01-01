@@ -242,7 +242,8 @@
       "footage": "Videos and sound",
       "translations": "Translations",
       "sheets": "Sheets",
-      "business": "My business"
+      "business": "My business",
+      "usage": "Where the credits went"
     },
     "hints": {
       "chat": "Ask anything — not tied to any module.",
@@ -311,7 +312,8 @@
       "skills": "Procedures you taught Ionexa once, so it follows the same steps every time. For now this only shows them.",
       "payments": "Accept payments from your customers. Connect, create products, get paid.",
       "pilot": "Control your device with natural language — tell IOWork what to do and watch it happen.",
-      "business": "The name, prices, hours and colours of your business, once for every tool, and a card for your customers."
+      "business": "The name, prices, hours and colours of your business, once for every tool, and a card for your customers.",
+      "usage": "What each tool took this month, every charge, and what came back."
     },
     "closeMenu": "Close menu",
     "rail": {
@@ -8332,7 +8334,47 @@
     "usedWithRemaining": "{count, plural, one {Used # credit} other {Used # credits}} · {remaining} left",
     "unlimited": "Unlimited — no credits used",
     "unlimitedWouldHaveCost": "Unlimited — would have cost {count, plural, one {# credit} other {# credits}}",
-    "freeMessage": "Free message · {count} left this month"
+    "freeMessage": "Free message · {count} left this month",
+    "notRight": {
+      "ask": "This is not right",
+      "title": "What was wrong with it?",
+      "why": "Pick a reason and the {credits, plural, one {# credit goes} other {# credits go}} back to your account. What was made stays yours.",
+      "reasons": {
+        "wrong": "It had mistakes",
+        "ignored": "It did not do what I asked",
+        "ugly": "I do not like how it came out",
+        "other": "Something else"
+      },
+      "note": "If you like, say what was missing",
+      "send": "{credits, plural, one {Get # credit back} other {Get # credits back}}",
+      "close": "Close",
+      "done": "{credits} came back. You have {left} more for this month.",
+      "part": "{credits} of {of} came back: that was what was left of this month’s limit.",
+      "late": "The ten minutes for this one have passed.",
+      "limit": "You have reached this month’s limit for getting credits back.",
+      "already": "These have already come back.",
+      "often": "You have returned much of what you made this month. Write to us in Help about what is going wrong, and we will look at it together.",
+      "notReady": "Getting credits back is not ready yet: a step in the database is missing.",
+      "failed": "That did not work. Your credits have not changed. Try again."
+    },
+    "usage": {
+      "title": "Where the credits went",
+      "why": "This month, from the same ledger that holds your balance.",
+      "spent": "Spent",
+      "back": "Came back",
+      "left": "Left",
+      "empty": "Nothing has been charged this month.",
+      "byTool": "By tool",
+      "times": "{count, plural, one {once} other {# times}}",
+      "byDay": "By day",
+      "list": "Every charge",
+      "rule": "For {minutes} minutes you can get back the credits of something that is not right, up to {credits} a month.",
+      "wentBack": "{credits} came back",
+      "tooMany": "The {count} most recent charges were counted.",
+      "failed": "{count, plural, =0 {What fails at the provider is not charged.} one {Once something failed or you stopped it before it was made, and it was not charged.} other {# times something failed or you stopped it before it was made, and it was not charged.}}",
+      "plan": "Plan and packs",
+      "other": "Other"
+    }
   },
   "cookies": {
     "banner": {
@@ -8928,6 +8970,11 @@
       "is": "The way you do a job, written once, so that Ionexa follows it every time.",
       "does": "It writes the steps from your description or from a conversation, you change them as you like, and Chat and the agents follow them when you ask for such work or type / and the name.",
       "doesNot": "It does not keep passwords or keys: if they are written, they are taken out. And it does not send, buy or delete anything because a step says so; it will ask you."
+    },
+    "usage": {
+      "is": "Where every credit went this month.",
+      "does": "It shows what each tool took, each day and each charge. For ten minutes you can get back the credits of something that is not right.",
+      "doesNot": "It does not refund money and does not delete what was made. There is a monthly limit, a tenth of your plan’s credits."
     }
   },
   "helpCentre": {
@@ -10663,7 +10710,13 @@
       "same": "Everything agrees: {n} subscriptions.",
       "paysNoPlan": "Pays at Stripe and does not have the plan",
       "planNoPay": "Has a plan and does not pay at Stripe",
-      "failed": "They could not be read. Try again."
+      "failed": "They could not be read. Try again.",
+      "returns": {
+        "title": "What was given back, in 30 days",
+        "none": "Nobody has pressed “This is not right”.",
+        "credits": "{count, plural, one {{shown} credit} other {{shown} credits}}",
+        "often": "Giving back more than 3 in 10: {who}"
+      }
     }
   },
   "suspended": {

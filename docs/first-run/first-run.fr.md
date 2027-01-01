@@ -1,8 +1,8 @@
 # The first run — fr
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **671 strings**. The whole product is 8832, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8875, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 401 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ Cela ressemble à une question. Dois-je y répondre ou l'enregistrer ?
 
 Décrivez n'importe quoi — une idée de produit, une opération, le retour d'un utilisateur, un indicateur — et cela atterrit automatiquement dans le bon module.
 
-## Tier 2 — The labels — skim these (401)
+## Tier 2 — The labels — skim these (403)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1472,6 +1472,12 @@ Rechercher n'importe quoi...
 
 Message gratuit · {count} restants ce mois-ci
 
+**`credits.notRight.ask`**
+
+> EN — This is not right
+
+Ça ne va pas
+
 **`credits.unlimited`**
 
 > EN — Unlimited — no credits used
@@ -2312,6 +2318,12 @@ Flux de Travail Trading
 
 Traductions
 
+**`sidebar.items.usage`**
+
+> EN — Where the credits went
+
+Où sont passés les crédits
+
 **`sidebar.items.verifyCode`**
 
 > EN — Code Verification
@@ -2614,7 +2626,7 @@ Voir l'historique des crédits
 
 Réessayer
 
-## Tier 3 — Further in — only if you have time (241)
+## Tier 3 — Further in — only if you have time (258)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -2987,6 +2999,108 @@ Plus de crédits ce mois-ci
 > EN — Top up
 
 Recharger
+
+**`credits.notRight.already`**
+
+> EN — These have already come back.
+
+Ceux-ci sont déjà revenus.
+
+**`credits.notRight.close`**
+
+> EN — Close
+
+Fermer
+
+**`credits.notRight.done`**
+
+> EN — {credits} came back. You have {left} more for this month.
+
+{credits} sont revenus. Il t’en reste {left} pour ce mois.
+
+**`credits.notRight.failed`**
+
+> EN — That did not work. Your credits have not changed. Try again.
+
+Ça n’a pas marché. Tes crédits n’ont pas changé. Réessaie.
+
+**`credits.notRight.late`**
+
+> EN — The ten minutes for this one have passed.
+
+Les dix minutes sont passées pour celui-ci.
+
+**`credits.notRight.limit`**
+
+> EN — You have reached this month’s limit for getting credits back.
+
+Tu as atteint la limite de retours de ce mois.
+
+**`credits.notRight.note`**
+
+> EN — If you like, say what was missing
+
+Si tu veux, dis ce qui manquait
+
+**`credits.notRight.notReady`**
+
+> EN — Getting credits back is not ready yet: a step in the database is missing.
+
+Le retour n’est pas encore prêt : il manque une étape dans la base de données.
+
+**`credits.notRight.often`**
+
+> EN — You have returned much of what you made this month. Write to us in Help about what is going wrong, and we will look at it together.
+
+Tu as rendu beaucoup de ce que tu as créé ce mois. Écris-nous dans l’Aide ce qui ne va pas, et on regardera ensemble.
+
+**`credits.notRight.part`**
+
+> EN — {credits} of {of} came back: that was what was left of this month’s limit.
+
+{credits} sur {of} sont revenus : c’est ce qui restait de la limite du mois.
+
+**`credits.notRight.reasons.ignored`**
+
+> EN — It did not do what I asked
+
+Ce n’était pas ce que j’ai demandé
+
+**`credits.notRight.reasons.other`**
+
+> EN — Something else
+
+Autre chose
+
+**`credits.notRight.reasons.ugly`**
+
+> EN — I do not like how it came out
+
+Je n’aime pas le résultat
+
+**`credits.notRight.reasons.wrong`**
+
+> EN — It had mistakes
+
+Il y avait des erreurs
+
+**`credits.notRight.send`**
+
+> EN — {credits, plural, one {Get # credit back} other {Get # credits back}}
+
+{credits, plural, one {Récupérer # crédit} other {Récupérer # crédits}}
+
+**`credits.notRight.title`**
+
+> EN — What was wrong with it?
+
+Qu’est-ce qui n’allait pas ?
+
+**`credits.notRight.why`**
+
+> EN — Pick a reason and the {credits, plural, one {# credit goes} other {# credits go}} back to your account. What was made stays yours.
+
+Choisis une raison et {credits, plural, one {# crédit revient} other {# crédits reviennent}} sur ton compte. Ce qui a été créé reste à toi.
 
 **`language.label`**
 

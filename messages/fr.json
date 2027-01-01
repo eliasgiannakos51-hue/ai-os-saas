@@ -242,7 +242,8 @@
       "footage": "Vidéos et son",
       "translations": "Traductions",
       "sheets": "Feuilles",
-      "business": "Mon activité"
+      "business": "Mon activité",
+      "usage": "Où sont passés les crédits"
     },
     "hints": {
       "chat": "Demandez n'importe quoi — sans lien avec un module.",
@@ -311,7 +312,8 @@
       "skills": "Des procédures que tu as enseignées à Ionexa une fois, pour qu'il suive les mêmes étapes chaque fois. Pour l'instant, ceci les affiche seulement.",
       "payments": "Acceptez les paiements de vos clients. Connectez, créez des produits, encaissez.",
       "pilot": "Contrôle ton appareil en langage naturel — dis à IOWork quoi faire.",
-      "business": "Le nom, les prix, les horaires et les couleurs de ton activité, une fois pour tous les outils, et une carte pour tes clients."
+      "business": "Le nom, les prix, les horaires et les couleurs de ton activité, une fois pour tous les outils, et une carte pour tes clients.",
+      "usage": "Ce que chaque outil a pris ce mois-ci, chaque débit, et ce qui est revenu."
     },
     "closeMenu": "Fermer le menu",
     "rail": {
@@ -8332,7 +8334,47 @@
     "usedWithRemaining": "{count, plural, one {# crédit utilisé} other {# crédits utilisés}} · {remaining, plural, one {# restant} other {# restants}}",
     "unlimited": "Illimité — aucun crédit utilisé",
     "unlimitedWouldHaveCost": "Illimité — aurait coûté {count, plural, one {# crédit} other {# crédits}}",
-    "freeMessage": "Message gratuit · {count} restants ce mois-ci"
+    "freeMessage": "Message gratuit · {count} restants ce mois-ci",
+    "notRight": {
+      "ask": "Ça ne va pas",
+      "title": "Qu’est-ce qui n’allait pas ?",
+      "why": "Choisis une raison et {credits, plural, one {# crédit revient} other {# crédits reviennent}} sur ton compte. Ce qui a été créé reste à toi.",
+      "reasons": {
+        "wrong": "Il y avait des erreurs",
+        "ignored": "Ce n’était pas ce que j’ai demandé",
+        "ugly": "Je n’aime pas le résultat",
+        "other": "Autre chose"
+      },
+      "note": "Si tu veux, dis ce qui manquait",
+      "send": "{credits, plural, one {Récupérer # crédit} other {Récupérer # crédits}}",
+      "close": "Fermer",
+      "done": "{credits} sont revenus. Il t’en reste {left} pour ce mois.",
+      "part": "{credits} sur {of} sont revenus : c’est ce qui restait de la limite du mois.",
+      "late": "Les dix minutes sont passées pour celui-ci.",
+      "limit": "Tu as atteint la limite de retours de ce mois.",
+      "already": "Ceux-ci sont déjà revenus.",
+      "often": "Tu as rendu beaucoup de ce que tu as créé ce mois. Écris-nous dans l’Aide ce qui ne va pas, et on regardera ensemble.",
+      "notReady": "Le retour n’est pas encore prêt : il manque une étape dans la base de données.",
+      "failed": "Ça n’a pas marché. Tes crédits n’ont pas changé. Réessaie."
+    },
+    "usage": {
+      "title": "Où sont passés les crédits",
+      "why": "Ce mois-ci, d’après le registre qui tient ton solde.",
+      "spent": "Dépensés",
+      "back": "Revenus",
+      "left": "Restants",
+      "empty": "Rien n’a été facturé ce mois-ci.",
+      "byTool": "Par outil",
+      "times": "{count, plural, one {une fois} other {# fois}}",
+      "byDay": "Par jour",
+      "list": "Chaque débit",
+      "rule": "Pendant {minutes} minutes, tu peux récupérer les crédits de ce qui ne va pas, jusqu’à {credits} par mois.",
+      "wentBack": "{credits} revenus",
+      "tooMany": "Les {count} débits les plus récents ont été comptés.",
+      "failed": "{count, plural, =0 {Ce qui échoue chez le fournisseur n’est pas facturé.} one {Une fois, quelque chose a échoué ou tu l’as arrêté avant la fin, et rien n’a été facturé.} other {# fois, quelque chose a échoué ou tu l’as arrêté avant la fin, et rien n’a été facturé.}}",
+      "plan": "Offre et packs",
+      "other": "Autres"
+    }
   },
   "cookies": {
     "banner": {
@@ -8928,6 +8970,11 @@
       "is": "Une procédure que tu apprends une fois à Ionexa, pour qu’il suive les mêmes étapes à chaque fois.",
       "does": "Il écrit les étapes à partir de ta description ou d’une conversation, tu les modifies à ton goût, et le Chat et les agents les suivent quand tu demandes ce travail ou tapes / et le nom.",
       "doesNot": "Il ne garde ni mots de passe ni clés : s’ils sont écrits, ils sont retirés. Et il n’envoie, n’achète ni ne supprime rien parce qu’une étape le dit ; il te demandera."
+    },
+    "usage": {
+      "is": "Où est passé chaque crédit ce mois-ci.",
+      "does": "Il montre ce que chaque outil a pris, chaque jour et chaque débit. Pendant dix minutes, tu peux récupérer les crédits de ce qui ne va pas.",
+      "doesNot": "Il ne rembourse pas d’argent et n’efface pas ce qui a été créé. Il y a une limite par mois, un dixième des crédits de ton offre."
     }
   },
   "helpCentre": {
@@ -10663,7 +10710,13 @@
       "same": "Tout concorde : {n} abonnements.",
       "paysNoPlan": "Paie chez Stripe et n’a pas l’offre",
       "planNoPay": "A une offre et ne paie pas chez Stripe",
-      "failed": "Lecture impossible. Réessaie."
+      "failed": "Lecture impossible. Réessaie.",
+      "returns": {
+        "title": "Ce qui a été rendu, en 30 jours",
+        "none": "Personne n’a appuyé sur « Ça ne va pas ».",
+        "credits": "{count, plural, one {{shown} crédit} other {{shown} crédits}}",
+        "often": "Rendent plus de 3 sur 10 : {who}"
+      }
     }
   },
   "suspended": {

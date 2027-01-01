@@ -141,6 +141,7 @@ export const ITEM_LABEL_KEYS: Record<string, string> = {
   // a hidden row, same as Affiliate above — without an entry here the
   // palette falls back to the raw English "Skills" in every locale.
   Skills: "skills",
+  "Credits used": "usage",
   "My business": "business",
   Settings: "settings",
   "Help Centre": "help",

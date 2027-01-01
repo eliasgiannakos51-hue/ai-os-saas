@@ -242,7 +242,8 @@
       "footage": "Videos und Ton",
       "translations": "Übersetzungen",
       "sheets": "Tabellen",
-      "business": "Mein Geschäft"
+      "business": "Mein Geschäft",
+      "usage": "Wohin die Credits gingen"
     },
     "hints": {
       "chat": "Frag alles — an kein Modul gebunden.",
@@ -311,7 +312,8 @@
       "skills": "Abläufe, die du Ionexa einmal beigebracht hast, damit es jedes Mal denselben Schritten folgt. Vorerst zeigt dies sie nur an.",
       "payments": "Zahlungen von Kunden annehmen. Verbinden, Produkte erstellen, bezahlt werden.",
       "pilot": "Steuere dein Gerät mit natürlicher Sprache — sag IOWork was er tun soll.",
-      "business": "Name, Preise, Zeiten und Farben deines Geschäfts, einmal für alle Werkzeuge, und eine Karte für deine Kunden."
+      "business": "Name, Preise, Zeiten und Farben deines Geschäfts, einmal für alle Werkzeuge, und eine Karte für deine Kunden.",
+      "usage": "Was jedes Werkzeug diesen Monat gekostet hat, jede Abbuchung und was zurückkam."
     },
     "closeMenu": "Menü schließen",
     "rail": {
@@ -8332,7 +8334,47 @@
     "usedWithRemaining": "{count, plural, one {# Credit verbraucht} other {# Credits verbraucht}} · {remaining} übrig",
     "unlimited": "Unbegrenzt — keine Credits verbraucht",
     "unlimitedWouldHaveCost": "Unbegrenzt — hätte {count, plural, one {# Credit} other {# Credits}} gekostet",
-    "freeMessage": "Kostenlose Nachricht · {count} übrig diesen Monat"
+    "freeMessage": "Kostenlose Nachricht · {count} übrig diesen Monat",
+    "notRight": {
+      "ask": "Passt nicht",
+      "title": "Was hat nicht gepasst?",
+      "why": "Wähle einen Grund, und {credits, plural, one {# Credit geht} other {# Credits gehen}} zurück auf dein Konto. Das Ergebnis bleibt dir.",
+      "reasons": {
+        "wrong": "Es hatte Fehler",
+        "ignored": "Es war nicht, was ich wollte",
+        "ugly": "Mir gefällt nicht, wie es geworden ist",
+        "other": "Etwas anderes"
+      },
+      "note": "Wenn du magst, schreib, was gefehlt hat",
+      "send": "{credits, plural, one {# Credit zurückholen} other {# Credits zurückholen}}",
+      "close": "Schließen",
+      "done": "{credits} sind zurück. Diesen Monat bleiben dir noch {left}.",
+      "part": "{credits} von {of} sind zurück: So viel war vom Limit dieses Monats übrig.",
+      "late": "Die zehn Minuten dafür sind vorbei.",
+      "limit": "Du hast das Rückgabelimit dieses Monats erreicht.",
+      "already": "Diese sind schon zurück.",
+      "often": "Du hast diesen Monat viel zurückgegeben. Schreib uns in der Hilfe, was nicht klappt, dann schauen wir es gemeinsam an.",
+      "notReady": "Die Rückgabe ist noch nicht bereit: In der Datenbank fehlt ein Schritt.",
+      "failed": "Das hat nicht geklappt. Deine Credits sind unverändert. Versuche es noch einmal."
+    },
+    "usage": {
+      "title": "Wohin die Credits gingen",
+      "why": "Dieser Monat, aus demselben Buch, das dein Guthaben führt.",
+      "spent": "Ausgegeben",
+      "back": "Zurück",
+      "left": "Übrig",
+      "empty": "Diesen Monat wurde nichts berechnet.",
+      "byTool": "Nach Werkzeug",
+      "times": "{count, plural, one {einmal} other {#-mal}}",
+      "byDay": "Nach Tag",
+      "list": "Jede Abbuchung",
+      "rule": "{minutes} Minuten lang kannst du Credits für etwas zurückholen, das nicht passt, bis zu {credits} im Monat.",
+      "wentBack": "{credits} zurück",
+      "tooMany": "Gezählt wurden die letzten {count} Abbuchungen.",
+      "failed": "{count, plural, =0 {Was beim Anbieter scheitert, wird nicht berechnet.} one {Einmal ist etwas gescheitert oder du hast es vorher gestoppt, und es wurde nicht berechnet.} other {#-mal ist etwas gescheitert oder du hast es vorher gestoppt, und es wurde nicht berechnet.}}",
+      "plan": "Tarif und Pakete",
+      "other": "Anderes"
+    }
   },
   "cookies": {
     "banner": {
@@ -8928,6 +8970,11 @@
       "is": "Ein Ablauf, den du Ionexa einmal beibringst, damit es jedes Mal dieselben Schritte befolgt.",
       "does": "Es schreibt die Schritte aus deiner Beschreibung oder aus einem Gespräch, du änderst sie nach Wunsch, und Chat und Agenten befolgen sie, wenn du so etwas verlangst oder / und den Namen tippst.",
       "doesNot": "Es behält keine Passwörter oder Schlüssel: Werden sie eingetragen, kommen sie heraus. Und es sendet, kauft oder löscht nichts, nur weil ein Schritt es sagt; es fragt dich."
+    },
+    "usage": {
+      "is": "Wohin jeder Credit diesen Monat ging.",
+      "does": "Es zeigt, was jedes Werkzeug, jeder Tag und jede Abbuchung gekostet hat. Zehn Minuten lang kannst du Credits für etwas zurückholen, das nicht passt.",
+      "doesNot": "Es erstattet kein Geld und löscht nichts Erstelltes. Es gibt ein Monatslimit: ein Zehntel der Credits deines Tarifs."
     }
   },
   "helpCentre": {
@@ -10663,7 +10710,13 @@
       "same": "Alles stimmt überein: {n} Abos.",
       "paysNoPlan": "Zahlt bei Stripe und hat den Tarif nicht",
       "planNoPay": "Hat einen Tarif und zahlt nicht bei Stripe",
-      "failed": "Nicht lesbar. Versuch es noch einmal."
+      "failed": "Nicht lesbar. Versuch es noch einmal.",
+      "returns": {
+        "title": "Was in 30 Tagen zurückgegeben wurde",
+        "none": "Niemand hat „Passt nicht“ gedrückt.",
+        "credits": "{count, plural, one {{shown} Credit} other {{shown} Credits}}",
+        "often": "Mehr als 3 von 10 zurückgegeben: {who}"
+      }
     }
   },
   "suspended": {

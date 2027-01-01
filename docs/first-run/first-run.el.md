@@ -1,8 +1,8 @@
 # The first run — el
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **671 strings**. The whole product is 8832, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8875, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 401 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ CSV ή tab-separated, έως {max}. Το διαβάζουμε και σου δε
 
 Περίγραψε οτιδήποτε — μια ιδέα προϊόντος, μια συναλλαγή, ένα σχόλιο χρήστη, έναν δείκτη — και καταλήγει αυτόματα στο σωστό module.
 
-## Tier 2 — The labels — skim these (401)
+## Tier 2 — The labels — skim these (403)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1472,6 +1472,12 @@ Email
 
 Δωρεάν μήνυμα · απομένουν {count} αυτόν τον μήνα
 
+**`credits.notRight.ask`**
+
+> EN — This is not right
+
+Δεν μου κάνει
+
 **`credits.unlimited`**
 
 > EN — Unlimited — no credits used
@@ -2312,6 +2318,12 @@ Projects
 
 Μεταφράσεις
 
+**`sidebar.items.usage`**
+
+> EN — Where the credits went
+
+Πού πήγαν τα credits
+
 **`sidebar.items.verifyCode`**
 
 > EN — Code Verification
@@ -2614,7 +2626,7 @@ Ionexa Συνομιλία
 
 Δοκίμασε ξανά
 
-## Tier 3 — Further in — only if you have time (241)
+## Tier 3 — Further in — only if you have time (258)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -2987,6 +2999,108 @@ _Reachable from these screens but deeper in: shared components, error states, th
 > EN — Top up
 
 Ανεφοδιασμός
+
+**`credits.notRight.already`**
+
+> EN — These have already come back.
+
+Αυτά έχουν ήδη γυρίσει.
+
+**`credits.notRight.close`**
+
+> EN — Close
+
+Κλείσιμο
+
+**`credits.notRight.done`**
+
+> EN — {credits} came back. You have {left} more for this month.
+
+Γύρισαν {credits}. Σου μένουν {left} για αυτόν τον μήνα.
+
+**`credits.notRight.failed`**
+
+> EN — That did not work. Your credits have not changed. Try again.
+
+Δεν έγινε. Τα credits σου δεν άλλαξαν. Δοκίμασε ξανά.
+
+**`credits.notRight.late`**
+
+> EN — The ten minutes for this one have passed.
+
+Πέρασαν τα δέκα λεπτά για αυτό.
+
+**`credits.notRight.limit`**
+
+> EN — You have reached this month’s limit for getting credits back.
+
+Έφτασες το όριο επιστροφών αυτού του μήνα.
+
+**`credits.notRight.note`**
+
+> EN — If you like, say what was missing
+
+Αν θες, γράψε τι έλειπε
+
+**`credits.notRight.notReady`**
+
+> EN — Getting credits back is not ready yet: a step in the database is missing.
+
+Η επιστροφή δεν είναι έτοιμη ακόμα: λείπει ένα βήμα στη βάση δεδομένων.
+
+**`credits.notRight.often`**
+
+> EN — You have returned much of what you made this month. Write to us in Help about what is going wrong, and we will look at it together.
+
+Έχεις επιστρέψει πολλά από όσα έφτιαξες αυτόν τον μήνα. Γράψε μας στη Βοήθεια τι δεν πάει καλά, για να το δούμε μαζί.
+
+**`credits.notRight.part`**
+
+> EN — {credits} of {of} came back: that was what was left of this month’s limit.
+
+Γύρισαν {credits} από τα {of}: τόσα έμεναν από το όριο του μήνα.
+
+**`credits.notRight.reasons.ignored`**
+
+> EN — It did not do what I asked
+
+Δεν έκανε αυτό που ζήτησα
+
+**`credits.notRight.reasons.other`**
+
+> EN — Something else
+
+Κάτι άλλο
+
+**`credits.notRight.reasons.ugly`**
+
+> EN — I do not like how it came out
+
+Δεν μου αρέσει πώς βγήκε
+
+**`credits.notRight.reasons.wrong`**
+
+> EN — It had mistakes
+
+Είχε λάθη
+
+**`credits.notRight.send`**
+
+> EN — {credits, plural, one {Get # credit back} other {Get # credits back}}
+
+{credits, plural, one {Πάρε πίσω το # credit} other {Πάρε πίσω τα # credits}}
+
+**`credits.notRight.title`**
+
+> EN — What was wrong with it?
+
+Τι δεν πήγε καλά;
+
+**`credits.notRight.why`**
+
+> EN — Pick a reason and the {credits, plural, one {# credit goes} other {# credits go}} back to your account. What was made stays yours.
+
+Πάτα έναν λόγο και {credits, plural, one {το # credit γυρίζει} other {τα # credits γυρίζουν}} στον λογαριασμό σου. Ό,τι φτιάχτηκε μένει δικό σου.
 
 **`language.label`**
 

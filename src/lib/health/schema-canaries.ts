@@ -930,4 +930,16 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     migration: "20270108000000_business_profile.sql",
     breaks: "«Η επιχείρησή μου» opens and says that it cannot keep anything: no tool learns the prices and the hours, and there is no card",
   },
+  {
+    kind: "table",
+    table: "credit_returns",
+    migration: "20270109000000_credit_returns.sql",
+    breaks: "«Δεν μου κάνει» is offered beside what was spent and answers that it is not ready yet; nobody's credits go back",
+  },
+  {
+    kind: "function",
+    fn: "return_credits",
+    migration: "20270109000000_credit_returns.sql",
+    breaks: "«Δεν μου κάνει» answers that it is not ready yet: the limits and the return are this one function",
+  },
 ];

@@ -1,8 +1,8 @@
 # The first run — ja
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **671 strings**. The whole product is 8832, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8875, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 401 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ CSV またはタブ区切り、最大 {max}。保存する前に読み取り結�
 
 何でも書いてください — 製品のアイデア、トレード、ユーザーからのフィードバック、指標 — 自動的に適切なモジュールに入ります。
 
-## Tier 2 — The labels — skim these (401)
+## Tier 2 — The labels — skim these (403)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1472,6 +1472,12 @@ Ionexaの購読料{amount}を請求できませんでした({card})。
 
 無料メッセージ · 今月あと {count} 件
 
+**`credits.notRight.ask`**
+
+> EN — This is not right
+
+これでは使えない
+
 **`credits.unlimited`**
 
 > EN — Unlimited — no credits used
@@ -2312,6 +2318,12 @@ IOWork
 
 翻訳
 
+**`sidebar.items.usage`**
+
+> EN — Where the credits went
+
+クレジットの使い道
+
 **`sidebar.items.verifyCode`**
 
 > EN — Code Verification
@@ -2614,7 +2626,7 @@ credits の履歴を見る
 
 もう一度試す
 
-## Tier 3 — Further in — only if you have time (241)
+## Tier 3 — Further in — only if you have time (258)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -2987,6 +2999,108 @@ AI サービスが現在応答していません。
 > EN — Top up
 
 補充
+
+**`credits.notRight.already`**
+
+> EN — These have already come back.
+
+これはすでに戻っています。
+
+**`credits.notRight.close`**
+
+> EN — Close
+
+閉じる
+
+**`credits.notRight.done`**
+
+> EN — {credits} came back. You have {left} more for this month.
+
+{credits} が戻りました。今月はあと {left} 戻せます。
+
+**`credits.notRight.failed`**
+
+> EN — That did not work. Your credits have not changed. Try again.
+
+できませんでした。クレジットは変わっていません。もう一度どうぞ。
+
+**`credits.notRight.late`**
+
+> EN — The ten minutes for this one have passed.
+
+これは10分を過ぎています。
+
+**`credits.notRight.limit`**
+
+> EN — You have reached this month’s limit for getting credits back.
+
+今月戻せる上限に達しました。
+
+**`credits.notRight.note`**
+
+> EN — If you like, say what was missing
+
+よければ、足りなかったことを書いてください
+
+**`credits.notRight.notReady`**
+
+> EN — Getting credits back is not ready yet: a step in the database is missing.
+
+まだ戻せません。データベースの準備が一つ残っています。
+
+**`credits.notRight.often`**
+
+> EN — You have returned much of what you made this month. Write to us in Help about what is going wrong, and we will look at it together.
+
+今月は戻した分がかなり多くなっています。何がうまくいかないのか、ヘルプから教えてください。一緒に確かめます。
+
+**`credits.notRight.part`**
+
+> EN — {credits} of {of} came back: that was what was left of this month’s limit.
+
+{of} のうち {credits} が戻りました。今月の上限の残り分です。
+
+**`credits.notRight.reasons.ignored`**
+
+> EN — It did not do what I asked
+
+頼んだことと違う
+
+**`credits.notRight.reasons.other`**
+
+> EN — Something else
+
+そのほか
+
+**`credits.notRight.reasons.ugly`**
+
+> EN — I do not like how it came out
+
+仕上がりが気に入らない
+
+**`credits.notRight.reasons.wrong`**
+
+> EN — It had mistakes
+
+間違いがあった
+
+**`credits.notRight.send`**
+
+> EN — {credits, plural, one {Get # credit back} other {Get # credits back}}
+
+{credits, plural, other {# クレジットを戻す}}
+
+**`credits.notRight.title`**
+
+> EN — What was wrong with it?
+
+何がよくなかったですか？
+
+**`credits.notRight.why`**
+
+> EN — Pick a reason and the {credits, plural, one {# credit goes} other {# credits go}} back to your account. What was made stays yours.
+
+理由を選ぶと {credits, plural, other {# クレジット}}がアカウントに戻ります。できたものはそのままあなたのものです。
 
 **`language.label`**
 

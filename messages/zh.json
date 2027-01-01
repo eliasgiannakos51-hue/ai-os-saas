@@ -242,7 +242,8 @@
       "footage": "视频与声音",
       "translations": "译文",
       "sheets": "表格",
-      "business": "我的生意"
+      "business": "我的生意",
+      "usage": "积分用在了哪里"
     },
     "hints": {
       "chat": "什么都可以问——不绑定任何模块。",
@@ -311,7 +312,8 @@
       "skills": "你教给 Ionexa 一次的流程，让它每次都遵循相同的步骤。目前这里只显示它们。",
       "payments": "接受客户付款。连接、创建产品、收款。",
       "pilot": "用自然语言控制你的设备 — 告诉IOWork你想做什么。",
-      "business": "你生意的名称、价格、营业时间和颜色，写一次供所有工具使用，还有一张给顾客的名片页。"
+      "business": "你生意的名称、价格、营业时间和颜色，写一次供所有工具使用，还有一张给顾客的名片页。",
+      "usage": "本月每个工具用了多少、每一笔扣除，以及退回的部分。"
     },
     "closeMenu": "关闭菜单",
     "rail": {
@@ -8332,7 +8334,47 @@
     "usedWithRemaining": "已使用 {count} 积分 · 剩余 {remaining}",
     "unlimited": "无限 — 未使用积分",
     "unlimitedWouldHaveCost": "无限 — 将花费 {count} 积分",
-    "freeMessage": "免费消息 · 本月剩余 {count} 条"
+    "freeMessage": "免费消息 · 本月剩余 {count} 条",
+    "notRight": {
+      "ask": "这不合适",
+      "title": "哪里不合适？",
+      "why": "选择一个原因，{credits, plural, other {# 积分}}就会退回你的账户。已生成的内容仍归你所有。",
+      "reasons": {
+        "wrong": "有错误",
+        "ignored": "没有按我的要求做",
+        "ugly": "不喜欢最终效果",
+        "other": "其他"
+      },
+      "note": "如果愿意，写下缺少了什么",
+      "send": "{credits, plural, other {取回 # 积分}}",
+      "close": "关闭",
+      "done": "已退回 {credits}。本月还可退回 {left}。",
+      "part": "已退回 {of} 中的 {credits}：这是本月限额的剩余部分。",
+      "late": "这一项已超过十分钟。",
+      "limit": "你已达到本月的退回上限。",
+      "already": "这些已经退回。",
+      "often": "本月你退回了很多内容。请在帮助中告诉我们哪里有问题，我们一起看看。",
+      "notReady": "退回功能尚未就绪：数据库还缺少一个步骤。",
+      "failed": "未成功。你的积分没有变化。请重试。"
+    },
+    "usage": {
+      "title": "积分用在了哪里",
+      "why": "本月数据，来自记录你余额的同一账本。",
+      "spent": "已使用",
+      "back": "已退回",
+      "left": "剩余",
+      "empty": "本月尚未扣除任何积分。",
+      "byTool": "按工具",
+      "times": "{count, plural, other {# 次}}",
+      "byDay": "按日期",
+      "list": "每一笔扣除",
+      "rule": "在 {minutes} 分钟内，你可以取回不合适内容的积分，每月最多 {credits}。",
+      "wentBack": "已退回 {credits}",
+      "tooMany": "统计的是最近 {count} 笔扣除。",
+      "failed": "{count, plural, =0 {服务商失败的任务不会扣费。} other {有 # 次失败或在完成前被你停止，没有扣费。}}",
+      "plan": "套餐与积分包",
+      "other": "其他"
+    }
   },
   "cookies": {
     "banner": {
@@ -8928,6 +8970,11 @@
       "is": "你教给 Ionexa 一次的流程，以后每次需要时都按相同步骤执行。",
       "does": "它根据你的描述或对话写出步骤，你可以随意修改；当你提出这类工作或输入 / 和名称时，聊天和代理会照做。",
       "doesNot": "不保存密码或密钥：若写入，会被移除。也不会因为某个步骤就发送、购买或删除任何东西；它会先问你。"
+    },
+    "usage": {
+      "is": "本月每一个积分用在了哪里。",
+      "does": "显示每个工具、每一天、每一笔的用量。十分钟内可以取回不合适内容的积分。",
+      "doesNot": "不退还现金，也不删除已生成的内容。每月有上限，为你套餐积分的十分之一。"
     }
   },
   "helpCentre": {
@@ -10663,7 +10710,13 @@
       "same": "全部一致:{n} 个订阅。",
       "paysNoPlan": "在 Stripe 付费但没有套餐",
       "planNoPay": "有套餐但未在 Stripe 付费",
-      "failed": "无法读取。请重试。"
+      "failed": "无法读取。请重试。",
+      "returns": {
+        "title": "30 天内退回的内容",
+        "none": "还没有人点过“这不合适”。",
+        "credits": "{count, plural, other {{shown} 积分}}",
+        "often": "退回超过十分之三的账户：{who}"
+      }
     }
   },
   "suspended": {

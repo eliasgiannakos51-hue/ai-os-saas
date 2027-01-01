@@ -34,7 +34,7 @@ Slides, Document, Posts, Analyze, Deep Research, Games, Connect, Coding, Transla
 
 ## ΕΝΑ ΑΡΧΕΙΟ ΓΙΑ ΟΛΑ ΤΑ MIGRATIONS (2026-12-20) — επικόλλησέ το μία φορά
 
-Τα είκοσι επτά migrations που περιμένουν, από το `20261208000000` μέχρι το `20270108000000` (μέτρημα 2027-01-01, `node scripts/db/bundle-pending.mjs` το ξαναβγάζει), είναι ενωμένα με τη σωστή σειρά στο **`supabase/run-once/all-pending.sql`**:
+Τα είκοσι οκτώ migrations που περιμένουν, από το `20261208000000` μέχρι το `20270109000000` (μέτρημα 2027-01-01, `node scripts/db/bundle-pending.mjs` το ξαναβγάζει), είναι ενωμένα με τη σωστή σειρά στο **`supabase/run-once/all-pending.sql`**:
 - Το επικολλάς όλο στο Supabase SQL editor και πατάς Run.
 - Τρέχει όλο ή τίποτα. Στο τέλος βγάζει έναν πίνακα με μία γραμμή ανά migration και «ok» δίπλα σε όσα μπήκαν.
 - Αν κάποιο είχε ήδη τρέξει, δεν πειράζει, γιατί κάθε αρχείο τρέχει και δεύτερη φορά. Δοκιμάστηκε σε Postgres στις 2026-12-20: έτρεξε χωρίς λάθος, 9 από 9 «ok».
@@ -55,12 +55,13 @@ Slides, Document, Posts, Analyze, Deep Research, Games, Connect, Coding, Transla
 - η συνομιλία στο Telegram και το όριό της·
 - οι πληρωμές που δεν πέρασαν, και η παύση μετά την τέταρτη·
 - το προφίλ της επιχείρησης και η διεύθυνση της κάρτας της·
+- η επιστροφή credits με το «Δεν μου κάνει»·
 - η αφαίρεση ενός δικαιώματος που η Postgres 17+ δίνει σε όλους χωρίς λόγο (`MAINTAIN`)· σε παλιότερη Postgres δεν κάνει τίποτα·
 - και το άνοιγμα για όλους: τα εργαλεία της λίστας των 510, οι δημόσιες διευθύνσεις των εφαρμογών, η Μάθηση και τα Συμβόλαια.
 
 Αν θες να τα τρέχω εγώ: βάλε το `DATABASE_URL` (Supabase → Project Settings → Database → Connection string) στις μεταβλητές του περιβάλλοντος όπου δουλεύω, όχι στο chat. Από εκεί τρέχω το `npm run db:pending` πριν και μετά.
 
-**ΝΕΑ MIGRATIONS ΝΑ ΤΡΕΞΕΙΣ: supabase/run-once/all-pending.sql (όλα μαζί: 20261208000000_iowork_chats.sql, 20261217000000_work_stops.sql, 20261218000000_iowork_schedules.sql, 20261219000000_revoke_unargued_grants.sql, 20261220000000_app_records.sql, 20261221000000_open_510_switches.sql, 20261221000001_user_sheets.sql, 20261222000000_app_public.sql, 20261223000000_open_new_tools.sql, 20261224000000_open_memory_import.sql, 20261225000000_user_canvases.sql, 20261226000000_revoke_maintain.sql, 20261231000000_assistant_tasks.sql, 20261231010000_assistant_reminders.sql, 20261231020000_iowork_device_load.sql, 20270101000000_work_versions.sql, 20270101010000_assistant_task_url.sql, 20270102000000_game_public.sql, 20270102010000_mcp_sign_in.sql, 20270102020000_code_project.sql, 20270102030000_user_translations.sql, 20270103000000_footage.sql, 20270104000000_meeting_lines.sql, 20270105000000_skills_write.sql, 20270106000000_telegram_talk.sql, 20270107000000_billing_problems.sql, 20270108000000_business_profile.sql)**
+**ΝΕΑ MIGRATIONS ΝΑ ΤΡΕΞΕΙΣ: supabase/run-once/all-pending.sql (όλα μαζί: 20261208000000_iowork_chats.sql, 20261217000000_work_stops.sql, 20261218000000_iowork_schedules.sql, 20261219000000_revoke_unargued_grants.sql, 20261220000000_app_records.sql, 20261221000000_open_510_switches.sql, 20261221000001_user_sheets.sql, 20261222000000_app_public.sql, 20261223000000_open_new_tools.sql, 20261224000000_open_memory_import.sql, 20261225000000_user_canvases.sql, 20261226000000_revoke_maintain.sql, 20261231000000_assistant_tasks.sql, 20261231010000_assistant_reminders.sql, 20261231020000_iowork_device_load.sql, 20270101000000_work_versions.sql, 20270101010000_assistant_task_url.sql, 20270102000000_game_public.sql, 20270102010000_mcp_sign_in.sql, 20270102020000_code_project.sql, 20270102030000_user_translations.sql, 20270103000000_footage.sql, 20270104000000_meeting_lines.sql, 20270105000000_skills_write.sql, 20270106000000_telegram_talk.sql, 20270107000000_billing_problems.sql, 20270108000000_business_profile.sql, 20270109000000_credit_returns.sql)**
 
 ## Πληρωμές που δεν πέρασαν: τι αλλάζεις στο Stripe πριν ανοίξεις τον διακόπτη (2027-01-01)
 
@@ -73,6 +74,14 @@ Slides, Document, Posts, Analyze, Deep Research, Games, Connect, Coding, Transla
 5. **Όταν είσαι σίγουρος,** βάλε `BILLING_RETRIES_LIVE` = `on` στο Vercel. Χωρίς αυτό καμία πραγματική κάρτα δεν ζητιέται ξανά από εμάς.
 
 **Για τον λογιστή σου** (myDATA, δεν το μαντεύω): ποιος εκδίδει το παραστατικό για κάθε χρέωση της Stripe, ποιος πάροχος το στέλνει στο myDATA, και τι ΦΠΑ μπαίνει σε πελάτη άλλης χώρας της ΕΕ με και χωρίς ΑΦΜ.
+
+## «Δεν μου κάνει»: είναι απόφαση χρημάτων, άρα δική σου (2027-01-01)
+
+Χτίστηκε με τα όρια που σου είχα προτείνει. Αν όλοι οι συνδρομητές εξαντλούν το όριο κάθε μήνα, σου κοστίζει περίπου 2% από ό,τι πληρώνουν (`docs/part18-first-answers-2026-10-08.md` §2).
+
+1. Τρέξε το `supabase/run-once/all-pending.sql`.
+2. Δοκίμασέ το εσύ. Ο δικός σου λογαριασμός δεν χρεώνεται, άρα χρειάζεται τον δοκιμαστικό λογαριασμό.
+3. Αν συμφωνείς με το 10%: `/dashboard/system-health` → `fair-credits` → «Όλοι». Για άλλο όριο, πες μου τον αριθμό.
 
 ## Η επιχείρησή μου: δοκίμασέ την με ένα πραγματικό μενού (2027-01-01)
 

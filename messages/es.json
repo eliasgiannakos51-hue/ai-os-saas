@@ -242,7 +242,8 @@
       "footage": "Vídeos y sonido",
       "translations": "Traducciones",
       "sheets": "Hojas",
-      "business": "Mi negocio"
+      "business": "Mi negocio",
+      "usage": "En qué se fueron los créditos"
     },
     "hints": {
       "chat": "Pregunta lo que sea — sin vínculo a ningún módulo.",
@@ -311,7 +312,8 @@
       "skills": "Procedimientos que le enseñaste a Ionexa una vez, para que siga los mismos pasos cada vez. Por ahora esto solo los muestra.",
       "payments": "Acepta pagos de tus clientes. Conecta, crea productos, cobra.",
       "pilot": "Controla tu dispositivo con lenguaje natural — dile a IOWork qué hacer.",
-      "business": "El nombre, los precios, el horario y los colores de tu negocio, una vez para todas las herramientas, y una tarjeta para tus clientes."
+      "business": "El nombre, los precios, el horario y los colores de tu negocio, una vez para todas las herramientas, y una tarjeta para tus clientes.",
+      "usage": "Lo que ha gastado cada herramienta este mes, cada cargo y lo que ha vuelto."
     },
     "closeMenu": "Cerrar el menú",
     "rail": {
@@ -8332,7 +8334,47 @@
     "usedWithRemaining": "{count, plural, one {Se usó # crédito} other {Se usaron # créditos}} · {remaining, plural, one {queda #} other {quedan #}}",
     "unlimited": "Ilimitado — no se usaron créditos",
     "unlimitedWouldHaveCost": "Ilimitado — habría costado {count, plural, one {# crédito} other {# créditos}}",
-    "freeMessage": "Mensaje gratuito · quedan {count} este mes"
+    "freeMessage": "Mensaje gratuito · quedan {count} este mes",
+    "notRight": {
+      "ask": "No me sirve",
+      "title": "¿Qué ha fallado?",
+      "why": "Elige un motivo y {credits, plural, one {# crédito vuelve} other {# créditos vuelven}} a tu cuenta. Lo que se ha creado sigue siendo tuyo.",
+      "reasons": {
+        "wrong": "Tenía errores",
+        "ignored": "No hizo lo que pedí",
+        "ugly": "No me gusta cómo ha quedado",
+        "other": "Otra cosa"
+      },
+      "note": "Si quieres, di qué faltaba",
+      "send": "{credits, plural, one {Recuperar # crédito} other {Recuperar # créditos}}",
+      "close": "Cerrar",
+      "done": "Han vuelto {credits}. Te quedan {left} para este mes.",
+      "part": "Han vuelto {credits} de {of}: es lo que quedaba del límite del mes.",
+      "late": "Han pasado los diez minutos para este.",
+      "limit": "Has llegado al límite de devoluciones de este mes.",
+      "already": "Estos ya han vuelto.",
+      "often": "Has devuelto mucho de lo que has creado este mes. Escríbenos en Ayuda qué falla y lo vemos juntos.",
+      "notReady": "La devolución aún no está lista: falta un paso en la base de datos.",
+      "failed": "No ha funcionado. Tus créditos no han cambiado. Inténtalo de nuevo."
+    },
+    "usage": {
+      "title": "En qué se fueron los créditos",
+      "why": "Este mes, del mismo registro que lleva tu saldo.",
+      "spent": "Gastados",
+      "back": "Devueltos",
+      "left": "Quedan",
+      "empty": "Este mes no se ha cobrado nada.",
+      "byTool": "Por herramienta",
+      "times": "{count, plural, one {una vez} other {# veces}}",
+      "byDay": "Por día",
+      "list": "Cada cargo",
+      "rule": "Durante {minutes} minutos puedes recuperar los créditos de algo que no te sirve, hasta {credits} al mes.",
+      "wentBack": "{credits} devueltos",
+      "tooMany": "Se han contado los {count} cargos más recientes.",
+      "failed": "{count, plural, =0 {Lo que falla en el proveedor no se cobra.} one {Una vez algo falló o lo paraste antes de hacerse, y no se cobró.} other {# veces algo falló o lo paraste antes de hacerse, y no se cobró.}}",
+      "plan": "Plan y paquetes",
+      "other": "Otros"
+    }
   },
   "cookies": {
     "banner": {
@@ -8928,6 +8970,11 @@
       "is": "Un procedimiento que enseñas a Ionexa una vez, para que siga los mismos pasos cada vez que haga falta.",
       "does": "Escribe los pasos a partir de tu descripción o de una conversación, los cambias como quieras, y el Chat y los agentes los siguen cuando pides ese trabajo o escribes / y el nombre.",
       "doesNot": "No guarda contraseñas ni claves: si se escriben, se quitan. Y no envía, compra ni borra nada porque lo diga un paso; te preguntará."
+    },
+    "usage": {
+      "is": "En qué se fue cada crédito este mes.",
+      "does": "Muestra lo que gastó cada herramienta, cada día y cada cargo. Durante diez minutos puedes recuperar los créditos de algo que no te sirve.",
+      "doesNot": "No devuelve dinero ni borra lo que se ha creado. Hay un límite mensual, una décima parte de los créditos de tu plan."
     }
   },
   "helpCentre": {
@@ -10663,7 +10710,13 @@
       "same": "Todo coincide: {n} suscripciones.",
       "paysNoPlan": "Paga en Stripe y no tiene el plan",
       "planNoPay": "Tiene plan y no paga en Stripe",
-      "failed": "No se pudieron leer. Inténtalo de nuevo."
+      "failed": "No se pudieron leer. Inténtalo de nuevo.",
+      "returns": {
+        "title": "Lo que se ha devuelto, en 30 días",
+        "none": "Nadie ha pulsado «No me sirve».",
+        "credits": "{count, plural, one {{shown} crédito} other {{shown} créditos}}",
+        "often": "Devuelven más de 3 de cada 10: {who}"
+      }
     }
   },
   "suspended": {

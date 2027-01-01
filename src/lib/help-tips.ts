@@ -625,6 +625,14 @@ export const HELP_TIPS: HelpTip[] = [
     keyPrefix: "help.myBusiness",
     corrects: "that what it read goes in by itself, or that a post already on Instagram changes with the price",
   },
+  {
+    // Where the credits went (2027-01-01), behind "fair-credits".
+    id: "usage",
+    file: "src/app/dashboard/usage/page.tsx",
+    route: "src/app/dashboard/usage/page.tsx",
+    keyPrefix: "help.usage",
+    corrects: "that getting credits back refunds money, or takes away what was made",
+  },
 ];
 
 export type HelpTipPart = "is" | "does" | "doesNot";

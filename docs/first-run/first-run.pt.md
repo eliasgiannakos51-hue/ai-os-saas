@@ -1,8 +1,8 @@
 # The first run — pt
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **671 strings**. The whole product is 8832, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8875, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 401 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ Isso parece uma pergunta. Respondo ou registo?
 
 Descreva qualquer coisa — uma ideia de produto, uma operação, o feedback de um utilizador, uma métrica — e vai parar automaticamente ao módulo certo.
 
-## Tier 2 — The labels — skim these (401)
+## Tier 2 — The labels — skim these (403)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1472,6 +1472,12 @@ Pesquisar qualquer coisa...
 
 Mensagem gratuita · {count} restantes este mês
 
+**`credits.notRight.ask`**
+
+> EN — This is not right
+
+Não serve
+
 **`credits.unlimited`**
 
 > EN — Unlimited — no credits used
@@ -2312,6 +2318,12 @@ Fluxo de Trabalho de Trading
 
 Traduções
 
+**`sidebar.items.usage`**
+
+> EN — Where the credits went
+
+Para onde foram os créditos
+
 **`sidebar.items.verifyCode`**
 
 > EN — Code Verification
@@ -2614,7 +2626,7 @@ Ver histórico de créditos
 
 Tentar de novo
 
-## Tier 3 — Further in — only if you have time (241)
+## Tier 3 — Further in — only if you have time (258)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -2987,6 +2999,108 @@ Sem créditos este mês
 > EN — Top up
 
 Recarregar
+
+**`credits.notRight.already`**
+
+> EN — These have already come back.
+
+Estes já voltaram.
+
+**`credits.notRight.close`**
+
+> EN — Close
+
+Fechar
+
+**`credits.notRight.done`**
+
+> EN — {credits} came back. You have {left} more for this month.
+
+Voltaram {credits}. Restam-te {left} para este mês.
+
+**`credits.notRight.failed`**
+
+> EN — That did not work. Your credits have not changed. Try again.
+
+Não resultou. Os teus créditos não mudaram. Tenta de novo.
+
+**`credits.notRight.late`**
+
+> EN — The ten minutes for this one have passed.
+
+Passaram os dez minutos para este.
+
+**`credits.notRight.limit`**
+
+> EN — You have reached this month’s limit for getting credits back.
+
+Chegaste ao limite de devoluções deste mês.
+
+**`credits.notRight.note`**
+
+> EN — If you like, say what was missing
+
+Se quiseres, diz o que faltava
+
+**`credits.notRight.notReady`**
+
+> EN — Getting credits back is not ready yet: a step in the database is missing.
+
+A devolução ainda não está pronta: falta um passo na base de dados.
+
+**`credits.notRight.often`**
+
+> EN — You have returned much of what you made this month. Write to us in Help about what is going wrong, and we will look at it together.
+
+Devolveste muito do que criaste este mês. Escreve-nos na Ajuda o que não está bem e vemos juntos.
+
+**`credits.notRight.part`**
+
+> EN — {credits} of {of} came back: that was what was left of this month’s limit.
+
+Voltaram {credits} de {of}: era o que restava do limite do mês.
+
+**`credits.notRight.reasons.ignored`**
+
+> EN — It did not do what I asked
+
+Não fez o que pedi
+
+**`credits.notRight.reasons.other`**
+
+> EN — Something else
+
+Outra coisa
+
+**`credits.notRight.reasons.ugly`**
+
+> EN — I do not like how it came out
+
+Não gosto de como ficou
+
+**`credits.notRight.reasons.wrong`**
+
+> EN — It had mistakes
+
+Tinha erros
+
+**`credits.notRight.send`**
+
+> EN — {credits, plural, one {Get # credit back} other {Get # credits back}}
+
+{credits, plural, one {Recuperar # crédito} other {Recuperar # créditos}}
+
+**`credits.notRight.title`**
+
+> EN — What was wrong with it?
+
+O que correu mal?
+
+**`credits.notRight.why`**
+
+> EN — Pick a reason and the {credits, plural, one {# credit goes} other {# credits go}} back to your account. What was made stays yours.
+
+Escolhe um motivo e {credits, plural, one {# crédito volta} other {# créditos voltam}} à tua conta. O que foi criado continua teu.
 
 **`language.label`**
 

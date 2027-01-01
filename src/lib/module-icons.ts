@@ -27,6 +27,7 @@ import {
   LineChart,
   ListChecks,
   IdCard,
+  ReceiptText,
   Megaphone,
   MessageCircle,
   MessageSquare,
@@ -286,6 +287,9 @@ export const SKILLS_ICON: LucideIcon = ListChecks;
 
 // A card with a face on it: who the business is (2027-01-01).
 export const BUSINESS_ICON: LucideIcon = IdCard;
+
+// A receipt: what was spent, line by line (2027-01-01).
+export const USAGE_ICON: LucideIcon = ReceiptText;
 
 // Pilot — device control agent. The pointer conveys "I act on your screen".
 export const PILOT_ICON: LucideIcon = MousePointer2;

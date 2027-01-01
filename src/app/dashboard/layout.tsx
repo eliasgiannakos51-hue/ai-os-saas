@@ -172,6 +172,7 @@ export default async function DashboardLayout({
             )}
             initialPlanSlug={plan.slug}
             isAdmin={isAdmin}
+            returns={await isFeatureOn("fair-credits", user)}
           >
             {/* WHETHER VOICE EXISTS HERE AT ALL — one read, shared by
                 every microphone button and every "Listen" button below
@@ -220,8 +221,8 @@ export default async function DashboardLayout({
                     had nothing to land on, and so did the page's own
                     outline.
                     Putting it in the layout is what makes it true for all
-                    76 pages instead of 8, and the four components below
-                    COUNT: 76 /page\.tsx$/ in src/app/dashboard/
+                    77 pages instead of 8, and the four components below
+                    COUNT: 77 /page\.tsx$/ in src/app/dashboard/
                     became plain <div>s in the same change: a <main>
                     inside a <main> is invalid, and two landmarks are
                     worse than one in the wrong place. */}

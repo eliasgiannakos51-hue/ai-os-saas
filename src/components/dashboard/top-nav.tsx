@@ -21,7 +21,7 @@ export function TopNav({ email }: { email: string }) {
   const t = useTranslations("common");
   const locale = useLocale();
   const { setOpen: setCommandPaletteOpen } = useCommandPalette();
-  const { credits, isAdmin } = useCredits();
+  const { credits, isAdmin, returns } = useCredits();
   const [userMenuOpen, setUserMenuOpen] = useState(false);
 
   function openCreate() {
@@ -115,7 +115,7 @@ export function TopNav({ email }: { email: string }) {
         <NotificationBell locale={locale} />
 
         <Link
-          href="/dashboard/settings#buy-credits"
+          href={returns ? "/dashboard/usage" : "/dashboard/settings#buy-credits"}
           className="hidden shrink-0 items-center gap-1.5 rounded-item border border-border px-3 py-2 text-xs font-semibold tabular-nums text-muted transition-colors duration-150 hover:border-foreground/50 hover:text-foreground lg:inline-flex"
           title={isAdmin ? t("ownerAccessTooltip") : t("creditsTooltip")}
         >

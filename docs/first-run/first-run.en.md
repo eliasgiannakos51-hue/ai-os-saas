@@ -1,8 +1,8 @@
 # The first run — en
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **671 strings**. The whole product is 8832, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8875, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 401 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -167,7 +167,7 @@ That looks like a question. Should I answer it, or record it?
 
 Describe anything — a product idea, a trade, feedback from a user, a metric — and it lands in the right module automatically.
 
-## Tier 2 — The labels — skim these (401)
+## Tier 2 — The labels — skim these (403)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1234,6 +1234,11 @@ Search anything...
 
 Free message · {count} left this month
 
+**`credits.notRight.ask`**
+
+
+This is not right
+
 **`credits.unlimited`**
 
 
@@ -1934,6 +1939,11 @@ Trading Workflow
 
 Translations
 
+**`sidebar.items.usage`**
+
+
+Where the credits went
+
 **`sidebar.items.verifyCode`**
 
 
@@ -2186,7 +2196,7 @@ See credit history
 
 Try again
 
-## Tier 3 — Further in — only if you have time (241)
+## Tier 3 — Further in — only if you have time (258)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -2498,6 +2508,91 @@ No credits left this month
 
 
 Top up
+
+**`credits.notRight.already`**
+
+
+These have already come back.
+
+**`credits.notRight.close`**
+
+
+Close
+
+**`credits.notRight.done`**
+
+
+{credits} came back. You have {left} more for this month.
+
+**`credits.notRight.failed`**
+
+
+That did not work. Your credits have not changed. Try again.
+
+**`credits.notRight.late`**
+
+
+The ten minutes for this one have passed.
+
+**`credits.notRight.limit`**
+
+
+You have reached this month’s limit for getting credits back.
+
+**`credits.notRight.note`**
+
+
+If you like, say what was missing
+
+**`credits.notRight.notReady`**
+
+
+Getting credits back is not ready yet: a step in the database is missing.
+
+**`credits.notRight.often`**
+
+
+You have returned much of what you made this month. Write to us in Help about what is going wrong, and we will look at it together.
+
+**`credits.notRight.part`**
+
+
+{credits} of {of} came back: that was what was left of this month’s limit.
+
+**`credits.notRight.reasons.ignored`**
+
+
+It did not do what I asked
+
+**`credits.notRight.reasons.other`**
+
+
+Something else
+
+**`credits.notRight.reasons.ugly`**
+
+
+I do not like how it came out
+
+**`credits.notRight.reasons.wrong`**
+
+
+It had mistakes
+
+**`credits.notRight.send`**
+
+
+{credits, plural, one {Get # credit back} other {Get # credits back}}
+
+**`credits.notRight.title`**
+
+
+What was wrong with it?
+
+**`credits.notRight.why`**
+
+
+Pick a reason and the {credits, plural, one {# credit goes} other {# credits go}} back to your account. What was made stays yours.
 
 **`language.label`**
 

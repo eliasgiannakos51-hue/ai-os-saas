@@ -1,8 +1,8 @@
 # The first run — zh
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **671 strings**. The whole product is 8832, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8875, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 401 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ CSV 或制表符分隔，最大 {max}。我们会先读取并展示结果，然�
 
 描述任何内容——一个产品创意、一笔交易、一条用户反馈、一项指标——它会自动归入正确的模块。
 
-## Tier 2 — The labels — skim these (401)
+## Tier 2 — The labels — skim these (403)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1472,6 +1472,12 @@ Website Builder
 
 免费消息 · 本月剩余 {count} 条
 
+**`credits.notRight.ask`**
+
+> EN — This is not right
+
+这不合适
+
 **`credits.unlimited`**
 
 > EN — Unlimited — no credits used
@@ -2312,6 +2318,12 @@ IOWork
 
 译文
 
+**`sidebar.items.usage`**
+
+> EN — Where the credits went
+
+积分用在了哪里
+
 **`sidebar.items.verifyCode`**
 
 > EN — Code Verification
@@ -2614,7 +2626,7 @@ Ionexa 聊天
 
 重试
 
-## Tier 3 — Further in — only if you have time (241)
+## Tier 3 — Further in — only if you have time (258)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -2987,6 +2999,108 @@ AI 服务当前没有响应。
 > EN — Top up
 
 充值
+
+**`credits.notRight.already`**
+
+> EN — These have already come back.
+
+这些已经退回。
+
+**`credits.notRight.close`**
+
+> EN — Close
+
+关闭
+
+**`credits.notRight.done`**
+
+> EN — {credits} came back. You have {left} more for this month.
+
+已退回 {credits}。本月还可退回 {left}。
+
+**`credits.notRight.failed`**
+
+> EN — That did not work. Your credits have not changed. Try again.
+
+未成功。你的积分没有变化。请重试。
+
+**`credits.notRight.late`**
+
+> EN — The ten minutes for this one have passed.
+
+这一项已超过十分钟。
+
+**`credits.notRight.limit`**
+
+> EN — You have reached this month’s limit for getting credits back.
+
+你已达到本月的退回上限。
+
+**`credits.notRight.note`**
+
+> EN — If you like, say what was missing
+
+如果愿意，写下缺少了什么
+
+**`credits.notRight.notReady`**
+
+> EN — Getting credits back is not ready yet: a step in the database is missing.
+
+退回功能尚未就绪：数据库还缺少一个步骤。
+
+**`credits.notRight.often`**
+
+> EN — You have returned much of what you made this month. Write to us in Help about what is going wrong, and we will look at it together.
+
+本月你退回了很多内容。请在帮助中告诉我们哪里有问题，我们一起看看。
+
+**`credits.notRight.part`**
+
+> EN — {credits} of {of} came back: that was what was left of this month’s limit.
+
+已退回 {of} 中的 {credits}：这是本月限额的剩余部分。
+
+**`credits.notRight.reasons.ignored`**
+
+> EN — It did not do what I asked
+
+没有按我的要求做
+
+**`credits.notRight.reasons.other`**
+
+> EN — Something else
+
+其他
+
+**`credits.notRight.reasons.ugly`**
+
+> EN — I do not like how it came out
+
+不喜欢最终效果
+
+**`credits.notRight.reasons.wrong`**
+
+> EN — It had mistakes
+
+有错误
+
+**`credits.notRight.send`**
+
+> EN — {credits, plural, one {Get # credit back} other {Get # credits back}}
+
+{credits, plural, other {取回 # 积分}}
+
+**`credits.notRight.title`**
+
+> EN — What was wrong with it?
+
+哪里不合适？
+
+**`credits.notRight.why`**
+
+> EN — Pick a reason and the {credits, plural, one {# credit goes} other {# credits go}} back to your account. What was made stays yours.
+
+选择一个原因，{credits, plural, other {# 积分}}就会退回你的账户。已生成的内容仍归你所有。
 
 **`language.label`**
 

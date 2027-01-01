@@ -49,6 +49,7 @@ import {
   HELD_POSITION_ICON,
   SKILLS_ICON,
   BUSINESS_ICON,
+  USAGE_ICON,
   PILOT_ICON,
 } from "@/lib/module-icons";
 
@@ -642,6 +643,8 @@ export const SETTINGS_GROUP: SidebarGroupConfig = {
     // page body that only renders for a reader the switch is open to, so
     // no one sees a link to a 404.
     { href: "/dashboard/skills", label: "Skills", icon: SKILLS_ICON, hintKey: "skills", hidden: true },
+    // Where the credits went (2027-01-01): opened from the number in the top bar and from Settings. notFound() where "fair-credits" is not open.
+    { href: "/dashboard/usage", label: "Credits used", icon: USAGE_ICON, hintKey: "usage", hidden: true },
     // «Η επιχείρησή μου» (2027-01-01): «μία σελίδα, μέσα στο Settings». The page is the Coming soon screen where "business-profile" is not open.
     { href: "/dashboard/my-business", label: "My business", icon: BUSINESS_ICON, hintKey: "business", hidden: true },
     // THE THREE OPERATIONAL PAGES, owner-only and hidden. All three had a

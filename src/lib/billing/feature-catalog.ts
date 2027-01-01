@@ -1542,6 +1542,20 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     cell: () => ({ type: "cross" }),
   },
   {
+    // «ΔΕΝ ΜΟΥ ΚΑΝΕΙ» and where the credits went (2027-01-01, docs/MASTER.md Part 18 §2.1). Every plan has it: the limit is a tenth of the plan's own credits.
+    id: "fairCredits",
+    group: "see",
+    minPlan: "free",
+    pages: ["usage"],
+    sidebar: ["/dashboard/usage"],
+    routes: ["credits/returns"],
+    charges: false,
+    notSold: "Not sold and not reachable: the page is notFound() for anyone the switch 'fair-credits' is not open to, which starts with the owner and the test account.",
+    enforcedIn: "src/app/dashboard/usage/page.tsx",
+    enforcedSymbol: 'if (!(await isFeatureOn("fair-credits", user))) notFound();',
+    cell: () => ({ type: "cross" }),
+  },
+  {
     // «Η ΕΠΙΧΕΙΡΗΣΗ ΜΟΥ» (2027-01-01, docs/MASTER.md Part 18 §5.1): what every other tool writes with.
     id: "businessProfile",
     group: "make",

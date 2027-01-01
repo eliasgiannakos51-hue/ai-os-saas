@@ -51,6 +51,7 @@ const PROOF = {
   "20261224000000_open_memory_import.sql": "(select audience from public.feature_flags where key = 'memory-import') = 'everyone'",
   "20270107000000_billing_problems.sql": "to_regclass('public.billing_problems') is not null",
   "20270108000000_business_profile.sql": "to_regclass('public.business_profiles') is not null",
+  "20270109000000_credit_returns.sql": "to_regclass('public.credit_returns') is not null and to_regprocedure('public.return_credits(uuid,uuid,integer,integer,numeric,text,text)') is not null",
   "20270106000000_telegram_talk.sql": "to_regclass('public.telegram_asks') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'telegram_links' and column_name = 'daily_credits')",
   "20270105000000_skills_write.sql": "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'user_skills' and column_name = 'versions')",
   "20270104000000_meeting_lines.sql": "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'meetings' and column_name = 'lines')",

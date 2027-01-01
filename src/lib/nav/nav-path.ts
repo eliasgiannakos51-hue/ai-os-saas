@@ -70,6 +70,8 @@ export const NAV_STATIC_SEGMENTS: readonly string[] = [
   // /dashboard/videos (see src/lib/nav/all-tools.ts HIDDEN_FROM_ALL_TOOLS).
   "app-builder",
   "audio",
+  // Where the credits went (2027-01-01), behind "fair-credits".
+  "usage",
   // «Η επιχείρησή μου» (2027-01-01), behind "business-profile".
   "my-business",
   // Learn and Contracts (2026-12-20): two new tiles for the parts of the

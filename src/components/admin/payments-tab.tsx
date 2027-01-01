@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import type { Difference } from "@/lib/billing/compare";
+import { RETURN_REASONS, type ReturnReason } from "@/lib/billing/returns";
 
 type Open = { email: string; amount_cents: number; currency: string; tries: number; next_try_at: string | null; paused_at: string | null; needs_person: boolean; last4: string | null };
 
@@ -39,6 +40,32 @@ export function AdminPaymentsTab() {
         {compared && compared.differences.length === 0 && <p role="status" className="mt-3 text-sm text-muted">{t("same", { n: compared.same })}</p>}
         {compared && compared.differences.length > 0 && <ul className="mt-3 space-y-1.5">{compared.differences.map((d, i) => <li key={i} data-testid="admin-difference" className="rounded-item bg-panel px-4 py-3 text-sm"><span className="text-foreground">{d.account}</span> <span className="text-muted">{names[d.kind]} · {d.subscription ?? "—"} · {d.detail}</span></li>)}</ul>}
       </section>
+      <AdminReturns />
     </div>
+  );
+}
+
+/** What was given back in thirty days: the tool, how often, and why, and the words that were left. It is the list of what to make better. */
+function AdminReturns() {
+  const tBack = useTranslations("adminDashboard.payments.returns"), tReason = useTranslations("credits.notRight.reasons"), tTools = useTranslations("dashboard.tools.names"), locale = useLocale();
+  const [all, setAll] = useState<{ tools: { tool: string | null; times: number; credits: number; reasons: Partial<Record<ReturnReason, number>> }[]; notes: { tool: string | null; note: string }[]; often: { email: string; times: number }[] } | null>(null);
+  useEffect(() => { void fetch("/api/admin/payments?returns=1").then((r) => r.json()).then((d) => { if (d?.ok) setAll(d); }).catch(() => undefined); }, []);
+  const why: Record<ReturnReason, string> = { wrong: tReason("wrong"), ignored: tReason("ignored"), ugly: tReason("ugly"), other: tReason("other") };
+  const nameOf = (tool: string | null) => (tool === null ? why.other : tool === "chat" ? "Chat" : tTools(tool as never));
+  return (
+    <section data-testid="admin-returns">
+      <h2 className="mb-3 text-sm font-semibold text-foreground">{tBack("title")}</h2>
+      {all && all.tools.length === 0 && <p className="text-sm text-muted">{tBack("none")}</p>}
+      <ul className="space-y-1.5">
+        {(all?.tools ?? []).map((x) => (
+          <li key={String(x.tool)} data-testid="admin-returned" className="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-item bg-panel px-4 py-3 text-sm">
+            <span className="min-w-0 flex-1 text-foreground">{nameOf(x.tool)} <span className="text-muted">{RETURN_REASONS.filter((r) => x.reasons[r]).map((r) => `${why[r]} ${x.reasons[r]}`).join(" · ")}</span></span>
+            <span className="tabular-nums text-foreground">{tBack("credits", { count: x.credits, shown: new Intl.NumberFormat(locale).format(x.credits) })}</span>
+          </li>
+        ))}
+      </ul>
+      {(all?.notes.length ?? 0) > 0 && <ul className="mt-4 space-y-2 text-sm text-body">{all!.notes.map((n, i) => <li key={i}>«{n.note}» <span className="text-muted">{nameOf(n.tool)}</span></li>)}</ul>}
+      {(all?.often.length ?? 0) > 0 && <p data-testid="admin-often" className="mt-4 text-sm text-warning">{tBack("often", { who: all!.often.map((o) => o.email).join(", ") })}</p>}
+    </section>
   );
 }

@@ -4,22 +4,28 @@ import { createContext, useCallback, useContext, useRef, useState, type ReactNod
 
 export type ToastType = "success" | "error";
 
+export type ToastAction = { label: string; testId?: string; onPress: () => void };
+
 export type Toast = {
   id: number;
   message: string;
   type: ToastType;
   leaving: boolean;
+  /** One thing that can be done about it, for as long as it is there. */
+  action?: ToastAction;
 };
 
 type ToastContextValue = {
   toasts: Toast[];
-  addToast: (message: string, type?: ToastType) => void;
+  addToast: (message: string, type?: ToastType, action?: ToastAction) => void;
   dismissToast: (id: number) => void;
 };
 
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 const VISIBLE_DURATION_MS = 3500;
+/** Long enough to look at what was made before deciding. */
+const ACTION_DURATION_MS = 20_000;
 const EXIT_DURATION_MS = 200;
 
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -41,10 +47,10 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   );
 
   const addToast = useCallback(
-    (message: string, type: ToastType = "success") => {
+    (message: string, type: ToastType = "success", action?: ToastAction) => {
       const id = nextId.current++;
-      setToasts((current) => [...current, { id, message, type, leaving: false }]);
-      setTimeout(() => dismissToast(id), VISIBLE_DURATION_MS);
+      setToasts((current) => [...current, { id, message, type, leaving: false, ...(action ? { action } : {}) }]);
+      setTimeout(() => dismissToast(id), action ? ACTION_DURATION_MS : VISIBLE_DURATION_MS);
     },
     [dismissToast]
   );

@@ -1,8 +1,8 @@
 # The first run — ar
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **671 strings**. The whole product is 8832, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8875, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 401 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ CSV أو مفصول بعلامات جدولة، حتى {max}. نقرؤه ونع�
 
 صف أي شيء — فكرة منتج، صفقة، ملاحظة من مستخدم، مؤشرًا — وسيصل تلقائيًا إلى الوحدة الصحيحة.
 
-## Tier 2 — The labels — skim these (401)
+## Tier 2 — The labels — skim these (403)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1472,6 +1472,12 @@ Website Builder
 
 رسالة مجانية · متبقٍ {count} هذا الشهر
 
+**`credits.notRight.ask`**
+
+> EN — This is not right
+
+هذا لا يناسبني
+
 **`credits.unlimited`**
 
 > EN — Unlimited — no credits used
@@ -2312,6 +2318,12 @@ IOWork
 
 الترجمات
 
+**`sidebar.items.usage`**
+
+> EN — Where the credits went
+
+أين ذهب الرصيد
+
 **`sidebar.items.verifyCode`**
 
 > EN — Code Verification
@@ -2614,7 +2626,7 @@ IOWork
 
 حاول مرة أخرى
 
-## Tier 3 — Further in — only if you have time (241)
+## Tier 3 — Further in — only if you have time (258)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -2987,6 +2999,108 @@ _Reachable from these screens but deeper in: shared components, error states, th
 > EN — Top up
 
 إعادة الشحن
+
+**`credits.notRight.already`**
+
+> EN — These have already come back.
+
+هذه عادت من قبل.
+
+**`credits.notRight.close`**
+
+> EN — Close
+
+إغلاق
+
+**`credits.notRight.done`**
+
+> EN — {credits} came back. You have {left} more for this month.
+
+عاد {credits}. يتبقى لك {left} لهذا الشهر.
+
+**`credits.notRight.failed`**
+
+> EN — That did not work. Your credits have not changed. Try again.
+
+لم ينجح ذلك. رصيدك لم يتغير. حاول مجددًا.
+
+**`credits.notRight.late`**
+
+> EN — The ten minutes for this one have passed.
+
+انقضت الدقائق العشر لهذا.
+
+**`credits.notRight.limit`**
+
+> EN — You have reached this month’s limit for getting credits back.
+
+بلغت حد الاسترداد لهذا الشهر.
+
+**`credits.notRight.note`**
+
+> EN — If you like, say what was missing
+
+إن أردت، اكتب ما كان ناقصًا
+
+**`credits.notRight.notReady`**
+
+> EN — Getting credits back is not ready yet: a step in the database is missing.
+
+الاسترداد غير جاهز بعد: تنقص خطوة في قاعدة البيانات.
+
+**`credits.notRight.often`**
+
+> EN — You have returned much of what you made this month. Write to us in Help about what is going wrong, and we will look at it together.
+
+أعدت الكثير مما أنشأته هذا الشهر. اكتب لنا في المساعدة ما المشكلة لننظر فيها معًا.
+
+**`credits.notRight.part`**
+
+> EN — {credits} of {of} came back: that was what was left of this month’s limit.
+
+عاد {credits} من {of}: هذا ما تبقى من حد الشهر.
+
+**`credits.notRight.reasons.ignored`**
+
+> EN — It did not do what I asked
+
+لم ينفذ ما طلبته
+
+**`credits.notRight.reasons.other`**
+
+> EN — Something else
+
+شيء آخر
+
+**`credits.notRight.reasons.ugly`**
+
+> EN — I do not like how it came out
+
+لا يعجبني شكله
+
+**`credits.notRight.reasons.wrong`**
+
+> EN — It had mistakes
+
+كانت فيه أخطاء
+
+**`credits.notRight.send`**
+
+> EN — {credits, plural, one {Get # credit back} other {Get # credits back}}
+
+{credits, plural, zero {لا شيء للاسترداد} one {استرد رصيدًا واحدًا} two {استرد رصيدين} few {استرد # أرصدة} many {استرد # رصيدًا} other {استرد # رصيد}}
+
+**`credits.notRight.title`**
+
+> EN — What was wrong with it?
+
+ما الذي لم يكن مناسبًا؟
+
+**`credits.notRight.why`**
+
+> EN — Pick a reason and the {credits, plural, one {# credit goes} other {# credits go}} back to your account. What was made stays yours.
+
+اختر سببًا وسيعود {credits, plural, zero {لا رصيد} one {رصيد واحد} two {رصيدان} few {# أرصدة} many {# رصيدًا} other {# رصيد}} إلى حسابك. ويبقى ما أُنشئ لك.
 
 **`language.label`**
 

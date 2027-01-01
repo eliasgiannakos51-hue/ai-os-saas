@@ -411,6 +411,8 @@ const LOCALE_ALLOWED = new Set([
   "fr:dashboard.automations.kinds.condition",
   "fr:dashboard.automations.kinds.action",
   "de:dashboard.automations.kinds.start",
+  // "credit" is the word the Greek screens use too.
+  "el:adminDashboard.payments.returns.credits",
   // «Η επιχείρησή μου» (2027-01-01): "Site", "Document", "Question", "Contact", "Name", "Link" and "Email" are the everyday words of these languages too.
   "el:business.places.site",
   "el:business.fields.email",

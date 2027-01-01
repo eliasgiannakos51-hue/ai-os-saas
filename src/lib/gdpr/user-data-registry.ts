@@ -341,6 +341,7 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   // row, and with it the chat's ability to command the account.
   { table: "billing_problems", label: "billing_problems", scope: "user_content" },
   { table: "business_profiles", label: "business_profiles", scope: "user_content" },
+  { table: "credit_returns", label: "credit_returns", scope: "account" },
   { table: "telegram_links", label: "telegram_links", scope: "user_content" },
   // Redesign phase 2: the folder and its goal, both written by the person.
   // The MEMBERSHIP rows are entity_links, already listed elsewhere in this

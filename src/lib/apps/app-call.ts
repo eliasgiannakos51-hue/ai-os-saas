@@ -2,18 +2,7 @@ import "server-only";
 import { runCompletion } from "@/lib/ai/providers/complete";
 import { AI_TRUNCATED_STOP_REASON, type AiOutcome, type AiToolSpec } from "@/lib/ai/providers/types";
 import { CostAccumulator } from "@/lib/billing/cost-accumulator";
-import {
-  APP_MODEL,
-  BOX_TOOL,
-  PLAN_MAX_TOKENS,
-  PLAN_TOOL,
-  boxMessage,
-  parseDefinition,
-  planMessage,
-  spliceBox,
-  type AppBoxKind,
-  type AppDefinition,
-} from "@/lib/apps/app-plan";
+import { APP_MODEL, BOX_TOOL, PLAN_MAX_TOKENS, PLAN_TOOL, boxMessage, parseDefinition, planMessage, spliceBox, type AppBoxKind, type AppDefinition, changeAppMessage, takenAway } from "@/lib/apps/app-plan";
 import { appSystemPrompt } from "@/lib/apps/app-system";
 
 /**
@@ -105,4 +94,25 @@ export async function rewriteAppBox(params: {
   // and telling the person their change was made.
   if (next.definition === params.definition) return { ok: false, kind: "unusable", detail: "the box came back with nothing that could be used" };
   return { ok: true, value: next };
+}
+
+/** The whole app changed with words; the look it has is its own unless the words change it. */
+export async function changeApp(params: {
+  definition: AppDefinition;
+  screen: string | null;
+  /** One more screen is asked for. */
+  adding?: boolean;
+  instruction: string;
+  locale: string;
+  costs: CostAccumulator;
+  userId?: string;
+  signal?: AbortSignal;
+}): Promise<AppCallResult<{ definition: AppDefinition; dropped: string[] }>> {
+  const out = await call({ ...params, message: changeAppMessage(params.definition, params.screen, params.adding === true, params.instruction, params.locale), tool: PLAN_TOOL });
+  if (!out.ok) return out;
+  const parsed = parseDefinition(out.value, params.definition.title);
+  if (!parsed.ok) return { ok: false, kind: "unusable", detail: parsed.reason };
+  const look = parsed.definition.look ?? params.definition.look;
+  const definition = { ...parsed.definition, ...(look ? { look } : {}) };
+  return { ok: true, value: { definition, dropped: takenAway(params.definition, definition) } };
 }

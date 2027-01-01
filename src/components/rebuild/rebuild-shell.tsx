@@ -15,6 +15,7 @@ import { useEditorShell } from "@/components/shell/editor-shell-context";
 import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 import { buildMessage, changeMessage, boxMessage, planMessage, planText, readPlan, type RebuildBoxKind, type RebuildPlan } from "@/lib/rebuild/rebuild-plan";
+import type { RebuildRow } from "@/lib/rebuild/rows";
 import { MAX_FEATURE_CHARS, featuresMessage } from "@/lib/rebuild/rebuild-features";
 import { APP_SANDBOX, sealApp } from "@/lib/rebuild/rebuild-html";
 import { readDefinition } from "@/lib/apps/app-plan";
@@ -57,21 +58,7 @@ import { WorkController, stopWork } from "@/lib/work/client";
  * charged before it runs, and a phase 2 failure never touches what phase 1
  * already saved (lib/rebuild/charge.ts's own hold/release, unchanged here).
  */
-export type RebuildRow = {
-  id: string;
-  title: string;
-  plan: unknown;
-  reference: { url?: string; host?: string; rendered?: string } | null;
-  html: string | null;
-  versions: unknown;
-  locale: string;
-  has_app_phase: boolean;
-  app_definition: unknown;
-  subdomain: string | null;
-  is_active: boolean;
-  published_at: string | null;
-  updated_at: string;
-};
+export type { RebuildRow };
 
 type RebuildFeatureBox = { id: string; label: string; selected: boolean };
 

@@ -3749,7 +3749,9 @@
         "copy": "Link kopieren",
         "copied": "Kopiert",
         "open": "Öffnen",
-        "close": "Schließen"
+        "close": "Schließen",
+        "qr": "Code zum Scannen mit dem Handy",
+        "saveQr": "Code speichern"
       }
     },
     "library": {
@@ -5389,7 +5391,7 @@
         "invalid": "Das ist kein gültiger Wert für dieses Feld.",
         "notLoaded": "Die Einträge wurden nicht geladen.",
         "notDeleted": "Nicht gelöscht.",
-        "count": "{count} Einträge",
+        "count": "{count, plural, one {# Eintrag} other {# Einträge}}",
         "loading": "Lädt…",
         "empty": "Noch keine Einträge.",
         "delete": "Eintrag löschen",
@@ -5418,6 +5420,64 @@
         "copyYourLink": "Link kopieren",
         "madeWith": "Gemacht mit Ionexa",
         "confirmTurnOff": "Nochmal drücken: geteilte Links funktionieren dann nicht mehr"
+      },
+      "stage": {
+        "addScreen": "Bildschirm hinzufügen",
+        "forYou": "Für dich: {name}",
+        "look": {
+          "title": "Aussehen",
+          "warm": "Warm und weich",
+          "sea": "Meer",
+          "forest": "Wald",
+          "rose": "Rosig",
+          "night": "Nacht",
+          "plain": "Schlicht"
+        },
+        "trial": "Du probierst sie aus: Was du hier schreibst, wird nicht behalten.",
+        "startKeeping": "Einträge ab jetzt behalten",
+        "real": "Das ist die echte App: Was du hier schreibst, bleibt.",
+        "trouble": "„{screen}“ hat den Test nicht bestanden. Sag, was er tun soll, dann wird er geändert.",
+        "customer": "Kunde",
+        "you": "Du",
+        "seesNothing": "Sieht nichts",
+        "seesOwn": "Nur die eigenen: {what}.",
+        "fills": "Füllt aus: {what}.",
+        "youSee": "Alles, und du",
+        "youWill": "Alles, und du lädst es als Excel herunter, sobald sie Einträge behält",
+        "excel": "lädst es als Excel herunter",
+        "excelAll": "Alles als Excel herunterladen",
+        "views": "Was zu sehen ist",
+        "trying": "Jeder Knopf wird probiert…",
+        "tested": "{buttons, plural, one {# Knopf} other {# Knöpfe}} und {forms, plural, one {# Formular} other {# Formulare}} getestet",
+        "undo": "Letzte Änderung zurücknehmen",
+        "steps": {
+          "title": "Frühere Fassungen",
+          "before": "Vor: {what}",
+          "look": "anderes Aussehen",
+          "restore": "ein Schritt zurück"
+        },
+        "publish": "Veröffentlichen",
+        "publishKeeps": "Ab dann behält sie, was hineingeschrieben wird.",
+        "screenN": "Bildschirm {n}",
+        "newScreen": "Neuer Bildschirm",
+        "fieldNew": "Was soll der neue Bildschirm tun?",
+        "new": "Neue App",
+        "madeIt": "Hier ist sie. Drück darauf und füll sie aus: Nichts bleibt, bis du es sagst.",
+        "changed": "Geändert und neu getestet.",
+        "changedAndGone": "Geändert. Nicht mehr dabei: {what}. Schon gespeicherte Einträge bleiben.",
+        "keeps": "Ab jetzt behält sie, was hineingeschrieben wird.",
+        "back": "Sie ist wieder wie vorher.",
+        "failed": "Das hat nicht geklappt. Es wurde nichts berechnet.",
+        "doing": {
+          "plan": "Daten und Bildschirme werden geplant…",
+          "change": "Wird geändert…",
+          "moment": "Einen Moment…"
+        },
+        "sent": "Gesendet",
+        "another": "Noch einer",
+        "choose": "Auswählen…",
+        "send": "Senden",
+        "when": "Geschrieben am"
       }
     },
     "chats": {
@@ -5524,6 +5584,44 @@
         "notBuilt": "Baue die App zuerst.",
         "done": "Veröffentlicht unter {url}",
         "offline": "Veröffentlichung aufgehoben. Die Adresse bleibt erhalten — erneut veröffentlichen, um sie wieder zu nutzen."
+      },
+      "stage": {
+        "found": "{count, plural, one {# Funktion} other {# Funktionen}}, die solche Apps haben. Kreuze an, was du willst, und gib den Plan frei.",
+        "addedToPlan": "Es steht im Plan. Es wurde nichts berechnet.",
+        "pickBox": "Drücke zuerst einen Teil des Plans und sag dann, was sich ändern soll.",
+        "added": "Hinzugefügt und in Betrieb: {names}.",
+        "doing": {
+          "features": "Ich sehe nach, was solche Apps tun…",
+          "plan": "Ich schreibe den Plan…",
+          "appLogic": "Ich richte Daten und Bildschirme ein…",
+          "build": "Ich baue die App… das dauert ein bis zwei Minuten",
+          "add": "Ich ergänze die App…",
+          "change": "Ich ändere es…",
+          "publish": "Einen Moment…"
+        },
+        "original": "Dieselben Funktionen, keine Kopie. Dein Name, dein Design, deine Worte.",
+        "phase": "Phase {n}",
+        "later": "Später",
+        "made": "Fertig",
+        "addThem": "Hinzufügen",
+        "tries": "Nach jeder Phase wird jeder Knopf gedrückt und jedes Formular ausgefüllt, bevor du es siehst.",
+        "functions": "Funktionen",
+        "details": "Der Plan im Einzelnen",
+        "planTag": "Plan · {on} von {total} Funktionen",
+        "onlyPlan": "Plan · noch nicht gebaut",
+        "trying": "Jeder Knopf wird ausprobiert…",
+        "tested": "{buttons, plural, one {# Knopf} other {# Knöpfe}} und {forms, plural, one {# Formular} other {# Formulare}} getestet",
+        "heading": "Deine eigene Version",
+        "planOnly": "Zuerst nur den Plan",
+        "address": "Adresse",
+        "hung": "Sie wurde allein ausprobiert und reagierte nicht mehr.",
+        "blank": "Sie wurde allein ausprobiert, und nichts erschien auf dem Bildschirm.",
+        "broke": "Sie wurde allein ausprobiert, und etwas ging schief.",
+        "fix": "Beheben",
+        "field": "Eine Funktion hinzufügen oder ändern…",
+        "free": "Den Plan zu ändern ist kostenlos",
+        "isLive": "Jeder mit dieser Adresse kann sie öffnen. Ohne Anmeldung, und nichts aus deinem Konto ist darin.",
+        "willBe": "Sie öffnet sich unter {url} für alle mit der Adresse, ohne Anmeldung."
       }
     },
     "comingSoon": {

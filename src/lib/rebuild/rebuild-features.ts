@@ -1,4 +1,5 @@
 import { UNTRUSTED_OPEN, UNTRUSTED_CLOSE } from "@/lib/agents/agent-config";
+import { MAX_NOTE_CHARS } from "@/lib/rebuild/functions";
 import { languageNameFor } from "@/lib/text/language-name";
 
 /**
@@ -18,8 +19,8 @@ import { languageNameFor } from "@/lib/text/language-name";
  */
 export const MAX_FEATURES = 8;
 export const MAX_FEATURE_CHARS = 80;
-/** The call: a handful of short labels. */
-export const FEATURES_MAX_TOKENS = 700;
+/** The call: a handful of short labels, and a few words on each. */
+export const FEATURES_MAX_TOKENS = 1_100;
 
 const clipFeature = (s: string, n: number) => s.replace(/\s+/g, " ").trim().slice(0, n);
 
@@ -30,6 +31,7 @@ export const FEATURES_TOOL = {
     type: "object" as const,
     properties: {
       features: { type: "array", items: { type: "string" } },
+      notes: { type: "array", items: { type: "string" }, description: "For each label, in the same order, what it does for the person in a few plain words." },
     },
     required: ["features"],
   },
@@ -43,7 +45,7 @@ const featureReferenceBlock = (reference: string | null | undefined) =>
 export function featuresMessage(description: string, locale: string, reference?: string | null): string {
   return [
     `List up to ${MAX_FEATURES} short CAPABILITY labels, in ${languageNameFor(locale)}, that apps like the one described below typically offer — in YOUR OWN WORDS, a few words each, never a sentence, menu item, button label or any text copied verbatim from a reference. Never the name of any real product.`,
-    `Each label at most ${MAX_FEATURE_CHARS} characters.`,
+    `Each label at most ${MAX_FEATURE_CHARS} characters. In notes, for each of them in the same order, what it gives the person in at most eight words of the same language. Put first the ones without which the app would not work at all.`,
     "",
     fenceFeature(description),
     ...featureReferenceBlock(reference),
@@ -51,21 +53,24 @@ export function featuresMessage(description: string, locale: string, reference?:
 }
 
 /** The model's answer, read back as a short, bounded, de-duplicated list — never empty. */
-export function parseFeatures(input: unknown): { ok: true; features: string[] } | { ok: false; reason: string } {
+export function parseFeatures(input: unknown): { ok: true; features: string[]; /** One for each, "" where none was given. */ notes: string[] } | { ok: false; reason: string } {
   const raw = (input as { features?: unknown })?.features;
   if (!Array.isArray(raw)) return { ok: false, reason: "no features" };
   const seen = new Set<string>();
-  const features: string[] = [];
-  for (const item of raw) {
+  const features: string[] = [], notes: string[] = [];
+  const said = (input as { notes?: unknown })?.notes;
+  for (const [at, item] of raw.entries()) {
     if (typeof item !== "string") continue;
     const text = clipFeature(item, MAX_FEATURE_CHARS);
     const key = text.toLowerCase();
     if (!text || seen.has(key)) continue;
     seen.add(key);
     features.push(text);
+    const note = Array.isArray(said) ? said[at] : undefined;
+    notes.push(typeof note === "string" ? clipFeature(note, MAX_NOTE_CHARS) : "");
     if (features.length >= MAX_FEATURES) break;
   }
-  return features.length > 0 ? { ok: true, features } : { ok: false, reason: "empty" };
+  return features.length > 0 ? { ok: true, features, notes } : { ok: false, reason: "empty" };
 }
 
 /** The features the person chose to keep, folded into the plan call as their own, fenced context. */

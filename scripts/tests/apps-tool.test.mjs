@@ -291,7 +291,7 @@ console.log("\n== 9. the app RUNS: its screens save and read rows (510 list, 163
   const statements = route.split('.from("app_records")').slice(1).map((st) => st.slice(0, st.indexOf(";")));
   const reads = statements.filter((st) => !/\.insert\(/.test(st));
   check(`every read and delete is filtered by the app AND the account (${reads.length} statements)`,
-    reads.length === 4 && reads.every((st) => /\.eq\("app_id", app\.id\)/.test(st) && /\.eq\("user_id", user\.id\)/.test(st)),
+    reads.length === 6 && reads.every((st) => /\.eq\("app_id", app\.id\)/.test(st) && /\.eq\("user_id", user\.id\)/.test(st)),
     reads.map((st) => st.replace(/\s+/g, " ").slice(0, 90)).join(" | "));
   check("a row is checked against the definition before it is written, and the owner and app come from the server",
     /const checked = readRecord\(collection, body\.data\);/.test(route) && /\.insert\(\{ app_id: app\.id, user_id: user\.id, collection: collection\.key, data: checked\.data \}\)/.test(route) &&

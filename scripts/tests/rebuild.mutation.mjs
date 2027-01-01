@@ -249,7 +249,7 @@ const MUTANTS = [
   {
     name: "restoring a version calls the model",
     file: ONE,
-    from: '      return answer({ html: chosen.html, versions: pushAppVersion(versions, { html: chosen.html, at: new Date().toISOString(), note: "restore" }) }, 0);\n    }\n',
+    from: '      return answer({ html: chosen.html, versions: pushAppVersion(versions, { html: chosen.html, at: new Date().toISOString(), note: "restore" }), ...(plan.functions ? { plan: { ...plan, functions: afterRestore(plan.functions, versions.map((v) => String(v?.note ?? "")), at) } } : {}) }, 0);\n    }\n',
     to: '      void 0;\n    }\n',
     expect: "restoring a version calls no model and charges nothing",
   },
@@ -278,7 +278,7 @@ const MUTANTS = [
     name: "a switch comes back on the page",
     file: PAGE,
     from: 'export const dynamic = "force-dynamic";',
-    to: 'export const dynamic = "force-dynamic";\nconst WAS = "isFeatureOn";',
+    to: 'export const dynamic = "force-dynamic";\nconst WAS = isFeatureOn("rebuild", null);',
     expect: "Rebuild reads no switch",
   },
   {
@@ -389,8 +389,8 @@ const MUTANTS = [
   {
     name: "the capabilities route starts writing a row before any project exists",
     file: FEATURES_ROUTE,
-    from: "return NextResponse.json({ ok: true, features: step.value, reference, creditsCharged: step.creditsCharged });",
-    to: 'await createAdminClient().from("rebuild_projects").insert({});\n    return NextResponse.json({ ok: true, features: step.value, reference, creditsCharged: step.creditsCharged });',
+    from: "return NextResponse.json({ ok: true, ...step.value, reference, creditsCharged: step.creditsCharged });",
+    to: 'await createAdminClient().from("rebuild_projects").insert({});\n    return NextResponse.json({ ok: true, ...step.value, reference, creditsCharged: step.creditsCharged });',
     expect: "features: nothing of it is ever written to a table — no project exists yet",
   },
   {

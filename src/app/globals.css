@@ -741,6 +741,73 @@ body {
     @apply inline-flex min-h-[28px] max-w-full items-center truncate rounded-item px-2.5 py-1 text-[13px] text-foreground transition-colors duration-150 hover:bg-panel-hover;
     border: 1px solid rgb(var(--border));
   }
+  /* REBUILD (docs/design/approved/07-Rebuild.png): what the app does, ticked; its phases */
+  /* APPS (docs/design/approved/09-Apps.png): its screens, the phone, what it keeps. */
+  .app-stage { @apply mx-auto grid w-full max-w-[1000px] gap-8 lg:grid-cols-[minmax(160px,240px)_290px_minmax(160px,240px)] lg:justify-between; }
+  .app-stage-side { @apply flex min-w-0 flex-col gap-7; }
+  .app-stage-head { @apply pb-3 text-[13px] font-normal text-muted; }
+  .app-stage-side > .app-stage-head { @apply -mb-7; }
+  .app-stage-screens { @apply flex gap-2 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible lg:pb-0; }
+  .app-stage-screens > li { @apply shrink-0; }
+  .app-screen { @apply flex min-h-[46px] w-full items-center gap-3 rounded-card bg-panel px-3 py-2 text-start text-sm text-foreground transition-colors duration-150 hover:bg-panel-hover; border: 1px solid rgb(var(--divider)); max-width: 15rem; }
+  .app-screen[aria-pressed="true"] { border-color: rgb(var(--foreground)); outline: 1px solid rgb(var(--foreground)); }
+  .app-screen-n { @apply flex h-6 w-6 shrink-0 items-center justify-center rounded-item bg-tag text-xs tabular-nums text-body; }
+  .app-screen-add { @apply flex min-h-[46px] w-full items-center gap-3 whitespace-nowrap px-4 text-sm text-muted hover:text-foreground disabled:opacity-50; }
+  .app-facts { @apply grid grid-cols-[minmax(0,auto)_minmax(0,1fr)] gap-x-5 gap-y-2 text-sm leading-relaxed; }
+  .app-facts dt { @apply text-muted; }
+  .app-facts dd { @apply text-foreground; }
+  .app-table { @apply overflow-x-auto rounded-card bg-panel; border: 1px solid rgb(var(--divider)); }
+  .app-table tbody tr { border-top: 1px solid rgb(var(--divider)); }
+  .app-phone { @apply w-full max-w-[290px] p-[11px]; height: min(600px, 74dvh); min-height: 470px; border: 1px solid rgb(var(--border)); border-radius: 38px; }
+  .app-phone > .app-face { border-radius: 27px; }
+  .app-look { @apply flex h-11 w-11 items-center justify-center rounded-full lg:h-9 lg:w-9; }
+  .app-look > span { @apply flex h-6 w-6 items-center justify-center rounded-full; border: 1px solid; }
+  .app-look > span > span { @apply block h-3 w-3 rounded-full; }
+  .app-look[aria-pressed="true"] > span { outline: 2px solid rgb(var(--foreground)); outline-offset: 2px; }
+  .app-open-frame > .app-face { @apply rounded-card; border: 1px solid rgb(var(--border)); }
+  .app-public { @apply grid; }
+  .app-public > .app-face { min-height: 70dvh; }
+  /* The app itself: its colours are its own, from src/lib/apps/app-look.ts. */
+  .app-face { @apply relative flex h-full flex-col overflow-hidden; background: var(--app-paper); color: var(--app-ink); }
+  .app-face-body { @apply min-h-0 flex-1 overflow-y-auto px-4 pb-5 pt-6; }
+  .app-face-name { @apply truncate text-[11px] uppercase tracking-[0.08em]; color: var(--app-soft); }
+  .app-face-title { @apply pb-4 pt-2 text-[22px] font-bold leading-tight; text-wrap: balance; }
+  .app-face-soft { color: var(--app-soft); }
+  .app-face-form { @apply relative flex flex-col gap-4; }
+  .app-face-label { @apply block pb-1.5 text-[13px]; color: var(--app-soft); }
+  .app-face-input, .app-face-choice, .app-face-pill, .app-face-row { background: var(--app-card); border: 1px solid var(--app-line); color: var(--app-ink); border-radius: 10px; }
+  .app-face-input { @apply min-h-[46px] w-full px-3 py-2 text-base; }
+  .app-face-input[aria-invalid="true"] { border-color: var(--app-accent); }
+  .app-face-choices { @apply flex flex-col gap-2 outline-none; }
+  .app-face-choice { @apply flex min-h-[46px] w-full items-center gap-3 px-3 py-2 text-start text-[15px]; }
+  .app-face-choice[aria-checked="true"] { border-color: var(--app-accent); outline: 1px solid var(--app-accent); outline-offset: -2px; }
+  .app-face-dot { @apply block h-5 w-5 shrink-0 rounded-full; border: 1.5px solid var(--app-soft); }
+  .app-face-choice[aria-checked="true"] .app-face-dot { border: 6px solid var(--app-accent); }
+  .app-face-pills { @apply flex gap-2 outline-none; }
+  .app-face-pill { @apply min-h-[46px] min-w-0 flex-1 px-1 text-[15px]; }
+  .app-face-pill[aria-checked="true"] { background: var(--app-ink); border-color: var(--app-ink); color: var(--app-paper); }
+  .app-face-check { @apply flex min-h-[46px] cursor-pointer items-center gap-3 text-[15px]; }
+  .app-face-check input { @apply h-5 w-5 shrink-0; accent-color: var(--app-accent); }
+  .app-face-wrong { @apply pt-1 text-[13px] font-medium; color: var(--app-accent); }
+  .app-face-send { @apply mt-2 min-h-[50px] w-full px-4 text-base font-semibold disabled:opacity-60; background: var(--app-accent); color: var(--app-on); border-radius: 10px; }
+  .app-face-done { @apply flex flex-col items-center gap-3 py-12 text-center; }
+  .app-face-tick { @apply flex h-14 w-14 items-center justify-center rounded-full; background: var(--app-accent); color: var(--app-on); }
+  .app-face-quiet { @apply inline-flex min-h-[44px] items-center gap-2 px-3 text-sm; color: var(--app-soft); }
+  .app-face-row { @apply flex items-start gap-2 p-3; }
+  .app-face-remove { @apply -me-2 -mt-2 flex min-h-[44px] min-w-[44px] shrink-0 items-center justify-center px-2; color: var(--app-soft); max-width: 45%; }
+  .app-face-tabs { @apply flex shrink-0 overflow-x-auto; background: var(--app-card); border-top: 1px solid var(--app-line); }
+  .app-face-tab { @apply flex min-h-[54px] min-w-[60px] flex-1 flex-col items-center justify-center gap-1 px-1.5 text-center text-[11px]; color: var(--app-soft); }
+  .app-face-tab[aria-current] { @apply font-semibold; color: var(--app-accent); }
+  .app-face button:focus-visible, .app-face input:focus-visible, .app-face textarea:focus-visible, .app-face select:focus-visible { outline: 2px solid var(--app-accent); outline-offset: 1px; }
+  .rebuild-note { @apply flex items-center gap-3 rounded-card px-4 py-3 text-[14px] text-body; border: 1px solid rgb(var(--divider)); }
+  .rebuild-card { @apply flex min-h-[64px] items-start gap-3 rounded-card bg-panel p-4 transition-colors duration-150; border: 1px solid rgb(var(--divider)); }
+  .rebuild-later { @apply bg-transparent; border-style: dashed; border-color: rgb(var(--border)); }
+  .rebuild-picked { border-color: rgb(var(--foreground)); }
+  .rebuild-tick { /* drawn from the checkbox itself: white when on, with its mark */
+    @apply relative mt-0.5 h-5 w-5 shrink-0 cursor-pointer appearance-none bg-transparent transition-colors duration-150 checked:bg-foreground disabled:cursor-not-allowed;
+    border: 1px solid rgb(var(--muted)); border-radius: 6px;
+  }
+  .rebuild-tick:checked::after { content: ""; position: absolute; inset-inline-start: 6px; top: 2px; width: 6px; height: 10px; border: solid rgb(var(--background)); border-width: 0 2px 2px 0; transform: rotate(45deg); }
   .stuff-input { @apply min-h-[44px] w-full rounded-item bg-panel px-3 py-2 text-[15px] text-foreground outline-none placeholder:text-muted; border: 1px solid rgb(var(--border)); }
   .stuff-input:focus { border-color: rgb(var(--foreground) / 0.4); }
   @media (min-width: 1024px) { .project-list { border-inline-end: 1px solid rgb(var(--divider)); } }

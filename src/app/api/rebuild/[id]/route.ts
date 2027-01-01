@@ -3,6 +3,7 @@ import { anyProviderConfigured } from "@/lib/ai/providers/registry";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logApiError } from "@/lib/log-error";
+import { MAX_FUNCTIONS, addWords, afterRestore, madeNow, pending } from "@/lib/rebuild/functions";
 import { rebuildGate } from "@/lib/rebuild/access";
 import { chargedRebuildStep } from "@/lib/rebuild/charge";
 import { changeApp, planAppLogic, rewriteAppBox, writeApp } from "@/lib/rebuild/rebuild-call";
@@ -65,7 +66,10 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   const action = body.action;
   if (!isAction(action)) return NextResponse.json({ ok: false, code: "invalid_request" }, { status: 400 });
   const instruction = typeof body.instruction === "string" ? body.instruction.trim().slice(0, MAX_INSTRUCTION_CHARS) : "";
-  if ((action === "box" || action === "change") && !instruction) return NextResponse.json({ ok: false, code: "empty" }, { status: 400 });
+  // Functions of the plan to add to the app, by their place in it (lib/rebuild/functions.ts):
+  // what is asked of the app is then written here, from the plan, and not by the browser.
+  const which = action === "change" && Array.isArray(body.functions) ? [...new Set(body.functions.filter((n): n is number => Number.isInteger(n)))].slice(0, MAX_FUNCTIONS) : [];
+  if ((action === "box" || action === "change") && !instruction && which.length === 0) return NextResponse.json({ ok: false, code: "empty" }, { status: 400 });
   if (action === "box" && !isRebuildBoxKind(body.kind)) return NextResponse.json({ ok: false, code: "invalid_request" }, { status: 400 });
 
   const supabase = await createClient();
@@ -110,7 +114,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       const versions = Array.isArray(project.versions) ? (project.versions as { html: string; at: string; note: string }[]) : [];
       const chosen = Number.isInteger(at) ? versions[at] : undefined;
       if (!chosen || typeof chosen.html !== "string") return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
-      return answer({ html: chosen.html, versions: pushAppVersion(versions, { html: chosen.html, at: new Date().toISOString(), note: "restore" }) }, 0);
+      return answer({ html: chosen.html, versions: pushAppVersion(versions, { html: chosen.html, at: new Date().toISOString(), note: "restore" }), ...(plan.functions ? { plan: { ...plan, functions: afterRestore(plan.functions, versions.map((v) => String(v?.note ?? "")), at) } } : {}) }, 0);
     }
 
     // Κομμάτι 4's third piece: the app's own address. No model call, no
@@ -201,21 +205,25 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
         run: (costs) => writeApp({ plan, locale, reference, appDefinition, costs, userId: user.id, signal: work }),
       });
       if (!step.ok) return step.response;
-      return answer({ html: step.value, versions: pushAppVersion(project.versions, { html: step.value, at: new Date().toISOString(), note: "build" }) }, step.creditsCharged);
+      return answer({ html: step.value, versions: pushAppVersion(project.versions, { html: step.value, at: new Date().toISOString(), note: "build" }), ...(plan.functions ? { plan: { ...plan, functions: madeNow(plan.functions, pending(plan.functions, 1)) } } : {}) }, step.creditsCharged);
     }
 
     // action === "change"
+    const adding = which.filter((i) => plan.functions?.[i] && !plan.functions[i].done);
+    if (which.length > 0 && adding.length === 0) return NextResponse.json({ ok: false, code: "invalid_request" }, { status: 400 });
+    const wanted = adding.length > 0 ? addWords(plan.functions ?? [], adding) : instruction;
     if (!html) return NextResponse.json({ ok: false, code: "not_built" }, { status: 409 });
-    const message = changeMessage(html, instruction, locale);
+    const message = changeMessage(html, wanted, locale);
     const step = await chargedRebuildStep({
       user, gate, action: "rebuildChange", feature: "rebuild_edit",
       inputChars: rebuildSystemPrompt().length + message.length,
-      fingerprint: `${params.id}:${instruction}`, route: "/api/rebuild/[id]",
+      fingerprint: `${params.id}:${wanted}`, route: "/api/rebuild/[id]",
       metadata: { step: "change", projectId: params.id, htmlChars: html.length },
-      run: (costs) => changeApp({ html, instruction, locale, costs, userId: user.id, signal: work }),
+      run: (costs) => changeApp({ html, instruction: wanted, locale, costs, userId: user.id, signal: work }),
     });
     if (!step.ok) return step.response;
-    return answer({ html: step.value, versions: pushAppVersion(project.versions, { html: step.value, at: new Date().toISOString(), note: instruction.slice(0, 120) }) }, step.creditsCharged);
+    const note = adding.length > 0 ? adding.map((i) => plan.functions![i].label).join(", ").slice(0, 600) : instruction.slice(0, 120);
+    return answer({ html: step.value, versions: pushAppVersion(project.versions, { html: step.value, at: new Date().toISOString(), note }), ...(adding.length > 0 ? { plan: { ...plan, functions: madeNow(plan.functions ?? [], adding) } } : {}) }, step.creditsCharged);
   } catch (err) {
     logApiError("/api/rebuild/[id]", err, { action });
     return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });

@@ -3749,7 +3749,9 @@
         "copy": "Copier le lien",
         "copied": "Copié",
         "open": "Ouvrir",
-        "close": "Fermer"
+        "close": "Fermer",
+        "qr": "Code à scanner avec un téléphone",
+        "saveQr": "Enregistrer le code"
       }
     },
     "library": {
@@ -5389,7 +5391,7 @@
         "invalid": "Ce n’est pas une valeur valide pour ce champ.",
         "notLoaded": "Les entrées n’ont pas chargé.",
         "notDeleted": "Non supprimé.",
-        "count": "{count} entrées",
+        "count": "{count, plural, one {# entrée} other {# entrées}}",
         "loading": "Chargement…",
         "empty": "Aucune entrée pour l’instant.",
         "delete": "Supprimer l’entrée",
@@ -5418,6 +5420,64 @@
         "copyYourLink": "Copier le lien",
         "madeWith": "Fait avec Ionexa",
         "confirmTurnOff": "Appuie encore : les liens partagés ne marcheront plus"
+      },
+      "stage": {
+        "addScreen": "Ajouter un écran",
+        "forYou": "Pour vous : {name}",
+        "look": {
+          "title": "Style",
+          "warm": "Chaleureux",
+          "sea": "Mer",
+          "forest": "Forêt",
+          "rose": "Rosé",
+          "night": "Nuit",
+          "plain": "Sobre"
+        },
+        "trial": "Vous l’essayez : ce que vous écrivez ici n’est pas gardé.",
+        "startKeeping": "Commencer à garder les saisies",
+        "real": "C’est la vraie application : ce que vous écrivez ici est gardé.",
+        "trouble": "« {screen} » n’a pas réussi son essai. Dites ce qu’il doit faire et il sera changé.",
+        "customer": "Client",
+        "you": "Vous",
+        "seesNothing": "Ne voit rien",
+        "seesOwn": "Seulement les siens : {what}.",
+        "fills": "Remplit : {what}.",
+        "youSee": "Tout, et vous le",
+        "youWill": "Tout, et vous le téléchargez en Excel dès qu’elle garde les saisies",
+        "excel": "téléchargez en Excel",
+        "excelAll": "Tout télécharger en Excel",
+        "views": "Que montrer",
+        "trying": "Essai de chaque bouton…",
+        "tested": "{buttons, plural, one {# bouton essayé} other {# boutons essayés}}, {forms, plural, one {# formulaire} other {# formulaires}}",
+        "undo": "Annuler le dernier changement",
+        "steps": {
+          "title": "Versions précédentes",
+          "before": "Avant : {what}",
+          "look": "un autre style",
+          "restore": "un retour en arrière"
+        },
+        "publish": "Publier",
+        "publishKeeps": "À partir de là, elle garde ce qu’on y écrit.",
+        "screenN": "Écran {n}",
+        "newScreen": "Nouvel écran",
+        "fieldNew": "Que doit faire le nouvel écran ?",
+        "new": "Nouvelle application",
+        "madeIt": "La voici. Touchez-la et remplissez-la : rien n’est gardé tant que vous ne le dites pas.",
+        "changed": "Changée, et essayée de nouveau.",
+        "changedAndGone": "Changée. Ceci n’y est plus : {what}. Ce qui était déjà gardé reste.",
+        "keeps": "Désormais, elle garde ce qu’on y écrit.",
+        "back": "Elle est comme avant.",
+        "failed": "Cela n’a pas marché. Rien n’a été débité.",
+        "doing": {
+          "plan": "Préparation de ses données et de ses écrans…",
+          "change": "Changement en cours…",
+          "moment": "Un instant…"
+        },
+        "sent": "Envoyé",
+        "another": "Encore un",
+        "choose": "Choisir…",
+        "send": "Envoyer",
+        "when": "Écrit le"
       }
     },
     "chats": {
@@ -5524,6 +5584,44 @@
         "notBuilt": "Construisez d'abord l'application.",
         "done": "Publiée à {url}",
         "offline": "Retirée. L'adresse est conservée — republiez pour la réutiliser."
+      },
+      "stage": {
+        "found": "{count, plural, one {# fonction} other {# fonctions}} que l’on trouve dans ce type d’applications. Cochez ce que vous voulez et approuvez le plan.",
+        "addedToPlan": "C’est dans le plan. Rien n’a été débité.",
+        "pickBox": "Appuyez d’abord sur une partie du plan, puis dites quoi changer.",
+        "added": "Ajouté et fonctionnel : {names}.",
+        "doing": {
+          "features": "Je regarde ce que font ces applications…",
+          "plan": "J’écris le plan…",
+          "appLogic": "Je prépare ses données et ses écrans…",
+          "build": "Je crée l’application… cela prend une à deux minutes",
+          "add": "J’ajoute à l’application…",
+          "change": "Je modifie…",
+          "publish": "Un instant…"
+        },
+        "original": "Les mêmes fonctions, pas une copie. Votre nom, votre design, vos mots.",
+        "phase": "Phase {n}",
+        "later": "Plus tard",
+        "made": "Faite",
+        "addThem": "Les ajouter",
+        "tries": "Après chaque phase, chaque bouton est pressé et chaque formulaire rempli avant que vous ne le voyiez.",
+        "functions": "Fonctions",
+        "details": "Le plan en détail",
+        "planTag": "Plan · {on} fonctions sur {total}",
+        "onlyPlan": "Plan · pas encore créé",
+        "trying": "J’essaie chaque bouton…",
+        "tested": "{buttons, plural, one {# bouton testé} other {# boutons testés}}, {forms, plural, one {# formulaire} other {# formulaires}}",
+        "heading": "Votre propre version",
+        "planOnly": "D’abord le plan seul",
+        "address": "Adresse",
+        "hung": "Essayée toute seule, elle a cessé de répondre.",
+        "blank": "Essayée toute seule, elle n’a rien affiché.",
+        "broke": "Essayée toute seule, elle a rencontré un problème.",
+        "fix": "Corriger",
+        "field": "Ajoutez ou changez une fonction…",
+        "free": "Modifier le plan est gratuit",
+        "isLive": "Toute personne ayant cette adresse peut l’ouvrir. Sans connexion, et rien de votre compte ne s’y trouve.",
+        "willBe": "Elle s’ouvrira sur {url} pour toute personne ayant l’adresse, sans connexion."
       }
     },
     "comingSoon": {

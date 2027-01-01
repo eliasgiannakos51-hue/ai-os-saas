@@ -9,6 +9,10 @@ import { MAX_RECORDS_PER_APP, RECORDS_PAGE, findCollection, readRecord, recordCe
 import { toCSV } from "@/lib/download/table-csv";
 import { allowExport } from "@/lib/export-guard";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { appSheets } from "@/lib/apps/app-workbook";
+import { buildXlsx } from "@/lib/sheets/xlsx";
+import { safeFilename } from "@/lib/pdf/blocks";
+import { emailTranslator } from "@/lib/email/email-locale";
 
 export const dynamic = "force-dynamic";
 
@@ -19,7 +23,9 @@ export const dynamic = "force-dynamic";
  * nothing is kept by an app whose plan nobody said yes to.
  *
  * GET    ?collection=key           the newest rows of one collection
+ * GET    ?counts=1                 how many rows each collection has
  * GET    ?collection=key&format=csv the whole collection, as a defused CSV
+ * GET    ?format=xlsx              everything, a sheet for each collection
  * POST   { collection, data }      one row, checked against the definition
  * DELETE ?record=id                one row
  *
@@ -41,7 +47,7 @@ async function open(context: { params: Promise<{ id: string }> }) {
   if (!(await isFeatureOn("apps-tool", user))) return { error: NextResponse.json({ ok: false, code: "not_enabled" }, { status: 403 }) } as const;
   const gate = await appGate(user);
   if (!gate.ok) return { error: NextResponse.json({ ok: false, code: gate.code }, { status: 403 }) } as const;
-  const { data: app } = await supabase.from("user_apps").select("id, title, definition, status").eq("id", id).eq("user_id", user.id).maybeSingle();
+  const { data: app } = await supabase.from("user_apps").select("id, title, definition, status, locale").eq("id", id).eq("user_id", user.id).maybeSingle();
   if (!app) return { error: NextResponse.json({ ok: false, code: "not_found" }, { status: 404 }) } as const;
   const definition = readDefinition(app.definition);
   if (!definition) return { error: NextResponse.json({ ok: false, code: "unusable" }, { status: 422 }) } as const;
@@ -54,6 +60,31 @@ export async function GET(request: Request, context: { params: Promise<{ id: str
   if ("error" in opened) return opened.error;
   const { supabase, user, app, definition } = opened;
   const params = new URL(request.url).searchParams;
+  // How many rows each collection has, for the builder's panel (components/app-builder/app-stage.tsx).
+  if (params.get("counts") === "1") {
+    const counted = await Promise.all(definition.collections.map(async (c) => {
+      const { count, error } = await supabase.from("app_records").select("id", { count: "exact", head: true }).eq("app_id", app.id).eq("user_id", user.id).eq("collection", c.key);
+      if (error) logApiError("/api/apps/[id]/records", error, { stage: "count" });
+      return [c.key, error ? null : (count ?? 0)] as const;
+    }));
+    return NextResponse.json({ ok: true, counts: Object.fromEntries(counted) });
+  }
+  // Everything in one Excel file, a sheet for each collection (lib/apps/app-workbook.ts).
+  if (params.get("format") === "xlsx") {
+    if (!(await allowExport(user.id))) return NextResponse.json({ ok: false, code: "too_many_exports" }, { status: 429 });
+    const { data: all, error } = await supabase.from("app_records").select("collection, data, created_at").eq("app_id", app.id).eq("user_id", user.id).order("created_at", { ascending: true }).limit(MAX_RECORDS_PER_APP);
+    if (error) {
+      logApiError("/api/apps/[id]/records", error, { stage: "xlsx" });
+      return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });
+    }
+    const rows: Record<string, { data: unknown; created_at: string }[]> = {};
+    for (const r of all ?? []) (rows[String(r.collection)] ??= []).push({ data: r.data, created_at: String(r.created_at) });
+    const bytes = buildXlsx(appSheets(definition, rows, emailTranslator(String(app.locale ?? "en"))("dashboard.appBuilder.stage.when")));
+    return new NextResponse(new Uint8Array(bytes), {
+      headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="${safeFilename(String(app.title ?? ""), "app")}.xlsx"`, "Cache-Control": "private, no-store" },
+    });
+  }
+
   const collection = findCollection(definition, params.get("collection"));
   if (!collection) return NextResponse.json({ ok: false, code: "invalid_request" }, { status: 400 });
 

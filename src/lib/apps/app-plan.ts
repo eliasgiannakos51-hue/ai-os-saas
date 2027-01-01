@@ -1,3 +1,4 @@
+import { APP_LOOK_IDS, isAppLook, type AppLook } from "@/lib/apps/app-look";
 import { UNTRUSTED_OPEN, UNTRUSTED_CLOSE } from "@/lib/agents/agent-config";
 import { languageNameFor } from "@/lib/text/language-name";
 
@@ -43,6 +44,8 @@ export type AppDefinition = {
   collections: AppCollection[];
   screens: AppScreen[];
   notifications: AppNotification[];
+  /** One of six (lib/apps/app-look.ts); an app made before has none. */
+  look?: AppLook;
 };
 
 /** The four boxes the owner named: δεδομένα, οθόνες, ποιος βλέπει τι, ειδοποιήσεις. */
@@ -211,7 +214,7 @@ export function parseDefinition(input: unknown, fallbackTitle: string): { ok: tr
     .slice(0, MAX_NOTIFICATIONS);
 
   const title = clip(str(raw.title), MAX_APP_TITLE_CHARS) || clip(fallbackTitle, MAX_APP_TITLE_CHARS) || "App";
-  return { ok: true, definition: { title, collections, screens, notifications } };
+  return { ok: true, definition: { title, collections, screens, notifications, ...(isAppLook(raw.look) ? { look: raw.look } : {}) } };
 }
 
 /** A stored definition read back, never trusted to be whole. */
@@ -390,6 +393,7 @@ export const PLAN_TOOL = {
       collections: { type: "array", items: COLLECTION_SCHEMA },
       screens: { type: "array", items: SCREEN_SCHEMA },
       notifications: { type: "array", items: NOTIFICATION_SCHEMA },
+      look: { type: "string", enum: [...APP_LOOK_IDS], description: "the mood that suits this business: warm (bread, wood, food), sea (water, travel, health), forest (nature, sports), rose (beauty, flowers, gifts), night (bars, music, games), plain (offices, trades)" },
     },
     required: ["title", "collections", "screens", "notifications"],
   },
@@ -462,6 +466,43 @@ export function boxMessage(definition: AppDefinition, kind: AppBoxKind, instruct
     fence(instruction),
   ].join("\n");
 }
+
+/** The whole app changed with words, about one of its screens or about all of it. Keys stay: the rows that are saved are kept under them. */
+export function changeAppMessage(definition: AppDefinition, screen: string | null, adding: boolean, instruction: string, locale: string): string {
+  const about = definition.screens.find((s) => s.key === screen);
+  return [
+    `Here is an app as it is. Return the WHOLE plan again with ONLY what is asked changed. Labels in ${languageNameFor(locale)}.`,
+    "Every collection, field and screen that is not asked about comes back exactly as it is, with the same key: rows are already saved under these keys. What the screen shows is the fields of its collection, so to change what it asks for is to change those fields.",
+    ...(about ? [`The person is looking at the screen ${about.key} "${about.label}" and speaks about it, unless they say otherwise.`] : []),
+    ...(adding ? ["They ask for ONE MORE screen, described below: add it, with the collection or the fields it needs, and keep every other screen."] : []),
+    ...RULES.map((r) => `- ${r}`),
+    "",
+    definitionText(definition),
+    ...(definition.look ? [`LOOK: ${definition.look}`] : []),
+    "",
+    "What to change:",
+    fence(instruction),
+  ].join("\n");
+}
+
+/** What a change took away, by name: saved rows keep what they had under it, and it is shown no more. */
+export function takenAway(before: AppDefinition, after: AppDefinition): string[] {
+  return before.collections.flatMap((c) => {
+    const now = after.collections.find((x) => x.key === c.key);
+    return now ? c.fields.filter((f) => !now.fields.some((x) => x.key === f.key)).map((f) => f.label) : [c.label];
+  });
+}
+
+/** The last few it was, newest first, for the way back. */
+export const MAX_APP_STEPS = 10;
+export type AppStep = { definition: AppDefinition; note: string; at: string };
+export function readSteps(raw: unknown): AppStep[] {
+  return (Array.isArray(raw) ? raw : []).flatMap((v) => {
+    const r = (v ?? {}) as Record<string, unknown>, definition = readDefinition(r.definition);
+    return definition ? [{ definition, note: clip(str(r.note), 120), at: str(r.at) }] : [];
+  }).slice(0, MAX_APP_STEPS);
+}
+export const withStep = (raw: unknown, definition: AppDefinition, note: string, at: string): AppStep[] => [{ definition, note: clip(note, 120), at }, ...readSteps(raw)].slice(0, MAX_APP_STEPS);
 
 /**
  * What the screen's price is computed from, so the number under the

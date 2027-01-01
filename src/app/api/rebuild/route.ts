@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logApiError } from "@/lib/log-error";
 import { SUPPORTED_LOCALES } from "@/i18n/constants";
+import { readFunctions } from "@/lib/rebuild/functions";
 import { resolveLanguage } from "@/lib/text/resolve-language";
 import { rebuildGate } from "@/lib/rebuild/access";
 import { chargedRebuildStep } from "@/lib/rebuild/charge";
@@ -70,7 +71,13 @@ export async function POST(request: Request) {
   // Κομμάτι 2: features the person kept from the capabilities step
   // (api/rebuild/features), never trusted further than any other word
   // they typed — clipped and bounded exactly as a box is.
-  const features = Array.isArray(body.features)
+  // The approved screen sends every function with its phase (lib/rebuild/functions.ts):
+  // the plan is made for the first phase, and the others are kept with it, to be added
+  // later. The older screen sends the kept labels alone.
+  const functions = readFunctions(body.functions, MAX_FEATURE_CHARS).map((f) => ({ ...f, done: false }));
+  const features = functions.length > 0
+    ? functions.filter((f) => f.phase === 1).map((f) => f.label).slice(0, MAX_FEATURES)
+    : Array.isArray(body.features)
     ? body.features.filter((f): f is string => typeof f === "string" && f.trim().length > 0).map((f) => f.trim().slice(0, MAX_FEATURE_CHARS)).slice(0, MAX_FEATURES)
     : [];
 
@@ -126,7 +133,7 @@ export async function POST(request: Request) {
     const hasAppPhase = features.length > 0;
     const { data: row, error } = await createAdminClient()
       .from("rebuild_projects")
-      .insert({ user_id: user.id, title: step.value.title, description, locale, plan: step.value, reference, has_app_phase: hasAppPhase })
+      .insert({ user_id: user.id, title: step.value.title, description, locale, plan: functions.length > 0 ? { ...step.value, functions } : step.value, reference, has_app_phase: hasAppPhase })
       .select(REBUILD_COLUMNS)
       .single();
     if (error || !row) {

@@ -9,7 +9,7 @@
   "app": {
     "withGlobalTauri": true,
     "windows": [
-      { "title": "IOWork", "width": 460, "height": 720, "minWidth": 380, "minHeight": 520 }
+      { "title": "IOWork", "width": 1180, "height": 760, "minWidth": 420, "minHeight": 560 }
     ],
     "security": {
       "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost 'self' https://storage.googleapis.com"

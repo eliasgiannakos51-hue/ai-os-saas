@@ -13,7 +13,7 @@ import { VoiceOrb } from "@/components/voice/voice-orb";
 import { useVoiceAvailability } from "@/components/voice/voice-availability";
 import { useVoiceErrorText } from "@/components/voice/use-voice-error-text";
 import { MAX_SPEAK_CHARS } from "@/lib/voice/voice-pricing";
-import { DEFAULT_VOICE } from "@/lib/voice/voice-config";
+import { readReading } from "@/lib/voice/reading";
 import type { VoiceState } from "@/lib/voice/voice-visual";
 import { resolveBrowserTimeZone } from "@/lib/agents/cron-expression";
 
@@ -228,7 +228,7 @@ export function VoiceConversation({
       const speakResponse = await fetch("/api/voice/speak", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text: turn.answer.slice(0, MAX_SPEAK_CHARS), voice: DEFAULT_VOICE }),
+        body: JSON.stringify({ text: turn.answer.slice(0, MAX_SPEAK_CHARS), voice: readReading().voice }),
       });
       if (abandonedRef.current) return;
       if (!speakResponse.ok) {

@@ -1,6 +1,8 @@
-import { memo } from "react";
+import { isValidElement, memo, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { AnswerBlockView, OpenFence } from "@/components/chat/answer-block";
+import { BLOCK_FENCE } from "@/lib/chat/answer-blocks";
 
 // Assistant replies only — user messages stay plain text (rendered
 // directly, no markdown parsing) since they're never meant to contain
@@ -32,6 +34,11 @@ export function isAllowedChatImageSrc(src: unknown): boolean {
   return src.startsWith("data:") || src.startsWith("blob:") || src.startsWith("/");
 }
 
+function drawingIn(children: ReactNode): ReactNode {
+  if (!isValidElement<{ className?: string; children?: ReactNode }>(children) || children.props.className !== `language-${BLOCK_FENCE}`) return null;
+  return <AnswerBlockView source={String(children.props.children ?? "")} />;
+}
+
 const markdownComponents: Components = {
   p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
   ul: ({ children }) => <ul className="mb-2 list-disc space-y-1 ps-5">{children}</ul>,
@@ -50,7 +57,8 @@ const markdownComponents: Components = {
   h1: ({ children }) => <h1 className="mb-2 mt-1 text-base font-bold first:mt-0">{children}</h1>,
   h2: ({ children }) => <h2 className="mb-2 mt-1 text-[15px] font-bold first:mt-0">{children}</h2>,
   h3: ({ children }) => <h3 className="mb-1.5 mt-1 text-sm font-bold first:mt-0">{children}</h3>,
-  pre: ({ children }) => (
+  // A DRAWING OR A CARD (lib/chat/answer-blocks.ts): the one fence that is not code.
+  pre: ({ children }) => drawingIn(children) ?? (
     <pre className="mb-2 overflow-x-auto rounded-item border border-border bg-workspace p-3 text-xs leading-relaxed last:mb-0">
       {children}
     </pre>
@@ -96,9 +104,11 @@ export const MessageContent = memo(function MessageContent({
 }) {
   return (
     <div className={className}>
-      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
-        {content}
-      </ReactMarkdown>
+      <OpenFence.Provider value={(content.match(/^[ \t]*```/gm) ?? []).length % 2 === 1}>
+        <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+          {content}
+        </ReactMarkdown>
+      </OpenFence.Provider>
     </div>
   );
 });

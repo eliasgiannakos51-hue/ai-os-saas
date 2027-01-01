@@ -206,8 +206,8 @@ const MUTANTS = [
     // RE-ANCHORED 2026-11-04: the class became a template literal when the
     // field gained the editor layout's two shapes (`shape`); "chat" draws
     // exactly these classes, and the defect is unchanged.
-    from: '          className={`absolute bottom-2 start-2 flex items-center gap-1 ${editor ? "!static" : ""}',
-    to: '          className={`absolute bottom-2 end-14 flex items-center gap-1 ${editor ? "!static" : ""}',
+    from: '          className={`absolute bottom-2 start-2 flex items-center gap-1 ${talking',
+    to: '          className={`absolute bottom-2 end-14 flex items-center gap-1 ${talking',
     expect: "voice bottom-left",
   },
   {

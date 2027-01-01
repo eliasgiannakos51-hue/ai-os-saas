@@ -57,6 +57,8 @@ export type VoiceAvailability = {
    *  on this deployment, what a minute of it costs, and how long one
    *  call may run. Read from the same /api/voice/usage answer. */
   live: { available: boolean; creditsPerMinute: number; maxMinutes: number };
+  /** The microphone writes into the field while the person talks (components/voice/voice-dictation.tsx). */
+  dictation: boolean;
   refresh: () => void;
 };
 
@@ -72,6 +74,7 @@ const EMPTY: Omit<VoiceAvailability, "refresh"> = {
   remainingSeconds: 0,
   creditsPerMinute: { transcribe: 0, speak: 0 },
   live: { available: false, creditsPerMinute: 0, maxMinutes: 0 },
+  dictation: false,
 };
 
 const VoiceAvailabilityContext = createContext<VoiceAvailability | null>(null);
@@ -120,6 +123,7 @@ export function VoiceAvailabilityProvider({ children }: { children: React.ReactN
             creditsPerMinute: Number(data.live?.creditsPerMinute ?? 0),
             maxMinutes: Number(data.live?.maxMinutes ?? 0),
           },
+          dictation: data.dictation === true,
         });
       } catch {
         if (!cancelled) setState({ ...EMPTY, loaded: true });

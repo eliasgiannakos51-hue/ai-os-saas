@@ -61,11 +61,66 @@ fn parsed_irreversible(p: &Parsed) -> bool {
     }
 }
 
+/// One thing a waiting change will do, as the window's list shows it: «Τιμολόγιο_0902.pdf →
+/// Τιμολόγια 2026/Σεπτέμβριος/». Places are labels, as everywhere outside this computer.
+#[derive(Debug, Clone, PartialEq, serde::Serialize)]
+pub struct Line {
+    /// Which words the window uses for it (T.what in the window's own script).
+    pub what: &'static str,
+    pub from: String,
+    pub to: String,
+}
+
+fn line_of(p: &Parsed, roots: &Roots) -> Line {
+    let label = |path: &std::path::Path| roots.to_label(path).unwrap_or_else(|| path.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default());
+    let line = |what: &'static str, from: String, to: String| Line { what, from, to };
+    // A place a file goes to: its folder when it keeps its name, else the new name too.
+    let place = |from: &std::path::Path, to: &std::path::Path| match (to.file_name() == from.file_name(), to.parent()) {
+        (true, Some(folder)) => format!("{}/", label(folder)),
+        _ => label(to),
+    };
+    match p {
+        Parsed::Folders => line("list", String::new(), String::new()),
+        Parsed::Screen(task) => line("screen", task.clone(), String::new()),
+        Parsed::Research { task, label } => line("research", task.clone(), label.clone()),
+        Parsed::Make { task, label, .. } => line("make", task.clone(), label.clone()),
+        Parsed::Download { url, folder, .. } => line("download", url.clone(), format!("{folder}/")),
+        Parsed::EmailMany { task, .. } => line("email", task.clone(), String::new()),
+        Parsed::Batch(steps) => line("steps", steps.len().to_string(), String::new()),
+        Parsed::Op(op) => match op {
+            Op::Move { from, to } => line("move", label(from), place(from, to)),
+            Op::Copy { from, to } => line("copy", label(from), place(from, to)),
+            Op::Rename { path, new_name } => line("rename", label(path), new_name.clone()),
+            Op::RenameMany { folder, rule } => line("rename_many", format!("{}/{}", label(folder), rule.matching), rule.template.clone()),
+            Op::CreateDir { path } => line("create_dir", label(path), String::new()),
+            Op::WriteFile { path, .. } => line("write_file", label(path), String::new()),
+            Op::Trash { path } => line("trash", label(path), String::new()),
+            Op::List { path } | Op::Read { path } => line("read", label(path), String::new()),
+            Op::Search { query } => line("search", query.clone(), String::new()),
+            Op::Undo { .. } => line("undo", String::new(), String::new()),
+            Op::OpenApp { name } => line("open_app", name.clone(), String::new()),
+            Op::QuitApp { name } => line("quit_app", name.clone(), String::new()),
+            Op::Setting { .. } => line("setting", op.summary(), String::new()),
+            Op::OpenSettings { page } => line("open_settings", page.clone(), String::new()),
+            Op::Install { package } => line("install", package.clone(), String::new()),
+            Op::Uninstall { package } => line("uninstall", package.clone(), String::new()),
+            Op::OpenFolder { path } => line("open_folder", label(path), String::new()),
+            Op::OpenUrl { url } => line("open_url", url.clone(), String::new()),
+            Op::Email { to, subject, .. } => line("email", to.join(", "), subject.clone()),
+            Op::Screenshot { folder } => line("screenshot", format!("{}/", label(folder)), String::new()),
+            Op::Restart => line("restart", String::new(), String::new()),
+        },
+    }
+}
+
 /// A change waiting for the person's press. Shown in the app as `summary`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Waiting {
     pub id: String,
     pub summary: String,
+    /// It was asked from this window's own field (api/iowork/device/ask): nobody
+    /// has said yes to it anywhere, so it waits for the press whatever the trust switch says.
+    pub press: bool,
     pending: Pending,
 }
 
@@ -87,6 +142,15 @@ impl Waiting {
         match &self.pending {
             Pending::NeedsFolders { folders, .. } => Some(folders),
             _ => None,
+        }
+    }
+    /// Everything it will do, a line for each, for the window's list.
+    pub fn lines(&self, roots: &Roots) -> Vec<Line> {
+        match &self.pending {
+            Pending::Batch(steps) => steps.iter().map(|s| line_of(s, roots)).collect(),
+            Pending::Op(op) => vec![line_of(&Parsed::Op(op.clone()), roots)],
+            Pending::Screen(task) => vec![Line { what: "screen", from: task.clone(), to: String::new() }],
+            Pending::NeedsFolders { .. } => Vec::new(),
         }
     }
     /// How many steps it carries (1 unless a batch).
@@ -449,6 +513,7 @@ impl Agent {
     /// A command from IONEXA. Reading runs now; a change waits for a press.
     pub fn receive(&mut self, cmd: WireCommand) -> Report {
         let summary = if cmd.summary.is_empty() { cmd.kind.clone() } else { cmd.summary.clone() };
+        let press = cmd.args.get("press").and_then(Value::as_bool).unwrap_or(false);
         if self.stopped {
             return self.refused(&cmd.id, &summary, &Refusal::NotApproved);
         }
@@ -474,7 +539,7 @@ impl Agent {
                 self.note(&cmd.id, &summary, &format!("waiting for access to {}", folders.join(", ")));
                 let id = cmd.id.clone();
                 let result = json!({ "needsFolders": folders });
-                self.waiting.push(Waiting { id: id.clone(), summary, pending: Pending::NeedsFolders { cmd, folders } });
+                self.waiting.push(Waiting { id: id.clone(), summary, press, pending: Pending::NeedsFolders { cmd, folders } });
                 return Report { id, status: "awaiting_approval", result };
             }
             Err(r) => return self.refused(&cmd.id, &summary, &r),
@@ -488,12 +553,12 @@ impl Agent {
             Parsed::Research { .. } | Parsed::Make { .. } | Parsed::Download { .. } | Parsed::EmailMany { .. } => unreachable!("wrapped as a list of one just above"),
             Parsed::Batch(steps) => {
                 self.note(&cmd.id, &format!("{} steps", steps.len()), "waiting for approval");
-                self.waiting.push(Waiting { id: cmd.id.clone(), summary: summary.clone(), pending: Pending::Batch(steps) });
+                self.waiting.push(Waiting { id: cmd.id.clone(), summary: summary.clone(), press, pending: Pending::Batch(steps) });
                 Report { id: cmd.id, status: "awaiting_approval", result: json!({}) }
             }
             Parsed::Screen(task) => {
                 self.note(&cmd.id, &format!("screen task: {task}"), "waiting for approval");
-                self.waiting.push(Waiting { id: cmd.id.clone(), summary: summary.clone(), pending: Pending::Screen(task) });
+                self.waiting.push(Waiting { id: cmd.id.clone(), summary: summary.clone(), press, pending: Pending::Screen(task) });
                 Report { id: cmd.id, status: "awaiting_approval", result: json!({}) }
             }
             Parsed::Folders => {
@@ -510,7 +575,7 @@ impl Agent {
             },
             Parsed::Op(op) => {
                 self.note(&cmd.id, &op.summary(), "waiting for approval");
-                self.waiting.push(Waiting { id: cmd.id.clone(), summary: summary.clone(), pending: Pending::Op(op) });
+                self.waiting.push(Waiting { id: cmd.id.clone(), summary: summary.clone(), press, pending: Pending::Op(op) });
                 Report { id: cmd.id, status: "awaiting_approval", result: json!({}) }
             }
         }
@@ -662,7 +727,8 @@ impl Agent {
     /// Undo cannot take back (uninstall, restart).
     pub fn auto_approves(&self, id: &str) -> bool {
         // Never a command waiting for folders: allowing a folder is the person's own press.
-        self.trust && !self.stopped && self.waiting.iter().any(|w| w.id == id && !w.is_irreversible() && w.needs_folders().is_none())
+        // Nor one asked from this window: here is where it is said yes to.
+        self.trust && !self.stopped && self.waiting.iter().any(|w| w.id == id && !w.press && !w.is_irreversible() && w.needs_folders().is_none())
     }
 
     /// The restart just approved, for the app's countdown.

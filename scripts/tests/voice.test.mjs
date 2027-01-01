@@ -801,11 +801,12 @@ ok(
 );
 // INSIDE THE FIELD, BESIDE THE MICROPHONE (docs/MASTER.md, Μέρος 13.2:
 // «Δεύτερο κουμπί δίπλα στο μικρόφωνο»), since 2026-10-07: the chat hands
-// it to the composer, which draws it right after <VoiceInput>.
+// it to the composer, which draws it right after the microphone: the one that
+// writes while you speak where "chat-stage" is on, <VoiceInput> otherwise.
 const composerCode = stripComments(readFileSync("src/components/chat/chat-composer.tsx", "utf8"));
 ok(
   "...inside the field, right after the microphone",
-  /beside=\{\s*talkAvailable && \(/.test(chatCode) && /<VoiceInput[\s\S]{0,800}?\/>\s*\{beside\}\s*<\/div>/.test(composerCode),
+  /beside=\{\s*talkAvailable && \(/.test(chatCode) && /\{live \? <VoiceDictation [^\n]*?\/> : <VoiceInput[\s\S]{0,800}?\/>\}\s*\{beside\}\s*<\/div>/.test(composerCode),
 );
 // talkAvailable = loopAvailable || liveAvailable, so look through the
 // chain: loopAvailable must have the two providers + minutes, and
@@ -944,8 +945,8 @@ ok(
 );
 ok(
   "it shows BOTH prices, because they are nowhere near each other",
-  settingsSrc.includes("creditsPerMinute.transcribe") &&
-    settingsSrc.includes("creditsPerMinute.speak"),
+  settingsSrc.includes("credits: v.creditsPerMinute.transcribe") &&
+    settingsSrc.includes("credits: v.creditsPerMinute.speak"),
 );
 ok(
   "it repeats the privacy sentence where somebody would go looking for it",
@@ -1426,8 +1427,10 @@ console.log("\n== 8. a transcription is billed on the provider's length (2026-10
   const providers = stripC(readFileSync("src/lib/voice/voice-providers.ts", "utf8"));
   ok(
     "the provider's duration is read from the response and priced",
-    /const seconds = billableTranscribeSeconds\(params\.durationSeconds, data\.duration\);/.test(providers) &&
-      /usdCost: transcribeCostUsd\(seconds\),\s*seconds,/.test(providers) &&
+    // gpt-transcribe's json may have no length (2027-01-01), so the size of the
+    // recording stands beside the browser's figure (secondsInBytes).
+    /const seconds = billableTranscribeSeconds\(Math\.max\(params\.durationSeconds, params\.diarize \? 0 : secondsInBytes\(params\.audio\)\), data\.duration \?\? data\.usage\?\.seconds\);/.test(providers) &&
+      /usdCost: transcribeCostUsd\(seconds, rate\),\s*seconds,/.test(providers) &&
       !/usdCost: transcribeCostUsd\(params\.durationSeconds\)/.test(providers)
   );
   for (const route of ["src/app/api/voice/transcribe/route.ts", "src/app/api/meetings/transcribe/route.ts"]) {

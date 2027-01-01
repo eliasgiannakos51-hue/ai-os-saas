@@ -1,6 +1,6 @@
 # The first run — zh
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **631 strings**. The whole product is 8348, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **653 strings**. The whole product is 8407, which is why this file exists.
 
 **Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 387 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
@@ -2506,7 +2506,7 @@ Ionexa 聊天
 
 重试
 
-## Tier 3 — Further in — only if you have time (219)
+## Tier 3 — Further in — only if you have time (241)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3829,3 +3829,135 @@ Safari 从不会主动提示，三步即可完成。
 > EN — ({step}/{total})
 
 （{step}/{total}）
+
+**`dashboard.chat.blocks.again`**
+
+> EN — Try again
+
+再来一次
+
+**`dashboard.chat.blocks.broken`**
+
+> EN — This drawing did not come out right. Ask for it again.
+
+这张图没有画好，请再问一次。
+
+**`dashboard.chat.blocks.done`**
+
+> EN — {done} of {all} done
+
+已完成 {done}/{all}
+
+**`dashboard.chat.blocks.drawing`**
+
+> EN — Drawing it…
+
+正在绘制…
+
+**`dashboard.chat.blocks.fewer`**
+
+> EN — Fewer servings
+
+减少份数
+
+**`dashboard.chat.blocks.finish`**
+
+> EN — See the result
+
+查看结果
+
+**`dashboard.chat.blocks.minutes`**
+
+> EN — {count, plural, one {# minute} other {# minutes}}
+
+{count, plural, other {# 分钟}}
+
+**`dashboard.chat.blocks.more`**
+
+> EN — More servings
+
+增加份数
+
+**`dashboard.chat.blocks.next`**
+
+> EN — Next
+
+下一题
+
+**`dashboard.chat.blocks.people`**
+
+> EN — {count, plural, one {# serving} other {# servings}}
+
+{count, plural, other {# 份}}
+
+**`dashboard.chat.blocks.question`**
+
+> EN — Question {at} of {all}
+
+第 {at} 题，共 {all} 题
+
+**`dashboard.chat.blocks.right`**
+
+> EN — Correct.
+
+正确。
+
+**`dashboard.chat.blocks.score`**
+
+> EN — You got {right} of {all} right.
+
+你答对了 {right}/{all} 题。
+
+**`dashboard.chat.blocks.servings`**
+
+> EN — Servings
+
+份数
+
+**`dashboard.chat.blocks.wrong`**
+
+> EN — Not this one.
+
+不是这个。
+
+**`dashboard.chat.keep.document`**
+
+> EN — Document
+
+文档
+
+**`dashboard.chat.keep.failed`**
+
+> EN — It was not kept. Try again.
+
+没有保存成功，请重试。
+
+**`dashboard.chat.keep.label`**
+
+> EN — Keep it as
+
+保存为
+
+**`dashboard.chat.keep.open`**
+
+> EN — Open: {name}
+
+打开：{name}
+
+**`dashboard.chat.keep.sheet`**
+
+> EN — Sheet
+
+表格
+
+**`dashboard.chat.keep.slides`**
+
+> EN — Slides
+
+演示文稿
+
+**`dashboard.chat.keep.tooMany`**
+
+> EN — That is a lot in one hour. Try again in a little while.
+
+一小时内保存得太多了，请稍后再试。

@@ -623,3 +623,54 @@ fn one_list_with_every_new_kind_as_ionexa_sends_it_is_read_whole() {
     let r = a.receive(cmd("all1", "batch", json!({ "steps": steps })));
     assert_eq!(r.status, "awaiting_approval", "{:?}", r);
 }
+
+// ASKED FROM THE WINDOW (docs/design/approved/23-iowork.png, 2027-01-01): words typed here were
+// never confirmed anywhere, so their plan waits for the press even with the trust switch on.
+#[test]
+fn what_is_asked_from_this_window_waits_for_the_press_whatever_trust_says() {
+    let (real, mut a) = setup();
+    fs::write(real.join("a.pdf"), "1").unwrap();
+    a.set_trust(true);
+    let steps = json!([{ "kind": "create_dir", "args": { "path": "Documents/Σεπτέμβριος" } }, { "kind": "move", "args": { "from": "Documents/a.pdf", "to": "Documents/Σεπτέμβριος/a.pdf" } }]);
+    a.receive(cmd("w1", "batch", json!({ "steps": steps.clone(), "press": true })));
+    a.receive(cmd("w2", "batch", json!({ "steps": steps })));
+    a.receive(cmd("w3", "create_dir", json!({ "path": "Documents/x", "press": true })));
+    assert!(!a.auto_approves("w1") && !a.auto_approves("w3"), "nobody has said yes to these");
+    assert!(a.auto_approves("w2"), "what was confirmed in IONEXA goes on as before");
+    a.receive(cmd("w4", "read", json!({ "path": "Music/x", "press": true })));
+    assert!(a.waiting().iter().any(|w| w.id == "w4" && w.press && w.needs_folders().is_some()), "a folder it needs is asked for here too");
+}
+
+#[test]
+fn the_list_says_each_thing_it_will_do_by_its_place_inside_the_folders() {
+    let (real, mut a) = setup();
+    fs::write(real.join("a.pdf"), "1").unwrap();
+    a.receive(cmd("l1", "batch", json!({ "steps": [
+        { "kind": "create_dir", "args": { "path": "Documents/Σεπτέμβριος" } },
+        { "kind": "move", "args": { "from": "Documents/a.pdf", "to": "Documents/Σεπτέμβριος/a.pdf" } },
+        { "kind": "rename", "args": { "path": "Documents/reports/q3.txt", "new_name": "q3-2026.txt" } },
+        { "kind": "trash", "args": { "path": "Documents/a.pdf" } }
+    ] })));
+    let w = a.waiting().iter().find(|w| w.id == "l1").unwrap();
+    let lines = w.lines(&a.roots);
+    let say: Vec<String> = lines.iter().map(|l| format!("{}|{}|{}", l.what, l.from, l.to)).collect();
+    assert_eq!(say, ["create_dir|Documents/Σεπτέμβριος|", "move|Documents/a.pdf|Documents/Σεπτέμβριος/", "rename|Documents/reports/q3.txt|q3-2026.txt", "trash|Documents/a.pdf|"]);
+    assert!(say.iter().all(|s| !s.contains(&*real.to_string_lossy())), "no full path of this computer");
+}
+
+#[test]
+fn the_names_that_go_with_the_words_are_names_and_never_a_secret() {
+    let (real, a) = setup();
+    fs::write(real.join("a.pdf"), "1").unwrap();
+    let names: Vec<String> = iowork_core::ops::names(&a.roots, 50).iter().filter_map(|p| a.roots.to_label(p)).collect();
+    assert_eq!(names, ["Documents/a.pdf", "Documents/reports/q3.txt"], "nearest first, .env left out");
+    assert_eq!(iowork_core::ops::names(&a.roots, 1).len(), 1);
+    assert_eq!(iowork_core::ops::count_files(&real, 50), 2);
+    let (addr, h) = serve(vec![r#"{"ok":true,"queued":true,"id":"c1","say":"14","lines":["x"]}"#, r#"{"ok":true,"queued":false,"say":"","url":"https://www.gov.gr"}"#]);
+    let c = Client::new(&addr).unwrap();
+    let one = c.ask("tok_abcdefghijklmnopqrstuvwxyz", "βάλε τα τιμολόγια", &names).unwrap();
+    assert!(one.queued && one.say == "14");
+    assert_eq!(c.ask("tok_abcdefghijklmnopqrstuvwxyz", "gov", &[]).unwrap().url.as_deref(), Some("https://www.gov.gr"));
+    let seen = h.join().unwrap();
+    assert!(seen[0].starts_with("POST /api/iowork/device/ask") && seen[0].contains("Documents/a.pdf") && !seen[0].contains("Q3 numbers"));
+}

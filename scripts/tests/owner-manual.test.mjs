@@ -178,7 +178,7 @@ const FAILOVER_NAMES = {
   "src/app/api/create-studio/detect/route.ts": "το Create Studio",
   "src/app/api/transitions/detect/route.ts": "οι προτάσεις επόμενου βήματος",
   "src/app/api/text-actions/route.ts": "οι ενέργειες κειμένου",
-  "src/app/api/pilot/plan/route.ts": "τα σχέδια βημάτων του IOWork",
+  "src/lib/pilot/plan-words.ts": "τα σχέδια βημάτων του IOWork",
   "src/app/api/assistant/team/route.ts": "η ομάδα agents του Βοηθού",
   "src/app/api/iowork/device/step/route.ts": "το IOWork στην οθόνη του υπολογιστή",
   "src/app/api/iowork/device/research/route.ts": "η έρευνα του IOWork στο web",

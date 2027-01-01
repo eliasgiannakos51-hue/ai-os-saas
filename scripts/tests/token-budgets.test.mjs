@@ -149,7 +149,7 @@ const CLASSIFIED = {
     // of up to 200 computer steps): one forced tool call. A cut reply
     // carries no complete tool_use block: the route answers `no_answer`,
     // releases the hold, and the screen says nothing was charged.
-    "src/app/api/pilot/plan/route.ts",
+    "src/lib/pilot/plan-words.ts",
     // The Assistant's team (2026-12-31): its plan is one forced tool call; its
     // agents' notes go to the Main agent, whose answer is asked to be short
     // and holds 3,500 tokens (lib/assistant/team.ts).

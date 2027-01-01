@@ -7,72 +7,88 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <svg width="0" height="0" aria-hidden="true" class="shapes">
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6.5h6l2 2h10V19H3z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+    <symbol id="i-go" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></symbol>
+  </svg>
+
   <header>
-    <div class="mark">IO</div>
-    <div class="grow">
-      <h1>IOWork</h1>
-      <p id="state" class="sub"></p>
-    </div>
-    <button id="stop" class="danger" type="button"></button>
+    <svg class="globe" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="11"/><ellipse cx="20" cy="20" rx="5" ry="11"/><path d="M9 20h22M10.6 14.5h18.8M10.6 25.5h18.8"/><ellipse cx="20" cy="20" rx="18" ry="6.5" transform="rotate(-20 20 20)"/><circle class="moon" cx="36.9" cy="13.8" r="1.7"/></svg>
+    <h1>iowork</h1>
+    <span class="sub tagline" data-t="tagline"></span>
+    <span class="grow"></span>
+    <span id="state" class="sub state" role="status"></span>
+    <button id="stop" class="btn stop" type="button"></button>
   </header>
 
-  <main>
-    <section id="update" class="update" hidden>
-      <p data-t="updateText"></p>
-      <button id="getUpdate" class="primary" type="button" data-t="updateButton"></button>
-    </section>
-    <section id="pairing" hidden>
-      <h2 data-t="connectTitle"></h2>
-      <p class="sub" data-t="connectHow"></p>
-      <div id="code" class="code" hidden></div>
-      <button id="pair" class="primary" type="button" data-t="connect"></button>
-    </section>
-
-    <section id="account" hidden>
-      <p><span data-t="connectedTo"></span> <strong id="accountName"></strong></p>
-      <p class="sub" data-t="wrongAccount"></p>
-      <button id="disconnect" class="ghost" type="button" data-t="disconnect"></button>
-    </section>
-
-    <section id="trustBox">
-      <label class="toggle">
-        <input id="trust" type="checkbox">
-        <span>
-          <strong data-t="trustTitle"></strong>
-          <span class="sub" data-t="trustHow"></span>
-        </span>
-      </label>
-    </section>
-
-    <section id="handsBox">
-      <h2 data-t="handsTitle"></h2>
-      <p class="sub" data-t="handsHow"></p>
-      <button id="hands" class="ghost" type="button"></button>
-    </section>
-
-    <section id="approvals">
-      <h2 data-t="waitingTitle"></h2>
-      <p id="noWaiting" class="sub" data-t="noWaiting"></p>
-      <ul id="waiting" class="cards"></ul>
-    </section>
-
-    <section>
-      <h2 data-t="foldersTitle"></h2>
-      <p class="sub" data-t="foldersHow"></p>
-      <ul id="folders" class="list"></ul>
-      <button id="addFolder" class="ghost" type="button" data-t="addFolder"></button>
-    </section>
-
-    <section>
-      <details>
-        <summary data-t="activityTitle"></summary>
-        <pre id="activity"></pre>
+  <div class="body">
+    <aside class="left">
+      <h2 class="lbl" data-t="foldersTitle"></h2>
+      <ul id="folders" class="folders"></ul>
+      <button id="addFolder" class="btn quiet" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg><span data-t="addFolder"></span></button>
+      <p class="sub note" data-t="foldersHow"></p>
+      <span class="grow"></span>
+      <details class="settings">
+        <summary class="btn quiet"><svg class="i" aria-hidden="true"><use href="#i-gear"/></svg><span data-t="settings"></span></summary>
+        <label class="toggle">
+          <input id="trust" type="checkbox">
+          <span><strong data-t="trustTitle"></strong><span class="sub" data-t="trustHow"></span></span>
+        </label>
+        <div class="hands">
+          <strong data-t="handsTitle"></strong>
+          <p class="sub" data-t="handsHow"></p>
+          <button id="hands" class="btn" type="button"></button>
+        </div>
       </details>
-    </section>
+      <button id="disconnect" class="btn quiet" type="button" data-t="disconnect" hidden></button>
+      <span id="version" class="sub note"></span>
+    </aside>
 
-    <p id="error" class="error" hidden></p>
-    <p id="version" class="sub"></p>
-  </main>
+    <main>
+      <div id="thread" class="thread">
+        <section id="update" class="card" hidden>
+          <p data-t="updateText"></p>
+          <button id="getUpdate" class="btn pri" type="button" data-t="updateButton"></button>
+        </section>
+        <section id="pairing" class="card" hidden>
+          <h2 data-t="connectTitle"></h2>
+          <p class="sub" data-t="connectHow"></p>
+          <div id="code" class="code" hidden></div>
+          <button id="pair" class="btn pri" type="button" data-t="connect"></button>
+        </section>
+        <div id="hello" class="hello" hidden>
+          <p class="big" data-t="hello"></p>
+          <ul id="examples"></ul>
+        </div>
+        <div id="said" class="said" aria-live="polite"></div>
+        <div id="waiting" class="waiting"></div>
+        <p id="error" class="error" role="alert" hidden></p>
+      </div>
+      <form id="ask" class="field">
+        <textarea id="words" rows="2" maxlength="8000"></textarea>
+        <div class="frow">
+          <button id="addFolder2" class="ib" type="button"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></button>
+          <span class="sub" data-t="fieldNote"></span>
+          <button id="send" class="send" type="submit"><svg class="i" aria-hidden="true"><use href="#i-send"/></svg></button>
+        </div>
+      </form>
+    </main>
+
+    <aside class="right">
+      <h2 id="activityTitle" class="lbl"></h2>
+      <ol id="activity" class="events"></ol>
+      <span class="grow"></span>
+      <button id="allActivity" class="btn quiet" type="button"></button>
+    </aside>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>

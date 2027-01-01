@@ -148,7 +148,7 @@ These are my judgement. Every price behind them is in the tables above.
 
 ## Relevance to this repository (read-only check)
 
-- `src/lib/voice/voice-pricing.ts` prices transcription on **whisper-1 at $0.006/min**. OpenAI's deprecations page schedules whisper-1 for removal on **2027-02-26** [S], and $0.006 for whisper-1 did not appear in any official excerpt.
+- **Done 2027-01-01:** `src/lib/voice/voice-providers.ts` asks `gpt-transcribe` ($0.0045/min) first and whisper-1 only when it is refused. As it was on 2026-10-08: `src/lib/voice/voice-pricing.ts` prices transcription on **whisper-1 at $0.006/min**. OpenAI's deprecations page schedules whisper-1 for removal on **2027-02-26** [S], and $0.006 for whisper-1 did not appear in any official excerpt.
 - The same file uses `eleven_turbo_v2_5` at **$0.15 per 1K characters** (described as a deliberate upper bound). ElevenLabs' API pricing page shows Flash/Turbo at $0.04 per 1K [S].
 - `scripts/video-cost.mjs` takes Runway and Luma rates from apiframe.ai (a third party) and assumes no provider makes more than 10 s per call.
   - Official Runway figures above match ($0.05 and $0.12 per second) [S].

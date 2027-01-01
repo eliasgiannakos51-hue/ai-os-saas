@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowDown, AudioLines, Compass, Gift, PanelLeftClose, PanelLeftOpen, X, Zap } from "lucide-react";
 import { Earth } from "@/components/brand/earth";
@@ -41,7 +41,8 @@ import { openSiteFor } from "@/lib/chat/open-tool";
 import { workItemFrom, type WorkItem } from "@/lib/chat/work-area";
 import type { Provenance } from "@/lib/chat/provenance";
 import { AttachmentTray, MemoriesUsed, SentAttachments, useChatAttachments } from "@/components/chat/chat-attachments";
-import { CHAT_ACCEPT, discardChatImages } from "@/lib/chat/attach-client";
+import { KeepOffered } from "@/components/chat/answer-block";
+import { CHAT_ACCEPT, CHAT_ACCEPT_ALL, discardChatImages } from "@/lib/chat/attach-client";
 import { parseStoredAttachments, type ChatAttachment } from "@/lib/chat/attachment-types";
 import { readAnswerBasis, readMemoriesUsed, type MemoryUsed } from "@/lib/chat/memory-citations";
 import { useToast } from "@/components/toast/toast-context";
@@ -89,6 +90,7 @@ export function ChatWorkspace({
   opensTools = false,
   siteWall = null,
   attachments = false,
+  stage = false,
   greeting = null,
   projects = [],
 }: {
@@ -135,6 +137,8 @@ export function ChatWorkspace({
   /** The switch "chat-attachments" (package 9): PDFs and images given to a
    *  message, and under each answer the remembered facts it used. */
   attachments?: boolean;
+  /** The switch "chat-stage": any photo or Word file, drawings and cards in an answer, «Διάβασέ το» in its row. */
+  stage?: boolean;
   /** The name the empty Chat greets with (lib/greeting.ts, greetingName),
    *  or null when it is not known — then the greeting has no name. */
   greeting?: string | null;
@@ -240,7 +244,30 @@ export function ChatWorkspace({
     })[]
   >([]);
   const { addToast } = useToast();
-  const attach = useChatAttachments((lines) => addToast(lines.join(" "), "error"));
+  const attach = useChatAttachments((lines) => addToast(lines.join(" "), "error"), stage);
+  // DROPPED OR PASTED ANYWHERE ON THE CONVERSATION, not only on the field: a
+  // photograph is thrown at the page, and the page is mostly not the field. The
+  // field's own drop and paste (chat-composer.tsx) come first and end there.
+  const [dropping, setDropping] = useState(false);
+  const bringsFiles = (e: DragEvent<HTMLDivElement>) => Array.from(e.dataTransfer?.types ?? []).includes("Files");
+  const overPage = {
+    onDragOver: (e: DragEvent<HTMLDivElement>) => { if (bringsFiles(e)) { e.preventDefault(); setDropping(true); } },
+    onDragLeave: (e: DragEvent<HTMLDivElement>) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropping(false); },
+    onDrop: (e: DragEvent<HTMLDivElement>) => { setDropping(false); if (!e.defaultPrevented && e.dataTransfer?.files.length) { e.preventDefault(); attach.add(Array.from(e.dataTransfer.files)); } },
+  };
+  const addRef = useRef(attach.add);
+  addRef.current = attach.add;
+  useEffect(() => {
+    if (!stage) return;
+    const paste = (e: globalThis.ClipboardEvent) => {
+      const files = Array.from(e.clipboardData?.files ?? []);
+      if (e.defaultPrevented || files.length === 0) return;
+      e.preventDefault();
+      addRef.current(files);
+    };
+    window.addEventListener("paste", paste);
+    return () => window.removeEventListener("paste", paste);
+  }, [stage]);
   // The one answer whose earth keeps turning, calmly, once it is done.
   const lastAnswerId = [...messages].reverse().find((m) => m.role === "assistant")?.id;
   // What each finished answer produced, if anything (lib/chat/work-area.ts).
@@ -910,7 +937,8 @@ export function ChatWorkspace({
   }
 
   return (
-    <div className="relative flex h-full overflow-hidden">
+    <KeepOffered.Provider value={stage}>
+    <div className="relative flex h-full overflow-hidden" {...(stage ? overPage : {})}>
       {/* THE COLUMN. On a computer it is in flow and the thread moves
           over to make room; below md it lies OVER the thread, because
           280px of a 390px screen is not a column, it is the screen.
@@ -1088,6 +1116,9 @@ export function ChatWorkspace({
         </div>
 
         <div className="relative min-h-0 flex-1">
+        {dropping && (
+          <div data-testid="chat-drop" className="pointer-events-none absolute inset-3 z-20 flex items-center justify-center rounded-card border border-dashed border-foreground/60 bg-background/80 text-sm text-foreground">{t("attach.drop")}</div>
+        )}
         <div
           ref={threadRef}
           onScroll={onThreadScroll}
@@ -1201,6 +1232,7 @@ export function ChatWorkspace({
                         rating={msg.rating === 1 || msg.rating === -1 ? msg.rating : null}
                         persisted={PERSISTED_ID.test(msg.id)}
                         still={sending || msg.id !== lastAnswerId}
+                        aloud={stage}
                         onRetry={!sending && msg.id === lastAnswerId && retryText ? () => void handleSend(retryText) : undefined}
                         onRated={(rating) => setMessages((m) => m.map((x) => (x.id === msg.id ? { ...x, rating } : x)))}
                       />
@@ -1217,9 +1249,9 @@ export function ChatWorkspace({
                           the one still streaming: half a sentence read
                           aloud is a clip charged for text that changed a
                           second later. */}
-                      <div className="mt-1">
+                      {!stage && <div className="mt-1">
                         <VoicePlayer text={msg.content} compact />
-                      </div>
+                      </div>}
                       {/* WHERE IT CAME FROM — V4.6 #9. Only on messages
                           that carried one: a reply reloaded from the
                           database has it only when the row kept it (the
@@ -1389,7 +1421,7 @@ export function ChatWorkspace({
               onSend={(text) => void handleSend(text)}
               onStop={stopGeneration}
               initialText={composerInitialText}
-              attach={attachments ? { accept: CHAT_ACCEPT, label: t("attach.label"), onFiles: attach.add } : undefined}
+              attach={attachments ? { accept: stage ? CHAT_ACCEPT_ALL : CHAT_ACCEPT, label: stage ? t("attach.labelAll") : t("attach.label"), onFiles: attach.add } : undefined}
               tray={attachments ? <AttachmentTray items={attach.items} onRemove={attach.remove} holdReason={attach.holdReason} /> : undefined}
               holdSend={attachments && attach.hold}
               beside={
@@ -1498,6 +1530,7 @@ export function ChatWorkspace({
         />
       )}
     </div>
+    </KeepOffered.Provider>
   );
 }
 

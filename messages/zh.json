@@ -1553,7 +1553,15 @@
         "dataTooLarge": "“{name}”：文件超过 8 MB。",
         "tooManyData": "每条消息最多 {max} 个数据文件。",
         "readyData": "就绪 — 京已添加到 Analyze",
-        "openInAnalyze": "在 Analyze 中打开"
+        "openInAnalyze": "在 Analyze 中打开",
+        "labelAll": "添加照片或文件",
+        "typeAll": "“{name}”：只支持照片、PDF、Word、文本、CSV 或 Excel。",
+        "heic": "“{name}”是 iPhone 照片（HEIC），此浏览器无法打开。请从手机发送，或先另存为 JPG。",
+        "photo": "“{name}”无法作为图片打开。",
+        "tooManyFiles": "每条消息最多 {max} 个文档。",
+        "fileTooLarge": "“{name}”：文件超过 20 MB。",
+        "readyClean": "随消息发送，不含拍摄地点",
+        "drop": "放到这里，添加到消息中"
       },
       "deleteFailed": "该对话未被删除，它还在。",
       "undo": "撤销",
@@ -1565,6 +1573,50 @@
       "selectOne": "选择“{title}”",
       "chart": {
         "cardTitle": "计算方式"
+      },
+      "blocks": {
+        "drawing": "正在绘制…",
+        "broken": "这张图没有画好，请再问一次。",
+        "done": "已完成 {done}/{all}",
+        "servings": "份数",
+        "fewer": "减少份数",
+        "more": "增加份数",
+        "people": "{count, plural, other {# 份}}",
+        "minutes": "{count, plural, other {# 分钟}}",
+        "score": "你答对了 {right}/{all} 题。",
+        "again": "再来一次",
+        "question": "第 {at} 题，共 {all} 题",
+        "right": "正确。",
+        "wrong": "不是这个。",
+        "next": "下一题",
+        "finish": "查看结果"
+      },
+      "keep": {
+        "label": "保存为",
+        "document": "文档",
+        "slides": "演示文稿",
+        "sheet": "表格",
+        "open": "打开：{name}",
+        "failed": "没有保存成功，请重试。",
+        "tooMany": "一小时内保存得太多了，请稍后再试。",
+        "words": {
+          "servings": "份数",
+          "minutes": "分钟",
+          "amount": "用量",
+          "unit": "单位",
+          "ingredient": "食材",
+          "step": "步骤",
+          "when": "时间",
+          "what": "内容",
+          "note": "备注",
+          "question": "问题",
+          "answer": "答案",
+          "from": "从",
+          "to": "到",
+          "label": "名称",
+          "value": "数值",
+          "source": "来自文件"
+        }
       }
     },
     "create": {
@@ -8935,6 +8987,23 @@
       "subtitlesOn": "显示字幕",
       "subtitlesOff": "隐藏字幕",
       "close": "结束对话"
+    },
+    "dictate": {
+      "denied": "IONEXA 的麦克风已关闭。点按网址旁边的图标，允许使用麦克风，然后再按这里。",
+      "listening": "正在听…再按一次停止",
+      "writing": "正在写下你说的话…",
+      "writes": "你说话时，文字会直接写进输入框，绝不会自动发送。",
+      "cost": "每分钟语音约 {credits, plural, other {# 积分}}。",
+      "short": "正在听…"
+    },
+    "reading": {
+      "read": "朗读，约 {credits, plural, other {# 积分}}",
+      "price": "{credits, plural, other {# 积分}}",
+      "stop": "停止朗读",
+      "title": "为你朗读的声音",
+      "hint": "保存在此设备上。语音对话也使用同一个声音。",
+      "sample": "你好。我会这样为你朗读回答。",
+      "hear": "试听“{name}”"
     }
   },
   "dataAnalysis": {

@@ -2,7 +2,9 @@ import "server-only";
 import {
   VOICE_MODELS,
   MAX_SPEAK_CHARS,
+  VOICE_RATES_USD,
   billableTranscribeSeconds,
+  secondsInBytes,
   transcribeCostUsd,
   speakCostUsd,
 } from "@/lib/voice/voice-pricing";
@@ -140,10 +142,12 @@ export async function transcribeAudio(params: {
   filename: string;
   durationSeconds: number;
   languageHint?: string;
+  /** The words just before this piece, so it is spelt as their continuation (lib/voice/dictation.ts). */
+  before?: string;
   /** Meetings Κομμάτι 3. Switches the model and response format to the
    *  diarized pair below and parses `segments` into the result. Chat's
    *  own mic (the only other caller) never sets this — a two-second
-   *  voice message has nobody to diarize, and whisper-1 stays its
+   *  voice message has nobody to diarize, and keeps its own
    *  model. */
   diarize?: boolean;
 }): Promise<TranscribeResult> {
@@ -158,31 +162,37 @@ export async function transcribeAudio(params: {
     };
   }
 
-  const form = new FormData();
-  form.append("file", params.audio, params.filename);
-  form.append("model", params.diarize ? VOICE_MODELS.meetingTranscribe : VOICE_MODELS.transcribe);
-  // THE HINT IS A HINT. Whisper detects the language itself; passing the
-  // UI's locale improves it on short clips and must never CONSTRAIN it,
-  // because somebody whose interface is English and who speaks Greek is
-  // the case automatic detection exists for. (Meetings never sets this
-  // in the first place — see transcribe/route.ts's own comment.)
-  if (params.languageHint) form.append("language", params.languageHint);
-  if (params.diarize) {
-    // diarized_json is the only response_format that carries speaker
-    // labels; chunking_strategy is REQUIRED past 30 seconds of audio,
-    // which every meeting this screen accepts already is. "auto" is
-    // the provider's own recommendation, not a guess made here.
-    form.append("response_format", "diarized_json");
-    form.append("chunking_strategy", "auto");
-  } else {
-    // verbose_json so the detected language comes back — the UI shows
-    // it, and a transcript in a language the user did not expect is
-    // the one failure they can see and correct before sending.
-    form.append("response_format", "verbose_json");
-  }
-
-  try {
-    const response = await withTimeout((signal) =>
+  /**
+   * THE REQUEST, FOR ONE MODEL. gpt-transcribe (OpenAI's own replacement for
+   * whisper-1, docs/providers-2026-10-08.md) answers only in json and takes a
+   * list of languages; the old one answers in verbose_json and takes one.
+   *
+   * THE HINT IS A HINT. The model detects the language itself; passing the
+   * UI's locale improves it on short clips and must never CONSTRAIN it,
+   * because somebody whose interface is English and who speaks Greek is the
+   * case automatic detection exists for. (Meetings never sets this.)
+   */
+  const ask = (model: string) => {
+    const form = new FormData();
+    form.append("file", params.audio, params.filename);
+    form.append("model", model);
+    if (params.diarize) {
+      // diarized_json is the only response_format that carries speaker
+      // labels; chunking_strategy is REQUIRED past 30 seconds of audio,
+      // which every meeting this screen accepts already is. "auto" is
+      // the provider's own recommendation, not a guess made here.
+      form.append("response_format", "diarized_json");
+      form.append("chunking_strategy", "auto");
+    } else if (model === VOICE_MODELS.transcribeOld) {
+      form.append("response_format", "verbose_json");
+      if (params.languageHint) form.append("language", params.languageHint);
+      if (params.before) form.append("prompt", params.before);
+    } else {
+      form.append("response_format", "json");
+      if (params.languageHint) form.append("languages[]", params.languageHint);
+      if (params.before) form.append("prompt", params.before);
+    }
+    return withTimeout((signal) =>
       fetch(`${openAiBase()}${OPENAI_TRANSCRIBE_PATH}`, {
         method: "POST",
         headers: { Authorization: `Bearer ${apiKey}` },
@@ -190,6 +200,19 @@ export async function transcribeAudio(params: {
         signal,
       })
     );
+  };
+
+  try {
+    let model: string = params.diarize ? VOICE_MODELS.meetingTranscribe : VOICE_MODELS.transcribe;
+    let response = await ask(model);
+    // REFUSED AS A REQUEST, not as an account or a busy hour: the new model
+    // is not on this account yet, or a field of it changed. The old one is
+    // asked once, while it exists, and the refusal is written down.
+    if (!params.diarize && (response.status === 400 || response.status === 404)) {
+      logApiError("voice:transcribe", new Error(`${model} refused (${response.status} ${(await response.text().catch(() => "")).slice(0, 300)}); asking ${VOICE_MODELS.transcribeOld}`));
+      model = VOICE_MODELS.transcribeOld;
+      response = await ask(model);
+    }
 
     if (!response.ok) {
       const body = await response.text().catch(() => "");
@@ -203,7 +226,9 @@ export async function transcribeAudio(params: {
     const data = (await response.json()) as {
       text?: unknown;
       language?: unknown;
+      languages?: unknown;
       duration?: unknown;
+      usage?: { seconds?: unknown };
       segments?: unknown;
     };
     // SEGMENTS, PARSED DEFENSIVELY — this is the one response shape in
@@ -235,12 +260,14 @@ export async function transcribeAudio(params: {
     if (!text) {
       return { ok: false, failure: { kind: "empty", detail: "No speech was found in that recording." } };
     }
-    const seconds = billableTranscribeSeconds(params.durationSeconds, data.duration);
+    const seconds = billableTranscribeSeconds(Math.max(params.durationSeconds, params.diarize ? 0 : secondsInBytes(params.audio)), data.duration ?? data.usage?.seconds);
+    const rate = model === VOICE_MODELS.transcribe ? VOICE_RATES_USD.transcribePerMinute : VOICE_RATES_USD.transcribeOldPerMinute;
+    const first = Array.isArray(data.languages) ? (data.languages[0] as { code?: unknown } | undefined)?.code : undefined;
     return {
       ok: true,
       text,
-      language: typeof data.language === "string" ? data.language : null,
-      usdCost: transcribeCostUsd(seconds),
+      language: typeof data.language === "string" ? data.language : typeof first === "string" ? first : null,
+      usdCost: transcribeCostUsd(seconds, rate),
       seconds,
       ...(params.diarize ? { segments } : {}),
     };

@@ -484,7 +484,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     // said is not a feature anybody is sold. minPlan stays `free` and
     // `charges` stays about the MESSAGES, which is what costs.
     pages: ["chat", "chats"],
-    routes: ["chat", "chat/messages/[id]/rating", "conversations/[id]", "conversations/search"],
+    routes: ["chat", "chat/keep", "chat/messages/[id]/rating", "conversations/[id]", "conversations/search"],
     charges: true,
     enforcedIn: "src/app/api/chat/route.ts",
     enforcedSymbol: "resolveEffectivePlan",
@@ -679,7 +679,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     // address (api/pilot/plan) reserves and settles like text-actions.
     charges: true,
     routes: ["pilot/plan"],
-    enforcedIn: "src/app/api/pilot/plan/route.ts",
+    enforcedIn: "src/lib/pilot/plan-words.ts",
     enforcedSymbol: "reserveCredits",
     cell: () => ({ type: "check" }),
   },
@@ -1636,7 +1636,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     group: "run",
     minPlan: "growth",
     pages: ["iowork"],
-    routes: ["iowork/devices", "iowork/devices/[id]", "iowork/pair", "iowork/pair/token", "iowork/commands", "iowork/chats", "iowork/chats/[id]", "iowork/pair/nearby", "iowork/device/poll", "iowork/device/result", "iowork/device/step", "iowork/device/research", "iowork/device/make", "iowork/schedules", "cron/iowork-schedules"],
+    routes: ["iowork/devices", "iowork/devices/[id]", "iowork/pair", "iowork/pair/token", "iowork/commands", "iowork/chats", "iowork/chats/[id]", "iowork/pair/nearby", "iowork/device/poll", "iowork/device/result", "iowork/device/step", "iowork/device/research", "iowork/device/make", "iowork/device/ask", "iowork/schedules", "cron/iowork-schedules"],
     // A screen task's steps (api/iowork/device/step) call a model and are charged; connecting a computer and the file/app commands are not.
     charges: true,
     notSold: "Coming Soon (src/lib/nav/all-tools.ts, ready: false). The security plan is approved (docs/IOWORK-SECURITY-PLAN.md, 2026-10-25) and the account's half of pairing is built behind the switch \"iowork-tool\", but there is no desktop app yet and no signing accounts (docs/IOWORK-TECH.md). Connecting a computer and the file/app commands charge nothing; only api/iowork/device/step, one model call per look during a screen task, is charged. Published when ready flips to true, which the owner has said waits for an independent security review.",

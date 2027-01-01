@@ -1,7 +1,10 @@
 "use client";
 
+import { useContext } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
+import { KeepOffered } from "@/components/chat/answer-block";
+import { KeepIt } from "@/components/chat/keep-it";
 import { parseAnswerChart } from "@/lib/chat/answer-chart";
 import { chartShapes, formatChartValue } from "@/lib/presentations/chart-geometry";
 
@@ -40,6 +43,7 @@ export function AnswerChart({ content }: { content: string }) {
   const t = useTranslations("presentations.chart");
   const tc = useTranslations("dashboard.chat.chart");
   const locale = useLocale();
+  const keep = useContext(KeepOffered);
   if (!chart) return null;
   const shapes = chartShapes(chart, W, H);
   const { file, x, y, rows, aggregation, dataId } = chart.source;
@@ -91,6 +95,7 @@ export function AnswerChart({ content }: { content: string }) {
           </Link>
         </p>
       </div>
+      {keep && <KeepIt what={{ chart }} />}
     </div>
   );
 }

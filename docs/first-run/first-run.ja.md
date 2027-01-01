@@ -1,6 +1,6 @@
 # The first run — ja
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **631 strings**. The whole product is 8348, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **653 strings**. The whole product is 8407, which is why this file exists.
 
 **Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 387 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
@@ -2506,7 +2506,7 @@ credits の履歴を見る
 
 もう一度試す
 
-## Tier 3 — Further in — only if you have time (219)
+## Tier 3 — Further in — only if you have time (241)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3829,3 +3829,135 @@ AI に質問
 > EN — ({step}/{total})
 
 （{step}/{total}）
+
+**`dashboard.chat.blocks.again`**
+
+> EN — Try again
+
+もう一度
+
+**`dashboard.chat.blocks.broken`**
+
+> EN — This drawing did not come out right. Ask for it again.
+
+この図はうまく描けませんでした。もう一度お試しください。
+
+**`dashboard.chat.blocks.done`**
+
+> EN — {done} of {all} done
+
+{all} 件中 {done} 件完了
+
+**`dashboard.chat.blocks.drawing`**
+
+> EN — Drawing it…
+
+描いています…
+
+**`dashboard.chat.blocks.fewer`**
+
+> EN — Fewer servings
+
+人数を減らす
+
+**`dashboard.chat.blocks.finish`**
+
+> EN — See the result
+
+結果を見る
+
+**`dashboard.chat.blocks.minutes`**
+
+> EN — {count, plural, one {# minute} other {# minutes}}
+
+{count, plural, other {# 分}}
+
+**`dashboard.chat.blocks.more`**
+
+> EN — More servings
+
+人数を増やす
+
+**`dashboard.chat.blocks.next`**
+
+> EN — Next
+
+次へ
+
+**`dashboard.chat.blocks.people`**
+
+> EN — {count, plural, one {# serving} other {# servings}}
+
+{count, plural, other {# 人分}}
+
+**`dashboard.chat.blocks.question`**
+
+> EN — Question {at} of {all}
+
+{all} 問中 {at} 問目
+
+**`dashboard.chat.blocks.right`**
+
+> EN — Correct.
+
+正解です。
+
+**`dashboard.chat.blocks.score`**
+
+> EN — You got {right} of {all} right.
+
+{all} 問中 {right} 問正解です。
+
+**`dashboard.chat.blocks.servings`**
+
+> EN — Servings
+
+人数
+
+**`dashboard.chat.blocks.wrong`**
+
+> EN — Not this one.
+
+これではありません。
+
+**`dashboard.chat.keep.document`**
+
+> EN — Document
+
+文書
+
+**`dashboard.chat.keep.failed`**
+
+> EN — It was not kept. Try again.
+
+保存できませんでした。もう一度お試しください。
+
+**`dashboard.chat.keep.label`**
+
+> EN — Keep it as
+
+保存する形式
+
+**`dashboard.chat.keep.open`**
+
+> EN — Open: {name}
+
+開く：{name}
+
+**`dashboard.chat.keep.sheet`**
+
+> EN — Sheet
+
+シート
+
+**`dashboard.chat.keep.slides`**
+
+> EN — Slides
+
+スライド
+
+**`dashboard.chat.keep.tooMany`**
+
+> EN — That is a lot in one hour. Try again in a little while.
+
+1 時間に保存した数が多すぎます。しばらくしてからお試しください。

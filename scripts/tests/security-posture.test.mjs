@@ -604,6 +604,12 @@ const NO_SESSION_BY_DESIGN = {
     "by the device token (lib/iowork/device-auth.ts); the step must belong to this device's own " +
     "running command; the account charged is the device's own, behind its iowork-tool switch, " +
     "reserved and settled like every model call.",
+  "src/app/api/iowork/device/ask/route.ts":
+    "the paired iowork desktop app, asking in its person's own words from its own window. " +
+    "Authenticated by the device token (lib/iowork/device-auth.ts). It runs nothing: what the " +
+    "planner answers is stored for that one device and waits for a press on it, whatever its " +
+    "trust switch says. The account charged is the device's own, behind its iowork-tool switch, " +
+    "reserved and settled like every model call, sixty an hour for each device.",
   "src/app/api/iowork/device/research/route.ts":
     "the paired iowork desktop app, during a list the person confirmed, asking IONEXA to " +
     "search the web for one research step and write the answer for it to save. Authenticated " +

@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Brain, FileText, ImageIcon, TableProperties, X } from "lucide-react";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { admitFiles, attachData, attachPdf, chatImageUrl, uploadChatImages, type AttachKind, type AttachRefusal } from "@/lib/chat/attach-client";
+import { preparePhoto } from "@/lib/chat/prepare-photo";
 import { MAX_ATTACHMENT_IMAGES, MAX_CHAT_DATA, MAX_CHAT_FILES, type ChatAttachment } from "@/lib/chat/attachment-types";
 import type { MemoryUsed } from "@/lib/chat/memory-citations";
 
@@ -41,11 +42,14 @@ export type TrayItem = {
   /** An image, until the message goes. */
   file?: File;
   preview?: string;
+  /** Written again here, without its place. */
+  clean?: boolean;
 };
 
 let trayCounter = 0;
 
-export function useChatAttachments(onRefused: (lines: string[]) => void) {
+/** `all`: the switch "chat-stage" — any photo, made small and emptied of its place and hour here (lib/chat/prepare-photo.ts), Word and plain text. */
+export function useChatAttachments(onRefused: (lines: string[]) => void, all = false) {
   const t = useTranslations("dashboard.chat.attach");
   const tFiles = useTranslations("dashboard.files");
   // A spreadsheet's own failure words, reused rather than duplicated —
@@ -59,6 +63,11 @@ export function useChatAttachments(onRefused: (lines: string[]) => void) {
     setItems((current) => current.map((item) => (item.key === key ? { ...item, ...patch } : item)));
 
   function refusalLine(name: string, why: AttachRefusal): string {
+    if (why === "heic") return t("heic", { name });
+    if (why === "photo") return t("photo", { name });
+    if (all && why === "tooManyPdfs") return t("tooManyFiles", { max: MAX_CHAT_FILES });
+    if (all && why === "pdfTooLarge") return t("fileTooLarge", { name });
+    if (all && why === "type") return t("typeAll", { name });
     if (why === "tooManyPdfs") return t("tooManyPdfs", { max: MAX_CHAT_FILES });
     if (why === "tooManyImages") return t("tooManyImages", { max: MAX_ATTACHMENT_IMAGES });
     if (why === "tooManyData") return t("tooManyData", { max: MAX_CHAT_DATA });
@@ -74,20 +83,26 @@ export function useChatAttachments(onRefused: (lines: string[]) => void) {
       pdfs: live.filter((i) => i.kind === "pdf").length,
       images: live.filter((i) => i.kind === "image").length,
       data: live.filter((i) => i.kind === "data").length,
-    });
+    }, all);
     if (refused.length > 0) onRefused([...new Set(refused.map((r) => refusalLine(r.name, r.why)))]);
     const added: TrayItem[] = taken.map(({ file, kind }) => ({
       key: `attach-${++trayCounter}`,
       kind,
       name: file.name,
-      state: kind === "pdf" || kind === "data" ? "reading" : "ready",
-      ...(kind === "image" ? { file, preview: URL.createObjectURL(file) } : {}),
+      state: kind === "pdf" || kind === "data" || all ? "reading" : "ready",
+      ...(kind === "image" && !all ? { file, preview: URL.createObjectURL(file) } : {}),
     }));
     if (added.length === 0) return;
     setItems((current) => [...current, ...added]);
     taken.forEach(({ file, kind }, i) => {
       const key = added[i].key;
-      if (kind === "pdf") {
+      if (kind === "image" && all) {
+        // What is shown is what will go: the small one, with nothing in it but the picture.
+        preparePhoto(file).then(
+          (made) => (made.ok ? update(key, { state: "ready", file: made.file, clean: true, preview: URL.createObjectURL(made.file) }) : update(key, { state: "failed", error: refusalLine(file.name, made.why) })),
+          () => update(key, { state: "failed", error: refusalLine(file.name, "photo") })
+        );
+      } else if (kind === "pdf") {
         attachPdf(file, {
           error: tFiles("uploadError"),
           storageMissing: tFiles("uploadStorageMissing"),
@@ -208,7 +223,7 @@ export function AttachmentTray({ items, onRemove, holdReason }: { items: TrayIte
                 ) : item.kind === "data" ? (
                   t("readyData")
                 ) : (
-                  t("readyImage")
+                  item.clean ? t("readyClean") : t("readyImage")
                 )}
               </span>
             </span>

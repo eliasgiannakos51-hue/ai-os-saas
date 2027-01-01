@@ -1553,7 +1553,15 @@
         "dataTooLarge": "„{name}“: Die Datei ist größer als 8 MB.",
         "tooManyData": "Bis zu {max} Datendatei pro Nachricht.",
         "readyData": "Bereit — auch in Analyze",
-        "openInAnalyze": "In Analyze öffnen"
+        "openInAnalyze": "In Analyze öffnen",
+        "labelAll": "Foto oder Datei anhängen",
+        "typeAll": "„{name}“: nur Fotos, PDF, Word, Text, CSV oder Excel.",
+        "heic": "„{name}“ ist ein iPhone-Foto (HEIC), das dieser Browser nicht öffnen kann. Schick es vom Handy oder speichere es zuerst als JPG.",
+        "photo": "„{name}“ ließ sich nicht als Bild öffnen.",
+        "tooManyFiles": "Bis zu {max} Dokumente pro Nachricht.",
+        "fileTooLarge": "„{name}“: Die Datei ist größer als 20 MB.",
+        "readyClean": "Geht mit der Nachricht mit, ohne ihren Ort",
+        "drop": "Hier ablegen, um es deiner Nachricht hinzuzufügen"
       },
       "deleteFailed": "Diese Unterhaltung wurde nicht gelöscht. Sie ist noch da.",
       "undo": "Rückgängig",
@@ -1565,6 +1573,50 @@
       "selectOne": "„{title}“ auswählen",
       "chart": {
         "cardTitle": "Wie das berechnet wurde"
+      },
+      "blocks": {
+        "drawing": "Ich zeichne es…",
+        "broken": "Diese Zeichnung ist nicht gelungen. Frag noch einmal danach.",
+        "done": "{done} von {all} erledigt",
+        "servings": "Portionen",
+        "fewer": "Weniger Portionen",
+        "more": "Mehr Portionen",
+        "people": "{count, plural, one {# Portion} other {# Portionen}}",
+        "minutes": "{count, plural, one {# Minute} other {# Minuten}}",
+        "score": "Du hast {right} von {all} richtig.",
+        "again": "Noch einmal",
+        "question": "Frage {at} von {all}",
+        "right": "Richtig.",
+        "wrong": "Diese nicht.",
+        "next": "Weiter",
+        "finish": "Ergebnis ansehen"
+      },
+      "keep": {
+        "label": "Behalten als",
+        "document": "Dokument",
+        "slides": "Präsentation",
+        "sheet": "Tabelle",
+        "open": "Öffnen: {name}",
+        "failed": "Es wurde nicht behalten. Versuch es noch einmal.",
+        "tooMany": "Das ist viel für eine Stunde. Versuch es später noch einmal.",
+        "words": {
+          "servings": "Portionen",
+          "minutes": "Minuten",
+          "amount": "Menge",
+          "unit": "Einheit",
+          "ingredient": "Zutaten",
+          "step": "Schritte",
+          "when": "Wann",
+          "what": "Was",
+          "note": "Notiz",
+          "question": "Frage",
+          "answer": "Antworten",
+          "from": "Von",
+          "to": "Nach",
+          "label": "Name",
+          "value": "Wert",
+          "source": "Aus der Datei"
+        }
       }
     },
     "create": {
@@ -8935,6 +8987,23 @@
       "subtitlesOn": "Untertitel einblenden",
       "subtitlesOff": "Untertitel ausblenden",
       "close": "Gespräch beenden"
+    },
+    "dictate": {
+      "denied": "Das Mikrofon ist für IONEXA ausgeschaltet. Tippe auf das Symbol neben der Adresse, erlaube das Mikrofon und drücke hier noch einmal.",
+      "listening": "Ich höre zu… noch einmal drücken zum Beenden",
+      "writing": "Ich schreibe, was du gesagt hast…",
+      "writes": "Was du sagst, steht im Feld, während du sprichst. Es wird nie von selbst gesendet.",
+      "cost": "{credits, plural, one {Etwa # Credit} other {Etwa # Credits}} pro Minute Sprache.",
+      "short": "Ich höre zu…"
+    },
+    "reading": {
+      "read": "Vorlesen, etwa {credits, plural, one {# Credit} other {# Credits}}",
+      "price": "{credits, plural, one {# Credit} other {# Credits}}",
+      "stop": "Vorlesen beenden",
+      "title": "Die Stimme, die dir vorliest",
+      "hint": "Bleibt auf diesem Gerät. Im Sprachgespräch spricht dieselbe Stimme.",
+      "sample": "Hallo. So lese ich dir die Antworten vor.",
+      "hear": "Eine Probe von „{name}“ hören"
     }
   },
   "dataAnalysis": {

@@ -71,14 +71,14 @@ const MUTANTS = [
   {
     name: "a one-second clip is charged nothing, so short dictation is free work",
     file: PRICING,
-    from: "  if (!Number.isFinite(seconds) || seconds <= 0) return 0;\n  return (seconds / 60) * VOICE_RATES_USD.transcribePerMinute;",
-    to: "  if (!Number.isFinite(seconds) || seconds <= 5) return 0;\n  return (seconds / 60) * VOICE_RATES_USD.transcribePerMinute;",
+    from: "  if (!Number.isFinite(seconds) || seconds <= 0) return 0;\n  return (seconds / 60) * perMinute;",
+    to: "  if (!Number.isFinite(seconds) || seconds <= 5) return 0;\n  return (seconds / 60) * perMinute;",
   },
   {
     name: "a negative duration produces a negative cost, which is a refund somebody can mint",
     file: PRICING,
-    from: "  if (!Number.isFinite(seconds) || seconds <= 0) return 0;\n  return (seconds / 60) * VOICE_RATES_USD.transcribePerMinute;",
-    to: "  if (!Number.isFinite(seconds)) return 0;\n  return (seconds / 60) * VOICE_RATES_USD.transcribePerMinute;",
+    from: "  if (!Number.isFinite(seconds) || seconds <= 0) return 0;\n  return (seconds / 60) * perMinute;",
+    to: "  if (!Number.isFinite(seconds)) return 0;\n  return (seconds / 60) * perMinute;",
   },
   {
     name: "voice loses its margin-policy feature, so a per-plan override never reaches it",
@@ -437,8 +437,8 @@ const MUTANTS = [
   {
     name: "the provider's duration is never read",
     file: PROVIDERS,
-    from: "const seconds = billableTranscribeSeconds(params.durationSeconds, data.duration);",
-    to: "const seconds = billableTranscribeSeconds(params.durationSeconds, undefined);",
+    from: "secondsInBytes(params.audio)), data.duration ?? data.usage?.seconds);",
+    to: "secondsInBytes(params.audio)), undefined);",
   },
   {
     name: "the voice route meters only what the browser reported",

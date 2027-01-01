@@ -247,6 +247,54 @@ fn walk(dir: &Path, depth: usize, q: &str, found: &mut Vec<PathBuf>) {
     }
 }
 
+/// How many files one allowed folder holds, folders inside it included, for the window's list;
+/// past `most` it stops counting and says `most`. The same walk as search(): nothing denied,
+/// no link followed.
+pub fn count_files(root: &Path, most: usize) -> usize {
+    let mut found = Vec::new();
+    list_files(root, 0, most, &mut found);
+    found.len()
+}
+
+/// The names in every allowed folder, nearest first, at most `most` in all and shared out
+/// between the folders — what goes with the person's words when they ask from this window
+/// (client::ask). Names only, never contents; nothing denied is among them.
+pub fn names(roots: &Roots, most: usize) -> Vec<PathBuf> {
+    let share = most / roots.list().len().max(1);
+    roots.list().iter().flat_map(|r| {
+        let mut found = Vec::new();
+        list_files(r, 0, share.max(1), &mut found);
+        found
+    }).take(most).collect()
+}
+
+fn list_files(dir: &Path, depth: usize, most: usize, found: &mut Vec<PathBuf>) {
+    if depth > MAX_DEPTH || found.len() >= most {
+        return;
+    }
+    let Ok(rd) = fs::read_dir(dir) else { return };
+    let mut inside = Vec::new();
+    for e in rd.flatten() {
+        let p = e.path();
+        let name = e.file_name();
+        if name == UNDO_DIR || name.to_string_lossy().starts_with('.') || crate::denylist::denied(&p).is_some() {
+            continue;
+        }
+        let Ok(ft) = e.file_type() else { continue };
+        if ft.is_dir() {
+            inside.push(p);
+        } else if ft.is_file() {
+            found.push(p);
+            if found.len() >= most {
+                return;
+            }
+        }
+    }
+    for d in inside {
+        list_files(&d, depth + 1, most, found);
+    }
+}
+
 /// One line of the undo manifest: how to put one change back.
 #[derive(Debug, Clone, PartialEq, Eq)]
 enum UndoStep {

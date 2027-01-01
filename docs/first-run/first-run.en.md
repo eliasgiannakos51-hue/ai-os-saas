@@ -1,6 +1,6 @@
 # The first run — en
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **631 strings**. The whole product is 8348, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **653 strings**. The whole product is 8407, which is why this file exists.
 
 **Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 387 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
@@ -2096,7 +2096,7 @@ See credit history
 
 Try again
 
-## Tier 3 — Further in — only if you have time (219)
+## Tier 3 — Further in — only if you have time (241)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3200,3 +3200,113 @@ Search {module}...
 
 
 ({step}/{total})
+
+**`dashboard.chat.blocks.again`**
+
+
+Try again
+
+**`dashboard.chat.blocks.broken`**
+
+
+This drawing did not come out right. Ask for it again.
+
+**`dashboard.chat.blocks.done`**
+
+
+{done} of {all} done
+
+**`dashboard.chat.blocks.drawing`**
+
+
+Drawing it…
+
+**`dashboard.chat.blocks.fewer`**
+
+
+Fewer servings
+
+**`dashboard.chat.blocks.finish`**
+
+
+See the result
+
+**`dashboard.chat.blocks.minutes`**
+
+
+{count, plural, one {# minute} other {# minutes}}
+
+**`dashboard.chat.blocks.more`**
+
+
+More servings
+
+**`dashboard.chat.blocks.next`**
+
+
+Next
+
+**`dashboard.chat.blocks.people`**
+
+
+{count, plural, one {# serving} other {# servings}}
+
+**`dashboard.chat.blocks.question`**
+
+
+Question {at} of {all}
+
+**`dashboard.chat.blocks.right`**
+
+
+Correct.
+
+**`dashboard.chat.blocks.score`**
+
+
+You got {right} of {all} right.
+
+**`dashboard.chat.blocks.servings`**
+
+
+Servings
+
+**`dashboard.chat.blocks.wrong`**
+
+
+Not this one.
+
+**`dashboard.chat.keep.document`**
+
+
+Document
+
+**`dashboard.chat.keep.failed`**
+
+
+It was not kept. Try again.
+
+**`dashboard.chat.keep.label`**
+
+
+Keep it as
+
+**`dashboard.chat.keep.open`**
+
+
+Open: {name}
+
+**`dashboard.chat.keep.sheet`**
+
+
+Sheet
+
+**`dashboard.chat.keep.slides`**
+
+
+Slides
+
+**`dashboard.chat.keep.tooMany`**
+
+
+That is a lot in one hour. Try again in a little while.

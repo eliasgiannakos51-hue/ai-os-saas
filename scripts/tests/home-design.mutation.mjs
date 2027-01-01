@@ -87,8 +87,8 @@ const MUTANTS = [
   {
     name: "the mode moves into the cached prefix",
     file: ROUTE,
-    from: "      : buildSystemPrompt(personaName);",
-    to: "      : buildSystemPrompt(personaName) + workModeInstruction(workMode);",
+    from: ": buildSystemPrompt(personaName)) +",
+    to: ": buildSystemPrompt(personaName)) + workModeInstruction(workMode) +",
     expect: "adds it at the END of the prompt",
   },
   {

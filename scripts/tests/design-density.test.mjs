@@ -310,7 +310,10 @@ console.log("\n== 2. the lines ==");
 // docs/design/approved/11-Document.png, 04-Analyze.png, 05-DeepResearch.png,
 // 13-Posts.png and 12-Slides.png), drawn as they are there: a hairline between
 // the rows of a table, the sources, the networks of a plan and the versions.
-ok(`border utilities (${r.counts.borders}), ceiling 775`, r.counts.borders <= 775);
+// 775 -> 780: the drawings of a Chat answer (2027-01-01, src/components/chat/answer-block.tsx):
+// the boxes of a flow, the rail of a timeline and of a hierarchy, the choices of a quiz and the
+// circle that is ticked. Its tables and buttons were drawn with a surface instead, or it was 791.
+ok(`border utilities (${r.counts.borders}), ceiling 780`, r.counts.borders <= 780);
 // 6 -> 7 WITH THE BORDER COUNT UNMOVED, which is the only shape of this
 // trade worth allowing. /dashboard/ai-memory is a list of remembered
 // facts, forty of them on a talkative account. Written the ordinary way —

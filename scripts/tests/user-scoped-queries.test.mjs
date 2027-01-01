@@ -268,6 +268,8 @@ console.log("\n== the OTHER shape: functions scoped by the CALLER'S client ==");
       "The same lookup as the poll route: the desktop app has no session, the device is found by the SHA-256 of its own token, and the command that follows is matched by id AND that device's id.",
     "authenticateDevice@src/app/api/iowork/device/make/route.ts":
       "The same lookup as the poll route: the desktop app has no session, the device is found by the SHA-256 of its own token, and the command that follows is matched by id AND that device's id.",
+    "authenticateDevice@src/app/api/iowork/device/ask/route.ts":
+      "The same lookup as the poll route: the desktop app has no session, the device is found by the SHA-256 of its own token, and the one row written carries that device's id and its own account's.",
     "authenticateDevice@src/app/api/iowork/device/research/route.ts":
       "The same lookup as the poll route: the desktop app has no session, the device is found by the SHA-256 of its own token, and the command that follows is matched by id AND that device's id.",
     "authenticateDevice@src/app/api/iowork/device/result/route.ts":

@@ -101,7 +101,7 @@ console.log("\n== 3. the switch ==");
 const flags = code("src/lib/flags/flags.ts");
 check('"chat-charts" is declared as a switch', /\n  "chat-charts": "/.test(flags));
 const route = stripComments(code("src/app/api/chat/route.ts"));
-check("the route reads it", /const chatChartsOn = await isFeatureOn\("chat-charts", user\);/.test(route));
+check("the route reads it", /const chatChartsOn = chatStageOn \|\| \(await isFeatureOn\("chat-charts", user\)\);/.test(route));
 check("...and a \"data\" attachment is refused with the switch off", /!chatChartsOn && readAttachments\.list\.some\(\(a\) => a\.kind === "data"\)/.test(route));
 
 console.log("\n== 4. the wiring (comments stripped) ==");

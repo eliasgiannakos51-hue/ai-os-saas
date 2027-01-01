@@ -178,7 +178,7 @@ console.log("\n== 3. the route ==");
 // ---------------------------------------------------------------------
 const route = code("src/app/api/chat/route.ts");
 check('"chat-attachments" is declared as a switch', /\n  "chat-attachments": "/.test(code("src/lib/flags/flags.ts")));
-check("the route reads it", /const attachmentsOn = await isFeatureOn\("chat-attachments", user\);/.test(route));
+check("the route reads it", /const chatStageOn = await isFeatureOn\("chat-stage", user\);\s*const attachmentsOn = chatStageOn \|\| \(await isFeatureOn\("chat-attachments", user\)\);/.test(route));
 check("with it off, attachments in a request are refused (400)",
   /if \(\s*!readAttachments\.ok \|\|\s*\(!attachmentsOn && readAttachments\.list\.length > 0\) \|\|[\s\S]{0,120}\) \{\s*return NextResponse\.json\(\s*\{ ok: false, reason: "bad_attachments"[\s\S]{0,80}\{ status: 400 \}/.test(route));
 const notReady = route.indexOf('reason: "attachment_not_ready"');
@@ -217,7 +217,7 @@ check("a message that carries a file is never answered by a help article",
 // questions carried a file (found 2026-10-09 by the check of the report
 // above): its files go to the model with it, so it is about them too.
 check("...nor a follow-up in a conversation whose earlier questions carried one",
-  /articleMatch &&\s*conversationId &&\s*\(await isFeatureOn\("chat-attachments", user\)\) &&\s*\(await conversationCarriesFiles\(supabase, conversationId\)\)\s*\?\s*null\s*:\s*articleMatch;/.test(route) &&
+  /articleMatch &&\s*conversationId &&\s*\(\(await isFeatureOn\("chat-attachments", user\)\) \|\| \(await isFeatureOn\("chat-stage", user\)\)\) &&\s*\(await conversationCarriesFiles\(supabase, conversationId\)\)\s*\?\s*null\s*:\s*articleMatch;/.test(route) &&
   /\.eq\("conversation_id", conversationId\)\s*\.eq\("role", "user"\)\s*\.not\("attachments", "is", null\)\s*\.limit\(1\);\s*if \(error\) return false;\s*return \(data \?\? \[\]\)\.length > 0;/.test(code("src/lib/chat/attachments.ts")));
 check("...and its opening question is not checked for clarity without the file",
   /history\.length === 0 && !isFreeMessage && !skipClarification && currentAttachments\.length === 0\)/.test(route));
@@ -227,14 +227,14 @@ check("out of credits, the route says so in a flag the screen reads",
 // ---------------------------------------------------------------------
 console.log("\n== 4. the screen ==");
 // ---------------------------------------------------------------------
-check("the Chat page reads the switch", /attachments=\{await isFeatureOn\("chat-attachments", user\)\}/.test(code("src/app/dashboard/chat/page.tsx")));
+check("the Chat page reads the switch", /attachments=\{stage \|\| \(await isFeatureOn\("chat-attachments", user\)\)\}/.test(code("src/app/dashboard/chat/page.tsx")));
 const composer = code("src/components/chat/chat-composer.tsx");
 check("the «+» is drawn only when the screen passes `attach`", /\{attach && \(\s*<>\s*<button[\s\S]{0,300}data-testid="composer-attach"/.test(composer));
 check("...a chosen, pasted or dropped file goes the same way", /onPaste=\{attach \? handlePaste : undefined\}/.test(composer) && /onDrop=\{attach \? handleDrop : undefined\}/.test(composer) && (composer.match(/takeFiles\(/g) ?? []).length === 4);
-check("send waits while a file is being read", /if \(!text \|\| holdSend\) return;/.test(composer) && /disabled=\{sending \|\| holdSend \|\| !input\.trim\(\)\}/.test(composer));
+check("send waits while a file is being read", /if \(!text \|\| holdSend\) return;/.test(composer) && /disabled=\{sending \|\| settling \|\| holdSend \|\| \(!input\.trim\(\) && !talking\)\}/.test(composer));
 const ws = code("src/components/chat/chat-workspace.tsx");
 check("the workspace gives the composer the «+», the tray and the wait, behind the switch",
-  /attach=\{attachments \? \{ accept: CHAT_ACCEPT, label: t\("attach\.label"\), onFiles: attach\.add \} : undefined\}/.test(ws) && /holdSend=\{attachments && attach\.hold\}/.test(ws));
+  /attach=\{attachments \? \{ accept: stage \? CHAT_ACCEPT_ALL : CHAT_ACCEPT, label: stage \? t\("attach\.labelAll"\) : t\("attach\.label"\), onFiles: attach\.add \} : undefined\}/.test(ws) && /holdSend=\{attachments && attach\.hold\}/.test(ws));
 check("the images go up at send, and a failure sends nothing", /const prepared = await attach\.prepare\(\);\s*if \(!prepared\.ok\) \{\s*setSending\(false\);\s*setError\(prepared\.error\);/.test(ws));
 check("the request carries them", /\.\.\.\(carried \? \{ attachments: carried\.attachments \} : \{\}\),\s*\}\),/.test(ws));
 check("a refused message's images are removed, and the refusal said",

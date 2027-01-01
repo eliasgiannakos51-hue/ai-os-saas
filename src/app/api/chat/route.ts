@@ -3,6 +3,7 @@ import { withGreekKeyboardNote } from "@/lib/text/greek-keyboard";
 import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
 import { logApiError } from "@/lib/log-error";
+import { ANSWER_BLOCKS_INSTRUCTION } from "@/lib/chat/answer-blocks";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { readChatAttachments, parseStoredAttachments, conversationAttachments } from "@/lib/chat/attachment-types";
 import { loadAttachmentContent, attachmentInputChars, isMissingColumn, conversationCarriesFiles } from "@/lib/chat/attachments";
@@ -452,7 +453,7 @@ export async function POST(request: Request) {
     const cannedMatch =
       articleMatch &&
       conversationId &&
-      (await isFeatureOn("chat-attachments", user)) &&
+      ((await isFeatureOn("chat-attachments", user)) || (await isFeatureOn("chat-stage", user))) &&
       (await conversationCarriesFiles(supabase, conversationId))
         ? null
         : articleMatch;
@@ -512,13 +513,15 @@ export async function POST(request: Request) {
     // PDFS AND IMAGES, AND WHICH MEMORIES AN ANSWER USED (MASTER 16,
     // package 9), behind the switch "chat-attachments". With it off,
     // attachments in a request are refused and nothing below changes.
-    const attachmentsOn = await isFeatureOn("chat-attachments", user);
+    // "chat-stage" brings files and charts with it: one switch for the whole Chat.
+    const chatStageOn = await isFeatureOn("chat-stage", user);
+    const attachmentsOn = chatStageOn || (await isFeatureOn("chat-attachments", user));
     // A CHART UNDER THE ANSWER (the owner's «30. CHAT: ΓΡΑΦΗΜΑΤΑ...»,
     // 2026-10-31, Κομμάτι 1), behind its own switch "chat-charts" so it
     // can ship closed even once "chat-attachments" is open to everyone. A
     // "data" attachment needs both switches on: it is an attachment kind
     // (chat-attachments's own gate below) that only this feature reads.
-    const chatChartsOn = await isFeatureOn("chat-charts", user);
+    const chatChartsOn = chatStageOn || (await isFeatureOn("chat-charts", user));
     // THE BUSINESS'S NETWORK (the 2026-11-07 market round, docs/QUEUE.md
     // "ΤΟ MOAT"), behind its own switch "business-contact-memory" so it
     // can ship closed independently of chat memory's own always-on
@@ -775,9 +778,12 @@ export async function POST(request: Request) {
     // for everyone below Ultimate, so the overwhelming majority of
     // accounts share one cache entry. A custom persona simply gets its
     // own; it does not break anything, it just caches per-name.
-    const systemStaticPrefix = mentorMode
-      ? buildMentorSystemPrompt(personaName)
-      : buildSystemPrompt(personaName);
+    // The drawings an answer may have (lib/chat/answer-blocks.ts) are the same
+    // words for everybody, so they stay inside the cached half. An answer that
+    // is going to be said aloud (the Assistant) is never given them.
+    const systemStaticPrefix =
+      (mentorMode ? buildMentorSystemPrompt(personaName) : buildSystemPrompt(personaName)) +
+      (chatStageOn && !assistantVoice ? ANSWER_BLOCKS_INSTRUCTION : "");
     // THREE TIERS NOW, not two, and the middle one is where the money is.
     //
     // Measured with scripts/measure-context.mjs: of everything a chat

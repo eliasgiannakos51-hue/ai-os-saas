@@ -277,7 +277,10 @@ const justifiedRoutes = routes.filter((f) => SERVICE_ROLE_DECLARED.test(readFile
 // deleted only with the visitor key that wrote it (SHA-256 lookup, like
 // the iowork device token). api/apps/[id]/publish and api/apps/[id]/visitors
 // are NOT in this count: they read the session and are scoped to its user.
-check(`exemptions are few and declared (${justifiedRoutes.length})`, justifiedRoutes.length <= 16);
+// 16 -> 17 on 2027-01-01, for api/iowork/device/ask: the same desktop app and
+// device token. The one row it writes is that device's and its own account's,
+// and nothing of it runs without a press on that computer. token-auth, like make.
+check(`exemptions are few and declared (${justifiedRoutes.length})`, justifiedRoutes.length <= 17);
 for (const file of justifiedRoutes) {
   const src = readFileSync(file, "utf8");
   const reason = src.match(SERVICE_ROLE_DECLARED)?.[1];

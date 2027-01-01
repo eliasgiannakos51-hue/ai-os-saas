@@ -49,6 +49,9 @@ export async function GET() {
         transcribe: creditsPerVoiceMinute("transcribe", config, margin),
         speak: creditsPerVoiceMinute("speak", config, margin),
       },
+      // WRITTEN WHILE IT IS SAID (docs/MASTER.md 13.1), behind "chat-stage":
+      // every field's microphone writes into the field itself (components/voice/voice-dictation.tsx).
+      dictation: await isFeatureOn("chat-stage", user),
       // THE LIVE CONVERSATION (FS1): offered only where the switch
       // "voice-live" is open to this account AND the one key it needs is
       // set, so «Μίλα» never opens a screen that cannot connect.

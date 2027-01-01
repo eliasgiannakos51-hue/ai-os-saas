@@ -3,6 +3,8 @@
 import { useLocale, useTranslations } from "next-intl";
 import { AudioLines } from "lucide-react";
 import { formatNumber } from "@/lib/format-number";
+import { ReadingVoice } from "@/components/settings/reading-voice";
+import { SPOKEN_CHARS_PER_MINUTE } from "@/lib/voice/voice-pricing";
 import { useVoiceAvailability } from "@/components/voice/voice-availability";
 
 /**
@@ -133,6 +135,8 @@ export function VoiceSettings() {
                   : t("transcribeNotConfigured")}
             </p>
           ) : null}
+
+          {v.dictation && v.speakAvailable && v.hasMinutes ? <ReadingVoice credits={Math.max(1, Math.ceil((60 / SPOKEN_CHARS_PER_MINUTE) * v.creditsPerMinute.speak))} /> : null}
 
           {/* The privacy sentence belongs where somebody goes looking for
               it, not only in a dialog they saw once. */}

@@ -146,7 +146,7 @@ for (const f of users) {
   // two inputs, shown only while one piece is selected, and only there.
   const boardFields = f.endsWith("whiteboard/whiteboard-shell.tsx") ? /<input value=\{one\.text\}[^\n]*?data-testid="whiteboard-(?:arrow-)?text" \/>/g : null;
   const typed = formulaBar ? src.replace(formulaBar, "") : learnFields ? src.replace(learnFields, "") : boardFields ? src.replace(boardFields, "") : src;
-  check(`${f}: nothing to type into but the shell's field`, !/<textarea\b|<input\b(?![^>]*type="(?:checkbox|radio|file|number)")/.test(typed));
+  check(`${f}: nothing to type into but the shell's field`, !/<textarea\b|<input\b(?![^>]*type="(?:checkbox|radio|file|number|range)")/.test(typed));
   check(`${f}: no steps on top, no box of limits`, !/<StepFlow\b|_LIMITS\.map\(/.test(src));
   check(`${f}: imports no page component, so the old page is not drawn behind it`, !/from "@\/components\/[^"]+-workspace"/.test(src));
 }

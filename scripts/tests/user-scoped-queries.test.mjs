@@ -44,6 +44,10 @@ function check(name, cond, detail) {
 // EVERY ENTRY IS A CLAIM SOMEBODY CAN CHECK. "It is fine" is not a reason.
 const ALLOWED = new Map([
   [
+    "src/lib/images/brand-kit.ts::logoUrl",
+    "Reads no table: it signs one Storage address, and the address IS the owner — logoPath(userId) begins with the caller's own folder, which the routes take from getUser() and never from the request.",
+  ],
+  [
     "src/lib/account/erase-storage.ts::listUserFiles",
     "Queries no table. The userId is the storage FOLDER the listing is " +
       "confined to (`<userId>/` in each bucket), refused unless it is a " +

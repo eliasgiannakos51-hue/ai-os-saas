@@ -4,7 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { brandOf, logoPath, logoUrl } from "@/lib/images/brand-kit";
-import { refuse, removePictures } from "@/lib/images/image-access";
+import { refuse } from "@/lib/images/image-access";
 import { IMAGE_BUCKET } from "@/lib/images/image-studio";
 import { logApiError } from "@/lib/log-error";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -52,5 +52,8 @@ export async function POST(request: Request) {
 export async function DELETE() {
   const me = await who();
   if (me.refused) return me.refused;
-  return (await removePictures([logoPath(me.user.id)])) ? NextResponse.json({ ok: true }) : refuse("delete_failed", 502);
+  const { error } = await createAdminClient().storage.from(IMAGE_BUCKET).remove([logoPath(me.user.id)]);
+  if (!error) return NextResponse.json({ ok: true });
+  logApiError("/api/images/brand", error, { stage: "remove" });
+  return refuse("delete_failed", 502);
 }

@@ -112,6 +112,8 @@ export const EditorShell = forwardRef<ChatComposerHandle, Props>(function Editor
   const lastSaid = [...turns].reverse().find((turn) => turn.role === "tool" && turn.text)?.text ?? null;
   const panel = work?.panel ?? null;
   const primary = work?.primary ?? null;
+  // THE CONVERSATION BESIDE THE WORK (20-Coding.png), on a computer: three places of one grid, the same tree.
+  const beside = Boolean(work?.beside);
 
   const thread = (
     <ol className="chat-measure space-y-4">
@@ -343,14 +345,19 @@ export const EditorShell = forwardRef<ChatComposerHandle, Props>(function Editor
             </div>
           )}
 
-          <div className="relative flex min-h-0 flex-1 flex-col">
+          <div className={`relative flex min-h-0 flex-1 flex-col ${beside ? "lg:grid lg:grid-cols-[minmax(20rem,42%)_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)_auto]" : ""}`}>
+            {beside && (
+              <div data-testid="tool-shell-thread" className={`min-h-0 flex-1 overflow-y-auto px-4 py-4 sm:px-6 lg:col-start-1 lg:row-start-1 ${phoneView === "chat" ? "" : "max-lg:hidden"}`}>
+                {thread}
+              </div>
+            )}
             {work ? (
-              <div className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden ${phoneView === "chat" ? "max-lg:hidden" : ""}`}>
+              <div className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-y-auto lg:flex-row lg:overflow-hidden ${phoneView === "chat" ? "max-lg:hidden" : ""} ${beside ? "lg:col-start-2 lg:row-span-2 lg:row-start-1" : ""}`}>
                 {/* THE STAGE (`.stage`, `.canvas`): the full width, on the
                     work surface, 140px of room under the work for the
                     field that floats over it. */}
                 <div data-testid="editor-stage" className="min-w-0 flex-1 bg-workspace lg:overflow-y-auto">
-                  <div className="mx-auto flex min-h-full w-full flex-col px-4 pb-6 pt-5 sm:px-8 lg:pb-[140px] lg:pt-7">{work.body}</div>
+                  <div className={`mx-auto flex min-h-full w-full flex-col px-4 pb-6 pt-5 sm:px-8 lg:pt-7 ${beside ? "" : "lg:pb-[140px]"}`}>{work.body}</div>
                 </div>
                 {/* THE PANEL (`.insp`, 288px): the tool's settings while it
                     works, the price box at its foot. On a phone, under the
@@ -399,7 +406,7 @@ export const EditorShell = forwardRef<ChatComposerHandle, Props>(function Editor
                 )}
               </div>
             )}
-            {work && phoneView === "chat" && (
+            {work && !beside && phoneView === "chat" && (
               <div data-testid="tool-shell-thread" className="min-h-0 flex-1 overflow-y-auto px-4 py-4 lg:hidden">
                 {thread}
               </div>
@@ -412,7 +419,9 @@ export const EditorShell = forwardRef<ChatComposerHandle, Props>(function Editor
             <div
               data-testid={work ? "editor-float" : "editor-dock"}
               className={
-                work
+                beside
+                  ? "flex shrink-0 flex-col items-center gap-2 px-4 pb-3 pt-2 lg:col-start-1 lg:row-start-2 lg:px-6 lg:pb-[22px]"
+                  : work
                   ? `flex shrink-0 flex-col items-center gap-2 px-4 pb-3 pt-2 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-0 lg:z-10 lg:px-6 lg:pb-[22px] lg:pt-0 ${panel ? "lg:end-72" : ""}`
                   : "flex shrink-0 flex-col items-center px-4 pb-4 sm:px-6 sm:pb-6"
               }
@@ -422,7 +431,7 @@ export const EditorShell = forwardRef<ChatComposerHandle, Props>(function Editor
                   <PrimaryButton primary={primary} where="phone" />
                 </div>
               )}
-              {work && lastSaid && (
+              {work && !beside && lastSaid && (
                 <div data-testid="editor-note" className="editor-note pointer-events-auto hidden lg:flex">
                   <Earth variant="small" px={18} />
                   <span data-testid="editor-note-text" className="min-w-0 flex-1 truncate">
@@ -444,7 +453,7 @@ export const EditorShell = forwardRef<ChatComposerHandle, Props>(function Editor
               )}
               {/* With nothing said back yet, the conversation (what was
                   asked) is still one press away. */}
-              {work && !lastSaid && turns.length > 0 && (
+              {work && !beside && !lastSaid && turns.length > 0 && (
                 <button
                   ref={chatLink}
                   type="button"

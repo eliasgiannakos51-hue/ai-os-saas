@@ -21,7 +21,7 @@ import { FOLDER_UPLOAD_MAX_FILES, readUploadedFolder } from "@/lib/coding/folder
 import { POWER_LEVELS, modelForPower, type PowerLevel } from "@/lib/coding/power";
 import { useFormatRelativeTime } from "@/lib/use-relative-time";
 import { GitHubConnect, type GitHubSelection } from "@/components/coding/github-connect";
-import type { GitHubPrResult } from "@/lib/github/types";
+import type { GitHubFileContent, GitHubPrResult } from "@/lib/github/types";
 import { WorkController, stopWork } from "@/lib/work/client";
 
 export type CodeSession = {
@@ -178,11 +178,12 @@ export function CodingWorkspace({ sessions, initialTask, isAdmin = false, github
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ repo: github.repo, branch: github.branch, path, mode: "read" }),
     });
-    const body = (await res.json().catch(() => null)) as { ok?: boolean; content?: string; encoding?: string } | null;
-    if (body?.ok && typeof body.content === "string") {
+    // The route sends lib/github/types.ts's GitHubFileContent under `file`.
+    const body = (await res.json().catch(() => null)) as { ok?: boolean; file?: GitHubFileContent } | null;
+    if (body?.ok && body.file) {
       pushUndo();
-      const language = languageFromPath(path, body.content);
-      setCode({ files: [{ path, content: body.content, language }], activeIndex: 0, isEdit: false, priorContent: null });
+      const language = languageFromPath(path, body.file.content);
+      setCode({ files: [{ path, content: body.file.content, language }], activeIndex: 0, isEdit: false, priorContent: null });
     }
   }
 
@@ -833,7 +834,7 @@ export function CodingWorkspace({ sessions, initialTask, isAdmin = false, github
                 </div>
               ) : (
                 <div className="min-h-0 flex-1 overflow-y-auto py-1">
-                  {fileTree.filter((f) => f.type === "blob").map((f) => (
+                  {fileTree.filter((f) => f.type === "file").map((f) => (
                     <button
                       key={f.path}
                       type="button"

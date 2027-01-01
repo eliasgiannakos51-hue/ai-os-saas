@@ -718,6 +718,16 @@ export const ACTION_PROFILES = {
     baseOutputChars: 1500,
     outputCharsPerInputChar: 2,
   },
+  // A change over a project's files (api/coding/change, the switch
+  // "coding-stage"). The caller counts the system prompt and every file it
+  // sends into inputChars. What comes back is pieces to replace and not
+  // whole files, so it hardly grows with what was sent.
+  codeChange: {
+    systemPromptTokens: 400,
+    auxiliaryCalls: [],
+    baseOutputChars: 4000,
+    outputCharsPerInputChar: 0.03,
+  },
   // One presentation deck (api/presentations/generate) — V5 #21. One
   // forced-tool call that returns every slide; no auxiliary call, because
   // the deck's own first slide restates the brief and the person sees the

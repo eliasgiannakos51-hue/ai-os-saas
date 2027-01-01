@@ -4,6 +4,9 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { pageTitle } from "@/lib/page-title";
 import { MODULE_TITLE_KEYS } from "@/lib/search/module-title-keys";
+import { CodingStage } from "@/components/coding/coding-stage";
+import { projectSystem } from "@/lib/coding/project";
+import { isFeatureOn } from "@/lib/flags/flags";
 import { CodingWorkspace, type CodeSession } from "@/components/coding/coding-workspace";
 import { readExampleParam } from "@/lib/overview/first-screen-examples";
 import { isAdminEmail } from "@/lib/auth/admin-emails";
@@ -62,6 +65,21 @@ export default async function CodingPage(
     createdAt: String(row.created_at ?? ""),
     updatedAt: String(row.updated_at ?? row.created_at ?? ""),
   }));
+
+  // THE APPROVED SCREEN (docs/design/approved/20-Coding.png), for whoever the switch is open to.
+  if (await isFeatureOn("coding-stage", user)) {
+    return (
+      <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
+        <CodingStage
+          sessions={sessions}
+          initialTask={readExampleParam(searchParams.brief)}
+          isAdmin={isAdminEmail(user.email)}
+          githubConfigured={githubAppConfigured()}
+          systemChars={projectSystem("English").length}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">

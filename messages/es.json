@@ -11225,5 +11225,62 @@
       "says": "{name}: aquí {was}, en tu perfil {now}",
       "title": "Antes de publicarlo"
     }
+  },
+  "clientLink": {
+    "page": {
+      "how": "Pulsa «Comentario» debajo de lo que quieras cambiar. No necesitas cuenta, y los comentarios los ve cualquiera que tenga este enlace.",
+      "kinds": {
+        "document": "Documento",
+        "slides": "Presentación",
+        "posts": "Publicaciones",
+        "image": "Imágenes"
+      },
+      "part": "Parte {n}",
+      "picture": "Imagen {n}",
+      "postPicture": "La imagen para {name}",
+      "write": "Comentario",
+      "writeOn": "Comentario sobre: {part}",
+      "name": "Tu nombre",
+      "words": "¿Qué quieres cambiar?",
+      "send": "Enviar el comentario",
+      "close": "Cancelar",
+      "done": "hecho",
+      "whole": "Sobre el conjunto",
+      "approve": "Lo apruebo",
+      "approved": "Aprobado por {who}, {when}",
+      "errors": {
+        "name": "Escribe tu nombre, para que sepan quién lo dice.",
+        "words": "Escribe primero el comentario.",
+        "many": "Hay demasiados comentarios. Inténtalo más tarde.",
+        "changed": "Ha cambiado mientras lo tenías abierto. Vuelve a abrir la página y míralo antes de aprobarlo.",
+        "gone": "Este enlace ya no se abre.",
+        "failed": "No se ha enviado. Lo que escribiste sigue aquí: inténtalo de nuevo."
+      },
+      "madeWith": "Hecho con Ionexa"
+    },
+    "menu": {
+      "title": "Para el cliente",
+      "titleWaiting": "Para el cliente: {count, plural, one {# comentario espera} other {# comentarios esperan}}",
+      "why": "Un enlace que se abre sin cuenta. Tu cliente comenta cada parte o pulsa «Lo apruebo». Siempre ve lo que tienes ahora.",
+      "make": "Crear el enlace",
+      "copy": "Copiar",
+      "open": "Verlo como el cliente",
+      "empty": "Aún no hay comentarios. La campana te avisará.",
+      "on": "Sobre: {part}",
+      "use": "Hacer el cambio",
+      "done": "Hecho",
+      "reopen": "Volver a abrirlo",
+      "approved": "Aprobado por {who}, {when}",
+      "changedSince": "Cambió después de aprobarse, por eso se pide de nuevo.",
+      "remove": "Eliminar el enlace",
+      "removeSure": "Pulsa otra vez: se borran también los comentarios",
+      "loading": "Leyendo los comentarios…",
+      "failed": "No ha funcionado. Inténtalo de nuevo.",
+      "notYet": "Aún no está listo: falta un paso en la base de datos."
+    },
+    "bell": {
+      "comment": "Comentario de un cliente: {who}",
+      "approved": "Aprobado: {who}"
+    }
   }
 }

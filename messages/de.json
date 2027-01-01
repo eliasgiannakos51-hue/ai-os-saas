@@ -11225,5 +11225,62 @@
       "says": "{name}: hier {was}, in deinem Profil {now}",
       "title": "Bevor du es veröffentlichst"
     }
+  },
+  "clientLink": {
+    "page": {
+      "how": "Drück unter allem, was sich ändern soll, auf „Kommentar“. Du brauchst kein Konto. Wer diesen Link hat, sieht die Kommentare.",
+      "kinds": {
+        "document": "Dokument",
+        "slides": "Präsentation",
+        "posts": "Beiträge",
+        "image": "Bilder"
+      },
+      "part": "Teil {n}",
+      "picture": "Bild {n}",
+      "postPicture": "Das Bild für {name}",
+      "write": "Kommentar",
+      "writeOn": "Kommentar zu: {part}",
+      "name": "Dein Name",
+      "words": "Was soll sich ändern?",
+      "send": "Kommentar senden",
+      "close": "Abbrechen",
+      "done": "erledigt",
+      "whole": "Zum Ganzen",
+      "approve": "Ich gebe es frei",
+      "approved": "Freigegeben von {who}, {when}",
+      "errors": {
+        "name": "Schreib deinen Namen, damit klar ist, wer das sagt.",
+        "words": "Schreib zuerst den Kommentar.",
+        "many": "Es sind zu viele Kommentare. Versuch es später noch einmal.",
+        "changed": "Es hat sich geändert, während du es offen hattest. Lade die Seite neu und sieh es dir an, bevor du es freigibst.",
+        "gone": "Dieser Link öffnet sich nicht mehr.",
+        "failed": "Es wurde nicht gesendet. Dein Text ist noch hier: Versuch es noch einmal."
+      },
+      "madeWith": "Erstellt mit Ionexa"
+    },
+    "menu": {
+      "title": "Für den Kunden",
+      "titleWaiting": "Für den Kunden: {count, plural, one {# Kommentar wartet} other {# Kommentare warten}}",
+      "why": "Ein Link, der sich ohne Konto öffnet. Dein Kunde kommentiert jeden Teil oder drückt „Ich gebe es frei“. Er sieht immer den aktuellen Stand.",
+      "make": "Link erstellen",
+      "copy": "Kopieren",
+      "open": "So sieht es der Kunde",
+      "empty": "Noch keine Kommentare. Die Glocke meldet sich, wenn einer kommt.",
+      "on": "Zu: {part}",
+      "use": "Änderung machen",
+      "done": "Erledigt",
+      "reopen": "Wieder öffnen",
+      "approved": "Freigegeben von {who}, {when}",
+      "changedSince": "Es wurde nach der Freigabe geändert, deshalb wird erneut danach gefragt.",
+      "remove": "Link entfernen",
+      "removeSure": "Nochmal drücken: Die Kommentare gehen mit",
+      "loading": "Kommentare werden gelesen…",
+      "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+      "notYet": "Noch nicht bereit: In der Datenbank fehlt ein Schritt."
+    },
+    "bell": {
+      "comment": "Kommentar eines Kunden: {who}",
+      "approved": "Freigegeben: {who}"
+    }
   }
 }

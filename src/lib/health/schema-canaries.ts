@@ -932,6 +932,18 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
   },
   {
     kind: "table",
+    table: "client_links",
+    migration: "20270110000000_client_links.sql",
+    breaks: "«Στον πελάτη» in Document, Slides, Posts and Image says that it is not ready yet, and no /c/ address opens",
+  },
+  {
+    kind: "table",
+    table: "client_comments",
+    migration: "20270110000000_client_links.sql",
+    breaks: "a customer's comment is not kept and the page says that it was not sent",
+  },
+  {
+    kind: "table",
     table: "credit_returns",
     migration: "20270109000000_credit_returns.sql",
     breaks: "«Δεν μου κάνει» is offered beside what was spent and answers that it is not ready yet; nobody's credits go back",

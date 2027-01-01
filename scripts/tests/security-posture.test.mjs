@@ -567,6 +567,10 @@ for (const name of ["sitemap.ts", "robots.ts", "manifest.ts", "opengraph-image.t
 const NO_SESSION_BY_DESIGN = {
   "src/app/api/auth/login/route.ts": "creates the session; rate-limited per IP",
   "src/app/api/signup/route.ts": "creates the account; rate-limited",
+  "src/app/api/client-links/public/route.ts":
+    "a customer with no account comments on a result or approves it (docs/MASTER.md, Part 18 §5.9). The 32 random characters of its address are the permission (lib/client-link/store.ts, linkAt), asked with the owner's switch on every request; it writes one row of text under that link and reads nothing else of the account.",
+  "src/app/c/[token]/picture/route.ts":
+    "a picture of a customer's page, by its place in the result and never by a path. The same 32 characters let it in, the picture comes only from the folder of the link's own owner, and it stops with the link.",
   "src/app/api/app/[slug]/records/route.ts":
     "an app's public address (numbers 169 and 172, 2026-12-20): the caller is the app owner's customer and has no session by design. " +
     "The app is found by its public_slug and re-checked on every call (lib/apps/app-public-server.ts); rows are written only into a collection a customer FORM points at, " +

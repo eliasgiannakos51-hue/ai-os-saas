@@ -234,6 +234,8 @@ checkTrue(
 //               removes them is the filter that removes real ones.
 // ---------------------------------------------------------------------
 const DECLARED = {
+  "client-links": { bound: "limited", scope: "client_link", why: "makes the address of a customer's page, or takes it back: one row of the person's own, no model and nothing made. What is seen from here is the small logo and the pictures that the page itself serves (lib/client-link/store.ts), which this route never draws; sixty an hour" },
+  "client-links/public": { bound: "limited", scope: "client_comment_ip", why: "a customer with no account writes one comment or approves: a row of text and a line in its owner's bell, no model and nothing sent out. Thirty an hour from one place, sixty an hour on one link and two hundred on a link for good" },
   "business/card": { bound: "limited", scope: "business_card", why: "gives the card of a business its address or takes it back: one row of the person's own, no model and nothing made. What is seen from here is the small picture of the logo a visitor's page carries (lib/business/card.ts), which this route never draws; thirty an hour" },
   "checkout": { bound: "limited", scope: "checkout", why: "opens Stripe's own page and asks no model; what goes out is reached through lib/billing/problems.ts, which it asks only what is owed (openProblem) before it sells another plan" },
   "cron/billing-retries": { bound: "none", why: "cron, guarded by CRON_SECRET, acting once a day at ten in Greece; it asks the bank for at most two hundred invoices that are due, each try under its own key at Stripe (lib/billing/problems.ts retryDue), and the message it sends is one for each refusal. There is no model in it and no credits" },

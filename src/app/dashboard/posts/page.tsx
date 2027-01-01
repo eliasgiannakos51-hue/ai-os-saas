@@ -106,6 +106,7 @@ export default async function PostsPage(
         day={await postForDay(user.id)}
         unsplashConfigured={isUnsplashConfigured()}
         stage={await isFeatureOn("posts-stage", user)}
+        client={await isFeatureOn("client-link", user)}
       />
     </div>
   );

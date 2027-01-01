@@ -1542,6 +1542,20 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     cell: () => ({ type: "cross" }),
   },
   {
+    // A LINK FOR THE CUSTOMER (2027-01-01, docs/MASTER.md Part 18 §5.9): a result opened, commented and approved with no account. No model and no charge; a comment made a change is the tool's own edit, at its own price.
+    id: "clientLink",
+    group: "make",
+    minPlan: "free",
+    pages: [],
+    sidebar: [],
+    routes: ["client-links", "client-links/comments", "client-links/public"],
+    charges: false,
+    notSold: "Not sold and not reachable: the button is not drawn and the address answers 404 for anyone the switch 'client-link' is not open to, which starts with the owner and the test account.",
+    enforcedIn: "src/app/api/client-links/route.ts",
+    enforcedSymbol: 'if (!(await isFeatureOn("client-link", user)))',
+    cell: () => ({ type: "cross" }),
+  },
+  {
     // «ΔΕΝ ΜΟΥ ΚΑΝΕΙ» and where the credits went (2027-01-01, docs/MASTER.md Part 18 §2.1). Every plan has it: the limit is a tenth of the plan's own credits.
     id: "fairCredits",
     group: "see",

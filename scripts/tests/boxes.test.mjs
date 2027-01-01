@@ -128,7 +128,7 @@ const cards = read("src/components/presentations/deck-slides.tsx");
 const site = read("src/components/website-builder/website-shell.tsx");
 const shell = read("src/components/shell/tool-shell.tsx");
 check("Slides: each slide is pressed to choose it", /onClick=\{\(\) => onSelect\(index\)\}\s*aria-pressed=\{selected === index\}/.test(cards) && /selected=\{box\}/.test(slides));
-check("Slides: the change goes with the slide", /\.\.\.\(box === null \? \{\} : \{ slideIndex: box \}\)/.test(slides));
+check("Slides: the change goes with the slide", /change\(instruction: string, at: number \| null = box\)/.test(slides) && /\.\.\.\(at === null \? \{\} : \{ slideIndex: at \}\)/.test(slides));
 check("Slides: another deck opening forgets the chosen slide (on the approved screen its first one is open)", /const setOpen = \(next: Open \| null\) => \{[\s\S]{0,260}?setBox\(stage && next\?\.id \? 0 : null\);/.test(slides));
 check("Site: each part is pressed to choose it", /data-testid="site-box"[\s\S]{0,200}setBox\(chosen === i \? null : \{ siteId: current\.id, slug: pageSlug, index: i \}\)/.test(site));
 // The request is shared with the Site beside Chat (lib/website-builder/site-requests.ts).

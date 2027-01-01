@@ -84,6 +84,7 @@ export default async function ImagesPage(props: { searchParams: Promise<{ record
     return (
       <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
         <ImageStage
+          client={await isFeatureOn("client-link", user)}
           initialImages={images}
           initialOpenId={readRequestedId(searchParams.record)}
           prices={picturePrices(pictureKeys(), (usd) => imageCreditsOnAccount(usd, plan, packPriceEur))}

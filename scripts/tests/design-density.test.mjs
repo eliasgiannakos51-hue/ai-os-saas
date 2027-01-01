@@ -313,7 +313,9 @@ console.log("\n== 2. the lines ==");
 // 775 -> 780: the drawings of a Chat answer (2027-01-01, src/components/chat/answer-block.tsx):
 // the boxes of a flow, the rail of a timeline and of a hierarchy, the choices of a quiz and the
 // circle that is ticked. Its tables and buttons were drawn with a surface instead, or it was 791.
-ok(`border utilities (${r.counts.borders}), ceiling 780`, r.counts.borders <= 780);
+// 780 -> 781: the edge of the small panel «Στον πελάτη» (2027-01-01, src/components/client-link/client-link-menu.tsx),
+// which floats over the work as the versions menu beside it does. Its comments and the whole page a customer opens are surfaces.
+ok(`border utilities (${r.counts.borders}), ceiling 781`, r.counts.borders <= 781);
 // 6 -> 7 WITH THE BORDER COUNT UNMOVED, which is the only shape of this
 // trade worth allowing. /dashboard/ai-memory is a list of remembered
 // facts, forty of them on a talkative account. Written the ordinary way —

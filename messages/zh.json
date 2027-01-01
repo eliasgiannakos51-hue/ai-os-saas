@@ -11225,5 +11225,62 @@
       "says": "{name}：这里是 {was}，资料中是 {now}",
       "title": "发布之前"
     }
+  },
+  "clientLink": {
+    "page": {
+      "how": "在你想修改的地方下面点“评论”。无需账户，拥有此链接的人都能看到评论。",
+      "kinds": {
+        "document": "文档",
+        "slides": "演示文稿",
+        "posts": "帖子",
+        "image": "图片"
+      },
+      "part": "第 {n} 部分",
+      "picture": "图片 {n}",
+      "postPicture": "用于 {name} 的图片",
+      "write": "评论",
+      "writeOn": "评论：{part}",
+      "name": "你的名字",
+      "words": "你想改什么？",
+      "send": "发送评论",
+      "close": "取消",
+      "done": "已完成",
+      "whole": "关于整体",
+      "approve": "我批准",
+      "approved": "{who} 已批准，{when}",
+      "errors": {
+        "name": "请写下名字，让对方知道是谁说的。",
+        "words": "请先写下评论。",
+        "many": "评论过多，请稍后再试。",
+        "changed": "你打开期间内容有改动。请重新打开页面，看过之后再批准。",
+        "gone": "此链接已失效。",
+        "failed": "未发送。你写的内容还在，请重试。"
+      },
+      "madeWith": "由 Ionexa 制作"
+    },
+    "menu": {
+      "title": "给客户",
+      "titleWaiting": "给客户：{count, plural, other {有 # 条评论待处理}}",
+      "why": "无需账户即可打开的链接。客户可以对每个部分评论，或点“我批准”。他们看到的始终是当前内容。",
+      "make": "创建链接",
+      "copy": "复制",
+      "open": "以客户视角查看",
+      "empty": "暂无评论。收到时铃铛会提醒你。",
+      "on": "针对：{part}",
+      "use": "执行修改",
+      "done": "标为完成",
+      "reopen": "重新打开",
+      "approved": "{who} 已批准，{when}",
+      "changedSince": "批准后内容有改动，因此会再次请求批准。",
+      "remove": "删除链接",
+      "removeSure": "再点一次：评论也会一并删除",
+      "loading": "正在读取评论…",
+      "failed": "未成功，请重试。",
+      "notYet": "尚未就绪：数据库还缺少一个步骤。"
+    },
+    "bell": {
+      "comment": "客户评论：{who}",
+      "approved": "已批准：{who}"
+    }
   }
 }

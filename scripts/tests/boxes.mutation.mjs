@@ -123,7 +123,7 @@ const MUTANTS = [
   {
     name: "Slides: the change is sent without the slide",
     file: SLIDES,
-    from: "...(box === null ? {} : { slideIndex: box })",
+    from: "...(at === null ? {} : { slideIndex: at })",
     to: "...{}",
     expect: "the change goes with the slide",
   },

@@ -257,6 +257,11 @@ const OUTSIDE_EVERY_POPULATION = {
     why:
       "the affiliate share link. No session, because a share link is followed by somebody with no account yet. It touches NO database at all — deliberately never validating the code against affiliate_codes, because a route that answered differently for a real code would enumerate them one guess at a time — and its whole body reads a path segment, sets the REFERRAL_COOKIE and redirects to /signup. Nothing to own, nothing inserted, no model called, and the attribution happens later in auth/callback where a real user exists.",
   },
+  "src/app/c/[token]/picture/route.ts": {
+    has: ["bound:rate_limit"],
+    why:
+      "a picture of the page a customer opens with the address their baker or their designer sent them (docs/MASTER.md, Part 18 §5.9). There is no session to read, because the customer has no account; the 32 random characters are the permission, looked up first and asked with the owner's switch every time (lib/client-link/store.ts, linkAt). What is asked for is a place in the result (the third block, the second slide) and never a path, and the picture is read only from the folder of the link's own owner. Six hundred an hour from one place.",
+  },
   "src/app/preview/[token]/[[...page]]/route.ts": {
     has: ["bound:in_memory_window"],
     why:

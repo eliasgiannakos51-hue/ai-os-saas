@@ -84,6 +84,7 @@ export default async function DocumentsPage(props: { searchParams?: Promise<{ re
           translate={await isFeatureOn("translate", user)}
           initialText={readExampleParam(searchParams?.ask)}
           stage={await isFeatureOn("document-stage", user)}
+          client={await isFeatureOn("client-link", user)}
         />
       </div>
     );

@@ -11172,5 +11172,62 @@
       "says": "{name}: {was} here, {now} on your profile",
       "title": "Before you publish it"
     }
+  },
+  "clientLink": {
+    "page": {
+      "how": "Press “Comment” under anything you would like changed. You need no account, and anybody who has this link can see the comments.",
+      "kinds": {
+        "document": "Document",
+        "slides": "Presentation",
+        "posts": "Posts",
+        "image": "Pictures"
+      },
+      "part": "Part {n}",
+      "picture": "Picture {n}",
+      "postPicture": "The picture for {name}",
+      "write": "Comment",
+      "writeOn": "Comment on: {part}",
+      "name": "Your name",
+      "words": "What would you like changed?",
+      "send": "Send the comment",
+      "close": "Cancel",
+      "done": "done",
+      "whole": "About all of it",
+      "approve": "I approve it",
+      "approved": "Approved by {who}, {when}",
+      "errors": {
+        "name": "Write your name, so they know who is saying it.",
+        "words": "Write the comment first.",
+        "many": "There are too many comments. Try again later.",
+        "changed": "It changed while you had it open. Open the page again and look before you approve it.",
+        "gone": "This link no longer opens.",
+        "failed": "It was not sent. What you wrote is still here: try again."
+      },
+      "madeWith": "Made with Ionexa"
+    },
+    "menu": {
+      "title": "For the customer",
+      "titleWaiting": "For the customer: {count, plural, one {# comment is waiting} other {# comments are waiting}}",
+      "why": "A link that opens without an account. Your customer comments on each part, or presses “I approve it”. They always see what you have now.",
+      "make": "Make the link",
+      "copy": "Copy",
+      "open": "See it as they do",
+      "empty": "No comments yet. The bell will ring when one comes.",
+      "on": "On: {part}",
+      "use": "Make the change",
+      "done": "Done",
+      "reopen": "Open it again",
+      "approved": "Approved by {who}, {when}",
+      "changedSince": "It changed after it was approved, so approval is asked for again.",
+      "remove": "Remove the link",
+      "removeSure": "Press again: the comments go too",
+      "loading": "Reading the comments…",
+      "failed": "That did not work. Try again.",
+      "notYet": "It is not ready yet: a step in the database is missing."
+    },
+    "bell": {
+      "comment": "A customer’s comment: {who}",
+      "approved": "Approved: {who}"
+    }
   }
 }

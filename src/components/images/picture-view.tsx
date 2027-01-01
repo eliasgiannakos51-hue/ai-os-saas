@@ -4,6 +4,7 @@ import { forwardRef, useEffect, useImperativeHandle, useLayoutEffect, useRef, us
 import { useTranslations } from "next-intl";
 import { markAiMade } from "@/lib/images/ai-mark";
 import { drawLayers, linesOf, type Layer } from "@/lib/images/layers";
+import { loadPicture, pictureFont } from "@/lib/images/load-picture";
 
 /**
  * THE LARGE PICTURE of the approved Image screen (docs/design/approved/14-Image.png),
@@ -13,18 +14,7 @@ import { drawLayers, linesOf, type Layer } from "@/lib/images/layers";
  */
 export type PictureViewHandle = { /** The painted area, white on black; null when nothing is. */ mask: () => string | null; clear: () => void };
 
-export const pictureFont = () => getComputedStyle(document.body).fontFamily;
 const MASK_SIDE = 1024;
-
-export function loadPicture(url: string): Promise<HTMLImageElement> {
-  return new Promise((done, bad) => {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => done(img);
-    img.onerror = () => bad(new Error("picture"));
-    img.src = url;
-  });
-}
 
 /** The picture with its words and logo in it, at its own size, as a file marked as AI-made. */
 export async function withLayers(url: string, layers: readonly Layer[], logo: HTMLImageElement | null, png: boolean): Promise<Blob> {

@@ -11225,5 +11225,62 @@
       "says": "{name} : ici {was}, {now} dans ton profil",
       "title": "Avant de publier"
     }
+  },
+  "clientLink": {
+    "page": {
+      "how": "Appuie sur « Commentaire » sous ce que tu voudrais changer. Aucun compte n’est nécessaire, et les commentaires sont visibles par toute personne qui a ce lien.",
+      "kinds": {
+        "document": "Document",
+        "slides": "Présentation",
+        "posts": "Publications",
+        "image": "Images"
+      },
+      "part": "Partie {n}",
+      "picture": "Image {n}",
+      "postPicture": "L’image pour {name}",
+      "write": "Commentaire",
+      "writeOn": "Commentaire sur : {part}",
+      "name": "Ton nom",
+      "words": "Que voudrais-tu changer ?",
+      "send": "Envoyer le commentaire",
+      "close": "Annuler",
+      "done": "fait",
+      "whole": "Sur l’ensemble",
+      "approve": "Je valide",
+      "approved": "Validé par {who}, {when}",
+      "errors": {
+        "name": "Écris ton nom, pour qu’on sache qui parle.",
+        "words": "Écris d’abord le commentaire.",
+        "many": "Il y a trop de commentaires. Réessaie plus tard.",
+        "changed": "Cela a changé pendant que la page était ouverte. Recharge-la et regarde avant de valider.",
+        "gone": "Ce lien ne s’ouvre plus.",
+        "failed": "Ce n’est pas parti. Ton texte est toujours là : réessaie."
+      },
+      "madeWith": "Créé avec Ionexa"
+    },
+    "menu": {
+      "title": "Pour le client",
+      "titleWaiting": "Pour le client : {count, plural, one {# commentaire en attente} other {# commentaires en attente}}",
+      "why": "Un lien qui s’ouvre sans compte. Ton client commente chaque partie ou appuie sur « Je valide ». Il voit toujours la version actuelle.",
+      "make": "Créer le lien",
+      "copy": "Copier",
+      "open": "Voir comme le client",
+      "empty": "Aucun commentaire pour l’instant. La cloche te préviendra.",
+      "on": "Sur : {part}",
+      "use": "Faire le changement",
+      "done": "C’est fait",
+      "reopen": "Rouvrir",
+      "approved": "Validé par {who}, {when}",
+      "changedSince": "Il a changé après la validation, elle est donc demandée à nouveau.",
+      "remove": "Supprimer le lien",
+      "removeSure": "Appuie encore : les commentaires partent aussi",
+      "loading": "Lecture des commentaires…",
+      "failed": "Ça n’a pas marché. Réessaie.",
+      "notYet": "Pas encore prêt : il manque une étape dans la base de données."
+    },
+    "bell": {
+      "comment": "Commentaire d’un client : {who}",
+      "approved": "Validé : {who}"
+    }
   }
 }

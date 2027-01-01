@@ -32,7 +32,7 @@ export const PREVIEW_COLUMNS: Record<MyStuffKind, string> = {
   site: "html_content", slides: "slides", posts: "posts", document: "title, content", research: "topic, sections", analysis: "headers, rows, row_count",
   file: "filename, file_type, size_bytes, page_count, storage_path, extracted_text", chat: "id", coding: "output", finance: "description, type, amount", sales: "lead_name, score, next_steps",
   trading: "symbol, direction, result, pnl, notes", images: "variants", meetings: "title, summary, transcript, duration_seconds", apps: "title, definition",
-  video: "title, plan", films: "title, plan", avatars: "title, plan", audio: "title, plan", translation: "title, results", games: "title, description", sheets: "books",
+  video: "title, plan", films: "title, plan", avatars: "title, plan", audio: "title, plan", translation: "title, results", games: "title, description", sheets: "books", whiteboard: "title, content", dashboards: "title",
 };
 const PAPER_LINES = 16, PAPER_CHARS = 220, TOP_ROWS = 8, TOP_COLUMNS = 4;
 const asText = (v: unknown): string => (typeof v === "string" ? v : typeof v === "number" ? String(v) : "");
@@ -105,6 +105,8 @@ export function previewOf(kind: MyStuffKind, row: Record<string, unknown>): Show
     case "translation": return { preview: paperOf([titleLine(row.title), ...asList(Object.values(asRecord(row.results))[0]).slice(0, PAPER_LINES).map(plainLine)]), facts: [] };
     case "games": return { preview: paperOf([titleLine(row.title), ...paragraphs(row.description)]), facts: [] };
     case "sheets": return { preview: sheetCorner(row.books), facts: [] };
+    case "whiteboard": return { preview: paperOf([titleLine(row.title), ...asList(asRecord(row.content).items).map((i): PaperLine => ({ kind: "item", text: inShort(asRecord(i).text) })).filter((l) => l.text)]), facts: [] };
+    case "dashboards": return { preview: paperOf([titleLine(row.title)]), facts: [] };
     case "video": case "films": case "avatars": case "audio": {
       const plan = asRecord(row.plan), scenes = asList(plan.scenes).map(asRecord), lines = asList(plan.lines).map(asRecord);
       return { preview: paperOf([titleLine(row.title), ...scenes.map((s) => plainLine(asText(s.says) || asText(s.title))), ...lines.map((l) => plainLine(l.text))]), facts: factOf("scenes", scenes.length) };

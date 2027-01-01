@@ -46,6 +46,12 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // Dashboards from one's own data (2027-01-01): a contact is «contact» and finances are «finances» in French.
+  "fr:dashboardLive.columns.contact", "fr:dashboardLive.finance",
+  // Whiteboard and Dashboards in My Stuff (2027-01-01): the names of the tools, which are these in German.
+  "de:dashboard.myStuff.kinds.whiteboard", "de:dashboard.myStuff.kinds.dashboards",
+  // A strategy tried on the past (2027-01-01): a stop is called a stop, and a trade a Trade in German.
+  "es:backtest.reasons.stop", "fr:backtest.reasons.stop", "it:backtest.reasons.stop", "pt:backtest.reasons.stop", "de:backtest.trades",
   // What waits for a yes (2027-01-01): a post is «post» in Italian too.
   "it:waiting.kind.post",
   // The morning note (2027-01-01): a document is «document» in French too.

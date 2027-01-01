@@ -2,8 +2,9 @@
 
 import { truncate } from "@/lib/text/truncate";
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowRight, Circle, Diamond, Download, Link2, Minus, Plus, RotateCcw, Square, StickyNote, Trash2, Type } from "lucide-react";
+import { ArrowRight, Circle, Diamond, Download, Link2, Minus, Plus, Presentation, RotateCcw, Square, StickyNote, Trash2, Type } from "lucide-react";
 import { ToolShell, OPTION, type ShellTurn } from "@/components/shell/tool-shell";
 import { useCredits } from "@/components/credits/credits-context";
 import { CostEstimateHint } from "@/components/credits/cost-estimate";
@@ -11,6 +12,7 @@ import { WorkController, stopWork } from "@/lib/work/client";
 import { estimateForAction } from "@/lib/billing/estimate";
 import { DEFAULTS } from "@/lib/billing/pricing-config";
 import { BOARD_MODEL, TONES, arrowEnds, boardForEdit, freeSpot, boardSystemPrompt, readBoard, type Board, type Item, type ItemKind } from "@/lib/whiteboard/board";
+import { pdfOfPicture } from "@/lib/whiteboard/out";
 
 /**
  * WHITEBOARD (2026-12-23, behind "whiteboard-tool"; lib/whiteboard/board.ts).
@@ -18,16 +20,19 @@ import { BOARD_MODEL, TONES, arrowEnds, boardForEdit, freeSpot, boardSystemPromp
  * itself is edited by hand — add, drag, write, join, delete — with a finger
  * or a mouse. Saved as the person works (api/canvases), exported as PNG or
  * SVG. Colours are the theme's chart shades, resolved into an export.
+ * `out` (the switch "board-out"; docs/QUEUE.md WB50.4 and WB50.5): a PDF to print, «to slides», and two fingers to zoom.
  */
 const SHADE = ["rgb(var(--chart-1))", "rgb(var(--chart-2))", "rgb(var(--chart-4))", "rgb(var(--chart-3))", "rgb(var(--chart-5))"];
 const INK = "rgb(var(--foreground))";
 const PAPER = "rgb(var(--background))";
+/** The two that turn round on paper. */
+const ON_PAPER: Record<string, string> = { "--background": "255 255 255", "--foreground": "17 17 17" };
 const NEW_SIZE: Record<Exclude<ItemKind, "arrow">, { w: number; h: number }> = { note: { w: 180, h: 120 }, rect: { w: 200, h: 84 }, ellipse: { w: 180, h: 90 }, diamond: { w: 170, h: 110 }, text: { w: 220, h: 40 } };
 
 type Saved = { id: string; title: string; updated_at: string };
 
-export function WhiteboardShell() {
-  const t = useTranslations("dashboard.whiteboard");
+export function WhiteboardShell({ openId = null, out = false }: { openId?: string | null; out?: boolean }) {
+  const t = useTranslations("dashboard.whiteboard"), tOut = useTranslations("boardOut");
   const tNames = useTranslations("dashboard.tools.names");
   const locale = useLocale();
   const { accountCreditPriceEur, planSlug, refresh: refreshCredits } = useCredits();
@@ -47,6 +52,9 @@ export function WhiteboardShell() {
   const svgRef = useRef<SVGSVGElement | null>(null);
   const drag = useRef<{ kind: "move" | "pan"; startX: number; startY: number; origin: { id: string; x: number; y: number }[]; view: { x: number; y: number } } | null>(null);
   const savedIdRef = useRef<string | null>(null);
+  const [sent, setSent] = useState<{ state: "busy" } | { state: "said"; text: string; href?: string } | null>(null);
+  /** The fingers that are down: two of them make the board larger or smaller. */
+  const fingers = useRef(new Map<number, { clientX: number; clientY: number }>()), pinch = useRef<{ apart: number; zoom: number; at: { x: number; y: number } } | null>(null);
   savedIdRef.current = savedId;
 
   const say = (role: "user" | "tool", text: string) => setTurns((l) => [...l, { id: `${role}${l.length}`, role, text }]);
@@ -70,26 +78,31 @@ export function WhiteboardShell() {
     setBoard(readBoard(next));
   }
 
+  /** What is on the screen, stored now: its number, or null when it could not be. */
+  async function saveNow(): Promise<string | null> {
+    if (!board) return null;
+    try {
+      const id = savedIdRef.current;
+      const r = await fetch(id ? `/api/canvases/${id}` : "/api/canvases", {
+        method: id ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "whiteboard", title: board.title || t("untitled"), content: board }),
+      });
+      const d = (await r.json()) as { ok?: boolean; canvas?: Saved };
+      if (!d.ok || !d.canvas) throw new Error("save");
+      if (!id) setSavedId(d.canvas.id);
+      setSaveState("saved");
+      return d.canvas.id;
+    } catch {
+      setSaveState("failed");
+      return null;
+    }
+  }
   // Saved a moment after the last change: the first save makes the row, the rest update it.
   useEffect(() => {
     if (!board) return;
     setSaveState("saving");
-    const timer = window.setTimeout(async () => {
-      try {
-        const id = savedIdRef.current;
-        const r = await fetch(id ? `/api/canvases/${id}` : "/api/canvases", {
-          method: id ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kind: "whiteboard", title: board.title || t("untitled"), content: board }),
-        });
-        const d = (await r.json()) as { ok?: boolean; canvas?: Saved };
-        if (!d.ok || !d.canvas) throw new Error("save");
-        if (!id) setSavedId(d.canvas.id);
-        setSaveState("saved");
-      } catch {
-        setSaveState("failed");
-      }
-    }, 1200);
+    const timer = window.setTimeout(() => void saveNow(), 1200);
     return () => window.clearTimeout(timer);
     // `t` is stable; the board is what changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -102,8 +115,15 @@ export function WhiteboardShell() {
     setPast([]);
     setSelected([]);
     setBoard(readBoard(r.canvas.content));
-    fit(readBoard(r.canvas.content));
+    fitSoon(readBoard(r.canvas.content));
   }
+
+  /** Once the canvas is on the screen and has a size: a board that opens with it was drawn at full size and cut at the edge of a phone (seen 2027-01-01). */
+  const fitSoon = (b: Board) => requestAnimationFrame(() => requestAnimationFrame(() => fit(b)));
+
+  // Opened by its address, once.
+  const asked = useRef(false);
+  useEffect(() => { if (openId && !asked.current) { asked.current = true; void open(openId); } }); // eslint-disable-line react-hooks/exhaustive-deps
 
   function fit(b: Board) {
     const boxes = b.items.filter((i) => i.kind !== "arrow");
@@ -137,7 +157,7 @@ export function WhiteboardShell() {
       }
       const editing = !!board && board.items.length > 0;
       change(data.board);
-      if (!editing) fit(data.board);
+      if (!editing) fitSoon(data.board);
       say("tool", editing ? t("changed") : t("drawn", { count: data.board.items.filter((i) => i.kind !== "arrow").length }));
     } catch {
       say("tool", controller.signal.aborted ? t("errors.stopped") : t("errors.failed"));
@@ -198,6 +218,16 @@ export function WhiteboardShell() {
     const target = (e.target as Element).closest("[data-item]") as SVGGElement | null;
     const id = target?.dataset.item ?? null;
     svgRef.current?.setPointerCapture(e.pointerId);
+    fingers.current.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+    if (out && fingers.current.size === 2) {
+      const [a, b] = [...fingers.current.values()];
+      // What the first finger began is taken back, so that a pinch never leaves a box moved.
+      if (drag.current?.kind === "move" && board) { const moved = drag.current.origin; setBoard({ ...board, items: board.items.map((i) => { const o = moved.find((x) => x.id === i.id); return o ? { ...i, x: o.x, y: o.y } : i; }) }); setPast((p) => p.slice(0, -1)); }
+      drag.current = null;
+      pinch.current = { apart: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), zoom: view.zoom, at: point({ clientX: (a.clientX + b.clientX) / 2, clientY: (a.clientY + b.clientY) / 2 }) };
+      return;
+    }
+    if (pinch.current) return;
     if (id && board) {
       const next = e.shiftKey ? (selected.includes(id) ? selected.filter((s) => s !== id) : [...selected, id]) : selected.includes(id) ? selected : [id];
       setSelected(next);
@@ -210,6 +240,15 @@ export function WhiteboardShell() {
   }
 
   function onPointerMove(e: React.PointerEvent<SVGSVGElement>) {
+    if (fingers.current.has(e.pointerId)) fingers.current.set(e.pointerId, { clientX: e.clientX, clientY: e.clientY });
+    const two = pinch.current, rect = two ? svgRef.current?.getBoundingClientRect() : null;
+    if (two && rect) {
+      const [a, b] = [...fingers.current.values()];
+      if (!a || !b || two.apart < 1) return;
+      const zoom = Math.max(0.2, Math.min(3, two.zoom * (Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY) / two.apart)));
+      // What was between the fingers stays between them.
+      return setView({ zoom, x: two.at.x - ((a.clientX + b.clientX) / 2 - rect.left) / zoom, y: two.at.y - ((a.clientY + b.clientY) / 2 - rect.top) / zoom });
+    }
     const d = drag.current;
     if (!d) return;
     const dx = (e.clientX - d.startX) / view.zoom, dy = (e.clientY - d.startY) / view.zoom;
@@ -217,7 +256,9 @@ export function WhiteboardShell() {
     else if (board) setBoard({ ...board, items: board.items.map((i) => { const o = d.origin.find((x) => x.id === i.id); return o ? { ...i, x: Math.round(o.x + dx), y: Math.round(o.y + dy) } : i; }) });
   }
 
-  function onPointerUp() {
+  function onPointerUp(e: React.PointerEvent<SVGSVGElement>) {
+    fingers.current.delete(e.pointerId);
+    if (fingers.current.size === 0) pinch.current = null;
     drag.current = null;
   }
 
@@ -228,15 +269,15 @@ export function WhiteboardShell() {
     setView({ zoom, x: p.x - (p.x - view.x) * (view.zoom / zoom), y: p.y - (p.y - view.y) * (view.zoom / zoom) });
   }
 
-  /** The board as a file: real colours written in, the whole board in frame. */
-  function serialise(): { svg: string; w: number; h: number } | null {
+  /** The board as a file: real colours written in, the whole board in frame. `paper`: dark on white, whatever the screen is, to be printed. */
+  function serialise(paper = false): { svg: string; w: number; h: number } | null {
     if (!board || !svgRef.current) return null;
     const boxes = board.items.filter((i) => i.kind !== "arrow");
     const minX = Math.min(...boxes.map((i) => i.x)) - 40, minY = Math.min(...boxes.map((i) => i.y)) - 40;
     const w = Math.max(...boxes.map((i) => i.x + i.w)) + 40 - minX, h = Math.max(...boxes.map((i) => i.y + i.h)) + 40 - minY;
     const clone = svgRef.current.cloneNode(true) as SVGSVGElement;
     const css = getComputedStyle(svgRef.current);
-    const resolve = (v: string) => v.replace(/var\((--[a-z0-9-]+)\)/g, (_, n: string) => (css.getPropertyValue(n).trim() || "0 0 0").split(/\s+/).join(","));
+    const resolve = (v: string) => v.replace(/var\((--[a-z0-9-]+)\)/g, (_, n: string) => (paper && n in ON_PAPER ? ON_PAPER[n] : css.getPropertyValue(n).trim() || "0 0 0").split(/\s+/).join(","));
     clone.querySelectorAll("*").forEach((el) => {
       for (const a of ["fill", "stroke"]) {
         const v = el.getAttribute(a);
@@ -262,9 +303,10 @@ export function WhiteboardShell() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  async function savePng() {
-    const s = serialise();
-    if (!s) return;
+  /** Drawn on a canvas of its own, twice its size. */
+  async function picture(paper: boolean): Promise<HTMLCanvasElement | null> {
+    const s = serialise(paper);
+    if (!s) return null;
     const img = new Image();
     img.src = URL.createObjectURL(new Blob([s.svg], { type: "image/svg+xml" }));
     await img.decode();
@@ -272,11 +314,25 @@ export function WhiteboardShell() {
     c.width = Math.round(s.w * 2);
     c.height = Math.round(s.h * 2);
     const ctx = c.getContext("2d")!;
-    ctx.fillStyle = `rgb(${(getComputedStyle(svgRef.current!).getPropertyValue("--background").trim() || "255 255 255").split(/\s+/).join(",")})`;
+    ctx.fillStyle = paper ? "white" : `rgb(${(getComputedStyle(svgRef.current!).getPropertyValue("--background").trim() || "255 255 255").split(/\s+/).join(",")})`;
     ctx.fillRect(0, 0, c.width, c.height);
     ctx.drawImage(img, 0, 0, c.width, c.height);
     URL.revokeObjectURL(img.src);
-    c.toBlob((b) => b && save(b, "png"), "image/png");
+    return c;
+  }
+  async function savePng() {
+    (await picture(false))?.toBlob((b) => b && save(b, "png"), "image/png");
+  }
+  async function savePdf() {
+    const c = await picture(true), jpeg = c && (await new Promise<Blob | null>((done) => c.toBlob(done, "image/jpeg", 0.92)));
+    if (c && jpeg) save(new Blob([pdfOfPicture(new Uint8Array(await jpeg.arrayBuffer()), c.width, c.height, board?.title || t("untitled")) as BlobPart], { type: "application/pdf" }), "pdf");
+  }
+  async function toSlides() {
+    if (sent?.state === "busy") return;
+    setSent({ state: "busy" });
+    const id = await saveNow();
+    const d = id ? await fetch("/api/whiteboard/slides", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id, locale }) }).then((r) => r.json()).catch(() => null) : null;
+    setSent({ state: "said", ...(d?.ok ? { text: [tOut("made", { count: d.slides }), d.left > 0 ? tOut("left", { count: d.left }) : ""].filter(Boolean).join(" "), href: d.href } : { text: d?.code === "empty" ? tOut("empty") : tOut("failed") }) });
   }
 
   const byId = useMemo(() => new Map((board?.items ?? []).map((i) => [i.id, i])), [board]);
@@ -368,6 +424,7 @@ export function WhiteboardShell() {
           <Shape key={i.id} item={i} selected={selected.includes(i.id)} />
         ))}
       </svg>
+      {sent?.state === "said" && <p role="status" data-testid="whiteboard-sent" className="flex flex-wrap items-center gap-x-3 text-sm text-foreground">{sent.text}{sent.href && <Link href={sent.href} className="inline-flex min-h-[44px] items-center underline underline-offset-4">{tOut("open")}</Link>}</p>}
       <p className="text-[11px] text-muted">{saveState === "saving" ? t("saving") : saveState === "saved" ? t("saved") : saveState === "failed" ? t("saveFailed") : t("hint")}</p>
     </div>
   );
@@ -425,13 +482,25 @@ export function WhiteboardShell() {
                     <Download className="h-4 w-4" aria-hidden="true" />
                     PNG
                   </button>
+                  {out && (
+                    <>
+                      <button type="button" onClick={() => void savePdf()} className={OPTION} data-testid="whiteboard-pdf">
+                        <Download className="h-4 w-4" aria-hidden="true" />
+                        PDF
+                      </button>
+                      <button type="button" disabled={sent?.state === "busy"} onClick={() => void toSlides()} className={OPTION} data-testid="whiteboard-slides">
+                        <Presentation className="h-4 w-4" aria-hidden="true" />
+                        {sent?.state === "busy" ? tOut("making") : tOut("toSlides")}
+                      </button>
+                    </>
+                  )}
                 </>
               ) : null,
               body: canvas,
             }
           : null
       }
-      onCloseWork={() => { setBoard(null); setSavedId(null); setSelected([]); setPast([]); }}
+      onCloseWork={() => { setBoard(null); setSavedId(null); setSelected([]); setPast([]); setSent(null); }}
     />
   );
 }

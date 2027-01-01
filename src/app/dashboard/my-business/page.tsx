@@ -8,6 +8,7 @@ import { isFeatureOn } from "@/lib/flags/flags";
 import { getSiteUrl } from "@/lib/site-url";
 import { ComingSoonShell } from "@/components/tools/coming-soon-shell";
 import { BusinessDay } from "@/components/business/business-day";
+import { BusinessToday } from "@/components/business/business-today";
 import { BusinessDesk } from "@/components/business/business-desk";
 import { loadProfile } from "@/lib/business/store";
 
@@ -39,7 +40,7 @@ export default async function BusinessPage() {
     <BusinessDesk
       desk={await isFeatureOn("card-desk", user)} campaign={await isFeatureOn("campaign", user)}
       initial={stored.profile} ready={stored.ready} slug={stored.slug} published={stored.published} origin={getSiteUrl()} now={new Date().toISOString()}
-      day={<BusinessDay user={user} />}
+      day={<>{(await isFeatureOn("business-today", user)) && <BusinessToday />}<BusinessDay user={user} /></>}
       sites={(sites.data ?? []).map((s) => ({ id: String(s.id), name: String(s.name ?? "") })).filter((s) => s.name)} remembers={(memory.count ?? 0) > 2}
     />
   );

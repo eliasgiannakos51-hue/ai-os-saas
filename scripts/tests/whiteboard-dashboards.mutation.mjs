@@ -18,6 +18,20 @@ const WB_SHELL = "src/components/whiteboard/whiteboard-shell.tsx";
 
 const MUTANTS = [
   {
+    name: "a Greek thousand is one and a bit",
+    file: SPEC,
+    from: "const thousands = mi >= 0 && dotsAreThousands(t.rows.map((r) => r[mi] ?? \"\"));",
+    to: "const thousands = false;",
+    expect: "1.250 is a thousand and more",
+  },
+  {
+    name: "every 1.250 is a thousand",
+    file: SPEC,
+    from: " || !all.some((v) => v.includes(\".\") && !DOT_GROUP.test(v) && !/\\d\\.\\d{3}\\.\\d{3}/.test(v));",
+    to: " || true;",
+    expect: "one and a quarter where one cell says",
+  },
+  {
     name: "an arrow to a piece that is gone is kept",
     file: BOARD,
     from: "i.from !== i.to && ids.has(i.from) && ids.has(i.to) &&",

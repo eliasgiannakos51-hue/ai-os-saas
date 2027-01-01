@@ -1,6 +1,7 @@
 import "server-only";
 import { createStripeClient } from "@/lib/stripe/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { saleToFinances } from "@/lib/finance/sales";
 import { getSiteUrl } from "@/lib/site-url";
 import { logApiError } from "@/lib/log-error";
 import { paymentsConfigured, type PaymentsAccount } from "./connect";
@@ -118,6 +119,9 @@ export async function recordPayment(params: {
 }): Promise<{ ok: boolean }> {
   try {
     const admin = createAdminClient();
+    // Stripe delivers an event again when it heard no answer: the same payment is written once.
+    const { data: there } = await admin.from("payments_transactions").select("id").eq("stripe_checkout_session_id", params.stripeCheckoutSessionId).limit(1);
+    if (there?.length) return { ok: true };
     const { error } = await admin.from("payments_transactions").insert({
       user_id: params.userId,
       account_id: params.accountId,
@@ -137,6 +141,8 @@ export async function recordPayment(params: {
       logApiError("payments:record-payment", error, params);
       return { ok: false };
     }
+    // …and in the person's own Finances (lib/finance/sales.ts; the switch "finance-month").
+    await saleToFinances({ userId: params.userId, session: params.stripeCheckoutSessionId, productId: params.productId, amountCents: params.amountCents, feeCents: params.feeCents, currency: params.currency });
     return { ok: true };
   } catch (err) {
     logApiError("payments:record-payment", err, params);

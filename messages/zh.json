@@ -797,7 +797,8 @@
       "successTitle": "删除已取消",
       "successBody": "你的账户是安全的。原先安排的删除已经取消。",
       "backToDashboard": "返回仪表板",
-      "home": "前往首页"
+      "home": "前往首页",
+      "linkInvalid": "此链接已失效、已被使用，或删除已经执行。"
     }
   },
   "settings": {
@@ -924,7 +925,9 @@
       "cancelDeletion": "取消删除",
       "cancelling": "取消中...",
       "cancelledOk": "✓ 已取消删除——你的账户是安全的",
-      "cancelFailed": "无法取消——请重试，或使用我们发送给你的邮件中的链接。"
+      "cancelFailed": "无法取消——请重试，或使用我们发送给你的邮件中的链接。",
+      "tooMany": "你请求的次数太多了。请稍后再试。",
+      "emailNotSent": "确认邮件没有发出，所以什么都没有开始。请重试。"
     },
     "emailNotifications": {
       "title": "邮件通知",
@@ -3986,7 +3989,9 @@
         "audio": "音频",
         "translation": "译文",
         "games": "游戏",
-        "sheets": "表格"
+        "sheets": "表格",
+        "whiteboard": "白板",
+        "dashboards": "仪表板"
       },
       "errors": {
         "empty": "请写一个问题。",
@@ -6760,7 +6765,8 @@
       "deleteNo": "保留",
       "byPilot": "由 IOWork 撰写",
       "sourceLink": "它读取的内容",
-      "loadFailed": "无法加载笔记。请刷新页面重试。"
+      "loadFailed": "无法加载笔记。请刷新页面重试。",
+      "speak": "说出来，不用打字"
     },
     "audio": {
       "effectPrefix": "音效：",
@@ -11779,5 +11785,207 @@
     "left": "还有 {count} 项在等待",
     "changed": "期间有变化，已重新读取。",
     "failed": "未能标记。请再试一次。"
+  },
+  "financeMonth": {
+    "names": {
+      "sales": "销售",
+      "other_income": "其他收入",
+      "goods": "商品与材料",
+      "rent": "租金",
+      "utilities": "水电与电话",
+      "staff": "员工",
+      "taxes": "税费与社保",
+      "marketing": "广告",
+      "travel": "交通与运输",
+      "equipment": "设备与维修",
+      "services": "会计、订阅、银行",
+      "other": "其他"
+    },
+    "file": {
+      "summary": "汇总",
+      "entries": "记录",
+      "day": "日期",
+      "kind": "类型",
+      "what": "事项",
+      "category": "分类",
+      "amount": "金额 (€)",
+      "note": "分类是从每条记录的文字中读出的，可能需要修正。这不是税务凭证。"
+    },
+    "auto": {
+      "sale": "销售：{what}",
+      "saleOnly": "通过 Ionexa 的销售",
+      "fee": "Ionexa 支付手续费",
+      "refund": "退款给客户"
+    },
+    "title": "本月收支",
+    "previous": "上个月",
+    "next": "下个月",
+    "income": "收入",
+    "expense": "支出",
+    "left": "结余",
+    "empty": "这个月还没有记录。",
+    "failed": "未能读取本月。请重试。",
+    "tryAgain": "重试",
+    "changed": "与上个月相比的变化",
+    "more": "{name}：多 {amount}",
+    "less": "{name}：少 {amount}",
+    "entries": "{count, plural, other {查看 # 条记录}}",
+    "why": "分类是从你写的文字里读出来的。如果有误，请改正；之后同样文字的记录会照此分类。",
+    "categoryOf": "分类：{what}",
+    "unnamed": "无说明",
+    "notSaved": "分类未更改。请重试。",
+    "forAccountant": "给会计的 Excel",
+    "tax": "税务和增值税问题，请咨询你的会计。",
+    "cut": "记录太多，无法全部显示。合计不完整。"
+  },
+  "dashboardLive": {
+    "columns": {
+      "contact": "联系人",
+      "stage": "阶段",
+      "added": "添加日期",
+      "moved": "阶段变更日期"
+    },
+    "told": {
+      "above": "“{what}”超过了 {limit}",
+      "below": "“{what}”低于 {limit}",
+      "now": "现在是 {value}。在仪表板“{name}”里。"
+    },
+    "own": "用你自己的数据",
+    "ownWhy": "每次打开都会重新读取。",
+    "finance": "财务",
+    "sales": "销售",
+    "again": "重新读取",
+    "readAt": "读取时间 {time}",
+    "nothing": "那里还没有内容。",
+    "notRead": "未能重新读取。显示的是上次的内容。",
+    "withinDay": "仅今天",
+    "withinWeek": "仅本周",
+    "withinMonth": "仅本月",
+    "withinYear": "仅今年",
+    "watch": "“{what}”的提醒",
+    "tellMe": "告诉我，当它",
+    "goesAbove": "超过",
+    "goesBelow": "低于",
+    "limit": "界限",
+    "set": "设置提醒",
+    "stop": "取消提醒",
+    "close": "关闭",
+    "onAbove": "超过 {limit} 时我会告诉你",
+    "onBelow": "低于 {limit} 时我会告诉你",
+    "already": "现在已经越过了。下次发生时我会告诉你。",
+    "how": "每一刻钟看一次，你不在时也会。你会在铃铛里看到。",
+    "wrongLimit": "请写一个数字，例如 1000。",
+    "notSet": "提醒未设置成功。请重试。",
+    "notReady": "提醒尚未就绪：数据库还差一步。",
+    "tooMany": "你已有 20 个提醒。取消一个才能再设。"
+  },
+  "boardOut": {
+    "toSlides": "转成演示文稿",
+    "making": "正在制作…",
+    "made": "{count, plural, other {已做好 # 张幻灯片。}}",
+    "left": "{count, plural, other {有 # 张放不下。}}",
+    "open": "打开",
+    "empty": "白板上没有可做演示文稿的文字。请先写点什么。",
+    "failed": "演示文稿未做成。请重试。"
+  },
+  "privateChat": {
+    "examples": {
+      "salary": "怎样提加薪才不显得不知感恩？",
+      "partner": "我的合伙人不付他的那份。我该怎么说？",
+      "worry": "工作上有件事让我担心，想理清楚。"
+    },
+    "title": "私密对话",
+    "heading": "不会保存在任何地方",
+    "why": "你在这里写的内容不会保存，也不会进入你的记忆。关闭或刷新页面就会消失。只留下扣费记录，不含文字。回答由 AI 模型撰写，与聊天相同。",
+    "placeholder": "随便写…",
+    "again": "清空并重新开始",
+    "noCredits": "credits 不够。",
+    "busy": "一次提问太多。请稍后再试。",
+    "tooLong": "太长了。请写短一些。",
+    "stopped": "已停止。",
+    "failed": "没有收到回答。请重试。"
+  },
+  "backtest": {
+    "reasons": {
+      "stop": "止损",
+      "target": "止盈",
+      "signal": "信号结束",
+      "days": "天数到了",
+      "end": "文件结束"
+    },
+    "title": "用过去的行情试一试策略",
+    "why": "添加一个每日价格文件（CSV）。计算在你的设备上进行，文件不会上传到任何地方。",
+    "pick": "选择价格文件",
+    "days": "{count, plural, other {# 天（{from} 至 {to}）}}",
+    "onlyClose": "文件只有收盘价：看不到日内的止损。",
+    "skipped": "{count, plural, other {有 # 行未能读取。}}",
+    "buyWhen": "买入条件",
+    "above": "收盘价高于均线",
+    "below": "收盘价低于均线",
+    "high": "创出新高",
+    "rsi": "跌幅较大（RSI）",
+    "over": "多少天",
+    "level": "RSI 低于",
+    "stop": "止损（下跌 %）",
+    "target": "止盈（上涨 %）",
+    "most": "最多持有天数",
+    "cost": "每笔交易成本（%）",
+    "empty": "留空表示不设。",
+    "run": "试一试",
+    "result": "会发生什么",
+    "total": "总计（扣除成本）",
+    "holding": "如果只是一直持有",
+    "trades": "交易次数",
+    "wins": "盈利",
+    "average": "平均结果",
+    "fall": "最大回撤",
+    "few": "{count, plural, =0 {这些天没有发生交易。} other {# 笔交易太少，说明不了什么。结果可能只是运气。}}",
+    "honest": "它显示的是本来会发生什么，而不是将来会发生什么。以收盘价判断，次日开盘执行。这不是投资建议。",
+    "list": "{count, plural, other {查看 # 笔交易}}",
+    "unread": "在这个文件里没有找到日期和价格。需要一列日期和一列收盘价。",
+    "short": "天数太少：至少需要 {least} 天。",
+    "wrong": "请检查数字：有的缺失或不可能。"
+  },
+  "businessToday": {
+    "title": "今天",
+    "quiet": "今天没有安排，也没有等待回复的事。",
+    "week": "本周",
+    "income": "收入",
+    "expense": "支出",
+    "up": "比上周多 {amount}",
+    "down": "比上周少 {amount}",
+    "same": "与上周相同",
+    "changed": "有什么变化",
+    "more": "{name}：多 {amount}",
+    "less": "{name}：少 {amount}",
+    "sameDays": "从周一到今天，与上周相同的日子对比。",
+    "noBefore": "上周没有记录，因此无法比较。",
+    "open": "打开财务",
+    "failed": "未能读取今天的内容。",
+    "again": "重试"
+  },
+  "evening": {
+    "title": "晚上好",
+    "settings": {
+      "title": "晚间小结",
+      "why": "每晚几行字：今天完成了什么、剩下什么、明天有什么。没有内容就不发送。不消耗 credits。",
+      "wanted": "每晚发给我",
+      "hour": "几点",
+      "telegram": "也发到我的 Telegram",
+      "show": "看看今晚的",
+      "none": "今晚没有内容，所以不会发送。",
+      "notReady": "尚未就绪：数据库还差一步。",
+      "failed": "未成功。请重试。"
+    },
+    "note": {
+      "done": "今天完成：{what}",
+      "made": "今天你做了：{what}。",
+      "moneyBoth": "今天收入 {income}，支出 {expense}。",
+      "moneyIn": "今天收入 {income}。",
+      "moneyOut": "今天支出 {expense}。",
+      "left": "还没做：{what}",
+      "tomorrow": "明天：{what}",
+      "andMore": "{what}，还有 {count} 项"
+    }
   }
 }

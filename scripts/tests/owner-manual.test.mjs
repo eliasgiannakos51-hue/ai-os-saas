@@ -194,6 +194,7 @@ const FAILOVER_NAMES = {
   "src/lib/skills/draft.ts": "οι δεξιότητες που γράφονται με λόγια",
   "src/lib/safety/content-check.ts": "ο έλεγχος για όσα δεν φτιάχνονται, με δικό μας κόστος",
   "src/lib/finance/receipt-read.ts": "η ανάγνωση μιας απόδειξης",
+  "src/app/api/chat/private/route.ts": "η ιδιωτική συνομιλία",
   "src/lib/business/desk-answer.ts": "οι απαντήσεις της κάρτας σε πελάτες",
   "src/lib/business/read.ts": "η ανάγνωση μιας επιχείρησης από φωτογραφία ή σελίδα",
   "src/lib/telegram/answer.ts": "οι απαντήσεις στο Telegram",

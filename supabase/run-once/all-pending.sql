@@ -1,5 +1,5 @@
 -- ============================================================================
--- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (34, από 20261208000000).
+-- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (37, από 20261208000000).
 -- Επικόλλησέ το όλο στο Supabase SQL editor και πάτα Run, μία φορά.
 -- Τρέχει όλο ή τίποτα (begin … commit). Στο τέλος βγαίνει ένας πίνακας:
 -- μία γραμμή ανά migration, με «ok» δίπλα σε όσα είναι πια στη βάση.
@@ -1953,6 +1953,147 @@ alter table public.chat_conversations add column if not exists helper_id uuid re
 comment on table public.user_helpers is
   'A helper the person made for Chat (Part 18 §4.6): its name, what it does, up to five documents it knows, and its first questions. Written by the server alone.';
 
+-- ───────────────────────────── 20270116000000_finance_month.sql ─────────────────────────────
+-- ============================================================================
+-- THE MONTH, BY CATEGORY, AND SALES THAT WRITE THEMSELVES (docs/QUEUE.md FS47.2
+-- and FS47.3; 2027-01-01).
+-- ============================================================================
+--
+-- finance_entries.category: what an entry is for, when the person has said it.
+-- Empty means that it is read from its words each time (src/lib/finance/month.ts).
+--
+-- finance_entries.source_ref: where an entry came from by itself: a payment that
+-- went through on Ionexa Payments, its fee, or its refund
+-- (src/lib/finance/sales.ts). One of each for each payment, whatever is
+-- delivered twice. Empty for everything a person wrote.
+--
+-- BEFORE THIS IS RUN the month is shown, a category cannot be changed, and no
+-- sale writes itself. Nothing that is there changes.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop index if exists public.finance_entries_source_idx;
+--              alter table public.finance_entries drop column if exists source_ref;
+--              alter table public.finance_entries drop column if exists category;
+--              (the entries stay; what was said of their category goes)
+-- ============================================================================
+
+alter table public.finance_entries add column if not exists category text;
+alter table public.finance_entries add column if not exists source_ref text;
+
+alter table public.finance_entries drop constraint if exists finance_entries_category_check;
+alter table public.finance_entries add constraint finance_entries_category_check
+  check (category is null or category in ('sales', 'other_income', 'goods', 'rent', 'utilities', 'staff', 'taxes', 'marketing', 'travel', 'equipment', 'services', 'other'));
+alter table public.finance_entries drop constraint if exists finance_entries_source_check;
+alter table public.finance_entries add constraint finance_entries_source_check
+  check (source_ref is null or char_length(source_ref) between 1 and 120);
+
+create unique index if not exists finance_entries_source_idx on public.finance_entries (user_id, source_ref) where source_ref is not null;
+
+comment on column public.finance_entries.category is 'What it is for, when the person has said it; null is read from its words (src/lib/finance/month.ts).';
+comment on column public.finance_entries.source_ref is 'The payment it came from by itself: payment:<session>, payment:<session>:fee or payment:<session>:refund (src/lib/finance/sales.ts); null when a person wrote it.';
+
+-- ───────────────────────────── 20270117000000_dashboard_alerts.sql ─────────────────────────────
+-- ============================================================================
+-- A NUMBER THAT IS WATCHED (docs/QUEUE.md DB49.4; 2027-01-01).
+-- ============================================================================
+--
+-- dashboard_alerts: one big number of one of the person's dashboards, the limit
+-- they set for it, and whether it was past it the last time it was worked out
+-- (src/lib/dashboards/source.ts, api/cron/dashboard-alerts, every quarter of an
+-- hour). One for each number. The dashboard goes, its alerts go.
+--
+-- Read and written by its owner through row level security (api/dashboards/alerts).
+--
+-- BEFORE THIS IS RUN the button says that a step is missing, and nobody is told
+-- about a number. Nothing that is there changes.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop table if exists public.dashboard_alerts;
+--              (the dashboards stay; what was watched is forgotten)
+-- ============================================================================
+
+create table if not exists public.dashboard_alerts (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  canvas_id uuid not null references public.user_canvases(id) on delete cascade,
+  tile_id text not null check (char_length(tile_id) between 1 and 40),
+  above boolean not null,
+  limit_value numeric not null,
+  timezone text not null check (char_length(timezone) between 1 and 64),
+  passed boolean not null default false,
+  last_value numeric,
+  checked_at timestamptz,
+  told_at timestamptz,
+  created_at timestamptz not null default now(),
+  unique (canvas_id, tile_id)
+);
+
+create index if not exists dashboard_alerts_user_idx on public.dashboard_alerts (user_id);
+create index if not exists dashboard_alerts_checked_idx on public.dashboard_alerts (checked_at nulls first);
+
+alter table public.dashboard_alerts enable row level security;
+
+revoke all on public.dashboard_alerts from anon, authenticated;
+grant select, insert, update, delete on public.dashboard_alerts to authenticated;
+
+drop policy if exists "select_own_dashboard_alerts" on public.dashboard_alerts;
+create policy "select_own_dashboard_alerts" on public.dashboard_alerts
+  for select using (auth.uid() = user_id);
+
+-- On one's own dashboard and no other: the account of the dashboard is asked as well.
+drop policy if exists "insert_own_dashboard_alerts" on public.dashboard_alerts;
+create policy "insert_own_dashboard_alerts" on public.dashboard_alerts
+  for insert with check (auth.uid() = user_id and exists (select 1 from public.user_canvases c where c.id = canvas_id and c.user_id = auth.uid()));
+
+drop policy if exists "update_own_dashboard_alerts" on public.dashboard_alerts;
+create policy "update_own_dashboard_alerts" on public.dashboard_alerts
+  for update using (auth.uid() = user_id) with check (auth.uid() = user_id and exists (select 1 from public.user_canvases c where c.id = canvas_id and c.user_id = auth.uid()));
+
+drop policy if exists "delete_own_dashboard_alerts" on public.dashboard_alerts;
+create policy "delete_own_dashboard_alerts" on public.dashboard_alerts
+  for delete using (auth.uid() = user_id);
+
+comment on table public.dashboard_alerts is
+  'A number of a dashboard that is watched, its limit and whether it was past it when last worked out (api/dashboards/alerts, api/cron/dashboard-alerts).';
+
+-- ───────────────────────────── 20270118000000_evening_note.sql ─────────────────────────────
+-- ============================================================================
+-- THE EVENING NOTE (docs/QUEUE.md GO45.4; 2027-01-01): who wants one, at what hour
+-- of their own day, and the last evening one went out. Beside the morning's wish,
+-- in the same row (20270112000000, src/lib/evening/note.ts).
+-- ============================================================================
+--
+-- OFF UNTIL SOMEBODY TURNS IT ON. `last_evening` is the server's: it is claimed
+-- in one statement before a note is made, so two runs never send two.
+--
+-- BEFORE THIS IS RUN the setting says that it is not ready yet, and the morning
+-- note goes on as it was.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: alter table public.morning_notes drop column if exists evening,
+--                drop column if exists evening_hour, drop column if exists last_evening;
+--              (nobody gets an evening note; the ones that were sent stay in the bell)
+-- ============================================================================
+
+alter table public.morning_notes add column if not exists evening boolean not null default false;
+alter table public.morning_notes add column if not exists evening_hour smallint not null default 20;
+alter table public.morning_notes add column if not exists last_evening date;
+alter table public.morning_notes drop constraint if exists morning_notes_evening_hour_check;
+alter table public.morning_notes add constraint morning_notes_evening_hour_check check (evening_hour between 17 and 23);
+
+create index if not exists morning_notes_evening_idx on public.morning_notes (evening_hour) where evening;
+
+grant insert (evening, evening_hour), update (evening, evening_hour) on public.morning_notes to authenticated;
+
+comment on column public.morning_notes.evening is 'Whether an evening note is wanted (src/lib/evening/note.ts).';
+comment on column public.morning_notes.last_evening is 'The last day an evening note was made for: the server''s alone.';
+
 commit;
 
 -- Ο ΕΛΕΓΧΟΣ: μία γραμμή ανά migration.
@@ -1990,4 +2131,7 @@ union all select 31 as n, '20270112000000_morning_notes.sql' as migration, case 
 union all select 32 as n, '20270113000000_card_desk.sql' as migration, case when to_regclass('public.business_bookings') is not null and to_regclass('public.business_unanswered') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'business_profiles' and column_name = 'desk') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 33 as n, '20270114000000_view_links.sql' as migration, case when exists (select 1 from pg_constraint where conname = 'client_links_kind_check' and pg_get_constraintdef(oid) like '%dashboard%') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 34 as n, '20270115000000_own_helpers.sql' as migration, case when to_regclass('public.user_helpers') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'chat_conversations' and column_name = 'helper_id') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 35 as n, '20270116000000_finance_month.sql' as migration, case when (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'finance_entries' and column_name in ('category', 'source_ref')) = 2 then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 36 as n, '20270117000000_dashboard_alerts.sql' as migration, case when to_regclass('public.dashboard_alerts') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 37 as n, '20270118000000_evening_note.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'morning_notes' and column_name = 'last_evening') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 order by n;

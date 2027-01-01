@@ -85,7 +85,7 @@ export function DangerZone({ email }: { email: string }) {
       const data = await res.json();
 
       if (!res.ok || !data.ok) {
-        setError(getErrorMessage(data.error, "Failed to start account deletion."));
+        setError(data.code === "rate_limited" ? t("tooMany") : data.code === "email_not_sent" ? t("emailNotSent") : t("failed"));
         addToast(t("couldNotStartDeletion"), "error");
         return;
       }

@@ -14,7 +14,7 @@
  * Run: node scripts/tests/whiteboard-dashboards.test.mjs
  */
 import { readFileSync } from "node:fs";
-import { loadTs } from "./load-ts.mjs";
+import { loadTs, loadTsLinked } from "./load-ts.mjs";
 
 let passed = 0;
 let failed = 0;
@@ -116,6 +116,11 @@ check("1,234.56 (English) is 1234.56", D.parseNumber("1,234.56") === 1234.56);
 check("12,5 is twelve and a half", D.parseNumber("12,5") === 12.5);
 check("€ 450 and 15% are numbers", D.parseNumber("€ 450") === 450 && D.parseNumber("15%") === 15);
 check("1.234.567 is a million and more", D.parseNumber("1.234.567") === 1234567);
+const total = (...cells) => D.computeTile({ id: "t", kind: "number", title: "", measure: "Π", agg: "sum", by: null, period: null, filter: null, limit: 5 }, { headers: ["Π"], rows: cells.map((c) => [c]) }).value;
+check("1.250 is a thousand and more where its column writes decimals with a comma, or has no others", total("1.250", "12,50") === 1262.5 && total("€ 1.250", "900", "2.100") === 4250 && total("1.250", "1.234.567") === 1235817);
+check("and one and a quarter where one cell says that the dot is for decimals", total("1.250", "0.5") === 1.75 && total("1.250", "12.75") === 14 && total("12.5", "3") === 15.5);
+const From = await loadTsLinked("src/lib/dashboards/sources.ts");
+check("a number that a program wrote is never taken for thousands", total(...["1.125", "3.375"].map(From.asWritten)) === 4.5 && From.asWritten("1.5") === "1.5" && From.asWritten("Άλφα") === "Άλφα" && /\.xlsx\$\/i\.test\(file\.name\) \? dataset\.rows\.map\(\(r\) => r\.map\(asWritten\)\)/.test(read("src/app/api/dashboards/read/route.ts")) && From.sheetToTable({ A1: "Ισοτιμία", A2: "1.125", A3: "3.375" }).rows.join() === "1.1250,3.3750");
 check("a word is not a number", D.parseNumber("Άλφα") === null && D.parseNumber("") === null);
 check("31/12/2026 is a day, written day first", D.parseDate("31/12/2026") === "2026-12-31");
 check("a 13th month is no day", D.parseDate("05/13/2026") === null);

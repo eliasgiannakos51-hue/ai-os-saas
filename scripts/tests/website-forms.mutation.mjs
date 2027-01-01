@@ -471,7 +471,7 @@ const MUTANTS = [
     // replaced, not a prefix of it: cutting an ICU string in half leaves
     // stray braces and the gate would then go red for a parse error rather
     // than for the missing count.
-    from: '"affected": "{count, plural, one {# υποβολή είναι αποθηκευμένη} other {# υποβολές είναι αποθηκευμένες}} εδώ αλλά δεν σας {count, plural, one {στάλθηκε} other {στάλθηκαν}} ποτέ με email. Δεν χάθηκε τίποτα."',
+    from: '"affected": "{count, plural, one {# υποβολή είναι αποθηκευμένη} other {# υποβολές είναι αποθηκευμένες}} εδώ αλλά δεν σου {count, plural, one {στάλθηκε} other {στάλθηκαν}} ποτέ με email. Δεν χάθηκε τίποτα."',
     to: '"affected": "Κάποιες υποβολές είναι αποθηκευμένες εδώ αλλά δεν σας στάλθηκαν ποτέ με email. Δεν χάθηκε τίποτα."',
   },
   {

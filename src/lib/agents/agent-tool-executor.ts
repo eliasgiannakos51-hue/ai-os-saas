@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { refundToFinances } from "@/lib/finance/sales";
 import { logApiError } from "@/lib/log-error";
 import { speakingFor } from "@/lib/ai/next/talker";
 import { CostAccumulator } from "@/lib/billing/cost-accumulator";
@@ -252,7 +253,7 @@ async function runToolImplementation(
       if (!txId) return "Error: no transaction ID provided.";
       const { data: tx } = await admin
         .from("payments_transactions")
-        .select("stripe_payment_intent_id, user_id, amount_cents, currency")
+        .select("stripe_payment_intent_id, stripe_checkout_session_id, user_id, amount_cents, currency")
         .eq("id", txId)
         .eq("user_id", userId)
         .single();
@@ -266,6 +267,7 @@ async function runToolImplementation(
           amount: params.amountCents ? Number(params.amountCents) : undefined, // undefined = full refund
         });
         await admin.from("payments_transactions").update({ status: "refunded" }).eq("id", txId);
+        if (tx.stripe_checkout_session_id) await refundToFinances({ userId, session: String(tx.stripe_checkout_session_id), amountCents: refund.amount, currency: refund.currency });
         return `Refund processed: ${(refund.amount / 100).toFixed(2)} ${refund.currency.toUpperCase()}. Refund ID: ${refund.id}.`;
       } catch (err) {
         return `Refund error: ${err instanceof Error ? err.message : "unknown"}`;

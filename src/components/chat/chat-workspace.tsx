@@ -96,6 +96,7 @@ export function ChatWorkspace({
   workArea = false,
   link = false,
   helpers = null,
+  privateTalk = false,
   opensTools = false,
   siteWall = null,
   attachments = false,
@@ -140,6 +141,8 @@ export function ChatWorkspace({
   workArea?: boolean;
   /** A talk may be given to somebody to read (the switch "view-link"). */
   link?: boolean;
+  /** The way to a talk that is kept nowhere (the switch "private-chat"). */
+  privateTalk?: boolean;
   /** The person's own helpers (the switch "own-helpers"): who they are, which talk is with which, and the one this page was opened with. */
   helpers?: { list: HelperSeen[]; of: Record<string, string>; asked: string | null } | null;
   /** The switch "chat-opens-tools" (package 7): a request for a site opens
@@ -1007,6 +1010,7 @@ export function ChatWorkspace({
             conversations={conversations}
             projects={projects}
             helpers={helpers !== null}
+            privateTalk={privateTalk}
             activeId={activeId}
             onOpen={openFromColumn}
             // THE DEFECT THIS GUARDS AGAINST IS NEW HERE, not carried

@@ -1,6 +1,6 @@
 # The first run — el
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **709 strings**. The whole product is 9330, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **709 strings**. The whole product is 9506, which is why this file exists.
 
 **Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 406 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
@@ -330,7 +330,7 @@ Email
 
 > EN — Please choose a password that meets every requirement above.
 
-Επιλέξτε κωδικό που πληροί όλες τις παραπάνω προϋποθέσεις.
+Διάλεξε κωδικό που πληροί όλες τις παραπάνω προϋποθέσεις.
 
 **`auth.signup.privacyPolicy`**
 
@@ -2600,7 +2600,7 @@ Ionexa Συνομιλία
 
 > EN — Skip, log it anyway
 
-Παράλειψη, καταγράψτε το ούτως ή άλλως
+Παράλειψη, κατάγραψέ το ούτως ή άλλως
 
 **`dashboard.createAnything.clarifyTitle`**
 

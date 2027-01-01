@@ -237,6 +237,9 @@ const ROUTED = {
   "src/lib/finance/receipt-read.ts": {
     note: "A receipt read from a photograph (2027-01-01): one forced-tool receipt call, reached only through POST api/finance/receipt, which reserves on the receiptRead estimate before the model and settles as business_receipt on what was used (lib/billing/charged-step.ts). Writing the entry is PUT on the same route, asks no model and spends nothing.",
   },
+  "src/app/api/chat/private/route.ts": {
+    note: "An answer in a private talk (2027-01-01): one chat call of at most 2500 tokens, which reserves on the chatMessage estimate before the model and settles as chat_private on what was used (lib/billing/charged-step.ts). The charge carries how many turns there were and none of the words.",
+  },
   "src/lib/business/desk-answer.ts": {
     note: "A customer's question on a business card (2027-01-01): one chat call of at most 400 tokens on the smallest model, reached only through api/business/desk/ask, which reserves on the cardAnswer estimate on the card OWNER's credits before the model and settles as business_answer on what was used (lib/billing/charged-step.ts). The owner turned it on and set how many a day; past that, or with no credits, the customer is told to ask the shop and nothing is asked.",
   },

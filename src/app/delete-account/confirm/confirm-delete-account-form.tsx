@@ -59,7 +59,7 @@ export function ConfirmDeleteAccountForm() {
       if (!res.ok || !data.ok) {
         setStatus("idle");
         // The route answers with a code; the words are this page's, in the
-        // reader's language. Its `error` sentence is English only.
+        // reader's language.
         setError(deletionError(data.code));
         return;
       }

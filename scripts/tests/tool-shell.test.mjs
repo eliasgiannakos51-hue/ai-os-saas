@@ -189,7 +189,9 @@ for (const f of users) {
     // what the switch goes back to (2027-01-02). It leaves with the switch.
     const keepsFallback = component === "FlowShell" || (component === "CodingStage" && /if \(await isFeatureOn\("coding-stage", user\)\) \{/.test(src))
       // And Meetings, while "meeting-stage" is (2027-01-01), for the same reason.
-      || (component === "MeetingStage" && /isFeatureOn\("meeting-stage", user\)/.test(src));
+      || (component === "MeetingStage" && /isFeatureOn\("meeting-stage", user\)/.test(src))
+      // And the private talk, which opens at an address of the Chat: the Chat itself is no old body (2027-01-01).
+      || (component === "PrivateChat" && /searchParams\.private === "1" && \(await isFeatureOn\("private-chat", user\)\)/.test(src));
     check(`${p}: draws it inside the full-height wrapper${keepsFallback ? "" : ", with no old body behind it"}`,
       drawn >= 0 && (wrapper >= 0 || wrapperIndented >= 0) && (keepsFallback || !/-workspace"/.test(src.replace(/import type [^;]*;/g, ""))));
   }

@@ -31,7 +31,7 @@ import { getFavoritableByTable } from "@/lib/favoritable";
  *
  * SEVEN MORE ON 2027-01-01, when the studios had tables of their own: Video,
  * Films, Avatars and Audio (all four in footage_projects), Translate, Games and
- * Sheets.
+ * Sheets. And two more the same day: Whiteboard and Dashboards, which share user_canvases.
  *
  * `MyStuffKind` is deliberately its OWN union rather than an extension of
  * `LibraryKind` — the Library's own gate (scripts/tests/library.test.mjs)
@@ -43,7 +43,7 @@ import { getFavoritableByTable } from "@/lib/favoritable";
 export type MyStuffKind =
   | LibraryKind
   | "chat" | "coding" | "finance" | "sales" | "trading" | "images" | "meetings" | "apps"
-  | "video" | "films" | "avatars" | "audio" | "translation" | "games" | "sheets";
+  | "video" | "films" | "avatars" | "audio" | "translation" | "games" | "sheets" | "whiteboard" | "dashboards";
 
 export type MyStuffSource = {
   kind: MyStuffKind;
@@ -219,6 +219,11 @@ const made = (kind: MyStuffKind, table: string, page: string, contentColumns: st
   keep: () => true,
   hrefFor: at(page),
 });
+const canvas = (kind: MyStuffKind, stored: string, page: string, contentColumns: string): MyStuffSource => ({
+  ...made(kind, "user_canvases", page, contentColumns),
+  columns: "id, title, kind, created_at",
+  keep: (row) => row.kind === stored,
+});
 const STUDIOS: readonly MyStuffSource[] = [
   footage("video", "/dashboard/video-studio", ["video"]),
   footage("films", "/dashboard/films", ["film"]),
@@ -227,6 +232,9 @@ const STUDIOS: readonly MyStuffSource[] = [
   made("translation", "user_translations", "/dashboard/translate", "pieces"),
   made("games", "user_games", "/dashboard/games", "description"),
   made("sheets", "user_sheets", "/dashboard/sheets", "books"),
+  canvas("whiteboard", "whiteboard", "/dashboard/whiteboard", "content"),
+  // A dashboard keeps its whole table with it, up to a megabyte and a half: a search reads its title.
+  canvas("dashboards", "dashboard", "/dashboard/dashboards", ""),
 ];
 
 export const MY_STUFF_SOURCES: readonly MyStuffSource[] = [

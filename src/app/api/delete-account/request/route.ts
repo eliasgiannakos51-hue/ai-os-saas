@@ -25,7 +25,7 @@ export async function POST() {
     } = await supabase.auth.getUser();
 
     if (!user || !user.email) {
-      return NextResponse.json({ ok: false, error: "Not authenticated." }, { status: 401 });
+      return NextResponse.json({ ok: false, code: "not_authenticated" }, { status: 401 });
     }
     userId = user.id;
 
@@ -41,7 +41,7 @@ export async function POST() {
     });
     if (!allowed) {
       return NextResponse.json(
-        { ok: false, error: "Too many attempts. Please try again later." },
+        { ok: false, code: "rate_limited" },
         { status: 429 }
       );
     }
@@ -56,7 +56,7 @@ export async function POST() {
         JSON.stringify(err, Object.getOwnPropertyNames(err || {}))
       );
       return NextResponse.json(
-        { ok: false, error: "Could not start account deletion. Please try again." },
+        { ok: false, code: "not_started" },
         { status: 500 }
       );
     }
@@ -79,7 +79,7 @@ export async function POST() {
         JSON.stringify(insertError, Object.getOwnPropertyNames(insertError || {}))
       );
       return NextResponse.json(
-        { ok: false, error: "Could not start account deletion. Please try again." },
+        { ok: false, code: "not_started" },
         { status: 500 }
       );
     }
@@ -110,7 +110,7 @@ export async function POST() {
         JSON.stringify(emailError, Object.getOwnPropertyNames(emailError || {}))
       );
       return NextResponse.json(
-        { ok: false, error: "Could not send the confirmation email. Please try again." },
+        { ok: false, code: "email_not_sent" },
         { status: 500 }
       );
     }
@@ -123,7 +123,7 @@ export async function POST() {
       JSON.stringify(err, Object.getOwnPropertyNames(err || {}))
     );
     return NextResponse.json(
-      { ok: false, error: "Something went wrong. Please try again." },
+      { ok: false, code: "retry" },
       { status: 500 }
     );
   }

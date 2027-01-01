@@ -42,5 +42,6 @@ export default async function NotesPage() {
     );
   }
 
-  return <NotesShell />;
+  // Said instead of typed (docs/QUEUE.md GO45.6): the same words as the Chat's own field, behind its switch.
+  return <NotesShell voice={await isFeatureOn("chat-stage", user)} />;
 }

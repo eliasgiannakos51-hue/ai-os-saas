@@ -484,7 +484,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     // said is not a feature anybody is sold. minPlan stays `free` and
     // `charges` stays about the MESSAGES, which is what costs.
     pages: ["chat", "chats"],
-    routes: ["chat", "chat/keep", "chat/messages/[id]/rating", "conversations/[id]", "conversations/search"],
+    routes: ["chat", "chat/private", "chat/keep", "chat/messages/[id]/rating", "conversations/[id]", "conversations/search"],
     charges: true,
     enforcedIn: "src/app/api/chat/route.ts",
     enforcedSymbol: "resolveEffectivePlan",
@@ -754,6 +754,8 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       // Finances and Sales (package 18): a sentence read by code, a stage
       // moved, a reminder sent. No model, no charge.
       "finance/quick",
+      "finance/month",
+      "finance/month/export",
       "sales/[id]/stage",
       "cron/lead-reminders",
     ],
@@ -1619,7 +1621,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     minPlan: "free",
     pages: [],
     sidebar: [],
-    routes: ["morning", "cron/morning"],
+    routes: ["morning", "evening", "cron/morning"],
     charges: false,
     notSold: "Not sold and not reachable: the setting is not drawn and the address answers 404 for anyone the switch 'morning' is not open to, which starts with the owner and the test account.",
     enforcedIn: "src/app/api/morning/route.ts",
@@ -1661,7 +1663,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     minPlan: "free",
     pages: ["my-business"],
     sidebar: ["/dashboard/my-business"],
-    routes: ["business", "business/read", "business/prices", "business/card", "business/day", "business/translate", "business/sign"],
+    routes: ["business", "business/read", "business/prices", "business/card", "business/day", "business/translate", "business/sign", "business/today"],
     // Reading one from a photograph, a file or a page (api/business/read) is one model call and is charged; writing it, correcting prices elsewhere and the card are not.
     charges: true,
     notSold: "Not sold and not reachable: the page is the Coming soon screen for anyone the switch 'business-profile' is not open to, which starts with the owner and the test account.",
@@ -1706,7 +1708,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     group: "make",
     minPlan: "starter",
     pages: ["whiteboard"],
-    routes: ["whiteboard", "canvases", "canvases/[id]"],
+    routes: ["whiteboard", "whiteboard/slides", "canvases", "canvases/[id]"],
     charges: true,
     notSold: "Built 2026-12-23 (the owner's specification 50): a board of notes, shapes and arrows drawn from words, changed by words, exported as PNG and SVG, saved in user_canvases; behind the switch 'whiteboard-tool'. Kept out of the price table until the owner decides what the row says.",
     enforcedIn: "src/app/dashboard/whiteboard/page.tsx",
@@ -1718,7 +1720,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     group: "ask",
     minPlan: "starter",
     pages: ["dashboards"],
-    routes: ["dashboards", "dashboards/read"],
+    routes: ["dashboards", "dashboards/read", "dashboards/live", "dashboards/alerts", "cron/dashboard-alerts"],
     charges: true,
     notSold: "Built 2026-12-23 (the owner's specification 49): big numbers and charts from a CSV, an Excel file or a saved sheet; the model chooses the tiles from the columns' profile, every figure is computed on the page; saved in user_canvases through the Whiteboard's routes (canvases, canvases/[id]: one table, the row's kind picks the switch); behind the switch 'dashboards-tool'. Kept out of the price table until the owner decides what the row says.",
     enforcedIn: "src/app/dashboard/dashboards/page.tsx",

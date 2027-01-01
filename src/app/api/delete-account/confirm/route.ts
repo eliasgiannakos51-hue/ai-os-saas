@@ -45,7 +45,7 @@ export async function POST(request: Request) {
     });
     if (!allowed) {
       return NextResponse.json(
-        { ok: false, code: "rate_limited", error: "Too many attempts. Please try again later." },
+        { ok: false, code: "rate_limited" },
         { status: 429 }
       );
     }
@@ -55,11 +55,11 @@ export async function POST(request: Request) {
       const body = await request.json();
       token = typeof body?.token === "string" ? body.token : "";
     } catch {
-      return NextResponse.json({ ok: false, code: "invalid_request", error: "Invalid request." }, { status: 400 });
+      return NextResponse.json({ ok: false, code: "invalid_request" }, { status: 400 });
     }
 
     if (!token) {
-      return NextResponse.json({ ok: false, code: "invalid_request", error: "Missing token." }, { status: 400 });
+      return NextResponse.json({ ok: false, code: "invalid_request" }, { status: 400 });
     }
 
     const admin = createAdminClient();
@@ -80,14 +80,14 @@ export async function POST(request: Request) {
     if (claimError) {
       logApiError("/api/delete-account/confirm", claimError);
       return NextResponse.json(
-        { ok: false, code: "retry", error: "Something went wrong. Please try again." },
+        { ok: false, code: "retry" },
         { status: 500 }
       );
     }
 
     if (!claimed) {
       return NextResponse.json(
-        { ok: false, code: "link_invalid", error: "This link is invalid or has expired." },
+        { ok: false, code: "link_invalid" },
         { status: 400 }
       );
     }
@@ -132,7 +132,7 @@ export async function POST(request: Request) {
           return NextResponse.json({ ok: false, code: "contact_support" }, { status: 500 });
         }
         return NextResponse.json(
-          { ok: false, code: "retry", error: "Something went wrong. Please try again." },
+          { ok: false, code: "retry" },
           { status: 500 }
         );
       }
@@ -200,7 +200,7 @@ export async function POST(request: Request) {
       if (giveBackError) {
         logApiError("/api/delete-account/confirm", giveBackError, { stage: "release_deletion_token" });
         return NextResponse.json(
-          { ok: false, code: "contact_support", error: "Could not delete the account. Please contact support." },
+          { ok: false, code: "contact_support" },
           { status: 500 }
         );
       }
@@ -208,7 +208,6 @@ export async function POST(request: Request) {
         {
           ok: false,
           code: "files_retry",
-          error: "Could not delete the files on this account, so the account was not deleted. Your link still works — please try again.",
         },
         { status: 500 }
       );
@@ -233,7 +232,7 @@ export async function POST(request: Request) {
         hint: "if this says the function was not found, apply supabase/migrations/20260808_gdpr_erasure_gaps.sql",
       });
       return NextResponse.json(
-        { ok: false, code: "contact_support", error: "Could not delete the account. Please contact support." },
+        { ok: false, code: "contact_support" },
         { status: 500 }
       );
     }
@@ -313,7 +312,7 @@ export async function POST(request: Request) {
           // advice anyway once the token is spent. What is NOT reused is
           // the reassuring one below it.
           return NextResponse.json(
-            { ok: false, code: "contact_support", error: "Could not delete the account. Please contact support." },
+            { ok: false, code: "contact_support" },
             { status: 500 }
           );
         }
@@ -321,8 +320,6 @@ export async function POST(request: Request) {
           {
             ok: false,
             code: "subscription_retry",
-            error:
-              "Could not cancel the subscription on this account, so nothing was deleted. Your link still works — please try again.",
           },
           { status: 500 }
         );
@@ -334,7 +331,7 @@ export async function POST(request: Request) {
     if (deleteError) {
       logApiError("/api/delete-account/confirm", deleteError, { stage: "deleteUser" });
       return NextResponse.json(
-        { ok: false, code: "contact_support", error: "Could not delete the account. Please contact support." },
+        { ok: false, code: "contact_support" },
         { status: 500 }
       );
     }
@@ -343,7 +340,7 @@ export async function POST(request: Request) {
   } catch (err) {
     logApiError("/api/delete-account/confirm", err);
     return NextResponse.json(
-      { ok: false, code: "retry", error: "Something went wrong. Please try again." },
+      { ok: false, code: "retry" },
       { status: 500 }
     );
   }

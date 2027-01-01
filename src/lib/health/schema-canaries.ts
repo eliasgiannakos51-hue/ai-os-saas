@@ -931,6 +931,33 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     breaks: "«Η επιχείρησή μου» opens and says that it cannot keep anything: no tool learns the prices and the hours, and there is no card",
   },
   {
+    kind: "column",
+    table: "morning_notes",
+    column: "evening",
+    migration: "20270118000000_evening_note.sql",
+    breaks: "the evening note cannot be turned on: the setting says that it is not ready",
+  },
+  {
+    kind: "table",
+    table: "dashboard_alerts",
+    migration: "20270117000000_dashboard_alerts.sql",
+    breaks: "a number on a dashboard cannot be watched: the button says that a step is missing",
+  },
+  {
+    kind: "column",
+    table: "finance_entries",
+    column: "category",
+    migration: "20270116000000_finance_month.sql",
+    breaks: "the month in Finances is shown and no category can be put right",
+  },
+  {
+    kind: "column",
+    table: "finance_entries",
+    column: "source_ref",
+    migration: "20270116000000_finance_month.sql",
+    breaks: "a payment through Ionexa Payments does not write itself in Finances",
+  },
+  {
     kind: "table",
     table: "user_helpers",
     migration: "20270115000000_own_helpers.sql",

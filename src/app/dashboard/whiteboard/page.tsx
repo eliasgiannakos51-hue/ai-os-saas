@@ -6,6 +6,7 @@ import { getCurrentUser } from "@/lib/auth/current-user";
 import { ComingSoonShell } from "@/components/tools/coming-soon-shell";
 import { WhiteboardShell } from "@/components/whiteboard/whiteboard-shell";
 import { isFeatureOn } from "@/lib/flags/flags";
+import { readRequestedId } from "@/lib/library/requested";
 
 export const dynamic = "force-dynamic";
 
@@ -18,13 +19,13 @@ export function generateMetadata(): Promise<Metadata> {
  * Coming Soon screen, and the All tools tile follows the same switch
  * (src/lib/nav/all-tools.ts).
  */
-export default async function WhiteboardPage() {
+export default async function WhiteboardPage(props: { searchParams: Promise<{ record?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (await isFeatureOn("whiteboard-tool", user)) {
     return (
       <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
-        <WhiteboardShell />
+        <WhiteboardShell openId={readRequestedId((await props.searchParams).record)} out={await isFeatureOn("board-out", user)} />
       </div>
     );
   }

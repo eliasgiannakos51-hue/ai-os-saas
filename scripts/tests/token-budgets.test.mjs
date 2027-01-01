@@ -127,6 +127,8 @@ const CLASSIFIED = {
     // answer gets truncationNotice appended before it is shown, saved
     // or cited — the same shape file-ask.ts uses above.
     "src/app/api/my-stuff/ask/route.ts",
+    // An answer in a private talk (2027-01-01): 2500 tokens, as long as Chat's; a cut one is shown and says that it was cut.
+    "src/app/api/chat/private/route.ts",
     // Meetings Κομμάτι 6 (2026-10-29): a question about one meeting,
     // answered through modelTextFrom — the SAME shape as my-stuff/ask
     // just above, truncationNotice appended before the answer is shown

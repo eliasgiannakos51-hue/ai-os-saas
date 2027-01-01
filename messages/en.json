@@ -780,7 +780,8 @@
       "successTitle": "Deletion cancelled",
       "successBody": "Your account is safe. The scheduled deletion has been cancelled.",
       "backToDashboard": "Back to dashboard",
-      "home": "Go to home page"
+      "home": "Go to home page",
+      "linkInvalid": "This link is no longer valid, was used already, or the deletion has been carried out."
     },
     "generateStrongPassword": "Generate strong password",
     "verifyEmail": {
@@ -924,7 +925,9 @@
       "cancelDeletion": "Cancel deletion",
       "cancelling": "Cancelling...",
       "cancelledOk": "✓ deletion cancelled — your account is safe",
-      "cancelFailed": "Could not cancel — please try again or use the link in the email we sent you."
+      "cancelFailed": "Could not cancel — please try again or use the link in the email we sent you.",
+      "tooMany": "You asked too many times. Try again later.",
+      "emailNotSent": "The confirmation email was not sent, so nothing was started. Try again."
     },
     "emailNotifications": {
       "title": "Email notifications",
@@ -3986,7 +3989,9 @@
         "audio": "Audio",
         "translation": "Translations",
         "games": "Games",
-        "sheets": "Sheets"
+        "sheets": "Sheets",
+        "whiteboard": "Whiteboard",
+        "dashboards": "Dashboards"
       },
       "errors": {
         "empty": "Write a question.",
@@ -6760,7 +6765,8 @@
       "deleteNo": "Keep",
       "byPilot": "Written by IOWork",
       "sourceLink": "what it read",
-      "loadFailed": "Notes could not be loaded. Refresh the page to try again."
+      "loadFailed": "Notes could not be loaded. Refresh the page to try again.",
+      "speak": "Say it instead of typing"
     },
     "audio": {
       "effectPrefix": "Sound effect:",
@@ -11726,5 +11732,207 @@
     "left": "{count, plural, one {# more is waiting} other {# more are waiting}}",
     "changed": "It changed meanwhile. I read them again.",
     "failed": "It was not marked. Try again."
+  },
+  "financeMonth": {
+    "names": {
+      "sales": "Sales",
+      "other_income": "Other income",
+      "goods": "Goods and materials",
+      "rent": "Rent",
+      "utilities": "Power, water, telephone",
+      "staff": "Staff",
+      "taxes": "Taxes and contributions",
+      "marketing": "Advertising",
+      "travel": "Travel and delivery",
+      "equipment": "Equipment and repairs",
+      "services": "Accountant, subscriptions, bank",
+      "other": "Other"
+    },
+    "file": {
+      "summary": "Summary",
+      "entries": "Entries",
+      "day": "Day",
+      "kind": "Kind",
+      "what": "What it was",
+      "category": "Category",
+      "amount": "Amount (€)",
+      "note": "The categories were read from the words of each entry and may need correcting. These are not tax records."
+    },
+    "auto": {
+      "sale": "Sale: {what}",
+      "saleOnly": "Sale through Ionexa",
+      "fee": "Ionexa payment fee",
+      "refund": "Money returned to a customer"
+    },
+    "title": "The month",
+    "previous": "The month before",
+    "next": "The month after",
+    "income": "Income",
+    "expense": "Expenses",
+    "left": "Left over",
+    "empty": "You have written nothing for this month.",
+    "failed": "The month was not read. Try again.",
+    "tryAgain": "Try again",
+    "changed": "What changed since the month before",
+    "more": "{name}: {amount} more",
+    "less": "{name}: {amount} less",
+    "entries": "{count, plural, one {See the # entry} other {See the # entries}}",
+    "why": "The category is read from the words you wrote. If one is wrong, change it: the next ones with the same words will follow.",
+    "categoryOf": "Category: {what}",
+    "unnamed": "No description",
+    "notSaved": "The category was not changed. Try again.",
+    "forAccountant": "Excel for the accountant",
+    "tax": "For taxes and VAT, ask your accountant.",
+    "cut": "There are too many entries to fit them all. The totals are incomplete."
+  },
+  "dashboardLive": {
+    "columns": {
+      "contact": "Contact",
+      "stage": "Stage",
+      "added": "Added",
+      "moved": "Stage changed"
+    },
+    "told": {
+      "above": "“{what}” went above {limit}",
+      "below": "“{what}” fell below {limit}",
+      "now": "It is {value} now. On the dashboard “{name}”."
+    },
+    "own": "From your own data",
+    "ownWhy": "They are read again each time you open it.",
+    "finance": "Finances",
+    "sales": "Sales",
+    "again": "Read it again",
+    "readAt": "Read at {time}",
+    "nothing": "There is nothing there yet.",
+    "notRead": "It was not read again. It shows what it had last time.",
+    "withinDay": "only today",
+    "withinWeek": "only this week",
+    "withinMonth": "only this month",
+    "withinYear": "only this year",
+    "watch": "Alert for “{what}”",
+    "tellMe": "Tell me when it",
+    "goesAbove": "goes above",
+    "goesBelow": "falls below",
+    "limit": "The limit",
+    "set": "Set the alert",
+    "stop": "Stop it",
+    "close": "Close",
+    "onAbove": "I will tell you when it goes above {limit}",
+    "onBelow": "I will tell you when it falls below {limit}",
+    "already": "It is past it already. I will tell you the next time it happens.",
+    "how": "I look every quarter of an hour, also while you are away. You will see it in the bell.",
+    "wrongLimit": "Write a number, for example 1000.",
+    "notSet": "The alert was not set. Try again.",
+    "notReady": "The alert is not ready yet: one step is missing in the database.",
+    "tooMany": "You have 20 alerts already. Stop one to set another."
+  },
+  "boardOut": {
+    "toSlides": "To slides",
+    "making": "Making it…",
+    "made": "{count, plural, one {A presentation of # slide is ready.} other {A presentation of # slides is ready.}}",
+    "left": "{count, plural, one {# slide did not fit.} other {# slides did not fit.}}",
+    "open": "Open it",
+    "empty": "The board has no words for a presentation. Write something on it first.",
+    "failed": "The presentation was not made. Try again."
+  },
+  "privateChat": {
+    "examples": {
+      "salary": "How do I ask for a raise without seeming ungrateful?",
+      "partner": "My business partner does not pay their share. What do I say?",
+      "worry": "Something at work worries me and I want to sort it out."
+    },
+    "title": "Private talk",
+    "heading": "It is kept nowhere",
+    "why": "What you write here is not saved and does not enter your memory. Close or reload the page and it is gone. Only the charge stays, without the words. The answer is written by the AI model, as in Chat.",
+    "placeholder": "Write anything…",
+    "again": "Clear it and start again",
+    "noCredits": "There are not enough credits.",
+    "busy": "Too many questions at once. Try again in a while.",
+    "tooLong": "It is too long. Write it shorter.",
+    "stopped": "Stopped.",
+    "failed": "No answer came. Try again."
+  },
+  "backtest": {
+    "reasons": {
+      "stop": "stop",
+      "target": "target",
+      "signal": "the signal ended",
+      "days": "days ran out",
+      "end": "end of the file"
+    },
+    "title": "Try a strategy on the past",
+    "why": "Add a file of daily prices (CSV). It is worked out here, on your device: the file is not uploaded anywhere.",
+    "pick": "Choose a price file",
+    "days": "{count, plural, one {# day, from {from} to {to}} other {# days, from {from} to {to}}}",
+    "onlyClose": "The file has closing prices only: a stop inside the day cannot be seen.",
+    "skipped": "{count, plural, one {# row was not read.} other {# rows were not read.}}",
+    "buyWhen": "It buys when the price",
+    "above": "closes above its average",
+    "below": "closes below its average",
+    "high": "makes a new high",
+    "rsi": "has fallen a lot (RSI)",
+    "over": "Over how many days",
+    "level": "RSI below",
+    "stop": "Stop, % down",
+    "target": "Target, % up",
+    "most": "Days at most",
+    "cost": "Cost of each trade, %",
+    "empty": "Empty means none.",
+    "run": "Try it",
+    "result": "What would have happened",
+    "total": "In all, after costs",
+    "holding": "If you had just held it",
+    "trades": "Trades",
+    "wins": "Won",
+    "average": "Average result",
+    "fall": "Worst fall",
+    "few": "{count, plural, =0 {There was no trade on these days.} one {One trade is too few to mean something. The result may be luck.} other {# trades are too few to mean something. The result may be luck.}}",
+    "honest": "It shows what would have happened, not what will. It decides at the close and acts at the next open. This is not investment advice.",
+    "list": "{count, plural, one {See the trade} other {See the # trades}}",
+    "unread": "I found no dates and prices in this file. It needs a column with the date and one with the closing price.",
+    "short": "Too few days: at least {least} are needed.",
+    "wrong": "Look at the numbers: one is missing or impossible."
+  },
+  "businessToday": {
+    "title": "The day",
+    "quiet": "You have nothing for today and nothing waits for an answer.",
+    "week": "This week",
+    "income": "Income",
+    "expense": "Expenses",
+    "up": "{amount} more than the week before",
+    "down": "{amount} less than the week before",
+    "same": "The same as the week before",
+    "changed": "What changed",
+    "more": "{name}: {amount} more",
+    "less": "{name}: {amount} less",
+    "sameDays": "Monday until today, beside the same days of the week before.",
+    "noBefore": "You wrote nothing the week before, so there is nothing to compare with.",
+    "open": "Open Finances",
+    "failed": "The day was not read.",
+    "again": "Try again"
+  },
+  "evening": {
+    "title": "Good evening",
+    "settings": {
+      "title": "Evening round-up",
+      "why": "Every evening, in a few lines: what got done today, what was left and what tomorrow has. When there is nothing, nothing is sent. It costs no credits.",
+      "wanted": "Send me one every evening",
+      "hour": "What hour",
+      "telegram": "On Telegram too",
+      "show": "Show me tonight’s",
+      "none": "Tonight it would say nothing, so it would not be sent.",
+      "notReady": "It is not ready yet: one step is missing in the database.",
+      "failed": "It did not work. Try again."
+    },
+    "note": {
+      "done": "Done today: {what}",
+      "made": "Today you made: {what}.",
+      "moneyBoth": "Today {income} came in and {expense} went out.",
+      "moneyIn": "Today {income} came in.",
+      "moneyOut": "Today {expense} went out.",
+      "left": "Still open: {what}",
+      "tomorrow": "Tomorrow: {what}",
+      "andMore": "{what} and {count} more"
+    }
   }
 }

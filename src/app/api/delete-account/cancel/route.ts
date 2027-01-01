@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     });
     if (!allowed) {
       return NextResponse.json(
-        { ok: false, error: "Too many attempts. Please try again later." },
+        { ok: false, code: "rate_limited" },
         { status: 429 },
       );
     }
@@ -43,14 +43,14 @@ export async function POST(request: Request) {
       token = typeof body?.token === "string" ? body.token : "";
     } catch {
       return NextResponse.json(
-        { ok: false, error: "Invalid request." },
+        { ok: false, code: "invalid_request" },
         { status: 400 },
       );
     }
 
     if (!token) {
       return NextResponse.json(
-        { ok: false, error: "Missing token." },
+        { ok: false, code: "invalid_request" },
         { status: 400 },
       );
     }
@@ -62,7 +62,7 @@ export async function POST(request: Request) {
 
     if (!result) {
       return NextResponse.json(
-        { ok: false, error: "This link is invalid, already used, or the deletion was already executed." },
+        { ok: false, code: "link_invalid" },
         { status: 400 },
       );
     }
@@ -71,7 +71,7 @@ export async function POST(request: Request) {
   } catch (err) {
     logApiError("/api/delete-account/cancel", err);
     return NextResponse.json(
-      { ok: false, error: "Something went wrong. Please try again." },
+      { ok: false, code: "retry" },
       { status: 500 },
     );
   }

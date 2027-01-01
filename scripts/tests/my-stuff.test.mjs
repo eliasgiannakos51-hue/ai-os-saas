@@ -64,12 +64,12 @@ console.log("\n== 1. sources: every kind the Library has, plus fifteen more, not
 // src/lib/my-stuff/sources.ts's own comment on why that needs no extra
 // gate in this file).
 // 15 -> 22, 2027-01-01: what the studios make (Video, Films, Avatars and Audio
-// in one table, Translate, Games, Sheets).
-eq("twenty-two kinds in all", sources.MY_STUFF_KINDS.length, 22);
+// in one table, Translate, Games, Sheets). 22 -> 24 the same day: Whiteboard and Dashboards, in one table too.
+eq("twenty-four kinds in all", sources.MY_STUFF_KINDS.length, 24);
 for (const libraryKind of library.LIBRARY_KINDS) {
   ok(`"${libraryKind}" (a Library kind) is one of my-stuff's own`, sources.MY_STUFF_KINDS.includes(libraryKind));
 }
-for (const extra of ["chat", "coding", "finance", "sales", "trading", "images", "meetings", "apps", "video", "films", "avatars", "audio", "translation", "games", "sheets"]) {
+for (const extra of ["chat", "coding", "finance", "sales", "trading", "images", "meetings", "apps", "video", "films", "avatars", "audio", "translation", "games", "sheets", "whiteboard", "dashboards"]) {
   ok(`"${extra}" is a my-stuff kind the Library does not have`, sources.MY_STUFF_KINDS.includes(extra) && !library.LIBRARY_KINDS.includes(extra));
 }
 // THE SEVEN SHARED KINDS ARE TEXTUALLY THE LIBRARY'S OWN DEFINITION, IN

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
+import { PrivateChat } from "@/components/chat/private-chat";
 import { ChatWorkspace } from "@/components/chat/chat-workspace";
 import type { ChatConversation } from "@/types/chat";
 import type { SidebarProject } from "@/lib/nav/recent-tools";
@@ -31,7 +32,7 @@ export default async function ChatPage(
     // lib/overview/first-screen-examples.ts). The name is a runtime string
     // on both sides — nothing here would stop compiling if the link sent
     // `?question=` instead — so first-screen.test.mjs compares the two.
-    searchParams: Promise<{ preset?: string; c?: string; ask?: string; project?: string; mode?: string; helper?: string }>;
+    searchParams: Promise<{ preset?: string; c?: string; ask?: string; project?: string; mode?: string; helper?: string; private?: string }>;
   }
 ) {
   const searchParams = await props.searchParams;
@@ -43,11 +44,20 @@ export default async function ChatPage(
     redirect("/login");
   }
 
+  // A TALK THAT IS KEPT NOWHERE (docs/QUEUE.md PAR-10): its own screen, before anything of theirs is read.
+  if (searchParams.private === "1" && (await isFeatureOn("private-chat", user))) {
+    return (
+      <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
+        <PrivateChat />
+      </div>
+    );
+  }
+
   // The conversation list, the plan and the bypass check are three
   // independent reads and were three sequential waits. The favourites
   // lookup below genuinely depends on the list — it is keyed by the ids —
   // so it stays behind it; nothing else does.
-  const [{ data: conversationRows }, bypassesCredits, plan, stage, skills, helping] = await Promise.all([
+  const [{ data: conversationRows }, bypassesCredits, plan, stage, skills, helping, hasPrivate] = await Promise.all([
     supabase
       .from("chat_conversations")
       // SCOPED HERE AS WELL AS BY RLS. The Chats page has always said
@@ -70,6 +80,8 @@ export default async function ChatPage(
     isFeatureOn("skills-stage", user),
     // Their own helpers, and which talk is with which (the switch "own-helpers").
     isFeatureOn("own-helpers", user).then(async (on) => (on ? { on, list: (await loadHelpers(supabase, user.id)).helpers, of: await talksOfHelpers(supabase, user.id) } : null)),
+    // The way to a talk that is kept nowhere (the switch "private-chat").
+    isFeatureOn("private-chat", user),
   ]);
   // "chat-opens-tools" (package 7) is unconditional since 2026-10-22,
   // verified end-to-end across several rounds with no open blocker.
@@ -179,6 +191,7 @@ export default async function ChatPage(
         // beside the conversation, for you and the test account first.
         workArea={await isFeatureOn("chat-work-area", user)}
         link={await isFeatureOn("view-link", user)}
+        privateTalk={hasPrivate}
         helpers={helping ? { list: helping.list.map(({ id, name, asks }) => ({ id, name, asks })), of: helping.of, asked: helping.list.find((h) => h.id === searchParams.helper)?.id ?? null } : null}
         // THE SWITCH "chat-opens-tools" (package 7): «φτιάξε μου site»
         // opens the Site beside the conversation.

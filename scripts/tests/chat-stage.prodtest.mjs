@@ -268,6 +268,21 @@ try {
     await p.press(page.getByTestId("answer-read").first());
     check("and it is the one that reads from now on", Boolean(await until(() => spoken[0]?.voice.startsWith("onwK4e9ZLuTAKqWW03F9"), 8_000)), spoken);
     check("no error there either", p.errors.length === 0, p.errors);
+
+    console.log(`\n== ${tag}: a note that is said (docs/QUEUE.md GO45.6) ==`);
+    heard.length = 0; used = 0;
+    const SHOPPING = { id: "f3000000-0000-4000-8000-000000000001", user_id: MOCK_USER.id, title: "Ψώνια", body: "Γάλα", source: "user", source_url: null, created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+    store.user_notes = [SHOPPING];
+    await page.goto(`${origin}/dashboard/notes`, { waitUntil: "networkidle" });
+    const paper = page.locator("textarea").first();
+    await page.getByTestId("note-voice").waitFor({ timeout: 15_000 });
+    await p.press("dictation");
+    await p.press("dictation-allow");
+    check("what is said goes on after what is written there", Boolean(await until(async () => { const v = await paper.inputValue(); return v.startsWith("Γάλα") && v.includes("για τον Νίκο"); }, 15_000)), await paper.inputValue());
+    await p.shot(`chat-${tag}-note`);
+    await p.press("dictation");
+    await until(async () => (await state()) === "off", 6_000);
+    check("and is kept with the note", Boolean(await until(() => store.user_notes[0].body.includes("για τον Νίκο"), 8_000)), store.user_notes[0].body);
     await p.context.close();
   }
 

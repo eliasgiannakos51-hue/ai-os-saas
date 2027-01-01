@@ -10,7 +10,7 @@ import { getErrorMessage } from "@/lib/get-error-message";
 type Status = "idle" | "loading" | "done";
 
 export function CancelDeletionForm() {
-  const t = useTranslations("auth.cancelDeletion");
+  const t = useTranslations("auth.cancelDeletion"), tErrors = useTranslations("auth.deleteAccount.errors");
   const [token, setToken] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -34,7 +34,7 @@ export function CancelDeletionForm() {
 
       if (!res.ok || !data.ok) {
         setStatus("idle");
-        setError(data.error || t("failed"));
+        setError(data.code === "rate_limited" ? tErrors("rate_limited") : data.code === "invalid_request" ? tErrors("invalid_request") : data.code === "link_invalid" ? t("linkInvalid") : t("failed"));
         return;
       }
 

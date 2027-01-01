@@ -864,7 +864,7 @@ const clientFallbacks = sources.flatMap((f) => [
 // replies with the calling component supplying translated wording.
 // 728 since 2026-11-11: AG1 Κ3 approvals route returns English error prose
 // ("Credit cap must be 0–10 000 000 or null.").
-const SERVER_PROSE_BASELINE = 728;
+const SERVER_PROSE_BASELINE = 700;
 // 520 -> 532 for the delivery-channel routes (api/delivery-channels,
 // api/notifications) and the ownership refusals they surface. Same
 // documented convention as every increment below — a route's error
@@ -930,7 +930,7 @@ const SERVER_PROSE_BASELINE = 728;
 // through api/conversations/[id], which answers codes. Paid off by
 // deletion, not by translation — but a fallback that no longer exists
 // is one that cannot be read, so the ceiling comes down with it.
-const CLIENT_FALLBACK_BASELINE = 21;
+const CLIENT_FALLBACK_BASELINE = 20;
 reportBaseline("SERVER_PROSE_BASELINE", SERVER_PROSE_BASELINE, serverErrorProse.length);
 checkTrue(
   `server-side English error prose has not grown (${serverErrorProse.length} <= ${SERVER_PROSE_BASELINE})`,

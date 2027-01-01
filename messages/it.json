@@ -6204,6 +6204,91 @@
         "stepsEmpty": "Ancora nessun passaggio",
         "filesLabel": "File",
         "filesEmpty": "Nessun file allegato"
+      },
+      "stage": {
+        "used": "Ho seguito la tua abilità «{name}»",
+        "offer": "L’hai già chiesto qualche volta. Tengo il modo di farlo come abilità?",
+        "offerYes": "Fanne un’abilità",
+        "offerNo": "Non ora",
+        "make": "Fanne un’abilità",
+        "new": "Nuova abilità",
+        "follow": "Segui «{name}»",
+        "title": "Insegnalo una volta",
+        "why": "Di’ come fai un lavoro, come lo diresti a un nuovo collega. Da lì in poi si fa ogni volta allo stesso modo, da solo o quando scrivi / e il suo nome.",
+        "byHand": "Scrivila a mano",
+        "readyTitle": "O parti da una pronta",
+        "describe": "Come fai questo lavoro?",
+        "changeThis": "Che cosa va cambiato?",
+        "price": "Circa {credits, plural, one {# credito} other {# crediti}}",
+        "draft": "Una bozza. Non si salva nulla finché non lo dici.",
+        "fromLink": "Qualcuno ti ha mandato questa abilità. Leggila prima di tenerla.",
+        "share": "Condividi",
+        "delete": "Elimina",
+        "sure": "Premi ancora per eliminarla",
+        "linkSays": "Chi ha questo link e un account può tenerne una copia. Finisce tra 30 giorni.",
+        "linkCopied": "Link copiato.",
+        "linkGone": "Questo link è scaduto, o l’abilità è stata eliminata.",
+        "nameLabel": "Nome",
+        "step": "Passaggio {n}",
+        "up": "Sposta su il passaggio {n}",
+        "down": "Sposta giù il passaggio {n}",
+        "drop": "Togli il passaggio {n}",
+        "addStep": "Aggiungi un passaggio",
+        "keep": "Tienila",
+        "keepChange": "Tieni la modifica",
+        "undo": "Annulla",
+        "howToUse": "Viene seguita da sola quando la chiedi nella Chat. Oppure scrivi prima /{name}.",
+        "versions": "{count, plural, one {# versione precedente} other {# versioni precedenti}}",
+        "stepsCount": "{count, plural, one {# passaggio} other {# passaggi}}",
+        "talkTitle": "Un’abilità da questa conversazione",
+        "talkWhy": "Leggo come è stato fatto il lavoro e lo scrivo a passaggi, senza nomi, date e importi. La leggi prima che venga salvata.",
+        "talkGo": "Scrivila · {credits, plural, one {# credito} other {# crediti}}",
+        "saved": "«{name}» è salvata.",
+        "removed": "{count, plural, one {# riga sembrava una password o una chiave ed è stata tolta.} other {# righe sembravano una password o una chiave e sono state tolte.}}",
+        "tooMany": "Hai 50 abilità, che è il massimo. Eliminane prima una.",
+        "noCredits": "Crediti insufficienti.",
+        "slow": "Troppe modifiche in poco tempo. Riprova tra poco.",
+        "short": "Dimmi qualcosa in più.",
+        "notReady": "Qui non è ancora configurato.",
+        "invalid": "Servono un nome e almeno un passaggio.",
+        "failed": "Non ha funzionato. Riprova."
+      },
+      "ready": {
+        "offer": {
+          "name": "Preventivo",
+          "when": "Quando chiedo un preventivo o un prezzo per un cliente.",
+          "steps": "Chiedi per chi è, che cosa vuole e fino a quando vale il prezzo, se non l’ho detto.|Apri con una frase che mostra che abbiamo capito di cosa ha bisogno.|Elenca ogni voce con quantità, prezzo unitario e totale, e l’IVA su una riga sua.|Scrivi che cosa non è compreso e come si paga.|Chiudi con la data di scadenza e come si dice di sì."
+        },
+        "reply": {
+          "name": "Risposta a un cliente",
+          "when": "Quando ti do il messaggio di un cliente e chiedo una risposta.",
+          "steps": "Di’ in una riga che cosa chiede davvero il cliente.|Rispondi prima a quello, poi al resto.|Se abbiamo sbagliato, dillo una volta e di’ che cosa facciamo.|Meno di 120 parole, gentile e senza grandi promesse.|Lascia uno spazio tra parentesi per quello che non sai."
+        },
+        "meeting": {
+          "name": "Verbale",
+          "when": "Quando ti do appunti o la trascrizione di una riunione e chiedo il verbale.",
+          "steps": "Scrivi in due frasi di che cosa si è parlato.|Elenca che cosa è stato deciso.|Elenca chi fa che cosa ed entro quando; se non è stata detta una data, scrivi «senza data».|Elenca le domande rimaste aperte.|Non aggiungere nulla che non sia stato detto."
+        },
+        "post": {
+          "name": "Post social",
+          "when": "Quando chiedo un post sulla nostra attività per i social.",
+          "steps": "Chiedi di che cosa parla e per quale social, se non l’ho detto.|Inizia dalla cosa più interessante, non dal nome dell’azienda.|Scrivi righe corte e un invito chiaro alla fine.|Dammi due versioni con un inizio diverso.|Al massimo tre hashtag, solo se aiutano."
+        },
+        "week": {
+          "name": "Riepilogo della settimana",
+          "when": "Quando chiedo un riepilogo della settimana.",
+          "steps": "Chiedimi quello che ho: numeri, appunti, messaggi.|Inizia dalle tre cose più importanti.|Confronta con la settimana prima dove ci sono numeri per entrambe.|Di’ con parole semplici che cosa è andato storto.|Chiudi con quello che c’è da fare la prossima settimana, in ordine."
+        },
+        "check": {
+          "name": "Controllo prima dell’invio",
+          "when": "Quando ti do un mio testo e chiedo di controllarlo prima di inviarlo.",
+          "steps": "Correggi ortografia e grammatica senza cambiare il mio modo di scrivere.|Segnala ciò che non è chiaro o può essere frainteso.|Elenca ogni numero, nome e data perché li controlli io.|Dimmi se il tono non va bene per chi leggerà.|Dammi alla fine il testo corretto, intero."
+        },
+        "simple": {
+          "name": "Dillo semplice",
+          "when": "Quando chiedo di spiegarmi in modo semplice un documento o un termine difficile.",
+          "steps": "Di’ in una frase di che cosa parla.|Spiegalo come a chi lo vede per la prima volta, senza termini tecnici.|Fai un esempio di tutti i giorni.|Di’ che cosa significa per me e che cosa forse devo fare.|Di’ di che cosa non sei sicuro."
+        }
       }
     },
     "discord": {

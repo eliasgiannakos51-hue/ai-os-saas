@@ -432,7 +432,7 @@ export default async function SettingsPage() {
             underneath it. The page itself still carries its own
             `notFound()` (src/app/dashboard/skills/page.tsx) for anyone
             who types the address directly. */}
-        {(await isFeatureOn("skills-tool", user)) && (
+        {((await isFeatureOn("skills-tool", user)) || (await isFeatureOn("skills-stage", user))) && (
           <div className="mb-6 space-y-3 surface">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-foreground">
               <SKILLS_ICON className="h-4 w-4 text-muted" aria-hidden="true" />

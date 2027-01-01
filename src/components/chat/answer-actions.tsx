@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react";
+import { ListChecks, RotateCcw, ThumbsDown, ThumbsUp } from "lucide-react";
 import { Earth } from "@/components/brand/earth";
 import { CopyButton } from "@/components/ui/copy-button";
 import { useToast } from "@/components/toast/toast-context";
@@ -38,6 +39,7 @@ export function AnswerActions({
   onRetry,
   onRated,
   aloud = false,
+  skillFrom,
 }: {
   messageId: string;
   text: string;
@@ -51,8 +53,11 @@ export function AnswerActions({
   onRated?: (rating: AnswerRating) => void;
   /** «Διάβασέ το» in this row (the switch "chat-stage"), in place of the line under it. */
   aloud?: boolean;
+  /** The conversation «Κάν' το δεξιότητα» would be written from (the switch "skills-stage"): under the last answer only. */
+  skillFrom?: string;
 }) {
   const t = useTranslations("dashboard.chat.answer");
+  const tSkills = useTranslations("dashboard.skills");
   const { addToast } = useToast();
   const [current, setCurrent] = useState<AnswerRating>(rating);
   const [saving, setSaving] = useState(false);
@@ -118,6 +123,11 @@ export function AnswerActions({
             <button type="button" onClick={onRetry} aria-label={t("retry")} data-testid="answer-retry" className={BUTTON}>
               <RotateCcw className="h-4 w-4" aria-hidden="true" />
             </button>
+          )}
+          {skillFrom && (
+            <Link href={`/dashboard/skills?talk=${encodeURIComponent(skillFrom)}`} aria-label={tSkills("stage.make")} title={tSkills("stage.make")} data-testid="answer-skill" className={BUTTON}>
+              <ListChecks className="h-4 w-4" aria-hidden="true" />
+            </Link>
           )}
         </>
       )}

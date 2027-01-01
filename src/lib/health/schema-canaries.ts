@@ -898,4 +898,11 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     migration: "20270104000000_meeting_lines.sql",
     breaks: "Meetings stays as it was before the approved screen: the page asks for the column first, and a meeting is kept as text without its seconds",
   },
+  {
+    kind: "column",
+    table: "user_skills",
+    column: "versions",
+    migration: "20270105000000_skills_write.sql",
+    breaks: "a skill is drafted and shown and «Κράτα τη» answers that it did not work: the table still refuses every write",
+  },
 ];

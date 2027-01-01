@@ -6204,6 +6204,91 @@
         "stepsEmpty": "Ainda sem passos",
         "filesLabel": "Arquivos",
         "filesEmpty": "Nenhum arquivo anexado"
+      },
+      "stage": {
+        "used": "Segui a tua competência “{name}”",
+        "offer": "Já pediste isto algumas vezes. Guardo a maneira de o fazer como competência?",
+        "offerYes": "Fazer uma competência",
+        "offerNo": "Agora não",
+        "make": "Fazer uma competência",
+        "new": "Nova competência",
+        "follow": "Seguir “{name}”",
+        "title": "Ensina uma vez",
+        "why": "Diz como fazes um trabalho, como dirias a um colega novo. A partir daí é feito sempre da mesma maneira, sozinho ou quando escreves / e o nome.",
+        "byHand": "Escrever à mão",
+        "readyTitle": "Ou começa por uma pronta",
+        "describe": "Como fazes este trabalho?",
+        "changeThis": "O que deve mudar nela?",
+        "price": "Cerca de {credits, plural, one {# crédito} other {# créditos}}",
+        "draft": "Um rascunho. Nada fica guardado até dizeres.",
+        "fromLink": "Alguém te enviou esta competência. Lê-a antes de a guardares.",
+        "share": "Partilhar",
+        "delete": "Apagar",
+        "sure": "Carrega outra vez para apagar",
+        "linkSays": "Quem tiver esta ligação e uma conta pode guardar uma cópia. Termina em 30 dias.",
+        "linkCopied": "A ligação foi copiada.",
+        "linkGone": "Esta ligação terminou, ou a competência foi apagada.",
+        "nameLabel": "Nome",
+        "step": "Passo {n}",
+        "up": "Subir o passo {n}",
+        "down": "Descer o passo {n}",
+        "drop": "Tirar o passo {n}",
+        "addStep": "Juntar um passo",
+        "keep": "Guardar",
+        "keepChange": "Guardar a alteração",
+        "undo": "Anular",
+        "howToUse": "É seguida sozinha quando a pedes no Chat. Ou escreve primeiro /{name}.",
+        "versions": "{count, plural, one {# versão anterior} other {# versões anteriores}}",
+        "stepsCount": "{count, plural, one {# passo} other {# passos}}",
+        "talkTitle": "Uma competência a partir desta conversa",
+        "talkWhy": "Leio como o trabalho foi feito e escrevo-o em passos, sem nomes, datas nem valores. Lês antes de ficar guardada.",
+        "talkGo": "Escrever · {credits, plural, one {# crédito} other {# créditos}}",
+        "saved": "“{name}” está guardada.",
+        "removed": "{count, plural, one {# linha parecia uma palavra-passe ou uma chave e foi retirada.} other {# linhas pareciam uma palavra-passe ou uma chave e foram retiradas.}}",
+        "tooMany": "Tens 50 competências, que é o máximo. Apaga uma primeiro.",
+        "noCredits": "Não há créditos suficientes.",
+        "slow": "Demasiadas alterações em pouco tempo. Tenta daqui a pouco.",
+        "short": "Diz um pouco mais.",
+        "notReady": "Isto ainda não está configurado aqui.",
+        "invalid": "Precisa de um nome e de pelo menos um passo.",
+        "failed": "Não resultou. Tenta outra vez."
+      },
+      "ready": {
+        "offer": {
+          "name": "Orçamento",
+          "when": "Quando peço um orçamento ou um preço para um cliente.",
+          "steps": "Pergunta para quem é, o que quer e até quando vale o preço, se eu não disse.|Começa com uma frase que mostre que percebemos o que precisa.|Escreve cada item com quantidade, preço unitário e total, e o IVA numa linha própria.|Escreve o que não está incluído e como se paga.|Termina com a data em que acaba e como se diz que sim."
+        },
+        "reply": {
+          "name": "Resposta a um cliente",
+          "when": "Quando te dou a mensagem de um cliente e peço uma resposta.",
+          "steps": "Diz numa linha o que o cliente pede de verdade.|Responde primeiro a isso e depois ao resto.|Se errámos, diz uma vez e diz o que fazemos.|Menos de 120 palavras, com educação e sem grandes promessas.|Deixa um espaço entre parênteses para o que não sabes."
+        },
+        "meeting": {
+          "name": "Ata de reunião",
+          "when": "Quando te dou notas ou a transcrição de uma reunião e peço a ata.",
+          "steps": "Escreve em duas frases de que se tratou.|Lista o que foi decidido.|Lista quem faz o quê e até quando; sem data dita, escreve “sem data”.|Lista as perguntas que ficaram em aberto.|Não juntes nada que não tenha sido dito."
+        },
+        "post": {
+          "name": "Publicação",
+          "when": "Quando peço uma publicação sobre o nosso negócio para as redes sociais.",
+          "steps": "Pergunta sobre o que é e para que rede, se eu não disse.|Começa pelo mais interessante, não pelo nome da empresa.|Escreve linhas curtas e um apelo claro no fim.|Dá-me duas versões com um começo diferente.|No máximo três hashtags, só se ajudarem."
+        },
+        "week": {
+          "name": "Resumo da semana",
+          "when": "Quando peço um resumo da semana.",
+          "steps": "Pede-me o que tenho: números, notas, mensagens.|Começa pelas três coisas que mais contam.|Compara com a semana anterior onde há números das duas.|Diz em palavras simples o que correu mal.|Termina com o que há para fazer na próxima semana, por ordem."
+        },
+        "check": {
+          "name": "Revisão antes de enviar",
+          "when": "Quando te dou um texto meu e peço que o revejas antes de o enviar.",
+          "steps": "Corrige ortografia e gramática sem mudar a minha maneira de escrever.|Diz o que não está claro ou pode ser mal entendido.|Lista cada número, nome e data para eu os confirmar.|Diz-me se o tom não serve para quem vai ler.|Dá-me no fim o texto corrigido, inteiro."
+        },
+        "simple": {
+          "name": "Diz de forma simples",
+          "when": "Quando peço que me expliques de forma simples um documento ou um termo difícil.",
+          "steps": "Diz numa frase de que se trata.|Explica como a quem o vê pela primeira vez, sem termos técnicos.|Dá um exemplo do dia a dia.|Diz o que significa para mim e o que talvez tenha de fazer.|Diz de que não tens a certeza."
+        }
       }
     },
     "discord": {

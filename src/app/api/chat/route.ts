@@ -4,6 +4,9 @@ import Anthropic from "@anthropic-ai/sdk";
 import { createClient } from "@/lib/supabase/server";
 import { logApiError } from "@/lib/log-error";
 import { ANSWER_BLOCKS_INSTRUCTION } from "@/lib/chat/answer-blocks";
+import { loadSkills } from "@/lib/skills/load";
+import { worthASkill } from "@/lib/skills/worth";
+import { SkillMark, namedSkill, skillsInstruction, skillsToShow } from "@/lib/skills/use";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { readChatAttachments, parseStoredAttachments, conversationAttachments } from "@/lib/chat/attachment-types";
 import { loadAttachmentContent, attachmentInputChars, isMissingColumn, conversationCarriesFiles } from "@/lib/chat/attachments";
@@ -607,6 +610,15 @@ export async function POST(request: Request) {
           `, ${deepDive.chars} chars`
       );
     }
+    // THE PERSON'S OWN SKILLS (lib/skills/use.ts, the switch "skills-stage"):
+    // all of them when they fit, so the block is the same every turn and stays
+    // in the cached part; one alone when it was asked for by name, «/όνομα».
+    const skillsOn = await isFeatureOn("skills-stage", user);
+    const ownSkills = skillsOn ? (await loadSkills(supabase, user.id)).filter((s) => s.enabled) : [];
+    const namedOne = namedSkill(message, ownSkills)?.skill ?? null;
+    const shownSkills = namedOne ? [namedOne] : skillsToShow(ownSkills, message);
+    const skillsText = skillsInstruction(shownSkills, namedOne);
+    const skillsSteady = !namedOne && shownSkills.length === ownSkills.length;
     // Trading Workflow's "Trading Mentor" preset (see
     // trading-mentor-button.tsx) — only loaded when the client explicitly
     // opted into it via mentorPreset, on top of Mentor Mode already being
@@ -805,7 +817,8 @@ export async function POST(request: Request) {
       tradingMentorContext +
       productMentorContext +
       userContext +
-      integrationInstruction;
+      integrationInstruction +
+      (skillsSteady ? skillsText : "");
     // THE CODING BLOCK IS PER-MESSAGE, SO IT GOES LAST, beside the entity
     // mentions and never inside systemPerUser.
     //
@@ -821,7 +834,7 @@ export async function POST(request: Request) {
     // five (lib/chat/work-modes.ts).
     const systemDynamicSuffix =
       assistantVoiceInstruction(assistantVoice) +
-      buildEntityMentionPromptAddition(mentionedEntities) + codingContext + deepDive.prompt + workModeInstruction(workMode);
+      buildEntityMentionPromptAddition(mentionedEntities) + codingContext + deepDive.prompt + (skillsSteady ? "" : skillsText) + workModeInstruction(workMode);
     // Kept as the concatenation of the two halves, unchanged, because
     // every cost estimate below sizes the request with
     // `systemPrompt.length`. The split changes where the block boundary
@@ -1152,6 +1165,9 @@ export async function POST(request: Request) {
         // (lib/chat/memory-citations.ts): only when the memories were numbered.
         const memoryHoldback = citeMemories ? new MemoryMarkerHoldback() : null;
         let memoriesUsed: { id: string | null; text: string }[] = [];
+        // THE SKILL IT FOLLOWS, named on a first line nobody sees: taken off
+        // before the text is counted, kept or shown (lib/skills/use.ts).
+        const skillMark = shownSkills.length > 0 ? new SkillMark(shownSkills.length) : null;
         let lastRoundBlocks: Anthropic.ContentBlock[] = [];
         let webSearchCount = 0;
 
@@ -1395,8 +1411,9 @@ export async function POST(request: Request) {
             });
             claudeStream.on("text", (delta) => {
               markStep("writing");
-              assistantText += delta;
-              const shown = memoryHoldback ? memoryHoldback.push(delta) : delta;
+              const said = skillMark ? skillMark.push(delta) : delta;
+              assistantText += said;
+              const shown = memoryHoldback ? memoryHoldback.push(said) : said;
               if (shown) safeEnqueue(controller, ndjsonLine({ type: "delta", text: shown }));
             });
 
@@ -1515,6 +1532,16 @@ export async function POST(request: Request) {
           controller.close();
           return;
         }
+
+        // An answer shorter than the skill's own line was still being held.
+        const late = skillMark?.finish() ?? "";
+        if (late) {
+          assistantText += late;
+          const shown = memoryHoldback ? memoryHoldback.push(late) : late;
+          if (shown) safeEnqueue(controller, ndjsonLine({ type: "delta", text: shown }));
+        }
+        const followed = skillMark?.used ? shownSkills[skillMark.used - 1] : namedOne;
+        const skillUsed = followed ? { id: followed.id, name: followed.name } : null;
 
         // The held tail: a marker is taken off the answer and read; anything
         // else that was held is shown now, so nothing written is lost.
@@ -1665,7 +1692,7 @@ export async function POST(request: Request) {
         };
         const saveAssistant = (row: Record<string, unknown>) => supabase.from("chat_messages").insert(row).select("id").single();
         let { data: assistantRow, error: assistantMessageError } = await saveAssistant(
-          attachmentsOn ? { ...assistantInsert, provenance: { modules: hasProvenance(provenance) ? provenance : null, memories: memoriesUsed } } : assistantInsert
+          attachmentsOn ? { ...assistantInsert, provenance: { modules: hasProvenance(provenance) ? provenance : null, memories: memoriesUsed, ...(skillUsed ? { skill: skillUsed } : {}) } } : assistantInsert
         );
         if (attachmentsOn && isMissingColumn(assistantMessageError)) {
           ({ data: assistantRow, error: assistantMessageError } = await saveAssistant(assistantInsert));
@@ -1709,6 +1736,10 @@ export async function POST(request: Request) {
             }),
             // The remembered facts this answer said it used — shown under it.
             memoriesUsed: memoriesUsed.length > 0 ? memoriesUsed : undefined,
+            // The skill it followed, and whether this work is worth one
+            // (the third conversation that asks for it: lib/skills/again.ts).
+            skill: skillUsed ?? undefined,
+            suggestSkill: (skillsOn && !skillUsed && (await worthASkill(supabase, user.id, message, finalConversationId!))) || undefined,
           })
         );
         controller.close();

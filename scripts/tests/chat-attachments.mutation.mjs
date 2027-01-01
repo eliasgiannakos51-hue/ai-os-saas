@@ -67,8 +67,8 @@ const MUTANTS = [
   {
     name: "the marker is streamed to the screen",
     file: ROUTE,
-    from: "              const shown = memoryHoldback ? memoryHoldback.push(delta) : delta;",
-    to: "              const shown = delta;",
+    from: "              const shown = memoryHoldback ? memoryHoldback.push(said) : said;",
+    to: "              const shown = said;",
     expect: "the stream holds the marker back",
   },
   {

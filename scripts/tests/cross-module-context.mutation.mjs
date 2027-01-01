@@ -272,8 +272,8 @@ const MUTANTS = [
   {
     name: "the per-message coding block is folded into the cached PER-USER block",
     file: CHAT_ROUTE,
-    from: "      integrationInstruction;",
-    to: "      integrationInstruction +\n      codingContext;",
+    from: "      integrationInstruction +\n      (skillsSteady",
+    to: "      integrationInstruction +\n      codingContext +\n      (skillsSteady",
   },
   {
     // THIS ANCHOR WENT STALE when deepDive.prompt was appended to the
@@ -282,8 +282,8 @@ const MUTANTS = [
     file: CHAT_ROUTE,
     // RE-ANCHORED 2026-10-04: the work mode (lib/chat/work-modes.ts)
     // joined the end of the same line.
-    from: "      buildEntityMentionPromptAddition(mentionedEntities) + codingContext + deepDive.prompt + workModeInstruction(workMode);",
-    to: "      buildEntityMentionPromptAddition(mentionedEntities) + deepDive.prompt + workModeInstruction(workMode);",
+    from: "      buildEntityMentionPromptAddition(mentionedEntities) + codingContext + deepDive.prompt + (skillsSteady",
+    to: "      buildEntityMentionPromptAddition(mentionedEntities) + deepDive.prompt + (skillsSteady",
   },
   {
     name: "a coding-context failure is no longer caught, so it costs the message",

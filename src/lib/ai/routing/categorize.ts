@@ -133,6 +133,7 @@ export const FEATURE_CATEGORIES: Record<string, Category> = {
   learn_lesson: "writing",
   video_watch: "analysis",
   memory_import: "analysis",
+  skill_draft: "writing",
   whiteboard: "writing",
   dashboards: "analysis",
   contract_review: "analysis",

@@ -6204,6 +6204,91 @@
         "stepsEmpty": "Noch keine Schritte",
         "filesLabel": "Dateien",
         "filesEmpty": "Keine Dateien angehängt"
+      },
+      "stage": {
+        "used": "Deiner Fähigkeit „{name}“ gefolgt",
+        "offer": "Danach hast du schon ein paar Mal gefragt. Soll ich den Ablauf als Fähigkeit behalten?",
+        "offerYes": "Zur Fähigkeit machen",
+        "offerNo": "Jetzt nicht",
+        "make": "Zur Fähigkeit machen",
+        "new": "Neue Fähigkeit",
+        "follow": "„{name}“ befolgen",
+        "title": "Bring es einmal bei",
+        "why": "Sag, wie du eine Arbeit machst, so wie du es einem neuen Kollegen erklären würdest. Von da an wird sie jedes Mal gleich gemacht, von selbst oder wenn du / und ihren Namen schreibst.",
+        "byHand": "Von Hand schreiben",
+        "readyTitle": "Oder mit einer fertigen anfangen",
+        "describe": "Wie machst du diese Arbeit?",
+        "changeThis": "Was soll sich daran ändern?",
+        "price": "Etwa {credits, plural, one {# Credit} other {# Credits}}",
+        "draft": "Ein Entwurf. Nichts wird behalten, bevor du es sagst.",
+        "fromLink": "Jemand hat dir diese Fähigkeit geschickt. Lies sie, bevor du sie behältst.",
+        "share": "Teilen",
+        "delete": "Löschen",
+        "sure": "Noch einmal drücken zum Löschen",
+        "linkSays": "Wer diesen Link und ein Konto hat, kann eine Kopie behalten. Er endet in 30 Tagen.",
+        "linkCopied": "Der Link ist kopiert.",
+        "linkGone": "Dieser Link ist abgelaufen, oder die Fähigkeit wurde gelöscht.",
+        "nameLabel": "Name",
+        "step": "Schritt {n}",
+        "up": "Schritt {n} nach oben",
+        "down": "Schritt {n} nach unten",
+        "drop": "Schritt {n} entfernen",
+        "addStep": "Schritt hinzufügen",
+        "keep": "Behalten",
+        "keepChange": "Änderung behalten",
+        "undo": "Rückgängig",
+        "howToUse": "Sie wird von selbst befolgt, wenn du im Chat danach fragst. Oder schreib zuerst /{name}.",
+        "versions": "{count, plural, one {# frühere Version} other {# frühere Versionen}}",
+        "stepsCount": "{count, plural, one {# Schritt} other {# Schritte}}",
+        "talkTitle": "Eine Fähigkeit aus dieser Unterhaltung",
+        "talkWhy": "Ich lese, wie die Arbeit gemacht wurde, und schreibe sie in Schritten auf, ohne Namen, Daten und Beträge. Du liest sie, bevor sie behalten wird.",
+        "talkGo": "Aufschreiben · {credits, plural, one {# Credit} other {# Credits}}",
+        "saved": "„{name}“ ist gespeichert.",
+        "removed": "{count, plural, one {# Zeile sah nach einem Passwort oder Schlüssel aus und wurde entfernt.} other {# Zeilen sahen nach einem Passwort oder Schlüssel aus und wurden entfernt.}}",
+        "tooMany": "Du hast 50 Fähigkeiten, mehr geht nicht. Lösch zuerst eine.",
+        "noCredits": "Nicht genug Credits.",
+        "slow": "Zu viele Änderungen in kurzer Zeit. Versuch es später noch einmal.",
+        "short": "Sag etwas mehr dazu.",
+        "notReady": "Das ist hier noch nicht eingerichtet.",
+        "invalid": "Sie braucht einen Namen und mindestens einen Schritt.",
+        "failed": "Das hat nicht geklappt. Versuch es noch einmal."
+      },
+      "ready": {
+        "offer": {
+          "name": "Angebot",
+          "when": "Wenn ich ein Angebot oder einen Preis für einen Kunden möchte.",
+          "steps": "Frag, für wen es ist, was gewünscht wird und bis wann der Preis gilt, falls ich es nicht gesagt habe.|Beginne mit einem Satz, der zeigt, dass wir den Bedarf verstanden haben.|Führe jede Position mit Menge, Einzelpreis und Summe auf, die Mehrwertsteuer in einer eigenen Zeile.|Schreib, was nicht enthalten ist und wie bezahlt wird.|Schließe mit dem Ablaufdatum und wie man zusagt."
+        },
+        "reply": {
+          "name": "Antwort an Kunden",
+          "when": "Wenn ich dir die Nachricht eines Kunden gebe und eine Antwort möchte.",
+          "steps": "Sag in einer Zeile, was der Kunde wirklich will.|Antworte zuerst darauf, dann auf den Rest.|Haben wir einen Fehler gemacht, sag es einmal und sag, was wir tun.|Unter 120 Wörtern, höflich und ohne große Versprechen.|Lass eine Lücke in Klammern für alles, was du nicht weißt."
+        },
+        "meeting": {
+          "name": "Protokoll",
+          "when": "Wenn ich dir Notizen oder die Mitschrift einer Besprechung gebe und ein Protokoll möchte.",
+          "steps": "Schreib in zwei Sätzen, worum es ging.|Liste auf, was entschieden wurde.|Liste auf, wer was bis wann macht; ohne genanntes Datum schreib „ohne Datum“.|Liste die offenen Fragen auf.|Füge nichts hinzu, was nicht gesagt wurde."
+        },
+        "post": {
+          "name": "Beitrag",
+          "when": "Wenn ich einen Beitrag über unser Geschäft für soziale Netzwerke möchte.",
+          "steps": "Frag, worum es geht und für welches Netzwerk, falls ich es nicht gesagt habe.|Beginne mit dem Interessantesten, nicht mit dem Firmennamen.|Schreib kurze Zeilen und am Ende eine klare Aufforderung.|Gib mir zwei Fassungen mit verschiedenem Anfang.|Höchstens drei Hashtags, nur wenn sie helfen."
+        },
+        "week": {
+          "name": "Wochenüberblick",
+          "when": "Wenn ich eine Zusammenfassung der Woche möchte.",
+          "steps": "Frag nach dem, was ich habe: Zahlen, Notizen, Nachrichten.|Beginne mit den drei wichtigsten Dingen.|Vergleiche mit der Vorwoche, wo es für beide Zahlen gibt.|Sag in einfachen Worten, was schiefging.|Schließe mit dem, was nächste Woche zu tun ist, der Reihe nach."
+        },
+        "check": {
+          "name": "Prüfung vor dem Senden",
+          "when": "Wenn ich dir einen eigenen Text gebe und du ihn vor dem Senden prüfen sollst.",
+          "steps": "Korrigiere Rechtschreibung und Grammatik, ohne meine Art zu schreiben zu ändern.|Nenne, was unklar ist oder missverstanden werden kann.|Liste jede Zahl, jeden Namen und jedes Datum auf, damit ich sie selbst prüfe.|Sag mir, wenn der Ton nicht zu den Lesern passt.|Gib mir am Ende den korrigierten Text, ganz."
+        },
+        "simple": {
+          "name": "Sag es einfach",
+          "when": "Wenn ich dich bitte, ein schwieriges Dokument oder einen Begriff einfach zu erklären.",
+          "steps": "Sag in einem Satz, worum es geht.|Erkläre es wie jemandem, der es zum ersten Mal sieht, ohne Fachwörter.|Gib ein Beispiel aus dem Alltag.|Sag, was es für mich bedeutet und was ich vielleicht tun muss.|Sag, wobei du dir nicht sicher bist."
+        }
       }
     },
     "discord": {

@@ -46,6 +46,8 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // The name of a skill (2027-01-01): «Name» is the word in German too.
+  "de:dashboard.skills.stage.nameLabel",
   // The cards of the Chat (2027-01-01): words that are the same in both languages, and the
   // price on «Διάβασέ το», which is a number and the product's own «credits».
   "el:voice.reading.price",

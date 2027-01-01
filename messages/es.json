@@ -6204,6 +6204,91 @@
         "stepsEmpty": "Aún no hay pasos",
         "filesLabel": "Archivos",
         "filesEmpty": "Sin archivos adjuntos"
+      },
+      "stage": {
+        "used": "He seguido tu habilidad «{name}»",
+        "offer": "Lo has pedido varias veces. ¿Guardo la forma de hacerlo como habilidad?",
+        "offerYes": "Hacerlo habilidad",
+        "offerNo": "Ahora no",
+        "make": "Hacerlo habilidad",
+        "new": "Nueva habilidad",
+        "follow": "Seguir «{name}»",
+        "title": "Enséñalo una vez",
+        "why": "Di cómo haces un trabajo, como se lo contarías a un compañero nuevo. A partir de ahí se hace siempre igual, por sí solo o cuando escribas / y su nombre.",
+        "byHand": "Escribirla a mano",
+        "readyTitle": "O empieza con una preparada",
+        "describe": "¿Cómo haces este trabajo?",
+        "changeThis": "¿Qué hay que cambiar en ella?",
+        "price": "Unos {credits, plural, one {# crédito} other {# créditos}}",
+        "draft": "Un borrador. No se guarda nada hasta que lo digas.",
+        "fromLink": "Alguien te ha enviado esta habilidad. Léela antes de guardarla.",
+        "share": "Compartir",
+        "delete": "Borrar",
+        "sure": "Pulsa otra vez para borrarla",
+        "linkSays": "Quien tenga este enlace y una cuenta puede guardar una copia. Termina en 30 días.",
+        "linkCopied": "Enlace copiado.",
+        "linkGone": "Este enlace ha terminado o la habilidad se borró.",
+        "nameLabel": "Nombre",
+        "step": "Paso {n}",
+        "up": "Subir el paso {n}",
+        "down": "Bajar el paso {n}",
+        "drop": "Quitar el paso {n}",
+        "addStep": "Añadir un paso",
+        "keep": "Guardarla",
+        "keepChange": "Guardar el cambio",
+        "undo": "Deshacer",
+        "howToUse": "Se sigue sola cuando la pides en el Chat. O escribe antes /{name}.",
+        "versions": "{count, plural, one {# versión anterior} other {# versiones anteriores}}",
+        "stepsCount": "{count, plural, one {# paso} other {# pasos}}",
+        "talkTitle": "Una habilidad a partir de esta conversación",
+        "talkWhy": "Leo cómo se hizo el trabajo y lo escribo en pasos, sin nombres, fechas ni importes. La lees antes de que se guarde.",
+        "talkGo": "Escribirla · {credits, plural, one {# crédito} other {# créditos}}",
+        "saved": "«{name}» está guardada.",
+        "removed": "{count, plural, one {# línea parecía una contraseña o una clave y se quitó.} other {# líneas parecían una contraseña o una clave y se quitaron.}}",
+        "tooMany": "Tienes 50 habilidades, que es el máximo. Borra una antes.",
+        "noCredits": "No hay créditos suficientes.",
+        "slow": "Demasiados cambios en poco tiempo. Inténtalo dentro de un rato.",
+        "short": "Cuenta un poco más.",
+        "notReady": "Esto aún no está configurado aquí.",
+        "invalid": "Necesita un nombre y al menos un paso.",
+        "failed": "No ha funcionado. Inténtalo de nuevo."
+      },
+      "ready": {
+        "offer": {
+          "name": "Presupuesto",
+          "when": "Cuando pido un presupuesto o un precio para un cliente.",
+          "steps": "Pregunta para quién es, qué quiere y hasta cuándo vale el precio, si no lo he dicho.|Empieza con una frase que muestre que entendimos lo que necesita.|Pon cada concepto con cantidad, precio unitario y total, y el IVA en su propia línea.|Escribe qué no está incluido y cómo se paga.|Termina con la fecha en que caduca y cómo decir que sí."
+        },
+        "reply": {
+          "name": "Respuesta a un cliente",
+          "when": "Cuando te doy el mensaje de un cliente y pido una respuesta.",
+          "steps": "Di en una línea qué pide de verdad el cliente.|Responde primero a eso y después a lo demás que menciona.|Si nos equivocamos, dilo una vez y di qué hacemos al respecto.|Menos de 120 palabras, amable y sin grandes promesas.|Deja un hueco entre corchetes para lo que no sepas."
+        },
+        "meeting": {
+          "name": "Acta de reunión",
+          "when": "Cuando te doy notas o la transcripción de una reunión y pido el acta.",
+          "steps": "Escribe en dos frases de qué trató.|Enumera lo que se decidió.|Enumera quién hace qué y para cuándo; si no se dijo fecha, escribe «sin fecha».|Enumera las preguntas que quedaron abiertas.|No añadas nada que no se dijera."
+        },
+        "post": {
+          "name": "Publicación",
+          "when": "Cuando pido una publicación sobre nuestro negocio para redes sociales.",
+          "steps": "Pregunta de qué trata y para qué red, si no lo he dicho.|Empieza por lo más interesante, no por el nombre de la empresa.|Escribe líneas cortas y una llamada clara al final.|Dame dos versiones con un comienzo distinto.|Como mucho tres etiquetas, solo si ayudan."
+        },
+        "week": {
+          "name": "Resumen de la semana",
+          "when": "Cuando pido un resumen de la semana.",
+          "steps": "Pídeme lo que tenga: números, notas, mensajes.|Empieza por las tres cosas que más importan.|Compara con la semana anterior donde haya números de las dos.|Di con palabras sencillas qué salió mal.|Termina con lo que hay que hacer la próxima semana, en orden."
+        },
+        "check": {
+          "name": "Revisión antes de enviar",
+          "when": "Cuando te doy un texto mío y pido que lo revises antes de enviarlo.",
+          "steps": "Corrige ortografía y gramática sin cambiar mi manera de escribir.|Señala lo que no está claro o puede malinterpretarse.|Enumera cada número, nombre y fecha para que yo los compruebe.|Dime si el tono no va bien con quien lo leerá.|Dame al final el texto corregido, entero."
+        },
+        "simple": {
+          "name": "Dilo fácil",
+          "when": "Cuando pido que me expliques de forma sencilla un documento o un término difícil.",
+          "steps": "Di en una frase de qué trata.|Explícalo como a alguien que lo ve por primera vez, sin tecnicismos.|Pon un ejemplo de todos los días.|Di qué significa para mí y qué quizá tenga que hacer.|Di de qué no estás seguro."
+        }
       }
     },
     "discord": {

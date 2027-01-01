@@ -6204,6 +6204,91 @@
         "stepsEmpty": "No steps yet",
         "filesLabel": "Files",
         "filesEmpty": "No files attached"
+      },
+      "stage": {
+        "used": "Followed your skill “{name}”",
+        "offer": "You have asked for this a few times. Shall I keep the way it is done as a skill?",
+        "offerYes": "Make it a skill",
+        "offerNo": "Not now",
+        "make": "Make it a skill",
+        "new": "New skill",
+        "follow": "Follow “{name}”",
+        "title": "Teach it once",
+        "why": "Say how you do a job, the way you would tell a new colleague. From then on it is done the same way every time, by itself or when you write / and its name.",
+        "byHand": "Write it by hand",
+        "readyTitle": "Or start from a ready one",
+        "describe": "How do you do this job?",
+        "changeThis": "What should change in it?",
+        "price": "About {credits, plural, one {# credit} other {# credits}}",
+        "draft": "A draft. Nothing is kept until you say so.",
+        "fromLink": "Somebody sent you this skill. Read it before you keep it.",
+        "share": "Share",
+        "delete": "Delete",
+        "sure": "Press again to delete it",
+        "linkSays": "Anyone who has this link, and an account, can keep a copy. It stops in 30 days.",
+        "linkCopied": "The link is copied.",
+        "linkGone": "This link has ended, or the skill was deleted.",
+        "nameLabel": "Name",
+        "step": "Step {n}",
+        "up": "Move step {n} up",
+        "down": "Move step {n} down",
+        "drop": "Remove step {n}",
+        "addStep": "Add a step",
+        "keep": "Keep it",
+        "keepChange": "Keep the change",
+        "undo": "Undo",
+        "howToUse": "It is followed by itself when you ask for it in the Chat. Or write /{name} first.",
+        "versions": "{count, plural, one {# earlier version} other {# earlier versions}}",
+        "stepsCount": "{count, plural, one {# step} other {# steps}}",
+        "talkTitle": "A skill out of this conversation",
+        "talkWhy": "I read how the work was done and write it as steps, without names, dates and amounts. You read it before it is kept.",
+        "talkGo": "Write it · {credits, plural, one {# credit} other {# credits}}",
+        "saved": "“{name}” is kept.",
+        "removed": "{count, plural, one {# line looked like a password or a key and was taken out.} other {# lines looked like a password or a key and were taken out.}}",
+        "tooMany": "You have 50 skills, which is the most. Delete one first.",
+        "noCredits": "Not enough credits.",
+        "slow": "Too many changes in a short time. Try again in a little while.",
+        "short": "Say a little more.",
+        "notReady": "This is not set up here yet.",
+        "invalid": "It needs a name and at least one step.",
+        "failed": "That did not work. Try again."
+      },
+      "ready": {
+        "offer": {
+          "name": "Offer",
+          "when": "When I ask for an offer or a price quote for a customer.",
+          "steps": "Ask who it is for, what they want and until when the price holds, if I have not said.|Open with one sentence that shows we understood what they need.|List each item with quantity, unit price and total, and VAT on its own line.|Write what is not included and how it is paid.|End with the date the offer stops and how they say yes."
+        },
+        "reply": {
+          "name": "Reply to a customer",
+          "when": "When I give you a customer’s message and ask for a reply.",
+          "steps": "Say in one line what the customer really asks.|Answer that first, then anything else they mention.|If we made a mistake, say so once and say what we do about it.|Keep it under 120 words, polite and without big promises.|Leave a gap in brackets for anything you do not know."
+        },
+        "meeting": {
+          "name": "Meeting notes",
+          "when": "When I give you notes or a transcript of a meeting and ask for minutes.",
+          "steps": "Write in two sentences what it was about.|List what was decided.|List who does what and by when; where no date was said, write “no date”.|List the questions that stayed open.|Do not add anything that was not said."
+        },
+        "post": {
+          "name": "Social post",
+          "when": "When I ask for a post about our business for social media.",
+          "steps": "Ask what it is about and which network, if I have not said.|Start with the most interesting thing, not with the company name.|Write short lines and one clear call at the end.|Give me two versions with a different beginning.|At most three hashtags, only if they help."
+        },
+        "week": {
+          "name": "Weekly summary",
+          "when": "When I ask for a summary of the week.",
+          "steps": "Ask for what I have: numbers, notes, messages.|Start with the three things that matter most.|Compare with last week where there are numbers for both.|Say what went wrong in plain words.|End with what has to be done next week, in order."
+        },
+        "check": {
+          "name": "Check before it goes out",
+          "when": "When I give you a text and ask you to check it before I send it.",
+          "steps": "Correct spelling and grammar without changing the way it is written.|List anything that is unclear or may be misunderstood.|List every number, name and date so that I can check them myself.|Tell me if the tone does not suit who will read it.|Give me the corrected text at the end, whole."
+        },
+        "simple": {
+          "name": "In plain words",
+          "when": "When I ask you to explain a difficult document or term in plain words.",
+          "steps": "Say in one sentence what it is about.|Explain it as you would to somebody who sees it for the first time, without jargon.|Give one everyday example.|Say what it means for me and what I may have to do.|Say what you are not sure about."
+        }
       }
     },
     "discord": {

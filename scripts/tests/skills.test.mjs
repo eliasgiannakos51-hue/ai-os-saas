@@ -109,7 +109,7 @@ check("the switch is declared, so /dashboard/system-health can open it", /"skill
 // the two halves being in the same file is not enough to prove they are
 // in the same condition — so the guard is located and the card required
 // to be inside the 400 characters it opens.
-const guarded = /isFeatureOn\("skills-tool", user\)\)+ && \([\s\S]{0,450}?dashboard\/skills/.test(settings);
+const guarded = /\(\(await isFeatureOn\("skills-tool", user\)\) \|\| \(await isFeatureOn\("skills-stage", user\)\)\) && \([\s\S]{0,450}?dashboard\/skills/.test(settings);
 check("the Settings card renders only when the switch is on for the reader", guarded);
 check("...and it is a real link to the page, not a label", /href="\/dashboard\/skills"/.test(settings));
 check("the route is tracked, so nav_events does not file it under a module slug",
@@ -203,12 +203,12 @@ check("...and that tip is declared where the gate for tips reads it",
 // entry's own proof must be the line that is really in the page.
 check("one catalog entry claims both the page and the row",
   /pages: \["skills"\],[\s\S]{0,120}sidebar: \["\/dashboard\/skills"\]/.test(catalog));
-const enforced = catalog.match(/enforcedSymbol: '(if \(!\(await isFeatureOn\("skills-tool", user\)\)\) notFound\(\);)'/);
+const enforced = catalog.match(/enforcedSymbol: '(if \(!stage && !\(await isFeatureOn\("skills-tool", user\)\)\) notFound\(\);)'/);
 check("...and the line it cites as the enforcement is in the page, exactly",
   Boolean(enforced) && page.includes(enforced[1]), enforced ? enforced[1] : "no enforcedSymbol found");
 
 // ---------------------------------------------------------------------
-console.log("\n== 5. nothing past the stop-gate ==");
+console.log("\n== 5. the screen of before only shows ==");
 // His Κομμάτι 2 opens the first write path. Until «εγκρίνω», this screen
 // shows what is there and offers no way to change it — and the check
 // ranges over every file this feature owns rather than over the one
@@ -221,8 +221,10 @@ check("no file of this feature writes anything, or calls out to do it",
 const FORMS = /<form|<input|<textarea|contentEditable/;
 const typing = Object.entries(FEATURE_FILES).filter(([, src]) => FORMS.test(src));
 check("...and there is nothing to type into yet", typing.length === 0, typing.map(([f]) => f).join(", "));
-check("no API route exists for skills, because none is wired",
-  !existsSync("src/app/api/skills"));
+// The write path came with «εγκρίνω» (2027-01-01) and is another screen's: it is
+// behind "skills-stage" and held by skills-stage.test.mjs. This one still reads.
+check("the screen that writes is another one, drawn only behind its own switch",
+  /if \(!stage\) \{\s*return \([\s\S]{0,200}<SkillsWorkspace initialSkills=\{skills\} \/>/.test(page) && /const stage = await isFeatureOn\("skills-stage", user\);/.test(page));
 check("the page only reads, through the loader", /loadSkills\(supabase, user\.id\)/.test(page));
 
 // ---------------------------------------------------------------------

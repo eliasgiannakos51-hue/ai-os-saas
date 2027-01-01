@@ -63,7 +63,7 @@ const MUTANTS = [
   {
     name: "a press stays put when the record could not be kept",
     file: SCREEN,
-    from: "    } catch {\n      // The task matters more than the record of it: a lost record only\n      // means this screen is offered once more, from Home.\n    }\n    // The press is the app's own, so Chat sends the task on arrival\n    // instead of only filling its field (lib/nav/send-on-arrival.ts).\n    armSendOnArrival(href);\n    router.push(href);",
+    from: "    } catch {\n      // The task matters more than the record of it: a lost record only\n      // means this screen is offered once more, from Home.\n    }\n    // The press is the app's own, so Chat sends the task on arrival\n    // instead of only filling its field (lib/nav/send-on-arrival.ts).\n    forgetAsk();\n    armSendOnArrival(href);\n    router.push(href);",
     to: "      armSendOnArrival(href);\n      router.push(href);\n    } catch {\n      // The task matters more than the record of it: a lost record only\n      // means this screen is offered once more, from Home.\n    }",
     expect: "...and leaves even when the record could not be kept",
   },

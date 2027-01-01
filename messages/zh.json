@@ -352,7 +352,60 @@
       "aiTransparency": "AI 透明度",
       "contact": "联系我们"
     },
-    "accountDeleted": "你的账户及其所有数据已被永久删除。"
+    "accountDeleted": "你的账户及其所有数据已被永久删除。",
+    "home": {
+      "ask": "你想做什么？",
+      "placeholder": "像跟同事说话那样写下来",
+      "go": "开始",
+      "examples": "示例",
+      "example1": "为我的面包店做一个网站",
+      "example2": "写一份120人的餐饮报价",
+      "example3": "哪些产品冬天卖得更好？",
+      "toolsTitle": "工具的真实样子",
+      "toolsLead": "Ionexa 的真实画面，数据为示例。",
+      "sample": "示例",
+      "site": {
+        "title": "网站",
+        "body": "描述它，看着它写出来，用话语修改任何部分，并发布到自己的地址。"
+      },
+      "document": {
+        "title": "文档",
+        "body": "报价、信件、报告。缺少的内容会标出，不会猜。可下载为 Word 和 PDF。"
+      },
+      "analyze": {
+        "title": "分析",
+        "body": "上传销售文件并提问。每个数字都来自你的文件，而不是模型。"
+      },
+      "slides": {
+        "title": "幻灯片",
+        "body": "用你的数字做演示。可下载为 PowerPoint，图表在那里也能编辑。"
+      },
+      "posts": {
+        "title": "帖子",
+        "body": "一个想法，为每个平台写出合适长度的文字。未经你批准不会发布。"
+      },
+      "meetings": {
+        "title": "会议",
+        "body": "录音或上传，得到谁说了什么、摘要和待办。我们不保留音频。"
+      },
+      "more": "还有：{list}。",
+      "howTitle": "怎么用",
+      "how1": {
+        "title": "它了解你的生意",
+        "body": "你告诉它的产品、价格和客户，它在每个工具里都记得。你随时可以查看、更正和删除。"
+      },
+      "how2": {
+        "title": "按下之前先看到费用",
+        "body": "较大的工作会在开始前显示大约要用多少积分。供应商失败时不收费。"
+      },
+      "how3": {
+        "title": "没有你，什么都不会发出",
+        "body": "发布、发送、付款，都等你说“是”。"
+      },
+      "freeTitle": "免费开始",
+      "freeBody": "每月 {credits} 积分和聊天，无需银行卡。记忆和网站等需要套餐的功能见价格页。",
+      "prices": "查看价格"
+    }
   },
   "pricing": {
     "title": "定价",
@@ -658,7 +711,8 @@
       "passwordRequirementsNotMet": "请选择满足以上所有要求的密码。",
       "failed": "无法创建账户。请检查填写的信息后重试 — 未向你收费。",
       "checkEmailTitle": "查看你的邮箱",
-      "checkEmailBody": "我们已向 {email} 发送了一个链接。打开它以确认地址并开始使用你的账户。"
+      "checkEmailBody": "我们已向 {email} 发送了一个链接。打开它以确认地址并开始使用你的账户。",
+      "buildIntent": "你要做的：“{text}”"
     },
     "forgotPassword": {
       "title": "重置密码",

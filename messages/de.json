@@ -352,7 +352,60 @@
       "aiTransparency": "KI-Transparenz",
       "contact": "Kontakt"
     },
-    "accountDeleted": "Dein Konto und alle zugehörigen Daten wurden endgültig gelöscht."
+    "accountDeleted": "Dein Konto und alle zugehörigen Daten wurden endgültig gelöscht.",
+    "home": {
+      "ask": "Was möchtest du erstellen?",
+      "placeholder": "Schreib es so, wie du es einem Kollegen sagen würdest",
+      "go": "Los geht’s",
+      "examples": "Beispiele",
+      "example1": "Erstelle eine Website für meine Bäckerei",
+      "example2": "Schreib ein Catering-Angebot für 120 Personen",
+      "example3": "Welche Produkte laufen im Winter besser?",
+      "toolsTitle": "Die Werkzeuge, wie sie sind",
+      "toolsLead": "Echte Bildschirme von Ionexa mit Beispieldaten.",
+      "sample": "Beispiel",
+      "site": {
+        "title": "Site",
+        "body": "Beschreib sie, sieh beim Schreiben zu, ändere alles mit Worten und veröffentliche sie unter eigener Adresse."
+      },
+      "document": {
+        "title": "Dokumente",
+        "body": "Angebote, Briefe, Berichte. Was fehlt, wird markiert und nicht geraten. Download als Word und PDF."
+      },
+      "analyze": {
+        "title": "Analyse",
+        "body": "Lade eine Datei mit deinen Verkäufen hoch und frag. Jede Zahl kommt aus deiner Datei, nicht vom Modell."
+      },
+      "slides": {
+        "title": "Folien",
+        "body": "Eine Präsentation mit deinen Zahlen. Download als PowerPoint mit einem dort bearbeitbaren Diagramm."
+      },
+      "posts": {
+        "title": "Beiträge",
+        "body": "Eine Idee, ein Text für jedes Netzwerk in seiner Länge. Nichts geht ohne deine Freigabe raus."
+      },
+      "meetings": {
+        "title": "Besprechungen",
+        "body": "Aufnehmen oder hochladen: wer was gesagt hat, eine Zusammenfassung und offene Aufgaben. Der Ton bleibt nicht bei uns."
+      },
+      "more": "Und mehr: {list}.",
+      "howTitle": "So funktioniert es",
+      "how1": {
+        "title": "Es kennt dein Geschäft",
+        "body": "Was du über Produkte, Preise und Kunden sagst, weiß es in jedem Werkzeug. Du kannst es jederzeit ansehen, korrigieren und löschen."
+      },
+      "how2": {
+        "title": "Der Preis vor dem Klick",
+        "body": "Größere Aufgaben zeigen vor dem Start, wie viele Credits sie etwa brauchen. Fällt der Anbieter aus, zahlst du nichts."
+      },
+      "how3": {
+        "title": "Nichts geht ohne dich raus",
+        "body": "Veröffentlichen, senden, bezahlen: alles wartet auf dein „Ja“."
+      },
+      "freeTitle": "Starte kostenlos",
+      "freeBody": "{credits} Credits im Monat und der Chat, ohne Karte. Was ein Tarif freischaltet, etwa Gedächtnis und Website, steht bei den Preisen.",
+      "prices": "Preise ansehen"
+    }
   },
   "pricing": {
     "title": "Preise",
@@ -658,7 +711,8 @@
       "passwordRequirementsNotMet": "Bitte wählen Sie ein Passwort, das alle oben genannten Anforderungen erfüllt.",
       "failed": "Wir konnten das Konto nicht anlegen. Prüfe die Angaben und versuch es erneut — dir wurde nichts berechnet.",
       "checkEmailTitle": "Sieh in deine E-Mails",
-      "checkEmailBody": "Wir haben einen Link an {email} geschickt. Öffne ihn, um deine Adresse zu bestätigen und loszulegen."
+      "checkEmailBody": "Wir haben einen Link an {email} geschickt. Öffne ihn, um deine Adresse zu bestätigen und loszulegen.",
+      "buildIntent": "Du erstellst: „{text}“"
     },
     "forgotPassword": {
       "title": "Passwort zurücksetzen",

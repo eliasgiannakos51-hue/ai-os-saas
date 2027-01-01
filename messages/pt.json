@@ -352,7 +352,60 @@
       "aiTransparency": "Transparência da IA",
       "contact": "Contacto"
     },
-    "accountDeleted": "Sua conta e todos os seus dados foram excluídos permanentemente."
+    "accountDeleted": "Sua conta e todos os seus dados foram excluídos permanentemente.",
+    "home": {
+      "ask": "O que queres criar?",
+      "placeholder": "Escreve como dirias a um colega",
+      "go": "Começar",
+      "examples": "Exemplos",
+      "example1": "Cria um site para a minha padaria",
+      "example2": "Escreve uma proposta de catering para 120 pessoas",
+      "example3": "Que produtos vendem melhor no inverno?",
+      "toolsTitle": "As ferramentas, tal como são",
+      "toolsLead": "Ecrãs reais do Ionexa, com dados de exemplo.",
+      "sample": "Exemplo",
+      "site": {
+        "title": "Site",
+        "body": "Descreve-o, vê-o a ser escrito, muda o que quiseres por palavras e publica-o no seu endereço."
+      },
+      "document": {
+        "title": "Documentos",
+        "body": "Propostas, cartas, relatórios. O que falta fica assinalado, nunca inventado. Descarrega em Word e PDF."
+      },
+      "analyze": {
+        "title": "Análise",
+        "body": "Carrega um ficheiro com as vendas e pergunta. Cada número vem do teu ficheiro, não do modelo."
+      },
+      "slides": {
+        "title": "Diapositivos",
+        "body": "Uma apresentação com os teus números. Descarrega em PowerPoint com um gráfico que também lá se edita."
+      },
+      "posts": {
+        "title": "Publicações",
+        "body": "Uma ideia, um texto para cada rede à sua medida. Nada sai sem a tua aprovação."
+      },
+      "meetings": {
+        "title": "Reuniões",
+        "body": "Grava ou carrega: quem disse o quê, um resumo e o que falta fazer. Não guardamos o áudio."
+      },
+      "more": "E mais: {list}.",
+      "howTitle": "Como funciona",
+      "how1": {
+        "title": "Conhece o teu negócio",
+        "body": "O que lhe contas sobre produtos, preços e clientes, ele lembra em cada ferramenta. Podes ver, corrigir e apagar quando quiseres."
+      },
+      "how2": {
+        "title": "O custo antes de carregar",
+        "body": "Os trabalhos maiores mostram antes de começar cerca de quantos créditos vão gastar. Se o fornecedor falhar, não pagas."
+      },
+      "how3": {
+        "title": "Nada sai sem ti",
+        "body": "Publicar, enviar, pagar: esperam o teu «sim»."
+      },
+      "freeTitle": "Começa grátis",
+      "freeBody": "{credits} créditos por mês e o Chat, sem cartão. O que abre com um plano, como a memória e o Site, está nos preços.",
+      "prices": "Ver os preços"
+    }
   },
   "pricing": {
     "title": "Preços",
@@ -658,7 +711,8 @@
       "passwordRequirementsNotMet": "Escolha uma palavra-passe que cumpra todos os requisitos acima.",
       "failed": "Não conseguimos criar a conta. Verifica os dados e tenta outra vez — não te foi cobrado nada.",
       "checkEmailTitle": "Verifique o seu email",
-      "checkEmailBody": "Enviámos um link para {email}. Abra-o para confirmar o seu endereço e começar a usar a sua conta."
+      "checkEmailBody": "Enviámos um link para {email}. Abra-o para confirmar o seu endereço e começar a usar a sua conta.",
+      "buildIntent": "Vais criar: «{text}»"
     },
     "forgotPassword": {
       "title": "Redefinir senha",

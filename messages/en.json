@@ -352,7 +352,60 @@
       "aiTransparency": "AI Transparency",
       "contact": "Contact"
     },
-    "accountDeleted": "Your account and all its data have been permanently deleted."
+    "accountDeleted": "Your account and all its data have been permanently deleted.",
+    "home": {
+      "ask": "What do you want to make?",
+      "placeholder": "Write it the way you would tell a colleague",
+      "go": "Start",
+      "examples": "Examples",
+      "example1": "Make a website for my bakery",
+      "example2": "Write a catering offer for 120 people",
+      "example3": "Which products do better in winter?",
+      "toolsTitle": "The tools, as they are",
+      "toolsLead": "Real screens of Ionexa, with example data.",
+      "sample": "Example",
+      "site": {
+        "title": "Site",
+        "body": "Describe it, watch it being written, change anything in words, and publish it at its own address."
+      },
+      "document": {
+        "title": "Documents",
+        "body": "Offers, letters, reports. What is missing is marked, never guessed. Downloads as Word and PDF."
+      },
+      "analyze": {
+        "title": "Analyze",
+        "body": "Upload a file with your sales and ask. Every number comes from your file, not from the model."
+      },
+      "slides": {
+        "title": "Slides",
+        "body": "A deck with your numbers. Downloads as PowerPoint, with a chart you can still edit there."
+      },
+      "posts": {
+        "title": "Posts",
+        "body": "One idea, one text for each network at its own size. Nothing goes out without your approval."
+      },
+      "meetings": {
+        "title": "Meetings",
+        "body": "Record or upload, and get who said what, a summary and what is left to do. The audio is not kept by us."
+      },
+      "more": "And more: {list}.",
+      "howTitle": "How it works",
+      "how1": {
+        "title": "It knows your business",
+        "body": "What you tell it about products, prices and customers it remembers in every tool. You can see it, correct it and delete it at any time."
+      },
+      "how2": {
+        "title": "The cost before the press",
+        "body": "Work that costs more shows about how many credits it will take before it starts. If the provider fails, you are not charged."
+      },
+      "how3": {
+        "title": "Nothing leaves without you",
+        "body": "Publishing, sending, paying: they wait for your “yes”."
+      },
+      "freeTitle": "Start free",
+      "freeBody": "{credits} credits every month and Chat, with no card. What opens with a plan, like memory and Site, is on the pricing page.",
+      "prices": "See the prices"
+    }
   },
   "pricing": {
     "title": "Pricing",
@@ -658,7 +711,8 @@
       "passwordRequirementsNotMet": "Please choose a password that meets every requirement above.",
       "failed": "We couldn't create the account. Check the details and try again — you have not been charged.",
       "checkEmailTitle": "Check your email",
-      "checkEmailBody": "We sent a link to {email}. Open it to confirm your address and start using your account."
+      "checkEmailBody": "We sent a link to {email}. Open it to confirm your address and start using your account.",
+      "buildIntent": "You will make: “{text}”"
     },
     "forgotPassword": {
       "title": "Reset password",

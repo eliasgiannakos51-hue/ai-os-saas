@@ -5,6 +5,9 @@ import { getTranslations } from "next-intl/server";
 import { DeletedAccountBanner } from "@/components/landing/deleted-account-banner";
 import { Logo } from "@/components/logo";
 import { FOOTER_LINKS } from "@/lib/footer-links";
+import { PublicHome } from "@/components/landing/public-home";
+import { isFeatureOn } from "@/lib/flags/flags";
+import { createClient } from "@/lib/supabase/server";
 
 // The landing page's title and description are the SAME sentences the
 // page itself renders (promise.oneSentence / landing.description) rather
@@ -50,6 +53,11 @@ export async function generateMetadata(): Promise<Metadata> {
 
 
 export default async function Home() {
+  // THE FRONT PAGE OF docs/QUEUE.md PS1 (components/landing/public-home.tsx), once it is opened. Who
+  // comes here is usually nobody yet: the switch answers «everyone» without asking who they are.
+  const { data } = await (await createClient()).auth.getUser();
+  if (await isFeatureOn("public-home", data.user)) return <PublicHome />;
+
   const t = await getTranslations("landing");
   const tPromiseHero = await getTranslations("promise");
 

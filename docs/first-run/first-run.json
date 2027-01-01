@@ -1,6 +1,6 @@
 {
-  "total": 8654,
-  "onPath": 669,
+  "total": 8688,
+  "onPath": 670,
   "thresholds": {
     "sentenceWords": 12,
     "readDepth": 1
@@ -16,7 +16,7 @@
       "n": 2,
       "title": "The labels — skim these",
       "note": "On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language.",
-      "count": 399
+      "count": 400
     },
     {
       "n": 3,
@@ -44,6 +44,12 @@
         },
         {
           "key": "auth.signup.and",
+          "depth": 0,
+          "tier": 2,
+          "file": "src/app/signup/signup-flow.tsx"
+        },
+        {
+          "key": "auth.signup.buildIntent",
           "depth": 0,
           "tier": 2,
           "file": "src/app/signup/signup-flow.tsx"

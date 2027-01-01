@@ -58,6 +58,8 @@ try {
     await page.getByTestId("site-live-preview").waitFor({ timeout: 30_000 });
     check("the address where it will be, in the frame", (await page.getByTestId("site-browser-address").innerText()).endsWith("/s/fournos-tis-geitonias"), await page.getByTestId("site-browser-address").innerText());
     check("looked over by itself, and all is well", Boolean(await until(() => note("fine").count(), 30_000)), await page.locator("body").innerText());
+    // The front page shows this photograph (scripts/generate-home-shots.mjs): the celebration of a first site is over by then.
+    if (process.env.SHOT_DIR) await page.waitForTimeout(7_000);
     await p.shot(`site-${device.label}`);
 
     console.log("-- how it moves --");

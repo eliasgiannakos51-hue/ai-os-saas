@@ -399,6 +399,8 @@ console.log("\n== 2. one filled accent control per surface ==");
 // filled. What that cost is written per page where it is not obvious.
 const BASELINE_NOTE = "one per surface; lower to 0 is fine, raising needs a reason written here";
 const BASELINE = {
+  // The front page (2027-01-01, "public-home"): the arrow of the one field, which is what the page asks for; signing in and prices are quiet beside it.
+  "page.tsx": 1,
   // The Assistant (2026-12-29): «Μίλα» is the one thing the screen asks for; Send and the computer confirm are quiet on purpose.
   "dashboard/[module]/page.tsx": 1,
   "dashboard/affiliate/page.tsx": 1,

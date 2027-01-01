@@ -352,7 +352,60 @@
       "aiTransparency": "Transparencia de la IA",
       "contact": "Contacto"
     },
-    "accountDeleted": "Tu cuenta y todos sus datos se han eliminado permanentemente."
+    "accountDeleted": "Tu cuenta y todos sus datos se han eliminado permanentemente.",
+    "home": {
+      "ask": "¿Qué quieres crear?",
+      "placeholder": "Escríbelo como se lo dirías a un compañero",
+      "go": "Empezar",
+      "examples": "Ejemplos",
+      "example1": "Crea una web para mi panadería",
+      "example2": "Escribe una oferta de catering para 120 personas",
+      "example3": "¿Qué productos van mejor en invierno?",
+      "toolsTitle": "Las herramientas, tal como son",
+      "toolsLead": "Pantallas reales de Ionexa, con datos de ejemplo.",
+      "sample": "Ejemplo",
+      "site": {
+        "title": "Sitio",
+        "body": "Descríbelo, mira cómo se escribe, cambia lo que quieras con palabras y publícalo en su propia dirección."
+      },
+      "document": {
+        "title": "Documentos",
+        "body": "Ofertas, cartas, informes. Lo que falta se marca, no se adivina. Se descarga en Word y PDF."
+      },
+      "analyze": {
+        "title": "Análisis",
+        "body": "Sube un archivo con tus ventas y pregunta. Cada número sale de tu archivo, no del modelo."
+      },
+      "slides": {
+        "title": "Diapositivas",
+        "body": "Una presentación con tus números. Se descarga en PowerPoint con un gráfico que allí también se edita."
+      },
+      "posts": {
+        "title": "Publicaciones",
+        "body": "Una idea, un texto para cada red a su medida. Nada sale sin tu aprobación."
+      },
+      "meetings": {
+        "title": "Reuniones",
+        "body": "Graba o sube un archivo: quién dijo qué, un resumen y lo pendiente. No guardamos el audio."
+      },
+      "more": "Y más: {list}.",
+      "howTitle": "Cómo funciona",
+      "how1": {
+        "title": "Conoce tu negocio",
+        "body": "Lo que le cuentas de productos, precios y clientes lo recuerda en cada herramienta. Puedes verlo, corregirlo y borrarlo cuando quieras."
+      },
+      "how2": {
+        "title": "El coste antes de pulsar",
+        "body": "Los trabajos grandes muestran antes de empezar cuántos créditos gastarán más o menos. Si el proveedor falla, no se te cobra."
+      },
+      "how3": {
+        "title": "Nada sale sin ti",
+        "body": "Publicar, enviar, pagar: esperan tu «sí»."
+      },
+      "freeTitle": "Empieza gratis",
+      "freeBody": "{credits} créditos al mes y el Chat, sin tarjeta. Lo que se abre con un plan, como la memoria y el Sitio, está en los precios.",
+      "prices": "Ver los precios"
+    }
   },
   "pricing": {
     "title": "Precios",
@@ -658,7 +711,8 @@
       "passwordRequirementsNotMet": "Elige una contraseña que cumpla todos los requisitos anteriores.",
       "failed": "No hemos podido crear la cuenta. Revisa los datos e inténtalo de nuevo: no se te ha cobrado nada.",
       "checkEmailTitle": "Revisa tu correo",
-      "checkEmailBody": "Enviamos un enlace a {email}. Ábrelo para confirmar tu dirección y empezar a usar tu cuenta."
+      "checkEmailBody": "Enviamos un enlace a {email}. Ábrelo para confirmar tu dirección y empezar a usar tu cuenta.",
+      "buildIntent": "Vas a crear: «{text}»"
     },
     "forgotPassword": {
       "title": "Restablecer contraseña",

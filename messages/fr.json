@@ -352,7 +352,60 @@
       "aiTransparency": "Transparence de l'IA",
       "contact": "Contact"
     },
-    "accountDeleted": "Votre compte et toutes ses données ont été définitivement supprimés."
+    "accountDeleted": "Votre compte et toutes ses données ont été définitivement supprimés.",
+    "home": {
+      "ask": "Que veux-tu créer ?",
+      "placeholder": "Écris-le comme tu le dirais à un collègue",
+      "go": "Commencer",
+      "examples": "Exemples",
+      "example1": "Crée un site pour ma boulangerie",
+      "example2": "Rédige une offre de traiteur pour 120 personnes",
+      "example3": "Quels produits marchent mieux en hiver ?",
+      "toolsTitle": "Les outils, tels qu’ils sont",
+      "toolsLead": "De vrais écrans d’Ionexa, avec des données d’exemple.",
+      "sample": "Exemple",
+      "site": {
+        "title": "Site",
+        "body": "Décris-le, regarde-le s’écrire, change tout avec des mots et publie-le à sa propre adresse."
+      },
+      "document": {
+        "title": "Documents",
+        "body": "Offres, lettres, rapports. Ce qui manque est signalé, jamais deviné. Téléchargement en Word et PDF."
+      },
+      "analyze": {
+        "title": "Analyse",
+        "body": "Envoie un fichier de tes ventes et pose ta question. Chaque chiffre vient de ton fichier, pas du modèle."
+      },
+      "slides": {
+        "title": "Diapositives",
+        "body": "Une présentation avec tes chiffres. Téléchargement en PowerPoint, avec un graphique modifiable."
+      },
+      "posts": {
+        "title": "Publications",
+        "body": "Une idée, un texte pour chaque réseau à sa taille. Rien ne sort sans ton accord."
+      },
+      "meetings": {
+        "title": "Réunions",
+        "body": "Enregistre ou envoie un fichier : qui a dit quoi, un résumé et ce qui reste à faire. Nous ne gardons pas l’audio."
+      },
+      "more": "Et aussi : {list}.",
+      "howTitle": "Comment ça marche",
+      "how1": {
+        "title": "Il connaît ton activité",
+        "body": "Ce que tu lui dis sur tes produits, tes prix et tes clients, il s’en souvient partout. Tu peux le voir, le corriger et l’effacer à tout moment."
+      },
+      "how2": {
+        "title": "Le prix avant le clic",
+        "body": "Les travaux importants indiquent avant de commencer à peu près combien de crédits ils prendront. Si le fournisseur échoue, rien n’est facturé."
+      },
+      "how3": {
+        "title": "Rien ne part sans toi",
+        "body": "Publier, envoyer, payer : tout attend ton « oui »."
+      },
+      "freeTitle": "Commence gratuitement",
+      "freeBody": "{credits} crédits par mois et le Chat, sans carte. Ce qu’une offre débloque, comme la mémoire et le Site, est indiqué dans les tarifs.",
+      "prices": "Voir les tarifs"
+    }
   },
   "pricing": {
     "title": "Tarifs",
@@ -658,7 +711,8 @@
       "passwordRequirementsNotMet": "Choisissez un mot de passe qui remplit toutes les conditions ci-dessus.",
       "failed": "Nous n'avons pas pu créer le compte. Vérifiez les informations et réessayez — vous n'avez pas été débité.",
       "checkEmailTitle": "Vérifiez vos e-mails",
-      "checkEmailBody": "Nous avons envoyé un lien à {email}. Ouvrez-le pour confirmer votre adresse et commencer à utiliser votre compte."
+      "checkEmailBody": "Nous avons envoyé un lien à {email}. Ouvrez-le pour confirmer votre adresse et commencer à utiliser votre compte.",
+      "buildIntent": "Tu vas créer : « {text} »"
     },
     "forgotPassword": {
       "title": "Réinitialiser le mot de passe",

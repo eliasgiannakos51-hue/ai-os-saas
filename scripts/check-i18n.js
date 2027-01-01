@@ -411,6 +411,12 @@ const LOCALE_ALLOWED = new Set([
   "fr:dashboard.automations.kinds.condition",
   "fr:dashboard.automations.kinds.action",
   "de:dashboard.automations.kinds.start",
+  // The front page's tools, by the names the tools have inside.
+  "el:landing.home.site.title",
+  "fr:landing.home.site.title",
+  "fr:landing.home.document.title",
+  "de:landing.home.site.title",
+  "pt:landing.home.site.title",
   // A flow's steps (package 36) by the tools' own names: "Site" and
   // "Posts" are what the Greek and Portuguese tool names already are, and
   // "Site" is the French word.

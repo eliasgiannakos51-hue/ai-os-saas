@@ -19,6 +19,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { PasswordStrengthChecklist } from "@/components/auth/password-strength-checklist";
 import { GeneratePasswordButton } from "@/components/auth/generate-password-button";
 import { LoginSplash } from "@/components/auth/login-splash";
+import { cleanAsk, keepAsk } from "@/lib/landing/first-ask";
 import { Earth } from "@/components/brand/earth";
 import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
 import { COUNTRIES } from "@/lib/countries";
@@ -94,6 +95,7 @@ export function SignupFlow({ capabilityRows }: { capabilityRows: PlanCapabilityR
   // Set when the account exists and a confirmation link is on its way
   // (lib/auth/confirm-email.ts): nobody is signed in until it is followed.
   const [checkEmail, setCheckEmail] = useState(false);
+  const [ask, setAsk] = useState("");
 
   // Enterprise is Contact Sales only (custom pricing, no Stripe price to
   // self-serve checkout with) — never selectable here.
@@ -106,6 +108,9 @@ export function SignupFlow({ capabilityRows }: { capabilityRows: PlanCapabilityR
       setSelectedPlan(planParam as PlanSlug);
       setStep(2);
     }
+    // What was written on the front page is shown here and kept for after the welcome (lib/landing/first-ask.ts).
+    const askParam = cleanAsk(params.get("ask"));
+    if (askParam) { setAsk(askParam); keepAsk(askParam); }
     const successPathParam = params.get("successPath");
     if (successPathParam) {
       setSuccessPath(successPathParam);
@@ -272,6 +277,7 @@ export function SignupFlow({ capabilityRows }: { capabilityRows: PlanCapabilityR
           <h1 className="text-2xl font-bold text-foreground">
             {step === 1 ? t("chooseYourPlan") : t("createYourAccount")}
           </h1>
+          {ask && <p data-testid="signup-ask" className="mx-auto mt-3 max-w-md text-sm text-muted">{t("buildIntent", { text: ask })}</p>}
         </div>
 
         <div className="mx-auto mb-8 max-w-xs">

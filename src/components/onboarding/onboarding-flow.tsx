@@ -1,5 +1,6 @@
 "use client";
 
+import { afterWelcome } from "@/lib/landing/first-ask";
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
@@ -162,12 +163,12 @@ export function OnboardingFlow({
 
   async function skip() {
     await saveProgress({ skipped: true });
-    router.push("/dashboard/overview");
+    router.push(afterWelcome());
   }
 
   async function finish() {
     await saveProgress({ completed: true });
-    router.push("/dashboard/overview");
+    router.push(afterWelcome());
   }
 
   async function analyse(chosen: File) {

@@ -208,6 +208,7 @@ Removing one from the product is always allowed.
 | dashboard.automations.example.finance | an example prompt the reader would type |
 | dashboard.automations.landing.tpl.leadEmail | an example prompt the reader would type |
 | dashboard.flows.example.site | an example prompt the reader would type |
+| landing.home.example1 | an example prompt the reader would type |
 | dashboard.firstTask.tasks.plan.text | an example prompt the reader would type |
 | dashboard.comingSoon.examples.apps.a | an example prompt the reader would type |
 | dashboard.comingSoon.examples.video.a | an example prompt the reader would type |

@@ -79,6 +79,7 @@ export function CutStage({ listen, cine }: { listen: Rate | null; cine: { auto: 
   const nameOf = (id: string) => media.find((m) => m.id === id)?.name ?? "";
   const chosenName = shot ? (media.find((m) => m.id === shot.media)?.kind === "photo" ? t("chosen.photo", { name: nameOf(shot.media) }) : t("chosen.video", { name: nameOf(shot.media) })) : title ? t("chosen.title", { name: title.text }) : sub ? t("chosen.sub", { name: sub.text }) : sound ? t("chosen.sound", { name: nameOf(sound.media) }) : null;
   useEffect(() => { setChosen(null); setTyping(null); setNow(0); setPlaying(false); }, [project?.id]);
+  const lastSaid = c.turns.findLast((x) => x.role === "tool" && x.text)?.text ?? null;
   const open = (next: Tool) => { setTool(next); setTyping(null); };
 
   // «SEND TO EDITING»: what Video, Films and Audio made, asked for as the person's own and
@@ -299,8 +300,10 @@ export function CutStage({ listen, cine }: { listen: Rate | null; cine: { auto: 
           </div>
           <p className="text-[13px] leading-relaxed text-muted max-lg:hidden">{t("onDevice")}</p>
           {working}
+          {/* On a phone the conversation is its own view: what was said last is told here too. */}
+          {!busy && lastSaid && <p className="text-[13px] leading-relaxed text-body lg:hidden" data-testid="cut-said">{lastSaid}</p>}
           {asks}
-          <div className="flex flex-col gap-4 border-t border-divider pt-4">
+          <div className="cut-rest">
             <PanelGroup label={t("ratio")}>{CUT_RATIOS.map((r) => pill(cut.ratio === r, r, () => c.edit({ what: "frame", ratio: r }), "cut-ratio", r))}</PanelGroup>
             <PanelGroup label={t("size")}>{CUT_SIZES.map((s) => pill(cut.size === s, s, () => c.edit({ what: "frame", size: s as CutSize }), "cut-size", s))}</PanelGroup>
           </div>

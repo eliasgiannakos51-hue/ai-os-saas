@@ -149,6 +149,7 @@ check("no ownership exemption has gone stale", staleExemptions.length === 0, sta
 // somebody adds a route that takes an id and asks nothing.
 // WHAT THE ID NAMES BELONGS TO NOBODY: each with its reason, and gone from here when the route is.
 const NOBODYS = {
+  "src/app/api/editing/cut/route.ts": "the id is of a piece of the montage that came with the same request: nothing of it is stored here, so there is no row that could be somebody else's (lib/editing/cut-store.ts keeps it on the person's device)",
   "src/app/api/speech/voices/[id]/route.ts": "the id is one of the provider's ready-made voices, the same for everybody (lib/footage/voices.ts isOurs asks their list), and what comes back is a sample spoken once and kept for all",
 };
 check("nobody's resources are still routes that act on a request id", Object.keys(NOBODYS).every((f) => onRequestId.includes(f) && ownershipOf(f).length === 0), Object.keys(NOBODYS).join(", "));

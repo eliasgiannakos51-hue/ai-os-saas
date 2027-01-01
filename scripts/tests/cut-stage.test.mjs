@@ -100,6 +100,8 @@ console.log("\nwords with their seconds");
   ok("none is on the screen over the next", subs.every((s, i) => !subs[i + 1] || s.to <= subs[i + 1].from + 1e-9));
   const ja = P.subsOf([..."夏は全てが変わります日が長くなります"].map((text, i) => ({ from: i * 0.15, to: i * 0.15 + 0.14, text })), true);
   ok("a language without spaces gets none, and breaks sooner", ja.length > 1 && ja.every((s) => !/\s/.test(s.text) && s.text.length <= 12), ja.map((s) => s.text));
+  const ar = P.subsOf("أهلًا بكم في المخبز. نفتح كل صباح عند السادسة؟ تعالوا باكرًا".split(" ").map((text, i) => ({ from: i * 0.4, to: i * 0.4 + 0.35, text })), true);
+  ok("in Arabic too, and after its own question mark", ar.map((s) => s.text).join("|") === "أهلًا بكم في المخبز.|نفتح كل صباح عند|السادسة؟|تعالوا باكرًا", ar.map((s) => s.text));
   ok("where somebody stops, it stops", P.subsOf([{ from: 0, to: 0.5, text: "ένα" }, { from: 3, to: 3.5, text: "δύο" }], true).length === 2);
   const srt = P.srtOf(cut);
   ok("as a file, with the times of the video as it is now", srt.startsWith("1\n00:00:00,000 --> 00:00:01,000\nΚαλημέρα\n\n2\n00:00:03,000 --> 00:00:05,000\n"), srt.slice(0, 90));

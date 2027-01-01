@@ -388,7 +388,7 @@ export const ToolShell = forwardRef<ChatComposerHandle, Props>(function ToolShel
             </button>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-6">{work.body}</div>
-          {work.dock && <div className="shrink-0 border-t border-divider">{work.dock}</div>}
+          {work.dock && <div className="editor-under">{work.dock}</div>}
         </section>
       )}
     </div>

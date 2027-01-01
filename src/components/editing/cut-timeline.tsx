@@ -30,7 +30,7 @@ export function CutTimeline({ cut, media, now, chosen, disabled, onChoose, onSee
   }, []);
 
   const total = Math.max(1, totalOf(cut));
-  const labels = width < 600 ? 64 : LABELS;
+  const labels = width < 600 ? 70 : LABELS;
   const scale = (Math.max(200, width - labels - (width < 600 ? 20 : 40)) / total) * zoom;
   const step = STEPS.find((s) => s * scale >= 64) ?? STEPS.at(-1)!;
   const laid = layout(cut), subs = laidSubs(cut);
@@ -99,7 +99,7 @@ export function CutTimeline({ cut, media, now, chosen, disabled, onChoose, onSee
               onEdit({ what: "shot", id, set: kindOf(l.shot.media) === "photo" ? { to: l.shot.to + by } : how === "from" ? { from: l.shot.from + by } : { to: l.shot.to + by } });
             }}
             data-testid={`cut-grip-${how}`}
-            className={`cut-grip ${how === "from" ? "left-0" : "right-0"}`}
+            className={`cut-grip ${how === "from" ? "start-0" : "end-0"}`}
           />
         ))}
       </div>
@@ -107,7 +107,7 @@ export function CutTimeline({ cut, media, now, chosen, disabled, onChoose, onSee
   };
   const row = (id: string, label: string, pieces: ReactNode) => (
     <div key={id} className="flex h-9 items-center" data-testid="cut-row" data-value={id}>
-      <span className="sticky left-0 z-20 flex h-full shrink-0 items-center truncate bg-background pe-2 ps-1 text-[13px] text-muted" style={{ width: labels }} dir="auto">{label}</span>
+      <span className="sticky start-0 z-20 flex h-full shrink-0 items-center truncate bg-background pe-2 ps-1 text-[13px] text-muted max-sm:text-[11px]" style={{ width: labels }} dir="auto">{label}</span>
       <div className="cut-track" style={{ width: total * scale }}>{pieces}</div>
     </div>
   );
@@ -120,7 +120,7 @@ export function CutTimeline({ cut, media, now, chosen, disabled, onChoose, onSee
       <div ref={box} className="overflow-x-auto px-2 pb-3 pt-1 lg:px-4">
         <div className="relative" style={{ width: labels + total * scale }}>
           <div className="flex h-7 items-end" aria-hidden="true">
-            <span className="sticky left-0 z-20 shrink-0 self-stretch bg-background" style={{ width: labels }} />
+            <span className="sticky start-0 z-20 shrink-0 self-stretch bg-background" style={{ width: labels }} />
             <div className="relative h-full" style={{ width: total * scale }}>
               {Array.from({ length: Math.floor(total / step) + 1 }, (_, i) => <span key={i} className="absolute bottom-1 text-[11px] tabular-nums text-muted" style={{ left: i * step * scale }}>{total < 120 ? `${i * step}s` : clock(i * step)}</span>)}
             </div>

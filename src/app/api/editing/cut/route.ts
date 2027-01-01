@@ -6,6 +6,7 @@ import { MAX_CUT_SAID, MAX_FRAMES, MAX_FRAME_CHARS } from "@/lib/editing/cut-wor
 import { writeCut, type CutFrame } from "@/lib/editing/cut-write";
 import { refuse } from "@/lib/images/image-access";
 import { logApiError } from "@/lib/log-error";
+import { checkRateLimit } from "@/lib/rate-limit";
 import { resolveLanguage } from "@/lib/text/resolve-language";
 import { SUPPORTED_LOCALES } from "@/i18n/constants";
 import { workSignal } from "@/lib/work/stop";
@@ -48,6 +49,8 @@ export async function POST(request: Request) {
   });
   const only = typeof body.only === "string" && [...cut.shots, ...cut.titles, ...cut.subs, ...cut.sounds].some((x) => x.id === body.only) ? body.only : null;
   if (typeof body.only === "string" && !only) return refuse("not_found", 404);
+  const { allowed } = await checkRateLimit({ scope: "edit_cut", identifier: user.id, maxAttempts: 200, windowMinutes: 60 });
+  if (!allowed) return refuse("rate_limited", 429);
   const work = await workSignal(request, user);
   try {
     const ui = typeof body.locale === "string" && (SUPPORTED_LOCALES as readonly string[]).includes(body.locale) ? body.locale : "en";

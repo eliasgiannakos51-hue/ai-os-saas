@@ -340,7 +340,7 @@ export const EditorShell = forwardRef<ChatComposerHandle, Props>(function Editor
             <div className="flex flex-wrap items-center justify-center gap-2 px-4 pt-2 lg:hidden">
               {modeSwitch}
               {work.controls}
-              {work.status && <span className="editor-tag">{work.status}</span>}
+              {work.status && <span className="editor-tag min-w-0 max-w-[11.5rem]"><span className="truncate">{work.status}</span></span>}
               {work.actions}
             </div>
           )}

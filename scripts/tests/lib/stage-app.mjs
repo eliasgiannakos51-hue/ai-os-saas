@@ -144,7 +144,11 @@ export async function startStage({ store, answer = () => null, handle = null, en
   }
 
   async function open(origin, device = DESKTOP, locale = "el") {
-    browser ??= await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium" });
+    browser ??= await chromium.launch({
+      executablePath: process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium",
+      // With no language of its own this machine cannot write a Greek file name, and Chromium calls every such download «download».
+      env: { ...process.env, LANG: "C.UTF-8", LC_ALL: "C.UTF-8" },
+    });
     const context = await browser.newContext({ viewport: device.viewport, hasTouch: device.touch, isMobile: device.touch, acceptDownloads: true });
     await context.grantPermissions(["clipboard-read", "clipboard-write"], { origin }).catch(() => {});
     await context.addCookies([

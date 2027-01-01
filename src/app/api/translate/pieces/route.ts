@@ -15,6 +15,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 300; // @function-limit 300
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** One for each piece, in order; null where none came back. */
+type Answers = (string | null)[];
 const refuse = (code: string, status: number, more: Record<string, unknown> = {}) => NextResponse.json({ ok: false, code, ...more }, { status });
 
 /**
@@ -49,7 +51,7 @@ export async function POST(request: Request) {
   const title = (typeof body!.title === "string" ? body!.title.replace(/\s+/g, " ").trim() : "").slice(0, 200) || pieces[0].text.replace(/<\/?\d+>/g, "").slice(0, 60);
 
   try {
-    const step = await chargedStep<(string | null)[]>({
+    const step = await chargedStep<Answers>({
       user,
       action: "documentTranslate",
       feature: "text_translate",

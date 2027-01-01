@@ -879,4 +879,10 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     migration: "20270102020000_code_project.sql",
     breaks: "a task on the new Coding screen is not kept when the page closes, and the screen says so; the sessions of before open as they did",
   },
+  {
+    kind: "table",
+    table: "user_translations",
+    migration: "20270102030000_user_translations.sql",
+    breaks: "a translation on the new Translate screen is made and downloaded as usual, and is not kept for another day; the screen says so",
+  },
 ];

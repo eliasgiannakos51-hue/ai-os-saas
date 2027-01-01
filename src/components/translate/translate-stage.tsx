@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Check, Download, FileText, FolderUp, Languages, Plus, X } from "lucide-react";
+import { Check, Download, FileText, FolderUp, Languages, Plus, SquareArrowOutUpRight, X } from "lucide-react";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 import { CostEstimateHint } from "@/components/credits/cost-estimate";
 import { useCostEstimate } from "@/components/credits/use-cost-estimate";
@@ -16,6 +16,7 @@ import { useToast } from "@/components/toast/toast-context";
 import { DocxPages, PdfPages, SheetPages, SlidePages, TextPages } from "@/components/translate/pages";
 import { Pronounce } from "@/components/translate/pronounce";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
+import { extensionOf } from "@/lib/files/file-types";
 import { uploadFile } from "@/lib/files/upload-file";
 import { escapeHtml } from "@/lib/html-escape";
 import { LANGUAGES } from "@/lib/languages";
@@ -128,7 +129,7 @@ export function TranslateStage({ rows: given, initialText }: { rows: Translation
 
   // -- opening --
   async function planOf(file: { name: string; bytes: Uint8Array }): Promise<Omit<Source, "fileId" | "file"> | string> {
-    const kind = file.name.split(".").pop()?.toLowerCase() ?? "";
+    const kind = extensionOf(file.name).slice(1);
     const from = (pieces: readonly OfficePiece[]) => resolveLanguage(pieces.slice(0, 200).map((p) => plainOf(p.text)).join(" ").slice(0, 6_000), "en");
     const none = { bytes: null, office: null, pdf: null, subtitles: null };
     if (kind === "docx" || kind === "pptx" || kind === "xlsx") {
@@ -327,7 +328,7 @@ export function TranslateStage({ rows: given, initialText }: { rows: Translation
     return () => { live = false; };
   }, [shown, now, source?.office, source?.pdf]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const base = (source?.name ?? "translation").replace(/\.\w{2,4}$/, "").replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 80) || "translation";
+  const base = (source?.name ?? "translation").replace(/\.\w{2,4}$/, "").replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 80).replace(/[. ]+$/, "") || "translation";
   async function fileFor(language: string): Promise<File> {
     if (source?.office || source?.pdf) {
       const { bytes } = await make(language, false);
@@ -504,17 +505,18 @@ export function TranslateStage({ rows: given, initialText }: { rows: Translation
     return <TextPages {...props} paragraphs={list} lang={side === "from" ? source.from : (shown ?? "")} />;
   };
 
+  const tabRow = tabs.length > 0 ? (
+    <div role="group" aria-label={t("languages")} data-testid="translate-tabs" className="inline-flex max-w-full items-center gap-0.5 self-start overflow-x-auto rounded-full bg-panel p-0.5">
+      {tabs.map((l) => (
+        <button key={l} type="button" aria-pressed={shown === l} disabled={!results[l]} onClick={() => setShown(l)} data-testid="translate-tab" data-language={l} className={`min-h-[44px] whitespace-nowrap rounded-full px-3 text-xs font-medium disabled:opacity-40 ${shown === l ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{labelOf(l)}</button>
+      ))}
+    </div>
+  ) : null;
   const work = source
     ? {
         title: source.name,
         status: notKept ? t("notKeptShort") : null,
-        controls: tabs.length > 0 ? (
-          <div role="group" aria-label={t("languages")} data-testid="translate-tabs" className="inline-flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full bg-panel p-0.5">
-            {tabs.map((l) => (
-              <button key={l} type="button" aria-pressed={shown === l} disabled={!results[l]} onClick={() => setShown(l)} data-testid="translate-tab" data-language={l} className={`min-h-[44px] whitespace-nowrap rounded-full px-3 text-xs font-medium disabled:opacity-40 ${shown === l ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{labelOf(l)}</button>
-            ))}
-          </div>
-        ) : null,
+        controls: tabRow,
         primary,
         actions: (
           <>
@@ -523,6 +525,7 @@ export function TranslateStage({ rows: given, initialText }: { rows: Translation
                 label={t("sendTo")}
                 backLabel={tShell("editor.more")}
                 testId="translate-send"
+                icon={<SquareArrowOutUpRight className="h-4 w-4" aria-hidden="true" />}
                 items={[
                   { id: "document", label: t("toDocument"), icon: <FileText className="h-4 w-4" aria-hidden="true" />, onSelect: () => void toDocument(), disabled: busy !== null, testId: "translate-to-document" },
                   { id: "files", label: t("toFiles"), icon: <FolderUp className="h-4 w-4" aria-hidden="true" />, onSelect: () => void toFiles(), disabled: busy !== null, testId: "translate-to-files" },
@@ -540,12 +543,14 @@ export function TranslateStage({ rows: given, initialText }: { rows: Translation
         panel: settings,
         body: (
           <div className="flex w-full flex-1 flex-col gap-4" data-testid="translate-stage">
+            {!editor && tabRow}
             <div className="grid flex-1 items-start gap-6 xl:grid-cols-2">
               <figure className="flex min-w-0 flex-col gap-2">
                 <figcaption className="text-xs text-muted">{t("original", { language: labelOf(source.from) })}</figcaption>
                 {page("from")}
               </figure>
-              <figure className="flex min-w-0 flex-col gap-2" data-testid="translate-after">
+              {/* One under the other, on a phone, the translation is what was asked for: it comes first. */}
+              <figure className={`flex min-w-0 flex-col gap-2 ${now ? "max-xl:order-first" : ""}`} data-testid="translate-after">
                 <figcaption className="text-xs text-muted">{labelOf(shown ?? wanted[0] ?? "")}</figcaption>
                 {page("to")}
               </figure>

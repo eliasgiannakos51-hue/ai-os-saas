@@ -185,8 +185,7 @@ const NOT_PROBEABLE = {
     "privileges only, and only on Postgres 17 or newer: it creates nothing a probe could find. role-grants.dbtest.mjs is what sees it (MAINTAIN held by anon or authenticated is off the named list).",
   "20261224000000_open_memory_import.sql":
     "only writes one row into feature_flags (memory-import; the owner's standing «Ναι, για όλους» for new switches, 2026-12-19). It creates nothing a probe could find; whether it ran is on /dashboard/system-health itself, where that switch reads «everyone» once it has.",
-  "20261223000000_open_new_tools.sql":
-    "only writes three rows into feature_flags (apps-public, learn-tool, contracts-tool; the owner's «Ναι, για όλους», 2026-12-20). It creates nothing a probe could find; whether it ran is on /dashboard/system-health itself, where each of those switches reads «everyone» once it has.",
+  // 20261223000000_open_new_tools.sql was here until it fell out of the window (2027-01-02).
   // 20261221000000_open_510_switches.sql was here until it fell out of the window (2027-01-02).
   // 20261204000001_iowork_commands_running.sql was here until it fell out of the window (2026-12-24).
   // 20261130000000_automation_runs_waiting_idx.sql was here until it fell out of the window (2026-12-19).

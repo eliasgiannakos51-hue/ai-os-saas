@@ -2,7 +2,7 @@
 
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronLeft, MoreHorizontal } from "lucide-react";
-import { ACTION } from "@/components/shell/tool-shell-styles";
+import { ACTION, OPTION } from "@/components/shell/tool-shell-styles";
 
 export type MoreItem = {
   id: string;
@@ -30,7 +30,7 @@ export type MoreItem = {
  * arrows, Home and End move between them, Esc closes and gives focus back
  * to the button, Tab and a press outside close it.
  */
-export function MoreMenu({ label, backLabel, items, testId = "editor-more" }: { label: string; backLabel: string; items: MoreItem[]; testId?: string }) {
+export function MoreMenu({ label, backLabel, items, testId = "editor-more", icon }: { label: string; backLabel: string; items: MoreItem[]; testId?: string; /** The bar's one outlined button («Send to…»): its name is seen beside this, where there is room. */ icon?: ReactNode }) {
   const [open, setOpen] = useState(false);
   const [panel, setPanel] = useState<string | null>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -89,9 +89,10 @@ export function MoreMenu({ label, backLabel, items, testId = "editor-more" }: { 
         aria-label={label}
         title={label}
         data-testid={testId}
-        className={ACTION}
+        className={icon ? OPTION : ACTION}
       >
-        <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
+        {icon ?? <MoreHorizontal className="h-4 w-4" aria-hidden="true" />}
+        {icon && <span className="hidden lg:inline">{label}</span>}
       </button>
       {open && (
         <div ref={menu} id={menuId} role="menu" aria-label={shown ? shown.label : label} onKeyDown={onKeyDown} data-testid={`${testId}-menu`} className="editor-menu">

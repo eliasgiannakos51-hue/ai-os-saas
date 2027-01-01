@@ -55,7 +55,7 @@ const tw = readFileSync("tailwind.config.ts", "utf8");
 const themeColors = tw.match(/\n  theme: \{\n[\s\S]*?\n    colors: \{([\s\S]*?)\n    \},\n    extend: \{/);
 check("tailwind's `colors` replaces the palette instead of extending it", Boolean(themeColors), "expected theme.colors before theme.extend");
 const names = themeColors ? [...themeColors[1].matchAll(/^\s+"?([a-z-]+)"?:/gm)].map((m) => m[1]) : [];
-const DESIGN_NAMES = ["transparent", "current", "inherit", "background", "panel", "panel-hover", "workspace", "border", "divider", "tag", "foreground", "body", "muted", "button", "button-ink", "success", "warning", "danger", "signal", "paper", "input"];
+const DESIGN_NAMES = ["transparent", "current", "inherit", "background", "panel", "panel-hover", "workspace", "border", "divider", "tag", "foreground", "body", "muted", "button", "button-ink", "success", "warning", "danger", "signal", "paper", "paper-lit", "input"];
 check("it holds the design's names and nothing else", names.join() === DESIGN_NAMES.join(), names.join());
 // CHANNEL FORM, or `text-muted/70` emits no CSS at all: Tailwind can only
 // apply an alpha modifier to a colour it can rewrite. (Moved here from the

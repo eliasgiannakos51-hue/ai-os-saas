@@ -5807,7 +5807,7 @@
         "tone": "Tono",
         "kept": "Se quedan igual",
         "keptWhy": "Nombres y palabras que no cambian en ningún idioma.",
-        "original": "{language} · original",
+        "original": "{language} · el original",
         "paragraph": "Párrafo {n}",
         "pickParagraph": "Pulsa un párrafo para cambiarlo",
         "pickFirst": "Pulsa primero un párrafo y luego di qué cambiar",

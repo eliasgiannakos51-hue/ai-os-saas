@@ -313,7 +313,7 @@ function headingsKept(plan: OfficePlan, translations: readonly (string | null)[]
 /**
  * The same file in the other language. A piece with no translation keeps its own
  * words and is counted. `mark`: for the page on the screen only, a name beside each
- * piece, so that a press on it can be told (components/translate/office-pages.tsx).
+ * piece, so that a press on it can be told (components/translate/pages.tsx).
  */
 export async function writeOffice(plan: OfficePlan, translations: readonly (string | null | undefined)[], o: { from: string; to: string; mark?: boolean }): Promise<{ bytes: Uint8Array; kept: number }> {
   const d = DIALECT[plan.kind];

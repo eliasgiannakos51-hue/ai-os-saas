@@ -35,7 +35,7 @@ function Words({ piece, picked, onPick, children, style, className = "" }: { pie
       onClick={() => onPick(piece)}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(piece); } }}
       style={style}
-      className={`cursor-pointer rounded-[3px] ${picked === piece ? LIT : "hover:bg-paper-lit/50"} ${className}`}
+      className={`cursor-pointer paper-piece ${picked === piece ? LIT : "hover:bg-paper-lit/50"} ${className}`}
     >
       {children}
     </span>
@@ -89,7 +89,9 @@ export function DocxPages({ bytes, picked, onPick, label }: PagesProps & { bytes
         doc.body.replaceChildren();
         await renderAsync(new Blob([bytes as BlobPart]), doc.body, doc.head, { renderAltChunks: false, renderChanges: false, renderComments: false, ignoreLastRenderedPageBreak: false, useBase64URL: true });
         const style = doc.createElement("style");
-        style.textContent = "html,body{margin:0;background:transparent;overflow:hidden}.docx-wrapper{background:transparent!important;padding:0!important;gap:16px;display:flex;flex-flow:column;align-items:flex-start!important}.docx-wrapper>section.docx{box-shadow:none!important;margin:0!important}[data-lit]{background:rgb(253 240 204)!important}";
+        style.textContent = "html,body{margin:0;background:transparent;overflow:hidden}.docx-wrapper{background:transparent!important;padding:0!important;gap:16px;display:flex;flex-flow:column;align-items:flex-start!important}.docx-wrapper>section.docx{box-shadow:none!important;margin:0!important}[data-lit]{background:var(--lit)!important}";
+        // The light of the app's own paper (globals.css), told to a page that has none of its styles.
+        doc.documentElement.style.setProperty("--lit", `rgb(${getComputedStyle(document.documentElement).getPropertyValue("--paper-lit")})`);
         doc.head.append(style);
         if (!live) return;
         const pages = Array.from(doc.querySelectorAll<HTMLElement>("section.docx"));
@@ -123,10 +125,10 @@ export function DocxPages({ bytes, picked, onPick, label }: PagesProps & { bytes
     if (mark) onPick(Number(mark.id.slice(3)));
   }
   return (
-    <div ref={box} data-testid="translate-page" data-ready={state?.ready || undefined} className="relative w-full overflow-hidden rounded-item" style={{ height: state ? state.height * scale : undefined }}>
+    <div ref={box} dir="ltr" data-testid="translate-page" data-ready={state?.ready || undefined} className="relative w-full overflow-hidden rounded-item" style={{ height: state ? state.height * scale : undefined }}>
       {!state && !failed && wait}
       {failed && <p role="alert" className="text-sm text-danger">{t("pageFailed")}</p>}
-      <iframe ref={frame} title={label} sandbox="allow-same-origin" srcDoc="<!doctype html><html><head></head><body></body></html>" onLoad={() => setReady(true)} tabIndex={-1} style={{ width: state?.width ?? 900, height: state?.height ?? 10, transform: `scale(${scale})`, transformOrigin: "0 0", border: 0, position: "absolute", insetInlineStart: 0, left: 0, top: 0, visibility: state ? "visible" : "hidden" }} />
+      <iframe ref={frame} title={label} sandbox="allow-same-origin" srcDoc="<!doctype html><html><head></head><body></body></html>" onLoad={() => setReady(true)} tabIndex={-1} style={{ width: state?.width ?? 900, height: state?.height ?? 10, transform: `scale(${scale})`, transformOrigin: "0 0", border: 0, position: "absolute", left: 0, top: 0, visibility: state ? "visible" : "hidden" }} />
       {state && <button type="button" aria-label={t("pickParagraph")} onClick={press} data-testid="translate-glass" className="absolute inset-0 h-full w-full cursor-pointer" />}
     </div>
   );
@@ -192,7 +194,7 @@ export function SheetPages({ bytes, picked, onPick, label }: PagesProps & { byte
               {s.rows.map((row, r) => (
                 <tr key={r} className="h-7">
                   {row.map((c, k) => (
-                    <td key={k} className={`whitespace-nowrap px-2 align-middle shadow-[inset_0_-1px_0_rgb(0_0_0/0.08)] ${c.number ? "text-end tabular-nums" : ""} ${c.bold ? "font-semibold" : ""}`}>
+                    <td key={k} className={`paper-cell whitespace-nowrap px-2 align-middle ${c.number ? "text-end tabular-nums" : ""} ${c.bold ? "font-semibold" : ""}`}>
                       <Words piece={c.piece} picked={picked} onPick={onPick}>{c.text}</Words>
                     </td>
                   ))}
@@ -257,7 +259,7 @@ export function PdfPages({ bytes, plan, places, picked, onPick, label }: PagesPr
               data-testid="translate-piece"
               data-piece={b.piece}
               // On the page's own ink: the light is laid over it as a marker pen's is.
-              className={`absolute rounded-[3px] mix-blend-multiply ${picked === b.piece ? LIT : "hover:bg-paper-lit/60"}`}
+              className={`absolute paper-piece mix-blend-multiply ${picked === b.piece ? LIT : "hover:bg-paper-lit/60"}`}
               style={{ left: share(b.x - 3, p.width), top: share(p.height - b.y - b.h - 2, p.height), width: share(b.w + 6, p.width), height: share(b.h + 4, p.height) }}
             />
           ))}

@@ -85,6 +85,30 @@ console.log("\nExcel");
   ok("every part is still XML", wellFormed(sheet) && wellFormed(table) && wellFormed(await text(out.bytes, "xl/sharedStrings.xml")));
 }
 
+console.log("\nA sheet whose words are kept once for the whole book, as Excel keeps them");
+{
+  const bytes = file("prices-shared.xlsx");
+  const plan = await O.openOffice(bytes, "xlsx");
+  const words = { "Είδος": "Item", "Τιμή": "Price", "Τεμάχια": "Pieces", "Κουλούρι": "Sesame ring", "Ανοιχτά κάθε μέρα": "Open every day" };
+  const out = await O.writeOffice(plan, plan.pieces.map((p) => words[p.text] ?? null), { from: "el", to: "en" });
+  const shared = await text(out.bytes, "xl/sharedStrings.xml");
+  const was = await text(bytes, "xl/sharedStrings.xml");
+  ok("the words are changed where they are kept, and no cell is moved", shared.includes(">Sesame ring<") && shared.includes(">Open every day<") && !shared.includes("Κουλούρι") && (shared.match(/<si>/g) ?? []).length === (was.match(/<si>/g) ?? []).length, shared);
+  ok("…one with no answer keeps its own", shared.includes("Γενικό σύνολο") && out.kept > 0);
+  const sheet = await text(out.bytes, "xl/worksheets/sheet1.xml");
+  ok("…its sums still name the right columns", /\[Price\]/.test(sheet) && /\[Pieces\]/.test(sheet) && !/\[Τιμή\]/.test(sheet) && sheet.includes("SUM(D2:D3)"), sheet.match(/<f[^>]*>[^<]*<\/f>/g));
+  ok("every part is still XML", wellFormed(shared) && wellFormed(sheet));
+}
+
+console.log("\nWords with no spaces between them");
+{
+  const plan = await O.openOffice(file("deck.pptx"), "pptx");
+  const long = "我们每天早上六点开始用希腊面粉和自己的酵母烘焙面包";
+  const out = await O.writeOffice(plan, plan.pieces.map((p) => (p.marked ? null : long)), { from: "el", to: "zh" });
+  const slide = await text(out.bytes, "ppt/slides/slide1.xml");
+  ok("Chinese goes in as it is, and a box it fills more than before says its letters are smaller", slide.includes(long) && /<a:normAutofit fontScale="\d+"/.test(slide) && wellFormed(slide));
+}
+
 console.log("\nmarks, and what is not a file");
 ok("the marks as they were sent", JSON.stringify(O.byMarks("<1>a </1><2>b</2> c", 2)) === '["a ","b c"]');
 for (const bad of ["<1>a</1>", "<2>a</2><1>b</1>", "<1>a<2>b</2></1>", "x <1>a</1><2>b</2>", "<1>a</1><2>b</2><3>c</3>", "<1>a</1><2>b"]) ok(`not these: ${bad}`, O.byMarks(bad, 2) === null);

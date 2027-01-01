@@ -60,6 +60,7 @@ const leaflet = await P.readPdf(pdfjs, file("leaflet.pdf"));
   ok("each line of a list is a piece of its own", ["Καθαρό δοχείο κάθε εβδομάδα", "Νερό στους 26 βαθμούς", "Ποτέ κοντά στη φωτιά"].every((t) => texts.includes(t)), texts);
   const cell = block(leaflet, "Χωριάτικο");
   ok("a cell's words stay inside its lines", cell.room.right < 45 && cell.room.below < 10, cell);
+  ok("…the last row's too, with nothing written under it", block(leaflet, "48 λεπτά").room.below < 8, block(leaflet, "48 λεπτά"));
   ok("a heading in the middle of its cell is known to be", block(leaflet, "Βάρος").align === "center" && cell.align === "left");
 }
 

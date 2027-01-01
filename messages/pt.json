@@ -5807,7 +5807,7 @@
         "tone": "Tom",
         "kept": "Ficam como estão",
         "keptWhy": "Nomes e palavras que ficam iguais em todas as línguas.",
-        "original": "{language} · original",
+        "original": "{language} · o original",
         "paragraph": "Parágrafo {n}",
         "pickParagraph": "Carrega num parágrafo para o mudar",
         "pickFirst": "Carrega primeiro num parágrafo e depois diz o que mudar",

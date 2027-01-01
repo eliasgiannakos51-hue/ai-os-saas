@@ -1,8 +1,8 @@
 # The first run — ar
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **708 strings**. The whole product is 9204, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **709 strings**. The whole product is 9330, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 405 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 406 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ CSV أو مفصول بعلامات جدولة، حتى {max}. نقرؤه ونع�
 
 صف أي شيء — فكرة منتج، صفقة، ملاحظة من مستخدم، مؤشرًا — وسيصل تلقائيًا إلى الوحدة الصحيحة.
 
-## Tier 2 — The labels — skim these (405)
+## Tier 2 — The labels — skim these (406)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -2011,6 +2011,12 @@ DevOps
 > EN — Help Centre
 
 مركز المساعدة
+
+**`sidebar.items.helpers`**
+
+> EN — Your helpers
+
+مساعدوك
 
 **`sidebar.items.home`**
 
@@ -4160,133 +4166,133 @@ _Reachable from these screens but deeper in: shared components, error states, th
 
 ({step}/{total})
 
-**`dashboard.chat.blocks.again`**
+**`answerBlocks.again`**
 
 > EN — Try again
 
 مرة أخرى
 
-**`dashboard.chat.blocks.broken`**
+**`answerBlocks.broken`**
 
 > EN — This drawing did not come out right. Ask for it again.
 
 لم يخرج هذا الرسم كما يجب. اطلبه مرة أخرى.
 
-**`dashboard.chat.blocks.done`**
+**`answerBlocks.done`**
 
 > EN — {done} of {all} done
 
 تم {done} من {all}
 
-**`dashboard.chat.blocks.drawing`**
+**`answerBlocks.drawing`**
 
 > EN — Drawing it…
 
 أرسمه الآن…
 
-**`dashboard.chat.blocks.fewer`**
+**`answerBlocks.fewer`**
 
 > EN — Fewer servings
 
 حصص أقل
 
-**`dashboard.chat.blocks.finish`**
+**`answerBlocks.finish`**
 
 > EN — See the result
 
 شاهد النتيجة
 
-**`dashboard.chat.blocks.minutes`**
+**`answerBlocks.minutes`**
 
 > EN — {count, plural, one {# minute} other {# minutes}}
 
 {count, plural, zero {# دقيقة} one {دقيقة واحدة} two {دقيقتان} few {# دقائق} many {# دقيقة} other {# دقيقة}}
 
-**`dashboard.chat.blocks.more`**
+**`answerBlocks.more`**
 
 > EN — More servings
 
 حصص أكثر
 
-**`dashboard.chat.blocks.next`**
+**`answerBlocks.next`**
 
 > EN — Next
 
 التالي
 
-**`dashboard.chat.blocks.people`**
+**`answerBlocks.people`**
 
 > EN — {count, plural, one {# serving} other {# servings}}
 
 {count, plural, zero {# حصة} one {حصة واحدة} two {حصتان} few {# حصص} many {# حصة} other {# حصة}}
 
-**`dashboard.chat.blocks.question`**
+**`answerBlocks.question`**
 
 > EN — Question {at} of {all}
 
 السؤال {at} من {all}
 
-**`dashboard.chat.blocks.right`**
+**`answerBlocks.right`**
 
 > EN — Correct.
 
 صحيح.
 
-**`dashboard.chat.blocks.score`**
+**`answerBlocks.score`**
 
 > EN — You got {right} of {all} right.
 
 أجبت صحيحًا على {right} من {all}.
 
-**`dashboard.chat.blocks.servings`**
+**`answerBlocks.servings`**
 
 > EN — Servings
 
 الحصص
 
-**`dashboard.chat.blocks.wrong`**
+**`answerBlocks.wrong`**
 
 > EN — Not this one.
 
 ليست هذه.
 
-**`dashboard.chat.keep.document`**
+**`answerBlocks.keep.document`**
 
 > EN — Document
 
 مستند
 
-**`dashboard.chat.keep.failed`**
+**`answerBlocks.keep.failed`**
 
 > EN — It was not kept. Try again.
 
 لم يُحفظ. حاول مرة أخرى.
 
-**`dashboard.chat.keep.label`**
+**`answerBlocks.keep.label`**
 
 > EN — Keep it as
 
 احتفظ به كـ
 
-**`dashboard.chat.keep.open`**
+**`answerBlocks.keep.open`**
 
 > EN — Open: {name}
 
 فتح: {name}
 
-**`dashboard.chat.keep.sheet`**
+**`answerBlocks.keep.sheet`**
 
 > EN — Sheet
 
 جدول
 
-**`dashboard.chat.keep.slides`**
+**`answerBlocks.keep.slides`**
 
 > EN — Slides
 
 عرض تقديمي
 
-**`dashboard.chat.keep.tooMany`**
+**`answerBlocks.keep.tooMany`**
 
 > EN — That is a lot in one hour. Try again in a little while.
 

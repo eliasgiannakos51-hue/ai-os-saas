@@ -61,4 +61,8 @@ check("the page reads the ledger the balance is kept in, and its own rows only",
 check("closed, there is no page, no press and no answer", /isFeatureOn\("fair-credits", user\)\)\) notFound\(\)/.test(page) && (route.match(/isFeatureOn\("fair-credits", user\)/g) ?? []).length === 2);
 check("a message with something to press stays long enough to read what was made", /const ACTION_DURATION_MS = 20_000;/.test(code("src/components/toast/toast-context.tsx")) && /action \? ACTION_DURATION_MS : VISIBLE_DURATION_MS/.test(code("src/components/toast/toast-context.tsx")));
 
+console.log("\n== 5. what nobody asked for ==");
+const own = stripComments(readFileSync("src/app/api/transitions/detect/route.ts", "utf8"));
+check("the button that is looked for under an answer by itself is on us, where the switch is open", /const onUs = !unlimited && \(await isFeatureOn\("fair-credits", user\)\);/.test(own) && /const bypassCredits = unlimited \|\| onUs;/.test(own) && /bypassCharge: bypassCredits,/.test(own));
+check("so many a day, because it costs us", /onUs && !\(await checkRateLimit\(\{ scope: "transition_detect_free", identifier: user\.id, maxAttempts: FREE_A_DAY, windowMinutes: 24 \* 60 \}\)\)\.allowed/.test(own) && /const FREE_A_DAY = 40;/.test(own));
 process.exit(end() > 0 ? 1 : 0);

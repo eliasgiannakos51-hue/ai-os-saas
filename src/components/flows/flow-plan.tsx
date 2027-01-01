@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { Check, FileUp, Play, RotateCcw, X, Zap } from "lucide-react";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { OPTION } from "@/components/shell/tool-shell-styles";
+import { COLOURED } from "@/lib/flows/brief";
 import type { FlowKind, FlowStep, NotYet, StepState } from "@/lib/flows/plan";
 
 /**
@@ -23,6 +24,8 @@ function useKinds() {
     research: t("kinds.research"),
     site: t("kinds.site"),
     images: t("kinds.images"),
+    poster: t("kinds.poster"),
+    letter: t("kinds.letter"),
     posts: t("kinds.posts"),
     slides: t("kinds.slides"),
     analysis: t("kinds.analysis"),
@@ -31,6 +34,8 @@ function useKinds() {
     research: t("does.research"),
     site: t("does.site"),
     images: t("does.images"),
+    poster: t("does.poster"),
+    letter: t("does.letter"),
     posts: t("does.posts"),
     slides: t("does.slides"),
     analysis: t("does.analysis"),
@@ -92,7 +97,7 @@ export function PlanCard({
 }) {
   const { t, kind, does } = useKinds();
   const needsFile = steps.some((s) => s.kind === "analysis");
-  const usesColour = steps.some((s) => s.kind === "site" || s.kind === "images");
+  const usesColour = steps.some((s) => COLOURED.includes(s.kind));
   const ready = !needsFile || (file !== null && prices.analysis !== null);
   return (
     <div data-testid="flow-plan" className="mt-2 space-y-3">

@@ -1,8 +1,8 @@
 # The first run — es
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **708 strings**. The whole product is 9204, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **709 strings**. The whole product is 9330, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 405 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 406 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ Eso parece una pregunta. ¿La respondo o la registro?
 
 Describe cualquier cosa — una idea de producto, una operación, el comentario de un usuario, una métrica — y acaba automáticamente en el módulo correcto.
 
-## Tier 2 — The labels — skim these (405)
+## Tier 2 — The labels — skim these (406)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -2011,6 +2011,12 @@ Juegos
 > EN — Help Centre
 
 Centro de ayuda
+
+**`sidebar.items.helpers`**
+
+> EN — Your helpers
+
+Tus ayudantes
 
 **`sidebar.items.home`**
 
@@ -4160,133 +4166,133 @@ Buscar en {module}...
 
 ({step}/{total})
 
-**`dashboard.chat.blocks.again`**
+**`answerBlocks.again`**
 
 > EN — Try again
 
 Otra vez
 
-**`dashboard.chat.blocks.broken`**
+**`answerBlocks.broken`**
 
 > EN — This drawing did not come out right. Ask for it again.
 
 Este dibujo no salió bien. Pídelo otra vez.
 
-**`dashboard.chat.blocks.done`**
+**`answerBlocks.done`**
 
 > EN — {done} of {all} done
 
 {done} de {all} hechos
 
-**`dashboard.chat.blocks.drawing`**
+**`answerBlocks.drawing`**
 
 > EN — Drawing it…
 
 Dibujándolo…
 
-**`dashboard.chat.blocks.fewer`**
+**`answerBlocks.fewer`**
 
 > EN — Fewer servings
 
 Menos raciones
 
-**`dashboard.chat.blocks.finish`**
+**`answerBlocks.finish`**
 
 > EN — See the result
 
 Ver el resultado
 
-**`dashboard.chat.blocks.minutes`**
+**`answerBlocks.minutes`**
 
 > EN — {count, plural, one {# minute} other {# minutes}}
 
 {count, plural, one {# minuto} other {# minutos}}
 
-**`dashboard.chat.blocks.more`**
+**`answerBlocks.more`**
 
 > EN — More servings
 
 Más raciones
 
-**`dashboard.chat.blocks.next`**
+**`answerBlocks.next`**
 
 > EN — Next
 
 Siguiente
 
-**`dashboard.chat.blocks.people`**
+**`answerBlocks.people`**
 
 > EN — {count, plural, one {# serving} other {# servings}}
 
 {count, plural, one {# ración} other {# raciones}}
 
-**`dashboard.chat.blocks.question`**
+**`answerBlocks.question`**
 
 > EN — Question {at} of {all}
 
 Pregunta {at} de {all}
 
-**`dashboard.chat.blocks.right`**
+**`answerBlocks.right`**
 
 > EN — Correct.
 
 Correcto.
 
-**`dashboard.chat.blocks.score`**
+**`answerBlocks.score`**
 
 > EN — You got {right} of {all} right.
 
 Has acertado {right} de {all}.
 
-**`dashboard.chat.blocks.servings`**
+**`answerBlocks.servings`**
 
 > EN — Servings
 
 Raciones
 
-**`dashboard.chat.blocks.wrong`**
+**`answerBlocks.wrong`**
 
 > EN — Not this one.
 
 No es esa.
 
-**`dashboard.chat.keep.document`**
+**`answerBlocks.keep.document`**
 
 > EN — Document
 
 Documento
 
-**`dashboard.chat.keep.failed`**
+**`answerBlocks.keep.failed`**
 
 > EN — It was not kept. Try again.
 
 No se guardó. Inténtalo de nuevo.
 
-**`dashboard.chat.keep.label`**
+**`answerBlocks.keep.label`**
 
 > EN — Keep it as
 
 Guárdalo como
 
-**`dashboard.chat.keep.open`**
+**`answerBlocks.keep.open`**
 
 > EN — Open: {name}
 
 Abrir: {name}
 
-**`dashboard.chat.keep.sheet`**
+**`answerBlocks.keep.sheet`**
 
 > EN — Sheet
 
 Hoja
 
-**`dashboard.chat.keep.slides`**
+**`answerBlocks.keep.slides`**
 
 > EN — Slides
 
 Presentación
 
-**`dashboard.chat.keep.tooMany`**
+**`answerBlocks.keep.tooMany`**
 
 > EN — That is a lot in one hour. Try again in a little while.
 

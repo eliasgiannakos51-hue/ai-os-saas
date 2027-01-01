@@ -225,7 +225,7 @@ for (const [page, flag] of [["src/app/dashboard/whiteboard/page.tsx", "whiteboar
 const dshell = code(read("src/components/dashboards/dashboards-shell.tsx"));
 check("every number on the dashboard page comes from computeTile", /const c = computeTile\(tile, table\);/.test(dshell));
 check("every tile says how many rows it counted", /t\("counted", \{ rows: [^}]+\}\)/.test(dshell));
-check("chart labels stay left to right in an Arabic interface", /style=\{\{ direction: "ltr" \}\}/.test(dshell));
+check("chart labels stay left to right in an Arabic interface", /style=\{\{ direction: "ltr" \}\}/.test(read("src/components/dashboards/charts.tsx")) && /import \{ BarChart, LineChart \} from "@\/components\/dashboards\/charts"/.test(dshell));
 const wshell = code(read("src/components/whiteboard/whiteboard-shell.tsx"));
 check("a piece added by hand goes through freeSpot", /const at = freeSpot\(base\.items,/.test(wshell));
 check("the exported picture leaves out the selection marks", /\[data-selection\]/.test(wshell));

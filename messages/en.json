@@ -245,7 +245,8 @@
       "sheets": "Sheets",
       "business": "My business",
       "usage": "Where the credits went",
-      "waiting": "Approvals waiting"
+      "waiting": "Approvals waiting",
+      "helpers": "Your helpers"
     },
     "hints": {
       "chat": "Ask anything — not tied to any module.",
@@ -316,7 +317,8 @@
       "pilot": "Control your device with natural language — tell IOWork what to do and watch it happen.",
       "business": "The name, prices, hours and colours of your business, once for every tool, and a card for your customers.",
       "usage": "What each tool took this month, every charge, and what came back.",
-      "waiting": "Automations, posts and comments that wait for your answer."
+      "waiting": "Automations, posts and comments that wait for your answer.",
+      "helpers": "Conversations with your own instructions and documents."
     },
     "closeMenu": "Close menu",
     "rail": {
@@ -1634,50 +1636,6 @@
       "selectOne": "Select {title}",
       "chart": {
         "cardTitle": "How this was computed"
-      },
-      "blocks": {
-        "drawing": "Drawing it…",
-        "broken": "This drawing did not come out right. Ask for it again.",
-        "done": "{done} of {all} done",
-        "servings": "Servings",
-        "fewer": "Fewer servings",
-        "more": "More servings",
-        "people": "{count, plural, one {# serving} other {# servings}}",
-        "minutes": "{count, plural, one {# minute} other {# minutes}}",
-        "score": "You got {right} of {all} right.",
-        "again": "Try again",
-        "question": "Question {at} of {all}",
-        "right": "Correct.",
-        "wrong": "Not this one.",
-        "next": "Next",
-        "finish": "See the result"
-      },
-      "keep": {
-        "label": "Keep it as",
-        "document": "Document",
-        "slides": "Slides",
-        "sheet": "Sheet",
-        "open": "Open: {name}",
-        "failed": "It was not kept. Try again.",
-        "tooMany": "That is a lot in one hour. Try again in a little while.",
-        "words": {
-          "servings": "Servings",
-          "minutes": "Minutes",
-          "amount": "Amount",
-          "unit": "Unit",
-          "ingredient": "Ingredient",
-          "step": "Steps",
-          "when": "When",
-          "what": "What",
-          "note": "Note",
-          "question": "Question",
-          "answer": "Answers",
-          "from": "From",
-          "to": "To",
-          "label": "Name",
-          "value": "Value",
-          "source": "From the file"
-        }
       }
     },
     "create": {
@@ -3132,6 +3090,10 @@
           "source": "One source says so.",
           "estimate": "A conclusion of the report, not something a source states.",
           "disagree": "The sources give different answers."
+        },
+        "unsourced": {
+          "mark": "no source",
+          "count": "{count, plural, one {# sentence with a figure has no source} other {# sentences with figures have no source}}. They are marked: check them before you use them."
         }
       }
     },
@@ -4966,7 +4928,9 @@
         "images": "Pictures",
         "posts": "Posts",
         "slides": "Presentation",
-        "analysis": "File analysis"
+        "analysis": "File analysis",
+        "poster": "Poster",
+        "letter": "Email to customers"
       },
       "does": {
         "research": "Research with numbered sources",
@@ -4974,7 +4938,9 @@
         "images": "Four pictures",
         "posts": "Posts for five platforms",
         "slides": "A presentation",
-        "analysis": "Charts and an explanation from your file"
+        "analysis": "Charts and an explanation from your file",
+        "poster": "Two designs to print",
+        "letter": "A finished text. You send it yourself"
       },
       "afterResearch": "made from the research",
       "price": "up to {count, plural, one {# credit} other {# credits}}",
@@ -7889,7 +7855,8 @@
         "voiceGone": "One of these voices is not available any more. Choose another.",
         "unavailable": "The maker is not answering. Nothing was charged.",
         "failed": "Something went wrong. Nothing was lost.",
-        "offline": "No connection. Try again."
+        "offline": "No connection. Try again.",
+        "noDocument": "That document is not there any more, or has no text that can be read."
       },
       "avatar": {
         "heading": "What should your presenter say?",
@@ -7922,6 +7889,11 @@
         "underway": "Filming · {done} / {count}",
         "download": "Download video",
         "facts": "{time} · {ratio}"
+      },
+      "listen": "Listen to a summary",
+      "from": {
+        "ask": "Tell me the most important things.",
+        "cut": "{title} (only its beginning)"
       }
     },
     "cut": {
@@ -8983,6 +8955,11 @@
       "is": "Everything that stopped to ask you.",
       "does": "It gathers the automations that wait for approval, the posts that have an hour and no approval, and your customers’ comments.",
       "doesNot": "It does not decide for you. A post that you approve does not go up by itself: it reminds you at its hour."
+    },
+    "helpers": {
+      "is": "Conversations that already know their job.",
+      "does": "It keeps a name, instructions, up to five of your documents and a few ready questions. It follows them for the whole conversation.",
+      "doesNot": "It sends nothing, buys nothing and books nothing. It is not an accountant, a lawyer or a doctor."
     }
   },
   "helpCentre": {
@@ -11108,6 +11085,10 @@
       "review": {
         "name": "Reply to a review",
         "ask": "Write a polite reply to this review, without promising anything you do not know. The review: "
+      },
+      "campaign": {
+        "name": "Campaign",
+        "ask": "A campaign for my offer: write here what you give, to whom and until when"
       }
     },
     "card": {
@@ -11180,7 +11161,11 @@
     },
     "check": {
       "says": "{name}: {was} here, {now} on your profile",
-      "title": "Before you publish it"
+      "title": "Before you publish it",
+      "link": "This link no longer opens: {url}",
+      "hours": "{day}: here {said}, in your profile {real}",
+      "phone": "Phone: here {said}, in your profile {real}",
+      "email": "Email: here {said}, in your profile {real}"
     },
     "languages": {
       "title": "In other languages",
@@ -11201,7 +11186,10 @@
         "document": "Document",
         "slides": "Presentation",
         "posts": "Posts",
-        "image": "Pictures"
+        "image": "Pictures",
+        "chat": "Conversation",
+        "dashboard": "Dashboard",
+        "sheet": "Sheet"
       },
       "part": "Part {n}",
       "picture": "Picture {n}",
@@ -11249,6 +11237,19 @@
     "bell": {
       "comment": "A customer’s comment: {who}",
       "approved": "Approved: {who}"
+    },
+    "view": {
+      "title": "A link to view it",
+      "whyChat": "Anyone with the link reads what was written until now, without an account. What you write later is not added. Your files and your memory are not shown. Check first whether you wrote anything private.",
+      "whyDashboard": "Anyone with the link sees the numbers and charts, as they are each time. The data behind them is not shown.",
+      "whySheet": "Anyone with the link sees every tab, as it is each time. Formulas are not shown, only their results. Nobody can change anything.",
+      "open": "See it as others do",
+      "until": "It shows what was written until {when}.",
+      "now": "Add what came after",
+      "removeSure": "Press again: the link stops opening",
+      "more": "and {count, plural, one {# more} other {# more}}",
+      "cut": "The conversation is longer; this is its beginning.",
+      "byAi": "The answers were written by AI and may contain mistakes."
     }
   },
   "reports": {
@@ -11572,5 +11573,158 @@
       "one": "{count} person",
       "other": "{count} people"
     }
+  },
+  "receipt": {
+    "title": "A receipt by photograph",
+    "why": "It reads who it is from, when and how much. Nothing is written before you see it and press “Write it”. About {credits} credits a photograph.",
+    "take": "Take or choose a photograph",
+    "reading": "Reading it…",
+    "look": "See whether it read them right. What was not clear was left empty.",
+    "what": "What it was",
+    "amount": "Amount in euro",
+    "other": "The receipt says {amount}. Write how much it was in euro.",
+    "day": "Day",
+    "kind": "Expense or income",
+    "expense": "Expense",
+    "income": "Income",
+    "save": "Write it",
+    "leave": "Leave it",
+    "open": "Open it",
+    "savedExpense": "Expense written, {amount}: {what}",
+    "savedIncome": "Income written, {amount}: {what}",
+    "same": "You already have the same amount on that day.",
+    "again": "It is another one, write it",
+    "unread": "No receipt can be read in this photograph. Take it from closer, with light.",
+    "noCredits": "There are not enough credits to read it. You can write it in words above.",
+    "failed": "It was not read. Try again.",
+    "notSaved": "It was not written. The details are still here: try again.",
+    "wrongAmount": "Write the amount, for example 24.50.",
+    "wrongDay": "Choose the day that the receipt says.",
+    "wrongWhat": "Write what it was."
+  },
+  "answerBlocks": {
+    "drawing": "Drawing it…",
+    "broken": "This drawing did not come out right. Ask for it again.",
+    "done": "{done} of {all} done",
+    "servings": "Servings",
+    "fewer": "Fewer servings",
+    "more": "More servings",
+    "people": "{count, plural, one {# serving} other {# servings}}",
+    "minutes": "{count, plural, one {# minute} other {# minutes}}",
+    "score": "You got {right} of {all} right.",
+    "again": "Try again",
+    "question": "Question {at} of {all}",
+    "right": "Correct.",
+    "wrong": "Not this one.",
+    "next": "Next",
+    "finish": "See the result",
+    "keep": {
+      "label": "Keep it as",
+      "document": "Document",
+      "slides": "Slides",
+      "sheet": "Sheet",
+      "open": "Open: {name}",
+      "failed": "It was not kept. Try again.",
+      "tooMany": "That is a lot in one hour. Try again in a little while.",
+      "words": {
+        "servings": "Servings",
+        "minutes": "Minutes",
+        "amount": "Amount",
+        "unit": "Unit",
+        "ingredient": "Ingredient",
+        "step": "Steps",
+        "when": "When",
+        "what": "What",
+        "note": "Note",
+        "question": "Question",
+        "answer": "Answers",
+        "from": "From",
+        "to": "To",
+        "label": "Name",
+        "value": "Value",
+        "source": "From the file"
+      }
+    }
+  },
+  "helpers": {
+    "title": "Your helpers",
+    "why": "A helper already knows what it does, how it speaks and which of your documents it reads. You talk to it in Chat, at the same price.",
+    "make": "Make a helper",
+    "ideasWhy": "Or start from one that is ready, and change it:",
+    "talk": "Talk to it",
+    "edit": "Change it",
+    "remove": "Delete it",
+    "removeSure": "Press again to delete it. Your conversations stay.",
+    "name": "What it is called",
+    "nameHint": "The bookings helper",
+    "does": "What it does, and how",
+    "doesHint": "Write it as you would say it to a person: what you want done, who it is for, in what tone, what to avoid.",
+    "asks": "How a talk begins (optional)",
+    "ask": "Question {n}",
+    "askHint": "What do I answer to this message?",
+    "knows": "Which of your documents it reads",
+    "knowsWhy": "Up to {count, plural, one {# document} other {# documents}}. They go with every message, so the more there are, the more a message costs.",
+    "noDocuments": "You have no documents yet. What you write in Documents appears here.",
+    "untitled": "Untitled",
+    "save": "Save",
+    "cancel": "Cancel",
+    "with": "You are talking to: {name}",
+    "removed": "{count, plural, one {A line with a password or a key was not saved.} other {# lines with passwords or keys were not saved.}}",
+    "notYet": "Not ready yet: a step is missing in the database.",
+    "errors": {
+      "name": "Give it a name first.",
+      "does": "Write first what you want it to do.",
+      "secret": "Nothing was left to save: passwords and keys do not go into a helper.",
+      "many": "You already have {count, plural, one {# helper} other {# helpers}}. Delete one to make another.",
+      "failed": "It did not work. What you wrote is still here: try again."
+    },
+    "ideas": {
+      "accounts": {
+        "name": "My accounts",
+        "does": "You gather and tidy what my accountant needs: income, expenses, what is missing. You explain accounting terms in plain words. You write clear questions for the accountant. You never decide about taxes.",
+        "a": "Which papers should I gather for this month?",
+        "b": "Write my questions for the accountant"
+      },
+      "bookings": {
+        "name": "The bookings helper",
+        "does": "You write answers to customers who ask for a booking: polite, short, with the prices and hours I gave you. If the day, the number of people or the phone is missing, you ask for it. You never confirm on your own.",
+        "a": "Answer this message from a customer:",
+        "b": "Say politely that we are full"
+      },
+      "words": {
+        "name": "My copywriter",
+        "does": "You write for my business: plain English, short sentences, no exaggeration. You give two versions and say which one you would choose.",
+        "a": "Write a few words for the shop door",
+        "b": "Make this text shorter:"
+      }
+    }
+  },
+  "meetingContact": {
+    "send": "To a contact in Sales",
+    "title": "Who was the meeting with?",
+    "who": "Your contacts",
+    "find": "Find a contact",
+    "newName": "Or write the name of a new contact",
+    "note": "What goes on their card. What was there stays below.",
+    "remind": "Remind me to follow up:",
+    "write": "Write it",
+    "close": "Close",
+    "see": "See Sales",
+    "done": "Written on the card of {name}",
+    "loading": "Reading your contacts…",
+    "noContact": "Choose a contact, or write a name.",
+    "noNote": "There is nothing to write.",
+    "failed": "That did not work. What you wrote is still here: try again."
+  },
+  "goalsToday": {
+    "title": "Today",
+    "ofGoal": "For: {goal}",
+    "late": "It was for {day}",
+    "fromMeeting": "From a meeting",
+    "inSales": "From Sales",
+    "talkTo": "Talk to: {name}",
+    "left": "{count, plural, one {# more is waiting} other {# more are waiting}}",
+    "changed": "It changed meanwhile. I read them again.",
+    "failed": "It was not marked. Try again."
   }
 }

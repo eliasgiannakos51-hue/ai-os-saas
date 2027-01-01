@@ -13,7 +13,7 @@ import type { FlowKind } from "@/lib/flows/plan";
  *   research  api/research                maxResearchRunsForPlan above 0
  *   analysis  api/data-analysis/upload    every plan; its credits decide
  *
- * The pictures are asked in lib/flows/availability.ts, with their switch
+ * The pictures, the poster and the letter are asked in lib/flows/availability.ts, with their switch
  * and their key, as lib/images/image-access.ts asks them. The owner
  * passes every gate here, as he does at each route.
  *
@@ -33,7 +33,7 @@ export const STEP_CAPABILITY: Record<"site" | "posts" | "slides", BooleanCapabil
   slides: "presentations",
 };
 
-export function planIncludes(slug: PlanSlug | null | undefined, isAdmin: boolean): Record<Exclude<FlowKind, "images">, boolean> {
+export function planIncludes(slug: PlanSlug | null | undefined, isAdmin: boolean): Record<Exclude<FlowKind, "images" | "poster" | "letter">, boolean> {
   return {
     research: isAdmin || maxResearchRunsForPlan(slug) > 0,
     site: accountHasCapability(slug, STEP_CAPABILITY.site, isAdmin),

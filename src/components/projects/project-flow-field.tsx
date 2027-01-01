@@ -13,7 +13,7 @@ import type { FlowRow } from "@/lib/flows/plan";
 import { needsLargeActionConfirmation } from "@/lib/billing/credit-formula";
 import { DEFAULTS } from "@/lib/billing/pricing-config";
 import { LIBRARY_SOURCES } from "@/lib/library/sources";
-import { DEFAULT_FLOW_COLOUR, briefFor } from "@/lib/flows/brief";
+import { COLOURED, DEFAULT_FLOW_COLOUR, briefFor } from "@/lib/flows/brief";
 import type { FlowPrices } from "@/lib/flows/flow-pricing";
 import { runStep } from "@/lib/flows/run-step";
 import {
@@ -73,6 +73,7 @@ export function ProjectFlowField({
   prices,
   available,
   defaultColour,
+  goal = "",
   docked,
 }: {
   projectId: string;
@@ -81,6 +82,8 @@ export function ProjectFlowField({
   prices: FlowPrices;
   available: FlowAvailability;
   defaultColour: string | null;
+  /** What the project is for, as its person wrote it. */
+  goal?: string;
   /** On the approved screen (components/projects/projects-stage.tsx): the field at the foot of the project, its plan and its progress over it, and a question goes to the project's own Chat. */
   docked?: { colour: string | null; onColour: (hex: string) => void; chat: ReactNode };
 }) {
@@ -92,7 +95,8 @@ export function ProjectFlowField({
   const { refresh: refreshCredits } = useCredits();
   const brandColour = defaultColour;
 
-  const [text, setText] = useState("");
+  // A project that was opened with a campaign as its goal has the sentence in the field already, to be read before it is sent.
+  const [text, setText] = useState(() => (available.campaign && goal && initialFlows.length === 0 && planFlow(goal, available).steps.length > 1 ? goal.slice(0, MAX_FLOW_SAID) : ""));
   const [draft, setDraft] = useState<Draft | null>(null);
   const [flows, setFlows] = useState<Record<string, Flow>>(() =>
     Object.fromEntries(
@@ -118,7 +122,7 @@ export function ProjectFlowField({
   const totalOf = (d: Draft) => d.plan.steps.reduce((sum, s) => sum + (stepPrice(d, s.id, s.kind, s.after) ?? 0), 0);
 
   function hrefOf(k: FlowKind, row: string): string | null {
-    if (k === "images") return `/dashboard/images?record=${encodeURIComponent(row)}`;
+    if (k === "images" || k === "poster") return `/dashboard/images?record=${encodeURIComponent(row)}`;
     return LIBRARY_SOURCES.find((s) => s.table === STEP_TABLE[k])?.hrefFor(row) ?? null;
   }
 
@@ -165,7 +169,7 @@ export function ProjectFlowField({
       }
       const outcome = await runStep({
         kind: step.kind,
-        brief: briefFor(step.kind, flow.said, flow.colour),
+        brief: briefFor(step.kind, flow.said, flow.colour, available.business),
         name: projectName,
         locale,
         researchId: flowsRef.current[flowId]?.states.research?.row ?? null,
@@ -207,7 +211,7 @@ export function ProjectFlowField({
     setNotice(null);
     const toChat = () => router.push(`/dashboard/chat?project=${encodeURIComponent(projectId)}&ask=${encodeURIComponent(said)}`);
     if (docked && isQuestion(said)) { toChat(); return; }
-    const p = withoutUnavailable(planFlow(said), (step) => canRun(available, step));
+    const p = withoutUnavailable(planFlow(said, available), (step) => canRun(available, step));
     if (p.steps.length === 0) {
       // Nothing in it is a thing to make: then it was asked, and the Chat of this project answers.
       if (docked && p.notYet.length === 0 && p.unavailable.length === 0) { toChat(); return; }
@@ -251,7 +255,7 @@ export function ProjectFlowField({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           said: draft.said,
-          colour: draft.plan.steps.some((s) => s.kind === "site" || s.kind === "images") ? draft.colour : null,
+          colour: draft.plan.steps.some((s) => COLOURED.includes(s.kind)) ? draft.colour : null,
           projectId,
         }),
       });

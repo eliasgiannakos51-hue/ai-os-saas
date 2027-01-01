@@ -1,3 +1,4 @@
+import { isFeatureOn } from "@/lib/flags/flags";
 import { NextResponse } from "next/server";
 import type { AiToolSpec } from "@/lib/ai/providers/types";
 import { anyProviderConfigured } from "@/lib/ai/providers/registry";
@@ -38,6 +39,8 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60; // @function-limit 60
 
 const TRANSITION_MODEL = "claude-sonnet-4-6";
+/** How many a day are on us, where "fair-credits" is open. */
+const FREE_A_DAY = 40;
 const MAX_ANSWER_LENGTH = 20000;
 
 /**
@@ -189,9 +192,17 @@ export async function POST(request: Request) {
     }
 
     const isAdmin = isAdminEmail(user.email);
-    const bypassCredits = isAdmin || (await hasActiveBetaBypass(user));
-    if (bypassCredits) {
-      const ceiling = await checkBypassCeiling(user.id, isAdmin, bypassCredits && !isAdmin);
+    const unlimited = isAdmin || (await hasActiveBetaBypass(user));
+    // NOBODY ASKED FOR THIS ONE (docs/MASTER.md, Part 18 §2.1: «το κόστος φαίνεται πριν από κάθε ενέργεια»).
+    // It runs by itself under an answer that was already paid for, and took a credit or two that no
+    // price had named. Where "fair-credits" is open it is on us, and there are forty of them in a day.
+    const onUs = !unlimited && (await isFeatureOn("fair-credits", user));
+    if (onUs && !(await checkRateLimit({ scope: "transition_detect_free", identifier: user.id, maxAttempts: FREE_A_DAY, windowMinutes: 24 * 60 })).allowed) {
+      return NextResponse.json({ ok: true, destination: null, source: "skipped" });
+    }
+    const bypassCredits = unlimited || onUs;
+    if (unlimited) {
+      const ceiling = await checkBypassCeiling(user.id, isAdmin, unlimited && !isAdmin);
       if (!ceiling.allowed) {
         return NextResponse.json({ ok: true, destination: null, source: "skipped" });
       }
@@ -298,7 +309,7 @@ export async function POST(request: Request) {
       source: "model",
       usage: buildUsageReceipt({
         creditsCharged: settlement.creditsCharged,
-        bypass: bypassCredits,
+        bypass: unlimited,
         wouldHaveCharged: null,
       }),
     });

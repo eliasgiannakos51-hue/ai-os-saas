@@ -1,6 +1,6 @@
 {
-  "total": 9204,
-  "onPath": 708,
+  "total": 9330,
+  "onPath": 709,
   "thresholds": {
     "sentenceWords": 12,
     "readDepth": 1
@@ -16,7 +16,7 @@
       "n": 2,
       "title": "The labels — skim these",
       "note": "On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language.",
-      "count": 405
+      "count": 406
     },
     {
       "n": 3,
@@ -2329,6 +2329,12 @@
           "file": "src/components/dashboard/sidebar.tsx"
         },
         {
+          "key": "sidebar.items.helpers",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/dashboard/sidebar.tsx"
+        },
+        {
           "key": "sidebar.items.home",
           "depth": 1,
           "tier": 2,
@@ -4171,133 +4177,133 @@
           "file": "src/components/ui/ai-activity.tsx"
         },
         {
-          "key": "dashboard.chat.blocks.again",
+          "key": "answerBlocks.again",
           "depth": 7,
           "tier": 3,
           "file": "src/components/chat/answer-block.tsx"
         },
         {
-          "key": "dashboard.chat.blocks.broken",
+          "key": "answerBlocks.broken",
           "depth": 7,
           "tier": 3,
           "file": "src/components/chat/answer-block.tsx"
         },
         {
-          "key": "dashboard.chat.blocks.done",
+          "key": "answerBlocks.done",
           "depth": 7,
           "tier": 3,
           "file": "src/components/chat/answer-block.tsx"
         },
         {
-          "key": "dashboard.chat.blocks.drawing",
+          "key": "answerBlocks.drawing",
           "depth": 7,
           "tier": 3,
           "file": "src/components/chat/answer-block.tsx"
         },
         {
-          "key": "dashboard.chat.blocks.fewer",
+          "key": "answerBlocks.fewer",
           "depth": 7,
           "tier": 3,
           "file": "src/components/chat/answer-block.tsx"
         },
         {
-          "key": "dashboard.chat.blocks.finish",
+          "key": "answerBlocks.finish",
           "depth": 7,
           "tier": 3,
           "file": "src/components/chat/answer-block.tsx"
         },
         {
-          "key": "dashboard.chat.blocks.minutes",
+          "key": "answerBlocks.minutes",
           "depth": 7,
           "tier": 3,
           "file": "src/components/chat/answer-block.tsx"
         },
         {
-          "key": "dashboard.chat.blocks.more",
+          "key": "answerBlocks.more",
           "depth": 7,
           "tier": 3,
           "file": "src/components/chat/answer-block.tsx"
         },
         {
-          "key": "dashboard.chat.blocks.next",
+          "key": "answerBlocks.next",
           "depth": 7,
           "tier": 3,
           "file": "src/components/chat/answer-block.tsx"
         },
         {
-          "key": "dashboard.chat.blocks.people",
+          "key": "answerBlocks.people",
           "depth": 7,
           "tier": 3,
           "file": "src/components/chat/answer-block.tsx"
         },
         {
-          "key": "dashboard.chat.blocks.question",
+          "key": "answerBlocks.question",
           "depth": 7,
           "tier": 3,
           "file": "src/components/chat/answer-block.tsx"
         },
         {
-          "key": "dashboard.chat.blocks.right",
+          "key": "answerBlocks.right",
           "depth": 7,
           "tier": 3,
           "file": "src/components/chat/answer-block.tsx"
         },
         {
-          "key": "dashboard.chat.blocks.score",
+          "key": "answerBlocks.score",
           "depth": 7,
           "tier": 3,
           "file": "src/components/chat/answer-block.tsx"
         },
         {
-          "key": "dashboard.chat.blocks.servings",
+          "key": "answerBlocks.servings",
           "depth": 7,
           "tier": 3,
           "file": "src/components/chat/answer-block.tsx"
         },
         {
-          "key": "dashboard.chat.blocks.wrong",
+          "key": "answerBlocks.wrong",
           "depth": 7,
           "tier": 3,
           "file": "src/components/chat/answer-block.tsx"
         },
         {
-          "key": "dashboard.chat.keep.document",
+          "key": "answerBlocks.keep.document",
           "depth": 8,
           "tier": 3,
           "file": "src/components/chat/keep-it.tsx"
         },
         {
-          "key": "dashboard.chat.keep.failed",
+          "key": "answerBlocks.keep.failed",
           "depth": 8,
           "tier": 3,
           "file": "src/components/chat/keep-it.tsx"
         },
         {
-          "key": "dashboard.chat.keep.label",
+          "key": "answerBlocks.keep.label",
           "depth": 8,
           "tier": 3,
           "file": "src/components/chat/keep-it.tsx"
         },
         {
-          "key": "dashboard.chat.keep.open",
+          "key": "answerBlocks.keep.open",
           "depth": 8,
           "tier": 3,
           "file": "src/components/chat/keep-it.tsx"
         },
         {
-          "key": "dashboard.chat.keep.sheet",
+          "key": "answerBlocks.keep.sheet",
           "depth": 8,
           "tier": 3,
           "file": "src/components/chat/keep-it.tsx"
         },
         {
-          "key": "dashboard.chat.keep.slides",
+          "key": "answerBlocks.keep.slides",
           "depth": 8,
           "tier": 3,
           "file": "src/components/chat/keep-it.tsx"
         },
         {
-          "key": "dashboard.chat.keep.tooMany",
+          "key": "answerBlocks.keep.tooMany",
           "depth": 8,
           "tier": 3,
           "file": "src/components/chat/keep-it.tsx"

@@ -22,13 +22,21 @@ export const DEFAULT_FLOW_COLOUR = "#2f6b4f";
 
 /** The most the colour adds to a step's brief, so a price quoted for the longest sentence still covers it. */
 export const MAX_COLOUR_CHARS = 400;
+/** The business's name, address and phone, on a poster. */
+export const MAX_BUSINESS_CHARS = 140;
+
+/** The steps that are drawn in the colour they share. */
+export const COLOURED: readonly FlowKind[] = ["site", "images", "poster"];
 
 export function readColour(raw: unknown): string | null {
   return typeof raw === "string" && HEX.test(raw.trim()) ? raw.trim().toLowerCase() : null;
 }
 
-export function briefFor(kind: FlowKind, said: string, colour: string | null): string {
+export function briefFor(kind: FlowKind, said: string, colour: string | null, business: string | null = null): string {
   const text = said.trim();
+  // What each of these two is, of everything that the sentence asks for. The rest of it is the same words.
+  if (kind === "letter") return `${text}\n\nOf all this, write only the email to the customers: its subject as the title, then a short message with what is offered, until when, and one thing to do.`;
+  if (kind === "poster") return `${text}\n\nOf all this, draw only the poster, to be printed: one headline, what is offered and until when.${business ? ` The business, spelled exactly like this: ${business}.` : ""}${colour ? ` Main colour: ${colour}.` : ""}`;
   if (!colour) return text;
   if (kind === "site") {
     // The whole brief the design form writes with only the colour chosen:

@@ -15,6 +15,7 @@ import { loadFavoriteIds } from "@/lib/favorites";
 import { readExampleParam } from "@/lib/overview/first-screen-examples";
 import { readWorkMode } from "@/lib/chat/work-modes";
 import { isFeatureOn } from "@/lib/flags/flags";
+import { loadHelpers, talksOfHelpers } from "@/lib/helpers/load";
 import { greetingName } from "@/lib/greeting";
 import { getTranslations } from "next-intl/server";
 import { accountHasCapability } from "@/lib/billing/capability-gate";
@@ -30,7 +31,7 @@ export default async function ChatPage(
     // lib/overview/first-screen-examples.ts). The name is a runtime string
     // on both sides — nothing here would stop compiling if the link sent
     // `?question=` instead — so first-screen.test.mjs compares the two.
-    searchParams: Promise<{ preset?: string; c?: string; ask?: string; project?: string; mode?: string }>;
+    searchParams: Promise<{ preset?: string; c?: string; ask?: string; project?: string; mode?: string; helper?: string }>;
   }
 ) {
   const searchParams = await props.searchParams;
@@ -46,7 +47,7 @@ export default async function ChatPage(
   // independent reads and were three sequential waits. The favourites
   // lookup below genuinely depends on the list — it is keyed by the ids —
   // so it stays behind it; nothing else does.
-  const [{ data: conversationRows }, bypassesCredits, plan, stage, skills] = await Promise.all([
+  const [{ data: conversationRows }, bypassesCredits, plan, stage, skills, helping] = await Promise.all([
     supabase
       .from("chat_conversations")
       // SCOPED HERE AS WELL AS BY RLS. The Chats page has always said
@@ -67,6 +68,8 @@ export default async function ChatPage(
     // for them (docs/QUEUE.md, CD1 and CG1). It brings "chat-attachments" with it.
     isFeatureOn("chat-stage", user),
     isFeatureOn("skills-stage", user),
+    // Their own helpers, and which talk is with which (the switch "own-helpers").
+    isFeatureOn("own-helpers", user).then(async (on) => (on ? { on, list: (await loadHelpers(supabase, user.id)).helpers, of: await talksOfHelpers(supabase, user.id) } : null)),
   ]);
   // "chat-opens-tools" (package 7) is unconditional since 2026-10-22,
   // verified end-to-end across several rounds with no open blocker.
@@ -175,6 +178,8 @@ export default async function ChatPage(
         // THE SWITCH "chat-work-area" (MASTER Μέρος 13 Β): the work area
         // beside the conversation, for you and the test account first.
         workArea={await isFeatureOn("chat-work-area", user)}
+        link={await isFeatureOn("view-link", user)}
+        helpers={helping ? { list: helping.list.map(({ id, name, asks }) => ({ id, name, asks })), of: helping.of, asked: helping.list.find((h) => h.id === searchParams.helper)?.id ?? null } : null}
         // THE SWITCH "chat-opens-tools" (package 7): «φτιάξε μου site»
         // opens the Site beside the conversation.
         opensTools={opensTools}

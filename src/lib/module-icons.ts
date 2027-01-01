@@ -28,6 +28,7 @@ import {
   ListChecks,
   IdCard,
   ReceiptText,
+  ContactRound,
   ListTodo,
   Megaphone,
   MessageCircle,
@@ -293,6 +294,8 @@ export const BUSINESS_ICON: LucideIcon = IdCard;
 export const USAGE_ICON: LucideIcon = ReceiptText;
 /** What waits for a yes (app/dashboard/waiting/page.tsx, 2027-01-01). */
 export const WAITING_ICON: LucideIcon = ListTodo;
+/** A helper of one's own, to talk to (app/dashboard/helpers/page.tsx, 2027-01-01). */
+export const HELPERS_ICON: LucideIcon = ContactRound;
 
 // Pilot — device control agent. The pointer conveys "I act on your screen".
 export const PILOT_ICON: LucideIcon = MousePointer2;

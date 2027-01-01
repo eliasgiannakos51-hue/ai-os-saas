@@ -44,16 +44,17 @@ const markdownComponents: Components = {
   ul: ({ children }) => <ul className="mb-2 list-disc space-y-1 ps-5">{children}</ul>,
   ol: ({ children }) => <ol className="mb-2 list-decimal space-y-1 ps-5">{children}</ol>,
   li: ({ children }) => <li className="ps-0.5">{children}</li>,
-  a: ({ children, href }) => (
-    <a
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="text-foreground underline underline-offset-2"
-    >
-      {children}
-    </a>
-  ),
+  // A page of Ionexa opens where the person is; anything else in a tab of its own.
+  a: ({ children, href }) =>
+    /^\/(?!\/)/.test(href ?? "") ? (
+      <a href={href} className="text-foreground underline underline-offset-2">
+        {children}
+      </a>
+    ) : (
+      <a href={href} target="_blank" rel="noopener noreferrer" className="text-foreground underline underline-offset-2">
+        {children}
+      </a>
+    ),
   h1: ({ children }) => <h1 className="mb-2 mt-1 text-base font-bold first:mt-0">{children}</h1>,
   h2: ({ children }) => <h2 className="mb-2 mt-1 text-[15px] font-bold first:mt-0">{children}</h2>,
   h3: ({ children }) => <h3 className="mb-1.5 mt-1 text-sm font-bold first:mt-0">{children}</h3>,

@@ -432,7 +432,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       "meetings/[id]/analyse",
       "meetings/[id]/actions",
       // A goal from the meeting's actions (package 17): no model, no charge.
-      "meetings/[id]/goal",
+      "meetings/[id]/goal", "meetings/[id]/contact",
       // Κομμάτι 4, "Remind me": no model, no charge — a time the person
       // picked, and the cron that sends it (same shape as cron/lead-reminders).
       "meetings/[id]/actions/[actionId]/remind",
@@ -916,6 +916,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     sidebar: ["/dashboard/mission", "/dashboard/reflection"],
     pages: ["mission", "reflection"],
     routes: [
+      "goals/today",
       "mission/plan",
       "mission/review",
       "mission/schedule-step",
@@ -1556,6 +1557,20 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     cell: () => ({ type: "cross" }),
   },
   {
+    // A RECEIPT BY PHOTOGRAPH (2027-01-01, docs/MASTER.md Part 18 §5.3): reading one is charged, writing it into the finances is free.
+    id: "receiptPhoto",
+    group: "make",
+    minPlan: "free",
+    pages: [],
+    sidebar: [],
+    routes: ["finance/receipt"],
+    charges: true,
+    notSold: "Not sold and not reachable: the button is not drawn and the address answers 404 for anyone the switch 'receipt-photo' is not open to, which starts with the owner and the test account.",
+    enforcedIn: "src/app/api/finance/receipt/route.ts",
+    enforcedSymbol: 'if (!(await isFeatureOn("receipt-photo", user)))',
+    cell: () => ({ type: "cross" }),
+  },
+  {
     // THE DESK OF A CARD (2027-01-01, docs/MASTER.md Part 18 §5.2 and §4.10): bookings cost nothing; an answered question is paid by the card's owner, up to as many a day as they set.
     id: "cardDesk",
     group: "make",
@@ -1567,6 +1582,20 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     notSold: "Not sold and not reachable: nothing is drawn on a card or on its owner's page, and the address answers 404, for anyone the switch 'card-desk' is not open to, which starts with the owner and the test account.",
     enforcedIn: "src/app/api/business/desk/route.ts",
     enforcedSymbol: 'if (!(await isFeatureOn("card-desk", user)))',
+    cell: () => ({ type: "cross" }),
+  },
+  {
+    // HELPERS OF ONE'S OWN (2027-01-01, docs/MASTER.md Part 18 §4.6): writing one asks no model; what a talk with it costs, Chat charges.
+    id: "ownHelpers",
+    group: "ask",
+    minPlan: "free",
+    pages: ["helpers"],
+    sidebar: ["/dashboard/helpers"],
+    routes: ["helpers"],
+    charges: false,
+    notSold: "Not sold and not reachable: the link in the Chat's column is not drawn and the page answers 404 for anyone the switch 'own-helpers' is not open to, which starts with the owner and the test account.",
+    enforcedIn: "src/app/api/helpers/route.ts",
+    enforcedSymbol: 'if (!(await isFeatureOn("own-helpers", user)))',
     cell: () => ({ type: "cross" }),
   },
   {
@@ -1608,7 +1637,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     charges: false,
     notSold: "Not sold and not reachable: the button is not drawn and the address answers 404 for anyone the switch 'client-link' is not open to, which starts with the owner and the test account.",
     enforcedIn: "src/app/api/client-links/route.ts",
-    enforcedSymbol: 'if (!(await isFeatureOn("client-link", user)))',
+    enforcedSymbol: "if (!(await linkIsOpen(kind, user)))",
     cell: () => ({ type: "cross" }),
   },
   {

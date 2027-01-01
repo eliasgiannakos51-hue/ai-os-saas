@@ -13,6 +13,8 @@ import { DEFAULTS } from "@/lib/billing/pricing-config";
 import { DASH_MODEL, computeTile, dashSystemPrompt, profileTable, profileText, readDashboard, type Computed, type Dashboard, type Table, type Tile } from "@/lib/dashboards/spec";
 import { sheetToTable } from "@/lib/dashboards/sources";
 import type { SheetData } from "@/lib/sheets/engine";
+import { BarChart, LineChart } from "@/components/dashboards/charts";
+import { ClientLinkMenu } from "@/components/client-link/client-link-menu";
 
 /**
  * DASHBOARDS (2026-12-23, behind "dashboards-tool"; lib/dashboards/spec.ts).
@@ -21,11 +23,10 @@ import type { SheetData } from "@/lib/sheets/engine";
  * profile; every figure here is computed by computeTile from the whole
  * table, and each tile says how many rows it counted.
  */
-const SHADE = ["rgb(var(--chart-1))", "rgb(var(--chart-2))", "rgb(var(--chart-4))", "rgb(var(--chart-3))", "rgb(var(--chart-5))"];
 
 type Saved = { id: string; title: string; updated_at: string };
 
-export function DashboardsShell() {
+export function DashboardsShell({ openId = null, link = false }: { openId?: string | null; link?: boolean }) {
   const t = useTranslations("dashboard.dashboards");
   const tNames = useTranslations("dashboard.tools.names");
   const locale = useLocale();
@@ -57,26 +58,31 @@ export function DashboardsShell() {
     void fetch("/api/sheets").then((r) => r.json()).then((d: { ok?: boolean; sheets?: Saved[] }) => d.ok && setSheets(d.sheets ?? [])).catch(() => undefined);
   }, []);
 
+  /** What is on the screen, stored now: a moment after the last change, and before a link of it is made. */
+  async function saveNow(): Promise<boolean> {
+    if (!dash || !table) return false;
+    try {
+      const id = savedIdRef.current;
+      const r = await fetch(id ? `/api/canvases/${id}` : "/api/canvases", {
+        method: id ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ kind: "dashboard", title: dash.title || t("untitled"), content: { dashboard: dash, table } }),
+      });
+      const d = (await r.json()) as { ok?: boolean; canvas?: Saved };
+      if (!d.ok || !d.canvas) throw new Error("save");
+      if (!id) setSavedId(d.canvas.id);
+      setSaveState("saved");
+      return true;
+    } catch {
+      setSaveState("failed");
+      return false;
+    }
+  }
   // Saved a moment after the last change, with its data, so reopening needs no file.
   useEffect(() => {
     if (!dash || !table) return;
     setSaveState("saving");
-    const timer = window.setTimeout(async () => {
-      try {
-        const id = savedIdRef.current;
-        const r = await fetch(id ? `/api/canvases/${id}` : "/api/canvases", {
-          method: id ? "PUT" : "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ kind: "dashboard", title: dash.title || t("untitled"), content: { dashboard: dash, table } }),
-        });
-        const d = (await r.json()) as { ok?: boolean; canvas?: Saved };
-        if (!d.ok || !d.canvas) throw new Error("save");
-        if (!id) setSavedId(d.canvas.id);
-        setSaveState("saved");
-      } catch {
-        setSaveState("failed");
-      }
-    }, 1200);
+    const timer = window.setTimeout(() => void saveNow(), 1200);
     return () => window.clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dash]);
@@ -117,6 +123,10 @@ export function DashboardsShell() {
     setDash(c.dashboard);
     setSavedId(id);
   }
+
+  // Opened by its address, once.
+  const asked = useRef(false);
+  useEffect(() => { if (openId && !asked.current) { asked.current = true; void open(openId); } }); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function send(text: string) {
     const said = text.trim();
@@ -299,49 +309,8 @@ export function DashboardsShell() {
         ),
       }}
       footer={!running && length > 0 && table ? <CostEstimateHint credits={estimate.estimatedCredits} /> : null}
-      work={grid ? { title: dash?.title || source || t("untitled"), body: grid } : null}
+      work={grid ? { title: dash?.title || source || t("untitled"), body: grid, actions: link && savedId ? <ClientLinkMenu kind="dashboard" id={savedId} before={saveNow} disabled={running} /> : undefined } : null}
       onCloseWork={() => { setDash(null); setTable(null); setSavedId(null); setSelected(null); }}
     />
-  );
-}
-
-function LineChart({ points, format }: { points: { label: string; value: number }[]; format: (v: number) => string }) {
-  const W = 560, H = 180, P = 28;
-  const max = Math.max(1, ...points.map((p) => p.value)), min = Math.min(0, ...points.map((p) => p.value));
-  const x = (i: number) => P + (points.length < 2 ? (W - 2 * P) / 2 : (i * (W - 2 * P)) / (points.length - 1));
-  const y = (v: number) => H - P - ((v - min) / (max - min || 1)) * (H - 2 * P);
-  return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="mt-2 h-44 w-full" style={{ direction: "ltr" }} role="img" aria-label={points.map((p) => `${p.label}: ${format(p.value)}`).join(", ")}>
-      <line x1={P} y1={H - P} x2={W - P} y2={H - P} stroke="rgb(var(--border))" />
-      <polyline points={points.map((p, i) => `${x(i)},${y(p.value)}`).join(" ")} fill="none" stroke={SHADE[0]} strokeWidth={2.5} strokeLinejoin="round" />
-      {points.map((p, i) => (
-        <g key={p.label}>
-          <circle cx={x(i)} cy={y(p.value)} r={3.5} fill={SHADE[0]}>
-            <title>{`${p.label}: ${format(p.value)}`}</title>
-          </circle>
-          {points.length <= 12 || i % Math.ceil(points.length / 12) === 0 ? (
-            <text x={x(i)} y={H - 8} textAnchor="middle" fontSize={10} fill="rgb(var(--muted))">{p.label}</text>
-          ) : null}
-        </g>
-      ))}
-      <text x={P} y={14} fontSize={10} fill="rgb(var(--muted))">{format(max)}</text>
-    </svg>
-  );
-}
-
-function BarChart({ points, format }: { points: { label: string; value: number }[]; format: (v: number) => string }) {
-  const max = Math.max(1, ...points.map((p) => Math.abs(p.value)));
-  return (
-    <ul className="mt-2 space-y-1.5" aria-label={points.map((p) => `${p.label}: ${format(p.value)}`).join(", ")}>
-      {points.map((p, i) => (
-        <li key={p.label} className="grid grid-cols-[minmax(0,9rem)_1fr_auto] items-center gap-2 text-xs">
-          <span className="truncate text-foreground" dir="auto" title={p.label}>{p.label}</span>
-          <span className="h-3 rounded-full bg-border/30">
-            <span className="block h-3 rounded-full" style={{ width: `${(Math.abs(p.value) / max) * 100}%`, background: SHADE[i % 2 === 0 ? 0 : 1] }} />
-          </span>
-          <span className="tabular-nums text-foreground">{format(p.value)}</span>
-        </li>
-      ))}
-    </ul>
   );
 }

@@ -99,14 +99,20 @@ export async function loadHelpArticles(locale: string): Promise<HelpArticle[]> {
   // is the hook an admin editor would use when there is one. A shorter
   // window would spend most of the saving; a longer one would make a
   // correction feel broken.
-  return cachedArticles(locale);
+  // A READ THAT CAME BACK EMPTY IS NOT KEPT. One failed read was cached like an answer, and /help stood
+  // blank for the hour: the cached function throws instead (below), and here it is no articles, once.
+  return cachedArticles(locale).catch(() => []);
 }
 
 /** Cache tag for the article set — revalidateTag() this after an edit. */
 export const HELP_ARTICLES_TAG = "help-articles";
 
 const cachedArticles = unstable_cache(
-  loadHelpArticlesUncached,
+  async (locale: string): Promise<HelpArticle[]> => {
+    const articles = await loadHelpArticlesUncached(locale);
+    if (articles.length === 0) throw new Error("help articles: nothing was read");
+    return articles;
+  },
   ["help-articles"],
   { revalidate: 3600, tags: [HELP_ARTICLES_TAG] },
 );

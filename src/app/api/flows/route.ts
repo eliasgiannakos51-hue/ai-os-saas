@@ -64,7 +64,7 @@ export async function POST(request: Request) {
   if (!limited.allowed) return NextResponse.json({ ok: false, code: "rate_limited" }, { status: 429 });
 
   const available = await flowAvailability(user, await resolveEffectivePlan(user));
-  const plan = withoutUnavailable(planFlow(said), (step) => canRun(available, step));
+  const plan = withoutUnavailable(planFlow(said, available), (step) => canRun(available, step));
   if (plan.steps.length === 0) {
     const code = plan.notYet.length > 0 ? "not_yet" : plan.unavailable.length > 0 ? "unavailable" : "nothing";
     return NextResponse.json({ ok: false, code, notYet: plan.notYet, unavailable: plan.unavailable }, { status: 422 });

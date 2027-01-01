@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronDown, FileDown, FilePlus2, PenLine } from "lucide-react";
+import { ChevronDown, FileDown, FilePlus2, Headphones, PenLine } from "lucide-react";
 import { useToast } from "@/components/toast/toast-context";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { saveFileResponse } from "@/components/ui/download-pdf-button";
@@ -57,6 +57,7 @@ export function DocumentsShell({
   initialText,
   stage = false,
   client = false,
+  listen = false,
 }: {
   initialOpenId?: string | null;
   docs: WrittenDocRow[];
@@ -68,8 +69,10 @@ export function DocumentsShell({
   stage?: boolean;
   /** «Στον πελάτη» (the switch "client-link", components/client-link/client-link-menu.tsx). */
   client?: boolean;
+  /** «Άκου μια σύνοψη» (the switch "listen-doc", with the voices there). */
+  listen?: boolean;
 }) {
-  const t = useTranslations("dashboard.documents.writer");
+  const t = useTranslations("dashboard.documents.writer"), tListen = useTranslations("dashboard.speech");
   const tPage = useTranslations("dashboard.documents.page");
   // The approved editor layout (the switch "editor-shell"): the Word file
   // is the bar's one white button there, instead of an icon among the rest.
@@ -383,6 +386,11 @@ export function DocumentsShell({
               )}
               <DocumentPdfButton documentId={open.id} before={stage ? saveNow : undefined} />
               {translate && <TranslateButton kind="document" id={open.id} actionClassName={ACTION} openHref={(id) => `/dashboard/documents/${id}`} />}
+              {listen && (
+                <Link href={`/dashboard/audio?from=document:${open.id}`} aria-label={tListen("listen")} title={tListen("listen")} data-testid="document-listen" className={ACTION}>
+                  <Headphones className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              )}
               {client && <ClientLinkMenu kind="document" id={open.id} before={stage ? saveNow : undefined} credits={editEstimate.credits} disabled={running} onUse={(c) => change(c.body, sectionsOf(open.blocks).find((s) => c.part !== "" && (c.partName ? s.name === c.partName : s.from === Number(c.part))) ?? null)} />}
               {stage && (
                 <VersionsMenu

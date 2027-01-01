@@ -87,6 +87,7 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
     // does. The gate caught both, which is the only reason they are right
     // here.
     namespaces: [
+      "answerBlocks",
       "achievements",
       // Directive 42's admin dashboard: every tab (users/costs/revenue/
       // auditLog) and its three modals (credit-adjust, refund, suspend)
@@ -111,8 +112,16 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       "business",
       // The desk of a card, on «Η επιχείρησή μου», and a booking that waits (2027-01-01).
       "cardDesk",
+      // A receipt by photograph, on Finances (2027-01-01).
+      "receipt",
       // A link for the customer: the panel in four tools' bars (2027-01-01).
       "clientLink",
+      // «Σήμερα» on top of Goals (2027-01-01).
+      "goalsToday",
+      // A meeting tells the contact (2027-01-01).
+      "meetingContact",
+      // Helpers of one's own: their page, the Chat's column and the name beside a talk (2027-01-01).
+      "helpers",
       // The morning note, in Settings (components/settings/morning-settings.tsx, 2027-01-01).
       "morning",
       // What waits for a yes: its page, and the number beside Settings (2027-01-01).
@@ -277,7 +286,8 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
     // "clientLink" and "presentations" are a result on its customer's page
     // (src/app/c/[token]/page.tsx) and the slide drawn there by the tool's own component (2027-01-01);
     // "reports" is the form of src/app/report/page.tsx.
-    namespaces: ["auth", "cardDesk", "clientLink", "common", "contact", "cookies", "landing", "language", "presentations", "pricing", "reports", "suspended"],
+    // "answerBlocks" is a drawing or a card in a talk somebody was given to read (2027-01-01);
+    namespaces: ["answerBlocks", "auth", "cardDesk", "clientLink", "common", "contact", "cookies", "landing", "language", "presentations", "pricing", "reports", "suspended"],
     unbounded: 0,
   },
 ];

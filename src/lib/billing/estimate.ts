@@ -544,6 +544,13 @@ export const ACTION_PROFILES = {
     baseOutputChars: 3500,
     outputCharsPerInputChar: 0.25,
   },
+  // A RECEIPT READ FROM A PHOTOGRAPH (api/finance/receipt, 2027-01-01): one picture in, one forced call of six short fields out.
+  receiptRead: {
+    systemPromptTokens: 750,
+    auxiliaryCalls: [],
+    baseOutputChars: 350,
+    outputCharsPerInputChar: 0,
+  },
   // A QUESTION ANSWERED ON A BUSINESS CARD (api/business/desk/ask, 2027-01-01): a page of facts in, one to three sentences out, by the smallest model. Its card's owner pays.
   cardAnswer: {
     systemPromptTokens: 300,

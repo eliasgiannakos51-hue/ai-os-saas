@@ -2,12 +2,14 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { ArrowDownToLine, Check, FileText, Mic, Share2, Square, Trash2, Type, VolumeX } from "lucide-react";
+import { ArrowDownToLine, Check, FileText, Mic, Share2, Square, Trash2, Type, UserRound, VolumeX } from "lucide-react";
 import { SpeechPlayer } from "@/components/audio/speech-player";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 import { useCredits } from "@/components/credits/credits-context";
 import type { KeptAction, MeetingQuestion, MeetingRow } from "@/lib/meetings/rows";
 import { FieldCost } from "@/components/shell/editor-shell-context";
+import { MeetingContact } from "@/components/meetings/meeting-contact";
+import { noteFor } from "@/lib/meetings/meeting-contact";
 import { MoreMenu } from "@/components/shell/more-menu";
 import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
 import { ChosenBox, ToolShell, type ShellTurn } from "@/components/shell/tool-shell";
@@ -35,8 +37,9 @@ export type StageMeeting = MeetingRow & { lines: Line[]; speakers: string[]; tol
 type Chosen = { what: "name"; who: number } | { what: "line"; i: number } | { what: "title" } | null;
 type Busy = { what: "pack" | "listen" | "sum" | "ask" | "send"; share?: number } | null;
 
-export function MeetingStage({ limits, price, meetings, keptActions, questions, projects, openId: asked }: { limits: MeetingLimits; price: MeetingPrice; meetings: StageMeeting[]; keptActions: KeptAction[]; questions: MeetingQuestion[]; /** The person's active projects, for a goal; null while goals from a meeting are off. */ projects: { id: string; name: string }[] | null; /** One of them, opened as the page arrives. */ openId?: string | null }) {
+export function MeetingStage({ limits, price, meetings, keptActions, questions, projects, openId: asked, contact = false }: { /** The meeting may tell a contact in Sales (the switch "meeting-contact"). */ contact?: boolean; limits: MeetingLimits; price: MeetingPrice; meetings: StageMeeting[]; keptActions: KeptAction[]; questions: MeetingQuestion[]; /** The person's active projects, for a goal; null while goals from a meeting are off. */ projects: { id: string; name: string }[] | null; /** One of them, opened as the page arrives. */ openId?: string | null }) {
   const t = useTranslations("dashboard.meeting");
+  const tContact = useTranslations("meetingContact");
   const tOld = useTranslations("dashboard.meetings");
   const tError = useTranslations("errors.codes");
   const tNames = useTranslations("dashboard.tools.names");
@@ -62,6 +65,7 @@ export function MeetingStage({ limits, price, meetings, keptActions, questions, 
   const [asks, setAsks] = useState<{ i: number; what: "goal" | "remind" } | null>(null);
   const [length, setLength] = useState(0);
   const [historyOpen, setHistoryOpen] = useState(false);
+  const [telling, setTelling] = useState(false);
 
   const open = rows.find((m) => m.id === openId) ?? null;
   const lines = useMemo(() => open?.lines ?? [], [open]);
@@ -102,6 +106,7 @@ export function MeetingStage({ limits, price, meetings, keptActions, questions, 
   }, [openId]);
   function show(id: string | null) {
     setOpenId(id);
+    setTelling(false);
     setChosen(null);
     setAsks(null);
     setTurns(id ? questions.filter((q) => q.meeting_id === id).reverse().flatMap((q) => [{ id: `q${q.id}`, role: "user" as const, text: q.question }, { id: `a${q.id}`, role: "tool" as const, text: q.answer ?? "" }]) : []);
@@ -258,7 +263,7 @@ export function MeetingStage({ limits, price, meetings, keptActions, questions, 
     primary: { label: t("download"), icon: <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />, disabled: busy !== null, onClick: download },
     actions: (
       <>
-        <MoreMenu label={t("sendTo")} backLabel={tShell("editor.more")} testId="meeting-send" icon={<Share2 className="h-4 w-4" aria-hidden="true" />} items={[{ id: "document", label: t("toDocument"), icon: <FileText className="h-4 w-4" aria-hidden="true" />, onSelect: () => void toDocument(), testId: "meeting-to-document" }]} />
+        <MoreMenu label={t("sendTo")} backLabel={tShell("editor.more")} testId="meeting-send" icon={<Share2 className="h-4 w-4" aria-hidden="true" />} items={[{ id: "document", label: t("toDocument"), icon: <FileText className="h-4 w-4" aria-hidden="true" />, onSelect: () => void toDocument(), testId: "meeting-to-document" }, ...(contact ? [{ id: "contact", label: tContact("send"), icon: <UserRound className="h-4 w-4" aria-hidden="true" />, onSelect: () => setTelling(true), testId: "meeting-to-contact" }] : [])]} />
         <MoreMenu
           label={tShell("editor.more")}
           backLabel={tShell("editor.more")}
@@ -274,6 +279,7 @@ export function MeetingStage({ limits, price, meetings, keptActions, questions, 
     body: (
       <div className="mx-auto flex w-full max-w-[1000px] flex-1 flex-col gap-6" data-testid="meeting-stage">
         {sound ? <SpeechPlayer src={sound.url} peaks={sound.peaks} seconds={sound.seconds} onTime={setNow} seekTo={seekTo} /> : <div className="speech-player text-[13px] text-muted" data-testid="meeting-silent">{t("elsewhere")}</div>}
+        {telling && <MeetingContact key={open.id} meetingId={open.id} note={noteFor({ title: open.title, day: day.format(new Date(open.created_at)), summary: open.summary, actions: proposals })} onClose={() => setTelling(false)} />}
         {working}
         {/* On a phone the conversation is its own view: what was answered last is told here too. */}
         {!busy && lastSaid && <p dir="auto" className="whitespace-pre-wrap rounded-card bg-panel px-4 py-3 text-[14px] leading-relaxed text-body lg:hidden" data-testid="meeting-said">{lastSaid}</p>}

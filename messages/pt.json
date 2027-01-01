@@ -245,7 +245,8 @@
       "sheets": "Folhas",
       "business": "O meu negócio",
       "usage": "Para onde foram os créditos",
-      "waiting": "Aprovações pendentes"
+      "waiting": "Aprovações pendentes",
+      "helpers": "Os teus ajudantes"
     },
     "hints": {
       "chat": "Pergunte qualquer coisa — sem ligação a nenhum módulo.",
@@ -316,7 +317,8 @@
       "pilot": "Controla o teu dispositivo com linguagem natural — diz ao IOWork o que fazer.",
       "business": "O nome, os preços, o horário e as cores do teu negócio, uma vez para todas as ferramentas, e um cartão para os teus clientes.",
       "usage": "O que cada ferramenta gastou este mês, cada cobrança e o que voltou.",
-      "waiting": "Automatizações, publicações e comentários à espera da tua resposta."
+      "waiting": "Automatizações, publicações e comentários à espera da tua resposta.",
+      "helpers": "Conversas com as tuas instruções e documentos."
     },
     "closeMenu": "Fechar o menu",
     "rail": {
@@ -1634,50 +1636,6 @@
       "selectOne": "Selecionar «{title}»",
       "chart": {
         "cardTitle": "Como isto foi calculado"
-      },
-      "blocks": {
-        "drawing": "A desenhar…",
-        "broken": "Este desenho não saiu bem. Pede-o outra vez.",
-        "done": "{done} de {all} feitos",
-        "servings": "Porções",
-        "fewer": "Menos porções",
-        "more": "Mais porções",
-        "people": "{count, plural, one {# porção} other {# porções}}",
-        "minutes": "{count, plural, one {# minuto} other {# minutos}}",
-        "score": "Acertaste {right} de {all}.",
-        "again": "Outra vez",
-        "question": "Pergunta {at} de {all}",
-        "right": "Certo.",
-        "wrong": "Não é essa.",
-        "next": "Seguinte",
-        "finish": "Ver o resultado"
-      },
-      "keep": {
-        "label": "Guardar como",
-        "document": "Documento",
-        "slides": "Apresentação",
-        "sheet": "Folha",
-        "open": "Abrir: {name}",
-        "failed": "Não ficou guardado. Tenta outra vez.",
-        "tooMany": "São muitos numa hora. Tenta daqui a pouco.",
-        "words": {
-          "servings": "Porções",
-          "minutes": "Minutos",
-          "amount": "Quantidade",
-          "unit": "Unidade",
-          "ingredient": "Ingredientes",
-          "step": "Passos",
-          "when": "Quando",
-          "what": "O quê",
-          "note": "Nota",
-          "question": "Pergunta",
-          "answer": "Respostas",
-          "from": "De",
-          "to": "Para",
-          "label": "Nome",
-          "value": "Valor",
-          "source": "Do ficheiro"
-        }
       }
     },
     "create": {
@@ -3132,6 +3090,10 @@
           "source": "Só uma fonte diz isso.",
           "estimate": "Uma conclusão do relatório, não algo que uma fonte afirma.",
           "disagree": "As fontes dão respostas diferentes."
+        },
+        "unsourced": {
+          "mark": "sem fonte",
+          "count": "{count, plural, one {# frase com um número não tem fonte} other {# frases com números não têm fonte}}. Estão assinaladas: confirma-as antes de as usar."
         }
       }
     },
@@ -4966,7 +4928,9 @@
         "images": "Imagens",
         "posts": "Posts",
         "slides": "Apresentação",
-        "analysis": "Análise de ficheiro"
+        "analysis": "Análise de ficheiro",
+        "poster": "Cartaz",
+        "letter": "Email aos clientes"
       },
       "does": {
         "research": "Pesquisa com fontes numeradas",
@@ -4974,7 +4938,9 @@
         "images": "Quatro imagens",
         "posts": "Posts para cinco plataformas",
         "slides": "Uma apresentação",
-        "analysis": "Gráficos e uma explicação a partir do seu ficheiro"
+        "analysis": "Gráficos e uma explicação a partir do seu ficheiro",
+        "poster": "Dois desenhos para imprimir",
+        "letter": "Um texto pronto. És tu que o envias"
       },
       "afterResearch": "criado a partir da pesquisa",
       "price": "até {count, plural, one {# crédito} other {# créditos}}",
@@ -7889,7 +7855,8 @@
         "voiceGone": "Uma destas vozes já não existe. Escolhe outra.",
         "unavailable": "O fornecedor não responde. Nada foi cobrado.",
         "failed": "Algo correu mal. Nada se perdeu.",
-        "offline": "Sem ligação. Tenta de novo."
+        "offline": "Sem ligação. Tenta de novo.",
+        "noDocument": "Esse documento já não existe, ou não tem texto legível."
       },
       "avatar": {
         "heading": "O que deve dizer o teu apresentador?",
@@ -7922,6 +7889,11 @@
         "underway": "A filmar · {done} / {count}",
         "download": "Transferir o vídeo",
         "facts": "{time} em {ratio}"
+      },
+      "listen": "Ouvir um resumo",
+      "from": {
+        "ask": "Diz-me o mais importante.",
+        "cut": "{title} (só o início)"
       }
     },
     "cut": {
@@ -8983,6 +8955,11 @@
       "is": "Tudo o que parou para te perguntar.",
       "does": "Junta as automatizações que esperam aprovação, as publicações com hora e sem aprovação, e os comentários dos teus clientes.",
       "doesNot": "Não decide por ti. Uma publicação aprovada não sai sozinha: avisa-te à hora marcada."
+    },
+    "helpers": {
+      "is": "Conversas que já conhecem o seu trabalho.",
+      "does": "Guarda um nome, instruções, até cinco documentos teus e algumas perguntas prontas. Segue-as em toda a conversa.",
+      "doesNot": "Não envia, não compra e não reserva nada. Não é contabilista, advogado nem médico."
     }
   },
   "helpCentre": {
@@ -11161,6 +11138,10 @@
       "review": {
         "name": "Resposta a uma avaliação",
         "ask": "Escreve uma resposta educada a esta avaliação, em português e em inglês, sem prometer nada que não saibas. A avaliação: "
+      },
+      "campaign": {
+        "name": "Campanha",
+        "ask": "Campanha para a minha oferta: escreve aqui o que dás, a quem e até quando"
       }
     },
     "card": {
@@ -11233,7 +11214,11 @@
     },
     "check": {
       "says": "{name}: aqui {was}, no teu perfil {now}",
-      "title": "Antes de publicar"
+      "title": "Antes de publicar",
+      "link": "Esta ligação já não abre: {url}",
+      "hours": "{day}: aqui {said}, no teu perfil {real}",
+      "phone": "Telefone: aqui {said}, no teu perfil {real}",
+      "email": "Email: aqui {said}, no teu perfil {real}"
     },
     "languages": {
       "title": "Noutras línguas",
@@ -11254,7 +11239,10 @@
         "document": "Documento",
         "slides": "Apresentação",
         "posts": "Publicações",
-        "image": "Imagens"
+        "image": "Imagens",
+        "chat": "Conversa",
+        "dashboard": "Painel",
+        "sheet": "Folha de cálculo"
       },
       "part": "Parte {n}",
       "picture": "Imagem {n}",
@@ -11302,6 +11290,19 @@
     "bell": {
       "comment": "Comentário de um cliente: {who}",
       "approved": "Aprovado: {who}"
+    },
+    "view": {
+      "title": "Um link para ver",
+      "whyChat": "Quem tem o link lê o que foi escrito até agora, sem conta. O que escreveres depois não entra. Os teus ficheiros e a tua memória não aparecem. Vê primeiro se escreveste algo pessoal.",
+      "whyDashboard": "Quem tem o link vê os números e os gráficos, como estão em cada momento. Os dados por trás não aparecem.",
+      "whySheet": "Quem tem o link vê todas as folhas, como estão em cada momento. As fórmulas não aparecem, só os resultados. Ninguém pode alterar nada.",
+      "open": "Vê como os outros",
+      "until": "Mostra o que foi escrito até {when}.",
+      "now": "Juntar o que veio depois",
+      "removeSure": "Carrega outra vez: o link deixa de abrir",
+      "more": "e mais {count, plural, one {#} other {#}}",
+      "cut": "A conversa é mais longa; aqui está o início.",
+      "byAi": "As respostas foram escritas por IA e podem ter erros."
     }
   },
   "reports": {
@@ -11625,5 +11626,158 @@
       "one": "{count} pessoa",
       "other": "{count} pessoas"
     }
+  },
+  "receipt": {
+    "title": "Um recibo por fotografia",
+    "why": "Lê de quem é, quando e quanto. Nada é registado antes de veres e carregares em «Registar». Cerca de {credits} créditos por fotografia.",
+    "take": "Tirar ou escolher uma fotografia",
+    "reading": "A ler…",
+    "look": "Vê se leu bem. O que não estava claro ficou vazio.",
+    "what": "O que era",
+    "amount": "Valor em euros",
+    "other": "O recibo diz {amount}. Escreve quanto foi em euros.",
+    "day": "Dia",
+    "kind": "Despesa ou receita",
+    "expense": "Despesa",
+    "income": "Receita",
+    "save": "Registar",
+    "leave": "Deixar",
+    "open": "Abrir",
+    "savedExpense": "Despesa registada, {amount}: {what}",
+    "savedIncome": "Receita registada, {amount}: {what}",
+    "same": "Já tens o mesmo valor nesse dia.",
+    "again": "É outro, registar",
+    "unread": "Não se lê nenhum recibo nesta fotografia. Tira-a mais de perto, com luz.",
+    "noCredits": "Não há créditos suficientes para o ler. Podes escrevê-lo por palavras acima.",
+    "failed": "Não foi lido. Tenta de novo.",
+    "notSaved": "Não foi registado. Os dados continuam aqui: tenta de novo.",
+    "wrongAmount": "Escreve o valor, por exemplo 24,50.",
+    "wrongDay": "Escolhe o dia que está no recibo.",
+    "wrongWhat": "Escreve o que era."
+  },
+  "answerBlocks": {
+    "drawing": "A desenhar…",
+    "broken": "Este desenho não saiu bem. Pede-o outra vez.",
+    "done": "{done} de {all} feitos",
+    "servings": "Porções",
+    "fewer": "Menos porções",
+    "more": "Mais porções",
+    "people": "{count, plural, one {# porção} other {# porções}}",
+    "minutes": "{count, plural, one {# minuto} other {# minutos}}",
+    "score": "Acertaste {right} de {all}.",
+    "again": "Outra vez",
+    "question": "Pergunta {at} de {all}",
+    "right": "Certo.",
+    "wrong": "Não é essa.",
+    "next": "Seguinte",
+    "finish": "Ver o resultado",
+    "keep": {
+      "label": "Guardar como",
+      "document": "Documento",
+      "slides": "Apresentação",
+      "sheet": "Folha",
+      "open": "Abrir: {name}",
+      "failed": "Não ficou guardado. Tenta outra vez.",
+      "tooMany": "São muitos numa hora. Tenta daqui a pouco.",
+      "words": {
+        "servings": "Porções",
+        "minutes": "Minutos",
+        "amount": "Quantidade",
+        "unit": "Unidade",
+        "ingredient": "Ingredientes",
+        "step": "Passos",
+        "when": "Quando",
+        "what": "O quê",
+        "note": "Nota",
+        "question": "Pergunta",
+        "answer": "Respostas",
+        "from": "De",
+        "to": "Para",
+        "label": "Nome",
+        "value": "Valor",
+        "source": "Do ficheiro"
+      }
+    }
+  },
+  "helpers": {
+    "title": "Os teus ajudantes",
+    "why": "Um ajudante já sabe o que faz, como fala e que documentos teus lê. Falas com ele no Chat, ao mesmo preço.",
+    "make": "Criar um ajudante",
+    "ideasWhy": "Ou começa por um pronto, e muda-o:",
+    "talk": "Falar com ele",
+    "edit": "Mudar",
+    "remove": "Apagar",
+    "removeSure": "Carrega outra vez para apagar. As conversas ficam.",
+    "name": "Como se chama",
+    "nameHint": "O ajudante das reservas",
+    "does": "O que faz e como",
+    "doesHint": "Escreve como dirias a uma pessoa: o que queres que faça, para quem, com que tom, o que evitar.",
+    "asks": "Como começa a conversa (se quiseres)",
+    "ask": "Pergunta {n}",
+    "askHint": "O que respondo a esta mensagem?",
+    "knows": "Que documentos teus lê",
+    "knowsWhy": "Até {count, plural, one {# documento} other {# documentos}}. Vão com cada mensagem: quantos mais forem, mais custa a mensagem.",
+    "noDocuments": "Ainda não tens documentos. O que escreves em Documents aparece aqui.",
+    "untitled": "Sem título",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "with": "Estás a falar com: {name}",
+    "removed": "{count, plural, one {Uma linha com uma palavra-passe ou chave não foi guardada.} other {# linhas com palavras-passe ou chaves não foram guardadas.}}",
+    "notYet": "Ainda não está pronto: falta um passo na base de dados.",
+    "errors": {
+      "name": "Dá-lhe primeiro um nome.",
+      "does": "Escreve primeiro o que queres que faça.",
+      "secret": "Não ficou nada para guardar: palavras-passe e chaves não entram num ajudante.",
+      "many": "Já tens {count, plural, one {# ajudante} other {# ajudantes}}. Apaga um para criar outro.",
+      "failed": "Não funcionou. O que escreveste ainda está aqui: tenta outra vez."
+    },
+    "ideas": {
+      "accounts": {
+        "name": "A minha contabilidade",
+        "does": "Juntas e arrumas o que o meu contabilista precisa: receitas, despesas, o que falta. Explicas os termos em palavras simples. Escreves perguntas claras para ele. Nunca decides sobre impostos.",
+        "a": "Que papéis junto para este mês?",
+        "b": "Escreve as minhas perguntas para o contabilista"
+      },
+      "bookings": {
+        "name": "O ajudante das reservas",
+        "does": "Escreves respostas a clientes que pedem reserva: educadas, curtas, com os meus preços e horários. Se faltar o dia, as pessoas ou o telefone, pedes. Nunca confirmas sozinho.",
+        "a": "Responde a esta mensagem de um cliente:",
+        "b": "Diz com educação que estamos cheios"
+      },
+      "words": {
+        "name": "O meu redator",
+        "does": "Escreves para o meu negócio: português simples, frases curtas, sem exageros. Dás duas versões e dizes qual escolherias.",
+        "a": "Escreve umas palavras para a porta da loja",
+        "b": "Encurta este texto:"
+      }
+    }
+  },
+  "meetingContact": {
+    "send": "A um contacto, nas Vendas",
+    "title": "Com quem foi a reunião?",
+    "who": "Os teus contactos",
+    "find": "Procurar um contacto",
+    "newName": "Ou escreve o nome de um contacto novo",
+    "note": "O que vai para a ficha. O que lá estava fica por baixo.",
+    "remind": "Lembra-me de voltar a falar:",
+    "write": "Escreve",
+    "close": "Fechar",
+    "see": "Ver as Vendas",
+    "done": "Escrito na ficha de {name}",
+    "loading": "A ler os contactos…",
+    "noContact": "Escolhe um contacto ou escreve um nome.",
+    "noNote": "Não há nada para escrever.",
+    "failed": "Não funcionou. O que escreveste ainda está aqui: tenta outra vez."
+  },
+  "goalsToday": {
+    "title": "Hoje",
+    "ofGoal": "Para: {goal}",
+    "late": "Era para {day}",
+    "fromMeeting": "De uma reunião",
+    "inSales": "Das Vendas",
+    "talkTo": "Fala com: {name}",
+    "left": "{count, plural, one {Mais # à espera} other {Mais # à espera}}",
+    "changed": "Mudou entretanto. Li outra vez.",
+    "failed": "Não ficou marcado. Tenta outra vez."
   }
 }

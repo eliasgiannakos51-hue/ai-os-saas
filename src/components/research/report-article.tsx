@@ -5,6 +5,7 @@ import { ExternalLink } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { MessageContent } from "@/components/chat/message-content";
 import { linkCitations } from "@/lib/research/cited-markdown";
+import { markUnsourced, unsourced } from "@/lib/research/unsourced";
 import { citedIn, hostOf, labelOf, type SectionLabel } from "@/lib/research/labels";
 import type { ResearchReport } from "@/lib/research/report";
 
@@ -29,6 +30,7 @@ export function ReportArticle({
   onPick,
   disabled,
   head,
+  marks = false,
 }: {
   report: ResearchReport;
   picked: number | null;
@@ -36,11 +38,15 @@ export function ReportArticle({
   disabled: boolean;
   /** Drawn under the title: the notice and the listening button. */
   head?: ReactNode;
+  /** A figure with no source is marked (lib/research/unsourced.ts; the switch "research-sources"). */
+  marks?: boolean;
 }) {
   const t = useTranslations("dashboard.deepResearch.stage");
   const locale = useLocale();
   const sources = report.sources ?? [];
   const sections = report.sections ?? [];
+  // A section that says of itself that it is an estimate has said it already.
+  const left = marks ? sections.filter((s) => labelOf(s, sources) !== "estimate").reduce((n, s) => n + unsourced(s.body).length, 0) : 0;
   const [lit, setLit] = useState<number | null>(null);
   const [links, setLinks] = useState<Record<string, LinkState>>({});
   const list = useRef<HTMLOListElement>(null);
@@ -84,6 +90,7 @@ export function ReportArticle({
         <p className="text-xs text-muted">{t("made", { date: new Date(report.completed_at ?? report.created_at).toLocaleDateString(locale, { day: "numeric", month: "short", year: "numeric" }) })}</p>
         <h2 className="mt-2 break-words text-2xl font-bold leading-tight tracking-tight text-foreground sm:text-3xl">{report.topic}</h2>
         {head && <div className="mt-4 flex flex-col gap-3">{head}</div>}
+        {marks && left > 0 && <p data-testid="research-unsourced" className="mt-4 text-sm text-muted">{t("unsourced.count", { count: left })}</p>}
         <div className="mt-4 flex flex-col gap-3">
           {sections.map((section, i) => {
             const label = labelOf(section, sources);
@@ -121,7 +128,7 @@ export function ReportArticle({
                   )}
                 </div>
                 <div data-testid="research-cited-body" className="cite-chips">
-                  <MessageContent content={linkCitations(section.body, sources, 0, true)} className={section.heading ? "text-[15px] leading-relaxed text-body" : "text-base leading-relaxed text-body sm:text-[17px]"} />
+                  <MessageContent content={linkCitations(marks && label !== "estimate" ? markUnsourced(section.body, t("unsourced.mark")) : section.body, sources, 0, true)} className={section.heading ? "text-[15px] leading-relaxed text-body" : "text-base leading-relaxed text-body sm:text-[17px]"} />
                 </div>
               </section>
             );

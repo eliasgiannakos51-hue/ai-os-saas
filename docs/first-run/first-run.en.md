@@ -1,8 +1,8 @@
 # The first run — en
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **708 strings**. The whole product is 9204, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **709 strings**. The whole product is 9330, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 405 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 406 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -167,7 +167,7 @@ That looks like a question. Should I answer it, or record it?
 
 Describe anything — a product idea, a trade, feedback from a user, a metric — and it lands in the right module automatically.
 
-## Tier 2 — The labels — skim these (405)
+## Tier 2 — The labels — skim these (406)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1683,6 +1683,11 @@ Games
 
 
 Help Centre
+
+**`sidebar.items.helpers`**
+
+
+Your helpers
 
 **`sidebar.items.home`**
 
@@ -3476,112 +3481,112 @@ Search {module}...
 
 ({step}/{total})
 
-**`dashboard.chat.blocks.again`**
+**`answerBlocks.again`**
 
 
 Try again
 
-**`dashboard.chat.blocks.broken`**
+**`answerBlocks.broken`**
 
 
 This drawing did not come out right. Ask for it again.
 
-**`dashboard.chat.blocks.done`**
+**`answerBlocks.done`**
 
 
 {done} of {all} done
 
-**`dashboard.chat.blocks.drawing`**
+**`answerBlocks.drawing`**
 
 
 Drawing it…
 
-**`dashboard.chat.blocks.fewer`**
+**`answerBlocks.fewer`**
 
 
 Fewer servings
 
-**`dashboard.chat.blocks.finish`**
+**`answerBlocks.finish`**
 
 
 See the result
 
-**`dashboard.chat.blocks.minutes`**
+**`answerBlocks.minutes`**
 
 
 {count, plural, one {# minute} other {# minutes}}
 
-**`dashboard.chat.blocks.more`**
+**`answerBlocks.more`**
 
 
 More servings
 
-**`dashboard.chat.blocks.next`**
+**`answerBlocks.next`**
 
 
 Next
 
-**`dashboard.chat.blocks.people`**
+**`answerBlocks.people`**
 
 
 {count, plural, one {# serving} other {# servings}}
 
-**`dashboard.chat.blocks.question`**
+**`answerBlocks.question`**
 
 
 Question {at} of {all}
 
-**`dashboard.chat.blocks.right`**
+**`answerBlocks.right`**
 
 
 Correct.
 
-**`dashboard.chat.blocks.score`**
+**`answerBlocks.score`**
 
 
 You got {right} of {all} right.
 
-**`dashboard.chat.blocks.servings`**
+**`answerBlocks.servings`**
 
 
 Servings
 
-**`dashboard.chat.blocks.wrong`**
+**`answerBlocks.wrong`**
 
 
 Not this one.
 
-**`dashboard.chat.keep.document`**
+**`answerBlocks.keep.document`**
 
 
 Document
 
-**`dashboard.chat.keep.failed`**
+**`answerBlocks.keep.failed`**
 
 
 It was not kept. Try again.
 
-**`dashboard.chat.keep.label`**
+**`answerBlocks.keep.label`**
 
 
 Keep it as
 
-**`dashboard.chat.keep.open`**
+**`answerBlocks.keep.open`**
 
 
 Open: {name}
 
-**`dashboard.chat.keep.sheet`**
+**`answerBlocks.keep.sheet`**
 
 
 Sheet
 
-**`dashboard.chat.keep.slides`**
+**`answerBlocks.keep.slides`**
 
 
 Slides
 
-**`dashboard.chat.keep.tooMany`**
+**`answerBlocks.keep.tooMany`**
 
 
 That is a lot in one hour. Try again in a little while.

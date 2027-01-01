@@ -245,7 +245,8 @@
       "sheets": "表格",
       "business": "我的生意",
       "usage": "积分用在了哪里",
-      "waiting": "待批准事项"
+      "waiting": "待批准事项",
+      "helpers": "你的助手"
     },
     "hints": {
       "chat": "什么都可以问——不绑定任何模块。",
@@ -316,7 +317,8 @@
       "pilot": "用自然语言控制你的设备 — 告诉IOWork你想做什么。",
       "business": "你生意的名称、价格、营业时间和颜色，写一次供所有工具使用，还有一张给顾客的名片页。",
       "usage": "本月每个工具用了多少、每一笔扣除，以及退回的部分。",
-      "waiting": "等待你答复的自动化、帖子和评论。"
+      "waiting": "等待你答复的自动化、帖子和评论。",
+      "helpers": "带有你自己的说明和文档的对话。"
     },
     "closeMenu": "关闭菜单",
     "rail": {
@@ -1634,50 +1636,6 @@
       "selectOne": "选择“{title}”",
       "chart": {
         "cardTitle": "计算方式"
-      },
-      "blocks": {
-        "drawing": "正在绘制…",
-        "broken": "这张图没有画好，请再问一次。",
-        "done": "已完成 {done}/{all}",
-        "servings": "份数",
-        "fewer": "减少份数",
-        "more": "增加份数",
-        "people": "{count, plural, other {# 份}}",
-        "minutes": "{count, plural, other {# 分钟}}",
-        "score": "你答对了 {right}/{all} 题。",
-        "again": "再来一次",
-        "question": "第 {at} 题，共 {all} 题",
-        "right": "正确。",
-        "wrong": "不是这个。",
-        "next": "下一题",
-        "finish": "查看结果"
-      },
-      "keep": {
-        "label": "保存为",
-        "document": "文档",
-        "slides": "演示文稿",
-        "sheet": "表格",
-        "open": "打开：{name}",
-        "failed": "没有保存成功，请重试。",
-        "tooMany": "一小时内保存得太多了，请稍后再试。",
-        "words": {
-          "servings": "份数",
-          "minutes": "分钟",
-          "amount": "用量",
-          "unit": "单位",
-          "ingredient": "食材",
-          "step": "步骤",
-          "when": "时间",
-          "what": "内容",
-          "note": "备注",
-          "question": "问题",
-          "answer": "答案",
-          "from": "从",
-          "to": "到",
-          "label": "名称",
-          "value": "数值",
-          "source": "来自文件"
-        }
       }
     },
     "create": {
@@ -3132,6 +3090,10 @@
           "source": "只有一个来源这样说。",
           "estimate": "这是报告的结论，并非来源所述。",
           "disagree": "各来源给出的答案不同。"
+        },
+        "unsourced": {
+          "mark": "无来源",
+          "count": "有 {count} 句带数字的话没有来源。已做标记：使用前请核实。"
         }
       }
     },
@@ -4966,7 +4928,9 @@
         "images": "图片",
         "posts": "帖子",
         "slides": "演示文稿",
-        "analysis": "文件分析"
+        "analysis": "文件分析",
+        "poster": "海报",
+        "letter": "给客户的邮件"
       },
       "does": {
         "research": "带编号来源的调研",
@@ -4974,7 +4938,9 @@
         "images": "四张图片",
         "posts": "适用于五个平台的帖子",
         "slides": "一份演示文稿",
-        "analysis": "根据你的文件生成图表和说明"
+        "analysis": "根据你的文件生成图表和说明",
+        "poster": "两款可打印的设计",
+        "letter": "写好的文稿，由你自己发送"
       },
       "afterResearch": "基于调研生成",
       "price": "最多 {count, plural, other {# 积分}}",
@@ -7889,7 +7855,8 @@
         "voiceGone": "其中一个声音已经不可用，请另选一个。",
         "unavailable": "提供方没有响应，没有扣费。",
         "failed": "出了点问题，没有丢失任何内容。",
-        "offline": "没有网络，请重试。"
+        "offline": "没有网络，请重试。",
+        "noDocument": "该文档已不存在，或没有可读取的文字。"
       },
       "avatar": {
         "heading": "主持人要说什么？",
@@ -7922,6 +7889,11 @@
         "underway": "正在拍摄 · {done} / {count}",
         "download": "下载视频",
         "facts": "{time}，{ratio}"
+      },
+      "listen": "听摘要",
+      "from": {
+        "ask": "告诉我最重要的内容。",
+        "cut": "{title}（仅开头）"
       }
     },
     "cut": {
@@ -8983,6 +8955,11 @@
       "is": "所有停下来等你决定的事项。",
       "does": "汇集等待批准的自动化、已定时间但未批准的帖子，以及客户的评论。",
       "doesNot": "不会替你做决定。批准的帖子不会自动发布，而是到时间提醒你。"
+    },
+    "helpers": {
+      "is": "事先就知道自己工作的对话。",
+      "does": "它保存名称、说明、最多五份你的文档和几个现成问题，并在整个对话中遵循。",
+      "doesNot": "它不发送、不购买、不预订任何东西。它不是会计师、律师或医生。"
     }
   },
   "helpCentre": {
@@ -11161,6 +11138,10 @@
       "review": {
         "name": "回复评价",
         "ask": "为这条评价写一份礼貌的回复，用中文和英文，不要承诺你不知道的事。评价："
+      },
+      "campaign": {
+        "name": "营销活动",
+        "ask": "为我的优惠做营销活动：在此写下优惠内容、对象和截止日期"
       }
     },
     "card": {
@@ -11233,7 +11214,11 @@
     },
     "check": {
       "says": "{name}：这里是 {was}，资料中是 {now}",
-      "title": "发布之前"
+      "title": "发布之前",
+      "link": "此链接已无法打开：{url}",
+      "hours": "{day}：此处 {said}，你的资料中 {real}",
+      "phone": "电话：此处 {said}，你的资料中 {real}",
+      "email": "邮箱：此处 {said}，你的资料中 {real}"
     },
     "languages": {
       "title": "其他语言",
@@ -11254,7 +11239,10 @@
         "document": "文档",
         "slides": "演示文稿",
         "posts": "帖子",
-        "image": "图片"
+        "image": "图片",
+        "chat": "对话",
+        "dashboard": "仪表板",
+        "sheet": "表格"
       },
       "part": "第 {n} 部分",
       "picture": "图片 {n}",
@@ -11302,6 +11290,19 @@
     "bell": {
       "comment": "客户评论：{who}",
       "approved": "已批准：{who}"
+    },
+    "view": {
+      "title": "只读链接",
+      "whyChat": "有链接的人无需账号即可阅读到目前为止的内容。之后写的内容不会加入。你的文件和记忆不会显示。请先检查是否写了私人内容。",
+      "whyDashboard": "有链接的人可以看到当时最新的数字和图表。背后的数据不会显示。",
+      "whySheet": "有链接的人可以看到所有工作表的最新状态。只显示结果，不显示公式。任何人都不能修改。",
+      "open": "以他人视角查看",
+      "until": "显示截至 {when} 的内容。",
+      "now": "加入之后的内容",
+      "removeSure": "再按一次：链接将无法打开",
+      "more": "还有 {count} 项",
+      "cut": "对话更长，这里只显示开头部分。",
+      "byAi": "回答由 AI 撰写，可能有错误。"
     }
   },
   "reports": {
@@ -11625,5 +11626,158 @@
       "one": "{count} 人",
       "other": "{count} 人"
     }
+  },
+  "receipt": {
+    "title": "拍照记录收据",
+    "why": "读取开具方、日期和金额。在你确认并点击“记录”之前不会写入。每张照片约 {credits} 积分。",
+    "take": "拍照或选择照片",
+    "reading": "正在读取…",
+    "look": "请检查是否读取正确。不清楚的内容已留空。",
+    "what": "事项",
+    "amount": "金额（欧元）",
+    "other": "收据上写的是 {amount}。请填写折合欧元的金额。",
+    "day": "日期",
+    "kind": "支出或收入",
+    "expense": "支出",
+    "income": "收入",
+    "save": "记录",
+    "leave": "放弃",
+    "open": "打开",
+    "savedExpense": "已记录支出 {amount}：{what}",
+    "savedIncome": "已记录收入 {amount}：{what}",
+    "same": "当天已有相同金额的记录。",
+    "again": "是另一张，记录",
+    "unread": "这张照片中无法读取收据。请在光线充足处靠近拍摄。",
+    "noCredits": "积分不足，无法读取。你可以在上方用文字填写。",
+    "failed": "未能读取，请重试。",
+    "notSaved": "未记录。内容仍在，请重试。",
+    "wrongAmount": "请填写金额，例如 24.50。",
+    "wrongDay": "请选择收据上的日期。",
+    "wrongWhat": "请填写事项。"
+  },
+  "answerBlocks": {
+    "drawing": "正在绘制…",
+    "broken": "这张图没有画好，请再问一次。",
+    "done": "已完成 {done}/{all}",
+    "servings": "份数",
+    "fewer": "减少份数",
+    "more": "增加份数",
+    "people": "{count, plural, other {# 份}}",
+    "minutes": "{count, plural, other {# 分钟}}",
+    "score": "你答对了 {right}/{all} 题。",
+    "again": "再来一次",
+    "question": "第 {at} 题，共 {all} 题",
+    "right": "正确。",
+    "wrong": "不是这个。",
+    "next": "下一题",
+    "finish": "查看结果",
+    "keep": {
+      "label": "保存为",
+      "document": "文档",
+      "slides": "演示文稿",
+      "sheet": "表格",
+      "open": "打开：{name}",
+      "failed": "没有保存成功，请重试。",
+      "tooMany": "一小时内保存得太多了，请稍后再试。",
+      "words": {
+        "servings": "份数",
+        "minutes": "分钟",
+        "amount": "用量",
+        "unit": "单位",
+        "ingredient": "食材",
+        "step": "步骤",
+        "when": "时间",
+        "what": "内容",
+        "note": "备注",
+        "question": "问题",
+        "answer": "答案",
+        "from": "从",
+        "to": "到",
+        "label": "名称",
+        "value": "数值",
+        "source": "来自文件"
+      }
+    }
+  },
+  "helpers": {
+    "title": "你的助手",
+    "why": "助手事先就知道自己做什么、怎么说话、读你的哪些文档。你在聊天里和它对话，价格相同。",
+    "make": "创建助手",
+    "ideasWhy": "或从现成的开始，再修改：",
+    "talk": "和它对话",
+    "edit": "修改",
+    "remove": "删除",
+    "removeSure": "再按一次即可删除。对话会保留。",
+    "name": "名称",
+    "nameHint": "预订助手",
+    "does": "它做什么、怎么做",
+    "doesHint": "像对人说话那样写：你要它做什么、为谁、用什么语气、不要做什么。",
+    "asks": "对话如何开始（可选）",
+    "ask": "问题 {n}",
+    "askHint": "这条消息怎么回？",
+    "knows": "它读你的哪些文档",
+    "knowsWhy": "最多 {count} 份。它们随每条消息发送，越多，每条消息越贵。",
+    "noDocuments": "你还没有文档。在 Documents 里写的内容会出现在这里。",
+    "untitled": "无标题",
+    "save": "保存",
+    "cancel": "取消",
+    "with": "正在对话：{name}",
+    "removed": "包含密码或密钥的 {count} 行未保存。",
+    "notYet": "尚未就绪：数据库还差一步。",
+    "errors": {
+      "name": "请先给它起个名字。",
+      "does": "请先写下你要它做什么。",
+      "secret": "没有可保存的内容：密码和密钥不能放进助手。",
+      "many": "你已有 {count} 个助手。删除一个才能再建。",
+      "failed": "未成功。你写的内容还在：请再试一次。"
+    },
+    "ideas": {
+      "accounts": {
+        "name": "我的账务",
+        "does": "收集并整理会计师需要的内容：收入、支出、缺少什么。用简单的话解释术语。为会计师写清楚的问题。从不替我决定税务。",
+        "a": "这个月要收集哪些单据？",
+        "b": "写下我要问会计师的问题"
+      },
+      "bookings": {
+        "name": "预订助手",
+        "does": "给询问预订的顾客写回复：礼貌、简短，用我给你的价格和时间。缺少日期、人数或电话时就问。从不自行确认。",
+        "a": "回复这条顾客消息：",
+        "b": "礼貌地说我们已满"
+      },
+      "words": {
+        "name": "我的文案",
+        "does": "为我的生意写文字：简单的中文、短句、不夸张。给两个版本，并说你会选哪个。",
+        "a": "给店门写几句话",
+        "b": "把这段文字缩短："
+      }
+    }
+  },
+  "meetingContact": {
+    "send": "给销售中的联系人",
+    "title": "这次会议是和谁开的？",
+    "who": "你的联系人",
+    "find": "查找联系人",
+    "newName": "或写下新联系人的名字",
+    "note": "将写入联系人卡片的内容。原有内容保留在下方。",
+    "remind": "提醒我跟进：",
+    "write": "写入",
+    "close": "关闭",
+    "see": "查看销售",
+    "done": "已写入 {name} 的卡片",
+    "loading": "正在读取联系人…",
+    "noContact": "请选择联系人，或写一个名字。",
+    "noNote": "没有可写的内容。",
+    "failed": "未成功。你写的内容还在：请再试一次。"
+  },
+  "goalsToday": {
+    "title": "今天",
+    "ofGoal": "目标：{goal}",
+    "late": "原定 {day}",
+    "fromMeeting": "来自会议",
+    "inSales": "来自销售",
+    "talkTo": "联系：{name}",
+    "left": "还有 {count} 项在等待",
+    "changed": "期间有变化，已重新读取。",
+    "failed": "未能标记。请再试一次。"
   }
 }

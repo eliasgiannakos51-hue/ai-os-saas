@@ -932,6 +932,19 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
   },
   {
     kind: "table",
+    table: "user_helpers",
+    migration: "20270115000000_own_helpers.sql",
+    breaks: "the helpers' page says that a step is missing, and nobody can make one",
+  },
+  {
+    kind: "column",
+    table: "chat_conversations",
+    column: "helper_id",
+    migration: "20270115000000_own_helpers.sql",
+    breaks: "a talk with a helper forgets at its second message who it is with",
+  },
+  {
+    kind: "table",
     table: "business_bookings",
     migration: "20270113000000_card_desk.sql",
     breaks: "the card takes no bookings and answers no questions, and its owner's page says that it is not ready yet",

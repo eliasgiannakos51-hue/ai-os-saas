@@ -5,6 +5,8 @@ import { footageGate, type ProjectRow } from "@/lib/footage/make";
 import { AVATAR_SECONDS, MAX_SPEECH_CHARS, PODCAST_MINUTES, SPEECH_KINDS, SPEECH_STYLES, VOICE_SECONDS, lineLimit, linesOf, readSpeech, type SpeechKind, type SpeechPlan, type SpeechStyle } from "@/lib/footage/speech";
 import { showSpeech, writeSpeech } from "@/lib/footage/speak";
 import { listVoices, voicesReady } from "@/lib/footage/voices";
+import { loadSource } from "@/lib/footage/source";
+import type { SpeechSource } from "@/lib/footage/source-words";
 import { MAX_SAID } from "@/lib/footage/words";
 import { refuse } from "@/lib/images/image-access";
 import { logApiError } from "@/lib/log-error";
@@ -42,6 +44,18 @@ export async function POST(request: Request) {
   if (!voicesReady()) return refuse("not_configured", 503);
   const { allowed } = await checkRateLimit({ scope: "speech_new", identifier: user.id, maxAttempts: 60, windowMinutes: 60 });
   if (!allowed) return refuse("rate_limited", 429);
+  // A document of theirs, said aloud in short (the switch "listen-doc"): read here, by its address and their number.
+  let source: SpeechSource | null = null;
+  if (body.from !== undefined) {
+    if (exact || kind === "avatar" || !(await isFeatureOn("listen-doc", user))) return refuse("invalid_body", 400);
+    try {
+      source = await loadSource(supabase, user.id, body.from);
+    } catch (err) {
+      logApiError("/api/speech", err, { stage: "document" });
+      return refuse("failed", 500);
+    }
+    if (!source) return refuse("no_document", 404);
+  }
   const gate = await footageGate(user);
   if (gate instanceof NextResponse) return gate;
   const work = await workSignal(request, user);
@@ -67,7 +81,7 @@ export async function POST(request: Request) {
       plan = own;
       title = own.lines[0].text.slice(0, 60);
     } else {
-      const step = await writeSpeech({ user, kind, said, language, seconds, style, voices, signal: work });
+      const step = await writeSpeech({ user, kind, said, language, seconds, style, voices, source, signal: work });
       if (!step.ok) return step.response;
       if (!step.value.ok) return refuse("declined", 422, { why: step.value.refused, creditsCharged: step.creditsCharged });
       ({ plan, title, reply } = step.value);

@@ -101,6 +101,7 @@ export default async function DeepResearchPage(
         usedThisMonth={used ?? 0}
         initialProjectId={projectId}
         stage={stage}
+        marks={await isFeatureOn("research-sources", user)}
       />
     </div>
   );

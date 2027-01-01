@@ -5,7 +5,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { logApiError } from "@/lib/log-error";
 import { isUuid } from "@/lib/projects/project";
 import { loadProfile } from "@/lib/business/store";
-import { isSpreadTool, placesOf, putPrices } from "@/lib/business/spread";
+import { apartIn, isSpreadTool, placesOf, putPrices } from "@/lib/business/spread";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60; // @function-limit 60
@@ -19,15 +19,17 @@ async function who(maxAttempts: number) {
   return allowed ? { supabase, user } : { refused: NextResponse.json({ ok: false, code: "rate_limited" }, { status: 429 }) };
 }
 
-/** Where the person's own work says another price than their profile (lib/business/spread.ts); with ?tool= and ?id=, in that one alone. Looks only. */
+/** Where the person's own work says another price than their profile (lib/business/spread.ts); with ?tool= and ?id=, in that one alone, and with &all=1 also its hours, its phone, its email and its links (lib/business/before.ts). Looks only. */
 export async function GET(request: Request) {
   const me = await who(600);
   if (me.refused) return me.refused;
   try {
     const { profile } = await loadProfile(me.supabase, me.user.id);
-    const q = new URL(request.url).searchParams, tool = q.get("tool"), id = q.get("id");
+    const q = new URL(request.url).searchParams, tool = q.get("tool"), id = q.get("id"), all = q.get("all") === "1";
     if ((tool || id) && !(isSpreadTool(tool) && isUuid(id))) return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });
-    return NextResponse.json({ ok: true, currency: profile.currency, places: await placesOf(me.supabase, me.user.id, profile.products, isSpreadTool(tool) && isUuid(id) ? { tool, id } : undefined) });
+    // Before it goes out everything is held beside the profile, and not its prices alone.
+    const more = all && (tool === "site" || tool === "posts") && isUuid(id) ? await apartIn(me.supabase, me.user.id, tool, id, profile) : null;
+    return NextResponse.json({ ok: true, currency: profile.currency, ...(more ? { apart: more } : {}), places: await placesOf(me.supabase, me.user.id, profile.products, isSpreadTool(tool) && isUuid(id) ? { tool, id } : undefined) });
   } catch (err) {
     logApiError("/api/business/prices", err, { userId: me.user.id });
     return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });

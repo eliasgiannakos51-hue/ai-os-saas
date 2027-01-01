@@ -414,6 +414,8 @@ const BASELINE = {
   // control, exactly so this stays at two.
   "dashboard/agents/page.tsx": 2,
   // «Η επιχείρησή μου» (2027-01-01): the field's own send, as in every tool; keeping, publishing and correcting are quiet.
+  // «Αποθήκευση» on the sheet a helper is written on (2027-01-01): the list of helpers has none.
+  "dashboard/helpers/page.tsx": 1,
   "dashboard/my-business/page.tsx": 1,
   // The form that reports a published page (2027-01-01): its one send.
   "report/page.tsx": 1,

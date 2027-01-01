@@ -181,6 +181,7 @@ console.log("\n== 3. every migration in the window has a canary, or says why it 
 // object exist"; a file that only revokes, grants, or replaces the body of
 // a function that already existed cannot be seen that way, by anybody.
 const NOT_PROBEABLE = {
+  "20270114000000_view_links.sql": "changes one check constraint of a table that has its own canary (client_links), which the database API does not show; before it is run the button itself says that a step is missing",
   // 20261226000000_revoke_maintain.sql was here until it fell out of the window (2027-01-05).
   // 20261224000000_open_memory_import.sql was here until it fell out of the window (2027-01-03).
   // 20261223000000_open_new_tools.sql was here until it fell out of the window (2027-01-02).

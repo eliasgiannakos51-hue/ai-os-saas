@@ -16,7 +16,10 @@ import { readVariants } from "@/lib/images/image-studio";
 import { cleanProfile } from "@/lib/business/profile";
 import { smallLogo } from "@/lib/business/card";
 import type { Layer } from "@/lib/images/layers";
-import { LINK_TOKEN, type ClientKind, type Comment } from "@/lib/client-link/rules";
+import type { ViewPart } from "@/lib/client-link/view";
+import { LINK_TOKEN, MOST_MESSAGES, isViewOnly, type ClientKind, type Comment } from "@/lib/client-link/rules";
+import { dashboardParts, sheetParts, talkParts } from "@/lib/client-link/view";
+import { readContent } from "@/lib/canvases/saved";
 
 /**
  * THE CUSTOMER'S PAGE, READ BY ITS ADDRESS (src/app/c/[token]/page.tsx). There is no session here:
@@ -28,8 +31,8 @@ import { LINK_TOKEN, type ClientKind, type Comment } from "@/lib/client-link/rul
  * carry the account's number). Pictures come through the page's own address (./picture).
  */
 type Admin = ReturnType<typeof createAdminClient>;
-export type LinkRow = { id: string; user_id: string; kind: ClientKind; item_id: string; token: string; approved_at: string | null; approved_by: string; approved_mark: string };
-export const LINK_COLUMNS = "id, user_id, kind, item_id, token, approved_at, approved_by, approved_mark";
+export type LinkRow = { id: string; user_id: string; kind: ClientKind; item_id: string; token: string; approved_at: string | null; approved_by: string; approved_mark: string; created_at: string };
+export const LINK_COLUMNS = "id, user_id, kind, item_id, token, approved_at, approved_by, approved_mark, created_at";
 
 /** Before the migration has been run there is no table, and so no link and no button. */
 export const notThere = (error: { code?: string } | null): boolean => error?.code === "42P01" || error?.code === "PGRST205";
@@ -40,8 +43,9 @@ export type SharedPart = { key: string; name: string } & (
   | { is: "slide"; index: number }
   | { is: "post"; text: string; at: string | null; picture: string | null }
   | { is: "picture"; src: string; layers: Layer[] }
+  | ViewPart
 );
-export type SharedItem = { title: string; parts: SharedPart[]; deck: Deck | null };
+export type SharedItem = { title: string; parts: SharedPart[]; deck: Deck | null; /** There was more than one page shows. */ cut?: boolean };
 export type Approval = { by: string; at: string } | null;
 export type ClientPage = { link: LinkRow; item: SharedItem; comments: Comment[]; approved: Approval; brand: { name: string; logo: string | null; colours: string[] }; paused: boolean };
 
@@ -53,8 +57,8 @@ export async function commentsFor(client: Pick<Admin, "from">, linkId: string, u
   return (data ?? []).map(toComment);
 }
 
-const TABLE: Record<ClientKind, string> = { document: "user_documents", slides: "ai_presentations", posts: "generated_posts", image: "generated_images" };
-const COLUMNS: Record<ClientKind, string> = { document: "title, content", slides: "slides", posts: "posts", image: "variants" };
+const TABLE: Record<ClientKind, string> = { document: "user_documents", slides: "ai_presentations", posts: "generated_posts", image: "generated_images", chat: "chat_conversations", dashboard: "user_canvases", sheet: "user_sheets" };
+const COLUMNS: Record<ClientKind, string> = { document: "title, content", slides: "slides", posts: "posts", image: "variants", chat: "title", dashboard: "title, kind, content", sheet: "title, books" };
 
 /** The row a link names, and only as its owner's. Null when it is gone. */
 async function rowOf(admin: Admin, link: Pick<LinkRow, "kind" | "item_id" | "user_id">): Promise<Record<string, unknown> | null> {
@@ -75,10 +79,30 @@ function sectionHtml(blocks: readonly PdfBlock[], from: number, to: number, toke
   return blocksToHtml(section).replace(/<img data-file="[^"]*" src="[^"]*"/g, () => `<img src="${pictureAt(token, String(places[n++]))}"`);
 }
 
+/** What was said in a talk until its link was made, and never after: what is written next is not for whoever has the address. */
+async function saidIn(admin: Admin, link: LinkRow): Promise<{ role: string; content: string }[]> {
+  const { data, error } = await admin.from("chat_messages").select("role, content").eq("conversation_id", link.item_id).eq("user_id", link.user_id).lte("created_at", link.created_at).order("created_at", { ascending: true }).limit(MOST_MESSAGES + 1);
+  if (error) throw error;
+  return (data ?? []) as { role: string; content: string }[];
+}
+
 /** The result, in the parts a customer can speak about. What was written for its owner alone (a slide's notes, the words a picture was asked with) is not in it. */
 export async function itemOf(admin: Admin, link: LinkRow): Promise<SharedItem | null> {
   const row = await rowOf(admin, link);
   if (!row) return null;
+  if (link.kind === "chat") {
+    const said = await saidIn(admin, link);
+    return said.length === 0 ? null : { title: String(row.title ?? ""), deck: null, parts: talkParts(said), cut: said.length > MOST_MESSAGES };
+  }
+  if (link.kind === "dashboard") {
+    // Worked out here, from the whole table: the numbers leave, and the rows behind them never do.
+    const parts = row.kind === "dashboard" ? dashboardParts(readContent("dashboard", row.content)) : null;
+    return parts && { title: String(row.title ?? ""), deck: null, parts };
+  }
+  if (link.kind === "sheet") {
+    const book = sheetParts(row.books);
+    return book && { title: book.title || String(row.title ?? ""), deck: null, parts: book.parts };
+  }
   if (link.kind === "document") {
     const blocks = blocksOf(row);
     return { title: String(row.title ?? ""), deck: null, parts: sectionsOf(blocks).map((s): SharedPart => ({ key: String(s.from), name: s.name, is: "words", html: sectionHtml(blocks, s.from, s.to, link.token) })) };
@@ -124,6 +148,7 @@ export async function pictureOf(admin: Admin, link: LinkRow, part: string): Prom
     const source = await loadPostSource(admin as unknown as SupabaseClient, set.image, part);
     return source && { data: await cutForPlatform(source, part), mime: "image/jpeg" };
   }
+  if (link.kind !== "image") return null;
   if (part === "logo") return readPicture(logoPath(link.user_id));
   const variant = readVariants(row.variants, link.user_id).find((v) => String(v.index) === part);
   return variant ? readPicture(variant.path) : null;
@@ -139,6 +164,9 @@ async function brandOf(admin: Admin, owner: User): Promise<ClientPage["brand"]> 
   return { name, colours, logo: await smallLogo(owner.id).catch(() => null) };
 }
 
+/** Each of the two has its own switch: what a customer comments on, and what is only seen. */
+export const linkIsOpen = (kind: ClientKind, user: Parameters<typeof isFeatureOn>[1]): Promise<boolean> => isFeatureOn(isViewOnly(kind) ? "view-link" : "client-link", user);
+
 /** The link an address names, while its owner has the switch. What was taken back and what never was answer alike: null. */
 export async function linkAt(admin: Admin, token: string): Promise<{ link: LinkRow; owner: User } | null> {
   if (!LINK_TOKEN.test(token)) return null;
@@ -147,7 +175,7 @@ export async function linkAt(admin: Admin, token: string): Promise<{ link: LinkR
   if (error) throw error;
   if (!data) return null;
   const { data: owner } = await admin.auth.admin.getUserById(data.user_id);
-  return owner?.user && (await isFeatureOn("client-link", owner.user)) ? { link: data as LinkRow, owner: owner.user } : null;
+  return owner?.user && (await linkIsOpen(data.kind as ClientKind, owner.user)) ? { link: data as LinkRow, owner: owner.user } : null;
 }
 
 export async function loadClientPage(token: string): Promise<ClientPage | null> {

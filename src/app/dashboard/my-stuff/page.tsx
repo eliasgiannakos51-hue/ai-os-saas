@@ -1,3 +1,4 @@
+import { canListen } from "@/lib/footage/source";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
@@ -70,7 +71,7 @@ export default async function MyStuffPage(props: { searchParams?: Promise<{ ask?
     ]);
     return (
       <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
-        <StuffStage start={{ items, failed, inProjects, query: initialQuery, sessions }} projects={(projects.data ?? []).map((p) => ({ id: String(p.id), name: String(p.name ?? "") }))} {...more} />
+        <StuffStage start={{ items, failed, inProjects, query: initialQuery, sessions }} projects={(projects.data ?? []).map((p) => ({ id: String(p.id), name: String(p.name ?? "") }))} {...more} listen={await canListen(user)} />
       </div>
     );
   }

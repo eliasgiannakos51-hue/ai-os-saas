@@ -52,7 +52,7 @@ ok("a circle with no beginning still has one, and every box is drawn once", (() 
 ok("children stand under their own parent, so lines do not cross", J(F.rowsOf(["r", "p", "q", "q1", "p1"], [{ from: "r", to: "p" }, { from: "r", to: "q" }, { from: "q", to: "q1" }, { from: "p", to: "p1" }])[2]) === J(["p1", "q1"]));
 
 console.log("\n== 4. «Κράτα το» ==");
-const K = await loadTs("src/lib/chat/keep-block.ts"), words = JSON.parse(readFileSync("messages/el.json", "utf8")).dashboard.chat.keep.words;
+const K = await loadTs("src/lib/chat/keep-block.ts"), words = JSON.parse(readFileSync("messages/el.json", "utf8")).answerBlocks.keep.words;
 const kept = (o) => ({ block: B.parseAnswerBlock(o) });
 ok("a recipe kept as a sheet follows its servings: one cell changes and the amounts with it", (() => { const s = K.keepAsSheet(kept(recipe), words); return s.B2 === "4" && s.A4 === "αλεύρι" && s.B4 === "=ROUND(200*$B$2/4,2)" && s.C4 === "γρ." && s.B6 === undefined && s.A8 === "1. Ανακάτεψε"; })(), K.keepAsSheet(kept(recipe), words));
 ok("words that begin like a sum are written as words", K.keepAsSheet(kept({ ...compare, rows: [{ label: "=1+1", values: ["=HYPERLINK(1)", "β"] }] }), words).A3 === "'=1+1");

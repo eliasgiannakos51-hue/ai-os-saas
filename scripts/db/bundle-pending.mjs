@@ -51,6 +51,8 @@ const PROOF = {
   "20261224000000_open_memory_import.sql": "(select audience from public.feature_flags where key = 'memory-import') = 'everyone'",
   "20270107000000_billing_problems.sql": "to_regclass('public.billing_problems') is not null",
   "20270108000000_business_profile.sql": "to_regclass('public.business_profiles') is not null",
+  "20270115000000_own_helpers.sql": "to_regclass('public.user_helpers') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'chat_conversations' and column_name = 'helper_id')",
+  "20270114000000_view_links.sql": "exists (select 1 from pg_constraint where conname = 'client_links_kind_check' and pg_get_constraintdef(oid) like '%dashboard%')",
   "20270113000000_card_desk.sql": "to_regclass('public.business_bookings') is not null and to_regclass('public.business_unanswered') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'business_profiles' and column_name = 'desk')",
   "20270112000000_morning_notes.sql": "to_regclass('public.morning_notes') is not null",
   "20270111000000_reports.sql": "to_regclass('public.reports') is not null and to_regclass('public.content_refusals') is not null",

@@ -99,8 +99,8 @@ const MUTANTS = [
   {
     name: "the server runs what the browser says the plan is",
     file: CREATE,
-    from: "  const plan = withoutUnavailable(planFlow(said), (step) => canRun(available, step));",
-    to: "  const plan = withoutUnavailable((body.plan as ReturnType<typeof planFlow>) ?? planFlow(said), (step) => canRun(available, step));",
+    from: "  const plan = withoutUnavailable(planFlow(said, available), (step) => canRun(available, step));",
+    to: "  const plan = withoutUnavailable((body.plan as ReturnType<typeof planFlow>) ?? planFlow(said, available), (step) => canRun(available, step));",
     expect: "the plan is made again on the server, from the sentence, without what this person cannot use",
   },
   {
@@ -183,15 +183,15 @@ const MUTANTS = [
   {
     name: "the plan is not asked: every tool on every plan, as before 2026-10-08",
     file: AVAILABILITY,
-    from: '  return { ...planIncludes(plan?.slug ?? "free", isAdmin), images, slidesFromResearch: true };',
-    to: '  return { research: true, site: true, posts: true, slides: true, analysis: true, images, slidesFromResearch: true };',
+    from: '  return { ...planIncludes(slug, isAdmin), ...ofCampaign, images, slidesFromResearch: true };',
+    to: '  return { research: true, site: true, posts: true, slides: true, analysis: true, ...ofCampaign, images, slidesFromResearch: true };',
     expect: "the screen and the route ask it of this person's own plan",
   },
   {
     name: "the deck from a research is never offered",
     file: AVAILABILITY,
-    from: '  return { ...planIncludes(plan?.slug ?? "free", isAdmin), images, slidesFromResearch: true };',
-    to: '  return { ...planIncludes(plan?.slug ?? "free", isAdmin), images, slidesFromResearch: false };',
+    from: '  return { ...planIncludes(slug, isAdmin), ...ofCampaign, images, slidesFromResearch: true };',
+    to: '  return { ...planIncludes(slug, isAdmin), ...ofCampaign, images, slidesFromResearch: false };',
     expect: "...and it is open to everybody: no switch in front of the report",
   },
   // RETIRED 2026-10-23: "a deck from a research runs where only a deck alone
@@ -201,15 +201,15 @@ const MUTANTS = [
   {
     name: "the server asks only the kind, not the step",
     file: CREATE,
-    from: "  const plan = withoutUnavailable(planFlow(said), (step) => canRun(available, step));",
-    to: "  const plan = withoutUnavailable(planFlow(said), (step) => available[step.kind]);",
+    from: "  const plan = withoutUnavailable(planFlow(said, available), (step) => canRun(available, step));",
+    to: "  const plan = withoutUnavailable(planFlow(said, available), (step) => available[step.kind]);",
     expect: "the plan is made again on the server, from the sentence, without what this person cannot use",
   },
   {
     name: "the screen asks only the kind, not the step",
     file: SHELL,
-    from: "    const plan = withoutUnavailable(planFlow(said), (step) => canRun(available, step));",
-    to: "    const plan = withoutUnavailable(planFlow(said), (step) => available[step.kind]);",
+    from: "    const plan = withoutUnavailable(planFlow(said, available), (step) => canRun(available, step));",
+    to: "    const plan = withoutUnavailable(planFlow(said, available), (step) => available[step.kind]);",
     expect: "the screen takes out what cannot run the same way the route does",
   },
   {

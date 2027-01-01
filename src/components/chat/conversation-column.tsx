@@ -7,6 +7,7 @@ import { Search } from "lucide-react";
 import { ConversationRows } from "@/components/dashboard/conversation-rows";
 import { CHATS_HREF } from "@/lib/nav/rail";
 import { displayConversationTitle } from "@/lib/chat/conversation-title";
+import { HELPERS_ICON } from "@/lib/module-icons";
 import { matchesSearch } from "@/lib/text/search-match";
 import type { SidebarConversation, SidebarProject } from "@/lib/nav/recent-tools";
 
@@ -40,6 +41,7 @@ import type { SidebarConversation, SidebarProject } from "@/lib/nav/recent-tools
 export function ConversationColumn({
   conversations,
   projects,
+  helpers = false,
   activeId,
   onNavigate,
   onOpen,
@@ -49,6 +51,8 @@ export function ConversationColumn({
   /** For «Μεταφορά σε Έργο»: read on the server, since there is no
    *  GET /api/projects (app/api/projects/route.ts has POST and DELETE). */
   projects: readonly SidebarProject[];
+  /** The way to their own helpers (the switch "own-helpers"). */
+  helpers?: boolean;
   activeId: string | null;
   /** Called when a row navigates, so the phone's overlay can close
    *  behind it. Nothing on a computer, where the column stays put. */
@@ -59,7 +63,7 @@ export function ConversationColumn({
   /** Forwarded straight to ConversationRows — see its own note. */
   onDeleted?: (id: string) => void;
 }) {
-  const t = useTranslations("dashboard.chat");
+  const t = useTranslations("dashboard.chat"), tHelpers = useTranslations("helpers");
   const [query, setQuery] = useState("");
 
   // FOLDED, NOT lowercased. «Αύρα» has to be found by «αυρα»: Greek
@@ -106,6 +110,12 @@ export function ConversationColumn({
       {/* THE WAY OUT OF A COLUMN THAT IS NOT THE WHOLE LIST. The chat
           page loads the newest ones, not every one ever; the page this
           opens is the one that holds them all and searches inside them. */}
+      {helpers && (
+        <Link href="/dashboard/helpers" onClick={onNavigate} data-testid="chat-helpers" className="flex min-h-[44px] items-center gap-2 px-3 text-sm text-muted hover:text-foreground">
+          <HELPERS_ICON className="h-4 w-4 shrink-0" aria-hidden="true" />
+          {tHelpers("title")}
+        </Link>
+      )}
       <Link
         href={CHATS_HREF}
         onClick={onNavigate}

@@ -3,15 +3,16 @@ import type { User } from "@supabase/supabase-js";
 import { createClient } from "@/lib/supabase/server";
 import { logApiError } from "@/lib/log-error";
 import { getPurchasedPackCreditPriceEur, resolveEffectivePlan } from "@/lib/billing/credits";
-import { withProfileBrand } from "@/lib/business/store";
+import { profileFor, withProfileBrand } from "@/lib/business/store";
 import { loadMemories } from "@/lib/memory/store";
 import { readBrand } from "@/lib/memory/brand";
 import { memoryWindowFor } from "@/lib/memory/memory-window";
 import { isAdminEmail } from "@/lib/auth/admin-emails";
-import { MAX_FLOW_SAID, type FlowKind } from "@/lib/flows/plan";
+import { MAX_FLOW_SAID, type FlowAvailability } from "@/lib/flows/plan";
 import { flowPrices, type FlowPrices } from "@/lib/flows/flow-pricing";
 import { flowAvailability } from "@/lib/flows/availability";
-import { MAX_COLOUR_CHARS } from "@/lib/flows/brief";
+import { DESIGN_VARIANTS, designCredits } from "@/lib/images/image-design";
+import { MAX_BUSINESS_CHARS, MAX_COLOUR_CHARS } from "@/lib/flows/brief";
 import type { FlowRow } from "@/lib/flows/plan";
 
 /** The flows the page opens with: the newest, finished or not. */
@@ -32,7 +33,7 @@ const FLOWS_SHOWN = 20;
  * and whether this person can run it do not depend on which project it
  * joins.
  */
-export async function loadFlowPage(user: User, projectId?: string | null): Promise<{ flows: FlowRow[]; prices: FlowPrices; available: Record<FlowKind, boolean> & { slidesFromResearch: boolean }; brandColour: string | null }> {
+export async function loadFlowPage(user: User, projectId?: string | null): Promise<{ flows: FlowRow[]; prices: FlowPrices; available: FlowAvailability; brandColour: string | null }> {
   const supabase = await createClient();
   const plan = await resolveEffectivePlan(user);
   const flowsQuery = supabase.from("project_flows").select("id, project_id, said, colour, plan, steps, status, projects(name)").eq("user_id", user.id);
@@ -48,6 +49,7 @@ export async function loadFlowPage(user: User, projectId?: string | null): Promi
     return { id: String(row.id), project_id: String(row.project_id), said: String(row.said ?? ""), colour: (row.colour as string | null) ?? null, plan: row.plan, steps: row.steps, status: String(row.status ?? "running"), project_name: String(name ?? row.said ?? "") };
   });
   const brand = await withProfileBrand(supabase, user.id, readBrand(await loadMemories(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdminEmail(user.email)))));
+  const profile = available.campaign ? await profileFor(supabase, user.id) : null, business = profile?.name ? [profile.name, profile.address, profile.phone].filter(Boolean).join(" · ").slice(0, MAX_BUSINESS_CHARS) : null;
   const brandColour: string | null = brand.colours.find((c) => c.hex)?.hex ?? null;
-  return { flows, prices: flowPrices(plan, packPrice, MAX_FLOW_SAID + MAX_COLOUR_CHARS), available, brandColour };
+  return { flows, prices: { ...flowPrices(plan, packPrice, MAX_FLOW_SAID + MAX_COLOUR_CHARS), poster: (await designCredits(plan, packPrice, MAX_FLOW_SAID + MAX_COLOUR_CHARS)) * DESIGN_VARIANTS }, available: { ...available, business }, brandColour };
 }

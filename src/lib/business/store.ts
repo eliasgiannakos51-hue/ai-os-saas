@@ -3,6 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { logApiError } from "@/lib/log-error";
 import { BUSINESS_RULE, EMPTY_PROFILE, businessFacts, cleanProfile, isBlank, type Profile } from "@/lib/business/profile";
 import type { RememberedBrand } from "@/lib/memory/brand";
+import { knownIn, knownLine } from "@/lib/business/other-languages";
 
 /**
  * THE PROFILE OF AN ACCOUNT, READ (lib/business/profile.ts says what it is; the table is
@@ -57,4 +58,10 @@ export async function businessBlock(supabase: SupabaseClient, userId: string): P
 export async function withProfileBrand(supabase: SupabaseClient, userId: string, remembered: RememberedBrand): Promise<RememberedBrand> {
   const p = await profileFor(supabase, userId);
   return p ? { name: p.name || remembered.name, colours: p.colours.length ? p.colours.map((hex) => ({ said: hex, hex })) : remembered.colours } : remembered;
+}
+
+/** «Ίδιο γλωσσάρι παντού» (docs/MASTER.md, Part 18 §5.7): what a document, a file or a site is told when it is translated into a language that the business already speaks. Or "". */
+export async function businessWords(supabase: SupabaseClient, userId: string, language: string, words: string): Promise<string> {
+  const p = await profileFor(supabase, userId);
+  return p ? knownLine(knownIn(p, language, words)) : "";
 }

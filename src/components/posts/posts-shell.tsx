@@ -13,6 +13,7 @@ import { ToolShell, ChosenBox, OPTION, type ShellTurn } from "@/components/shell
 import { useEditorShell } from "@/components/shell/editor-shell-context";
 import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
 import { useHandSave } from "@/components/shell/use-hand-save";
+import { ClientLinkMenu } from "@/components/client-link/client-link-menu";
 import { VersionsMenu } from "@/components/shell/versions-menu";
 import { PriceCheck } from "@/components/business/price-check";
 import { ApprovePosts, PostsBoard } from "@/components/posts/posts-board";
@@ -70,6 +71,7 @@ export function PostsShell({
   day = null,
   unsplashConfigured = false,
   stage = false,
+  client = false,
 }: {
   history: PostRow[];
   initialDescription?: string;
@@ -83,6 +85,8 @@ export function PostsShell({
   unsplashConfigured?: boolean;
   /** The switch "posts-stage": the approved screen (components/posts/posts-board.tsx). */
   stage?: boolean;
+  /** «Στον πελάτη» (the switch "client-link", components/client-link/client-link-menu.tsx). */
+  client?: boolean;
 }) {
   const t = useTranslations("posts");
   const editor = useEditorShell();
@@ -189,8 +193,8 @@ export function PostsShell({
       setApproveBusy(false);
     }
   }
-  async function change(instruction: string) {
-    if (running || !shown?.id) return;
+  async function change(instruction: string, one: PostPlatform | null = picked): Promise<boolean> {
+    if (running || !shown?.id) return false;
     setTurns((prev) => [...prev, { id: `u${prev.length}`, role: "user", text: instruction }]);
     const say = (text: string, made?: Shown) => setTurns((prev) => [...prev, { id: `t${prev.length}`, role: "tool", text, shown: made }]);
     setRunning(true);
@@ -198,24 +202,26 @@ export function PostsShell({
     abortRef.current = controller;
     try {
       // The model is shown the stored post: what was typed goes there first.
-      if (!(await saveNow())) return say(t("stage.notSaved"));
+      if (!(await saveNow())) { say(t("stage.notSaved")); return false; }
       const res = await fetch(`/api/posts/${shown.id}/edit`, {
         method: "POST",
         headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
-        body: JSON.stringify({ instruction, ...(picked ? { platform: picked } : {}) }),
+        body: JSON.stringify({ instruction, ...(one ? { platform: one } : {}) }),
       });
       const body = await res.json().catch(() => null);
-      if (!res.ok || !body?.ok) return say(refusal(String(body?.code ?? "")));
+      if (!res.ok || !body?.ok) { say(refusal(String(body?.code ?? ""))); return false; }
       const made: Shown = { ...shown, set: body.set as PostSet };
       newest.current.set(shown.id, made.set);
       setShownSet(timed(made));
       setRevision((v) => v + 1);
-      say(picked ? t("stage.oneChanged", { platform: PLATFORMS[picked].label }) : t("stage.allChanged"), made);
+      say(one ? t("stage.oneChanged", { platform: PLATFORMS[one].label }) : t("stage.allChanged"), made);
       setOpen("posts");
       router.refresh();
+      return true;
     } catch {
       say(controller.signal.aborted ? tSteps("stopped") : t("errors.failed"));
+      return false;
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
       setRunning(false);
@@ -427,6 +433,7 @@ export function PostsShell({
           primary: { label: t("stage.approveAll"), icon: <CalendarCheck className="h-4 w-4" aria-hidden="true" />, onClick: () => setApproving(true) },
           actions: (
             <>
+              {client && shown.id && <ClientLinkMenu kind="posts" id={shown.id} before={saveNow} credits={editEstimate.credits} disabled={running} onUse={(c) => change(c.body, shown.set.posts.find((p) => p.platform === c.part)?.platform ?? null)} />}
               <VersionsMenu
                 tool="posts"
                 id={shown.id}

@@ -1,8 +1,8 @@
 # The first run — fr
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8910, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **708 strings**. The whole product is 9204, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 405 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -194,7 +194,7 @@ Cela ressemble à une question. Dois-je y répondre ou l'enregistrer ?
 
 Décrivez n'importe quoi — une idée de produit, une opération, le retour d'un utilisateur, un indicateur — et cela atterrit automatiquement dans le bon module.
 
-## Tier 2 — The labels — skim these (403)
+## Tier 2 — The labels — skim these (405)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1460,6 +1460,12 @@ naviguer
 
 sélectionner
 
+**`common.problem`**
+
+> EN — A problem?
+
+Un problème ?
+
 **`common.search`**
 
 > EN — Search anything...
@@ -2378,6 +2384,12 @@ Idées de vidéos
 
 Voix
 
+**`sidebar.items.waiting`**
+
+> EN — Approvals waiting
+
+Validations en attente
+
 **`sidebar.items.websiteBuilder`**
 
 > EN — Build a site
@@ -2626,7 +2638,7 @@ Voir l'historique des crédits
 
 Réessayer
 
-## Tier 3 — Further in — only if you have time (258)
+## Tier 3 — Further in — only if you have time (274)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -3185,6 +3197,102 @@ Pas maintenant
 > EN — Show me how
 
 Montrez-moi comment
+
+**`reports.problem.close`**
+
+> EN — Close
+
+Fermer
+
+**`reports.problem.errors.failed`**
+
+> EN — It was not sent. What you wrote is still here: try again.
+
+Ce n’est pas parti. Ton texte est toujours là : réessaie.
+
+**`reports.problem.errors.many`**
+
+> EN — You have sent many at once. Try again in a while.
+
+Tu en as envoyé beaucoup d’un coup. Réessaie un peu plus tard.
+
+**`reports.problem.errors.notReady`**
+
+> EN — It is not ready yet. Write to us from the Contact page.
+
+Ce n’est pas encore prêt. Écris-nous depuis la page Contact.
+
+**`reports.problem.errors.picture`**
+
+> EN — This screenshot cannot be read. Try a JPG or a PNG.
+
+Cette capture est illisible. Essaie un JPG ou un PNG.
+
+**`reports.problem.errors.short`**
+
+> EN — Write a few more words, so we can find it.
+
+Écris quelques mots de plus, pour qu’on le retrouve.
+
+**`reports.problem.picture`**
+
+> EN — The screenshot that will be sent
+
+La capture qui sera envoyée
+
+**`reports.problem.pictureAdd`**
+
+> EN — Add a screenshot
+
+Ajouter une capture
+
+**`reports.problem.pictureOff`**
+
+> EN — Take the screenshot off
+
+Retirer la capture
+
+**`reports.problem.send`**
+
+> EN — Send it
+
+Envoyer
+
+**`reports.problem.sent`**
+
+> EN — Sent. A person will answer you.
+
+Envoyé. Une personne te répondra.
+
+**`reports.problem.title`**
+
+> EN — A problem?
+
+Un problème ?
+
+**`reports.problem.what`**
+
+> EN — What you see here is sent, with the page {page} and your browser.
+
+Ce que tu vois ici est envoyé, avec la page {page} et ton navigateur.
+
+**`reports.problem.why`**
+
+> EN — Write what you wanted to do and what happened. A person reads it, and the answer comes to your bell and your email.
+
+Écris ce que tu voulais faire et ce qui s’est passé. Une personne le lit, et la réponse arrive dans la cloche et par e-mail.
+
+**`reports.problem.words`**
+
+> EN — What happened?
+
+Que s’est-il passé ?
+
+**`waiting.number`**
+
+> EN — {count, plural, one {# is waiting for your yes} other {# are waiting for your yes}}
+
+{count, plural, one {# attend ton oui} other {# attendent ton oui}}
 
 ### first result
 

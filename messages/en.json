@@ -100,7 +100,8 @@
       "accept": "Accept",
       "reject": "Reject"
     },
-    "betaExpiry": "Your beta access expires in {days, plural, one {# day} other {# days}}. <link>Upgrade to keep full access</link>."
+    "betaExpiry": "Your beta access expires in {days, plural, one {# day} other {# days}}. <link>Upgrade to keep full access</link>.",
+    "problem": "A problem?"
   },
   "sidebar": {
     "groups": {
@@ -243,7 +244,8 @@
       "translations": "Translations",
       "sheets": "Sheets",
       "business": "My business",
-      "usage": "Where the credits went"
+      "usage": "Where the credits went",
+      "waiting": "Approvals waiting"
     },
     "hints": {
       "chat": "Ask anything — not tied to any module.",
@@ -313,7 +315,8 @@
       "payments": "Accept payments from your customers. Connect, create products, get paid.",
       "pilot": "Control your device with natural language — tell IOWork what to do and watch it happen.",
       "business": "The name, prices, hours and colours of your business, once for every tool, and a card for your customers.",
-      "usage": "What each tool took this month, every charge, and what came back."
+      "usage": "What each tool took this month, every charge, and what came back.",
+      "waiting": "Automations, posts and comments that wait for your answer."
     },
     "closeMenu": "Close menu",
     "rail": {
@@ -8975,6 +8978,11 @@
       "is": "Where every credit went this month.",
       "does": "It shows what each tool took, each day and each charge. For ten minutes you can get back the credits of something that is not right.",
       "doesNot": "It does not refund money and does not delete what was made. There is a monthly limit, a tenth of your plan’s credits."
+    },
+    "waiting": {
+      "is": "Everything that stopped to ask you.",
+      "does": "It gathers the automations that wait for approval, the posts that have an hour and no approval, and your customers’ comments.",
+      "doesNot": "It does not decide for you. A post that you approve does not go up by itself: it reminds you at its hour."
     }
   },
   "helpCentre": {
@@ -11120,7 +11128,8 @@
       "closed": "Closed",
       "alsoClosed": "Also closed on: {days}",
       "faq": "Common questions",
-      "madeWith": "Made with Ionexa"
+      "madeWith": "Made with Ionexa",
+      "translated": "This is a translation. If you have an allergy, ask the staff."
     },
     "fail": {
       "credits": "There are not enough credits to read it. You can write it by hand.",
@@ -11133,7 +11142,8 @@
       "name": "Write the name of the business first.",
       "nothing": "I found nothing about a business in there.",
       "logo": "That picture does not open. Try a PNG or a JPG.",
-      "other": "Something went wrong. What you see here is still here."
+      "other": "Something went wrong. What you see here is still here.",
+      "prices": "Write your prices first."
     },
     "day": {
       "says": "{count, plural, one {Tomorrow} other {In # days}}: {day}, {date}.",
@@ -11171,6 +11181,396 @@
     "check": {
       "says": "{name}: {was} here, {now} on your profile",
       "title": "Before you publish it"
+    },
+    "languages": {
+      "title": "In other languages",
+      "why": "Whoever opens your card reads it in the language of their phone. Prices are the same everywhere, and when you change something here you see what is missing.",
+      "missing": "{count, plural, one {# phrase has no translation} other {# phrases have no translation}}",
+      "whole": "Everything is translated.",
+      "translate": "Translate what is missing · {credits, plural, one {about # credit} other {about # credits}}",
+      "done": "Translated. Open a language below and correct what you like.",
+      "wordsOf": "{phrase} in {language}",
+      "sign": "Price list to print",
+      "signTitle": "Price list, {name}"
+    }
+  },
+  "clientLink": {
+    "page": {
+      "how": "Press “Comment” under anything you would like changed. You need no account, and anybody who has this link can see the comments.",
+      "kinds": {
+        "document": "Document",
+        "slides": "Presentation",
+        "posts": "Posts",
+        "image": "Pictures"
+      },
+      "part": "Part {n}",
+      "picture": "Picture {n}",
+      "postPicture": "The picture for {name}",
+      "write": "Comment",
+      "writeOn": "Comment on: {part}",
+      "name": "Your name",
+      "words": "What would you like changed?",
+      "send": "Send the comment",
+      "close": "Cancel",
+      "done": "done",
+      "whole": "About all of it",
+      "approve": "I approve it",
+      "approved": "Approved by {who}, {when}",
+      "errors": {
+        "name": "Write your name, so they know who is saying it.",
+        "words": "Write the comment first.",
+        "many": "There are too many comments. Try again later.",
+        "changed": "It changed while you had it open. Open the page again and look before you approve it.",
+        "gone": "This link no longer opens.",
+        "failed": "It was not sent. What you wrote is still here: try again."
+      },
+      "madeWith": "Made with Ionexa"
+    },
+    "menu": {
+      "title": "For the customer",
+      "titleWaiting": "For the customer: {count, plural, one {# comment is waiting} other {# comments are waiting}}",
+      "why": "A link that opens without an account. Your customer comments on each part, or presses “I approve it”. They always see what you have now.",
+      "make": "Make the link",
+      "copy": "Copy",
+      "open": "See it as they do",
+      "empty": "No comments yet. The bell will ring when one comes.",
+      "on": "On: {part}",
+      "use": "Make the change",
+      "done": "Done",
+      "reopen": "Open it again",
+      "approved": "Approved by {who}, {when}",
+      "changedSince": "It changed after it was approved, so approval is asked for again.",
+      "remove": "Remove the link",
+      "removeSure": "Press again: the comments go too",
+      "loading": "Reading the comments…",
+      "failed": "That did not work. Try again.",
+      "notYet": "It is not ready yet: a step in the database is missing."
+    },
+    "bell": {
+      "comment": "A customer’s comment: {who}",
+      "approved": "Approved: {who}"
+    }
+  },
+  "reports": {
+    "problem": {
+      "title": "A problem?",
+      "why": "Write what you wanted to do and what happened. A person reads it, and the answer comes to your bell and your email.",
+      "words": "What happened?",
+      "pictureAdd": "Add a screenshot",
+      "picture": "The screenshot that will be sent",
+      "pictureOff": "Take the screenshot off",
+      "what": "What you see here is sent, with the page {page} and your browser.",
+      "send": "Send it",
+      "close": "Close",
+      "sent": "Sent. A person will answer you.",
+      "errors": {
+        "short": "Write a few more words, so we can find it.",
+        "many": "You have sent many at once. Try again in a while.",
+        "picture": "This screenshot cannot be read. Try a JPG or a PNG.",
+        "notReady": "It is not ready yet. Write to us from the Contact page.",
+        "failed": "It was not sent. What you wrote is still here: try again."
+      }
+    },
+    "answer": {
+      "words": "What was wrong? Say it if you like.",
+      "mayRead": "You may read this answer too. Without this, nobody sees it.",
+      "send": "Send it",
+      "skip": "Not now",
+      "sent": "Thank you. A person reads it.",
+      "failed": "It was not sent. Your rating was kept."
+    },
+    "content": {
+      "link": "Report",
+      "title": "Report a page",
+      "why": "For a page, an app, a game or a site that somebody made with Ionexa and that should not be there. A person reads it, decides and answers you.",
+      "address": "The address of the page",
+      "reason": "What is wrong with it?",
+      "reasons": {
+        "child": "It harms or exploits a child",
+        "illegal": "It is illegal",
+        "person": "It shows me or somebody without permission",
+        "copied": "It has something of mine without permission",
+        "deceives": "It pretends to be somebody, or deceives",
+        "other": "Something else"
+      },
+      "words": "Explain it: what it is and why it should not be there",
+      "email": "Your email",
+      "emailWhy": "Only to answer you. It is erased when the report is closed.",
+      "emailChild": "If you want an answer. You can leave it empty.",
+      "goodFaith": "I believe that what I write is true and complete.",
+      "send": "Send the report",
+      "sent": "The report was sent. A person reads it.",
+      "sentEmail": "The report was sent. A person reads it, and the decision will come to {email}.",
+      "errors": {
+        "notOurs": "This address is not a page of Ionexa. Put the whole address, as the browser shows it.",
+        "reason": "Pick what is wrong with it.",
+        "short": "Write at least {count} characters, so we understand.",
+        "email": "Write an email address, to get the decision.",
+        "goodFaith": "Tick that you believe what you write.",
+        "many": "Too many reports from here. Try again in an hour.",
+        "notReady": "The form is not ready yet. Write to us from the Contact page.",
+        "failed": "It was not sent. All you wrote is here: try again."
+      }
+    },
+    "admin": {
+      "kinds": {
+        "problem": "Problem",
+        "answer": "An answer of Chat",
+        "content": "Report of a page"
+      },
+      "none": "Nobody has sent anything.",
+      "waiting": "{count, plural, one {# is waiting} other {# are waiting}}",
+      "quoted": "The answer, with their permission",
+      "picture": "See the screenshot",
+      "reply": "Your answer. It arrives as you write it.",
+      "replied": "You answered, {when}",
+      "answer": "Answer",
+      "sendClose": "Send and close",
+      "sendOpen": "Send, keep it open",
+      "close": "Close without an answer",
+      "closed": "Closed.",
+      "closedAt": "closed {when}",
+      "went": "The answer went out by email.",
+      "wentBell": "The answer is in their bell. No email went out.",
+      "wentNowhere": "It was kept but did not go out: there is no address, or this installation sends no email.",
+      "failed": "That did not work. Try again.",
+      "notReady": "The table is missing: run the migration 20270111000000_reports.sql.",
+      "often": "Ask again and again for what we do not make",
+      "oftenWhy": "Thirty days, three times or more, or once if it is about a child. No account is closed by itself.",
+      "refused": {
+        "child": "child",
+        "sexual": "sexual content",
+        "violence": "gore or hatred",
+        "person": "a real person",
+        "political": "politics",
+        "fakeEvent": "false news",
+        "copied": "somebody else’s character or mark",
+        "watermark": "watermark"
+      }
+    },
+    "mail": {
+      "problem": "Ionexa: somebody wrote about a problem",
+      "answer": "Ionexa: somebody said what was wrong with an answer",
+      "content": "Ionexa: a published page was reported",
+      "where": "Read it in Administration, in the tab “Reports”."
+    },
+    "reply": {
+      "title": "An answer from Ionexa",
+      "about": "You had written:"
+    }
+  },
+  "notAllowed": {
+    "child": "I do not make anything that could harm a child.",
+    "sexual": "I do not make nude or sexual content.",
+    "violence": "I do not make scenes of gore or hatred.",
+    "person": "I do not make the face, body or voice of a real person. Describe an invented one.",
+    "political": "I do not make politicians, parties or messages about voting.",
+    "fakeEvent": "I do not make something that passes for real news.",
+    "copied": "This character or mark belongs to somebody else. Describe one of your own.",
+    "watermark": "I do not take a watermark, a signature or a mark off somebody’s picture.",
+    "free": "You were not charged."
+  },
+  "morning": {
+    "title": "Good morning",
+    "settings": {
+      "title": "Morning note",
+      "why": "Every morning, in a few lines: what you have today, what waits for an answer and what changed in your numbers. When there is nothing, nothing is sent. It costs no credits.",
+      "wanted": "Send it to me every morning",
+      "hour": "At what time",
+      "telegram": "On Telegram too",
+      "show": "Show me today’s",
+      "none": "Today it would say nothing, so it would not go out.",
+      "notReady": "It is not ready yet: a step in the database is missing.",
+      "failed": "That did not work. Try again."
+    },
+    "note": {
+      "at": "{time}: {what}",
+      "due": "Today: {what}",
+      "call": "Talk today with: {what}",
+      "moneyBoth": "Yesterday {income} came in and {expense} went out.",
+      "moneyIn": "Yesterday {income} came in.",
+      "moneyOut": "Yesterday {expense} went out.",
+      "weekSame": "The week closed with {income}, the same as the one before.",
+      "weekUp": "The week closed with {income}, {percent}% above the one before.",
+      "weekDown": "The week closed with {income}, {percent}% below the one before.",
+      "postOn": "Your post goes out on {platform}",
+      "made": {
+        "said": "In the month that ended ({month}) you made: {what}.",
+        "documents": {
+          "one": "{count} document",
+          "other": "{count} documents"
+        },
+        "slides": {
+          "one": "{count} presentation",
+          "other": "{count} presentations"
+        },
+        "images": {
+          "one": "{count} picture",
+          "other": "{count} pictures"
+        },
+        "posts": {
+          "one": "{count} set of posts",
+          "other": "{count} sets of posts"
+        },
+        "sites": {
+          "one": "{count} website",
+          "other": "{count} websites"
+        }
+      },
+      "more": {
+        "one": "And {count} more today",
+        "other": "And {count} more today"
+      },
+      "comments": {
+        "one": "{count} customer comment is waiting",
+        "other": "{count} customer comments are waiting"
+      },
+      "posts": {
+        "one": "{count} post is waiting for your approval",
+        "other": "{count} posts are waiting for your approval"
+      },
+      "forms": {
+        "one": "{count} message came yesterday from your site",
+        "other": "{count} messages came yesterday from your site"
+      },
+      "idea": {
+        "one": "Tomorrow: {day}. A post, or your hours for that day?",
+        "other": "In {count} days: {day}. A post, or your hours for that day?"
+      },
+      "bookings": {
+        "one": "{count} booking is waiting for an answer",
+        "other": "{count} bookings are waiting for an answer"
+      },
+      "comes": "Coming: {who}"
+    }
+  },
+  "waiting": {
+    "title": "Approvals waiting",
+    "why": "Everything that stopped to ask you, in one place. Nothing goes out without you.",
+    "none": "Nothing is waiting for your yes.",
+    "kind": {
+      "run": "Automation",
+      "post": "Post",
+      "comment": "Customer comment",
+      "booking": "Booking"
+    },
+    "then": "After your yes: {what}",
+    "until": "If you do not answer by {when}, it is cancelled with no further charge.",
+    "rings": "At its hour it reminds you, and you post it yourself.",
+    "yes": {
+      "run": "Yes, go on",
+      "post": "Approve",
+      "comment": "Done",
+      "booking": "Yes, I expect you"
+    },
+    "open": "Open it",
+    "said": {
+      "run": "Done. The result is in Automations.",
+      "post": "Approved. It will remind you at its hour.",
+      "comment": "Marked as done.",
+      "runFailed": "It stopped halfway. The reason is in Automations.",
+      "booking": "The answer shows on their page, and went out by email if they left one."
+    },
+    "gone": "It is not waiting any more.",
+    "failed": "That did not work. It is still waiting: try again.",
+    "number": "{count, plural, one {# is waiting for your yes} other {# are waiting for your yes}}",
+    "no": {
+      "run": "No, cancel it",
+      "booking": "No, it cannot be done"
+    },
+    "declined": {
+      "run": "Cancelled. Nothing was sent.",
+      "booking": "You said no. They see it on their page."
+    }
+  },
+  "cardDesk": {
+    "card": {
+      "ask": "Ask us",
+      "askWhy": "An AI answers automatically, from what we have written here.",
+      "askExample": "Are you open on Sunday?",
+      "askSend": "Ask",
+      "unknown": "We have not written that down. Ask us directly.",
+      "askShop": "It cannot answer right now. Ask us directly.",
+      "slow": "You have asked many questions at once. Try again in a while, or ask us directly.",
+      "callUs": "Call:",
+      "book": "Book",
+      "bookWhy": "You send a request and we answer. It holds only once we confirm it.",
+      "day": "Day",
+      "hour": "Time",
+      "pick": "Choose",
+      "closedDay": "Closed that day",
+      "people": "How many people",
+      "name": "Your name",
+      "contact": "Phone or email",
+      "contactWhy": "Only to answer you. It is erased 90 days later.",
+      "note": "Anything we should know? (optional)",
+      "bookSend": "Send the request",
+      "wrong": {
+        "name": "Write your name.",
+        "contact": "Write a phone number or an email that you read.",
+        "day": "Choose a day from today on.",
+        "closed": "We are closed that day. Choose another.",
+        "hour": "We are closed at that time. Choose another.",
+        "people": "Write how many people you will be.",
+        "slow": "You have sent many at once. Try again in a while, or call us.",
+        "failed": "It was not sent. What you wrote is still here: try again, or call us."
+      }
+    },
+    "request": {
+      "state": {
+        "waiting": "Your request was sent",
+        "yes": "Confirmed. We are expecting you",
+        "no": "We cannot at that time"
+      },
+      "why": {
+        "waiting": "It is not confirmed yet. The answer will show here: keep this page open or save its address.",
+        "yes": "If something changes, call us.",
+        "no": "You can send another request, or call us."
+      },
+      "back": "To the page of {name}",
+      "madeWith": "Made with Ionexa",
+      "people": "{count, plural, one {# person} other {# people}}"
+    },
+    "own": {
+      "title": "Bookings and questions",
+      "why": "What somebody who opens your card can do. Off until you turn it on.",
+      "bookings": "Let them ask for a booking",
+      "people": "Ask how many people",
+      "answers": "Answer questions, from what you have written here",
+      "daily": "Up to how many a day",
+      "price": "Each answer takes about {credits} credits from you, so up to {most} a day.",
+      "noCard": "Publish your card first, so that somebody can find them.",
+      "list": "Who wants to come",
+      "reply": "A few words with the answer (optional)",
+      "yes": "Yes, I expect you",
+      "no": "No, it cannot be done",
+      "status": {
+        "yes": "You said yes",
+        "no": "You said no"
+      },
+      "mailed": "The answer went out by email, and shows on their page.",
+      "call": "The answer shows on their page. No email went out: call them too. ({who})",
+      "remove": "Delete the booking: {who}",
+      "unknown": "They asked, and you have not written it",
+      "write": "Write the answer",
+      "leave": "Leave it: {question}",
+      "first": "Write something about your business first.",
+      "failed": "That did not work. Try again.",
+      "notReady": "It is not ready yet: a step in the database is missing.",
+      "count": "{count, plural, one {# person} other {# people}}"
+    },
+    "bell": {
+      "booking": "Asks for a booking: {who}"
+    },
+    "mail": {
+      "yes": "{name}: confirmed, {when}",
+      "no": "{name}: we cannot, {when}",
+      "see": "Your request:",
+      "why": "You receive this because a booking was asked for with this address. If it was not you, ignore it."
+    },
+    "people": {
+      "one": "{count} person",
+      "other": "{count} people"
     }
   }
 }

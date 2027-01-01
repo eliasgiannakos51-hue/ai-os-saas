@@ -15,6 +15,7 @@ import type { ImageGate } from "@/lib/images/image-access";
 const designEditPrice = (gate: ImageGate) => designCredits(gate.plan, gate.packPriceEur);
 import { IMAGE_VARIANTS, MAX_IMAGE_INSTRUCTION_CHARS, checkImageText, readVariants } from "@/lib/images/image-studio";
 import { workSignal } from "@/lib/work/stop";
+import { notAllowed } from "@/lib/safety/content-check";
 
 export const dynamic = "force-dynamic";
 // One picture, bounded by IMAGE_CALL_TIMEOUT_MS.
@@ -53,6 +54,9 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
   if (gate instanceof NextResponse) return gate;
   // A Stop, told apart from a closed page (src/lib/work/stop.ts).
   const work = await workSignal(request, user);
+  // What is not made is said before anything is held or paid (lib/safety/content-check.ts).
+  const no = await notAllowed(user, gate.plan, "image", verdict.text, work);
+  if (no) return no;
 
   // Held from the claim until remake() takes the row over (it lets go of
   // both in its own `finally` and failure paths), so a throw in between

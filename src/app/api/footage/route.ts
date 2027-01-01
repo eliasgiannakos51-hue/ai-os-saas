@@ -12,6 +12,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { resolveLanguage } from "@/lib/text/resolve-language";
 import { SUPPORTED_LOCALES } from "@/i18n/constants";
 import { workSignal } from "@/lib/work/stop";
+import { notAllowed } from "@/lib/safety/content-check";
 
 export const dynamic = "force-dynamic";
 // The writing, and then the drafts: a few pictures at a time.
@@ -71,6 +72,9 @@ export async function POST(request: Request) {
   const photos = film ? [] : await readReferences(body.photos, MAX_OWN_PHOTOS);
   if (photos === null) return refuse("unreadable_picture", 400);
   const work = await workSignal(request, user);
+  // What is not made is said before anything is held or paid (lib/safety/content-check.ts).
+  const no = await notAllowed(user, gate.plan, film ? "film" : "video", said, work);
+  if (no) return no;
   const kept: string[] = [];
   try {
     // ASKED FIRST: without the table there is nowhere to keep it, and nothing is charged for what would be lost.

@@ -15,6 +15,7 @@ import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
 import { DocumentPdfButton } from "@/components/documents/document-pdf-button";
 import { DocumentPage, type PickedPart } from "@/components/documents/document-page";
 import { useHandSave } from "@/components/shell/use-hand-save";
+import { ClientLinkMenu } from "@/components/client-link/client-link-menu";
 import { VersionsMenu } from "@/components/shell/versions-menu";
 import { TranslateButton } from "@/components/translate/translate-button";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
@@ -29,6 +30,7 @@ import {
   blockText,
   blocksToHtml,
   docEditEstimateInputChars,
+  sectionsOf,
   docEstimateInputChars,
   type DocKind,
 } from "@/lib/documents/writer";
@@ -54,6 +56,7 @@ export function DocumentsShell({
   translate = false,
   initialText,
   stage = false,
+  client = false,
 }: {
   initialOpenId?: string | null;
   docs: WrittenDocRow[];
@@ -63,6 +66,8 @@ export function DocumentsShell({
   initialText?: string;
   /** The switch "document-stage": the approved page (components/documents/document-page.tsx). */
   stage?: boolean;
+  /** «Στον πελάτη» (the switch "client-link", components/client-link/client-link-menu.tsx). */
+  client?: boolean;
 }) {
   const t = useTranslations("dashboard.documents.writer");
   const tPage = useTranslations("dashboard.documents.page");
@@ -264,8 +269,8 @@ export function DocumentsShell({
     }
   }
 
-  async function change(instruction: string) {
-    if (running || !open) return;
+  async function change(instruction: string, at: PickedPart | null = part): Promise<boolean> {
+    if (running || !open) return false;
     say("user", instruction);
     setRunning(true);
     const controller = new WorkController();
@@ -274,33 +279,35 @@ export function DocumentsShell({
       // The model is shown the stored document: what was typed goes there first.
       if (stage && !(await saveNow())) {
         say("tool", tPage("notSaved"));
-        return;
+        return false;
       }
       const response = await fetch(`/api/documents/${open.id}/edit`, {
         method: "POST",
         headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
-        body: JSON.stringify({ instruction: instruction.slice(0, MAX_DOC_INSTRUCTION_CHARS), ...(stage && part ? { from: part.from, to: part.to } : box === null ? {} : { blockIndex: box }) }),
+        body: JSON.stringify({ instruction: instruction.slice(0, MAX_DOC_INSTRUCTION_CHARS), ...(stage && at ? { from: at.from, to: at.to } : box === null ? {} : { blockIndex: box }) }),
       });
       const body = await response.json().catch(() => null);
       if (!response.ok || !body?.ok) {
         say("tool", refusal(String(body?.code ?? "")));
-        return;
+        return false;
       }
       const changed: Open = { id: open.id, title: String(body.title), blocks: body.blocks as PdfBlock[] };
-      say("tool", stage && part ? tPage("partChanged", { name: part.name || tPage("start") }) : box === null ? t("changed") : t("blockChanged", { n: box + 1 }), changed);
+      say("tool", stage && at ? tPage("partChanged", { name: at.name || tPage("start") }) : box === null ? t("changed") : t("blockChanged", { n: box + 1 }), changed);
       if (stage) {
         newest.current.set(changed.id, changed);
         // The same part stays picked, as long as it now is.
-        if (part) setPart({ ...part, to: part.to + changed.blocks.length - open.blocks.length });
+        if (at) setPart({ ...at, to: at.to + changed.blocks.length - open.blocks.length });
         setRevision((v) => v + 1);
       }
       // The same box stays chosen: the next words are usually about it.
       setOpenDoc(changed);
       setPane("doc");
       router.refresh();
+      return true;
     } catch {
       say("tool", controller.signal.aborted ? tSteps("stopped") : t("errors.failed"));
+      return false;
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
       setRunning(false);
@@ -376,6 +383,7 @@ export function DocumentsShell({
               )}
               <DocumentPdfButton documentId={open.id} before={stage ? saveNow : undefined} />
               {translate && <TranslateButton kind="document" id={open.id} actionClassName={ACTION} openHref={(id) => `/dashboard/documents/${id}`} />}
+              {client && <ClientLinkMenu kind="document" id={open.id} before={stage ? saveNow : undefined} credits={editEstimate.credits} disabled={running} onUse={(c) => change(c.body, sectionsOf(open.blocks).find((s) => c.part !== "" && (c.partName ? s.name === c.partName : s.from === Number(c.part))) ?? null)} />}
               {stage && (
                 <VersionsMenu
                   tool="document"

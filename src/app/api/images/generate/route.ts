@@ -19,6 +19,7 @@ import {
   variantPrompt,
   type ImageVariant,
 } from "@/lib/images/image-studio";
+import { notAllowed } from "@/lib/safety/content-check";
 
 export const dynamic = "force-dynamic";
 // Four calls side by side, each bounded by IMAGE_CALL_TIMEOUT_MS.
@@ -62,6 +63,9 @@ export async function POST(request: Request) {
   if (gate instanceof NextResponse) return gate;
   // A Stop, told apart from a closed page (src/lib/work/stop.ts).
   const work = await workSignal(request, user);
+  // What is not made is said before anything is held or paid (lib/safety/content-check.ts).
+  const no = await notAllowed(user, gate.plan, "image", description, work);
+  if (no) return no;
   const spend = await spendingAllowed(user, gate, "image_generate", fingerprintRequest(description, aspect));
   if (spend instanceof NextResponse) return spend;
   const { plan, prices } = gate;

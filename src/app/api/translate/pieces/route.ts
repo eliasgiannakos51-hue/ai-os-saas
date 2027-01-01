@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { businessWords } from "@/lib/business/store";
 import { anyProviderConfigured } from "@/lib/ai/providers/registry";
 import { chargedStep } from "@/lib/billing/charged-step";
 import { isSupportedTargetLocale } from "@/lib/documents/translation";
@@ -51,17 +52,19 @@ export async function POST(request: Request) {
   const title = (typeof body!.title === "string" ? body!.title.replace(/\s+/g, " ").trim() : "").slice(0, 200) || pieces[0].text.replace(/<\/?\d+>/g, "").slice(0, 60);
 
   try {
+    // The words their customers already see elsewhere (lib/business/other-languages.ts), so that one dish has one name.
+    const known = await businessWords(supabase, user.id, target, pieces.map((p) => p.text).join("\n"));
     const step = await chargedStep<Answers>({
       user,
       action: "documentTranslate",
       feature: "text_translate",
       model: TRANSLATE_MODEL,
-      inputChars: markedInputChars(pieces, target, style, glossary),
+      inputChars: markedInputChars(pieces, target, style, glossary) + known.length,
       fingerprint: `${target}:${pieces.length}:${pieces[0].text}:${pieces[pieces.length - 1].text}`,
       route: "/api/translate/pieces",
       metadata: { from, target, kind, pieces: pieces.length, style },
       run: async (costs) => {
-        const out = await translateMarkedPieces({ pieces, target, style, glossary, costs, userId: user.id, signal: work });
+        const out = await translateMarkedPieces({ pieces, target, style, glossary, known, costs, userId: user.id, signal: work });
         if (!out.ok) return { ok: false, kind: out.kind, detail: out.detail };
         return out.unanswered >= pieces.length ? { ok: false, kind: "unusable", detail: "no piece came back" } : { ok: true, value: out.value };
       },

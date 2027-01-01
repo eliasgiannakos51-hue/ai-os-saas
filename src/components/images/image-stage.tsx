@@ -1,5 +1,6 @@
 "use client";
 
+import { useNotAllowed } from "@/components/safety/use-not-allowed";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -8,8 +9,10 @@ import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 import { LargeActionConfirm } from "@/components/credits/cost-estimate";
 import { useCredits } from "@/components/credits/credits-context";
 import { PhotoRetouch, type PhotoRetouchHandle } from "@/components/images/photo-retouch";
-import { PictureView, loadPicture, withLayers, type PictureViewHandle } from "@/components/images/picture-view";
+import { PictureView, withLayers, type PictureViewHandle } from "@/components/images/picture-view";
+import { loadPicture } from "@/lib/images/load-picture";
 import { QrMaker } from "@/components/images/qr-maker";
+import { ClientLinkMenu } from "@/components/client-link/client-link-menu";
 import { PanelGroup, PanelPrice } from "@/components/shell/editor-shell";
 import { FieldCost, useEditorShell } from "@/components/shell/editor-shell-context";
 import { MoreMenu } from "@/components/shell/more-menu";
@@ -62,7 +65,7 @@ async function small(file: File): Promise<string> {
   }
 }
 
-export function ImageStage({ initialImages, initialOpenId = null, prices, designPrice, initialText }: { initialImages: ShownImage[]; initialOpenId?: string | null; prices: PicturePrices; designPrice: number; initialText?: string }) {
+export function ImageStage({ initialImages, initialOpenId = null, prices, designPrice, initialText, client = false }: { initialImages: ShownImage[]; initialOpenId?: string | null; prices: PicturePrices; designPrice: number; initialText?: string; /** «Στον πελάτη» is open to them (the switch "client-link"). */ client?: boolean }) {
   const t = useTranslations("dashboard.images.stage");
   const tOld = useTranslations("dashboard.images");
   const tSteps = useTranslations("aiSteps");
@@ -142,6 +145,7 @@ export function ImageStage({ initialImages, initialOpenId = null, prices, design
     return () => { live = false; };
   }, [logoUrl]);
 
+  const notAllowed = useNotAllowed();
   function refusal(code: string, limit?: number): string {
     switch (code) {
       case "too_short": return tOld("errors.tooShort");
@@ -174,7 +178,7 @@ export function ImageStage({ initialImages, initialOpenId = null, prices, design
       const data = (await response.json().catch(() => null)) as Record<string, unknown> | null;
       void refreshCredits();
       if (response.ok && data?.ok) return data;
-      say("tool", refusal(String(data?.code ?? ""), typeof data?.limit === "number" ? data.limit : undefined));
+      say("tool", notAllowed(data) ?? refusal(String(data?.code ?? ""), typeof data?.limit === "number" ? data.limit : undefined));
       return null;
     } catch {
       say("tool", controller.signal.aborted ? tSteps("stopped") : tOld("errors.offline"));
@@ -211,20 +215,21 @@ export function ImageStage({ initialImages, initialOpenId = null, prices, design
     say("tool", tOld("design.made", { made: Number(data.made ?? 0) }), image.id);
     router.refresh();
   }
-  async function change(what: "words" | "area" | "background" | "cutout", instruction: string) {
-    if (!shown || !main) return;
+  async function change(what: "words" | "area" | "background" | "cutout", instruction: string, one: Variant | null = main): Promise<boolean> {
+    if (!shown || !one) return false;
     const mask = what === "area" ? (view.current?.mask() ?? null) : null;
-    if (what === "area" && !mask) return addToast(t("paintFirst"), "error");
+    if (what === "area" && !mask) { addToast(t("paintFirst"), "error"); return false; }
     if (instruction) say("user", instruction);
-    const n = main.index + 1;
+    const n = one.index + 1;
     const data = design
-      ? await call(`/api/images/${shown.id}/edit`, { variant: main.index, instruction }, { what: "change", n })
-      : await call(`/api/images/${shown.id}/change`, { variant: main.index, what, instruction, quality, ...(mask ? { mask } : {}) }, { what: "change", n });
-    if (!data) return;
+      ? await call(`/api/images/${shown.id}/edit`, { variant: one.index, instruction }, { what: "change", n })
+      : await call(`/api/images/${shown.id}/change`, { variant: one.index, what, instruction, quality, ...(mask ? { mask } : {}) }, { what: "change", n });
+    if (!data) return false;
     place(data.image as ShownImage);
-    setChosen(main.index);
+    setChosen(one.index);
     view.current?.clear();
     say("tool", what === "cutout" ? t("cutDone", { n }) : what === "area" ? t("areaDone", { n }) : tOld("changed", { n }), shown.id);
+    return true;
   }
   async function larger(what: "final" | "upscale", at: PictureSize) {
     if (!shown || !main) return;
@@ -514,6 +519,8 @@ export function ImageStage({ initialImages, initialOpenId = null, prices, design
                 ? { label: t("downloadSize", { size }), icon: <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />, onClick: () => void download(shown.id, main, true, size), disabled: busy !== null }
                 : { label: finalPrice === null ? t("finalNot", { size }) : t("final", { size, price: creditsText(finalPrice) }), busy: busy?.what === "final", disabled: busy !== null || finalPrice === null, onClick: () => withConfirm(finalPrice ?? 0, () => void larger("final", size)) },
             actions: (
+              <>
+              {client && <ClientLinkMenu kind="image" id={shown.id} credits={design ? Math.ceil(designPrice / 2) : changePrice} canChange={design || changePrice !== null} disabled={busy !== null} onUse={(c) => change("words", c.body, c.part === "" ? main : (shown.variants.find((v) => String(v.index) === c.part) ?? main))} />}
               <MoreMenu
                 label={t("sendTo")}
                 backLabel={tShell("editor.more")}
@@ -526,6 +533,7 @@ export function ImageStage({ initialImages, initialOpenId = null, prices, design
                   { id: "delete", label: tOld("delete"), icon: <Trash2 className="h-4 w-4" aria-hidden="true" />, onSelect: () => { if (window.confirm(tOld("deleteConfirm"))) void removeImage(shown.id); }, testId: "image-delete" },
                 ]}
               />
+              </>
             ),
             panel: settings,
             body: (

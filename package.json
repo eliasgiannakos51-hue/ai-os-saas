@@ -21,6 +21,7 @@
     "test:mutation": "node scripts/tests/run-mutations.mjs",
     "limits": "node scripts/apply-function-limits.mjs",
     "test:db": "node scripts/db/run-dbtests.mjs",
+    "quality:content": "node scripts/quality/content-check.mjs",
     "db:pending": "node scripts/db/pending-migrations.mjs",
     "db:backup": "node scripts/db/backup.mjs",
     "db:grants": "node scripts/db/role-grants.mjs",

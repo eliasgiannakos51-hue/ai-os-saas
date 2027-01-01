@@ -26,7 +26,7 @@ export function slugOf(name: string): string {
 }
 
 /** The logo inside the page itself, small: a signed address would carry the account's own number to every stranger, and would stop opening while the page is still on a screen. */
-async function smallLogo(userId: string): Promise<string | null> {
+export async function smallLogo(userId: string): Promise<string | null> {
   const { data } = await createAdminClient().storage.from(IMAGE_BUCKET).download(logoPath(userId));
   if (!data) return null;
   const small = await sharp(Buffer.from(await data.arrayBuffer()), { limitInputPixels: 50_000_000 }).resize({ width: 240, height: 240, fit: "inside", withoutEnlargement: true }).webp({ quality: 88 }).toBuffer();

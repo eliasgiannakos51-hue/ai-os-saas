@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations, useLocale } from "next-intl";
-import { Search, Plus, Zap } from "lucide-react";
+import { LifeBuoy, Search, Plus, Zap } from "lucide-react";
 import { CREATE_NAV_ITEM, OVERVIEW_NAV_ITEM } from "@/lib/modules";
 import { MenuButton } from "@/components/dashboard/menu-button";
 import { NotificationBell } from "@/components/dashboard/notification-bell";
+import { ReportProblem } from "@/components/reports/report-problem";
 import { LogoutButton } from "@/components/logout-button";
 import { Logo } from "@/components/logo";
 import { useCommandPalette } from "@/components/dashboard/command-palette-context";
@@ -16,13 +17,13 @@ import { LowCreditsBanner } from "@/components/credits/low-credits-banner";
 import { LanguageSelector } from "@/components/i18n/language-selector";
 import { formatNumber } from "@/lib/format-number";
 
-export function TopNav({ email }: { email: string }) {
+export function TopNav({ email, help = false }: { email: string; /** «Πρόβλημα;» in the account menu (the switch "help-desk"). */ help?: boolean }) {
   const router = useRouter();
   const t = useTranslations("common");
   const locale = useLocale();
   const { setOpen: setCommandPaletteOpen } = useCommandPalette();
   const { credits, isAdmin, returns } = useCredits();
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false), [problem, setProblem] = useState(false);
 
   function openCreate() {
     router.push(CREATE_NAV_ITEM.href);
@@ -30,7 +31,9 @@ export function TopNav({ email }: { email: string }) {
 
   const initial = (email?.[0] ?? "?").toUpperCase();
 
+  const closeProblem = useCallback(() => setProblem(false), []);
   return (
+    <>
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur-md sm:px-6">
       <MenuButton />
 
@@ -175,6 +178,7 @@ export function TopNav({ email }: { email: string }) {
           {userMenuOpen && (
             <div className="absolute end-0 top-11 w-56 surface-tight">
               <p className="break-words text-xs text-muted">{email}</p>
+              {help && <button type="button" data-testid="problem" onClick={() => { setUserMenuOpen(false); setProblem(true); }} className="btn-quiet mt-3 w-full justify-start"><LifeBuoy className="h-4 w-4" aria-hidden="true" />{t("problem")}</button>}
               <div className="mt-3">
                 <LogoutButton />
               </div>
@@ -183,5 +187,7 @@ export function TopNav({ email }: { email: string }) {
         </div>
       </div>
     </header>
+    {problem && <ReportProblem onClose={closeProblem} />}
+    </>
   );
 }

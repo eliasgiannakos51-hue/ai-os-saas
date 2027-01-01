@@ -41,6 +41,10 @@ export function CookieConsentBanner() {
   }
 
   return (
+    <>
+    {/* Room at the end of the page, as tall as the bar: without it the last links of every public
+        page (the footer, «Αναφορά») lay under it and could not be pressed until it was accepted. */}
+    <div aria-hidden="true" data-testid="cookie-room" className="h-36 sm:h-20" />
     <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-panel/95 backdrop-blur-md">
       <div className="mx-auto max-w-5xl px-4 py-3 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -139,5 +143,6 @@ export function CookieConsentBanner() {
         </div>
       </div>
     </div>
+    </>
   );
 }

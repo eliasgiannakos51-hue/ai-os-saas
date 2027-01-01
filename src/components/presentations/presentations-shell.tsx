@@ -16,6 +16,7 @@ import { SlidesStage } from "@/components/presentations/slides-stage";
 import { PresentMode } from "@/components/presentations/present-mode";
 import { useEditorShell } from "@/components/shell/editor-shell-context";
 import { useHandSave } from "@/components/shell/use-hand-save";
+import { ClientLinkMenu } from "@/components/client-link/client-link-menu";
 import { VersionsMenu } from "@/components/shell/versions-menu";
 import { sameDeck } from "@/lib/presentations/by-hand";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
@@ -90,6 +91,7 @@ export function PresentationsShell({
   unsplashConfigured,
   chartsFromFile = false,
   stage = false,
+  client = false,
 }: {
   initialDescription?: string;
   /** A table that is already in Analyze, sent here to be charted. */
@@ -104,6 +106,8 @@ export function PresentationsShell({
   chartsFromFile?: boolean;
   /** The switch "slides-stage": the approved screen (components/presentations/slides-stage.tsx). */
   stage?: boolean;
+  /** «Στον πελάτη» (the switch "client-link", components/client-link/client-link-menu.tsx). */
+  client?: boolean;
 }) {
   const wide = useEditorShell();
   const chartSource = useChartSource();
@@ -376,12 +380,12 @@ export function PresentationsShell({
     }
   }
 
-  async function change(instruction: string) {
-    if (running || !open?.id) return;
+  async function change(instruction: string, at: number | null = box): Promise<boolean> {
+    if (running || !open?.id) return false;
     say("user", instruction);
     if (instruction.trim().length < MIN_INSTRUCTION_CHARS) {
       say("tool", t("errors.tooShort"));
-      return;
+      return false;
     }
     setRunning(true);
     // STOP REACHES A CHANGE TOO (found 2026-10-08 by
@@ -394,32 +398,34 @@ export function PresentationsShell({
       // The change is made to the deck the account has: what was done by hand goes there first.
       if (stage && !(await saveNow())) {
         say("tool", t("stage.notSaved"));
-        return;
+        return false;
       }
       const response = await fetch(`/api/presentations/${open.id}/edit`, {
         method: "POST",
         headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
-        body: JSON.stringify({ instruction: instruction.slice(0, MAX_INSTRUCTION_CHARS), ...(box === null ? {} : { slideIndex: box }) }),
+        body: JSON.stringify({ instruction: instruction.slice(0, MAX_INSTRUCTION_CHARS), ...(at === null ? {} : { slideIndex: at }) }),
       });
       const body = await response.json().catch(() => null);
       if (!response.ok) {
         say("tool", refusal(String(body?.error ?? ""), MAX_INSTRUCTION_CHARS));
-        return;
+        return false;
       }
       const changed: Open = { id: String(body.id), deck: body.deck as Deck };
-      say("tool", box === null ? tShell("slides.changed") : tShell("box.slideChanged", { n: box + 1 }), changed);
+      say("tool", at === null ? tShell("slides.changed") : tShell("box.slideChanged", { n: at + 1 }), changed);
       // The same slide stays chosen: the next words are usually about it.
       if (stage && changed.id) {
         setBefore((list) => [...list.slice(-(MOST_UNDO - 1)), open.deck]);
         newest.current.set(changed.id, changed.deck);
-        setAt((v) => Math.min(v, changed.deck.slides.length - 1));
+        setAt((v) => Math.min(at ?? v, changed.deck.slides.length - 1));
       }
       setOpenDeck(changed);
       setPane("deck");
       router.refresh();
+      return true;
     } catch {
       say("tool", controller.signal.aborted ? tSteps("stopped") : t("errors.failed"));
+      return false;
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
       setRunning(false);
@@ -485,6 +491,7 @@ export function PresentationsShell({
           primary: stage && wide ? { label: t("stage.present"), icon: <Play className="h-4 w-4" aria-hidden="true" />, onClick: () => setPresenting(true) } : undefined,
           actions: open.id ? (
             <>
+              {client && open.id && <ClientLinkMenu kind="slides" id={open.id} before={stage ? saveNow : undefined} credits={editEstimate.credits} disabled={running} onUse={(c) => change(c.body, c.part === "" || Number(c.part) >= open.deck.slides.length ? null : Number(c.part))} />}
               {stage && (
                 <VersionsMenu
                   tool="slides"

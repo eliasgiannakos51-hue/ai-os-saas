@@ -633,6 +633,14 @@ export const HELP_TIPS: HelpTip[] = [
     keyPrefix: "help.usage",
     corrects: "that getting credits back refunds money, or takes away what was made",
   },
+  {
+    // What waits for a yes (2027-01-01), behind "waiting-list".
+    id: "waiting",
+    file: "src/app/dashboard/waiting/page.tsx",
+    route: "src/app/dashboard/waiting/page.tsx",
+    keyPrefix: "help.waiting",
+    corrects: "that an approved post is published by Ionexa, or that something is decided without them",
+  },
 ];
 
 export type HelpTipPart = "is" | "does" | "doesNot";

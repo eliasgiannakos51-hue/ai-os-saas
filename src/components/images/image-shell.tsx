@@ -1,5 +1,6 @@
 "use client";
 
+import { useNotAllowed } from "@/components/safety/use-not-allowed";
 import { QrMaker } from "@/components/images/qr-maker";
 import { PhotoRetouch, type PhotoRetouchHandle } from "@/components/images/photo-retouch";
 import { useEffect, useRef, useState } from "react";
@@ -199,6 +200,7 @@ export function ImageShell({
   }
 
   /** A route's refusal, in words. */
+  const notAllowed = useNotAllowed();
   function refusal(code: string, limit?: number): string {
     switch (code) {
       case "too_short":
@@ -264,7 +266,7 @@ export function ImageShell({
       const data = (await response.json().catch(() => null)) as Record<string, unknown> | null;
       void refreshCredits();
       if (!response.ok || !data?.ok) {
-        say("tool", refusal(String(data?.code ?? ""), typeof data?.limit === "number" ? data.limit : undefined));
+        say("tool", notAllowed(data) ?? refusal(String(data?.code ?? ""), typeof data?.limit === "number" ? data.limit : undefined));
         return null;
       }
       return data;

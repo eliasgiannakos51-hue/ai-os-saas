@@ -1,8 +1,8 @@
 # The first run — en
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **690 strings**. The whole product is 8910, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **708 strings**. The whole product is 9204, which is why this file exists.
 
-**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 403 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 29 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 405 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -167,7 +167,7 @@ That looks like a question. Should I answer it, or record it?
 
 Describe anything — a product idea, a trade, feedback from a user, a metric — and it lands in the right module automatically.
 
-## Tier 2 — The labels — skim these (403)
+## Tier 2 — The labels — skim these (405)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1224,6 +1224,11 @@ navigate
 
 select
 
+**`common.problem`**
+
+
+A problem?
+
 **`common.search`**
 
 
@@ -1989,6 +1994,11 @@ Video ideas
 
 Voice
 
+**`sidebar.items.waiting`**
+
+
+Approvals waiting
+
 **`sidebar.items.websiteBuilder`**
 
 
@@ -2196,7 +2206,7 @@ See credit history
 
 Try again
 
-## Tier 3 — Further in — only if you have time (258)
+## Tier 3 — Further in — only if you have time (274)
 
 _Reachable from these screens but deeper in: shared components, error states, things that may never appear. Listed so nothing is hidden, not because it is the best use of an hour._
 
@@ -2663,6 +2673,86 @@ Not now
 
 
 Show me how
+
+**`reports.problem.close`**
+
+
+Close
+
+**`reports.problem.errors.failed`**
+
+
+It was not sent. What you wrote is still here: try again.
+
+**`reports.problem.errors.many`**
+
+
+You have sent many at once. Try again in a while.
+
+**`reports.problem.errors.notReady`**
+
+
+It is not ready yet. Write to us from the Contact page.
+
+**`reports.problem.errors.picture`**
+
+
+This screenshot cannot be read. Try a JPG or a PNG.
+
+**`reports.problem.errors.short`**
+
+
+Write a few more words, so we can find it.
+
+**`reports.problem.picture`**
+
+
+The screenshot that will be sent
+
+**`reports.problem.pictureAdd`**
+
+
+Add a screenshot
+
+**`reports.problem.pictureOff`**
+
+
+Take the screenshot off
+
+**`reports.problem.send`**
+
+
+Send it
+
+**`reports.problem.sent`**
+
+
+Sent. A person will answer you.
+
+**`reports.problem.title`**
+
+
+A problem?
+
+**`reports.problem.what`**
+
+
+What you see here is sent, with the page {page} and your browser.
+
+**`reports.problem.why`**
+
+
+Write what you wanted to do and what happened. A person reads it, and the answer comes to your bell and your email.
+
+**`reports.problem.words`**
+
+
+What happened?
+
+**`waiting.number`**
+
+
+{count, plural, one {# is waiting for your yes} other {# are waiting for your yes}}
 
 ### first result
 

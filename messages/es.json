@@ -100,7 +100,8 @@
       "accept": "Aceptar",
       "reject": "Descartar"
     },
-    "betaExpiry": "Tu acceso beta caduca en {days, plural, one {# día} other {# días}}. <link>Mejora tu plan para conservar el acceso completo</link>."
+    "betaExpiry": "Tu acceso beta caduca en {days, plural, one {# día} other {# días}}. <link>Mejora tu plan para conservar el acceso completo</link>.",
+    "problem": "¿Un problema?"
   },
   "sidebar": {
     "groups": {
@@ -243,7 +244,8 @@
       "translations": "Traducciones",
       "sheets": "Hojas",
       "business": "Mi negocio",
-      "usage": "En qué se fueron los créditos"
+      "usage": "En qué se fueron los créditos",
+      "waiting": "Aprobaciones pendientes"
     },
     "hints": {
       "chat": "Pregunta lo que sea — sin vínculo a ningún módulo.",
@@ -313,7 +315,8 @@
       "payments": "Acepta pagos de tus clientes. Conecta, crea productos, cobra.",
       "pilot": "Controla tu dispositivo con lenguaje natural — dile a IOWork qué hacer.",
       "business": "El nombre, los precios, el horario y los colores de tu negocio, una vez para todas las herramientas, y una tarjeta para tus clientes.",
-      "usage": "Lo que ha gastado cada herramienta este mes, cada cargo y lo que ha vuelto."
+      "usage": "Lo que ha gastado cada herramienta este mes, cada cargo y lo que ha vuelto.",
+      "waiting": "Automatizaciones, publicaciones y comentarios que esperan tu respuesta."
     },
     "closeMenu": "Cerrar el menú",
     "rail": {
@@ -8975,6 +8978,11 @@
       "is": "En qué se fue cada crédito este mes.",
       "does": "Muestra lo que gastó cada herramienta, cada día y cada cargo. Durante diez minutos puedes recuperar los créditos de algo que no te sirve.",
       "doesNot": "No devuelve dinero ni borra lo que se ha creado. Hay un límite mensual, una décima parte de los créditos de tu plan."
+    },
+    "waiting": {
+      "is": "Todo lo que se ha detenido para preguntarte.",
+      "does": "Reúne las automatizaciones que esperan aprobación, las publicaciones con hora y sin aprobar, y los comentarios de tus clientes.",
+      "doesNot": "No decide por ti. Una publicación aprobada no se publica sola: te avisa a su hora."
     }
   },
   "helpCentre": {
@@ -10562,7 +10570,7 @@
       "costs": "Costes",
       "revenue": "Ingresos",
       "flags": "Interruptores",
-      "reports": "Informes",
+      "reports": "Avisos",
       "auditLog": "Registro",
       "payments": "Pagos"
     },
@@ -11173,7 +11181,8 @@
       "closed": "Cerrado",
       "alsoClosed": "También cerrado el: {days}",
       "faq": "Preguntas frecuentes",
-      "madeWith": "Hecha con Ionexa"
+      "madeWith": "Hecha con Ionexa",
+      "translated": "Esto es una traducción. Si tienes alergia, pregunta al personal."
     },
     "fail": {
       "credits": "No hay créditos suficientes para leerlo. Puedes escribirlo a mano.",
@@ -11186,7 +11195,8 @@
       "name": "Escribe primero el nombre del negocio.",
       "nothing": "Ahí no he encontrado nada sobre un negocio.",
       "logo": "Esa imagen no se abre. Prueba con PNG o JPG.",
-      "other": "Algo ha ido mal. Lo que ves aquí sigue aquí."
+      "other": "Algo ha ido mal. Lo que ves aquí sigue aquí.",
+      "prices": "Escribe primero tus precios."
     },
     "day": {
       "says": "{count, plural, one {Mañana} other {En # días}}: {day}, {date}.",
@@ -11224,6 +11234,396 @@
     "check": {
       "says": "{name}: aquí {was}, en tu perfil {now}",
       "title": "Antes de publicarlo"
+    },
+    "languages": {
+      "title": "En otros idiomas",
+      "why": "Quien abre tu tarjeta la lee en el idioma de su móvil. Los precios son iguales en todas partes y, si cambias algo aquí, ves qué falta.",
+      "missing": "{count, plural, one {# frase sin traducción} other {# frases sin traducción}}",
+      "whole": "Todo está traducido.",
+      "translate": "Traducir lo que falta · {credits, plural, one {cerca de # crédito} other {cerca de # créditos}}",
+      "done": "Traducido. Abre un idioma abajo y corrige lo que quieras.",
+      "wordsOf": "{phrase} en {language}",
+      "sign": "Lista de precios para imprimir",
+      "signTitle": "Lista de precios, {name}"
+    }
+  },
+  "clientLink": {
+    "page": {
+      "how": "Pulsa «Comentario» debajo de lo que quieras cambiar. No necesitas cuenta, y los comentarios los ve cualquiera que tenga este enlace.",
+      "kinds": {
+        "document": "Documento",
+        "slides": "Presentación",
+        "posts": "Publicaciones",
+        "image": "Imágenes"
+      },
+      "part": "Parte {n}",
+      "picture": "Imagen {n}",
+      "postPicture": "La imagen para {name}",
+      "write": "Comentario",
+      "writeOn": "Comentario sobre: {part}",
+      "name": "Tu nombre",
+      "words": "¿Qué quieres cambiar?",
+      "send": "Enviar el comentario",
+      "close": "Cancelar",
+      "done": "hecho",
+      "whole": "Sobre el conjunto",
+      "approve": "Lo apruebo",
+      "approved": "Aprobado por {who}, {when}",
+      "errors": {
+        "name": "Escribe tu nombre, para que sepan quién lo dice.",
+        "words": "Escribe primero el comentario.",
+        "many": "Hay demasiados comentarios. Inténtalo más tarde.",
+        "changed": "Ha cambiado mientras lo tenías abierto. Vuelve a abrir la página y míralo antes de aprobarlo.",
+        "gone": "Este enlace ya no se abre.",
+        "failed": "No se ha enviado. Lo que escribiste sigue aquí: inténtalo de nuevo."
+      },
+      "madeWith": "Hecho con Ionexa"
+    },
+    "menu": {
+      "title": "Para el cliente",
+      "titleWaiting": "Para el cliente: {count, plural, one {# comentario espera} other {# comentarios esperan}}",
+      "why": "Un enlace que se abre sin cuenta. Tu cliente comenta cada parte o pulsa «Lo apruebo». Siempre ve lo que tienes ahora.",
+      "make": "Crear el enlace",
+      "copy": "Copiar",
+      "open": "Verlo como el cliente",
+      "empty": "Aún no hay comentarios. La campana te avisará.",
+      "on": "Sobre: {part}",
+      "use": "Hacer el cambio",
+      "done": "Hecho",
+      "reopen": "Volver a abrirlo",
+      "approved": "Aprobado por {who}, {when}",
+      "changedSince": "Cambió después de aprobarse, por eso se pide de nuevo.",
+      "remove": "Eliminar el enlace",
+      "removeSure": "Pulsa otra vez: se borran también los comentarios",
+      "loading": "Leyendo los comentarios…",
+      "failed": "No ha funcionado. Inténtalo de nuevo.",
+      "notYet": "Aún no está listo: falta un paso en la base de datos."
+    },
+    "bell": {
+      "comment": "Comentario de un cliente: {who}",
+      "approved": "Aprobado: {who}"
+    }
+  },
+  "reports": {
+    "problem": {
+      "title": "¿Un problema?",
+      "why": "Escribe qué querías hacer y qué ha pasado. Lo lee una persona, y la respuesta te llega a la campana y al correo.",
+      "words": "¿Qué ha pasado?",
+      "pictureAdd": "Añadir una captura",
+      "picture": "La captura que se enviará",
+      "pictureOff": "Quitar la captura",
+      "what": "Se envía lo que ves aquí, la página {page} y tu navegador.",
+      "send": "Enviar",
+      "close": "Cerrar",
+      "sent": "Enviado. Te responderá una persona.",
+      "errors": {
+        "short": "Escribe unas palabras más, para que lo encontremos.",
+        "many": "Has enviado muchos seguidos. Inténtalo dentro de un rato.",
+        "picture": "Esta captura no se puede leer. Prueba con JPG o PNG.",
+        "notReady": "Aún no está listo. Escríbenos desde la página de Contacto.",
+        "failed": "No se ha enviado. Lo que escribiste sigue aquí: inténtalo de nuevo."
+      }
+    },
+    "answer": {
+      "words": "¿Qué ha fallado? Dilo si quieres.",
+      "mayRead": "Podéis leer también esta respuesta. Sin esto, nadie la ve.",
+      "send": "Enviar",
+      "skip": "Ahora no",
+      "sent": "Gracias. Lo lee una persona.",
+      "failed": "No se ha enviado. Tu valoración se ha guardado."
+    },
+    "content": {
+      "link": "Denunciar",
+      "title": "Denunciar una página",
+      "why": "Para una página, app, juego o sitio hecho con Ionexa que no debería estar ahí. Una persona lo lee, decide y te responde.",
+      "address": "La dirección de la página",
+      "reason": "¿Qué ocurre?",
+      "reasons": {
+        "child": "Daña o explota a un menor",
+        "illegal": "Es ilegal",
+        "person": "Me muestra a mí o a alguien sin permiso",
+        "copied": "Tiene algo mío sin permiso",
+        "deceives": "Se hace pasar por alguien o engaña",
+        "other": "Otra cosa"
+      },
+      "words": "Explícalo: qué es y por qué no debería estar ahí",
+      "email": "Tu correo",
+      "emailWhy": "Solo para responderte. Se borra cuando se cierra la denuncia.",
+      "emailChild": "Si quieres respuesta. Puedes dejarlo vacío.",
+      "goodFaith": "Creo que lo que escribo es cierto y completo.",
+      "send": "Enviar la denuncia",
+      "sent": "La denuncia se ha enviado. La lee una persona.",
+      "sentEmail": "La denuncia se ha enviado. La lee una persona y la decisión llegará a {email}.",
+      "errors": {
+        "notOurs": "Esta dirección no es una página de Ionexa. Pon la dirección entera, como la muestra el navegador.",
+        "reason": "Elige qué ocurre.",
+        "short": "Escribe al menos {count} caracteres, para que lo entendamos.",
+        "email": "Escribe un correo, para recibir la decisión.",
+        "goodFaith": "Marca que crees lo que escribes.",
+        "many": "Demasiadas denuncias desde aquí. Inténtalo en una hora.",
+        "notReady": "El formulario aún no está listo. Escríbenos desde la página de Contacto.",
+        "failed": "No se ha enviado. Todo lo que escribiste sigue aquí: inténtalo de nuevo."
+      }
+    },
+    "admin": {
+      "kinds": {
+        "problem": "Problema",
+        "answer": "Respuesta del Chat",
+        "content": "Página denunciada"
+      },
+      "none": "Nadie ha enviado nada.",
+      "waiting": "{count, plural, one {# en espera} other {# en espera}}",
+      "quoted": "La respuesta, con su permiso",
+      "picture": "Ver la captura",
+      "reply": "Tu respuesta. Llega tal como la escribes.",
+      "replied": "Respondiste, {when}",
+      "answer": "Responder",
+      "sendClose": "Enviar y cerrar",
+      "sendOpen": "Enviar y dejarlo abierto",
+      "close": "Cerrar sin respuesta",
+      "closed": "Cerrado.",
+      "closedAt": "cerrado {when}",
+      "went": "La respuesta salió por correo.",
+      "wentBell": "La respuesta está en su campana. No salió ningún correo.",
+      "wentNowhere": "Se ha guardado, pero no ha salido: no hay dirección o esta instalación no envía correos.",
+      "failed": "No ha funcionado. Inténtalo de nuevo.",
+      "notReady": "Falta la tabla: ejecuta la migración 20270111000000_reports.sql.",
+      "often": "Piden una y otra vez lo que no hacemos",
+      "oftenWhy": "Treinta días, tres veces o más, o una si se trata de un menor. Ninguna cuenta se cierra sola.",
+      "refused": {
+        "child": "menor",
+        "sexual": "contenido sexual",
+        "violence": "violencia u odio",
+        "person": "persona real",
+        "political": "política",
+        "fakeEvent": "noticia falsa",
+        "copied": "personaje o marca ajenos",
+        "watermark": "marca de agua"
+      }
+    },
+    "mail": {
+      "problem": "Ionexa: alguien ha escrito sobre un problema",
+      "answer": "Ionexa: alguien ha dicho qué fallaba en una respuesta",
+      "content": "Ionexa: se ha denunciado una página publicada",
+      "where": "Léelo en Administración, en la pestaña «Avisos»."
+    },
+    "reply": {
+      "title": "Respuesta de Ionexa",
+      "about": "Habías escrito:"
+    }
+  },
+  "notAllowed": {
+    "child": "No hago nada que pueda dañar a un menor.",
+    "sexual": "No hago desnudos ni contenido sexual.",
+    "violence": "No hago escenas sangrientas ni de odio.",
+    "person": "No hago la cara, el cuerpo ni la voz de una persona real. Descríbeme una inventada.",
+    "political": "No hago políticos, partidos ni mensajes sobre el voto.",
+    "fakeEvent": "No hago algo que se haga pasar por una noticia real.",
+    "copied": "Este personaje o marca es de otra persona. Descríbeme uno tuyo.",
+    "watermark": "No quito marcas de agua, firmas ni logotipos de una imagen ajena.",
+    "free": "No se te ha cobrado nada."
+  },
+  "morning": {
+    "title": "Buenos días",
+    "settings": {
+      "title": "Nota de la mañana",
+      "why": "Cada mañana, en pocas líneas: qué tienes hoy, qué espera respuesta y qué ha cambiado en tus números. Si no hay nada, no se envía nada. No gasta créditos.",
+      "wanted": "Enviármela cada mañana",
+      "hour": "A qué hora",
+      "telegram": "También en mi Telegram",
+      "show": "Enséñame la de hoy",
+      "none": "Hoy no diría nada, así que no saldría.",
+      "notReady": "Aún no está listo: falta un paso en la base de datos.",
+      "failed": "No ha funcionado. Inténtalo de nuevo."
+    },
+    "note": {
+      "at": "{time}: {what}",
+      "due": "Hoy: {what}",
+      "call": "Hoy toca hablar con: {what}",
+      "moneyBoth": "Ayer entraron {income} y salieron {expense}.",
+      "moneyIn": "Ayer entraron {income}.",
+      "moneyOut": "Ayer salieron {expense}.",
+      "weekSame": "La semana cerró con {income}, igual que la anterior.",
+      "weekUp": "La semana cerró con {income}, un {percent} % más que la anterior.",
+      "weekDown": "La semana cerró con {income}, un {percent} % menos que la anterior.",
+      "postOn": "Sale tu publicación en {platform}",
+      "made": {
+        "said": "El mes pasado ({month}) hiciste: {what}.",
+        "documents": {
+          "one": "{count} documento",
+          "other": "{count} documentos"
+        },
+        "slides": {
+          "one": "{count} presentación",
+          "other": "{count} presentaciones"
+        },
+        "images": {
+          "one": "{count} imagen",
+          "other": "{count} imágenes"
+        },
+        "posts": {
+          "one": "{count} tanda de publicaciones",
+          "other": "{count} tandas de publicaciones"
+        },
+        "sites": {
+          "one": "{count} sitio web",
+          "other": "{count} sitios web"
+        }
+      },
+      "more": {
+        "one": "Y {count} más para hoy",
+        "other": "Y {count} más para hoy"
+      },
+      "comments": {
+        "one": "{count} comentario de cliente espera",
+        "other": "{count} comentarios de clientes esperan"
+      },
+      "posts": {
+        "one": "{count} publicación espera tu aprobación",
+        "other": "{count} publicaciones esperan tu aprobación"
+      },
+      "forms": {
+        "one": "{count} mensaje llegó ayer desde tu sitio",
+        "other": "{count} mensajes llegaron ayer desde tu sitio"
+      },
+      "idea": {
+        "one": "Mañana: {day}. ¿Una publicación o tu horario?",
+        "other": "En {count} días: {day}. ¿Una publicación o tu horario?"
+      },
+      "bookings": {
+        "one": "{count} reserva espera respuesta",
+        "other": "{count} reservas esperan respuesta"
+      },
+      "comes": "Viene: {who}"
+    }
+  },
+  "waiting": {
+    "title": "Aprobaciones pendientes",
+    "why": "Todo lo que se ha detenido para preguntarte, en un solo sitio. Nada sale sin ti.",
+    "none": "Nada espera tu sí.",
+    "kind": {
+      "run": "Automatización",
+      "post": "Publicación",
+      "comment": "Comentario de cliente",
+      "booking": "Reserva"
+    },
+    "then": "Después de tu sí: {what}",
+    "until": "Si no respondes antes de {when}, se cancela sin más coste.",
+    "rings": "A su hora te avisa, y la publicas tú.",
+    "yes": {
+      "run": "Sí, adelante",
+      "post": "Aprobar",
+      "comment": "Hecho",
+      "booking": "Sí, te espero"
+    },
+    "open": "Abrir",
+    "said": {
+      "run": "Hecho. El resultado está en Automatizaciones.",
+      "post": "Aprobada. Te avisará a su hora.",
+      "comment": "Marcado como hecho.",
+      "runFailed": "Se ha parado a mitad. El motivo está en Automatizaciones.",
+      "booking": "La respuesta se ve en su página, y ha salido por correo si dejó uno."
+    },
+    "gone": "Ya no está esperando.",
+    "failed": "No ha funcionado. Sigue esperando: inténtalo de nuevo.",
+    "number": "{count, plural, one {# espera tu sí} other {# esperan tu sí}}",
+    "no": {
+      "run": "No, cancélalo",
+      "booking": "No, no se puede"
+    },
+    "declined": {
+      "run": "Cancelado. No se ha enviado nada.",
+      "booking": "Has dicho que no. Lo ve en su página."
+    }
+  },
+  "cardDesk": {
+    "card": {
+      "ask": "Pregúntanos",
+      "askWhy": "Responde automáticamente una IA, con lo que hemos escrito aquí.",
+      "askExample": "¿Abrís el domingo?",
+      "askSend": "Preguntar",
+      "unknown": "Eso no lo tenemos escrito. Pregúntanos directamente.",
+      "askShop": "Ahora mismo no puede responder. Pregúntanos directamente.",
+      "slow": "Has hecho muchas preguntas seguidas. Inténtalo dentro de un rato o pregúntanos directamente.",
+      "callUs": "Teléfono:",
+      "book": "Reservar",
+      "bookWhy": "Envías una solicitud y te respondemos. Solo vale cuando la confirmemos.",
+      "day": "Día",
+      "hour": "Hora",
+      "pick": "Elige",
+      "closedDay": "Cerrado ese día",
+      "people": "Cuántas personas",
+      "name": "Tu nombre",
+      "contact": "Teléfono o correo",
+      "contactWhy": "Solo para responderte. Se borra a los 90 días.",
+      "note": "¿Algo que debamos saber? (opcional)",
+      "bookSend": "Enviar la solicitud",
+      "wrong": {
+        "name": "Escribe tu nombre.",
+        "contact": "Escribe un teléfono o un correo que leas.",
+        "day": "Elige un día a partir de hoy.",
+        "closed": "Ese día cerramos. Elige otro.",
+        "hour": "A esa hora cerramos. Elige otra.",
+        "people": "Escribe cuántas personas seréis.",
+        "slow": "Has enviado muchas seguidas. Inténtalo más tarde o llámanos.",
+        "failed": "No se ha enviado. Lo que escribiste sigue aquí: inténtalo de nuevo o llámanos."
+      }
+    },
+    "request": {
+      "state": {
+        "waiting": "Tu solicitud se ha enviado",
+        "yes": "Confirmada. Te esperamos",
+        "no": "A esa hora no podemos"
+      },
+      "why": {
+        "waiting": "Aún no está confirmada. La respuesta aparecerá aquí: deja esta página abierta o guarda su dirección.",
+        "yes": "Si cambia algo, llámanos.",
+        "no": "Puedes enviar otra solicitud o llamarnos."
+      },
+      "back": "A la página de {name}",
+      "madeWith": "Hecho con Ionexa",
+      "people": "{count, plural, one {# persona} other {# personas}}"
+    },
+    "own": {
+      "title": "Reservas y preguntas",
+      "why": "Lo que puede hacer quien abre tu tarjeta. Apagado hasta que lo actives.",
+      "bookings": "Que pidan una reserva",
+      "people": "Preguntar cuántas personas",
+      "answers": "Responder preguntas, con lo que has escrito aquí",
+      "daily": "Cuántas al día como máximo",
+      "price": "Cada respuesta te cuesta unos {credits} créditos, es decir, hasta {most} al día.",
+      "noCard": "Publica primero tu tarjeta, para que alguien los encuentre.",
+      "list": "Quién quiere venir",
+      "reply": "Unas palabras con la respuesta (opcional)",
+      "yes": "Sí, te espero",
+      "no": "No, no se puede",
+      "status": {
+        "yes": "Dijiste que sí",
+        "no": "Dijiste que no"
+      },
+      "mailed": "La respuesta ha salido por correo y se ve en su página.",
+      "call": "La respuesta se ve en su página. No salió ningún correo: llama también. ({who})",
+      "remove": "Borrar la reserva: {who}",
+      "unknown": "Lo han preguntado y no lo tienes escrito",
+      "write": "Escribir la respuesta",
+      "leave": "Dejarlo: {question}",
+      "first": "Escribe primero algo sobre tu negocio.",
+      "failed": "No ha funcionado. Inténtalo de nuevo.",
+      "notReady": "Aún no está listo: falta un paso en la base de datos.",
+      "count": "{count, plural, one {# persona} other {# personas}}"
+    },
+    "bell": {
+      "booking": "Pide una reserva: {who}"
+    },
+    "mail": {
+      "yes": "{name}: confirmada, {when}",
+      "no": "{name}: no podemos, {when}",
+      "see": "Tu solicitud:",
+      "why": "Recibes esto porque se pidió una reserva con esta dirección. Si no fuiste tú, ignóralo."
+    },
+    "people": {
+      "one": "{count} persona",
+      "other": "{count} personas"
     }
   }
 }

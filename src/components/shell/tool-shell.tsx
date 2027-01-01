@@ -376,11 +376,12 @@ export const ToolShell = forwardRef<ChatComposerHandle, Props>(function ToolShel
           data-testid="tool-shell-work"
           className="fixed inset-0 z-[60] flex flex-col bg-workspace pb-[calc(4rem+env(safe-area-inset-bottom))] md:pb-0 lg:static lg:z-auto lg:w-[60%] lg:shrink-0"
         >
-          <div className="flex items-center gap-1 px-2 py-1.5">
+          {/* On a phone the title keeps room for words, and the actions go to a second row: with five of them it was one letter to a line. */}
+          <div className="flex flex-wrap items-center justify-end gap-1 px-2 py-1.5 lg:flex-nowrap">
             <button type="button" onClick={onCloseWork} aria-label={t("back")} data-testid="tool-shell-back" className={`${ACTION} lg:hidden`}>
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </button>
-            <p className="min-w-0 flex-1 break-words px-1 text-sm font-medium text-foreground">{work.title}</p>
+            <p className="line-clamp-2 min-w-[60%] flex-1 break-words px-1 text-sm font-medium text-foreground lg:min-w-0">{work.title}</p>
             {work.mode && <ShellModeSwitch {...work.mode} />}
             {work.actions}
             <button type="button" onClick={onCloseWork} aria-label={t("close")} data-testid="tool-shell-close" className={`${ACTION} hidden lg:inline-flex`}>

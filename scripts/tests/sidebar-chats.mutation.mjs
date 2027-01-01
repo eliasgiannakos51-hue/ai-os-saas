@@ -139,8 +139,8 @@ const MUTANTS = [
     {
       name: "the sidebar is handed the conversations again",
       file: SIDEBAR,
-      from: "  recent = [],\n}: {",
-      to: "  recent = [],\n  conversations = [],\n}: {",
+      from: "  recent = [],\n  waiting = false,\n}: {",
+      to: "  recent = [],\n  conversations = [],\n  waiting = false,\n}: {",
       expect: "the sidebar draws no conversations and takes no list to draw",
     },
     {

@@ -12,6 +12,7 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { resolveLanguage } from "@/lib/text/resolve-language";
 import { SUPPORTED_LOCALES } from "@/i18n/constants";
 import { workSignal } from "@/lib/work/stop";
+import { notAllowed } from "@/lib/safety/content-check";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 300; // @function-limit 300
@@ -44,6 +45,9 @@ export async function POST(request: Request) {
   const gate = await footageGate(user);
   if (gate instanceof NextResponse) return gate;
   const work = await workSignal(request, user);
+  // What is not made is said before anything is held or paid (lib/safety/content-check.ts).
+  const no = await notAllowed(user, gate.plan, kind === "avatar" ? "avatar" : "audio", said, work);
+  if (no) return no;
   try {
     const { error: absent } = await supabase.from("footage_projects").select("id").eq("user_id", user.id).limit(1);
     if (absent) return refuse("not_configured", 503);

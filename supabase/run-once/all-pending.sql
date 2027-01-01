@@ -1,5 +1,5 @@
 -- ============================================================================
--- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (28, από 20261208000000).
+-- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (32, από 20261208000000).
 -- Επικόλλησέ το όλο στο Supabase SQL editor και πάτα Run, μία φορά.
 -- Τρέχει όλο ή τίποτα (begin … commit). Στο τέλος βγαίνει ένας πίνακας:
 -- μία γραμμή ανά migration, με «ok» δίπλα σε όσα είναι πια στη βάση.
@@ -1610,6 +1610,267 @@ $$;
 revoke all on function public.return_credits(uuid, uuid, integer, integer, numeric, text, text) from public, anon, authenticated;
 grant execute on function public.return_credits(uuid, uuid, integer, integer, numeric, text, text) to service_role;
 
+-- ───────────────────────────── 20270110000000_client_links.sql ─────────────────────────────
+-- ============================================================================
+-- A LINK FOR THE CUSTOMER (docs/MASTER.md, Part 18 §5.9; 2027-01-01): a result
+-- opens as a clean page to whoever has its address, who writes comments on its
+-- parts and approves it, with no account.
+-- ============================================================================
+--
+-- THE ADDRESS IS THE KEY. `token` is 32 random characters made by the server.
+-- Taking the link back deletes the row, and with it the comments: the address
+-- answers like one that never was.
+--
+-- WHAT IS SHOWN IS THE RESULT AS IT IS NOW, read through the link by the server
+-- (src/lib/client-link/store.ts). Nothing of it is copied here.
+--
+-- WHAT A STRANGER WRITES is text in client_comments and nothing else. Only the
+-- server writes it, after its own limits (src/app/api/client-links/public).
+-- The account reads its own rows and changes none directly.
+--
+-- BEFORE THIS IS RUN the button is not there and nothing else changes.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop table if exists public.client_comments;
+--              drop table if exists public.client_links;
+--              (every link stops opening, and the comments go with them)
+-- ============================================================================
+
+create table if not exists public.client_links (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  kind text not null check (kind in ('document', 'slides', 'posts', 'image')),
+  item_id uuid not null,
+  token text not null unique check (token ~ '^[A-Za-z0-9_-]{32}$'),
+  approved_at timestamptz,
+  approved_by text not null default '' check (length(approved_by) <= 60),
+  -- What it was when it was approved: a result that changed since is not approved.
+  approved_mark text not null default '' check (length(approved_mark) <= 64),
+  created_at timestamptz not null default now(),
+  unique (user_id, kind, item_id)
+);
+
+create table if not exists public.client_comments (
+  id uuid primary key default gen_random_uuid(),
+  link_id uuid not null references public.client_links(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  part text not null default '' check (length(part) <= 40),
+  part_name text not null default '' check (length(part_name) <= 80),
+  author text not null check (length(author) between 1 and 60),
+  body text not null check (length(body) between 1 and 1000),
+  done_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists client_comments_link_idx on public.client_comments (link_id, created_at);
+create index if not exists client_comments_user_idx on public.client_comments (user_id);
+
+alter table public.client_links enable row level security;
+alter table public.client_comments enable row level security;
+revoke all on public.client_links from anon, authenticated;
+revoke all on public.client_comments from anon, authenticated;
+grant select on public.client_links to authenticated;
+grant select on public.client_comments to authenticated;
+
+drop policy if exists "select_own_client_links" on public.client_links;
+create policy "select_own_client_links" on public.client_links
+  for select using (auth.uid() = user_id);
+
+drop policy if exists "select_own_client_comments" on public.client_comments;
+create policy "select_own_client_comments" on public.client_comments
+  for select using (auth.uid() = user_id);
+
+-- ───────────────────────────── 20270111000000_reports.sql ─────────────────────────────
+-- ============================================================================
+-- WHAT PEOPLE REPORT (docs/QUEUE.md H41.3, H41.4, CM43.4, AD42.8; 2027-01-01):
+-- «Πρόβλημα;» from inside the app, what was wrong with an answer of Chat, and
+-- a report of something published, by anybody, with an account or without.
+-- One list for the owner, with an answer that goes back. And beside it which
+-- accounts asked again and again for what is not made (CM43.5).
+-- ============================================================================
+--
+-- THE SERVER WRITES IT, after its own limits (src/app/api/reports). The one who
+-- wrote it reads their own rows and the answer, and changes nothing.
+--
+-- AN ACCOUNT THAT GOES takes its problems and its answers along. A report of
+-- something published carries no account at all, only the address it was asked
+-- to be answered at, and that is emptied when the report is closed.
+--
+-- BEFORE THIS IS RUN «Πρόβλημα;» and the report page say that they are not
+-- ready yet, and the Contact page works as it did.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop table if exists public.reports;
+--              drop table if exists public.content_refusals;
+--              (what was reported and counted goes with them)
+-- ============================================================================
+
+create table if not exists public.reports (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('problem', 'answer', 'content')),
+  user_id uuid references auth.users(id) on delete cascade,
+  -- Only on a report of something published, and only until it is closed.
+  email text not null default '' check (length(email) <= 200),
+  reason text not null default '' check (length(reason) <= 30),
+  body text not null default '' check (length(body) <= 2000),
+  -- The page it is about: a path inside the app, or the published address.
+  page text not null default '' check (length(page) <= 300),
+  -- An answer of Chat, only when its person ticked that it may be read.
+  quoted text not null default '' check (length(quoted) <= 8000),
+  picture text not null default '' check (length(picture) <= 300),
+  device text not null default '' check (length(device) <= 200),
+  reply text not null default '' check (length(reply) <= 2000),
+  replied_at timestamptz,
+  closed_at timestamptz,
+  created_at timestamptz not null default now()
+);
+
+create index if not exists reports_open_idx on public.reports (created_at desc) where closed_at is null;
+create index if not exists reports_user_idx on public.reports (user_id);
+
+alter table public.reports enable row level security;
+revoke all on public.reports from anon, authenticated;
+grant select on public.reports to authenticated;
+
+drop policy if exists "select_own_reports" on public.reports;
+create policy "select_own_reports" on public.reports
+  for select using (auth.uid() = user_id);
+
+-- Who, in which tool, for what, and not one word of what was asked. Read by the
+-- server for the owner's list, and by no account. Nothing is closed by it.
+create table if not exists public.content_refusals (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  tool text not null check (length(tool) <= 20),
+  reason text not null check (length(reason) <= 20),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists content_refusals_user_idx on public.content_refusals (user_id, created_at desc);
+
+alter table public.content_refusals enable row level security;
+revoke all on public.content_refusals from anon, authenticated;
+
+-- ───────────────────────────── 20270112000000_morning_notes.sql ─────────────────────────────
+-- ============================================================================
+-- THE MORNING NOTE (docs/MASTER.md, Part 18 §5.11 and §5.12; 2027-01-01): who
+-- wants one, at what hour of their own day, and the last day one went out.
+-- ============================================================================
+--
+-- NOTHING IS IN HERE BUT THE WISH. What a note says is read from the account's
+-- own tables at the hour it is sent (src/lib/morning/collect.ts) and is kept in
+-- user_notifications as every other bell.
+--
+-- OFF UNTIL SOMEBODY TURNS IT ON. `last_day` is the server's: it is claimed in
+-- one statement before a note is made, so two runs never send two.
+--
+-- BEFORE THIS IS RUN the setting says that it is not ready yet.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop table if exists public.morning_notes;
+--              (nobody gets a morning note; the ones that were sent stay in the bell)
+-- ============================================================================
+
+create table if not exists public.morning_notes (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  wanted boolean not null default false,
+  hour smallint not null default 8 check (hour between 5 and 11),
+  timezone text not null default 'Europe/Athens' check (length(timezone) between 1 and 60),
+  telegram boolean not null default false,
+  last_day date,
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists morning_notes_wanted_idx on public.morning_notes (hour) where wanted;
+
+alter table public.morning_notes enable row level security;
+revoke all on public.morning_notes from anon, authenticated;
+grant select, insert (user_id, wanted, hour, timezone, telegram, updated_at), update (user_id, wanted, hour, timezone, telegram, updated_at) on public.morning_notes to authenticated;
+
+drop policy if exists "own_morning_note" on public.morning_notes;
+create policy "own_morning_note" on public.morning_notes
+  for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+
+-- ───────────────────────────── 20270113000000_card_desk.sql ─────────────────────────────
+-- ============================================================================
+-- THE CARD TAKES BOOKINGS AND ANSWERS (docs/MASTER.md, Part 18 §5.2 and §4.10;
+-- 2027-01-01): what somebody asked to book, what the card could not answer, and
+-- what its owner has turned on.
+-- ============================================================================
+--
+-- A BOOKING IS A REQUEST. Whoever opens the card writes it with no account; its
+-- owner says yes or no, and the one who asked sees it at an address of their
+-- own (`token`), which is the only thing that opens it.
+--
+-- WHAT IS KEPT OF THEM is a name, a phone or an email, and when they want to
+-- come. The server takes each away ninety days after its day
+-- (src/lib/business/desk-store.ts). Of a question nothing is kept but its words,
+-- and only when the card did not know: no name, no address, no time of day.
+--
+-- WRITTEN ONLY BY THE SERVER. An account reads its own.
+--
+-- BEFORE THIS IS RUN the card is as it was, and its owner's page says that it
+-- is not ready yet.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop table if exists public.business_bookings, public.business_unanswered;
+--              alter table public.business_profiles drop column if exists desk;
+--              (requests that were written are lost; the card and the profile stay)
+-- ============================================================================
+
+alter table public.business_profiles add column if not exists desk jsonb not null default '{}'::jsonb;
+alter table public.business_profiles drop constraint if exists business_profiles_desk_check;
+alter table public.business_profiles add constraint business_profiles_desk_check
+  check (jsonb_typeof(desk) = 'object' and length(desk::text) <= 2000);
+
+create table if not exists public.business_bookings (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  token text not null unique check (token ~ '^[A-Za-z0-9_-]{32}$'),
+  name text not null check (length(name) between 1 and 60),
+  contact text not null check (length(contact) between 5 and 120),
+  day date not null,
+  hour text not null default '' check (hour = '' or hour ~ '^([01][0-9]|2[0-3]):[0-5][0-9]$'),
+  people smallint check (people between 1 and 200),
+  note text not null default '' check (length(note) <= 500),
+  language text not null default '' check (length(language) <= 5),
+  status text not null default 'waiting' check (status in ('waiting', 'yes', 'no')),
+  reply text not null default '' check (length(reply) <= 300),
+  created_at timestamptz not null default now(),
+  answered_at timestamptz
+);
+
+create index if not exists business_bookings_user_idx on public.business_bookings (user_id, day);
+
+create table if not exists public.business_unanswered (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  question text not null check (length(question) between 1 and 300),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists business_unanswered_user_idx on public.business_unanswered (user_id, created_at);
+
+alter table public.business_bookings enable row level security;
+alter table public.business_unanswered enable row level security;
+revoke all on public.business_bookings from anon, authenticated;
+revoke all on public.business_unanswered from anon, authenticated;
+grant select on public.business_bookings to authenticated;
+grant select on public.business_unanswered to authenticated;
+
+drop policy if exists "select_own_business_bookings" on public.business_bookings;
+create policy "select_own_business_bookings" on public.business_bookings for select using (auth.uid() = user_id);
+drop policy if exists "select_own_business_unanswered" on public.business_unanswered;
+create policy "select_own_business_unanswered" on public.business_unanswered for select using (auth.uid() = user_id);
+
 commit;
 
 -- Ο ΕΛΕΓΧΟΣ: μία γραμμή ανά migration.
@@ -1641,4 +1902,8 @@ union all select 25 as n, '20270106000000_telegram_talk.sql' as migration, case 
 union all select 26 as n, '20270107000000_billing_problems.sql' as migration, case when to_regclass('public.billing_problems') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 27 as n, '20270108000000_business_profile.sql' as migration, case when to_regclass('public.business_profiles') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 28 as n, '20270109000000_credit_returns.sql' as migration, case when to_regclass('public.credit_returns') is not null and to_regprocedure('public.return_credits(uuid,uuid,integer,integer,numeric,text,text)') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 29 as n, '20270110000000_client_links.sql' as migration, case when to_regclass('public.client_links') is not null and to_regclass('public.client_comments') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 30 as n, '20270111000000_reports.sql' as migration, case when to_regclass('public.reports') is not null and to_regclass('public.content_refusals') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 31 as n, '20270112000000_morning_notes.sql' as migration, case when to_regclass('public.morning_notes') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 32 as n, '20270113000000_card_desk.sql' as migration, case when to_regclass('public.business_bookings') is not null and to_regclass('public.business_unanswered') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'business_profiles' and column_name = 'desk') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 order by n;

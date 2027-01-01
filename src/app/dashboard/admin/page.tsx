@@ -13,6 +13,7 @@ import { AdminCostsTab } from "@/components/admin/costs-tab";
 import { AdminRevenueTab } from "@/components/admin/revenue-tab";
 import { AdminPaymentsTab } from "@/components/admin/payments-tab";
 import { AdminAuditLogTab } from "@/components/admin/audit-log-tab";
+import { AdminReportsTab } from "@/components/admin/reports-tab";
 import { AdminTabs } from "@/components/admin/admin-tabs";
 
 export function generateMetadata(): Promise<Metadata> {
@@ -44,6 +45,7 @@ export default async function AdminDashboardPage() {
             { key: "costs", label: t("tabs.costs"), content: <AdminCostsTab /> },
             { key: "revenue", label: t("tabs.revenue"), content: <AdminRevenueTab /> },
             { key: "payments", label: t("tabs.payments"), content: <AdminPaymentsTab /> },
+            { key: "reports", label: t("tabs.reports"), content: <AdminReportsTab /> },
             { key: "auditLog", label: t("tabs.auditLog"), content: <AdminAuditLogTab /> },
           ]}
         />

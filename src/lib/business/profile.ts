@@ -1,3 +1,4 @@
+import { cleanOthers, type Others } from "@/lib/business/other-languages";
 import { foldForMatch } from "@/lib/text/unicode-patterns";
 
 /**
@@ -36,14 +37,16 @@ export type Profile = {
   tone: string;
   /** Days of the calendar that were answered, by their name and date (lib/business/calendar.ts): none is asked twice. */
   answered: string[];
+  /** The same business in other languages, phrase by phrase (lib/business/other-languages.ts). */
+  other: Others;
 };
 
 export const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "TRY", "JPY", "CNY", "BRL", "PLN", "SEK"] as const;
 export const MOST = { name: 80, kind: 80, about: 600, address: 200, phone: 40, email: 120, tone: 300, links: 8, products: 200, faq: 30, closed: 30, answered: 60, colours: 3, spans: 3, productName: 120, note: 200, q: 200, a: 600, label: 40, url: 300 } as const;
 
-export const EMPTY_PROFILE: Profile = { name: "", kind: "", about: "", address: "", phone: "", email: "", links: [], hours: null, timezone: "Europe/Athens", closed: [], currency: "EUR", products: [], faq: [], colours: [], tone: "", answered: [] };
+export const EMPTY_PROFILE: Profile = { name: "", kind: "", about: "", address: "", phone: "", email: "", links: [], hours: null, timezone: "Europe/Athens", closed: [], currency: "EUR", products: [], faq: [], colours: [], tone: "", answered: [], other: {} };
 
-const words = (v: unknown, most: number): string => (typeof v === "string" ? v.replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").replace(/[ \t]+/g, " ").trim().slice(0, most) : "");
+const plainWords = (v: unknown, most: number): string => (typeof v === "string" ? v.replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").replace(/[ \t]+/g, " ").trim().slice(0, most) : "");
 const list = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.filter((x): x is Record<string, unknown> => !!x && typeof x === "object") : []);
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 const DAY = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/;
@@ -63,7 +66,7 @@ export function readPrice(v: unknown): number | null {
 
 /** Only a page anybody can open: no script, no address of a file, nothing with a password in it. */
 export function readUrl(v: unknown): string {
-  const s = words(v, MOST.url);
+  const s = plainWords(v, MOST.url);
   if (!s) return "";
   try {
     const url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(s) ? s : `https://${s}`);
@@ -75,7 +78,7 @@ export function readUrl(v: unknown): string {
 
 const readDay = (v: unknown): Span[] =>
   list(v)
-    .map((s) => ({ from: words(s.from, 5), to: words(s.to, 5) }))
+    .map((s) => ({ from: plainWords(s.from, 5), to: plainWords(s.to, 5) }))
     .filter((s) => TIME.test(s.from) && TIME.test(s.to) && s.from !== s.to)
     .sort((a, b) => a.from.localeCompare(b.from))
     .slice(0, MOST.spans);
@@ -84,7 +87,7 @@ export const sameName = (a: string, b: string): boolean => fold(a) === fold(b);
 const fold = (s: string) => foldForMatch(s).replace(/\s+/g, " ").trim();
 
 const zone = (v: unknown): string => {
-  const s = words(v, 60);
+  const s = plainWords(v, 60);
   try {
     return s ? new Intl.DateTimeFormat("en", { timeZone: s }).resolvedOptions().timeZone : EMPTY_PROFILE.timezone;
   } catch {
@@ -96,32 +99,33 @@ export function cleanProfile(raw: unknown): Profile {
   const r = (raw && typeof raw === "object" && !Array.isArray(raw) ? raw : {}) as Record<string, unknown>;
   const products: Product[] = [], taken = new Set<string>();
   for (const p of list(r.products)) {
-    const name = words(p.name, MOST.productName), key = fold(name);
+    const name = plainWords(p.name, MOST.productName), key = fold(name);
     if (!name || taken.has(key) || products.length >= MOST.products) continue;
     taken.add(key);
-    products.push({ id: words(p.id, 40) || `p${products.length + 1}`, name, price: readPrice(p.price), note: words(p.note, MOST.note) });
+    products.push({ id: plainWords(p.id, 40) || `p${products.length + 1}`, name, price: readPrice(p.price), note: plainWords(p.note, MOST.note) });
   }
   // Two rows never answer to the same key on the page.
   const ids = new Set<string>();
   products.forEach((p, i) => { while (ids.has(p.id)) p.id = `p${i + 1}-${ids.size}`; ids.add(p.id); });
-  return {
-    name: words(r.name, MOST.name),
-    kind: words(r.kind, MOST.kind),
-    about: words(r.about, MOST.about),
-    address: words(r.address, MOST.address),
-    phone: words(r.phone, MOST.phone).replace(/[^\d+()\-./ ]/g, "").trim(),
-    email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(words(r.email, MOST.email)) ? words(r.email, MOST.email) : "",
-    links: list(r.links).map((l) => ({ label: words(l.label, MOST.label), url: readUrl(l.url) })).filter((l) => l.url).slice(0, MOST.links),
+  const clean = {
+    name: plainWords(r.name, MOST.name),
+    kind: plainWords(r.kind, MOST.kind),
+    about: plainWords(r.about, MOST.about),
+    address: plainWords(r.address, MOST.address),
+    phone: plainWords(r.phone, MOST.phone).replace(/[^\d+()\-./ ]/g, "").trim(),
+    email: /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(plainWords(r.email, MOST.email)) ? plainWords(r.email, MOST.email) : "",
+    links: list(r.links).map((l) => ({ label: plainWords(l.label, MOST.label), url: readUrl(l.url) })).filter((l) => l.url).slice(0, MOST.links),
     hours: Array.isArray(r.hours) && r.hours.length === 7 ? r.hours.map(readDay) : null,
     timezone: zone(r.timezone),
     closed: [...new Set((Array.isArray(r.closed) ? r.closed : []).filter((d): d is string => typeof d === "string" && DAY.test(d)))].sort().slice(-MOST.closed),
     currency: CURRENCIES.find((c) => c === r.currency) ?? EMPTY_PROFILE.currency,
     products,
-    faq: list(r.faq).map((f) => ({ q: words(f.q, MOST.q), a: words(f.a, MOST.a) })).filter((f) => f.q && f.a).slice(0, MOST.faq),
+    faq: list(r.faq).map((f) => ({ q: plainWords(f.q, MOST.q), a: plainWords(f.a, MOST.a) })).filter((f) => f.q && f.a).slice(0, MOST.faq),
     colours: (Array.isArray(r.colours) ? r.colours : []).filter((c): c is string => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).map((c) => c.toLowerCase()).slice(0, MOST.colours),
-    tone: words(r.tone, MOST.tone),
+    tone: plainWords(r.tone, MOST.tone),
     answered: [...new Set((Array.isArray(r.answered) ? r.answered : []).filter((d): d is string => typeof d === "string" && /^[a-zA-Z0-9]{3,20}-\d{4}-\d{2}-\d{2}$/.test(d)))].slice(-MOST.answered),
   };
+  return { ...clean, other: cleanOthers(r.other, clean) };
 }
 
 export const isBlank = (p: Profile): boolean => !p.name && !p.kind && !p.about && !p.address && !p.phone && !p.email && !p.tone && !p.hours && !p.links.length && !p.products.length && !p.faq.length && !p.colours.length;

@@ -800,8 +800,24 @@ body {
     --foreground: 20 24 34;
     --body: 52 58 72;
     --muted: 92 99 114;
+    --danger: 180 35 45;
     color-scheme: light;
   }
+  /* A document on its customer's page (components/client-link/client-page.tsx). */
+  .client-words { @apply text-base leading-relaxed; overflow-wrap: anywhere; }
+  .client-words :is(h1, h2, h3) { @apply mb-2 mt-5 font-semibold text-foreground; }
+  .client-words > :first-child { @apply mt-0; }
+  .client-words h1 { @apply text-2xl; }
+  .client-words h2 { @apply text-xl; }
+  .client-words h3 { @apply text-lg; }
+  .client-words p { @apply my-3; }
+  .client-words ul { @apply my-3 list-disc ps-6; }
+  .client-words ol { @apply my-3 list-decimal ps-6; }
+  .client-words a { @apply underline; }
+  .client-words img { @apply my-4 h-auto max-w-full rounded-item; }
+  .client-words hr { @apply my-6 border-divider; }
+  .client-words table { @apply my-4 block w-full overflow-x-auto text-sm; border-collapse: collapse; }
+  .client-words :is(th, td) { @apply border border-divider px-3 py-2 text-start align-top; }
   .business-card-band, .business-card-main { background: var(--card-accent); color: var(--card-ink); }
   .app-face-pill { @apply min-h-[46px] min-w-0 flex-1 px-1 text-[15px]; }
   .app-face-pill[aria-checked="true"] { background: var(--app-ink); border-color: var(--app-ink); color: var(--app-paper); }

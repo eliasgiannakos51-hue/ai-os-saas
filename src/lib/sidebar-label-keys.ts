@@ -142,6 +142,7 @@ export const ITEM_LABEL_KEYS: Record<string, string> = {
   // palette falls back to the raw English "Skills" in every locale.
   Skills: "skills",
   "Credits used": "usage",
+  "Approvals waiting": "waiting",
   "My business": "business",
   Settings: "settings",
   "Help Centre": "help",

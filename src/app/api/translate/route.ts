@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
-import type { User } from "@supabase/supabase-js";
+import { businessWords } from "@/lib/business/store";
+import type { SupabaseClient, User } from "@supabase/supabase-js";
+import type { Piece } from "@/lib/translate/segments";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logApiError } from "@/lib/log-error";
@@ -128,13 +130,17 @@ export async function GET(request: Request) {
     const base = { ok: true, from: loaded.plan.from, pieces: loaded.plan.pieces.length, chars: textChars(loaded.plan.pieces) };
     if (refused) return NextResponse.json({ ...base, refused: refused.code, limit: refused.limit ?? null, estimatedCredits: null });
     const bypass = isAdminEmail(user.email) || (await hasActiveBetaBypass(user));
-    const { estimate } = await priceFor(user, translateInputChars(loaded.plan.pieces, target));
+    const known = await knownWords(supabase, user.id, loaded.plan.pieces, target);
+    const { estimate } = await priceFor(user, translateInputChars(loaded.plan.pieces, target) + known.length);
     return NextResponse.json({ ...base, refused: null, estimatedCredits: estimate.estimatedCredits, reserveCredits: estimate.reserveCredits, bypass });
   } catch (err) {
     logApiError("/api/translate", err, { stage: "estimate" });
     return NextResponse.json({ ok: false, code: "estimate_failed" }, { status: 500 });
   }
 }
+
+/** The words their customers already see elsewhere (lib/business/other-languages.ts), so that one dish has one name. Counted in the price as in the hold. */
+const knownWords = (supabase: SupabaseClient, userId: string, pieces: readonly Piece[], target: string) => businessWords(supabase, userId, target, pieces.map((p) => p.text).join("\n"));
 
 export async function POST(request: Request) {
   let body: Record<string, unknown>;
@@ -188,7 +194,8 @@ export async function POST(request: Request) {
     }
 
     const pieces = loaded.plan.pieces;
-    const { plan, estimate } = await priceFor(user, translateInputChars(pieces, target));
+    const known = await knownWords(supabase, user.id, pieces, target);
+    const { plan, estimate } = await priceFor(user, translateInputChars(pieces, target) + known.length);
     let reservationId = "";
     if (!bypass && plan) {
       const enough = await hasEnoughCredits(user.id, estimate.reserveCredits, plan);
@@ -202,7 +209,7 @@ export async function POST(request: Request) {
 
     const costs = new CostAccumulator();
     void recordAiCallForDailySpend(estimate.estimatedCredits);
-    const outcome = await translatePieces({ pieces, target, costs, userId: user.id, signal: work });
+    const outcome = await translatePieces({ pieces, target, known, costs, userId: user.id, signal: work });
     if (!outcome.ok) {
       await releaseReservation(user.id, reservationId);
       if (outcome.kind === "aborted") return NextResponse.json({ ok: false, code: "stopped" }, { status: 499 });

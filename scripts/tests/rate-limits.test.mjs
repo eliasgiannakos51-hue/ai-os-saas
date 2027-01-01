@@ -272,6 +272,7 @@ console.log("== 6. which routes can reach a provider call, and what bounds them 
   // unguarded route in as soon as an old one is guarded. Each of these is
   // here for a reason that was read; anything else is a failure.
   const ALLOWED = new Map([
+    [path.join("images", "pictures"), "the pictures ask checkAiCallAllowed two calls down, as [id]/change does (paidPicture, lib/images/paid-picture.ts); what is asked before them, whether the picture may be made at all, has its own end: three hundred an hour for an account (checkRateLimit scope content_check in lib/safety/content-check.ts)"],
     [path.join("images", "[id]", "change"), "asks checkAiCallAllowed two calls down: paidPicture (lib/images/paid-picture.ts) begins with spendingAllowed (lib/images/image-access.ts), and nothing is made before it answers; scripts/tests/image-stage.test.mjs holds that order"],
     ["footage", "the writing goes through chargedStep (lib/billing/charged-step.ts), which asks checkAiCallAllowed first, two calls down in lib/footage/write.ts; each picture and clip asks it again in lib/footage/make.ts (spendingAllowed)"],
     ["editing/cut", "the call is a chargedStep two calls down (lib/editing/cut-write.ts writeCut), which asks checkAiCallAllowed first"],

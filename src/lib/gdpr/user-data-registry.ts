@@ -342,6 +342,13 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   { table: "billing_problems", label: "billing_problems", scope: "user_content" },
   { table: "business_profiles", label: "business_profiles", scope: "user_content" },
   { table: "credit_returns", label: "credit_returns", scope: "account" },
+  { table: "business_bookings", label: "business_bookings", scope: "user_content" },
+  { table: "business_unanswered", label: "business_unanswered", scope: "user_content" },
+  { table: "morning_notes", label: "morning_notes", scope: "account" },
+  { table: "reports", label: "reports", scope: "account" },
+  { table: "content_refusals", label: "content_refusals", scope: "account" },
+  { table: "client_links", label: "client_links", scope: "account" },
+  { table: "client_comments", label: "client_comments", scope: "account" },
   { table: "telegram_links", label: "telegram_links", scope: "user_content" },
   // Redesign phase 2: the folder and its goal, both written by the person.
   // The MEMBERSHIP rows are entity_links, already listed elsewhere in this

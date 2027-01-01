@@ -109,6 +109,18 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       "aiExamples",
       // «Η επιχείρησή μου» (2027-01-01) and the card drawn beside it.
       "business",
+      // The desk of a card, on «Η επιχείρησή μου», and a booking that waits (2027-01-01).
+      "cardDesk",
+      // A link for the customer: the panel in four tools' bars (2027-01-01).
+      "clientLink",
+      // The morning note, in Settings (components/settings/morning-settings.tsx, 2027-01-01).
+      "morning",
+      // What waits for a yes: its page, and the number beside Settings (2027-01-01).
+      "waiting",
+      // «Πρόβλημα;», and what was wrong with an answer (2027-01-01).
+      "reports",
+      // Why something is not made (components/safety/use-not-allowed.ts, 2027-01-01).
+      "notAllowed",
       "aiSteps", "askAi", "coding", "common", "credits",
       "dashboard", "dataAnalysis", "entityLinks", "errors", "favorites",
       "finance", "language", "module",
@@ -215,7 +227,8 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
     // permission keys — two entries, one file.
     // 80 -> 83 on 2027-01-01: My Stuff and Projects on their approved screens name a
     // filter, an order and a fact by its id (`filters.${b}`), each out of a fixed list.
-    unbounded: 83,
+    // 83 -> 84 on 2027-01-01: waiting-list.tsx says what a yes does by its kind (`yes.${item.kind}`).
+    unbounded: 84,
   },
   {
     name: "onboarding",
@@ -261,7 +274,10 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
     // "suspended" is the full-screen notice a suspended account sees
     // instead of the dashboard (directive 42 Κ4) — rendered outside the
     // dashboard group's own layout, so it is marketing's to declare.
-    namespaces: ["auth", "common", "contact", "cookies", "landing", "language", "pricing", "suspended"],
+    // "clientLink" and "presentations" are a result on its customer's page
+    // (src/app/c/[token]/page.tsx) and the slide drawn there by the tool's own component (2027-01-01);
+    // "reports" is the form of src/app/report/page.tsx.
+    namespaces: ["auth", "cardDesk", "clientLink", "common", "contact", "cookies", "landing", "language", "presentations", "pricing", "reports", "suspended"],
     unbounded: 0,
   },
 ];

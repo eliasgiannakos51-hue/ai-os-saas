@@ -182,6 +182,7 @@ export default async function ChatPage(
         attachments={stage || (await isFeatureOn("chat-attachments", user))}
         stage={stage}
         skills={skills}
+        askWhy={await isFeatureOn("help-desk", user)}
         // THE PROJECT A NEW CONVERSATION STARTS IN, and the only moment
         // it can be chosen. It is validated against the person's OWN
         // projects rather than trusted, exactly as `?c=` is above: an id

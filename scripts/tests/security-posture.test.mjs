@@ -209,6 +209,8 @@ const ADMIN_ONLY_TABLES = new Set([
   // What the bot asked with buttons, and which messages it has answered: the server's alone,
   // for the reasons in supabase/migrations/20270106000000_telegram_talk.sql.
   "telegram_asks",
+  // Who asked for what is not made (2027-01-01): read by the server for the owner's list, and by no account.
+  "content_refusals",
   "telegram_seen",
   // Deferred account deletion (directive 39 Κομμάτι 3): RLS on, no
   // policy. The row holds the SHA-256 of the emailed cancel token, and
@@ -567,6 +569,16 @@ for (const name of ["sitemap.ts", "robots.ts", "manifest.ts", "opengraph-image.t
 const NO_SESSION_BY_DESIGN = {
   "src/app/api/auth/login/route.ts": "creates the session; rate-limited per IP",
   "src/app/api/signup/route.ts": "creates the account; rate-limited",
+  "src/app/api/reports/content/route.ts":
+    "a report of a published page by anybody (docs/QUEUE.md CM43.4; Regulation (EU) 2022/2065, article 16, asks that it needs no account). It writes one row and reads none, ten an hour from one place.",
+  "src/app/api/business/desk/ask/route.ts":
+    "a customer with no account asks a question on a business card (docs/MASTER.md, Part 18 §4.10). The card's address finds its owner (lib/business/desk-store.ts, frontOf), who must have published it and turned questions on; the answer is made only of what that card already shows, twenty an hour from one place and as many a day as the owner set.",
+  "src/app/api/business/desk/book/route.ts":
+    "a customer with no account asks for a booking on a business card (docs/MASTER.md, Part 18 §5.2). The card's address finds its owner (lib/business/desk-store.ts, frontOf), who must have turned bookings on; it writes one row under that owner and reads nothing of the account.",
+  "src/app/api/client-links/public/route.ts":
+    "a customer with no account comments on a result or approves it (docs/MASTER.md, Part 18 §5.9). The 32 random characters of its address are the permission (lib/client-link/store.ts, linkAt), asked with the owner's switch on every request; it writes one row of text under that link and reads nothing else of the account.",
+  "src/app/c/[token]/picture/route.ts":
+    "a picture of a customer's page, by its place in the result and never by a path. The same 32 characters let it in, the picture comes only from the folder of the link's own owner, and it stops with the link.",
   "src/app/api/app/[slug]/records/route.ts":
     "an app's public address (numbers 169 and 172, 2026-12-20): the caller is the app owner's customer and has no session by design. " +
     "The app is found by its public_slug and re-checked on every call (lib/apps/app-public-server.ts); rows are written only into a collection a customer FORM points at, " +
@@ -656,6 +668,7 @@ const NO_SESSION_BY_DESIGN = {
   "src/app/api/cron/iowork-schedules/route.ts": "authenticated by CRON_SECRET (lib/cron-auth.ts), which fails CLOSED; for each due IOWork schedule it moves next_run_at on FIRST (a slot never runs twice), checks the stored steps again (lib/iowork/commands.ts readCommand) and that the account still has IOWork, and stores one iowork_commands row for that account's own computer — what pressing Confirm stores. It reads no request body and spends nothing: a step that costs is charged by its own route when the computer runs it",
   "src/app/api/cron/lead-reminders/route.ts": "authenticated by CRON_SECRET (lib/cron-auth.ts), which fails CLOSED; sends each due contact reminder once (package 18) — a note in the owner's bell and a push where they opted in — and marks it sent before delivering, so a run that dies leaves one unsent rather than two sent. It reads no request body and spends nothing",
   "src/app/api/cron/meeting-action-reminders/route.ts": "authenticated by CRON_SECRET (lib/cron-auth.ts), which fails CLOSED; same shape as cron/lead-reminders — sends each due meeting-action reminder once (Meetings Κομμάτι 4) and marks it sent before delivering, so a run that dies leaves one unsent rather than two sent. It reads no request body and spends nothing",
+  "src/app/api/cron/morning/route.ts": "authenticated by CRON_SECRET (lib/cron-auth.ts), which fails CLOSED; sends each morning note once a day, at the hour its person chose: the day is claimed in one statement before the note is made (lib/morning/send.ts). It reads no request body and spends nothing",
   "src/app/api/cron/assistant-reminders/route.ts": "authenticated by CRON_SECRET (lib/cron-auth.ts), which fails CLOSED; same shape as cron/lead-reminders — sends each reminder said to the Assistant once, when its hour comes (2026-12-31), and marks it sent before delivering, so a run that dies leaves one unsent rather than two sent. It reads no request body and spends nothing",
   "src/app/api/cron/automation-flows/route.ts": "authenticated by CRON_SECRET (lib/cron-auth.ts), which fails CLOSED; runs every due automation (package 30) and the runs uploaded files queued, each charged per AI box to the automation's owner, so it spends real money on many accounts per call",
   "src/app/api/cron/affiliate-payouts/route.ts":

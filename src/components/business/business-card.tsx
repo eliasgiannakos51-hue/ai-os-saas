@@ -1,7 +1,7 @@
 import { Clock, ExternalLink, Mail, MapPin, Phone } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { dayNames, localNow, openNow, priceText, spansText, type Profile } from "@/lib/business/profile";
-import { callHref, cardLook, mapHref } from "@/lib/business/card-look";
+import { callHref, cardLook, latinName, mapHref } from "@/lib/business/card-look";
 
 /**
  * THE CARD OF A BUSINESS (docs/MASTER.md, Part 18 §5.2 and §6: «καθαρή, φωτεινή εμφάνιση με τα χρώματα
@@ -21,6 +21,8 @@ export function BusinessCard({ profile: p, logo, locale, now, live }: { profile:
           <img src={logo} alt="" className="mx-auto h-20 w-20 rounded-card bg-paper object-contain p-2" />
         ) : null}
         <h1 className="mt-4 break-words text-3xl font-semibold leading-tight">{p.name || t("noName")}</h1>
+        {/* Somebody who does not read Greek can say it, and show it to a taxi. */}
+        {locale !== "el" && /\p{Script=Greek}/u.test(p.name) && <p data-testid="card-latin" lang="el-Latn" className="mt-1 text-lg opacity-90">{latinName(p.name)}</p>}
         {p.kind && <p className="mt-1.5 text-base opacity-90">{p.kind}</p>}
         {open && (
           <p data-testid="card-open" className="mt-4 inline-flex items-center gap-2 text-sm font-semibold">

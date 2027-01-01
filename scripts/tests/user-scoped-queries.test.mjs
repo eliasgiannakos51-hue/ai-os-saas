@@ -44,6 +44,10 @@ function check(name, cond, detail) {
 // EVERY ENTRY IS A CLAIM SOMEBODY CAN CHECK. "It is fine" is not a reason.
 const ALLOWED = new Map([
   [
+    "src/lib/reports/store.ts::keepPicture",
+    "Reads and writes no table: it puts one picture in the folder of the person who is sending it (`${userId}/report-…`), whose id api/reports takes from getUser() and never from what was sent.",
+  ],
+  [
     "src/lib/business/card.ts::smallLogo",
     "Reads no table: it downloads one picture from the folder of the account whose published card loadCard has just found by its address (card_published = true), for that card alone.",
   ],

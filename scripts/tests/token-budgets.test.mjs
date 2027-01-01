@@ -188,6 +188,12 @@ const CLASSIFIED = {
     // A skill (2027-01-01): 2000 tokens of one forced tool call; a cut answer has no
     // whole input, cleanSkill returns null, and the page says it did not work.
     "src/lib/skills/draft.ts",
+    // Whether something may be made (2027-01-01): 200 tokens of one forced tool call whose answer is a yes
+    // or one word; a cut answer is no whole input, readJudgement returns null, and the work goes on.
+    "src/lib/safety/content-check.ts",
+    // A question on a business card (2027-01-01): 400 tokens where one to three sentences are asked for;
+    // a cut answer is shown to its last whole sentence (lib/business/desk.ts, readAnswer).
+    "src/lib/business/desk-answer.ts",
     // A business read from a menu (2027-01-01): 8000 tokens of one forced tool call, a price list of
     // two hundred lines; a cut answer has no whole input, cleanProfile is blank, and the page says so.
     "src/lib/business/read.ts",

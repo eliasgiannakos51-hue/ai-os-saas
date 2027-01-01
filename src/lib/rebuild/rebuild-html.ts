@@ -131,8 +131,9 @@ export const APP_CSP =
  * it. scripts/tests/rebuild.test.mjs holds the position;
  * rebuild.prodtest.mjs holds the effect, in a browser.
  */
-export function sealApp(html: string): string {
-  const meta = `<meta http-equiv="Content-Security-Policy" content="${APP_CSP}">`;
+/** `before` is what stands before the app's own code: the hand that tries it (lib/rebuild/try-out.ts). After the seal, so the policy covers it too. */
+export function sealApp(html: string, before = ""): string {
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${APP_CSP}">${before}`;
   const doctype = /^\s*<!doctype[^>]*>/i.exec(html);
   return doctype ? `${doctype[0]}${meta}${html.slice(doctype[0].length)}` : `${meta}${html}`;
 }

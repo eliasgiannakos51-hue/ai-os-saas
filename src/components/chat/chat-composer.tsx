@@ -365,7 +365,7 @@ export const ChatComposer = forwardRef<
             aria-label={t("stop")}
             title={t("stop")}
             data-testid="chat-stop"
-            className={`absolute bottom-2 end-2 flex h-11 w-11 items-center justify-center rounded-full border border-foreground/60 bg-panel text-foreground transition-all duration-200 hover:bg-foreground/15 ${editor ? "!static shrink-0" : ""}`}
+            className={`absolute bottom-2 end-2 flex h-11 w-11 items-center justify-center rounded-full border border-foreground/60 bg-panel text-foreground transition-all duration-200 hover:bg-foreground/15 ${editor ? "!static ms-auto shrink-0" : ""}`}
           >
             <Square className="h-3.5 w-3.5 fill-current" aria-hidden="true" />
           </button>
@@ -374,7 +374,7 @@ export const ChatComposer = forwardRef<
             type="submit"
             disabled={sending || holdSend || !input.trim()}
             aria-label={t("send")}
-            className={`absolute bottom-2 end-2 flex h-11 w-11 items-center justify-center rounded-full bg-button text-button-ink transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 ${editor ? "!static shrink-0" : ""}`}
+            className={`absolute bottom-2 end-2 flex h-11 w-11 items-center justify-center rounded-full bg-button text-button-ink transition-all duration-200 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40 ${editor ? "!static ms-auto shrink-0" : ""}`}
           >
             {sending ? (
               <ThinkingIndicator size="sm" tone="inherit" />

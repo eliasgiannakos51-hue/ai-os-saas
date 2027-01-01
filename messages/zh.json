@@ -3749,7 +3749,9 @@
         "copy": "复制链接",
         "copied": "已复制",
         "open": "打开",
-        "close": "关闭"
+        "close": "关闭",
+        "qr": "用手机扫描的二维码",
+        "saveQr": "保存二维码"
       }
     },
     "library": {
@@ -5389,7 +5391,7 @@
         "invalid": "这不是此字段的有效值。",
         "notLoaded": "记录未能加载。",
         "notDeleted": "未删除。",
-        "count": "{count} 条记录",
+        "count": "{count, plural, other {# 条记录}}",
         "loading": "加载中…",
         "empty": "还没有记录。",
         "delete": "删除记录",
@@ -5418,6 +5420,64 @@
         "copyYourLink": "复制链接",
         "madeWith": "由 Ionexa 制作",
         "confirmTurnOff": "再按一次：你分享过的链接将失效"
+      },
+      "stage": {
+        "addScreen": "添加页面",
+        "forYou": "给你的：{name}",
+        "look": {
+          "title": "外观",
+          "warm": "暖色",
+          "sea": "海洋",
+          "forest": "森林",
+          "rose": "玫瑰",
+          "night": "夜色",
+          "plain": "简洁"
+        },
+        "trial": "你正在试用：这里填写的内容不会保留。",
+        "startKeeping": "开始保留内容",
+        "real": "这是真正的应用：这里填写的内容会保留。",
+        "trouble": "“{screen}”没有通过测试。说说它应该做什么，就会修改。",
+        "customer": "客户",
+        "you": "你",
+        "seesNothing": "什么也看不到",
+        "seesOwn": "只看到自己的：{what}。",
+        "fills": "填写：{what}。",
+        "youSee": "全部内容，并可",
+        "youWill": "全部内容；开始保留后可下载为 Excel",
+        "excel": "下载为 Excel",
+        "excelAll": "全部下载为 Excel",
+        "views": "显示什么",
+        "trying": "正在测试每个按钮…",
+        "tested": "已测试 {buttons, plural, other {# 个按钮}}、{forms, plural, other {# 个表单}}",
+        "undo": "撤销上一次修改",
+        "steps": {
+          "title": "以前的版本",
+          "before": "修改前：{what}",
+          "look": "换外观",
+          "restore": "退回一步"
+        },
+        "publish": "发布",
+        "publishKeeps": "从那时起会保留填写的内容。",
+        "screenN": "页面 {n}",
+        "newScreen": "新页面",
+        "fieldNew": "新页面要做什么？",
+        "new": "新应用",
+        "madeIt": "做好了。点一点、填一填：在你说保留之前，什么都不会留下。",
+        "changed": "已修改，并重新测试。",
+        "changedAndGone": "已修改。不再包含：{what}。已保存的内容仍在。",
+        "keeps": "从现在起会保留填写的内容。",
+        "back": "已恢复原样。",
+        "failed": "没有成功。没有扣费。",
+        "doing": {
+          "plan": "正在规划数据和页面…",
+          "change": "正在修改…",
+          "moment": "请稍候…"
+        },
+        "sent": "已发送",
+        "another": "再填一份",
+        "choose": "请选择…",
+        "send": "发送",
+        "when": "填写时间"
       }
     },
     "chats": {
@@ -5524,6 +5584,44 @@
         "notBuilt": "请先构建应用。",
         "done": "已发布到 {url}",
         "offline": "已取消发布。地址仍保留——再次发布即可重新使用。"
+      },
+      "stage": {
+        "found": "这类应用通常有 {count, plural, other {# 项功能}}。勾选你想要的，然后批准方案。",
+        "addedToPlan": "已加入方案。没有扣费。",
+        "pickBox": "先点方案中的一部分，再说要改什么。",
+        "added": "已添加并可使用：{names}。",
+        "doing": {
+          "features": "正在查看这类应用的功能…",
+          "plan": "正在编写方案…",
+          "appLogic": "正在设置数据和界面…",
+          "build": "正在制作应用…需要一到两分钟",
+          "add": "正在为应用添加功能…",
+          "change": "正在修改…",
+          "publish": "请稍候…"
+        },
+        "original": "功能相同，但不是复制。你的名字、你的设计、你的文字。",
+        "phase": "第 {n} 阶段",
+        "later": "以后",
+        "made": "已完成",
+        "addThem": "添加它们",
+        "tries": "每个阶段之后，都会先按下每个按钮、填写每个表单，再给你看。",
+        "functions": "功能",
+        "details": "方案详情",
+        "planTag": "方案 · {total} 项功能中的 {on} 项",
+        "onlyPlan": "方案 · 尚未制作",
+        "trying": "正在试每个按钮…",
+        "tested": "已测试 {buttons, plural, other {# 个按钮}}、{forms, plural, other {# 个表单}}",
+        "heading": "属于你的版本",
+        "planOnly": "先只看方案",
+        "address": "地址",
+        "hung": "自动试用时，它停止了响应。",
+        "blank": "自动试用时，屏幕上什么都没有出现。",
+        "broke": "自动试用时出了问题。",
+        "fix": "修复",
+        "field": "添加或修改一项功能…",
+        "free": "修改方案免费",
+        "isLive": "任何有此地址的人都能打开。无需登录，其中没有你账户的任何内容。",
+        "willBe": "它将在 {url} 打开，任何有地址的人都能访问，无需登录。"
       }
     },
     "comingSoon": {

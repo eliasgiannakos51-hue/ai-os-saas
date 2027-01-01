@@ -86,7 +86,7 @@ export async function POST(request: Request) {
     });
     if (!step.ok) return step.response;
 
-    return NextResponse.json({ ok: true, features: step.value, reference, creditsCharged: step.creditsCharged });
+    return NextResponse.json({ ok: true, ...step.value, reference, creditsCharged: step.creditsCharged });
   } catch (err) {
     logApiError("/api/rebuild/features", err);
     return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });

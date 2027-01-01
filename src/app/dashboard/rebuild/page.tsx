@@ -7,6 +7,8 @@ import { readRequestedId } from "@/lib/library/requested";
 import { rebuildSystemPrompt } from "@/lib/rebuild/rebuild-system";
 import { appSystemPrompt } from "@/lib/apps/app-system";
 import { RebuildShell, type RebuildRow } from "@/components/rebuild/rebuild-shell";
+import { RebuildStage } from "@/components/rebuild/rebuild-stage";
+import { isFeatureOn } from "@/lib/flags/flags";
 import { contentDomain, publishedAppBase } from "@/lib/publishing/content-origin";
 
 export const dynamic = "force-dynamic";
@@ -38,15 +40,18 @@ export default async function RebuildPage(props: { searchParams?: Promise<{ reco
     .eq("user_id", user.id)
     .order("updated_at", { ascending: false })
     .limit(RECENT_APPS);
+  // THE APPROVED SCREEN (docs/design/approved/07-Rebuild.png), for whoever the switch is open to.
+  const stage = await isFeatureOn("rebuild-stage", user);
+  const given = {
+    initialProjects: (data as RebuildRow[] | null) ?? [],
+    initialOpenId: readRequestedId(searchParams?.record),
+    systemChars: rebuildSystemPrompt().length,
+    appSystemChars: appSystemPrompt().length,
+    publishedAppBase: publishedAppBase(contentDomain(process.env.PUBLISHED_SITE_DOMAIN)),
+  };
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
-      <RebuildShell
-        initialProjects={(data as RebuildRow[] | null) ?? []}
-        initialOpenId={readRequestedId(searchParams?.record)}
-        systemChars={rebuildSystemPrompt().length}
-        appSystemChars={appSystemPrompt().length}
-        publishedAppBase={publishedAppBase(contentDomain(process.env.PUBLISHED_SITE_DOMAIN))}
-      />
+      {stage ? <RebuildStage {...given} /> : <RebuildShell {...given} />}
     </div>
   );
 }

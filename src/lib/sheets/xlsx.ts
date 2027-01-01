@@ -41,7 +41,8 @@ const PALETTE = ["2563EB", "F59E0B", "10B981", "EF4444", "8B5CF6", "06B6D4", "EC
 export const MAX_CHARTS = 4;
 export const MAX_SERIES = 6;
 
-export type SheetForFile = { name: string; data: SheetData; charts?: ChartSpec[] };
+/** `text`: cells that are words whatever they look like — a phone that starts with 0, or «=…» somebody typed into a form. Never counted, never a formula. */
+export type SheetForFile = { name: string; data: SheetData; text?: ReadonlySet<string>; charts?: ChartSpec[] };
 
 const enc = new TextEncoder();
 const esc = (s: string) =>
@@ -107,7 +108,7 @@ export function hasHeaderRow(data: SheetData): boolean {
   return first > 0 && below;
 }
 
-function sheetXml(data: SheetData, values: Record<string, CellValue> = evaluate(data), drawing = false): string {
+function sheetXml(data: SheetData, values: Record<string, CellValue> = evaluate(data), drawing = false, text?: ReadonlySet<string>): string {
   const header = hasHeaderRow(data);
   const byRow = new Map<number, { col: number; ref: string }[]>();
   const widths = new Map<number, number>();
@@ -125,7 +126,8 @@ function sheetXml(data: SheetData, values: Record<string, CellValue> = evaluate(
       .get(r)!
       .sort((a, b) => a.col - b.col)
       .map(({ ref }) => {
-        const v = values[ref] ?? null;
+        const words = text?.has(ref), v = words ? null : (values[ref] ?? null);
+        if (words) return `<c r="${ref}"${header && r === 1 ? ` s="${BOLD}"` : ""} t="inlineStr"><is><t xml:space="preserve">${esc(data[ref])}</t></is></c>`;
         const style = (header && r === 1 ? BOLD : PLAIN) + (typeof v === "number" && !Number.isInteger(v) ? MONEY : 0);
         return cellXml(ref, data[ref], v, style);
       })
@@ -201,7 +203,7 @@ export function buildXlsx(sheets: SheetForFile[]): Uint8Array {
   const list = sheets.length ? sheets : [{ name: "Sheet1", data: {} }];
   const names = sheetNames(list.map((s) => s.name));
   // Worked out together, so a sheet's SUMIFS over another sheet is cached right.
-  const values = evaluateBook(list.map((s, i) => ({ name: names[i], data: s.data })));
+  const values = evaluateBook(list.map((s, i) => ({ name: names[i], data: s.text ? Object.fromEntries(Object.entries(s.data).filter(([ref]) => !s.text!.has(ref))) : s.data })));
   const valuesOf = (sheet: string) => values[names.findIndex((n) => n.toLowerCase() === sheet.toLowerCase())];
 
   // Charts: per sheet, the ones whose ranges resolve.
@@ -262,7 +264,7 @@ export function buildXlsx(sheets: SheetForFile[]): Uint8Array {
         `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border/></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="4"><xf xfId="0"/><xf xfId="0" fontId="1" applyFont="1"/><xf xfId="0" numFmtId="164" applyNumberFormat="1"/><xf xfId="0" fontId="1" numFmtId="164" applyFont="1" applyNumberFormat="1"/></cellXfs></styleSheet>`,
       ),
     },
-    ...list.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: enc.encode(sheetXml(s.data, values[i], drawingOf(i) >= 0)) })),
+    ...list.map((s, i) => ({ name: `xl/worksheets/sheet${i + 1}.xml`, data: enc.encode(sheetXml(s.data, values[i], drawingOf(i) >= 0, s.text)) })),
     ...drawings.flatMap((d, k) => [
       { name: `xl/worksheets/_rels/sheet${d.sheet + 1}.xml.rels`, data: enc.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/drawing" Target="../drawings/drawing${k + 1}.xml"/></Relationships>`) },
       { name: `xl/drawings/drawing${k + 1}.xml`, data: enc.encode(d.xml) },

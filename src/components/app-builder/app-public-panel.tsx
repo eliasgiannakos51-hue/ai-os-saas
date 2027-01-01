@@ -1,13 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { useLocale, useTranslations } from "next-intl";
-import { Copy, Globe, Trash2, Users } from "lucide-react";
+import { useState } from "react";
+import { useTranslations } from "next-intl";
+import { Copy, Globe } from "lucide-react";
+import { AppVisitors } from "@/components/app-builder/app-visitors";
 import { useToast } from "@/components/toast/toast-context";
 import type { AppDefinition } from "@/lib/apps/app-plan";
 import { publicView } from "@/lib/apps/app-public";
-
-type Visitor = { id: string; created_at: string; last_seen: string; rows: number };
 
 /**
  * THE OWNER'S SIDE OF A PUBLIC APP (numbers 169 and 172 of the owner's
@@ -21,30 +20,13 @@ type Visitor = { id: string; created_at: string; last_seen: string; rows: number
  */
 export function AppPublicPanel({ appId, definition, initialSlug }: { appId: string; definition: AppDefinition; initialSlug: string | null }) {
   const t = useTranslations("dashboard.appBuilder.public");
-  const locale = useLocale();
   const { addToast } = useToast();
   const [slug, setSlug] = useState(initialSlug);
   const [busy, setBusy] = useState(false);
-  const [visitors, setVisitors] = useState<Visitor[] | null>(null);
-  const [armed, setArmed] = useState<string | null>(null);
   // Closing is two presses: an address closed and opened again is a NEW one, and every link already shared stops working.
   const [closing, setClosing] = useState(false);
   const view = publicView(definition);
   const link = slug && typeof window !== "undefined" ? `${window.location.origin}/app/${slug}` : "";
-
-  const loadVisitors = useCallback(async () => {
-    try {
-      const response = await fetch(`/api/apps/${appId}/visitors`);
-      const data = await response.json();
-      setVisitors(data.ok ? (data.visitors as Visitor[]) : []);
-    } catch {
-      setVisitors([]);
-    }
-  }, [appId]);
-
-  useEffect(() => {
-    if (slug) void loadVisitors();
-  }, [slug, loadVisitors]);
 
   async function turn(on: boolean) {
     setBusy(true);
@@ -69,20 +51,6 @@ export function AppPublicPanel({ appId, definition, initialSlug }: { appId: stri
       addToast(link);
     }
   }
-
-  async function remove(id: string) {
-    if (armed !== id) {
-      setArmed(id);
-      return;
-    }
-    setArmed(null);
-    const response = await fetch(`/api/apps/${appId}/visitors?visitor=${id}`, { method: "DELETE" });
-    const data = await response.json().catch(() => ({ ok: false }));
-    if (!data.ok) addToast(t("failed"), "error");
-    else setVisitors((v) => (v ?? []).filter((x) => x.id !== id));
-  }
-
-  const day = (iso: string) => new Date(iso).toLocaleDateString(locale, { day: "numeric", month: "short" });
 
   return (
     <section className="panel-frame space-y-3 p-4" data-testid="app-public-panel" aria-label={t("title")}>
@@ -115,27 +83,7 @@ export function AppPublicPanel({ appId, definition, initialSlug }: { appId: stri
             </button>
           </div>
           <p className="text-xs text-muted">{t("shows", { screens: view.screens.map((s) => s.label).join(", ") })}</p>
-          <div className="space-y-1.5" data-testid="app-public-visitors">
-            <p className="flex items-center gap-2 text-xs font-medium text-muted">
-              <Users className="h-3.5 w-3.5" aria-hidden="true" />
-              {t("visitors", { count: visitors?.length ?? 0 })}
-            </p>
-            {visitors && visitors.length > 0 ? (
-              <ul className="space-y-0.5">
-                {visitors.map((v, i) => (
-                  <li key={v.id} className="flex items-center justify-between gap-2 py-1 text-xs" data-testid="app-public-visitor">
-                    <span className="text-foreground">{t("visitor", { n: visitors.length - i })}</span>
-                    <span className="flex-1 text-muted">{t("visitorFacts", { rows: v.rows, first: day(v.created_at), last: day(v.last_seen) })}</span>
-                    <button type="button" onClick={() => void remove(v.id)} aria-label={t("remove")} title={t("remove")} className="chip-link min-h-[44px] gap-1.5">
-                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
-                      {armed === v.id ? t("confirmRemove") : null}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-            <p className="text-[11px] text-muted">{t("removeNote")}</p>
-          </div>
+          <AppVisitors appId={appId} />
         </>
       ) : (
         <p className="text-xs text-muted">{t("offNote")}</p>

@@ -22,7 +22,7 @@ import { SLUG, VISITOR_KEY, base64url, slugFrom } from "@/lib/apps/app-public";
  *   - its owner's plan still includes apps (appGate).
  */
 
-export type PublicApp = { id: string; userId: string; slug: string; definition: AppDefinition };
+export type PublicApp = { id: string; userId: string; slug: string; definition: AppDefinition; /** Drawn in its own look (components/app-builder/app-face.tsx): its owner has "apps-stage". */ dressed: boolean };
 
 export function newSlug(): string {
   return slugFrom(randomBytes(32));
@@ -49,7 +49,7 @@ export async function loadPublicApp(slug: string): Promise<PublicApp | null> {
   if (!owner?.user) return null;
   if (!(await isFeatureOn("apps-tool", owner.user)) || !(await isFeatureOn("apps-public", owner.user))) return null;
   if (!(await appGate(owner.user)).ok) return null;
-  return { id: app.id, userId: app.user_id, slug, definition };
+  return { id: app.id, userId: app.user_id, slug, definition, dressed: await isFeatureOn("apps-stage", owner.user) };
 }
 
 /** The visitor this key belongs to, in THIS app, or null. A key from another app is no key here. */

@@ -46,6 +46,9 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // Rebuild (2027-01-01): «Phase 1» is the word in both.
+  "fr:dashboard.rebuild.stage.phase",
+  "de:dashboard.rebuild.stage.phase",
   // My Stuff and Projects on their approved screens (2027-01-01): the product's own names
   // (Ionexa Chat, Brand Kit, Avatar) and words that are the same in both languages.
   "el:dashboard.stuff.inProject",

@@ -1,3 +1,4 @@
+import type { AppLook } from "@/lib/apps/app-look";
 import type { AppCollection, AppDefinition, AppScreen } from "@/lib/apps/app-plan";
 
 /**
@@ -21,7 +22,7 @@ import type { AppCollection, AppDefinition, AppScreen } from "@/lib/apps/app-pla
  * argument so this file runs in the browser and in node:test alike.
  */
 
-export type PublicView = { title: string; screens: AppScreen[]; collections: AppCollection[] };
+export type PublicView = { title: string; screens: AppScreen[]; collections: AppCollection[]; look?: AppLook };
 
 export function visitorScreen(definition: AppDefinition, screen: AppScreen): boolean {
   if (screen.role !== "customer") return false;
@@ -33,7 +34,7 @@ export function visitorScreen(definition: AppDefinition, screen: AppScreen): boo
 export function publicView(definition: AppDefinition): PublicView {
   const screens = definition.screens.filter((s) => visitorScreen(definition, s));
   const keys = new Set(screens.map((s) => s.collection));
-  return { title: definition.title, screens, collections: definition.collections.filter((c) => keys.has(c.key)) };
+  return { title: definition.title, screens, collections: definition.collections.filter((c) => keys.has(c.key)), ...(definition.look ? { look: definition.look } : {}) };
 }
 
 /** A visitor may add to this collection: a customer form screen points at it. */

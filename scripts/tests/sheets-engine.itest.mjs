@@ -69,5 +69,14 @@ check("a formula on another sheet that itself has a formula: its own sheet's cel
 check("AVERAGEIFS of nothing is #DIV/0!, as in Excel", sum.B6 === "#DIV/0!");
 check("one sheet alone works as before", eng.evaluate({ A1: "2", A2: "=A1*3" }).A2 === 6);
 
+console.log("\nwords that look like something else (an app's rows, src/lib/apps/app-workbook.ts)");
+{
+  const raw = (sheets) => new TextDecoder().decode(x.buildXlsx(sheets));
+  const words = raw([{ name: "a", data: { A1: "0030210", A2: "=1+1", B1: "12" }, text: new Set(["A1", "A2"]) }]);
+  check("a phone that starts with 0 keeps it, and a number is a number", /<c r="A1" t="inlineStr"><is><t xml:space="preserve">0030210</.test(words) && /<c r="B1"><v>12<\/v><\/c>/.test(words));
+  check("what a stranger typed is never a formula", !/<f>/.test(words) && words.includes("=1+1"));
+  check("and everywhere else a formula is one", /<f>1\+1<\/f><v>2<\/v>/.test(raw([{ name: "a", data: { A1: "=1+1" } }])));
+}
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

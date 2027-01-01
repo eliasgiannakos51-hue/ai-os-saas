@@ -29,7 +29,7 @@ export default async function PublicAppPage(props: { params: Promise<{ slug: str
   return (
     <ToastProvider>
       <main>
-        <PublicApp slug={app.slug} view={view} />
+        <PublicApp slug={app.slug} view={view} dressed={app.dressed} />
       </main>
     </ToastProvider>
   );

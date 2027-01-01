@@ -14,6 +14,7 @@ import { RECORD_CAP } from "@/lib/record-cap";
 import { ComingSoonShell } from "@/components/tools/coming-soon-shell";
 import { appGate } from "@/lib/apps/app-access";
 import { appSystemPrompt } from "@/lib/apps/app-system";
+import { AppStage } from "@/components/app-builder/app-stage";
 import { AppBuilderShell, type AppRow } from "@/components/app-builder/app-builder-shell";
 import { readExampleParam } from "@/lib/overview/first-screen-examples";
 
@@ -74,6 +75,16 @@ export default async function AppBuilderPage(props: { searchParams?: Promise<{ a
     .eq("user_id", user.id)
     .order("updated_at", { ascending: false })
     .limit(RECORD_CAP);
+  if (await isFeatureOn("apps-stage", user)) {
+    // public_slug is read on its own: a failed read is "no address yet" (20261222000000_app_public.sql).
+    const publicOn = await isFeatureOn("apps-public", user);
+    const { data: published } = publicOn ? await supabase.from("user_apps").select("id, public_slug").eq("user_id", user.id).not("public_slug", "is", null).limit(RECORD_CAP) : { data: null };
+    return (
+      <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
+        <AppStage initialApps={(data as AppRow[] | null) ?? []} initialSlugs={Object.fromEntries((published ?? []).map((p) => [String(p.id), String(p.public_slug)]))} publicOn={publicOn} systemChars={appSystemPrompt().length} initialText={readExampleParam(searchParams?.ask)} initialOpenId={readRequestedId(searchParams?.record)} />
+      </div>
+    );
+  }
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
       <AppBuilderShell initialApps={(data as AppRow[] | null) ?? []} systemChars={appSystemPrompt().length} initialText={readExampleParam(searchParams?.ask)} initialOpenId={readRequestedId(searchParams?.record)} />

@@ -1,4 +1,5 @@
 import { UNTRUSTED_OPEN, UNTRUSTED_CLOSE } from "@/lib/agents/agent-config";
+import { readFunctions, type RebuildFunction } from "@/lib/rebuild/functions";
 import { languageNameFor } from "@/lib/text/language-name";
 import { featuresContextBlock } from "@/lib/rebuild/rebuild-features";
 
@@ -25,7 +26,7 @@ export const REBUILD_MODEL = "claude-sonnet-4-6";
 export const REBUILD_BOX_KINDS = ["screens", "data", "actions", "look"] as const;
 export type RebuildBoxKind = (typeof REBUILD_BOX_KINDS)[number];
 export type RebuildBox = { kind: RebuildBoxKind; text: string };
-export type RebuildPlan = { title: string; boxes: RebuildBox[] };
+export type RebuildPlan = { title: string; boxes: RebuildBox[]; /** What it does and in which phase each is made (lib/rebuild/functions.ts); absent on a plan made before. */ functions?: RebuildFunction[] };
 
 export const MAX_DESCRIPTION_CHARS = 3_000;
 export const MAX_BOX_CHARS = 700;
@@ -60,7 +61,9 @@ export function parsePlan(input: unknown, fallbackTitle: string): { ok: true; pl
 /** A stored plan read back, never trusted to be whole. */
 export function readPlan(value: unknown): RebuildPlan | null {
   const parsed = parsePlan(value, "");
-  return parsed.ok ? parsed.plan : null;
+  if (!parsed.ok) return null;
+  const functions = readFunctions((value as { functions?: unknown } | null)?.functions);
+  return functions.length > 0 ? { ...parsed.plan, functions } : parsed.plan;
 }
 
 /** One box replaced, every other box exactly as it was. */

@@ -262,7 +262,7 @@ console.log("\n== 6. who may, and whose: the routes and the table ==");
   }
   ok("an app is read by id AND owner with the person's own client", /supabase\.from\("rebuild_projects"\)\.select\(COLUMNS\)\.eq\("id", params\.id\)\.eq\("user_id", user\.id\)/.test(one) && /supabase\.from\("rebuild_projects"\)\.select\("title, html"\)\.eq\("id", params\.id\)\.eq\("user_id", user\.id\)/.test(dl));
   ok("...and written with the server's, scoped by id AND owner, once", /createAdminClient\(\)\s*\.from\("rebuild_projects"\)\s*\.update\(\{ \.\.\.patch, updated_at: new Date\(\)\.toISOString\(\) \}\)\s*\.eq\("id", params\.id\)\s*\.eq\("user_id", user\.id\)/.test(one) && (one.match(/createAdminClient\(\)/g) ?? []).length === 1);
-  ok("a new app belongs to whoever asked for it", /createAdminClient\(\)\s*\.from\("rebuild_projects"\)\s*\.insert\(\{ user_id: user\.id, title: step\.value\.title, description, locale, plan: step\.value, reference, has_app_phase: hasAppPhase \}\)/.test(create));
+  ok("a new app belongs to whoever asked for it", /createAdminClient\(\)\s*\.from\("rebuild_projects"\)\s*\.insert\(\{ user_id: user\.id, title: step\.value\.title, description, locale, plan: functions\.length > 0 \? \{ \.\.\.step\.value, functions \} : step\.value, reference, has_app_phase: hasAppPhase \}\)/.test(create));
   ok("an app is deleted only by its owner, with the owner's own client", /export async function DELETE[\s\S]*supabase\.from\("rebuild_projects"\)\.delete\(\)\.eq\("id", params\.id\)\.eq\("user_id", user\.id\)/.test(one) && !/createAdminClient\(\)[\s\S]{0,80}\.delete\(\)/.test(one));
   ok("the download is the sealed app, bounded like every download, and never cached", /allowExport\(user\.id\)/.test(dl) && /new NextResponse\(sealApp\(app\.html\),/.test(dl) && /"Cache-Control": "private, no-store"/.test(dl) && /"X-Content-Type-Options": "nosniff"/.test(dl));
   ok("the cap on how many apps is read BEFORE a page is fetched or anything is held", create.indexOf("gate.cap") !== -1 && create.indexOf("gate.cap") < create.indexOf("readReferencePage(url)") && create.indexOf("readReferencePage(url)") < create.indexOf("chargedRebuildStep("));
@@ -285,7 +285,8 @@ console.log("\n== 7. no switch, the screen, the words ==");
   const files = [];
   (function walk(dir) { for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) walk(p); else if (/\.tsx?$/.test(p)) files.push(p); } })("src/lib/rebuild");
   for (const d of ["src/app/api/rebuild", "src/app/dashboard/rebuild", "src/components/rebuild"]) (function walk(dir) { for (const n of readdirSync(dir)) { const p = join(dir, n); if (statSync(p).isDirectory()) walk(p); else if (/\.tsx?$/.test(p)) files.push(p); } })(d);
-  ok(`Rebuild reads no switch (${files.length} files)`, files.length >= 12 && files.every((f) => !/isFeatureOn|isFlagKey|flags\/flags/.test(read(f))));
+  // The approved screen is behind "rebuild-stage" (2027-01-01), and the tool itself is not: the one page that asks draws the screen of before without it.
+  ok(`Rebuild reads no switch of its own (${files.length} files)`, files.length >= 12 && files.every((f) => !/isFeatureOn\((?!"rebuild-stage")|isFlagKey/.test(read(f))) && files.filter((f) => /isFeatureOn\(/.test(read(f))).join() === "src/app/dashboard/rebuild/page.tsx");
   ok("...and there is no switch of that name", !/^\s*"?rebuild"?:/m.test(readFileSync("src/lib/flags/flags.ts", "utf8")));
   ok("...and no plan wall: everybody signed in may try", !/accountHasCapability|UpgradeRequired|notIncluded/.test(read("src/lib/rebuild/access.ts") + read("src/app/dashboard/rebuild/page.tsx")));
   const shell = read("src/components/rebuild/rebuild-shell.tsx");
@@ -294,7 +295,7 @@ console.log("\n== 7. no switch, the screen, the words ==");
   ok("the screen has the history column, Undo, Download, and a price on the Build button", /history=\{\{/.test(shell) && /data-testid="rebuild-undo"/.test(shell) && /data-testid="rebuild-download"/.test(shell) && /<CostEstimateHint credits=\{buildPrice\.credits\}/.test(shell));
   const keys = (o, p = "") => Object.entries(o).flatMap(([k, v]) => (v && typeof v === "object" ? keys(v, `${p}${k}.`) : [`${p}${k}`]));
   const wanted = keys(messages.en.dashboard.rebuild).sort();
-  ok(`the English words exist (${wanted.length} keys) and every key is read by the screen`, wanted.length >= 45 && wanted.every((k) => new RegExp(`t\\("${k.replace(/\./g, "\\.")}"`).test(shell) || /^(?:empty\.examples\.|errors\.reference\.|boxes\.)/.test(k) || k === "errors.rateLimited"), wanted.filter((k) => !new RegExp(`t\\("${k.replace(/\./g, "\\.")}"`).test(shell)).join(", "));
+  ok(`the English words exist (${wanted.length} keys) and every key is read by the screen`, wanted.length >= 45 && wanted.every((k) => new RegExp(`t\\("${k.replace(/\./g, "\\.")}"`).test(shell) || new RegExp(`ts\\("${k.replace(/^stage\./, "").replace(/\./g, "\\.")}"`).test(read("src/components/rebuild/rebuild-stage.tsx")) || /^(?:empty\.examples\.|errors\.reference\.|boxes\.)/.test(k) || k === "errors.rateLimited"), wanted.filter((k) => !new RegExp(`t\\("${k.replace(/\./g, "\\.")}"`).test(shell)).join(", "));
   for (const l of LOCALES) {
     const got = keys(messages[l].dashboard?.rebuild ?? {}).sort();
     ok(`${l}: every word is there, and nothing extra`, JSON.stringify(got) === JSON.stringify(wanted), got.filter((k) => !wanted.includes(k)).concat(wanted.filter((k) => !got.includes(k))).join(", "));
@@ -398,7 +399,7 @@ console.log("\n== 9. «Approve plan» builds phase by phase, only when the capab
   ok("charge.ts's one shared step now knows the App-logic action too", /"rebuildPlan" \| "rebuildBoxEdit" \| "rebuildBuild" \| "rebuildChange" \| "rebuildFeatures" \| "rebuildAppLogic"/.test(read("src/lib/rebuild/charge.ts")));
 
   const page = read("src/app/dashboard/rebuild/page.tsx");
-  ok("the page reads the two new columns and hands the screen Apps' own system-prompt size, for the same live price the route itself computes", /has_app_phase, app_definition/.test(page) && /appSystemChars=\{appSystemPrompt\(\)\.length\}/.test(page));
+  ok("the page reads the two new columns and hands the screen Apps' own system-prompt size, for the same live price the route itself computes", /has_app_phase, app_definition/.test(page) && /appSystemChars: appSystemPrompt\(\)\.length/.test(page));
 
   const shell3 = read("src/components/rebuild/rebuild-shell.tsx");
   ok("the screen shows a real second phase only when the plan has one, with its own price and its own «Approve plan» gate", /open\.has_app_phase && !appLogicDone \?/.test(shell3) && /data-testid="rebuild-approve-plan"/.test(shell3) && /<CostEstimateHint credits=\{appLogicPrice\.credits\}/.test(shell3));

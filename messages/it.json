@@ -3749,7 +3749,9 @@
         "copy": "Copia il link",
         "copied": "Copiato",
         "open": "Apri",
-        "close": "Chiudi"
+        "close": "Chiudi",
+        "qr": "Codice da scansionare con il telefono",
+        "saveQr": "Salva il codice"
       }
     },
     "library": {
@@ -5389,7 +5391,7 @@
         "invalid": "Non è un valore valido per questo campo.",
         "notLoaded": "Le voci non sono state caricate.",
         "notDeleted": "Non eliminato.",
-        "count": "{count} voci",
+        "count": "{count, plural, one {# voce} other {# voci}}",
         "loading": "Caricamento…",
         "empty": "Ancora nessuna voce.",
         "delete": "Elimina la voce",
@@ -5418,6 +5420,64 @@
         "copyYourLink": "Copia il link",
         "madeWith": "Fatto con Ionexa",
         "confirmTurnOff": "Premi di nuovo: i link condivisi smetteranno di funzionare"
+      },
+      "stage": {
+        "addScreen": "Aggiungi una schermata",
+        "forYou": "Per te: {name}",
+        "look": {
+          "title": "Aspetto",
+          "warm": "Caldo",
+          "sea": "Mare",
+          "forest": "Bosco",
+          "rose": "Rosa",
+          "night": "Notte",
+          "plain": "Semplice"
+        },
+        "trial": "La stai provando: ciò che scrivi qui non viene conservato.",
+        "startKeeping": "Inizia a conservare",
+        "real": "È l’app vera: ciò che scrivi qui viene conservato.",
+        "trouble": "«{screen}» non ha superato la prova. Di’ che cosa deve fare e viene cambiata.",
+        "customer": "Cliente",
+        "you": "Tu",
+        "seesNothing": "Non vede nulla",
+        "seesOwn": "Solo i propri: {what}.",
+        "fills": "Compila: {what}.",
+        "youSee": "Tutto, e lo",
+        "youWill": "Tutto, e lo scarichi in Excel quando inizia a conservare",
+        "excel": "scarichi in Excel",
+        "excelAll": "Scarica tutto in Excel",
+        "views": "Che cosa mostrare",
+        "trying": "Prova di ogni pulsante…",
+        "tested": "Provati {buttons, plural, one {# pulsante} other {# pulsanti}} e {forms, plural, one {# modulo} other {# moduli}}",
+        "undo": "Annulla l’ultima modifica",
+        "steps": {
+          "title": "Versioni precedenti",
+          "before": "Prima di: {what}",
+          "look": "un altro aspetto",
+          "restore": "un passo indietro"
+        },
+        "publish": "Pubblica",
+        "publishKeeps": "Da quel momento conserva ciò che vi si scrive.",
+        "screenN": "Schermata {n}",
+        "newScreen": "Nuova schermata",
+        "fieldNew": "Che cosa deve fare la nuova schermata?",
+        "new": "Nuova app",
+        "madeIt": "Eccola. Premila e compilala: nulla viene conservato finché non lo dici.",
+        "changed": "Cambiata e provata di nuovo.",
+        "changedAndGone": "Cambiata. Non c’è più: {what}. Ciò che era già conservato resta.",
+        "keeps": "Da ora conserva ciò che vi si scrive.",
+        "back": "È come prima.",
+        "failed": "Non ha funzionato. Nessun addebito.",
+        "doing": {
+          "plan": "Preparo i dati e le schermate…",
+          "change": "La sto cambiando…",
+          "moment": "Un momento…"
+        },
+        "sent": "Inviato",
+        "another": "Un altro",
+        "choose": "Scegli…",
+        "send": "Invia",
+        "when": "Scritto il"
       }
     },
     "chats": {
@@ -5524,6 +5584,44 @@
         "notBuilt": "Prima costruisci l'app.",
         "done": "Pubblicata su {url}",
         "offline": "Pubblicazione rimossa. L'indirizzo resta — pubblica di nuovo per riusarlo."
+      },
+      "stage": {
+        "found": "{count, plural, one {# funzione} other {# funzioni}} che hanno app come questa. Spunta quello che vuoi e approva il piano.",
+        "addedToPlan": "È nel piano. Non è stato addebitato nulla.",
+        "pickBox": "Premi prima una parte del piano, poi di’ cosa cambiare.",
+        "added": "Aggiunto e funzionante: {names}.",
+        "doing": {
+          "features": "Guardo cosa fanno queste app…",
+          "plan": "Scrivo il piano…",
+          "appLogic": "Preparo i dati e le schermate…",
+          "build": "Creo l’app… ci vogliono uno o due minuti",
+          "add": "Aggiungo all’app…",
+          "change": "Lo sto cambiando…",
+          "publish": "Un momento…"
+        },
+        "original": "Le stesse funzioni, non una copia. Il tuo nome, il tuo design, le tue parole.",
+        "phase": "Fase {n}",
+        "later": "Più tardi",
+        "made": "Fatta",
+        "addThem": "Aggiungile",
+        "tries": "Dopo ogni fase si preme ogni pulsante e si compila ogni modulo prima che tu lo veda.",
+        "functions": "Funzioni",
+        "details": "Il piano in dettaglio",
+        "planTag": "Piano · {on} di {total} funzioni",
+        "onlyPlan": "Piano · non ancora creato",
+        "trying": "Provo ogni pulsante…",
+        "tested": "Provati {buttons, plural, one {# pulsante} other {# pulsanti}}, {forms, plural, one {# modulo} other {# moduli}}",
+        "heading": "La tua versione",
+        "planOnly": "Prima solo il piano",
+        "address": "Indirizzo",
+        "hung": "È stata provata da sola e ha smesso di rispondere.",
+        "blank": "È stata provata da sola e sullo schermo non è apparso nulla.",
+        "broke": "È stata provata da sola e qualcosa è andato storto.",
+        "fix": "Sistemala",
+        "field": "Aggiungi o cambia una funzione…",
+        "free": "Cambiare il piano è gratis",
+        "isLive": "Chiunque abbia questo indirizzo può aprirla. Senza accesso, e non contiene nulla del tuo account.",
+        "willBe": "Si aprirà su {url} per chiunque abbia l’indirizzo, senza accesso."
       }
     },
     "comingSoon": {

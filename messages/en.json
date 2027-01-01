@@ -3749,7 +3749,9 @@
         "copy": "Copy the link",
         "copied": "Copied",
         "open": "Open",
-        "close": "Close"
+        "close": "Close",
+        "qr": "Code to scan from a phone",
+        "saveQr": "Save the code"
       }
     },
     "library": {
@@ -5389,7 +5391,7 @@
         "invalid": "That is not a valid value for this field.",
         "notLoaded": "The entries did not load.",
         "notDeleted": "It was not deleted.",
-        "count": "{count} entries",
+        "count": "{count, plural, one {# entry} other {# entries}}",
         "loading": "Loading…",
         "empty": "No entries yet.",
         "delete": "Delete the entry",
@@ -5418,6 +5420,64 @@
         "copyYourLink": "Copy the link",
         "madeWith": "Made with Ionexa",
         "confirmTurnOff": "Press again: the links you shared will stop working"
+      },
+      "stage": {
+        "addScreen": "Add a screen",
+        "forYou": "For you: {name}",
+        "look": {
+          "title": "Look",
+          "warm": "Warm",
+          "sea": "Sea",
+          "forest": "Forest",
+          "rose": "Rose",
+          "night": "Night",
+          "plain": "Plain"
+        },
+        "trial": "You are trying it: what you write here is not kept.",
+        "startKeeping": "Start keeping entries",
+        "real": "This is the real app: what you write here is kept.",
+        "trouble": "“{screen}” did not pass its test. Say what it should do and it is changed.",
+        "customer": "Customer",
+        "you": "You",
+        "seesNothing": "Sees nothing",
+        "seesOwn": "Only their own: {what}.",
+        "fills": "Fills in: {what}.",
+        "youSee": "Everything, and you",
+        "youWill": "Everything, and you download it to Excel once it keeps entries",
+        "excel": "download it to Excel",
+        "excelAll": "Download everything to Excel",
+        "views": "What to show",
+        "trying": "Trying every button…",
+        "tested": "Tested {buttons, plural, one {# button} other {# buttons}}, {forms, plural, one {# form} other {# forms}}",
+        "undo": "Undo the last change",
+        "steps": {
+          "title": "Earlier versions",
+          "before": "Before: {what}",
+          "look": "another look",
+          "restore": "a step back"
+        },
+        "publish": "Publish",
+        "publishKeeps": "From then on it keeps what is written in it.",
+        "screenN": "Screen {n}",
+        "newScreen": "New screen",
+        "fieldNew": "What should the new screen do?",
+        "new": "New app",
+        "madeIt": "Here it is. Press it and fill it in: nothing is kept until you say so.",
+        "changed": "Changed, and tried again.",
+        "changedAndGone": "Changed. This is no longer in it: {what}. Entries already saved stay.",
+        "keeps": "From now on it keeps what is written in it.",
+        "back": "It is as it was.",
+        "failed": "That did not work. Nothing was charged.",
+        "doing": {
+          "plan": "Planning its data and its screens…",
+          "change": "Changing it…",
+          "moment": "One moment…"
+        },
+        "sent": "Sent",
+        "another": "One more",
+        "choose": "Choose…",
+        "send": "Send",
+        "when": "Written on"
       }
     },
     "chats": {
@@ -5524,6 +5584,44 @@
         "notBuilt": "Build the app first.",
         "done": "Published at {url}",
         "offline": "Unpublished. The address is kept — publish again to use it."
+      },
+      "stage": {
+        "found": "{count, plural, one {# function} other {# functions}} that apps like this have. Tick what you want and approve the plan.",
+        "addedToPlan": "It is in the plan. Nothing was charged.",
+        "pickBox": "Press a part of the plan first, then say what to change in it.",
+        "added": "Added and working: {names}.",
+        "doing": {
+          "features": "Looking at what such apps do…",
+          "plan": "Writing the plan…",
+          "appLogic": "Setting its data and screens…",
+          "build": "Making the app… this takes a minute or two",
+          "add": "Adding to the app…",
+          "change": "Changing it…",
+          "publish": "One moment…"
+        },
+        "original": "Same functions, not a copy. Your name, your design, your words.",
+        "phase": "Phase {n}",
+        "later": "Later",
+        "made": "Made",
+        "addThem": "Add them",
+        "tries": "After each phase, every button is pressed and every form filled before you see it.",
+        "functions": "Functions",
+        "details": "The plan in detail",
+        "planTag": "Plan · {on} of {total} functions",
+        "onlyPlan": "Plan · not made yet",
+        "trying": "Trying every button…",
+        "tested": "Tested {buttons, plural, one {# button} other {# buttons}}, {forms, plural, one {# form} other {# forms}}",
+        "heading": "Your own version",
+        "planOnly": "Only the plan first",
+        "address": "Address",
+        "hung": "It was tried by itself and stopped answering.",
+        "blank": "It was tried by itself and nothing appeared on the screen.",
+        "broke": "It was tried by itself and something went wrong.",
+        "fix": "Put it right",
+        "field": "Add or change a function…",
+        "free": "Changing the plan is free",
+        "isLive": "Anyone with this address can open it. No sign-in, and nothing of your account is in it.",
+        "willBe": "It will open at {url} for anyone with the address, with no sign-in."
       }
     },
     "comingSoon": {

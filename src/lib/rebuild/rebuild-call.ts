@@ -82,11 +82,11 @@ export async function planApp(params: { description: string; locale: string; ref
 }
 
 /** The capabilities apps like this one typically have — Κομμάτι 2, shown before the plan, folded in as the person edits them. */
-export async function deriveFeatures(params: { description: string; locale: string; reference?: string | null; costs: CostAccumulator; userId?: string; signal?: AbortSignal }): Promise<RebuildCallResult<string[]>> {
+export async function deriveFeatures(params: { description: string; locale: string; reference?: string | null; costs: CostAccumulator; userId?: string; signal?: AbortSignal }): Promise<RebuildCallResult<{ features: string[]; notes: string[] }>> {
   const out = await call({ ...params, message: featuresMessage(params.description, params.locale, params.reference), tool: FEATURES_TOOL, maxTokens: FEATURES_MAX_TOKENS });
   if (!out.ok) return out;
   const parsed = parseFeatures(out.value);
-  return parsed.ok ? { ok: true, value: parsed.features } : { ok: false, kind: "unusable", detail: parsed.reason };
+  return parsed.ok ? { ok: true, value: { features: parsed.features, notes: parsed.notes } } : { ok: false, kind: "unusable", detail: parsed.reason };
 }
 
 export async function rewriteAppBox(params: { plan: RebuildPlan; kind: RebuildBoxKind; instruction: string; locale: string; costs: CostAccumulator; userId?: string; signal?: AbortSignal }): Promise<RebuildCallResult<string>> {

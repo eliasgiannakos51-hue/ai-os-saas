@@ -10987,7 +10987,11 @@
       "stop": "Ferma IOWork",
       "help": "Cosa si può fare qui",
       "disconnect": "Scollega"
-    }
+    },
+    "moneyOut": "Segnato in Finanze: spesa di {amount}, {what}.",
+    "moneyIn": "Segnato in Finanze: entrata di {amount}, {what}.",
+    "moneyUndo": "Cancellalo",
+    "moneyGone": "Cancellato. Non è più in Finanze."
   },
   "billingProblem": {
     "card": "sulla carta che termina con {last4}",
@@ -11183,6 +11187,43 @@
       "nothing": "Lì dentro non ho trovato niente su un’attività.",
       "logo": "Quell’immagine non si apre. Prova un PNG o un JPG.",
       "other": "Qualcosa è andato storto. Quello che vedi qui è rimasto."
+    },
+    "day": {
+      "says": "{count, plural, one {Domani} other {Tra # giorni}}: {day}, {date}.",
+      "makePost": "Crea un post",
+      "closed": "Sarò chiuso",
+      "no": "Non quest’anno",
+      "closedKept": "È nei tuoi orari e sulla tua scheda.",
+      "failed": "Non è stato salvato. Riprova.",
+      "post": "Post per: {day}, {date}. Con uno dei miei prodotti e i miei orari",
+      "names": {
+        "newYear": "Capodanno",
+        "epiphany": "Epifania",
+        "winterSales": "Iniziano i saldi invernali",
+        "valentine": "San Valentino",
+        "smokeyThursday": "Tsiknopempti",
+        "cleanMonday": "Lunedì puro",
+        "womensDay": "Festa della donna",
+        "march25": "25 marzo, festa nazionale",
+        "goodFriday": "Venerdì santo ortodosso",
+        "easter": "Pasqua ortodossa",
+        "easterMonday": "Pasquetta ortodossa",
+        "mayDay": "Primo maggio",
+        "mothersDay": "Festa della mamma",
+        "fathersDay": "Festa del papà",
+        "whitMonday": "Lunedì di Pentecoste ortodosso",
+        "summerSales": "Iniziano i saldi estivi",
+        "august15": "Ferragosto",
+        "backToSchool": "Riaprono le scuole",
+        "october28": "28 ottobre, festa nazionale",
+        "blackFriday": "Black Friday",
+        "christmas": "Natale",
+        "secondChristmas": "Santo Stefano"
+      }
+    },
+    "check": {
+      "says": "{name}: qui {was}, nel tuo profilo {now}",
+      "title": "Prima di pubblicarlo"
     }
   }
 }

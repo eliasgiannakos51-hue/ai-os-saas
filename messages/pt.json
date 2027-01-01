@@ -10987,7 +10987,11 @@
       "stop": "Parar o IOWork",
       "help": "O que se pode fazer aqui",
       "disconnect": "Desligar"
-    }
+    },
+    "moneyOut": "Anotado em Finanças: despesa de {amount}, {what}.",
+    "moneyIn": "Anotado em Finanças: receita de {amount}, {what}.",
+    "moneyUndo": "Apagar",
+    "moneyGone": "Apagado. Já não está em Finanças."
   },
   "billingProblem": {
     "card": "no cartão terminado em {last4}",
@@ -11183,6 +11187,43 @@
       "nothing": "Não encontrei lá nada sobre um negócio.",
       "logo": "Essa imagem não abre. Tenta PNG ou JPG.",
       "other": "Algo correu mal. O que vês aqui continua aqui."
+    },
+    "day": {
+      "says": "{count, plural, one {Amanhã} other {Daqui a # dias}}: {day}, {date}.",
+      "makePost": "Criar uma publicação",
+      "closed": "Vou estar fechado",
+      "no": "Este ano não",
+      "closedKept": "Está no teu horário e no teu cartão.",
+      "failed": "Não ficou guardado. Tenta de novo.",
+      "post": "Publicação para: {day}, {date}. Com um dos meus produtos e o horário em que estou aberto",
+      "names": {
+        "newYear": "Ano Novo",
+        "epiphany": "Dia de Reis",
+        "winterSales": "Começam os saldos de inverno",
+        "valentine": "Dia dos Namorados",
+        "smokeyThursday": "Tsiknopempti",
+        "cleanMonday": "Segunda-Feira Limpa",
+        "womensDay": "Dia da Mulher",
+        "march25": "25 de março, feriado nacional",
+        "goodFriday": "Sexta-Feira Santa ortodoxa",
+        "easter": "Páscoa ortodoxa",
+        "easterMonday": "Segunda-Feira de Páscoa ortodoxa",
+        "mayDay": "Primeiro de Maio",
+        "mothersDay": "Dia da Mãe",
+        "fathersDay": "Dia do Pai",
+        "whitMonday": "Segunda-Feira de Pentecostes ortodoxa",
+        "summerSales": "Começam os saldos de verão",
+        "august15": "15 de agosto",
+        "backToSchool": "Regresso às aulas",
+        "october28": "28 de outubro, feriado nacional",
+        "blackFriday": "Black Friday",
+        "christmas": "Natal",
+        "secondChristmas": "26 de dezembro"
+      }
+    },
+    "check": {
+      "says": "{name}: aqui {was}, no teu perfil {now}",
+      "title": "Antes de publicar"
     }
   }
 }

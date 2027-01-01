@@ -9,7 +9,7 @@ import { callHref, cardLook, mapHref } from "@/lib/business/card-look";
  * address by this one component, so what its owner sees is what a customer opens. What was not
  * written is not there: no empty heading and no «coming soon».
  */
-export function BusinessCard({ profile: p, logo, locale, now, live }: { profile: Omit<Profile, "tone">; logo: string | null; locale: string; /** When it is read, for «open now». */ now: string; /** At its own address its buttons call and open; beside the editor they are only seen. */ live: boolean }) {
+export function BusinessCard({ profile: p, logo, locale, now, live }: { profile: Omit<Profile, "tone" | "answered">; logo: string | null; locale: string; /** When it is read, for «open now». */ now: string; /** At its own address its buttons call and open; beside the editor they are only seen. */ live: boolean }) {
   const t = useTranslations("business.card"), look = cardLook(p.colours), at = new Date(now), open = openNow(p, at), today = localNow(at, p.timezone).day, days = dayNames(locale);
   const act = "inline-flex min-h-[44px] items-center justify-center gap-2 rounded-full px-5 text-sm font-semibold";
   const press = (href: string, outside = false) => (live ? { href, ...(outside ? { target: "_blank", rel: "noopener noreferrer" } : {}) } : {});

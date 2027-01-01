@@ -411,6 +411,18 @@ const LOCALE_ALLOWED = new Set([
   "fr:dashboard.automations.kinds.condition",
   "fr:dashboard.automations.kinds.action",
   "de:dashboard.automations.kinds.start",
+  // Black Friday keeps its name, and Tsiknopempti has no name in these languages.
+  "el:business.day.names.blackFriday",
+  "es:business.day.names.smokeyThursday",
+  "es:business.day.names.blackFriday",
+  "fr:business.day.names.smokeyThursday",
+  "fr:business.day.names.blackFriday",
+  "de:business.day.names.smokeyThursday",
+  "de:business.day.names.blackFriday",
+  "it:business.day.names.smokeyThursday",
+  "it:business.day.names.blackFriday",
+  "pt:business.day.names.smokeyThursday",
+  "pt:business.day.names.blackFriday",
   // "credit" is the word the Greek screens use too.
   "el:adminDashboard.payments.returns.credits",
   // «Η επιχείρησή μου» (2027-01-01): "Site", "Document", "Question", "Contact", "Name", "Link" and "Email" are the everyday words of these languages too.

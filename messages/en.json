@@ -10934,7 +10934,11 @@
       "stop": "Stop IOWork",
       "help": "What this can do",
       "disconnect": "Disconnect"
-    }
+    },
+    "moneyOut": "Written in Finances: expense {amount}, {what}.",
+    "moneyIn": "Written in Finances: income {amount}, {what}.",
+    "moneyUndo": "Delete it",
+    "moneyGone": "Deleted. It is no longer in Finances."
   },
   "billingProblem": {
     "card": "on the card ending in {last4}",
@@ -11130,6 +11134,43 @@
       "nothing": "I found nothing about a business in there.",
       "logo": "That picture does not open. Try a PNG or a JPG.",
       "other": "Something went wrong. What you see here is still here."
+    },
+    "day": {
+      "says": "{count, plural, one {Tomorrow} other {In # days}}: {day}, {date}.",
+      "makePost": "Make a post",
+      "closed": "I will be closed",
+      "no": "Not this year",
+      "closedKept": "It is on your hours and on your card.",
+      "failed": "That was not saved. Try again.",
+      "post": "A post for: {day}, {date}. With one of my products and the hours I will be open",
+      "names": {
+        "newYear": "New Year’s Day",
+        "epiphany": "Epiphany",
+        "winterSales": "Winter sales begin",
+        "valentine": "Valentine’s Day",
+        "smokeyThursday": "Tsiknopempti",
+        "cleanMonday": "Clean Monday",
+        "womensDay": "Women’s Day",
+        "march25": "25 March, Independence Day",
+        "goodFriday": "Orthodox Good Friday",
+        "easter": "Orthodox Easter",
+        "easterMonday": "Orthodox Easter Monday",
+        "mayDay": "May Day",
+        "mothersDay": "Mother’s Day",
+        "fathersDay": "Father’s Day",
+        "whitMonday": "Orthodox Whit Monday",
+        "summerSales": "Summer sales begin",
+        "august15": "15 August",
+        "backToSchool": "Schools open",
+        "october28": "28 October, Ohi Day",
+        "blackFriday": "Black Friday",
+        "christmas": "Christmas",
+        "secondChristmas": "26 December"
+      }
+    },
+    "check": {
+      "says": "{name}: {was} here, {now} on your profile",
+      "title": "Before you publish it"
     }
   }
 }

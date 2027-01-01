@@ -11015,7 +11015,11 @@
       "stop": "أوقف IOWork",
       "help": "ما الذي يمكن فعله هنا",
       "disconnect": "فصل"
-    }
+    },
+    "moneyOut": "سُجّل في المالية: مصروف {amount}، {what}.",
+    "moneyIn": "سُجّل في المالية: دخل {amount}، {what}.",
+    "moneyUndo": "احذفه",
+    "moneyGone": "حُذف. لم يعد في المالية."
   },
   "billingProblem": {
     "card": "على البطاقة المنتهية بـ {last4}",
@@ -11211,6 +11215,43 @@
       "nothing": "لم أجد فيه شيئًا عن عمل تجاري.",
       "logo": "لا تُفتح هذه الصورة. جرّب PNG أو JPG.",
       "other": "حدث خطأ ما. ما تراه هنا ما زال موجودًا."
+    },
+    "day": {
+      "says": "{count, plural, zero {اليوم} one {غدًا} two {بعد يومين} few {بعد # أيام} many {بعد # يومًا} other {بعد # يوم}}: {day}، {date}.",
+      "makePost": "أنشئ منشورًا",
+      "closed": "سأكون مغلقًا",
+      "no": "ليس هذا العام",
+      "closedKept": "أُضيف إلى مواعيدك وبطاقتك.",
+      "failed": "لم يُحفظ. حاول مجددًا.",
+      "post": "منشور لـ: {day}، {date}. مع أحد منتجاتي ومواعيد العمل",
+      "names": {
+        "newYear": "رأس السنة",
+        "epiphany": "عيد الغطاس",
+        "winterSales": "تبدأ تخفيضات الشتاء",
+        "valentine": "عيد الحب",
+        "smokeyThursday": "تسيكنوبيمبتي",
+        "cleanMonday": "الاثنين النظيف",
+        "womensDay": "يوم المرأة",
+        "march25": "25 مارس، العيد الوطني",
+        "goodFriday": "الجمعة العظيمة",
+        "easter": "عيد الفصح",
+        "easterMonday": "اثنين الفصح",
+        "mayDay": "عيد العمال",
+        "mothersDay": "عيد الأم",
+        "fathersDay": "عيد الأب",
+        "whitMonday": "اثنين العنصرة",
+        "summerSales": "تبدأ تخفيضات الصيف",
+        "august15": "عيد انتقال العذراء",
+        "backToSchool": "بداية المدارس",
+        "october28": "28 أكتوبر، العيد الوطني",
+        "blackFriday": "الجمعة البيضاء",
+        "christmas": "عيد الميلاد",
+        "secondChristmas": "26 ديسمبر"
+      }
+    },
+    "check": {
+      "says": "{name}: هنا {was}، وفي ملفك {now}",
+      "title": "قبل أن تنشره"
     }
   }
 }

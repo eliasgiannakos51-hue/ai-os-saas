@@ -10987,7 +10987,11 @@
       "stop": "Arrêter IOWork",
       "help": "Ce qui est possible ici",
       "disconnect": "Déconnecter"
-    }
+    },
+    "moneyOut": "Noté dans les Finances : dépense de {amount}, {what}.",
+    "moneyIn": "Noté dans les Finances : recette de {amount}, {what}.",
+    "moneyUndo": "Supprimer",
+    "moneyGone": "Supprimé. Ce n’est plus dans les Finances."
   },
   "billingProblem": {
     "card": "sur la carte se terminant par {last4}",
@@ -11183,6 +11187,43 @@
       "nothing": "Je n’y ai rien trouvé sur une activité.",
       "logo": "Cette image ne s’ouvre pas. Essaie un PNG ou un JPG.",
       "other": "Quelque chose s’est mal passé. Ce que tu vois ici est toujours là."
+    },
+    "day": {
+      "says": "{count, plural, one {Demain} other {Dans # jours}} : {day}, {date}.",
+      "makePost": "Créer une publication",
+      "closed": "Je serai fermé",
+      "no": "Pas cette année",
+      "closedKept": "C’est noté dans tes horaires et sur ta carte.",
+      "failed": "Ce n’est pas enregistré. Réessaie.",
+      "post": "Publication pour : {day}, {date}. Avec un de mes produits et mes horaires d’ouverture",
+      "names": {
+        "newYear": "Jour de l’An",
+        "epiphany": "Épiphanie",
+        "winterSales": "Début des soldes d’hiver",
+        "valentine": "Saint-Valentin",
+        "smokeyThursday": "Tsiknopempti",
+        "cleanMonday": "Lundi pur",
+        "womensDay": "Journée des droits des femmes",
+        "march25": "25 mars, fête nationale",
+        "goodFriday": "Vendredi saint orthodoxe",
+        "easter": "Pâques orthodoxes",
+        "easterMonday": "Lundi de Pâques orthodoxe",
+        "mayDay": "Fête du Travail",
+        "mothersDay": "Fête des mères",
+        "fathersDay": "Fête des pères",
+        "whitMonday": "Lundi de Pentecôte orthodoxe",
+        "summerSales": "Début des soldes d’été",
+        "august15": "15 août",
+        "backToSchool": "Rentrée scolaire",
+        "october28": "28 octobre, fête nationale",
+        "blackFriday": "Black Friday",
+        "christmas": "Noël",
+        "secondChristmas": "26 décembre"
+      }
+    },
+    "check": {
+      "says": "{name} : ici {was}, {now} dans ton profil",
+      "title": "Avant de publier"
     }
   }
 }

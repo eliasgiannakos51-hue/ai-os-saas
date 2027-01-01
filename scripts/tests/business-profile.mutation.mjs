@@ -40,7 +40,7 @@ const MUTANTS = [
   { name: "Telegram is not told", file: "src/lib/telegram/answer.ts", from: "    businessBlock(admin, userId),\n", to: '    Promise.resolve(""),\n', expect: "is told the business" },
   { name: "Image goes by what Chat was told long ago", file: "src/lib/images/brand-kit.ts", from: "return withProfileBrand(supabase, userId, readBrand(await loadMemories(supabase, userId, MEMORY_WINDOW).catch(() => [])));", to: "return readBrand(await loadMemories(supabase, userId, MEMORY_WINDOW).catch(() => []));", expect: "asks the profile first" },
   { name: "their own prices are taken for made up", file: "src/app/api/websites/generate/process/route.ts", from: "description + business)", to: "description)", expect: "knows the prices that are theirs" },
-  { name: "how it speaks is on the card", file: C, from: "const { tone: _tone, ...profile } = cleanProfile(data.profile);", to: "const profile = cleanProfile(data.profile);", expect: "never on it" },
+  { name: "how it speaks is on the card", file: C, from: "const { tone: _tone, answered: _answered, ...profile } = cleanProfile(data.profile);", to: "const profile = cleanProfile(data.profile);", expect: "never on it" },
   { name: "a card taken back still opens", file: C, from: '.eq("card_published", true)', to: "", expect: "only while published" },
   { name: "the printed code stops working when it is published again", file: "src/app/api/business/card/route.ts", from: "const slug = stored.slug ?? ", to: "const slug = ", expect: "the same one for good" },
   { name: "white on yellow", file: "src/lib/business/card-look.ts", from: '? "#ffffff" : "#111318"', to: '? "#ffffff" : "#ffffff"', expect: "its ink can be read" },

@@ -12,9 +12,11 @@
  */
 import { readFileSync } from "node:fs";
 import sharp from "sharp";
+import { loadTs } from "./load-ts.mjs";
 import { DESKTOP, MOCK_USER, PHONE, scorer, startStage, until } from "./lib/stage-app.mjs";
 
 const { check, done } = scorer();
+const C = await loadTs("src/lib/business/calendar.ts"), P = await loadTs("src/lib/business/profile.ts");
 const WORDS = JSON.parse(readFileSync("messages/el.json", "utf8")), T = WORDS.business, SOON = WORDS.dashboard.comingSoon.examples.business;
 const MENU = await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="700" height="500"><rect width="700" height="500" fill="#f4efe4"/><g font-family="serif" font-size="40" fill="#333"><text x="60" y="100">ΦΟΥΡΝΟΣ</text><text x="60" y="220">Καφές ...... 2,50</text><text x="60" y="300">Τυρόπιτα ... 2,00</text></g></svg>')).jpeg().toBuffer();
 const LOGO = await sharp(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300"><circle cx="150" cy="150" r="120" fill="#b5622b"/></svg>')).png().toBuffer();
@@ -87,6 +89,9 @@ try {
     await page.getByTestId("business-places").waitFor({ timeout: 10_000 });
     const places = page.getByTestId("business-place");
     check("the site and the document that say the old one are shown, and the letter is not", (await places.count()) === 2 && /Ο φούρνος μου/.test(await page.getByTestId("business-places").innerText()) && !/Γράμμα/.test(await page.getByTestId("business-places").innerText()), await places.allInnerTexts());
+    // Before the site goes out, its own page says it too, and looks at that one alone.
+    const alone = await page.request.get(`${origin}/api/business/prices?tool=site&id=${SITE}`).then((r) => r.json()), none = await page.request.get(`${origin}/api/business/prices?tool=document&id=${OTHER}`).then((r) => r.json());
+    check("asked about one piece, it answers for that one", alone.places.length === 1 && alone.places[0].wrong[0].name === "Καφές" && alone.currency === "EUR" && none.places.length === 0, [alone, none]);
     await page.getByTestId("business-places").scrollIntoViewIfNeeded();
     await p.shot(`business-${tag}-places`);
     const before = app.ledger.settled.length;
@@ -141,6 +146,22 @@ try {
     await guest.close();
     await page.keyboard.press("Escape");
     await seeWrite();
+
+    console.log(`\n== ${tag}: a day that is coming ==`);
+    // Whatever today is, the answer is the calendar's: the line is there when a day is near, and gone once it is answered.
+    const coming = C.nextDay(P.localNow(new Date(), "Europe/Athens").date, [], row().profile.closed);
+    await page.goto(`${origin}/dashboard/my-business`, { waitUntil: "networkidle" });
+    const line = page.getByTestId("coming-day");
+    check("it is said only in the days before one", (await line.count()) === (coming ? 1 : 0), coming);
+    if (coming) {
+      check("by its name", (await line.innerText()).includes(WORDS.business.day.names[coming.key]), await line.innerText());
+      await p.shot(`business-${tag}-day`);
+      await page.goto(`${origin}/dashboard/posts`, { waitUntil: "networkidle" });
+      check("and it is the first example of Posts", (await page.locator("main").innerText()).includes(WORDS.business.day.names[coming.key]));
+      await page.goto(`${origin}/dashboard/my-business`, { waitUntil: "networkidle" });
+      await p.press((await page.getByTestId("coming-day-closed").count()) ? "coming-day-closed" : "coming-day-no");
+      check("answered, it is written down and not asked again", Boolean(await until(() => row().profile.answered.includes(`${coming.key}-${coming.date}`), 8_000)) && Boolean(await until(async () => (await line.count()) === 0, 5_000)), row().profile.answered);
+    }
 
     console.log(`\n== ${tag}: the Chat knows ==`);
     const reply = page.getByTestId("business-make").nth(4);

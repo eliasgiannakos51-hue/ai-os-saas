@@ -34,12 +34,14 @@ export type Profile = {
   /** #rrggbb, the main one first. */
   colours: string[];
   tone: string;
+  /** Days of the calendar that were answered, by their name and date (lib/business/calendar.ts): none is asked twice. */
+  answered: string[];
 };
 
 export const CURRENCIES = ["EUR", "USD", "GBP", "CHF", "TRY", "JPY", "CNY", "BRL", "PLN", "SEK"] as const;
-export const MOST = { name: 80, kind: 80, about: 600, address: 200, phone: 40, email: 120, tone: 300, links: 8, products: 200, faq: 30, closed: 30, colours: 3, spans: 3, productName: 120, note: 200, q: 200, a: 600, label: 40, url: 300 } as const;
+export const MOST = { name: 80, kind: 80, about: 600, address: 200, phone: 40, email: 120, tone: 300, links: 8, products: 200, faq: 30, closed: 30, answered: 60, colours: 3, spans: 3, productName: 120, note: 200, q: 200, a: 600, label: 40, url: 300 } as const;
 
-export const EMPTY_PROFILE: Profile = { name: "", kind: "", about: "", address: "", phone: "", email: "", links: [], hours: null, timezone: "Europe/Athens", closed: [], currency: "EUR", products: [], faq: [], colours: [], tone: "" };
+export const EMPTY_PROFILE: Profile = { name: "", kind: "", about: "", address: "", phone: "", email: "", links: [], hours: null, timezone: "Europe/Athens", closed: [], currency: "EUR", products: [], faq: [], colours: [], tone: "", answered: [] };
 
 const words = (v: unknown, most: number): string => (typeof v === "string" ? v.replace(/[\u0000-\u0009\u000b-\u001f]/g, " ").replace(/[ \t]+/g, " ").trim().slice(0, most) : "");
 const list = (v: unknown): Record<string, unknown>[] => (Array.isArray(v) ? v.filter((x): x is Record<string, unknown> => !!x && typeof x === "object") : []);
@@ -118,6 +120,7 @@ export function cleanProfile(raw: unknown): Profile {
     faq: list(r.faq).map((f) => ({ q: words(f.q, MOST.q), a: words(f.a, MOST.a) })).filter((f) => f.q && f.a).slice(0, MOST.faq),
     colours: (Array.isArray(r.colours) ? r.colours : []).filter((c): c is string => typeof c === "string" && /^#[0-9a-f]{6}$/i.test(c)).map((c) => c.toLowerCase()).slice(0, MOST.colours),
     tone: words(r.tone, MOST.tone),
+    answered: [...new Set((Array.isArray(r.answered) ? r.answered : []).filter((d): d is string => typeof d === "string" && /^[a-zA-Z0-9]{3,20}-\d{4}-\d{2}-\d{2}$/.test(d)))].slice(-MOST.answered),
   };
 }
 

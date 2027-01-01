@@ -10987,7 +10987,11 @@
       "stop": "停止 IOWork",
       "help": "这里能做什么",
       "disconnect": "断开"
-    }
+    },
+    "moneyOut": "已记入财务：支出 {amount}，{what}。",
+    "moneyIn": "已记入财务：收入 {amount}，{what}。",
+    "moneyUndo": "删除",
+    "moneyGone": "已删除，财务中不再有这一项。"
   },
   "billingProblem": {
     "card": "尾号 {last4} 的卡",
@@ -11183,6 +11187,43 @@
       "nothing": "其中没有找到与生意有关的内容。",
       "logo": "无法打开该图片。请尝试 PNG 或 JPG。",
       "other": "出了点问题。你在这里看到的内容都还在。"
+    },
+    "day": {
+      "says": "{count, plural, other {还有 # 天}}：{day}，{date}。",
+      "makePost": "制作帖子",
+      "closed": "那天休息",
+      "no": "今年不用",
+      "closedKept": "已写入营业时间和名片页。",
+      "failed": "未保存，请重试。",
+      "post": "为{day}（{date}）写一篇帖子，包含我的一款商品和营业时间",
+      "names": {
+        "newYear": "元旦",
+        "epiphany": "主显节",
+        "winterSales": "冬季打折开始",
+        "valentine": "情人节",
+        "smokeyThursday": "烤肉星期四",
+        "cleanMonday": "洁净星期一",
+        "womensDay": "妇女节",
+        "march25": "3月25日，独立日",
+        "goodFriday": "东正教耶稣受难日",
+        "easter": "东正教复活节",
+        "easterMonday": "复活节星期一",
+        "mayDay": "劳动节",
+        "mothersDay": "母亲节",
+        "fathersDay": "父亲节",
+        "whitMonday": "圣灵星期一",
+        "summerSales": "夏季打折开始",
+        "august15": "8月15日，圣母安息节",
+        "backToSchool": "开学",
+        "october28": "10月28日，国庆日",
+        "blackFriday": "黑色星期五",
+        "christmas": "圣诞节",
+        "secondChristmas": "12月26日"
+      }
+    },
+    "check": {
+      "says": "{name}：这里是 {was}，资料中是 {now}",
+      "title": "发布之前"
     }
   }
 }

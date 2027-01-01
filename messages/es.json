@@ -10987,7 +10987,11 @@
       "stop": "Detener IOWork",
       "help": "Qué se puede hacer aquí",
       "disconnect": "Desconectar"
-    }
+    },
+    "moneyOut": "Anotado en Finanzas: gasto de {amount}, {what}.",
+    "moneyIn": "Anotado en Finanzas: ingreso de {amount}, {what}.",
+    "moneyUndo": "Borrarlo",
+    "moneyGone": "Borrado. Ya no está en Finanzas."
   },
   "billingProblem": {
     "card": "en la tarjeta terminada en {last4}",
@@ -11183,6 +11187,43 @@
       "nothing": "Ahí no he encontrado nada sobre un negocio.",
       "logo": "Esa imagen no se abre. Prueba con PNG o JPG.",
       "other": "Algo ha ido mal. Lo que ves aquí sigue aquí."
+    },
+    "day": {
+      "says": "{count, plural, one {Mañana} other {En # días}}: {day}, {date}.",
+      "makePost": "Crear una publicación",
+      "closed": "Estaré cerrado",
+      "no": "Este año no",
+      "closedKept": "Ya está en tu horario y en tu tarjeta.",
+      "failed": "No se ha guardado. Inténtalo de nuevo.",
+      "post": "Publicación para: {day}, {date}. Con uno de mis productos y mi horario",
+      "names": {
+        "newYear": "Año Nuevo",
+        "epiphany": "Reyes",
+        "winterSales": "Empiezan las rebajas de invierno",
+        "valentine": "San Valentín",
+        "smokeyThursday": "Tsiknopempti",
+        "cleanMonday": "Lunes Puro",
+        "womensDay": "Día de la Mujer",
+        "march25": "25 de marzo, fiesta nacional",
+        "goodFriday": "Viernes Santo ortodoxo",
+        "easter": "Pascua ortodoxa",
+        "easterMonday": "Lunes de Pascua ortodoxo",
+        "mayDay": "Primero de Mayo",
+        "mothersDay": "Día de la Madre",
+        "fathersDay": "Día del Padre",
+        "whitMonday": "Lunes de Pentecostés ortodoxo",
+        "summerSales": "Empiezan las rebajas de verano",
+        "august15": "15 de agosto",
+        "backToSchool": "Vuelta al cole",
+        "october28": "28 de octubre, fiesta nacional",
+        "blackFriday": "Black Friday",
+        "christmas": "Navidad",
+        "secondChristmas": "26 de diciembre"
+      }
+    },
+    "check": {
+      "says": "{name}: aquí {was}, en tu perfil {now}",
+      "title": "Antes de publicarlo"
     }
   }
 }

@@ -32,7 +32,7 @@ const PAUSE_MS = 900;
 const asKept = (p: Profile) => JSON.stringify(cleanProfile(p));
 const pricesOf = (p: Profile) => JSON.stringify(p.products.map((x) => [x.name, x.price]));
 
-export function BusinessDesk({ initial, ready, slug: firstSlug, published: firstPublished, origin, now, sites, remembers }: { initial: Profile; /** False before the migration is run. */ ready: boolean; slug: string | null; published: boolean; origin: string; now: string; /** Their own sites, to read the business from. */ sites: { id: string; name: string }[]; remembers: boolean }) {
+export function BusinessDesk({ initial, ready, slug: firstSlug, published: firstPublished, origin, now, sites, remembers, day }: { initial: Profile; /** False before the migration is run. */ ready: boolean; slug: string | null; published: boolean; origin: string; now: string; /** Their own sites, to read the business from. */ sites: { id: string; name: string }[]; remembers: boolean; /** A day of the calendar that is coming (components/business/business-day.tsx), or nothing. */ day?: React.ReactNode }) {
   const t = useTranslations("business"), locale = useLocale(), { addToast } = useToast(), { reportUsage } = useCredits();
   const [p, setP] = useState(initial), [state, setState] = useState<"saved" | "saving" | "unsaved" | "new">(isBlank(initial) ? "new" : "saved"), [view, setView] = useState<"write" | "card">("write");
   const [logo, setLogo] = useState<string | null>(null), [places, setPlaces] = useState<Place[]>([]), [putting, setPutting] = useState<string | null>(null);
@@ -152,6 +152,7 @@ export function BusinessDesk({ initial, ready, slug: firstSlug, published: first
         <button type="button" onClick={() => setView("card")} data-testid="business-see-card" className="btn-outline mt-4 lg:hidden">{t("card.see")}</button>
         {!ready && <p data-testid="business-not-ready" className="mt-4 rounded-item bg-panel p-4 text-sm text-body">{t("fail.table")}</p>}
 
+        {day}
         <div className="mt-6">
           <ChatComposer
             sending={reading}

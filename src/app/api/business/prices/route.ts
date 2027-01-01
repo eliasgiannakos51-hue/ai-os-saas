@@ -19,13 +19,15 @@ async function who(maxAttempts: number) {
   return allowed ? { supabase, user } : { refused: NextResponse.json({ ok: false, code: "rate_limited" }, { status: 429 }) };
 }
 
-/** Where the person's own work says another price than their profile (lib/business/spread.ts). Looks only. */
-export async function GET() {
-  const me = await who(240);
+/** Where the person's own work says another price than their profile (lib/business/spread.ts); with ?tool= and ?id=, in that one alone. Looks only. */
+export async function GET(request: Request) {
+  const me = await who(600);
   if (me.refused) return me.refused;
   try {
     const { profile } = await loadProfile(me.supabase, me.user.id);
-    return NextResponse.json({ ok: true, places: await placesOf(me.supabase, me.user.id, profile.products) });
+    const q = new URL(request.url).searchParams, tool = q.get("tool"), id = q.get("id");
+    if ((tool || id) && !(isSpreadTool(tool) && isUuid(id))) return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });
+    return NextResponse.json({ ok: true, currency: profile.currency, places: await placesOf(me.supabase, me.user.id, profile.products, isSpreadTool(tool) && isUuid(id) ? { tool, id } : undefined) });
   } catch (err) {
     logApiError("/api/business/prices", err, { userId: me.user.id });
     return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });

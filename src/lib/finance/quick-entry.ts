@@ -53,6 +53,8 @@ const INCOME = [
   "استلمت", "ربحت", "قبضت",
 ];
 const CURRENCY = /(€|\$|£|ευρω|ευρώ|ευρο|euros?|eur|usd|dollars?|δολαρια|gbp|pounds?|欧元|ユーロ|يورو)/i;
+/** A currency said out loud: where a sentence may be about anything, as in a chat, a number alone is not money. */
+export const CURRENCY_SAID = CURRENCY;
 const NUMBER = /\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?|\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?|\d+(?:[.,]\d{1,2})?/g;
 
 function readAmount(raw: string): number | null {

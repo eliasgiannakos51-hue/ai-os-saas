@@ -29,13 +29,14 @@ const columns = (t: SpreadTool) => ["id", TOOLS[t].title, TOOLS[t].body, TOOLS[t
 const bodyOf = (t: SpreadTool, row: Row) => [row[TOOLS[t].body], TOOLS[t].also ? row[TOOLS[t].also as string] : null];
 const wrongIn = (t: SpreadTool, row: Row, products: readonly Product[]) => disagreements(wordsOf(bodyOf(t, row)), products);
 
-/** The pieces of work where one of these products has another price than the profile's. One tool that cannot be read does not hide the others. */
-export async function placesOf(supabase: SupabaseClient, userId: string, products: readonly Product[]): Promise<Place[]> {
+/** The pieces of work where one of these products has another price than the profile's, or `only` that one. One tool that cannot be read does not hide the others. */
+export async function placesOf(supabase: SupabaseClient, userId: string, products: readonly Product[], only?: { tool: SpreadTool; id: string }): Promise<Place[]> {
   const priced = products.filter((p) => p.price !== null);
   if (!priced.length) return [];
   const found = await Promise.all(
-    (Object.keys(TOOLS) as SpreadTool[]).map(async (tool): Promise<Place[]> => {
-      const { data, error } = await supabase.from(TOOLS[tool].table).select(columns(tool)).eq("user_id", userId).order("created_at", { ascending: false }).limit(NEWEST);
+    (only ? [only.tool] : (Object.keys(TOOLS) as SpreadTool[])).map(async (tool): Promise<Place[]> => {
+      const all = supabase.from(TOOLS[tool].table).select(columns(tool)).eq("user_id", userId);
+      const { data, error } = await (only ? all.eq("id", only.id).limit(1) : all.order("created_at", { ascending: false }).limit(NEWEST));
       if (error) {
         logApiError("business:placesOf", error, { tool });
         return [];

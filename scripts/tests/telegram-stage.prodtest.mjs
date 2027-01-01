@@ -51,7 +51,7 @@ const answer = (body) => {
 };
 const AGENT = "a1a1a1a1-1111-4111-8111-111111111111", CMD = "c1c1c1c1-1111-4111-8111-111111111111";
 const store = {
-  telegram_links: [], telegram_pairings: [], telegram_seen: [], telegram_asks: [], chat_conversations: [], chat_messages: [], chat_memory: [{ id: "m1m1m1m1-1111-4111-8111-111111111111", user_id: MOCK_USER.id, memory_text: "Έχει καφέ στην Κομοτηνή.", times_seen: 2, last_seen_at: "2026-12-30T10:00:00Z" }],
+  finance_entries: [], telegram_links: [], telegram_pairings: [], telegram_seen: [], telegram_asks: [], chat_conversations: [], chat_messages: [], chat_memory: [{ id: "m1m1m1m1-1111-4111-8111-111111111111", user_id: MOCK_USER.id, memory_text: "Έχει καφέ στην Κομοτηνή.", times_seen: 2, last_seen_at: "2026-12-30T10:00:00Z" }],
   user_agents: [{ id: AGENT, user_id: MOCK_USER.id, name: "Πρωινή αναφορά", status: "active", created_at: "2026-12-01T10:00:00Z" }], agent_runs: [{ id: "r1", agent_id: AGENT, user_id: MOCK_USER.id, credits_charged: 6, started_at: "2026-12-30T08:00:00Z", status: "success", output: "Παλιά" }],
   ai_jobs: [], agent_approvals: [], iowork_commands: [{ id: CMD, user_id: MOCK_USER.id, kind: "screen_task", summary: "Τακτοποίηση φακέλου", status: "delivered", created_at: "2027-01-01T08:00:00Z" }],
 };
@@ -78,7 +78,7 @@ const app = await startStage({
 
 try {
   const origin = await app.start("staff");
-  app.setFlags({ "telegram-bot": "staff" });
+  app.setFlags({ "telegram-bot": "staff", "finance-sales": "staff" });
   let update = 1;
   const person = { id: CHAT, is_bot: false, first_name: "Ηλίας", username: "elias_g", language_code: "el" };
   const bring = (body, secret = hook?.secret_token) => fetch(`${origin}/api/telegram/webhook`, { method: "POST", headers: { "Content-Type": "application/json", ...(secret ? { "x-telegram-bot-api-secret-token": secret } : {}) }, body: JSON.stringify(body) });
@@ -144,6 +144,18 @@ try {
     await write("/stop", { forward_date: 5 });
     await next(at);
     check("a forwarded «/stop» stops nothing", store.iowork_commands[0].status === "delivered");
+    const talked = asked.length;
+    at = sent.length;
+    await write("πλήρωσα 50€ ρεύμα");
+    const noted = await next(at);
+    check("money said in a sentence is in Finances, and no model was asked", /50,00\s€, ρεύμα/.test(noted?.text ?? "") && store.finance_entries.length === 1 && store.finance_entries[0].type === "expense" && store.finance_entries[0].amount === 50 && store.finance_entries[0].user_id === MOCK_USER.id && asked.length === talked, [noted, store.finance_entries]);
+    const out = noted.reply_markup.inline_keyboard[0][0].callback_data;
+    await push(out, noted.message_id ?? 1);
+    check("one press takes it out again", Boolean(await until(() => store.finance_entries.length === 0, 8_000)), store.finance_entries);
+    at = sent.length;
+    await write("πλήρωσα 80€ ενοίκιο", { forward_date: 5 });
+    await next(at);
+    check("what somebody else wrote is not this person's expense", store.finance_entries.length === 0);
     at = sent.length;
     await write({ sticker: { file_id: "x" } });
     check("a sticker is said not to be read", (await next(at))?.text === B.cannotRead, sent.slice(at).map((m) => m.text));

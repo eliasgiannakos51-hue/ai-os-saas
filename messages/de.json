@@ -10987,7 +10987,11 @@
       "stop": "IOWork stoppen",
       "help": "Was hier geht",
       "disconnect": "Trennen"
-    }
+    },
+    "moneyOut": "In den Finanzen notiert: Ausgabe {amount}, {what}.",
+    "moneyIn": "In den Finanzen notiert: Einnahme {amount}, {what}.",
+    "moneyUndo": "Löschen",
+    "moneyGone": "Gelöscht. Es steht nicht mehr in den Finanzen."
   },
   "billingProblem": {
     "card": "auf der Karte mit den Endziffern {last4}",
@@ -11183,6 +11187,43 @@
       "nothing": "Darin steht nichts über ein Geschäft.",
       "logo": "Dieses Bild lässt sich nicht öffnen. Versuche PNG oder JPG.",
       "other": "Etwas ist schiefgelaufen. Was du hier siehst, ist noch da."
+    },
+    "day": {
+      "says": "{count, plural, one {Morgen} other {In # Tagen}}: {day}, {date}.",
+      "makePost": "Beitrag erstellen",
+      "closed": "Ich habe geschlossen",
+      "no": "Dieses Jahr nicht",
+      "closedKept": "Steht jetzt bei deinen Zeiten und auf deiner Karte.",
+      "failed": "Nicht gespeichert. Versuche es noch einmal.",
+      "post": "Beitrag zu: {day}, {date}. Mit einem meiner Produkte und meinen Öffnungszeiten",
+      "names": {
+        "newYear": "Neujahr",
+        "epiphany": "Heilige Drei Könige",
+        "winterSales": "Der Winterschlussverkauf beginnt",
+        "valentine": "Valentinstag",
+        "smokeyThursday": "Tsiknopempti",
+        "cleanMonday": "Reiner Montag",
+        "womensDay": "Frauentag",
+        "march25": "25. März, Nationalfeiertag",
+        "goodFriday": "Orthodoxer Karfreitag",
+        "easter": "Orthodoxes Ostern",
+        "easterMonday": "Orthodoxer Ostermontag",
+        "mayDay": "Tag der Arbeit",
+        "mothersDay": "Muttertag",
+        "fathersDay": "Vatertag",
+        "whitMonday": "Orthodoxer Pfingstmontag",
+        "summerSales": "Der Sommerschlussverkauf beginnt",
+        "august15": "Mariä Himmelfahrt",
+        "backToSchool": "Schulbeginn",
+        "october28": "28. Oktober, Nationalfeiertag",
+        "blackFriday": "Black Friday",
+        "christmas": "Weihnachten",
+        "secondChristmas": "26. Dezember"
+      }
+    },
+    "check": {
+      "says": "{name}: hier {was}, in deinem Profil {now}",
+      "title": "Bevor du es veröffentlichst"
     }
   }
 }

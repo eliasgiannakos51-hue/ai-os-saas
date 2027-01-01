@@ -10987,7 +10987,11 @@
       "stop": "IOWorkを止める",
       "help": "できること",
       "disconnect": "切り離す"
-    }
+    },
+    "moneyOut": "財務に書きました：支出 {amount}、{what}。",
+    "moneyIn": "財務に書きました：収入 {amount}、{what}。",
+    "moneyUndo": "消す",
+    "moneyGone": "消しました。財務にはもうありません。"
   },
   "billingProblem": {
     "card": "末尾{last4}のカード",
@@ -11183,6 +11187,43 @@
       "nothing": "お店についての情報は見つかりませんでした。",
       "logo": "その画像は開けません。PNG か JPG でお試しください。",
       "other": "うまくいきませんでした。ここに見えているものは残っています。"
+    },
+    "day": {
+      "says": "{count, plural, other {あと # 日}}：{day}、{date}。",
+      "makePost": "投稿を作る",
+      "closed": "休みにする",
+      "no": "今年はしない",
+      "closedKept": "営業時間とカードに入れました。",
+      "failed": "保存されませんでした。もう一度どうぞ。",
+      "post": "{day}（{date}）の投稿。商品を一つと営業時間を入れて",
+      "names": {
+        "newYear": "元日",
+        "epiphany": "公現祭",
+        "winterSales": "冬のセール開始",
+        "valentine": "バレンタインデー",
+        "smokeyThursday": "ツィクノペンプティ",
+        "cleanMonday": "清浄月曜日",
+        "womensDay": "国際女性デー",
+        "march25": "3月25日、独立記念日",
+        "goodFriday": "正教会の聖金曜日",
+        "easter": "正教会の復活祭",
+        "easterMonday": "復活祭の月曜日",
+        "mayDay": "メーデー",
+        "mothersDay": "母の日",
+        "fathersDay": "父の日",
+        "whitMonday": "聖霊の月曜日",
+        "summerSales": "夏のセール開始",
+        "august15": "8月15日、聖母の眠り",
+        "backToSchool": "新学期",
+        "october28": "10月28日、参戦記念日",
+        "blackFriday": "ブラックフライデー",
+        "christmas": "クリスマス",
+        "secondChristmas": "12月26日"
+      }
+    },
+    "check": {
+      "says": "{name}：ここでは {was}、プロフィールでは {now}",
+      "title": "公開する前に"
     }
   }
 }

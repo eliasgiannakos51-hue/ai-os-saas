@@ -17,6 +17,7 @@ import { chatIdFingerprint, sealChatId } from "@/lib/telegram/identity";
 import { isTelegramPairingExpired, normalisePairingCode, parseTelegramName, parseTelegramUsername } from "@/lib/telegram/pairing";
 import { MAX_TELEGRAM_FILE, answerPress, fetchTelegramFile, retell, tell, typing, type Keys } from "@/lib/telegram/bot-api";
 import { answerInTelegram, type TelegramAsk } from "@/lib/telegram/answer";
+import { CURRENCY_SAID, MAX_QUICK_CHARS, readMoneySentence } from "@/lib/finance/quick-entry";
 import { hearVoice } from "@/lib/telegram/voice";
 import { toTelegram } from "@/lib/telegram/format";
 import { escapeTelegramHtml as safe } from "@/lib/html-escape";
@@ -33,7 +34,7 @@ import { readCommand, type TelegramCommand, type TelegramMessage, type TelegramU
  * allowed for the day.
  */
 type Link = { user_id: string; conversation_id: string | null; daily_credits: number; spent_on: string | null; spent_credits: number };
-type Ctx = { chatId: string; user: User; link: Link; t: EmailTranslator; origin: string };
+type Ctx = { chatId: string; user: User; link: Link; t: EmailTranslator; locale: string; origin: string };
 const ASK_HOURS = 24, MAX_AGENTS = 8;
 const todayInAthens = () => new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Athens" }).format(new Date());
 const spentToday = (link: Link) => (link.spent_on === todayInAthens() ? link.spent_credits : 0);
@@ -67,7 +68,7 @@ export async function answerUpdate(update: TelegramUpdate, origin: string): Prom
   if (!data) return stranger(update, guest, origin);
   const link = data as Link, { data: account } = await admin.auth.admin.getUserById(link.user_id);
   if (!account?.user || !(await isFeatureOn("telegram-bot", account.user))) return;
-  const ctx: Ctx = { chatId: update.chatId, user: account.user, link, t: emailTranslator(languageOf(account.user, update.from.language)), origin };
+  const locale = languageOf(account.user, update.from.language), ctx: Ctx = { chatId: update.chatId, user: account.user, link, t: emailTranslator(locale), locale, origin };
   // What runs by itself stops with the account (lib/billing/problems.ts); this says so and where to pay.
   if (await isPaused(admin, link.user_id)) { if (update.button) await answerPress(update.button.id); await tell(ctx.chatId, safe(ctx.t("billingProblem.pausedTitle")), [[open(ctx, "/dashboard/settings#billing")]]); return; }
   if (update.button) return press(ctx, update.button);
@@ -114,6 +115,8 @@ async function overTheDay(ctx: Ctx, more = 0): Promise<boolean> {
 async function talk(ctx: Ctx, m: TelegramMessage): Promise<void> {
   const { t, chatId } = ctx;
   if (m.other && !m.text && !m.voice && !m.photo && !m.document) { await tell(chatId, safe(t("telegramBot.cannotRead"))); return; }
+  // «Πλήρωσα 50 ευρώ ρεύμα» is written down by rules and costs nothing, so the day's allowance is not asked.
+  if (!m.forwarded && !m.voice && !m.photo && !m.document && !m.replyTo && (await wroteMoney(ctx, m.text))) return;
   if (await overTheDay(ctx)) return;
   if (m.album && (await firstTime(`g:${m.album}`)) !== true) { await tell(chatId, safe(t("telegramBot.onePhoto")), undefined, m.id); return; }
   await typing(chatId);
@@ -130,6 +133,7 @@ async function talk(ctx: Ctx, m: TelegramMessage): Promise<void> {
       // What was heard is said, so a wrong word is seen before the answer that came of it.
       await tell(chatId, `<i>“${safe(heard.text.slice(0, 3_500))}”</i>`, undefined, m.id);
       if (m.forwarded) ask.given.push({ what: t("telegramBot.forwarded"), text: heard.text }); else ask.text = [ask.text, heard.text].filter(Boolean).join("\n");
+      if (!m.forwarded && !m.text && (await wroteMoney(ctx, heard.text))) { await spend(ctx, credits); return; }
     }
     if (m.photo || (m.document && /^image\/(jpeg|png|webp)$/.test(m.document.mime))) {
       const file = m.photo ?? m.document!, bytes = file.size <= 5 * 1024 * 1024 ? await fetchTelegramFile(file.fileId) : null;
@@ -153,6 +157,23 @@ async function talk(ctx: Ctx, m: TelegramMessage): Promise<void> {
   } finally {
     clearInterval(still);
   }
+}
+/**
+ * MONEY SAID IN A SENTENCE (the owner's AT2, «Γράψε ένα έξοδο από το Telegram»): the amount and the way
+ * it went are read by lib/finance/quick-entry.ts and by no model, exactly as Finances reads them, and
+ * only when both are certain. A question is a question, and words somebody else wrote are never money
+ * of this person's. Written at once, because one press takes it out again.
+ */
+async function wroteMoney(ctx: Ctx, text: string): Promise<boolean> {
+  const said = text.trim();
+  if (!said || said.length > MAX_QUICK_CHARS || /[?;;؟？]/.test(said)) return false;
+  const read = readMoneySentence(said);
+  if (!read.ok || !CURRENCY_SAID.test(said) || !(await isFeatureOn("finance-sales", ctx.user))) return false;
+  const { data, error } = await createAdminClient().from("finance_entries").insert({ user_id: ctx.user.id, description: read.entry.description, type: read.entry.type, amount: read.entry.amount, occurred_at: new Date().toISOString() }).select("id").single();
+  if (error || !data) { logApiError("telegram:money", error ?? new Error("no row"), { userId: ctx.user.id }); return false; }
+  const amount = new Intl.NumberFormat(ctx.locale, { style: "currency", currency: /\$|usd|dollar|δολ/i.test(said) ? "USD" : /£|gbp|pound/i.test(said) ? "GBP" : "EUR" }).format(read.entry.amount);
+  await tell(ctx.chatId, safe(ctx.t(read.entry.type === "expense" ? "telegramBot.moneyOut" : "telegramBot.moneyIn", { amount, what: read.entry.description })), [[{ text: ctx.t("telegramBot.moneyUndo"), data: `d:${data.id}` }, open(ctx, "/dashboard/finance")]]);
+  return true;
 }
 async function readDocument(name: string, size: number, fileId: string): Promise<{ text: string } | { refused: "fileLarge" | "fileKind" | "fileUnread" }> {
   const kind = kindFromExtension(name);
@@ -216,8 +237,14 @@ async function agents(ctx: Ctx, rest: string): Promise<void> {
 }
 
 async function press(ctx: Ctx, button: { id: string; data: string; messageId: number }): Promise<void> {
-  const { t, chatId, user } = ctx, admin = createAdminClient(), m = /^([yna]):([0-9a-f-]{36})$/.exec(button.data);
+  const { t, chatId, user } = ctx, admin = createAdminClient(), m = /^([ynad]):([0-9a-f-]{36})$/.exec(button.data);
   if (!m) { await answerPress(button.id); return; }
+  if (m[1] === "d") {
+    const { data: gone } = await admin.from("finance_entries").delete().eq("id", m[2]).eq("user_id", user.id).gt("created_at", new Date(Date.now() - ASK_HOURS * 3_600_000).toISOString()).select("id");
+    await answerPress(button.id, gone?.length ? undefined : t("telegramBot.gone"));
+    if (gone?.length) await retell(chatId, button.messageId, safe(t("telegramBot.moneyGone")));
+    return;
+  }
   if (m[1] === "a") {
     const { data: agent } = await admin.from("user_agents").select("id, name").eq("id", m[2]).eq("user_id", user.id).maybeSingle();
     await answerPress(button.id);

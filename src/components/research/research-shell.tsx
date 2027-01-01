@@ -60,6 +60,7 @@ export function ResearchShell({
   usedThisMonth,
   initialProjectId = null,
   stage = false,
+  marks = false,
 }: {
   initialTopic?: string;
   initialReports: ResearchReport[];
@@ -73,6 +74,8 @@ export function ResearchShell({
   initialProjectId?: string | null;
   /** The switch "research-stage": the approved screen (components/research/report-article.tsx). */
   stage?: boolean;
+  /** A figure with no source is marked (the switch "research-sources"). */
+  marks?: boolean;
 }) {
   const editor = useEditorShell();
   const [picked, setPicked] = useState<number | null>(null);
@@ -396,6 +399,7 @@ export function ResearchShell({
               picked={picked}
               onPick={setPicked}
               disabled={changing}
+              marks={marks}
               head={
                 <>
                   <AiGeneratedNotice variant="block" />

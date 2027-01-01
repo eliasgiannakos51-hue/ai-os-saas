@@ -3090,6 +3090,10 @@
           "source": "Só uma fonte diz isso.",
           "estimate": "Uma conclusão do relatório, não algo que uma fonte afirma.",
           "disagree": "As fontes dão respostas diferentes."
+        },
+        "unsourced": {
+          "mark": "sem fonte",
+          "count": "{count, plural, one {# frase com um número não tem fonte} other {# frases com números não têm fonte}}. Estão assinaladas: confirma-as antes de as usar."
         }
       }
     },

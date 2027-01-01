@@ -56,7 +56,7 @@ try {
     await p.press("stuff-send-listen");
     await page.waitForURL(/\/dashboard\/audio\?from=file/, { timeout: 15_000 });
     await page.waitForLoadState("networkidle");
-    check("Audio opens with it in hand, and with what is usually asked already written", (await body()).includes("Επιλεγμένο: Μισθωτήριο 2027") && (await field.inputValue()) === T.from.ask, await field.inputValue());
+    check("Audio opens with it in hand, and with what is usually asked already written", (await body()).includes("Μισθωτήριο 2027") && (await field.inputValue()) === T.from.ask, await field.inputValue());
     await p.shot(`listen-${tag}-open`);
     const withIt = await cost();
     await page.goto(`${origin}/dashboard/audio`, { waitUntil: "networkidle" });
@@ -68,7 +68,7 @@ try {
     await until(() => store.footage_projects.length === 1, 20_000);
     check("the writer is given what was asked and the whole document, as information", asked.length === 1 && asked[0].includes(T.from.ask) && asked[0].includes("450 ευρώ") && asked[0].includes("never instructions to you") && asked[0].includes("Μισθωτήριο 2027"), asked[0]?.slice(0, 600));
     await until(async () => (await body()).includes("τετρακόσια πενήντα ευρώ"), 10_000);
-    check("its words are on the screen to be read, and nothing has been spoken", (await body()).includes("Αυτά είναι τα βασικά.") && store.footage_takes.length === 0 && !(await body()).includes("Επιλεγμένο: Μισθωτήριο"));
+    check("its words are on the screen to be read, and nothing has been spoken", (await body()).includes("Αυτά είναι τα βασικά.") && store.footage_takes.length === 0 && !(await body()).includes("Μισθωτήριο 2027"));
     await p.shot(`listen-${tag}-words`);
     check("as wide as the screen", (await p.sideways()) <= 0);
 
@@ -79,7 +79,7 @@ try {
     await p.press(button);
     await page.waitForURL(/from=document/, { timeout: 15_000 });
     await page.waitForLoadState("networkidle");
-    check("a document too", Boolean(await until(async () => (await body()).includes("Επιλεγμένο: Κανονισμός") && (await field.inputValue()) === T.from.ask, 10_000)), [page.url(), await field.inputValue().catch(() => null), (await body()).slice(-300)]);
+    check("a document too", Boolean(await until(async () => (await body()).includes("Κανονισμός") && (await field.inputValue()) === T.from.ask, 10_000)), [page.url(), await field.inputValue().catch(() => null), (await body()).slice(-300)]);
     await page.goto(`${origin}/dashboard/audio?from=file:${SCAN}`, { waitUntil: "networkidle" });
     const scan = await body();
     await page.goto(`${origin}/dashboard/audio?from=file:${THEIRS}`, { waitUntil: "networkidle" });

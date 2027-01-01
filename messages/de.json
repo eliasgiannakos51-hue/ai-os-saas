@@ -3090,6 +3090,10 @@
           "source": "Eine Quelle sagt es.",
           "estimate": "Ein Schluss des Berichts, nicht die Aussage einer Quelle.",
           "disagree": "Die Quellen geben verschiedene Antworten."
+        },
+        "unsourced": {
+          "mark": "ohne Quelle",
+          "count": "{count, plural, one {# Satz mit einer Zahl hat keine Quelle} other {# Sätze mit Zahlen haben keine Quelle}}. Sie sind markiert: Prüfe sie, bevor du sie verwendest."
         }
       }
     },

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { MAX_CONTACT_NAME, MAX_NOTE, type Contact } from "@/lib/meetings/meeting-contact";
+import { matchesSearch } from "@/lib/text/search-match";
 import { REMIND_DAYS, remindAt } from "@/lib/meetings/stage";
 
 const SHOWN = 6;
@@ -42,8 +43,8 @@ export function MeetingContact({ meetingId, note: first, onClose }: { meetingId:
     else setWrong(t("failed"));
   }
 
-  const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }), wanted = find.trim().toLocaleLowerCase(locale);
-  const shown = (contacts ?? []).filter((c) => !wanted || c.lead_name.toLocaleLowerCase(locale).includes(wanted)).slice(0, SHOWN), field = "w-full rounded-item bg-background px-3 text-base text-foreground placeholder:text-muted";
+  const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" });
+  const shown = (contacts ?? []).filter((c) => matchesSearch(c.lead_name, find)).slice(0, SHOWN), field = "w-full rounded-item bg-background px-3 text-base text-foreground placeholder:text-muted";
   if (done) {
     return (
       <div role="status" data-testid="meeting-contact-done" className="flex flex-wrap items-center gap-2 rounded-card bg-panel p-4 text-sm text-foreground">

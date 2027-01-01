@@ -3090,6 +3090,10 @@
           "source": "One source says so.",
           "estimate": "A conclusion of the report, not something a source states.",
           "disagree": "The sources give different answers."
+        },
+        "unsourced": {
+          "mark": "no source",
+          "count": "{count, plural, one {# sentence with a figure has no source} other {# sentences with figures have no source}}. They are marked: check them before you use them."
         }
       }
     },

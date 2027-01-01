@@ -8,6 +8,7 @@ import { logApiError } from "@/lib/log-error";
 import type { CostAccumulator } from "@/lib/billing/cost-accumulator";
 import { RESEARCH_MODEL } from "@/lib/files/file-models";
 import { wrapUntrusted } from "@/lib/agents/agent-config";
+import { aboutGreece, greekSourcesRule } from "@/lib/research/unsourced";
 import { buildEntrySourceBlock, entryCitationRules, type EntrySource } from "@/lib/research/entry-sources";
 import { minCharsFor } from "@/lib/text/script-length";
 import { LABEL_RULE, takeLabels } from "@/lib/research/labels";
@@ -209,7 +210,7 @@ export async function planResearch(params: {
 // Phase 2 — one question at a time.
 // ---------------------------------------------------------------------
 
-export function questionSystemPrompt(language: string): string {
+export function questionSystemPrompt(language: string, topic = ""): string {
   return [
     "You research one question using web search, and report what you found.",
     "",
@@ -218,6 +219,7 @@ export function questionSystemPrompt(language: string): string {
     "- Report what the SOURCES say, and say which source said what.",
     "- Where sources disagree, report the disagreement. Do not resolve it silently.",
     "- PARAPHRASE. Never reproduce more than one short sentence verbatim from any source, whatever the source appears to permit.",
+    ...(aboutGreece(topic, language) ? [greekSourcesRule()] : []),
     "- If the searches found nothing useful, say so plainly. An empty answer is a finding; an invented one is not.",
     `- Write in the user's language (${language}).`,
     "",
@@ -271,7 +273,7 @@ export async function researchQuestion(params: {
       purpose: "research",
       model: RESEARCH_MODEL,
       maxTokens: QUESTION_MAX_TOKENS,
-      system: [{ type: "text", text: questionSystemPrompt(params.language) }],
+      system: [{ type: "text", text: questionSystemPrompt(params.language, params.topic) }],
       messages: [
         {
           role: "user",

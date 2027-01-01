@@ -5,6 +5,7 @@ import { readRequestedId } from "@/lib/library/requested";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { SheetsShell } from "@/components/sheets/sheets-shell";
+import { SheetsStage } from "@/components/sheets/sheets-stage";
 import { getTranslations } from "next-intl/server";
 import { ComingSoonShell } from "@/components/tools/coming-soon-shell";
 
@@ -44,6 +45,9 @@ export default async function SheetsPage(props: { searchParams: Promise<{ record
       </div>
     );
   }
+
+  // The whole tool (docs/QUEUE.md SH1), before the switch "sheets-stage" is open to everyone.
+  if (await isFeatureOn("sheets-stage", user)) return <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]"><SheetsStage openId={readRequestedId((await props.searchParams).record)} /></div>;
 
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">

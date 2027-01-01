@@ -4,6 +4,7 @@ import { isFeatureOn } from "@/lib/flags/flags";
 import { logApiError } from "@/lib/log-error";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { MAX_SHEET_TITLE, readBooks } from "@/lib/sheets/saved";
+import { SITTING_MINUTES, keepVersion } from "@/lib/work/versions";
 
 export const dynamic = "force-dynamic";
 
@@ -42,10 +43,17 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   // steady work, and stops a loop.
   const { allowed } = await checkRateLimit({ scope: "sheets_save", identifier: o.user.id, maxAttempts: 1200, windowMinutes: 60 });
   if (!allowed) return NextResponse.json({ ok: false, code: "rate_limited" }, { status: 429 });
-  const body = (await request.json().catch(() => null)) as { title?: unknown; books?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { title?: unknown; books?: unknown; note?: unknown } | null;
   const books = readBooks(body?.books);
   if (!books) return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });
   const title = typeof body?.title === "string" ? body.title.trim().slice(0, MAX_SHEET_TITLE) : "";
+  // What was there is kept before it is written over: always before a change by words, and once in
+  // ten minutes of work by hand (src/lib/work/versions.ts).
+  if (await isFeatureOn("sheets-stage", o.user)) {
+    const note = typeof body?.note === "string" ? body.note : "";
+    const { data: before } = await o.supabase.from("user_sheets").select("title, books").eq("id", o.id).eq("user_id", o.user.id).maybeSingle();
+    if (before && JSON.stringify(before.books) !== JSON.stringify(books)) await keepVersion(o.supabase, { userId: o.user.id, tool: "sheets", itemId: o.id, title: String(before.title ?? ""), content: before.books, note, everyMinutes: note ? undefined : SITTING_MINUTES });
+  }
   const { data, error } = await o.supabase
     .from("user_sheets")
     .update({ title, books, updated_at: new Date().toISOString() })

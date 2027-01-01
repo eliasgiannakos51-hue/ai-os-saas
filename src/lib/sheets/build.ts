@@ -15,6 +15,7 @@
  */
 import { parseRef } from "@/lib/sheets/refs";
 import type { SheetData } from "@/lib/sheets/engine";
+import { asChart, type KeptChart } from "@/lib/sheets/extras";
 
 export const SHEET_BUILD_MODEL = "claude-sonnet-4-6";
 export const SHEET_BUILD_MAX_TOKENS = 12000;
@@ -46,6 +47,55 @@ export const BUILD_SHEET_TOOL = {
     required: ["reply", "cells"],
   },
 };
+
+/**
+ * THE SAME, WITH A CHART AND A NAME (switch "sheets-stage"): «κάνε το γράφημα» is answered with
+ * which cells it stands on, and the page draws it from them; the workbook is called what it is
+ * about and not by its first cell.
+ */
+export const CHANGE_SHEET_TOOL = {
+  ...BUILD_SHEET_TOOL,
+  inputSchema: {
+    ...BUILD_SHEET_TOOL.inputSchema,
+    properties: {
+      ...BUILD_SHEET_TOOL.inputSchema.properties,
+      title: { type: "string", description: "What this workbook is, in two to five words in the person's language. Only when it is new; empty otherwise." },
+      charts: {
+        type: "array",
+        description: "Only when a chart is asked for. Up to 2.",
+        items: {
+          type: "object",
+          properties: {
+            kind: { type: "string", enum: ["column", "bar", "line", "pie"] },
+            title: { type: "string" },
+            categories: { type: "string", description: "The cells with the names, one column, without the heading: A2:A9" },
+            name: { type: "string", description: "What the numbers are." },
+            values: { type: "string", description: "The cells with the numbers, one column, the same rows, without the heading and without the total: C2:C9" },
+          },
+          required: ["kind", "title", "categories", "name", "values"],
+        },
+      },
+    },
+  },
+};
+export function readAsked(input: unknown, sheet: number): { title: string; charts: KeptChart[] } {
+  const o = (input ?? {}) as { title?: unknown; charts?: unknown };
+  const charts = (Array.isArray(o.charts) ? o.charts.slice(0, 2) : []).flatMap((raw) => {
+    const c = raw as { name?: unknown; values?: unknown } | null, chart = asChart({ ...(raw as object), series: [{ name: c?.name, values: c?.values }] }, sheet, "");
+    return chart ? [chart] : [];
+  });
+  return { title: typeof o.title === "string" ? o.title.trim().slice(0, 120) : "", charts };
+}
+/** The other tabs of the workbook, by name and first row, so a formula may read them. */
+export const MAX_OTHERS = 1500;
+export function otherSheets(raw: unknown): string {
+  if (!Array.isArray(raw)) return "";
+  const lines = raw.slice(0, 15).flatMap((x) => {
+    const o = x as { name?: unknown; head?: unknown; rows?: unknown };
+    return typeof o?.name === "string" && typeof o.head === "string" ? [`'${o.name.slice(0, 31).replace(/'/g, "''")}': ${o.head.replace(/\s+/g, " ").slice(0, 200)} (${Number(o.rows) || 0} rows)`] : [];
+  });
+  return lines.length > 0 ? `The other sheets of this workbook, which a formula may read as 'Name'!B2:B9:\n${lines.join("\n")}`.slice(0, MAX_OTHERS) : "";
+}
 
 export function buildSheetSystemPrompt(language: string): string {
   return [

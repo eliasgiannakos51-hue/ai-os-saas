@@ -137,7 +137,9 @@ for (const f of users) {
   // ONE EXCEPTION, NAMED: a spreadsheet's formula bar IS the product
   // (the owner's «28. SHEETS» Κομμάτι 5, «γράφεις όπως στο Excel»,
   // 2026-12-17). Exactly one input there, and only there.
-  const formulaBar = f.endsWith("sheets/sheets-shell.tsx") ? /<input\s+ref=\{formulaRef\}[^>]*data-testid="sheets-formula-value"[\s\S]*?\/>/ : null;
+  const formulaBar = f.endsWith("sheets/sheets-shell.tsx") ? /<input\s+ref=\{formulaRef\}[^>]*data-testid="sheets-formula-value"[\s\S]*?\/>/
+    // The same bar on the page that follows it (the switch "sheets-stage").
+    : f.endsWith("sheets/sheets-stage.tsx") ? /<input\s+ref=\{formula\}[^>]*data-testid="sheets-formula-value"[\s\S]*?\/>/ : null;
   // A SECOND, NAMED THE SAME WAY (2026-12-20): Learn's test is answered by
   // typing — a number or a word per question, inside the work panel, never
   // on the landing — and its plan starts on a day picked from a calendar.

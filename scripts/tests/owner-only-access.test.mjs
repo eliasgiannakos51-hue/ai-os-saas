@@ -282,7 +282,9 @@ const justifiedRoutes = routes.filter((f) => SERVICE_ROLE_DECLARED.test(readFile
 // and nothing of it runs without a press on that computer. token-auth, like make.
 // 17 -> 18 on 2027-01-01, for api/client-links/public: a customer with no account comments on a
 // result whose 32-character address they were given; the link names the one row that is read.
-check(`exemptions are few and declared (${justifiedRoutes.length})`, justifiedRoutes.length <= 18);
+// 18 -> 20 on 2027-01-01, for api/business/desk/ask and /book: a customer with no account asks a question or
+// for a booking on a published card; its address finds the one owner under whom anything is read or written.
+check(`exemptions are few and declared (${justifiedRoutes.length})`, justifiedRoutes.length <= 20);
 for (const file of justifiedRoutes) {
   const src = readFileSync(file, "utf8");
   const reason = src.match(SERVICE_ROLE_DECLARED)?.[1];

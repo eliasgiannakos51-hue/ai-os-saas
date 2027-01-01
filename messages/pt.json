@@ -11489,7 +11489,12 @@
       "idea": {
         "one": "Amanhã: {day}. Uma publicação ou o teu horário?",
         "other": "Daqui a {count} dias: {day}. Uma publicação ou o teu horário?"
-      }
+      },
+      "bookings": {
+        "one": "{count} reserva espera resposta",
+        "other": "{count} reservas esperam resposta"
+      },
+      "comes": "Vem: {who}"
     }
   },
   "waiting": {
@@ -11499,7 +11504,8 @@
     "kind": {
       "run": "Automatização",
       "post": "Publicação",
-      "comment": "Comentário de cliente"
+      "comment": "Comentário de cliente",
+      "booking": "Reserva"
     },
     "then": "Depois do teu sim: {what}",
     "until": "Se não responderes até {when}, é cancelado sem mais custos.",
@@ -11507,19 +11513,117 @@
     "yes": {
       "run": "Sim, avança",
       "post": "Aprovar",
-      "comment": "Feito"
+      "comment": "Feito",
+      "booking": "Sim, espero por ti"
     },
-    "no": "Não, cancela",
     "open": "Abrir",
     "said": {
       "run": "Feito. O resultado está nas Automatizações.",
       "post": "Aprovada. Avisa-te à hora marcada.",
       "comment": "Marcado como feito.",
-      "no": "Cancelado. Nada foi enviado.",
-      "runFailed": "Parou a meio. O motivo está nas Automatizações."
+      "runFailed": "Parou a meio. O motivo está nas Automatizações.",
+      "booking": "A resposta aparece na página da pessoa, e saiu por email se deixou um."
     },
     "gone": "Já não está à espera.",
     "failed": "Não resultou. Continua à espera: tenta de novo.",
-    "number": "{count, plural, one {# espera o teu sim} other {# esperam o teu sim}}"
+    "number": "{count, plural, one {# espera o teu sim} other {# esperam o teu sim}}",
+    "no": {
+      "run": "Não, cancela",
+      "booking": "Não, não dá"
+    },
+    "declined": {
+      "run": "Cancelado. Nada foi enviado.",
+      "booking": "Disseste que não. A pessoa vê na página dela."
+    }
+  },
+  "cardDesk": {
+    "card": {
+      "ask": "Pergunta-nos",
+      "askWhy": "Uma IA responde automaticamente, com o que escrevemos aqui.",
+      "askExample": "Estão abertos ao domingo?",
+      "askSend": "Perguntar",
+      "unknown": "Isso não está escrito. Pergunta-nos diretamente.",
+      "askShop": "Agora não consegue responder. Pergunta-nos diretamente.",
+      "slow": "Fizeste muitas perguntas seguidas. Tenta daqui a pouco ou pergunta-nos diretamente.",
+      "callUs": "Telefone:",
+      "book": "Reservar",
+      "bookWhy": "Envias um pedido e respondemos. Só é válido depois de confirmarmos.",
+      "day": "Dia",
+      "hour": "Hora",
+      "pick": "Escolhe",
+      "closedDay": "Fechado nesse dia",
+      "people": "Quantas pessoas",
+      "name": "O teu nome",
+      "contact": "Telefone ou email",
+      "contactWhy": "Só para te responder. É apagado 90 dias depois.",
+      "note": "Algo que devamos saber? (opcional)",
+      "bookSend": "Enviar o pedido",
+      "wrong": {
+        "name": "Escreve o teu nome.",
+        "contact": "Escreve um telefone ou um email que leias.",
+        "day": "Escolhe um dia a partir de hoje.",
+        "closed": "Nesse dia estamos fechados. Escolhe outro.",
+        "hour": "A essa hora estamos fechados. Escolhe outra.",
+        "people": "Escreve quantas pessoas serão.",
+        "slow": "Enviaste muitos seguidos. Tenta daqui a pouco ou liga-nos.",
+        "failed": "Não foi enviado. O que escreveste continua aqui: tenta de novo ou liga-nos."
+      }
+    },
+    "request": {
+      "state": {
+        "waiting": "O teu pedido foi enviado",
+        "yes": "Confirmado. Esperamos por ti",
+        "no": "A essa hora não conseguimos"
+      },
+      "why": {
+        "waiting": "Ainda não está confirmado. A resposta vai aparecer aqui: deixa esta página aberta ou guarda o endereço.",
+        "yes": "Se algo mudar, liga-nos.",
+        "no": "Podes enviar outro pedido ou ligar-nos."
+      },
+      "back": "Para a página de {name}",
+      "madeWith": "Feito com Ionexa",
+      "people": "{count, plural, one {# pessoa} other {# pessoas}}"
+    },
+    "own": {
+      "title": "Reservas e perguntas",
+      "why": "O que pode fazer quem abre o teu cartão. Desligado até o ligares.",
+      "bookings": "Deixar pedir uma reserva",
+      "people": "Perguntar quantas pessoas",
+      "answers": "Responder a perguntas, com o que escreveste aqui",
+      "daily": "Quantas por dia, no máximo",
+      "price": "Cada resposta custa-te cerca de {credits} créditos, ou seja, até {most} por dia.",
+      "noCard": "Publica primeiro o teu cartão, para alguém os encontrar.",
+      "list": "Quem quer vir",
+      "reply": "Umas palavras com a resposta (opcional)",
+      "yes": "Sim, espero por ti",
+      "no": "Não, não dá",
+      "status": {
+        "yes": "Disseste que sim",
+        "no": "Disseste que não"
+      },
+      "mailed": "A resposta saiu por email e aparece na página da pessoa.",
+      "call": "A resposta aparece na página da pessoa. Não saiu email: liga também. ({who})",
+      "remove": "Apagar a reserva: {who}",
+      "unknown": "Perguntaram, e não está escrito",
+      "write": "Escrever a resposta",
+      "leave": "Deixar: {question}",
+      "first": "Escreve primeiro algo sobre o teu negócio.",
+      "failed": "Não resultou. Tenta de novo.",
+      "notReady": "Ainda não está pronto: falta um passo na base de dados.",
+      "count": "{count, plural, one {# pessoa} other {# pessoas}}"
+    },
+    "bell": {
+      "booking": "Pede uma reserva: {who}"
+    },
+    "mail": {
+      "yes": "{name}: confirmado, {when}",
+      "no": "{name}: não conseguimos, {when}",
+      "see": "O teu pedido:",
+      "why": "Recebes isto porque foi pedida uma reserva com este endereço. Se não foste tu, ignora."
+    },
+    "people": {
+      "one": "{count} pessoa",
+      "other": "{count} pessoas"
+    }
   }
 }

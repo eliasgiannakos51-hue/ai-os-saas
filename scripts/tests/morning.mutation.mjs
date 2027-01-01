@@ -25,7 +25,7 @@ const MUTANTS = [
   { name: "a count said without its form", file: SEND, from: "o.t.n(at, values.count, values)", to: "o.t(at, values)", expect: "a count goes through the forms" },
   { name: "everybody's customers", file: COLLECT, from: '.select("lead_name, remind_at").eq("user_id", userId)', to: '.select("lead_name, remind_at")', expect: "every read names the account" },
   { name: "one table that is missing stops the note", file: COLLECT, from: 'safe("tasks", async () =>', to: '(async (_: string, f: () => Promise<never[]>) => f())("tasks", async () =>', expect: "a table that does not answer" },
-  { name: "the same idea every morning", file: COLLECT, from: "coming && IDEA_DAYS.includes(coming.inDays)", to: "coming", expect: "an idea on three" },
+  { name: "the same idea every morning", file: COLLECT, from: "next && IDEA_DAYS.includes(next.inDays)", to: "next", expect: "an idea on three" },
   { name: "the day is taken whoever has it", file: SEND, from: '.or(`last_day.is.null,last_day.neq.${local.date}`)', to: "", expect: "the day is taken before the note" },
   { name: "a note for nothing", file: SEND, from: 'if (!lines.length) return "nothing";', to: "", expect: "nothing is sent when there is nothing" },
   { name: "a paused account gets one", file: SEND, from: " || (await isPaused(admin, userId))", to: "", expect: "nothing is sent when there is nothing" },

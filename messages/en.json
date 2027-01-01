@@ -11436,7 +11436,12 @@
       "idea": {
         "one": "Tomorrow: {day}. A post, or your hours for that day?",
         "other": "In {count} days: {day}. A post, or your hours for that day?"
-      }
+      },
+      "bookings": {
+        "one": "{count} booking is waiting for an answer",
+        "other": "{count} bookings are waiting for an answer"
+      },
+      "comes": "Coming: {who}"
     }
   },
   "waiting": {
@@ -11446,7 +11451,8 @@
     "kind": {
       "run": "Automation",
       "post": "Post",
-      "comment": "Customer comment"
+      "comment": "Customer comment",
+      "booking": "Booking"
     },
     "then": "After your yes: {what}",
     "until": "If you do not answer by {when}, it is cancelled with no further charge.",
@@ -11454,19 +11460,117 @@
     "yes": {
       "run": "Yes, go on",
       "post": "Approve",
-      "comment": "Done"
+      "comment": "Done",
+      "booking": "Yes, I expect you"
     },
-    "no": "No, cancel it",
     "open": "Open it",
     "said": {
       "run": "Done. The result is in Automations.",
       "post": "Approved. It will remind you at its hour.",
       "comment": "Marked as done.",
-      "no": "Cancelled. Nothing was sent.",
-      "runFailed": "It stopped halfway. The reason is in Automations."
+      "runFailed": "It stopped halfway. The reason is in Automations.",
+      "booking": "The answer shows on their page, and went out by email if they left one."
     },
     "gone": "It is not waiting any more.",
     "failed": "That did not work. It is still waiting: try again.",
-    "number": "{count, plural, one {# is waiting for your yes} other {# are waiting for your yes}}"
+    "number": "{count, plural, one {# is waiting for your yes} other {# are waiting for your yes}}",
+    "no": {
+      "run": "No, cancel it",
+      "booking": "No, it cannot be done"
+    },
+    "declined": {
+      "run": "Cancelled. Nothing was sent.",
+      "booking": "You said no. They see it on their page."
+    }
+  },
+  "cardDesk": {
+    "card": {
+      "ask": "Ask us",
+      "askWhy": "An AI answers automatically, from what we have written here.",
+      "askExample": "Are you open on Sunday?",
+      "askSend": "Ask",
+      "unknown": "We have not written that down. Ask us directly.",
+      "askShop": "It cannot answer right now. Ask us directly.",
+      "slow": "You have asked many questions at once. Try again in a while, or ask us directly.",
+      "callUs": "Call:",
+      "book": "Book",
+      "bookWhy": "You send a request and we answer. It holds only once we confirm it.",
+      "day": "Day",
+      "hour": "Time",
+      "pick": "Choose",
+      "closedDay": "Closed that day",
+      "people": "How many people",
+      "name": "Your name",
+      "contact": "Phone or email",
+      "contactWhy": "Only to answer you. It is erased 90 days later.",
+      "note": "Anything we should know? (optional)",
+      "bookSend": "Send the request",
+      "wrong": {
+        "name": "Write your name.",
+        "contact": "Write a phone number or an email that you read.",
+        "day": "Choose a day from today on.",
+        "closed": "We are closed that day. Choose another.",
+        "hour": "We are closed at that time. Choose another.",
+        "people": "Write how many people you will be.",
+        "slow": "You have sent many at once. Try again in a while, or call us.",
+        "failed": "It was not sent. What you wrote is still here: try again, or call us."
+      }
+    },
+    "request": {
+      "state": {
+        "waiting": "Your request was sent",
+        "yes": "Confirmed. We are expecting you",
+        "no": "We cannot at that time"
+      },
+      "why": {
+        "waiting": "It is not confirmed yet. The answer will show here: keep this page open or save its address.",
+        "yes": "If something changes, call us.",
+        "no": "You can send another request, or call us."
+      },
+      "back": "To the page of {name}",
+      "madeWith": "Made with Ionexa",
+      "people": "{count, plural, one {# person} other {# people}}"
+    },
+    "own": {
+      "title": "Bookings and questions",
+      "why": "What somebody who opens your card can do. Off until you turn it on.",
+      "bookings": "Let them ask for a booking",
+      "people": "Ask how many people",
+      "answers": "Answer questions, from what you have written here",
+      "daily": "Up to how many a day",
+      "price": "Each answer takes about {credits} credits from you, so up to {most} a day.",
+      "noCard": "Publish your card first, so that somebody can find them.",
+      "list": "Who wants to come",
+      "reply": "A few words with the answer (optional)",
+      "yes": "Yes, I expect you",
+      "no": "No, it cannot be done",
+      "status": {
+        "yes": "You said yes",
+        "no": "You said no"
+      },
+      "mailed": "The answer went out by email, and shows on their page.",
+      "call": "The answer shows on their page. No email went out: call them too. ({who})",
+      "remove": "Delete the booking: {who}",
+      "unknown": "They asked, and you have not written it",
+      "write": "Write the answer",
+      "leave": "Leave it: {question}",
+      "first": "Write something about your business first.",
+      "failed": "That did not work. Try again.",
+      "notReady": "It is not ready yet: a step in the database is missing.",
+      "count": "{count, plural, one {# person} other {# people}}"
+    },
+    "bell": {
+      "booking": "Asks for a booking: {who}"
+    },
+    "mail": {
+      "yes": "{name}: confirmed, {when}",
+      "no": "{name}: we cannot, {when}",
+      "see": "Your request:",
+      "why": "You receive this because a booking was asked for with this address. If it was not you, ignore it."
+    },
+    "people": {
+      "one": "{count} person",
+      "other": "{count} people"
+    }
   }
 }

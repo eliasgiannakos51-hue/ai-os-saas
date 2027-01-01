@@ -297,6 +297,8 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   businessRead: "business_read",
   // A business put into other languages (2027-01-01, lib/business/other-languages.ts).
   businessTranslate: "business_translate",
+  // A customer's question, answered on a business card (2027-01-01, lib/business/desk-answer.ts).
+  cardAnswer: "business_answer",
   // A whiteboard drawn or changed from words.
   whiteboard: "whiteboard",
   // A dashboard planned from a table's profile.

@@ -11489,7 +11489,12 @@
       "idea": {
         "one": "Demain : {day}. Une publication, ou tes horaires ?",
         "other": "Dans {count} jours : {day}. Une publication, ou tes horaires ?"
-      }
+      },
+      "bookings": {
+        "one": "{count} réservation attend une réponse",
+        "other": "{count} réservations attendent une réponse"
+      },
+      "comes": "Arrive : {who}"
     }
   },
   "waiting": {
@@ -11499,7 +11504,8 @@
     "kind": {
       "run": "Automatisation",
       "post": "Publication",
-      "comment": "Commentaire de client"
+      "comment": "Commentaire de client",
+      "booking": "Réservation"
     },
     "then": "Après ton oui : {what}",
     "until": "Sans réponse avant {when}, c’est annulé sans autre débit.",
@@ -11507,19 +11513,117 @@
     "yes": {
       "run": "Oui, continue",
       "post": "Valider",
-      "comment": "C’est fait"
+      "comment": "C’est fait",
+      "booking": "Oui, je t’attends"
     },
-    "no": "Non, annule",
     "open": "Ouvrir",
     "said": {
       "run": "C’est fait. Le résultat est dans les Automatisations.",
       "post": "Validé. Tu seras prévenu à l’heure dite.",
       "comment": "Marqué comme fait.",
-      "no": "Annulé. Rien n’a été envoyé.",
-      "runFailed": "Ça s’est arrêté en route. La raison est dans les Automatisations."
+      "runFailed": "Ça s’est arrêté en route. La raison est dans les Automatisations.",
+      "booking": "La réponse s’affiche sur sa page, et est partie par e-mail s’il y en avait un."
     },
     "gone": "Ce n’est plus en attente.",
     "failed": "Ça n’a pas marché. C’est toujours en attente : réessaie.",
-    "number": "{count, plural, one {# attend ton oui} other {# attendent ton oui}}"
+    "number": "{count, plural, one {# attend ton oui} other {# attendent ton oui}}",
+    "no": {
+      "run": "Non, annule",
+      "booking": "Non, ce n’est pas possible"
+    },
+    "declined": {
+      "run": "Annulé. Rien n’a été envoyé.",
+      "booking": "Tu as dit non. La personne le voit sur sa page."
+    }
+  },
+  "cardDesk": {
+    "card": {
+      "ask": "Pose-nous une question",
+      "askWhy": "Une IA répond automatiquement, à partir de ce que nous avons écrit ici.",
+      "askExample": "Êtes-vous ouverts le dimanche ?",
+      "askSend": "Demander",
+      "unknown": "Nous ne l’avons pas écrit. Demande-nous directement.",
+      "askShop": "Impossible de répondre pour le moment. Demande-nous directement.",
+      "slow": "Tu as posé beaucoup de questions d’un coup. Réessaie plus tard ou demande-nous directement.",
+      "callUs": "Téléphone :",
+      "book": "Réserver",
+      "bookWhy": "Tu envoies une demande et nous répondons. Elle n’est valable qu’après notre confirmation.",
+      "day": "Jour",
+      "hour": "Heure",
+      "pick": "Choisir",
+      "closedDay": "Fermé ce jour-là",
+      "people": "Combien de personnes",
+      "name": "Ton nom",
+      "contact": "Téléphone ou e-mail",
+      "contactWhy": "Seulement pour te répondre. Effacé 90 jours après.",
+      "note": "Quelque chose à savoir ? (facultatif)",
+      "bookSend": "Envoyer la demande",
+      "wrong": {
+        "name": "Écris ton nom.",
+        "contact": "Écris un téléphone ou un e-mail que tu lis.",
+        "day": "Choisis un jour à partir d’aujourd’hui.",
+        "closed": "Nous sommes fermés ce jour-là. Choisis-en un autre.",
+        "hour": "Nous sommes fermés à cette heure-là. Choisis-en une autre.",
+        "people": "Écris combien vous serez.",
+        "slow": "Tu en as envoyé beaucoup d’un coup. Réessaie plus tard ou appelle-nous.",
+        "failed": "Ce n’est pas parti. Ce que tu as écrit est toujours là : réessaie ou appelle-nous."
+      }
+    },
+    "request": {
+      "state": {
+        "waiting": "Ta demande est envoyée",
+        "yes": "Confirmé. Nous t’attendons",
+        "no": "Ce n’est pas possible à cette heure-là"
+      },
+      "why": {
+        "waiting": "Ce n’est pas encore confirmé. La réponse s’affichera ici : garde cette page ouverte ou enregistre son adresse.",
+        "yes": "Si quelque chose change, appelle-nous.",
+        "no": "Tu peux envoyer une autre demande ou nous appeler."
+      },
+      "back": "Vers la page de {name}",
+      "madeWith": "Créé avec Ionexa",
+      "people": "{count, plural, one {# personne} other {# personnes}}"
+    },
+    "own": {
+      "title": "Réservations et questions",
+      "why": "Ce que peut faire la personne qui ouvre ta carte. Désactivé tant que tu ne l’actives pas.",
+      "bookings": "Permettre de demander une réservation",
+      "people": "Demander le nombre de personnes",
+      "answers": "Répondre aux questions, à partir de ce que tu as écrit ici",
+      "daily": "Combien par jour au plus",
+      "price": "Chaque réponse te coûte environ {credits} crédits, soit {most} par jour au plus.",
+      "noCard": "Publie d’abord ta carte, pour que quelqu’un les trouve.",
+      "list": "Qui veut venir",
+      "reply": "Quelques mots avec la réponse (facultatif)",
+      "yes": "Oui, je t’attends",
+      "no": "Non, ce n’est pas possible",
+      "status": {
+        "yes": "Tu as dit oui",
+        "no": "Tu as dit non"
+      },
+      "mailed": "La réponse est partie par e-mail et s’affiche sur sa page.",
+      "call": "La réponse s’affiche sur sa page. Aucun e-mail n’est parti : appelle aussi. ({who})",
+      "remove": "Supprimer la réservation : {who}",
+      "unknown": "On l’a demandé, et tu ne l’as pas écrit",
+      "write": "Écrire la réponse",
+      "leave": "Laisser : {question}",
+      "first": "Écris d’abord quelque chose sur ton entreprise.",
+      "failed": "Ça n’a pas marché. Réessaie.",
+      "notReady": "Ce n’est pas encore prêt : il manque une étape dans la base de données.",
+      "count": "{count, plural, one {# personne} other {# personnes}}"
+    },
+    "bell": {
+      "booking": "Demande de réservation : {who}"
+    },
+    "mail": {
+      "yes": "{name} : confirmé, {when}",
+      "no": "{name} : ce n’est pas possible, {when}",
+      "see": "Ta demande :",
+      "why": "Tu reçois ce message car une réservation a été demandée avec cette adresse. Si ce n’était pas toi, ignore-le."
+    },
+    "people": {
+      "one": "{count} personne",
+      "other": "{count} personnes"
+    }
   }
 }

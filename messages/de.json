@@ -11489,7 +11489,12 @@
       "idea": {
         "one": "Morgen: {day}. Ein Beitrag oder deine Öffnungszeiten?",
         "other": "In {count} Tagen: {day}. Ein Beitrag oder deine Öffnungszeiten?"
-      }
+      },
+      "bookings": {
+        "one": "{count} Reservierung wartet auf Antwort",
+        "other": "{count} Reservierungen warten auf Antwort"
+      },
+      "comes": "Kommt: {who}"
     }
   },
   "waiting": {
@@ -11499,7 +11504,8 @@
     "kind": {
       "run": "Automatisierung",
       "post": "Beitrag",
-      "comment": "Kundenkommentar"
+      "comment": "Kundenkommentar",
+      "booking": "Reservierung"
     },
     "then": "Nach deinem Ja: {what}",
     "until": "Ohne Antwort bis {when} wird es ohne weitere Kosten abgebrochen.",
@@ -11507,19 +11513,117 @@
     "yes": {
       "run": "Ja, weiter",
       "post": "Freigeben",
-      "comment": "Erledigt"
+      "comment": "Erledigt",
+      "booking": "Ja, ich erwarte dich"
     },
-    "no": "Nein, abbrechen",
     "open": "Öffnen",
     "said": {
       "run": "Erledigt. Das Ergebnis steht in den Automatisierungen.",
       "post": "Freigegeben. Du wirst zur Uhrzeit erinnert.",
       "comment": "Als erledigt markiert.",
-      "no": "Abgebrochen. Nichts wurde gesendet.",
-      "runFailed": "Es ist unterwegs stehen geblieben. Der Grund steht in den Automatisierungen."
+      "runFailed": "Es ist unterwegs stehen geblieben. Der Grund steht in den Automatisierungen.",
+      "booking": "Die Antwort steht auf der Seite der Person und ging per E-Mail raus, falls eine angegeben war."
     },
     "gone": "Es wartet nicht mehr.",
     "failed": "Das hat nicht geklappt. Es wartet noch: Versuch es noch einmal.",
-    "number": "{count, plural, one {# wartet auf dein Ja} other {# warten auf dein Ja}}"
+    "number": "{count, plural, one {# wartet auf dein Ja} other {# warten auf dein Ja}}",
+    "no": {
+      "run": "Nein, abbrechen",
+      "booking": "Nein, das geht nicht"
+    },
+    "declined": {
+      "run": "Abgebrochen. Nichts wurde gesendet.",
+      "booking": "Du hast abgesagt. Die Person sieht es auf ihrer Seite."
+    }
+  },
+  "cardDesk": {
+    "card": {
+      "ask": "Frag uns",
+      "askWhy": "Eine KI antwortet automatisch, aus dem, was wir hier geschrieben haben.",
+      "askExample": "Habt ihr am Sonntag geöffnet?",
+      "askSend": "Fragen",
+      "unknown": "Das haben wir nicht notiert. Frag uns direkt.",
+      "askShop": "Gerade ist keine Antwort möglich. Frag uns direkt.",
+      "slow": "Das waren viele Fragen auf einmal. Versuch es später noch einmal oder frag uns direkt.",
+      "callUs": "Telefon:",
+      "book": "Reservieren",
+      "bookWhy": "Du sendest eine Anfrage und wir antworten. Sie gilt erst, wenn wir sie bestätigen.",
+      "day": "Tag",
+      "hour": "Uhrzeit",
+      "pick": "Wählen",
+      "closedDay": "An dem Tag geschlossen",
+      "people": "Wie viele Personen",
+      "name": "Dein Name",
+      "contact": "Telefon oder E-Mail",
+      "contactWhy": "Nur, um dir zu antworten. Wird nach 90 Tagen gelöscht.",
+      "note": "Sollten wir etwas wissen? (optional)",
+      "bookSend": "Anfrage senden",
+      "wrong": {
+        "name": "Schreib deinen Namen.",
+        "contact": "Gib eine Telefonnummer oder E-Mail an, die du liest.",
+        "day": "Wähle einen Tag ab heute.",
+        "closed": "An dem Tag haben wir geschlossen. Wähle einen anderen.",
+        "hour": "Um diese Uhrzeit haben wir geschlossen. Wähle eine andere.",
+        "people": "Schreib, wie viele Personen ihr seid.",
+        "slow": "Du hast viele auf einmal gesendet. Versuch es später oder ruf uns an.",
+        "failed": "Nicht gesendet. Deine Angaben sind noch da: Versuch es noch einmal oder ruf uns an."
+      }
+    },
+    "request": {
+      "state": {
+        "waiting": "Deine Anfrage wurde gesendet",
+        "yes": "Bestätigt. Wir erwarten dich",
+        "no": "Zu der Zeit geht es leider nicht"
+      },
+      "why": {
+        "waiting": "Noch nicht bestätigt. Die Antwort erscheint hier: Lass die Seite offen oder speichere ihre Adresse.",
+        "yes": "Wenn sich etwas ändert, ruf uns an.",
+        "no": "Du kannst eine andere Anfrage senden oder uns anrufen."
+      },
+      "back": "Zur Seite von {name}",
+      "madeWith": "Erstellt mit Ionexa",
+      "people": "{count, plural, one {# Person} other {# Personen}}"
+    },
+    "own": {
+      "title": "Reservierungen und Fragen",
+      "why": "Was jemand tun kann, der deine Karte öffnet. Aus, bis du es einschaltest.",
+      "bookings": "Reservierungen anfragen lassen",
+      "people": "Nach der Personenzahl fragen",
+      "answers": "Fragen beantworten, aus dem, was du hier geschrieben hast",
+      "daily": "Höchstens pro Tag",
+      "price": "Jede Antwort kostet dich etwa {credits} Credits, also bis zu {most} am Tag.",
+      "noCard": "Veröffentliche zuerst deine Karte, damit es jemand findet.",
+      "list": "Wer kommen möchte",
+      "reply": "Ein paar Worte zur Antwort (optional)",
+      "yes": "Ja, ich erwarte dich",
+      "no": "Nein, das geht nicht",
+      "status": {
+        "yes": "Du hast zugesagt",
+        "no": "Du hast abgesagt"
+      },
+      "mailed": "Die Antwort ging per E-Mail raus und steht auf der Seite der Person.",
+      "call": "Die Antwort steht auf der Seite der Person. Es ging keine E-Mail raus: Ruf auch an. ({who})",
+      "remove": "Reservierung löschen: {who}",
+      "unknown": "Gefragt, aber noch nicht notiert",
+      "write": "Antwort schreiben",
+      "leave": "Weglassen: {question}",
+      "first": "Schreib zuerst etwas über dein Geschäft.",
+      "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+      "notReady": "Noch nicht bereit: In der Datenbank fehlt ein Schritt.",
+      "count": "{count, plural, one {# Person} other {# Personen}}"
+    },
+    "bell": {
+      "booking": "Reservierungsanfrage: {who}"
+    },
+    "mail": {
+      "yes": "{name}: bestätigt, {when}",
+      "no": "{name}: leider nicht möglich, {when}",
+      "see": "Deine Anfrage:",
+      "why": "Du erhältst dies, weil mit dieser Adresse eine Reservierung angefragt wurde. Warst du es nicht, ignoriere es."
+    },
+    "people": {
+      "one": "{count} Person",
+      "other": "{count} Personen"
+    }
   }
 }

@@ -109,6 +109,8 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       "aiExamples",
       // «Η επιχείρησή μου» (2027-01-01) and the card drawn beside it.
       "business",
+      // The desk of a card, on «Η επιχείρησή μου», and a booking that waits (2027-01-01).
+      "cardDesk",
       // A link for the customer: the panel in four tools' bars (2027-01-01).
       "clientLink",
       // The morning note, in Settings (components/settings/morning-settings.tsx, 2027-01-01).
@@ -275,7 +277,7 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
     // "clientLink" and "presentations" are a result on its customer's page
     // (src/app/c/[token]/page.tsx) and the slide drawn there by the tool's own component (2027-01-01);
     // "reports" is the form of src/app/report/page.tsx.
-    namespaces: ["auth", "clientLink", "common", "contact", "cookies", "landing", "language", "presentations", "pricing", "reports", "suspended"],
+    namespaces: ["auth", "cardDesk", "clientLink", "common", "contact", "cookies", "landing", "language", "presentations", "pricing", "reports", "suspended"],
     unbounded: 0,
   },
 ];

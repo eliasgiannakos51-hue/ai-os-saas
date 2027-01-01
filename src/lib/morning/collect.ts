@@ -32,10 +32,12 @@ export async function morningFacts(db: SupabaseClient, userId: string, o: { now:
   // Written by hand it may have no date of its own, and then it is of the day it was written; a file that was brought in with no dates is of no day.
   const entries = (a: string, b: string) => db.from("finance_entries").select("type, amount").eq("user_id", userId).or(`and(occurred_at.gte.${a},occurred_at.lt.${b}),and(occurred_at.is.null,import_id.is.null,created_at.gte.${a},created_at.lt.${b})`).limit(5_000).then((r) => ok(r) as { type: string; amount: number }[]);
 
-  const [tasks, meetings, leads, sets, comments, forms, money, week, made, idea] = await Promise.all([
+  const [tasks, meetings, leads, coming, asking, sets, comments, forms, money, week, made, idea] = await Promise.all([
     safe("tasks", async () => (ok(await db.from("assistant_tasks").select("title, due_at, timed").eq("user_id", userId).eq("done", false).gte("due_at", from).lt("due_at", to).limit(MOST_ROWS_READ)) as { title: string; due_at: string; timed: boolean }[]).map((t) => ({ kind: "task" as const, what: t.title, at: t.timed ? hour(t.due_at) : null })), []),
     safe("meetings", async () => (ok(await db.from("meeting_actions").select("what, remind_at").eq("user_id", userId).eq("done", false).gte("remind_at", from).lt("remind_at", to).limit(MOST_ROWS_READ)) as { what: string; remind_at: string }[]).map((t) => ({ kind: "meeting" as const, what: t.what, at: hour(t.remind_at) })), []),
     safe("leads", async () => (ok(await db.from("leads").select("lead_name, remind_at").eq("user_id", userId).gte("remind_at", from).lt("remind_at", to).limit(MOST_ROWS_READ)) as { lead_name: string }[]).map((t) => ({ kind: "lead" as const, what: t.lead_name, at: null })), []),
+    safe("bookings", async () => (ok(await db.from("business_bookings").select("name, hour, people").eq("user_id", userId).eq("status", "yes").eq("day", date).limit(MOST_ROWS_READ)) as { name: string; hour: string; people: number | null }[]).map((b) => ({ kind: "booking" as const, what: say("comes", { who: b.people ? `${b.name} (${b.people})` : b.name }), at: b.hour || null })), []),
+    safe("asking", async () => many(await db.from("business_bookings").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("status", "waiting").gte("day", date)), 0),
     safe("posts", async () => (ok(await db.from("generated_posts").select("posts").eq("user_id", userId).order("created_at", { ascending: false }).limit(40)) as { posts: unknown }[]).flatMap((r) => parseStoredPostSet(r.posts)?.posts ?? []), []),
     safe("comments", async () => {
       const { data, count, error } = await db.from("client_comments").select("link_id", { count: "exact" }).eq("user_id", userId).is("done_at", null).order("created_at", { ascending: false }).limit(1);
@@ -53,15 +55,15 @@ export async function morningFacts(db: SupabaseClient, userId: string, o: { now:
       return { month: new Intl.DateTimeFormat(locale, { month: "long", timeZone: "UTC" }).format(new Date(`${daysBack(date)}T00:00:00Z`)), documents, images, posts, slides, sites };
     }, null) : null,
     safe("idea", async () => {
-      const p = await profileFor(db, userId), coming = p && keepsIt(p.timezone) ? nextDay(date, p.answered, p.closed) : null;
-      return coming && IDEA_DAYS.includes(coming.inDays) ? { says: say("idea", { day: say(`names.${coming.key}`), count: coming.inDays }), href: "/dashboard/my-business" } : null;
+      const p = await profileFor(db, userId), next = p && keepsIt(p.timezone) ? nextDay(date, p.answered, p.closed) : null;
+      return next && IDEA_DAYS.includes(next.inDays) ? { says: say("idea", { day: say(`names.${next.key}`), count: next.inDays }), href: "/dashboard/my-business" } : null;
     }, null),
   ]);
   const planned = sets.filter((x) => x.at && x.at >= from), tomorrow = startOf(daysBack(date, -2), timezone);
   return {
     ...NOTHING,
-    today: [...tasks, ...meetings, ...leads, ...planned.filter((x) => x.approvedAt && x.at! < to).map((x) => ({ kind: "post" as const, what: say("postOn", { platform: PLATFORMS[x.platform].label }), at: hour(x.at!) }))],
-    waiting: { comments: comments.count, commentsAt: comments.at, forms, posts: planned.filter((x) => !x.approvedAt && x.at! < tomorrow).length },
+    today: [...tasks, ...meetings, ...leads, ...coming, ...planned.filter((x) => x.approvedAt && x.at! < to).map((x) => ({ kind: "post" as const, what: say("postOn", { platform: PLATFORMS[x.platform].label }), at: hour(x.at!) }))],
+    waiting: { comments: comments.count, commentsAt: comments.at, forms, bookings: asking, posts: planned.filter((x) => !x.approvedAt && x.at! < tomorrow).length },
     money, week, made, idea,
   };
 }

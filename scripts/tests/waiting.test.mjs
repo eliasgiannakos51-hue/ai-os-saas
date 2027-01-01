@@ -28,19 +28,19 @@ check("an automation: its own approve and its own cancel", W.answerTo(run, true)
 const ask = W.answerTo(post, true);
 check("a post: approved alone, with none of its words sent back", ask.url === `/api/posts/${post.set}` && ask.method === "PUT" && JSON.stringify(ask.body) === '{"posts":[],"approve":["x"]}', ask);
 check("a customer's word: marked as done", JSON.stringify(W.answerTo(comment, true)) === `{"url":"/api/client-links/comments","method":"PATCH","body":{"id":"${comment.id}","done":true}}`);
-check("a post and a comment have no «no»: they wait, and their tool is where they change", W.answerTo(post, false) === null && W.answerTo(comment, false) === null && /\{item\.kind === "run" && <button type="button" data-testid="waiting-no"/.test(list));
+check("a post and a comment have no «no»: they wait, and their tool is where they change", W.answerTo(post, false) === null && W.answerTo(comment, false) === null && /\{canRefuse\(item\.kind\) && <button type="button" data-testid="waiting-no"/.test(list) && W.canRefuse("run") && W.canRefuse("booking") && !W.canRefuse("post") && !W.canRefuse("comment"));
 const routes = ["src/app/api/automations/runs/[runId]/approve/route.ts", "src/app/api/automations/runs/[runId]/cancel/route.ts", "src/app/api/posts/[id]/route.ts", "src/app/api/client-links/comments/route.ts"];
 check("each of them is a route that exists, with that method", routes.length === 4 && routes.every((p) => existsSync(p)) && /export async function POST/.test(code(routes[0])) && /export async function POST/.test(code(routes[1])) && /export async function PUT/.test(code(routes[2])) && /export async function PATCH/.test(code(routes[3])));
 check("this list decides nothing itself: it only reads", !/\.(insert|update|delete|upsert|rpc)\(/.test(load + route + page) && /export async function GET\(/.test(route) && !/export async function (POST|PUT|PATCH|DELETE)/.test(route));
 
 console.log("\n== 3. whose, and what of it ==");
 const reads = [...load.matchAll(/db\.from\("([a-z_]+)"\)((?:(?!db\.from\()[\s\S])*)/g)];
-check("every read names the account", reads.length === 5 && reads.every((m) => m[2].includes('.eq("user_id", userId)')), reads.map((m) => m[1]));
+check("every read names the account", reads.length === 6 && reads.every((m) => m[2].includes('.eq("user_id", userId)')), reads.map((m) => m[1]));
 check("an automation whose time has passed is not asked about", /\.eq\("status", "waiting_approval"\)\.gt\("approval_expires_at", now\.toISOString\(\)\)/.test(load));
 check("nor one that was deleted, or a post that was approved or whose hour has gone", /return flow \? \[\{/.test(load) && /p\.at && !p\.approvedAt && Date\.parse\(p\.at\) > now\.getTime\(\)/.test(load) && /\.is\("done_at", null\)/.test(load));
 check("what is shown of a post is what is copied and posted", /words: postClipboardText\(p\)/.test(load));
 check("what an automation does next is what its boxes after the question do", /boxes\.slice\(from\)\.flatMap\(\(b\) => \(b\.kind === "action" \? \[b\.do as string\] : \[\]\)\)/.test(load) && /from = resumeFrom\(row\.state, row\.steps\)\?\.at/.test(load));
-check("one kind that does not answer leaves the others", [...load.matchAll(/^ {4}safe\("/gm)].length === 3 && /return \[\];\s*\}\s*\};/.test(load));
+check("one kind that does not answer leaves the others", [...load.matchAll(/^ {4}safe\("/gm)].length === 4 && /return \[\];\s*\}\s*\};/.test(load));
 
 console.log("\n== 4. the page and the number ==");
 check("the same switch on the page, the route, the rail and Settings", /if \(!\(await isFeatureOn\("waiting-list", user\)\)\) notFound\(\);/.test(page) && /isFeatureOn\("waiting-list", user\)/.test(route) && /waiting=\{await isFeatureOn\("waiting-list", user\)\}/.test(code("src/app/dashboard/layout.tsx")) && /\(await isFeatureOn\("waiting-list", user\)\) && <WaitingNumber words \/>/.test(code("src/app/dashboard/settings/page.tsx")));

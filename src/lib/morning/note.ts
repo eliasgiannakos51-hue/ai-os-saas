@@ -11,10 +11,10 @@
 import { localNow } from "@/lib/business/profile";
 
 export type Facts = {
-  /** What is due today: a task or a promise of a meeting with its hour when it has one (HH:MM), somebody to call, a post that goes out. */
-  today: { kind: "task" | "meeting" | "lead" | "post"; what: string; at: string | null }[];
+  /** What is due today: a task or a promise of a meeting with its hour when it has one (HH:MM), somebody to call, a post that goes out, somebody who comes. */
+  today: { kind: "task" | "meeting" | "lead" | "post" | "booking"; what: string; at: string | null }[];
   /** What waits for an answer. */
-  waiting: { comments: number; /** The newest of them, where it is answered. */ commentsAt: string | null; posts: number; forms: number };
+  waiting: { comments: number; /** The newest of them, where it is answered. */ commentsAt: string | null; posts: number; forms: number; /** People who asked to come. */ bookings: number };
   /** Yesterday's money, as it was written down; null when nothing was. */
   money: { income: number; expense: number } | null;
   /** On Mondays: the week that ended and the one before it. */
@@ -24,12 +24,12 @@ export type Facts = {
   /** A day of the calendar that is coming, already in words. */
   idea: { says: string; href: string } | null;
 };
-export const NOTHING: Facts = { today: [], waiting: { comments: 0, commentsAt: null, posts: 0, forms: 0 }, money: null, week: null, made: null, idea: null };
+export const NOTHING: Facts = { today: [], waiting: { comments: 0, commentsAt: null, posts: 0, forms: 0, bookings: 0 }, money: null, week: null, made: null, idea: null };
 export type Line = { text: string; href: string | null };
 /** A key of `morning.note` in the messages, said in the person's language. */
 export type Say = (key: string, values?: Record<string, string | number>) => string;
 
-const HREF = { task: "/dashboard/assistant", meeting: "/dashboard/meetings", lead: "/dashboard/sales", post: "/dashboard/posts" } as const;
+const HREF = { task: "/dashboard/assistant", meeting: "/dashboard/meetings", lead: "/dashboard/sales", post: "/dashboard/posts", booking: "/dashboard/my-business#desk" } as const;
 /** The mornings on which a day that is coming is worth a word. Every one of eight would be a nag. */
 export const IDEA_DAYS: readonly number[] = [7, 3, 1];
 /** More than this is a list, and the page it opens has all of it. */
@@ -40,6 +40,7 @@ export function noteLines(f: Facts, say: Say, money: (n: number) => string): Lin
   const today = [...f.today].sort((a, b) => (a.at ?? "99").localeCompare(b.at ?? "99") || a.what.localeCompare(b.what));
   for (const t of today.slice(0, MOST_TODAY)) put(t.at ? say("at", { time: t.at, what: t.what }) : say(t.kind === "lead" ? "call" : "due", { what: t.what }), HREF[t.kind]);
   if (today.length > MOST_TODAY) put(say("more", { count: today.length - MOST_TODAY }), HREF.task);
+  if (f.waiting.bookings) put(say("bookings", { count: f.waiting.bookings }), HREF.booking);
   if (f.waiting.comments) put(say("comments", { count: f.waiting.comments }), f.waiting.commentsAt);
   if (f.waiting.posts) put(say("posts", { count: f.waiting.posts }), HREF.post);
   if (f.waiting.forms) put(say("forms", { count: f.waiting.forms }), "/dashboard/form-submissions");

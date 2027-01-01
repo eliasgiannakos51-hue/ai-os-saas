@@ -234,6 +234,9 @@ const ROUTED = {
   "src/lib/safety/content-check.ts": {
     note: "Whether a picture, a video, a film, a presenter or a recording may be made (2027-01-01, docs/QUEUE.md CM43.1): one forced-tool judge call of at most 200 tokens on the smallest model, before the hold. It is never charged, whether the answer is yes or no: the owner asked that a refusal costs nothing, and a charge for being asked would be a charge for nothing. What bounds it is what bounds the nine routes that call it: each has the account's own rate limit or breaker, and a plan, in front of it.",
   },
+  "src/lib/business/desk-answer.ts": {
+    note: "A customer's question on a business card (2027-01-01): one chat call of at most 400 tokens on the smallest model, reached only through api/business/desk/ask, which reserves on the cardAnswer estimate on the card OWNER's credits before the model and settles as business_answer on what was used (lib/billing/charged-step.ts). The owner turned it on and set how many a day; past that, or with no credits, the customer is told to ask the shop and nothing is asked.",
+  },
   "src/lib/business/read.ts": {
     note: "A business read from words, a photograph, a file, a page or the person's own site (2027-01-01): one forced-tool business call, reached only through api/business/read, which reserves on the businessRead estimate before the model and settles as business_read on what was used (lib/billing/charged-step.ts); a page or a file that does not open is refused before the hold, and keeping what was found spends nothing.",
   },

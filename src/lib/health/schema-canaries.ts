@@ -932,6 +932,25 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
   },
   {
     kind: "table",
+    table: "business_bookings",
+    migration: "20270113000000_card_desk.sql",
+    breaks: "the card takes no bookings and answers no questions, and its owner's page says that it is not ready yet",
+  },
+  {
+    kind: "table",
+    table: "business_unanswered",
+    migration: "20270113000000_card_desk.sql",
+    breaks: "a question that the card could not answer is not shown to its owner",
+  },
+  {
+    kind: "column",
+    table: "business_profiles",
+    column: "desk",
+    migration: "20270113000000_card_desk.sql",
+    breaks: "what an owner turned on for their card is not kept, and the card is as it was",
+  },
+  {
+    kind: "table",
     table: "morning_notes",
     migration: "20270112000000_morning_notes.sql",
     breaks: "the morning note in Settings says that it is not ready yet, and nobody gets one",

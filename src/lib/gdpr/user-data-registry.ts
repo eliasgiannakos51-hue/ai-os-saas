@@ -342,6 +342,8 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   { table: "billing_problems", label: "billing_problems", scope: "user_content" },
   { table: "business_profiles", label: "business_profiles", scope: "user_content" },
   { table: "credit_returns", label: "credit_returns", scope: "account" },
+  { table: "business_bookings", label: "business_bookings", scope: "user_content" },
+  { table: "business_unanswered", label: "business_unanswered", scope: "user_content" },
   { table: "morning_notes", label: "morning_notes", scope: "account" },
   { table: "reports", label: "reports", scope: "account" },
   { table: "content_refusals", label: "content_refusals", scope: "account" },

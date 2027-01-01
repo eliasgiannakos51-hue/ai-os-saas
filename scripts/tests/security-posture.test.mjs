@@ -571,6 +571,10 @@ const NO_SESSION_BY_DESIGN = {
   "src/app/api/signup/route.ts": "creates the account; rate-limited",
   "src/app/api/reports/content/route.ts":
     "a report of a published page by anybody (docs/QUEUE.md CM43.4; Regulation (EU) 2022/2065, article 16, asks that it needs no account). It writes one row and reads none, ten an hour from one place.",
+  "src/app/api/business/desk/ask/route.ts":
+    "a customer with no account asks a question on a business card (docs/MASTER.md, Part 18 §4.10). The card's address finds its owner (lib/business/desk-store.ts, frontOf), who must have published it and turned questions on; the answer is made only of what that card already shows, twenty an hour from one place and as many a day as the owner set.",
+  "src/app/api/business/desk/book/route.ts":
+    "a customer with no account asks for a booking on a business card (docs/MASTER.md, Part 18 §5.2). The card's address finds its owner (lib/business/desk-store.ts, frontOf), who must have turned bookings on; it writes one row under that owner and reads nothing of the account.",
   "src/app/api/client-links/public/route.ts":
     "a customer with no account comments on a result or approves it (docs/MASTER.md, Part 18 §5.9). The 32 random characters of its address are the permission (lib/client-link/store.ts, linkAt), asked with the owner's switch on every request; it writes one row of text under that link and reads nothing else of the account.",
   "src/app/c/[token]/picture/route.ts":

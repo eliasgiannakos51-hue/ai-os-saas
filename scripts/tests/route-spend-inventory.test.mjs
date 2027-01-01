@@ -234,6 +234,9 @@ checkTrue(
 //               removes them is the filter that removes real ones.
 // ---------------------------------------------------------------------
 const DECLARED = {
+  "business/desk": { bound: "limited", scope: "card_desk", why: "the owner of a card turns bookings and questions on or off, and reads who asked: small reads and one row of their own. No model; three hundred an hour" },
+  "business/desk/book": { bound: "limited", scope: "card_booking_ip", why: "a customer with no account asks to come: one row, a line in the owner's bell and a push to their own device. No model and no mail; ten an hour from one place and two hundred a day on one card" },
+  "business/desk/bookings": { bound: "limited", scope: "card_booking_answer", why: "the owner answers a booking: one row, and one mail to the address that asked, when it left one. No model; two hundred an hour" },
   "waiting": { bound: "none", why: "reads what waits for the person's own yes: at most fifty rows of each kind, under their own policies. No model, nothing made and nothing sent; the number beside Settings asks it at most once a minute (components/waiting/waiting-number.tsx)" },
   "cron/morning": { bound: "none", why: "one note a day to each account that asked for one, in the bell, as a push, and as one Telegram message in the chat that they connected; the day is taken in one statement before anything is sent (lib/morning/send.ts). No model; the run is the scheduler's alone" },
   "morning": { bound: "limited", scope: "morning_show", why: "keeps a wish (on, hour, where) and says what this morning's note would: a dozen small reads of the person's own tables, written by code. No model, nothing kept; sixty an hour" },

@@ -14,6 +14,7 @@ import { useCredits } from "@/components/credits/credits-context";
 import { useCostEstimate } from "@/components/credits/use-cost-estimate";
 import { BusinessLanguages } from "@/components/business/business-languages";
 import { BusinessCard } from "@/components/business/business-card";
+import { DeskPart } from "@/components/business/desk-part";
 import { Found, HoursEditor, ICON, INPUT, Part, PriceList, Said } from "@/components/business/business-parts";
 import { CHAT_ACCEPT_ALL } from "@/lib/chat/attach-client";
 import { FIRST_COLOUR } from "@/lib/business/card-look";
@@ -33,7 +34,7 @@ const PAUSE_MS = 900;
 const asKept = (p: Profile) => JSON.stringify(cleanProfile(p));
 const pricesOf = (p: Profile) => JSON.stringify(p.products.map((x) => [x.name, x.price]));
 
-export function BusinessDesk({ initial, ready, slug: firstSlug, published: firstPublished, origin, now, sites, remembers, day }: { initial: Profile; /** False before the migration is run. */ ready: boolean; slug: string | null; published: boolean; origin: string; now: string; /** Their own sites, to read the business from. */ sites: { id: string; name: string }[]; remembers: boolean; /** A day of the calendar that is coming (components/business/business-day.tsx), or nothing. */ day?: React.ReactNode }) {
+export function BusinessDesk({ initial, ready, slug: firstSlug, published: firstPublished, origin, now, sites, remembers, day, desk }: { /** Whether the card takes bookings and questions (the switch "card-desk"). */ desk: boolean; initial: Profile; /** False before the migration is run. */ ready: boolean; slug: string | null; published: boolean; origin: string; now: string; /** Their own sites, to read the business from. */ sites: { id: string; name: string }[]; remembers: boolean; /** A day of the calendar that is coming (components/business/business-day.tsx), or nothing. */ day?: React.ReactNode }) {
   const t = useTranslations("business"), locale = useLocale(), { addToast } = useToast(), { reportUsage } = useCredits();
   const [p, setP] = useState(initial), [state, setState] = useState<"saved" | "saving" | "unsaved" | "new">(isBlank(initial) ? "new" : "saved"), [view, setView] = useState<"write" | "card">("write");
   const [logo, setLogo] = useState<string | null>(null), [places, setPlaces] = useState<Place[]>([]), [putting, setPutting] = useState<string | null>(null);
@@ -248,6 +249,7 @@ export function BusinessDesk({ initial, ready, slug: firstSlug, published: first
             ))}
             {p.faq.length < MOST.faq && <button type="button" data-testid="business-faq-add" onClick={() => put({ faq: [...p.faq, { q: "", a: "" }] })} className="btn-quiet justify-self-start"><Plus className="h-4 w-4" aria-hidden="true" />{t("faq.add")}</button>}
           </Part>
+          {desk && <DeskPart published={published} onWrite={(q) => put({ faq: [...p.faq, { q, a: "" }].slice(0, MOST.faq) })} />}
           <Part id="languages" title={t("languages.title")} why={t("languages.why")}>
             <BusinessLanguages profile={p} onChange={(other) => put({ other })} onFail={fail} save={() => save(latest.current)} />
           </Part>

@@ -1556,6 +1556,20 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     cell: () => ({ type: "cross" }),
   },
   {
+    // THE DESK OF A CARD (2027-01-01, docs/MASTER.md Part 18 §5.2 and §4.10): bookings cost nothing; an answered question is paid by the card's owner, up to as many a day as they set.
+    id: "cardDesk",
+    group: "make",
+    minPlan: "free",
+    pages: [],
+    sidebar: [],
+    routes: ["business/desk", "business/desk/ask", "business/desk/book", "business/desk/bookings"],
+    charges: true,
+    notSold: "Not sold and not reachable: nothing is drawn on a card or on its owner's page, and the address answers 404, for anyone the switch 'card-desk' is not open to, which starts with the owner and the test account.",
+    enforcedIn: "src/app/api/business/desk/route.ts",
+    enforcedSymbol: 'if (!(await isFeatureOn("card-desk", user)))',
+    cell: () => ({ type: "cross" }),
+  },
+  {
     // WHAT WAITS FOR A YES (2027-01-01, docs/MASTER.md Part 18 §4.4): one list of what its own tools already ask. No model and no charge; what a yes costs, the tool charges.
     id: "waitingList",
     group: "see",

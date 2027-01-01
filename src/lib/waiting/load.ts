@@ -5,6 +5,7 @@ import { readShownRun } from "@/lib/automations/flow-view";
 import { resumeFrom } from "@/lib/automations/answers";
 import { CLIENT_HOME, type ClientKind } from "@/lib/client-link/rules";
 import { PLATFORMS, parseStoredPostSet, postClipboardText } from "@/lib/posts/platforms";
+import { toBooking } from "@/lib/business/desk-store";
 import { logApiError } from "@/lib/log-error";
 import { inOrder, type WaitingItem } from "@/lib/waiting/list";
 
@@ -33,6 +34,10 @@ export async function waitingFor(db: SupabaseClient, userId: string, now = new D
     }),
     safe("posts", async () => (ok(await db.from("generated_posts").select("id, posts").eq("user_id", userId).order("created_at", { ascending: false }).limit(AT_MOST)) as { id: string; posts: unknown }[]).flatMap((row) =>
       (parseStoredPostSet(row.posts)?.posts ?? []).filter((p) => p.at && !p.approvedAt && Date.parse(p.at) > now.getTime()).map((p) => ({ id: `${row.id}:${p.platform}`, kind: "post" as const, title: PLATFORMS[p.platform].label, words: postClipboardText(p), then: [], at: p.at!, href: `/dashboard/posts?record=${row.id}`, set: row.id, platform: p.platform })))),
+    safe("bookings", async () => {
+      const today = new Date(now.getTime() - 86_400_000).toISOString().slice(0, 10), rows = ok(await db.from("business_bookings").select("id, name, contact, day, hour, people, note, status, reply, created_at").eq("user_id", userId).eq("status", "waiting").gte("day", today).order("day", { ascending: true }).limit(AT_MOST)) as Record<string, unknown>[];
+      return rows.map((row) => { const b = toBooking(row); return { id: b.id, kind: "booking" as const, title: b.name, words: [b.contact, b.note].filter(Boolean).join("\n"), then: [], at: `${b.day}T${b.hour || "00:00"}:00Z`, day: b.day, hour: b.hour, people: b.people, href: "/dashboard/my-business#desk" }; });
+    }),
     safe("comments", async () => {
       const rows = ok(await db.from("client_comments").select("id, link_id, author, part_name, body, created_at").eq("user_id", userId).is("done_at", null).order("created_at", { ascending: false }).limit(AT_MOST)) as { id: string; link_id: string; author: string; part_name: string; body: string; created_at: string }[];
       if (!rows.length) return [];

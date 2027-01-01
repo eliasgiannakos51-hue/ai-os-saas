@@ -12,7 +12,7 @@ const MUTANTS = [
   { name: "a no that goes on", file: LIST, from: 'yes ? "approve" : "cancel"', to: '"approve"', expect: "its own approve and its own cancel" },
   { name: "the post's words sent back with the yes", file: LIST, from: "posts: [], approve", to: "posts: [item], approve", expect: "approved alone" },
   { name: "a no to a post that does nothing and looks as if it did", file: LIST, from: "if (!yes) return null;", to: "", expect: "have no «no»" },
-  { name: "a button that says no to a comment", file: SHOWN, from: '{item.kind === "run" && <button type="button" data-testid="waiting-no"', to: '{<button type="button" data-testid="waiting-no"', expect: "have no «no»" },
+  { name: "a button that says no to a comment", file: SHOWN, from: '{canRefuse(item.kind) && <button type="button" data-testid="waiting-no"', to: '{<button type="button" data-testid="waiting-no"', expect: "have no «no»" },
   { name: "everybody's runs", file: LOAD, from: '.eq("user_id", userId).eq("status", "waiting_approval")', to: '.eq("status", "waiting_approval")', expect: "every read names the account" },
   { name: "asked after its time", file: LOAD, from: '.gt("approval_expires_at", now.toISOString())', to: "", expect: "an automation whose time has passed" },
   { name: "a deleted automation", file: LOAD, from: "return flow ? [{", to: "return true ? [{", expect: "nor one that was deleted" },

@@ -4966,7 +4966,9 @@
         "images": "Immagini",
         "posts": "Post",
         "slides": "Presentazione",
-        "analysis": "Analisi file"
+        "analysis": "Analisi file",
+        "poster": "Locandina",
+        "letter": "Email ai clienti"
       },
       "does": {
         "research": "Ricerca con fonti numerate",
@@ -4974,7 +4976,9 @@
         "images": "Quattro immagini",
         "posts": "Post per cinque piattaforme",
         "slides": "Una presentazione",
-        "analysis": "Grafici e una spiegazione dal tuo file"
+        "analysis": "Grafici e una spiegazione dal tuo file",
+        "poster": "Due progetti da stampare",
+        "letter": "Un testo pronto. Lo invii tu"
       },
       "afterResearch": "creato dalla ricerca",
       "price": "fino a {count, plural, one {# credito} other {# crediti}}",
@@ -11161,6 +11165,10 @@
       "review": {
         "name": "Risposta a una recensione",
         "ask": "Scrivi una risposta gentile a questa recensione, in italiano e in inglese, senza promettere cose che non sai. La recensione: "
+      },
+      "campaign": {
+        "name": "Campagna",
+        "ask": "Campagna per la mia offerta: scrivi qui che cosa dai, a chi e fino a quando"
       }
     },
     "card": {

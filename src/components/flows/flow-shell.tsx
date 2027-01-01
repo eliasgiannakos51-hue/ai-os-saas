@@ -14,7 +14,7 @@ import { FlowProgress, PlanCard, useFlowWords, type StepView } from "@/component
 import { needsLargeActionConfirmation } from "@/lib/billing/credit-formula";
 import { DEFAULTS } from "@/lib/billing/pricing-config";
 import { LIBRARY_SOURCES } from "@/lib/library/sources";
-import { DEFAULT_FLOW_COLOUR, briefFor } from "@/lib/flows/brief";
+import { COLOURED, DEFAULT_FLOW_COLOUR, briefFor } from "@/lib/flows/brief";
 import type { FlowPrices } from "@/lib/flows/flow-pricing";
 import { runStep } from "@/lib/flows/run-step";
 import {
@@ -130,7 +130,7 @@ export function FlowShell({
   const totalOf = (draft: Draft) => draft.plan.steps.reduce((sum, s) => sum + (stepPrice(draft, s.id, s.kind, s.after) ?? 0), 0);
 
   function hrefOf(k: FlowKind, row: string): string | null {
-    if (k === "images") return `/dashboard/images?record=${encodeURIComponent(row)}`;
+    if (k === "images" || k === "poster") return `/dashboard/images?record=${encodeURIComponent(row)}`;
     return LIBRARY_SOURCES.find((s) => s.table === STEP_TABLE[k])?.hrefFor(row) ?? null;
   }
 
@@ -180,7 +180,7 @@ export function FlowShell({
       }
       const outcome = await runStep({
         kind: step.kind,
-        brief: briefFor(step.kind, flow.said, flow.colour),
+        brief: briefFor(step.kind, flow.said, flow.colour, available.business),
         name: flow.projectName,
         locale,
         researchId: flowsRef.current[flowId]?.states.research?.row ?? null,
@@ -220,7 +220,7 @@ export function FlowShell({
     const said = text.trim().slice(0, MAX_FLOW_SAID);
     if (!said) return;
     say("user", said);
-    const plan = withoutUnavailable(planFlow(said), (step) => canRun(available, step));
+    const plan = withoutUnavailable(planFlow(said, available), (step) => canRun(available, step));
     if (plan.steps.length === 0) {
       if (plan.notYet.length > 0) say("tool", t("notYet", { names: plan.notYet.map((n) => notYet[n]).join(", ") }));
       else if (plan.unavailable.length > 0) say("tool", t("unavailable", { names: plan.unavailable.map((k) => kind[k]).join(", ") }));
@@ -265,7 +265,7 @@ export function FlowShell({
       const response = await fetch("/api/flows", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ said: draft.said, colour: draft.plan.steps.some((s) => s.kind === "site" || s.kind === "images") ? draft.colour : null }),
+        body: JSON.stringify({ said: draft.said, colour: draft.plan.steps.some((s) => COLOURED.includes(s.kind)) ? draft.colour : null }),
       });
       const data = (await response.json().catch(() => null)) as Record<string, unknown> | null;
       if (!response.ok || !data?.ok) {

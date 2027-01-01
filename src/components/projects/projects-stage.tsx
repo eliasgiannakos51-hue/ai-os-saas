@@ -241,7 +241,7 @@ function OpenProject({ detail, flows, prices, available, colour }: { detail: Pro
         </div>
       </div>
       <div className="mx-auto w-full max-w-[920px] shrink-0 px-4 pb-4 pt-2 sm:px-8 sm:pb-6">
-        {prices && available && <ProjectFlowField projectId={header.id} projectName={header.name} initialFlows={flows} prices={prices} available={available} defaultColour={colour} docked={{ colour: header.primaryColour, onColour: (hex) => { if (isHexColour(hex)) void call(at, "PATCH", { primaryColour: hex }).then((ok) => { if (ok) router.refresh(); }); }, chat: <Link href={`/dashboard/chat?project=${encodeURIComponent(header.id)}`} aria-label={t("startChat")} title={t("startChat")} data-testid="project-chat" className="project-tool"><MessageCircle className="h-4 w-4" aria-hidden="true" /></Link> }} />}
+        {prices && available && <ProjectFlowField projectId={header.id} projectName={header.name} goal={header.goal ?? ""} initialFlows={flows} prices={prices} available={available} defaultColour={colour} docked={{ colour: header.primaryColour, onColour: (hex) => { if (isHexColour(hex)) void call(at, "PATCH", { primaryColour: hex }).then((ok) => { if (ok) router.refresh(); }); }, chat: <Link href={`/dashboard/chat?project=${encodeURIComponent(header.id)}`} aria-label={t("startChat")} title={t("startChat")} data-testid="project-chat" className="project-tool"><MessageCircle className="h-4 w-4" aria-hidden="true" /></Link> }} />}
       </div>
     </>
   );

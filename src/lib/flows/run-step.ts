@@ -144,6 +144,15 @@ export async function runStep(input: StepInput): Promise<StepOutcome> {
         const image = r.data?.image as { id?: string } | undefined;
         return r.data?.ok && image?.id ? { ok: true, row: image.id } : { ok: false, error: codeOf(r.status, r.data) };
       }
+      case "poster": {
+        const r = await post("/api/images/design", { description: input.brief.slice(0, MAX_IMAGE_DESCRIPTION_CHARS), aspect: "4:5" });
+        const image = r.data?.image as { id?: string } | undefined;
+        return r.data?.ok && image?.id ? { ok: true, row: image.id } : { ok: false, error: codeOf(r.status, r.data) };
+      }
+      case "letter": {
+        const r = await post("/api/documents/generate", { description: input.brief, kind: "letter", locale: input.locale });
+        return r.data?.ok && typeof r.data.id === "string" ? { ok: true, row: r.data.id } : { ok: false, error: codeOf(r.status, r.data) };
+      }
       case "posts": {
         const r = await post("/api/posts/generate", { description: input.brief.slice(0, MAX_POSTS_CHARS), platforms: [...POST_PLATFORMS], locale: input.locale });
         return r.data?.ok && typeof r.data.id === "string" ? { ok: true, row: r.data.id } : { ok: false, error: codeOf(r.status, r.data) };

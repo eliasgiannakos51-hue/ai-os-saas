@@ -4966,7 +4966,9 @@
         "images": "Pictures",
         "posts": "Posts",
         "slides": "Presentation",
-        "analysis": "File analysis"
+        "analysis": "File analysis",
+        "poster": "Poster",
+        "letter": "Email to customers"
       },
       "does": {
         "research": "Research with numbered sources",
@@ -4974,7 +4976,9 @@
         "images": "Four pictures",
         "posts": "Posts for five platforms",
         "slides": "A presentation",
-        "analysis": "Charts and an explanation from your file"
+        "analysis": "Charts and an explanation from your file",
+        "poster": "Two designs to print",
+        "letter": "A finished text. You send it yourself"
       },
       "afterResearch": "made from the research",
       "price": "up to {count, plural, one {# credit} other {# credits}}",
@@ -11108,6 +11112,10 @@
       "review": {
         "name": "Reply to a review",
         "ask": "Write a polite reply to this review, without promising anything you do not know. The review: "
+      },
+      "campaign": {
+        "name": "Campaign",
+        "ask": "A campaign for my offer: write here what you give, to whom and until when"
       }
     },
     "card": {

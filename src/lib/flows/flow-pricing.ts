@@ -6,6 +6,8 @@ import { POSTS_MODEL } from "@/lib/posts/prompt";
 import { POST_PLATFORMS, postsEstimateInputChars } from "@/lib/posts/platforms";
 import { PRESENTATION_MODEL } from "@/lib/presentations/prompt";
 import { DEFAULT_SLIDES, deckEstimateInputChars } from "@/lib/presentations/deck";
+import { DOCUMENT_MODEL } from "@/lib/documents/writer-prompt";
+import { docEstimateInputChars } from "@/lib/documents/writer";
 import { RESEARCH_MODEL } from "@/lib/files/file-models";
 import { RESEARCH_MAX_SEARCHES } from "@/lib/research/research-limits";
 import { RESEARCH_BRIEF_CHARS } from "@/lib/research/research-to-slides";
@@ -28,6 +30,8 @@ import type { FlowKind } from "@/lib/flows/plan";
  *             api/research quotes them
  *   slides    presentationGenerate; from a research, at the most of a
  *             report that reaches a deck (RESEARCH_BRIEF_CHARS)
+ *   letter    documentGenerate  (api/documents/generate)
+ *   poster    two designs       (api/images/design, as the Image page shows it)
  *   analysis  priced once the file is read, as on the Analyze page: what
  *             it costs is what the file says
  *
@@ -35,6 +39,8 @@ import type { FlowKind } from "@/lib/flows/plan";
  * code. Held by scripts/tests/flows.test.mjs.
  */
 export type FlowPrices = Record<Exclude<FlowKind, "analysis">, number> & { slidesFromResearch: number };
+/** The poster is priced where the Image page prices its own designs (lib/images/image-design.ts designCredits), which the page adds (lib/flows/page-data.ts). */
+export type PurePrices = Omit<FlowPrices, "poster">;
 
 /** What one plan costs at most: its steps' holds, a deck after a research priced on the report. */
 export function flowTotal(steps: { kind: FlowKind; after: string[] }[], prices: FlowPrices): number {
@@ -46,7 +52,7 @@ export function flowPrices(
   purchasedPackPriceEur: number | null,
   briefChars: number,
   config: PricingConfig = resolvePricingConfig()
-): FlowPrices {
+): PurePrices {
   const creditPrice = plan ? effectiveCreditPriceEurForAccount(plan, purchasedPackPriceEur, config) : undefined;
   const planSlug = plan?.slug ?? null;
   const held = (profile: Parameters<typeof estimateForAction>[0], params: Omit<Parameters<typeof estimateForAction>[1], "planSlug">) =>
@@ -55,6 +61,7 @@ export function flowPrices(
     site: held("websiteGenerate", { model: WEBSITE_BUILDER_MODEL, inputChars: briefChars, imageCount: 0 }),
     images: imagePrices(plan, purchasedPackPriceEur, config).variants,
     posts: held("postsGenerate", { model: POSTS_MODEL, inputChars: postsEstimateInputChars(briefChars, [...POST_PLATFORMS]) }),
+    letter: held("documentGenerate", { model: DOCUMENT_MODEL, inputChars: docEstimateInputChars(briefChars) }),
     research:
       held("agentBuild", { model: RESEARCH_MODEL, inputChars: briefChars }) +
       held("deepResearch", { model: RESEARCH_MODEL, inputChars: briefChars, expectedWebSearches: RESEARCH_MAX_SEARCHES }),

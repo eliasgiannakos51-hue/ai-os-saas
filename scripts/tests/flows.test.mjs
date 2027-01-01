@@ -138,7 +138,7 @@ const steps = code("src/app/api/flows/[id]/steps/route.ts");
 for (const [name, src] of [["create", create], ["steps", steps]]) {
   check(`${name}: signs in, and reads no switch`, /if \(!user\) return NextResponse\.json\(\{ ok: false, code: "not_signed_in" \}, \{ status: 401 \}\);/.test(src) && !/isFeatureOn\("flows"/.test(src));
 }
-check("the plan is made again on the server, from the sentence, without what this person cannot use", /const available = await flowAvailability\(user, await resolveEffectivePlan\(user\)\);\s*const plan = withoutUnavailable\(planFlow\(said\), \(step\) => canRun\(available, step\)\);/.test(create) && !/body\.plan|body\.steps/.test(create));
+check("the plan is made again on the server, from the sentence, without what this person cannot use", /const available = await flowAvailability\(user, await resolveEffectivePlan\(user\)\);\s*const plan = withoutUnavailable\(planFlow\(said, available\), \(step\) => canRun\(available, step\)\);/.test(create) && !/body\.plan|body\.steps/.test(create));
 // Projects Κομμάτι 6 (owner's message 2026-10-28) nested the "make a new
 // project" branch one level deeper (an else beside the existing-project
 // branch below), which only moved its own indentation — 6 spaces before
@@ -211,7 +211,7 @@ check(`for every plan (${plans.PLANS.length}), and for the owner, a step is in t
 check("Free is offered the analysis, and none of what it would be refused",
   JSON.stringify(includes.planIncludes("free", false)) === JSON.stringify({ research: false, site: false, posts: false, slides: false, analysis: true }), JSON.stringify(includes.planIncludes("free", false)));
 const avail = code("src/lib/flows/availability.ts");
-check("the screen and the route ask it of this person's own plan", /return \{ \.\.\.planIncludes\(plan\?\.slug \?\? "free", isAdmin\), images, slidesFromResearch: true \};/.test(avail) && /const isAdmin = isAdminEmail\(user\.email\);/.test(avail));
+check("the screen and the route ask it of this person's own plan", /return \{ \.\.\.planIncludes\(slug, isAdmin\), \.\.\.ofCampaign, images, slidesFromResearch: true \};/.test(avail) && /const slug = plan\?\.slug \?\? "free"/.test(avail) && /const isAdmin = isAdminEmail\(user\.email\);/.test(avail));
 check("the pictures: their plan, their provider's key, and no switch", !/image-studio/.test(avail.replace(/\/\*[\s\S]*?\*\//g, "")) && /const images = Boolean\(imageApiKey\(\)\) && \(isAdmin \|\| planMeetsMinimum\(plan\?\.slug \?\? "free", IMAGE_MIN_PLAN\)\);/.test(avail));
 const ALL = { research: true, site: true, images: true, posts: true, slides: true, analysis: true };
 const deck = plan.planFlow("Κάνε έρευνα για τα camping και φτιάξε παρουσίαση");
@@ -229,13 +229,13 @@ check("a site a flow asks for: an account that cannot pay for a pre-check is ref
   /if \(skipClarification && !bypassCredits\) \{\s*const check = await hasEnoughCredits\(user\.id, CREDIT_COSTS\.clarificationCheck, precheckPlan\);\s*if \(!check\.ok\) \{\s*return NextResponse\.json\(/.test(siteRoute) &&
   siteRoute.indexOf("if (skipClarification && !bypassCredits)") > -1 && siteRoute.indexOf("if (skipClarification && !bypassCredits)") < siteRoute.indexOf("classifyWebsiteDescription(apiKey") &&
   /startSiteGeneration\(\{ name: input\.name, description: input\.brief, skipClarification: true \}\)/.test(code("src/lib/flows/run-step.ts")));
-check("the screen takes out what cannot run the same way the route does", /const plan = withoutUnavailable\(planFlow\(said\), \(step\) => canRun\(available, step\)\);/.test(code("src/components/flows/flow-shell.tsx")));
+check("the screen takes out what cannot run the same way the route does", /const plan = withoutUnavailable\(planFlow\(said, available\), \(step\) => canRun\(available, step\)\);/.test(code("src/components/flows/flow-shell.tsx")));
 
 // ---------------------------------------------------------------------
 console.log("\n== 5. the project ==");
 // ---------------------------------------------------------------------
 const extras = code("src/lib/projects/linkable-extras.ts");
-check("a project can hold what a flow makes", ["user_websites", "generated_images", "research_reports", "data_analyses", "generated_posts", "ai_presentations"].every((t) => extras.includes(`table: "${t}"`)));
+check("a project can hold what a flow makes", ["user_websites", "generated_images", "research_reports", "data_analyses", "generated_posts", "ai_presentations", "user_documents"].every((t) => extras.includes(`table: "${t}"`)));
 check("each thing in a project opens in its tool", /function openHref\(member: ProjectMemberView\)/.test(code("src/components/projects/project-detail.tsx")) && /data-testid="project-member-open"/.test(code("src/components/projects/project-detail.tsx")));
 const page = code("src/app/dashboard/projects/page.tsx");
 // UNTIL 2026-10-28, THIS CHECKED THE OPPOSITE: that FlowShell mounted

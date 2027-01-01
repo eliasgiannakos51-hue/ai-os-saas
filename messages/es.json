@@ -4966,7 +4966,9 @@
         "images": "Imágenes",
         "posts": "Publicaciones",
         "slides": "Presentación",
-        "analysis": "Análisis de archivo"
+        "analysis": "Análisis de archivo",
+        "poster": "Cartel",
+        "letter": "Correo a los clientes"
       },
       "does": {
         "research": "Investigación con fuentes numeradas",
@@ -4974,7 +4976,9 @@
         "images": "Cuatro imágenes",
         "posts": "Publicaciones para cinco plataformas",
         "slides": "Una presentación",
-        "analysis": "Gráficos y una explicación a partir de tu archivo"
+        "analysis": "Gráficos y una explicación a partir de tu archivo",
+        "poster": "Dos diseños para imprimir",
+        "letter": "Un texto listo. Lo envías tú"
       },
       "afterResearch": "creado a partir de la investigación",
       "price": "hasta {count, plural, one {# crédito} other {# créditos}}",
@@ -11161,6 +11165,10 @@
       "review": {
         "name": "Respuesta a una reseña",
         "ask": "Escribe una respuesta educada a esta reseña, en español y en inglés, sin prometer nada que no sepas. La reseña: "
+      },
+      "campaign": {
+        "name": "Campaña",
+        "ask": "Campaña para mi oferta: escribe aquí qué das, a quién y hasta cuándo"
       }
     },
     "card": {

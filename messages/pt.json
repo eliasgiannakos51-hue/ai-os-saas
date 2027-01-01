@@ -4966,7 +4966,9 @@
         "images": "Imagens",
         "posts": "Posts",
         "slides": "Apresentação",
-        "analysis": "Análise de ficheiro"
+        "analysis": "Análise de ficheiro",
+        "poster": "Cartaz",
+        "letter": "Email aos clientes"
       },
       "does": {
         "research": "Pesquisa com fontes numeradas",
@@ -4974,7 +4976,9 @@
         "images": "Quatro imagens",
         "posts": "Posts para cinco plataformas",
         "slides": "Uma apresentação",
-        "analysis": "Gráficos e uma explicação a partir do seu ficheiro"
+        "analysis": "Gráficos e uma explicação a partir do seu ficheiro",
+        "poster": "Dois desenhos para imprimir",
+        "letter": "Um texto pronto. És tu que o envias"
       },
       "afterResearch": "criado a partir da pesquisa",
       "price": "até {count, plural, one {# crédito} other {# créditos}}",
@@ -11161,6 +11165,10 @@
       "review": {
         "name": "Resposta a uma avaliação",
         "ask": "Escreve uma resposta educada a esta avaliação, em português e em inglês, sem prometer nada que não saibas. A avaliação: "
+      },
+      "campaign": {
+        "name": "Campanha",
+        "ask": "Campanha para a minha oferta: escreve aqui o que dás, a quem e até quando"
       }
     },
     "card": {

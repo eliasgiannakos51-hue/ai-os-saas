@@ -4966,7 +4966,9 @@
         "images": "Bilder",
         "posts": "Beiträge",
         "slides": "Präsentation",
-        "analysis": "Dateianalyse"
+        "analysis": "Dateianalyse",
+        "poster": "Plakat",
+        "letter": "E-Mail an Kunden"
       },
       "does": {
         "research": "Recherche mit nummerierten Quellen",
@@ -4974,7 +4976,9 @@
         "images": "Vier Bilder",
         "posts": "Beiträge für fünf Plattformen",
         "slides": "Eine Präsentation",
-        "analysis": "Diagramme und eine Erklärung aus deiner Datei"
+        "analysis": "Diagramme und eine Erklärung aus deiner Datei",
+        "poster": "Zwei Entwürfe zum Drucken",
+        "letter": "Fertiger Text. Du sendest ihn selbst"
       },
       "afterResearch": "aus der Recherche erstellt",
       "price": "bis zu {count, plural, one {# Credit} other {# Credits}}",
@@ -11161,6 +11165,10 @@
       "review": {
         "name": "Antwort auf eine Bewertung",
         "ask": "Schreib eine höfliche Antwort auf diese Bewertung, auf Deutsch und auf Englisch, ohne etwas zu versprechen, das du nicht weißt. Die Bewertung: "
+      },
+      "campaign": {
+        "name": "Kampagne",
+        "ask": "Kampagne für mein Angebot: schreib hier, was du gibst, wem und bis wann"
       }
     },
     "card": {

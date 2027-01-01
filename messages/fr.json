@@ -4966,7 +4966,9 @@
         "images": "Images",
         "posts": "Publications",
         "slides": "Présentation",
-        "analysis": "Analyse de fichier"
+        "analysis": "Analyse de fichier",
+        "poster": "Affiche",
+        "letter": "E-mail aux clients"
       },
       "does": {
         "research": "Une recherche avec sources numérotées",
@@ -4974,7 +4976,9 @@
         "images": "Quatre images",
         "posts": "Des publications pour cinq plateformes",
         "slides": "Une présentation",
-        "analysis": "Des graphiques et une explication à partir de votre fichier"
+        "analysis": "Des graphiques et une explication à partir de votre fichier",
+        "poster": "Deux maquettes à imprimer",
+        "letter": "Un texte prêt. C’est toi qui l’envoies"
       },
       "afterResearch": "créé à partir de la recherche",
       "price": "jusqu’à {count, plural, one {# crédit} other {# crédits}}",
@@ -11161,6 +11165,10 @@
       "review": {
         "name": "Réponse à un avis",
         "ask": "Écris une réponse polie à cet avis, en français et en anglais, sans rien promettre que tu ne saches pas. L’avis : "
+      },
+      "campaign": {
+        "name": "Campagne",
+        "ask": "Une campagne pour mon offre : écris ici ce que tu offres, à qui et jusqu’à quand"
       }
     },
     "card": {

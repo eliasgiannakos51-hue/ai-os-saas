@@ -22,7 +22,14 @@ import { truncate } from "@/lib/text/truncate";
  *
  * Client-safe and pure. Held by scripts/tests/flows.test.mjs.
  */
-export const FLOW_KINDS = ["research", "site", "images", "posts", "slides", "analysis"] as const;
+/**
+ * «letter» and «poster» came with the CAMPAIGN (docs/MASTER.md, Part 18 §5.10, 2027-01-01; the switch
+ * "campaign"): one sentence that asks for a campaign is posts, pictures, a poster to print and an
+ * email to the customers, all from that same sentence, so they say one thing in one way. A part of
+ * the site and a short video are not among them: a site is changed on its own page, where what it
+ * was is one press away, and a video is made on its own page, which asks about its faces.
+ */
+export const FLOW_KINDS = ["research", "site", "images", "poster", "posts", "letter", "slides", "analysis"] as const;
 export type FlowKind = (typeof FLOW_KINDS)[number];
 
 /** What a sentence can ask for that no tool here makes yet. */
@@ -86,6 +93,29 @@ type Cue = {
   roots: string[];
   words: string[];
   cjk: string[];
+};
+
+/** What only a campaign brings: read where the switch is open, and nowhere else. */
+const CAMPAIGN_CUES: Record<"campaign" | "poster" | "letter", Cue> = {
+  campaign: {
+    stems: ["καμπανι", "διαφημιστικη εκστρατεια"],
+    roots: [],
+    words: ["campaign", "campaigns", "campana", "campanas", "campagne", "campagnes", "kampagne", "kampagnen", "werbekampagne", "campagna", "campagne", "campanha", "campanhas", "حملة", "حملات"],
+    cjk: ["キャンペーン", "营销活动", "推广活动", "宣传活动"],
+  },
+  poster: {
+    stems: ["αφισ", "αφισσ"],
+    roots: [],
+    words: ["poster", "posters", "flyer", "flyers", "cartel", "carteles", "affiche", "affiches", "plakat", "plakate", "manifesto", "locandina", "cartaz", "cartazes", "ملصق"],
+    cjk: ["ポスター", "チラシ", "海报", "传单"],
+  },
+  // Narrow on purpose: «βάλε το email μου στο site» asks for no letter.
+  letter: {
+    stems: ["newsletter", "ενημερωτικο email", "email στους πελατ", "email στουσ πελατ", "email προσ τουσ πελατ", "email σε πελατ"],
+    roots: [],
+    words: ["newsletter", "newsletters", "email to customers", "email to my customers", "rundbrief"],
+    cjk: ["メルマガ", "ニュースレター", "电子报"],
+  },
 };
 
 const CUES: Record<"images" | "analysis" | NotYet, Cue> = {
@@ -175,7 +205,8 @@ function names(folded: string, cue: Cue): boolean {
   return cue.words.length > 0 && boundedPattern(word(...cue.words)).test(folded);
 }
 
-export function planFlow(said: string): FlowPlan {
+/** `campaign`: whether the switch of that name is open; without it a sentence is read as it always was. */
+export function planFlow(said: string, o: { campaign?: boolean } = {}): FlowPlan {
   const text = String(said ?? "").slice(0, MAX_FLOW_SAID);
   const folded = foldForMatch(text);
   const match = matchProducer(text);
@@ -191,6 +222,11 @@ export function planFlow(said: string): FlowPlan {
   // person use elsewhere.
   if (names(folded, CUES.images)) kinds.add("images");
   if (names(folded, CUES.analysis)) kinds.add("analysis");
+  if (o.campaign) {
+    if (names(folded, CAMPAIGN_CUES.poster)) kinds.add("poster");
+    if (names(folded, CAMPAIGN_CUES.letter)) kinds.add("letter");
+    if (names(folded, CAMPAIGN_CUES.campaign)) for (const kind of ["images", "poster", "posts", "letter"] as const) kinds.add(kind);
+  }
 
   // A SENTENCE THAT NEEDS WHAT DOES NOT EXIST IS NOT STARTED AT ALL.
   // «Φτιάξε βίντεο για το site μου» names the site because the video goes
@@ -237,6 +273,8 @@ export const STEP_TABLE: Record<FlowKind, string> = {
   research: "research_reports",
   site: "user_websites",
   images: "generated_images",
+  poster: "generated_images",
+  letter: "user_documents",
   posts: "generated_posts",
   slides: "ai_presentations",
   analysis: "data_analyses",
@@ -294,7 +332,7 @@ export function projectNameFor(said: string): string {
  * deck made FROM a research (api/presentations/generate, package 11),
  * which lib/flows/availability.ts reports as available to everybody.
  */
-export type FlowAvailability = Record<FlowKind, boolean> & { slidesFromResearch: boolean };
+export type FlowAvailability = Record<FlowKind, boolean> & { slidesFromResearch: boolean; /** Whether a campaign is read in a sentence at all. */ campaign: boolean; /** The business as a poster has to name it, where there is one (lib/flows/page-data.ts). */ business?: string | null };
 
 /** Whether this step can run for this person: its tool, and for a deck after a research, the deck made from it. */
 export function canRun(available: FlowAvailability, step: FlowStep): boolean {

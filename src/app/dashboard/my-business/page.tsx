@@ -37,7 +37,7 @@ export default async function BusinessPage() {
   ]);
   return (
     <BusinessDesk
-      desk={await isFeatureOn("card-desk", user)}
+      desk={await isFeatureOn("card-desk", user)} campaign={await isFeatureOn("campaign", user)}
       initial={stored.profile} ready={stored.ready} slug={stored.slug} published={stored.published} origin={getSiteUrl()} now={new Date().toISOString()}
       day={<BusinessDay user={user} />}
       sites={(sites.data ?? []).map((s) => ({ id: String(s.id), name: String(s.name ?? "") })).filter((s) => s.name)} remembers={(memory.count ?? 0) > 2}

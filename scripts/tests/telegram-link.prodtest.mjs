@@ -15,8 +15,8 @@
  * route's confirm.
  *
  * THE ONE STEP THIS TEST PERFORMS ITSELF is the middle of the flow: a chat
- * presenting the code. That is κομμάτι 2's webhook and it does not exist
- * yet, so §6 writes the three columns the webhook will write — directly
+ * presenting the code. That is the webhook's, walked with real messages in
+ * scripts/tests/telegram-stage.prodtest.mjs; here §6 writes the three columns the webhook will write — directly
  * into the store, never through a product backdoor — and then lets the
  * real route and the real screen carry on from there. Sections 1-5 need no
  * such help and run end to end.
@@ -72,8 +72,9 @@ const tables = statefulTables(store, {
 MOCK_USER.user_metadata = { subscription_tier: "growth" };
 const supa = await startMockSupabase({ port: 54523, handle: (ctx) => tables(ctx) });
 
+// The section as it stands in the Connect page of before; the new page is walked by telegram-stage.prodtest.mjs.
 function reset({ flags = { "telegram-bot": "staff" } } = {}) {
-  store.feature_flags.splice(0, Infinity, ...Object.entries(flags).map(([key, audience]) => ({ key, audience })));
+  store.feature_flags.splice(0, Infinity, ...Object.entries({ "connect-stage": "off", ...flags }).map(([key, audience]) => ({ key, audience })));
   store.user_credits.splice(0, Infinity, { user_id: MOCK_USER.id, credits_remaining: 3000, credits_total: 3000 });
   // Without this row /dashboard/* redirects to /onboarding and anything
   // asserted (or screenshotted) afterwards is the wrong screen.
@@ -92,6 +93,8 @@ const outbound = http.createServer((req, res) => {
   if (/^\/telegram\/bot[^/]+\/getMe$/.test(url.pathname)) {
     return reply(200, { ok: true, result: { id: 1, is_bot: true, username: BOT } });
   }
+  // Told where to bring what is written, and its menu, before a code is shown (src/lib/telegram/bot-api.ts).
+  if (/^\/telegram\/bot[^/]+\/(setWebhook|setMyCommands)$/.test(url.pathname)) return reply(200, { ok: true, result: true });
   // Loud, not silent: a origin this test forgot to map must fail visibly.
   reply(404, { error: "not stubbed", path: url.pathname });
 });
@@ -316,9 +319,6 @@ try {
         href === `https://t.me/${BOT}?start=${row.code}`, href);
       check(where("the countdown is counting the ten minutes"),
         /\d/.test(await page.locator('[data-testid="telegram-countdown"]').innerText()));
-      // THE HALF THAT IS NOT BUILT, ON SCREEN. κομμάτι 2 is the webhook.
-      check(where("the screen says the bot cannot answer a code yet"),
-        (await page.locator('[data-testid="telegram-no-webhook-yet"]').innerText()).trim() === EL.noWebhookYet);
       check(where("...and that this is not the notification channel"),
         (await page.locator('[data-testid="telegram-two-grants"]').innerText()).trim() === EL.notTheSameAsNotifications);
       await shot("3-code");

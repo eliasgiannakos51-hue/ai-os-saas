@@ -993,6 +993,9 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       // why it is not in PROVIDERS). It charges nothing: connecting a chat
       // and disconnecting it are both free.
       "telegram/link",
+      // What is written to the bot arrives here; an answer is a Chat message and is
+      // charged as one, by lib/telegram/answer.ts.
+      "telegram/webhook",
     ],
     charges: false,
     enforcedIn: "src/lib/integrations/limits.ts",

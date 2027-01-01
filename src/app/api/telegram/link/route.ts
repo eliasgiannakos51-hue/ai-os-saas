@@ -7,6 +7,8 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { encryptionAvailable } from "@/lib/integrations/crypto";
 import { telegramBotUsername } from "@/lib/notify/channels/telegram";
 import { readTelegramState } from "@/lib/telegram/link-state";
+import { openTheLine } from "@/lib/telegram/bot-api";
+import { getSiteUrl } from "@/lib/site-url";
 import {
   newPairingCode,
   formatPairingCode,
@@ -24,13 +26,9 @@ export const fetchCache = "force-no-store";
  * κομμάτι 1). GET is what /dashboard/integrations draws and polls; POST
  * starts a connection, confirms it or cancels it; DELETE disconnects.
  *
- * WHAT IS NOT HERE, ON PURPOSE: the webhook. Nothing in this file reads a
- * message, and no route in this product does yet — κομμάτι 2 is «Webhook
- * με secret token». So the middle of the flow (a chat presents the code,
- * the row's chat columns get filled) has no writer until that lands, and
- * GET below reports `waiting` for the whole ten minutes. That is the
- * honest state of κομμάτι 1 and the screen says so in those words rather
- * than spinning.
+ * The middle of the flow, a chat showing the code, is the webhook's
+ * (src/app/api/telegram/webhook/route.ts): it fills the row's chat columns
+ * and links nothing.
  *
  * No @service-role-justified marker is needed for the admin client below,
  * for the same reason api/iowork/devices needs none: this route
@@ -132,6 +130,10 @@ async function startPairing(userId: string) {
     return NextResponse.json({ ok: false, code: "encryption_unavailable" }, { status: 503 });
   }
 
+  // Telegram is told where to bring what is written to the bot, before anybody is sent to it
+  // (src/app/api/telegram/webhook/route.ts).
+  if (!(await openTheLine(getSiteUrl().replace(/\/$/, "")))) return NextResponse.json({ ok: false, code: "bot_unavailable" }, { status: 503 });
+
   const admin = createAdminClient();
 
   // Already connected? Then this is not a start, it is a replace, and a
@@ -172,6 +174,19 @@ async function startPairing(userId: string) {
   }
   // Unreachable: the loop either returns or logs on its last attempt.
   return NextResponse.json({ ok: false, code: "not_started" }, { status: 500 });
+}
+
+/** What the chat may use in a day. Only from here can it go up: in Telegram it only goes down (src/lib/telegram/talk.ts). */
+export async function PATCH(request: Request) {
+  const g = await gate();
+  if (g.refusal) return g.refusal;
+  const body = (await request.json().catch(() => null)) as { dailyCredits?: unknown } | null, credits = body?.dailyCredits;
+  if (typeof credits !== "number" || !Number.isInteger(credits) || credits < 0 || credits > 5000) return NextResponse.json({ ok: false, code: "bad_action" }, { status: 400 });
+  const { allowed } = await checkRateLimit({ scope: "telegram_link_act", identifier: g.user.id, maxAttempts: 20, windowMinutes: 60 });
+  if (!allowed) return NextResponse.json({ ok: false, code: "rateLimited" }, { status: 429 });
+  const { data, error } = await createAdminClient().from("telegram_links").update({ daily_credits: credits }).eq("user_id", g.user.id).select("user_id");
+  if (error) { logApiError("/api/telegram/link", error, { stage: "daily" }); return NextResponse.json({ ok: false, code: "failed" }, { status: 500 }); }
+  return NextResponse.json({ ok: (data ?? []).length > 0 });
 }
 
 /** Kill every live code this account has. Not «the one on screen»: a

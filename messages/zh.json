@@ -2716,7 +2716,7 @@
       },
       "telegram": {
         "title": "Telegram 里的 Ionexa",
-        "intro": "连接你自己的 Telegram 聊天，Ionexa 也能从那里工作：你写，它做。仅限私聊——绝不用于群组。",
+        "intro": "连接你自己的 Telegram 聊天,就能像在聊天里一样从那里与 Ionexa 对话。仅限私聊,不支持群组。",
         "notReady": "这套安装还没有开启 Telegram，所以这里没有可连接的东西。你的账户没有缺少任何东西。",
         "offerBody": "在 Telegram 里给 Ionexa 发消息，它就开始做——网站、文档、图片、帖子。我们会给你一个十分钟有效的一次性代码。",
         "connect": "连接",
@@ -2729,13 +2729,13 @@
         "cannotTitle": "Ionexa 不可以",
         "can": {
           "chat": "在 Telegram 里像在 Chat 里一样回复你，用同一份记忆，用你的语言。",
-          "make": "做你要的东西——网站、文档、图片、帖子——先把价格给你看，等你按下去再做。",
-          "status": "告诉你一项工作进行到哪里，也能把它停下来。",
-          "files": "把你发来的照片或文件收下，放进「我的东西」。"
+          "make": "在显示价格并等你点“是”之后,运行你的智能体。",
+          "status": "告诉你正在运行什么,并停止电脑上的 IOWork。",
+          "files": "读取你发送的照片、文件或语音。"
         },
         "cannot": {
-          "approve": "在你对价格按下「批准」之前花掉任何一点积分。",
-          "publish": "发布任何东西——网站、应用、帖子——都要为那一件事单独获得批准。",
+          "approve": "花费超过你每天允许的积分。",
+          "publish": "自行发布、购买或发送邮件。",
           "secrets": "给你发密码、密钥或验证码，也不会在消息里接收你发来的这些。",
           "groups": "在群聊里工作。只在你连接的那一个私聊里。"
         },
@@ -2749,7 +2749,6 @@
         "expiredNow": "这个代码已失效。请再要一个。",
         "openInTelegram": "在 Telegram 中打开",
         "cancel": "取消",
-        "noWebhookYet": "机器人还不能回应代码——那是下一块。在做好之前，你把这个发出去，Telegram 里不会有任何反应。",
         "presentedHeading": "这是你吗？",
         "presentedBody": "{who} 把你的代码发给了机器人。在你确认是你之前，什么都不会连接。",
         "presentedWarning": "如果不是你做的，请按「这不是我」。否则，拿着你代码的人可以请 Ionexa 干活，并花掉你的积分。",
@@ -2777,7 +2776,11 @@
           "rateLimited": "尝试次数太多。请等一个小时后再试。",
           "not_started": "代码没有生成。请再试一次。",
           "failed": "没有成功。请再试一次。"
-        }
+        },
+        "daily": "一天可花费的积分",
+        "dailyUsed": "今天:{used}/{limit}",
+        "dailySaved": "上限已保存。",
+        "dailyFailed": "未能保存。请重试。"
       },
       "board": {
         "title": "连接",
@@ -10781,6 +10784,70 @@
         "deepl_translate": "使用 DeepL 翻译",
         "openai_generate": "使用 OpenAI 生成"
       }
+    }
+  },
+  "telegramBot": {
+    "privateOnly": "我只在私聊中回答,不在群组中。",
+    "slow": "消息太多了。请稍后再写。",
+    "connectFirst": "此聊天尚未连接到 Ionexa 账户。请打开“连接”,在 Telegram 处点击“连接”,并把代码发给我。",
+    "openConnect": "打开连接",
+    "codeUnknown": "代码错误或已过期。请在“连接”中获取新代码。",
+    "codeShown": "找到你的请求了。请回到 Ionexa,确认这个聊天是你的。",
+    "open": "在 Ionexa 中打开",
+    "dayOver": "Telegram 每日上限为 {limit} 积分,剩余 {left}。可在“连接”中更改。",
+    "cannotRead": "我无法读取这个。请发送文字、语音、照片或文件。",
+    "onePhoto": "我一次只读一张照片:这张没有读。",
+    "forwarded": "转发的消息",
+    "fileLarge": "文件对 Telegram 来说太大了。请上传到 Ionexa。",
+    "fileKind": "我能读取 PDF、Word、Excel、CSV 和文本。",
+    "fileUnread": "文件中没有可读的文字。如果是扫描件,请以照片发送。",
+    "voiceLong": "我能听最长 5 分钟的语音。",
+    "voiceMinutes": "本月语音分钟数已用完。请打字给我。",
+    "voiceUnheard": "没有听到话语。请再说一遍或打字。",
+    "noCredits": "积分不足。",
+    "failed": "出了点问题,没有扣费。请重试。",
+    "hello": "我是 Ionexa,在 Telegram 也在。",
+    "what": "像在聊天里一样打字或说话。发照片或文件,我会读。切勿发送密码。",
+    "no": "不",
+    "fresh": "新对话。之前的对话保存在 Ionexa 中。",
+    "credits": "你有 {left} 积分。今天在 Telegram 用了 {today}/{limit}。",
+    "limitSet": "好了。每日上限为 {limit} 积分。",
+    "limitUp": "上限为 {limit} 积分。这里只能调低;要调高请到“连接”。",
+    "limitNow": "每日上限为 {limit} 积分。要降低,请写 /limit 和数字。",
+    "disconnectSure": "要将此聊天与 Ionexa 断开吗?",
+    "disconnectYes": "断开",
+    "disconnected": "已断开。我不再在这里回答。",
+    "running": "正在运行",
+    "nothingRuns": "目前没有正在运行的任务。",
+    "jobAgent": "智能体",
+    "jobOther": "任务",
+    "waitsForYou": "在电脑上等你",
+    "stopped": "IOWork 在电脑上的操作已停止({count})。",
+    "nothingToStop": "IOWork 没有在做什么。",
+    "agentAsks": "有智能体请求你的批准",
+    "allow": "批准",
+    "allowed": "已批准。",
+    "denied": "未批准。",
+    "noAgents": "你没有这个名字的智能体。",
+    "agents": "你的智能体",
+    "agentsHow": "点一个查看费用并运行。",
+    "runAsk": "现在运行吗?约 {credits} 积分。",
+    "run": "是,运行",
+    "started": "已开始。结果会发到这里。",
+    "agentFailed": "智能体这次没有成功。",
+    "agentDone": "智能体已完成。",
+    "agentLater": "仍在运行。结果会在 Ionexa 中。",
+    "gone": "这已失效。",
+    "left": "好的,什么都没做。",
+    "commands": {
+      "new": "新对话",
+      "agents": "你的智能体",
+      "credits": "剩余积分",
+      "limit": "每日上限",
+      "status": "正在运行什么",
+      "stop": "停止 IOWork",
+      "help": "这里能做什么",
+      "disconnect": "断开"
     }
   }
 }

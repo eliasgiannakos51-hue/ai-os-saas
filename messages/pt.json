@@ -2716,7 +2716,7 @@
       },
       "telegram": {
         "title": "Ionexa no Telegram",
-        "intro": "Liga a tua própria conversa do Telegram e o Ionexa trabalha também a partir de lá: tu escreves, ele constrói. Só conversas privadas — nunca um grupo.",
+        "intro": "Liga o teu próprio chat do Telegram e fala com o Ionexa também daí, como no Chat. Só chats privados, nunca um grupo.",
         "notReady": "O Telegram ainda não está ligado nesta instalação, por isso não há nada aqui para ligar. Não falta nada na tua conta.",
         "offerBody": "Escreve ao Ionexa pelo Telegram e ele constrói — sites, documentos, imagens, publicações. Vamos mostrar-te um código de uso único que dura dez minutos.",
         "connect": "Ligar",
@@ -2729,13 +2729,13 @@
         "cannotTitle": "O Ionexa não pode",
         "can": {
           "chat": "Responder-te no Telegram como faz no Chat, com a mesma memória e na tua língua.",
-          "make": "Fazer o que pedires — um site, um documento, uma imagem, uma publicação — depois de mostrar o preço e esperar o teu toque.",
-          "status": "Dizer-te como vai um trabalho, e pará-lo.",
-          "files": "Pegar numa foto ou num ficheiro que envies e guardá-lo nas Minhas coisas."
+          "make": "Executar os teus agentes, depois de mostrar o preço e esperar o teu Sim.",
+          "status": "Dizer-te o que está a decorrer e parar o IOWork no computador.",
+          "files": "Ler uma foto, um ficheiro ou uma mensagem de voz que envies."
         },
         "cannot": {
-          "approve": "Gastar um único crédito antes de teres tocado em Aprovar no preço.",
-          "publish": "Publicar nada — um site, uma aplicação, uma publicação — sem uma aprovação à parte para essa coisa em concreto.",
+          "approve": "Gastar mais créditos do que lhe permites para o dia.",
+          "publish": "Publicar, comprar ou enviar emails sozinho.",
           "secrets": "Enviar-te uma senha, uma chave ou um código, nem aceitar um teu numa mensagem.",
           "groups": "Trabalhar numa conversa de grupo. Só na única conversa privada que ligaste."
         },
@@ -2749,7 +2749,6 @@
         "expiredNow": "Este código expirou. Pede um novo.",
         "openInTelegram": "Abrir no Telegram",
         "cancel": "Cancelar",
-        "noWebhookYet": "O bot ainda não consegue responder a um código — essa é a peça seguinte. Até estar feita, não vai acontecer nada no Telegram quando enviares isto.",
         "presentedHeading": "És tu?",
         "presentedBody": "{who} enviou o teu código ao bot. Nada fica ligado até dizeres que é teu.",
         "presentedWarning": "Se não foste tu, toca em “Não sou eu”. Senão, quem tiver o teu código pode pedir ao Ionexa que trabalhe e gastar os teus créditos.",
@@ -2777,7 +2776,11 @@
           "rateLimited": "Demasiadas tentativas. Espera uma hora e tenta outra vez.",
           "not_started": "O código não foi criado. Tenta de novo.",
           "failed": "Não funcionou. Tenta de novo."
-        }
+        },
+        "daily": "Créditos que pode gastar num dia",
+        "dailyUsed": "Hoje: {used} de {limit}",
+        "dailySaved": "O limite foi guardado.",
+        "dailyFailed": "Não foi guardado. Tenta de novo."
       },
       "board": {
         "title": "Conexões",
@@ -10781,6 +10784,70 @@
         "deepl_translate": "Traduz com DeepL",
         "openai_generate": "Gera com OpenAI"
       }
+    }
+  },
+  "telegramBot": {
+    "privateOnly": "Só respondo num chat privado, não num grupo.",
+    "slow": "Demasiadas mensagens de uma vez. Escreve daqui a pouco.",
+    "connectFirst": "Este chat não está ligado a uma conta Ionexa. Abre as Ligações, carrega em Ligar no Telegram e envia-me o código.",
+    "openConnect": "Abrir as Ligações",
+    "codeUnknown": "Esse código está errado ou expirou. Pede um novo nas Ligações.",
+    "codeShown": "Encontrei o teu pedido. Volta ao Ionexa e confirma que este chat é teu.",
+    "open": "Abrir no Ionexa",
+    "dayOver": "O limite diário para o Telegram é de {limit} créditos e restam {left}. Mudas isso nas Ligações.",
+    "cannotRead": "Isso não consigo ler. Envia texto, uma mensagem de voz, uma foto ou um ficheiro.",
+    "onePhoto": "Leio uma foto de cada vez: esta ficou de fora.",
+    "forwarded": "Mensagem reencaminhada",
+    "fileLarge": "O ficheiro é grande demais para o Telegram. Carrega-o no Ionexa.",
+    "fileKind": "Leio PDF, Word, Excel, CSV e texto.",
+    "fileUnread": "O ficheiro não tem texto legível. Se for digitalizado, envia-o como foto.",
+    "voiceLong": "Ouço mensagens de voz até 5 minutos.",
+    "voiceMinutes": "Acabaram os minutos de voz do mês. Escreve-me a mensagem.",
+    "voiceUnheard": "Não ouvi palavras. Repete ou escreve.",
+    "noCredits": "Não há créditos suficientes para isto.",
+    "failed": "Algo não correu bem e nada foi cobrado. Tenta de novo.",
+    "hello": "Sou o Ionexa, também no Telegram.",
+    "what": "Escreve ou fala comigo como no Chat. Envia uma foto ou um ficheiro e eu leio. Nunca envies palavras-passe.",
+    "no": "Não",
+    "fresh": "Conversa nova. A anterior fica no Ionexa.",
+    "credits": "Tens {left} créditos. Hoje pelo Telegram: {today} de {limit}.",
+    "limitSet": "Feito. O limite diário é de {limit} créditos.",
+    "limitUp": "O limite é de {limit} créditos. Daqui só desce; sobe nas Ligações.",
+    "limitNow": "O limite diário é de {limit} créditos. Para menos, escreve /limit e um número.",
+    "disconnectSure": "Desligar este chat do Ionexa?",
+    "disconnectYes": "Desligar",
+    "disconnected": "Desligado. Já não respondo aqui.",
+    "running": "A decorrer",
+    "nothingRuns": "Não há nada a decorrer.",
+    "jobAgent": "Agente",
+    "jobOther": "Tarefa",
+    "waitsForYou": "espera por ti no computador",
+    "stopped": "O que o IOWork fazia no computador parou ({count}).",
+    "nothingToStop": "O IOWork não estava a fazer nada.",
+    "agentAsks": "Um agente pede a tua aprovação",
+    "allow": "Aprovar",
+    "allowed": "Aprovado.",
+    "denied": "Não aprovado.",
+    "noAgents": "Não tens nenhum agente com esse nome.",
+    "agents": "Os teus agentes",
+    "agentsHow": "Carrega num para ver quanto custa e executá-lo.",
+    "runAsk": "Executar agora? Cerca de {credits} créditos.",
+    "run": "Sim, executar",
+    "started": "Começou. O resultado chega aqui.",
+    "agentFailed": "O agente não conseguiu desta vez.",
+    "agentDone": "O agente terminou.",
+    "agentLater": "Ainda está a trabalhar. O resultado ficará no Ionexa.",
+    "gone": "Isto já não é válido.",
+    "left": "Certo, nada foi feito.",
+    "commands": {
+      "new": "Conversa nova",
+      "agents": "Os teus agentes",
+      "credits": "Quantos créditos tens",
+      "limit": "O limite diário",
+      "status": "O que está a decorrer",
+      "stop": "Parar o IOWork",
+      "help": "O que se pode fazer aqui",
+      "disconnect": "Desligar"
     }
   }
 }

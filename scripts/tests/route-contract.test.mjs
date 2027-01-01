@@ -212,6 +212,11 @@ const askedNothing = routes.filter((f) => {
 // is built before this object exists and never reads it.
 // ---------------------------------------------------------------------
 const OUTSIDE_EVERY_POPULATION = {
+  "src/app/api/telegram/webhook/route.ts": {
+    has: ["bound:rate_limit"],
+    why:
+      "Telegram calls it with what was written to the bot; no screen does. Identity is the secret it repeats, compared by fromTelegram() in lib/telegram/bot-api.ts, which the identity detector cannot see from this file, and then the chat its owner connected (lib/telegram/talk.ts). checkRateLimit with scope \"telegram_webhook\" bounds it per chat, and the account's own sixty messages an hour are counted there.",
+  },
   "src/app/api/webhooks/footage/route.ts": {
     has: ["bound:rate_limit"],
     why:

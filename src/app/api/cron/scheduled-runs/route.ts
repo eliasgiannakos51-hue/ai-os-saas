@@ -844,6 +844,13 @@ export async function GET(request: Request) {
     if (telegramPairingError) {
       logApiError("/api/cron/scheduled-runs", telegramPairingError, { stage: "cleanup_telegram_pairings" });
     }
+    // What the bot has answered, and the buttons it showed (src/lib/telegram/talk.ts): Telegram sends
+    // again for a day at most, and a press counts for a day. The same argument holds telegram_asks out
+    // of the export. Before 20270106000000_telegram_talk.sql is run there is nothing to sweep.
+    for (const table of ["telegram_seen", "telegram_asks"] as const) {
+      const { error: sweepError } = await admin.from(table).delete().lt("created_at", new Date(Date.now() - 48 * 60 * 60 * 1000).toISOString());
+      if (sweepError && sweepError.code !== "42P01" && sweepError.code !== "PGRST205") logApiError("/api/cron/scheduled-runs", sweepError, { stage: `cleanup_${table}` });
+    }
 
     // Housekeeping — the integrations audit trail.
     //

@@ -196,11 +196,11 @@ const MUTANTS = [
     expect: "the cron actually sweeps them",
   },
   {
-    name: "the screen stops saying the bot cannot answer a code yet",
+    name: "the day's limit is not on the screen",
     file: SHELL,
-    from: '            {t("noWebhookYet")}',
-    to: "            {null}",
-    expect: "the screen says the bot cannot answer a code yet",
+    from: ' data-testid="telegram-daily"',
+    to: "",
+    expect: "what it may spend in a day is set here",
   },
   {
     name: "the confirm button is wired to nothing",

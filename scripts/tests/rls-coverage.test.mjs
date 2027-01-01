@@ -197,6 +197,8 @@ const DENY_ALL_ON_PURPOSE = {
   // to read it from a browser — api/telegram/link reads it through the
   // service role, filtered on the caller's own id.
   telegram_pairings: "the ten-minute handshake that connects one Telegram chat to one account (the owner's directive 24). Holds a code, a keyed HMAC of a chat id and ciphertext, never a secret in the clear, and api/cron/scheduled-runs deletes every row past an hour. Read and written only by the service role, so a pending code cannot be harvested from any browser - including the owner's own.",
+  telegram_asks: "a question the bot asked with two buttons (the owner's directive 24, part 5): what a press would do and what it was said to cost. Read and written only by the service role (src/lib/telegram/talk.ts), which names the account in every query; an account that could write one could approve what it was never asked. Swept after two days by api/cron/scheduled-runs.",
+  telegram_seen: "the ids of Telegram messages that were already answered, so the same one is never answered twice (src/lib/telegram/talk.ts). No person is named in it; swept after two days.",
   // The third that belongs to the person, and the same reasoning as the
   // two pairing tables: the row carries a digest of the one credential
   // that can stop the deletion, and nothing needs to read it from a

@@ -227,6 +227,9 @@ const ROUTED = {
   "src/app/api/dashboards/route.ts": {
     note: "A dashboard from a table's profile (2026-12-23): one forced-tool plan_dashboard call, reserved on the dashboards estimate before the model and settled as dashboards on what was used; every figure is computed on the page.",
   },
+  "src/lib/telegram/answer.ts": {
+    note: "An answer in Telegram (2027-01-01): one chat call, reached only through api/telegram/webhook. A short message is one of the month's free Chat messages; any other reserves on the chatMessage estimate before the model and settles as chat_message on what was used (lib/billing/charged-step.ts).",
+  },
   "src/lib/skills/draft.ts": {
     note: "A skill drafted from words, from a conversation, or changed with words (2027-01-01): one forced-tool skill call, reached only through api/skills/draft, which reserves on the skillDraft estimate before the model and settles as skill_draft on what was used (lib/billing/charged-step.ts); keeping it spends nothing.",
   },

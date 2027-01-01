@@ -206,6 +206,10 @@ const ADMIN_ONLY_TABLES = new Set([
   // api/telegram/link and lib/telegram/link-state.ts both read it through
   // createAdminClient, filtered on the caller's own id.
   "telegram_pairings",
+  // What the bot asked with buttons, and which messages it has answered: the server's alone,
+  // for the reasons in supabase/migrations/20270106000000_telegram_talk.sql.
+  "telegram_asks",
+  "telegram_seen",
   // Deferred account deletion (directive 39 Κομμάτι 3): RLS on, no
   // policy. The row holds the SHA-256 of the emailed cancel token, and
   // the person proves who they are with that token or with their session
@@ -629,6 +633,8 @@ const NO_SESSION_BY_DESIGN = {
     "row already final, so a replayed answer cannot turn 'refused' into 'done'. " +
     "Rate-limited to 2400/hour per device.",
   "src/app/api/webhooks/stripe/route.ts": "authenticated by Stripe signature, not a cookie",
+  "src/app/api/telegram/webhook/route.ts":
+    "Telegram calls it, with no cookie: identity is the secret it repeats with every message, made from the key and the bot's token and compared in constant time by fromTelegram() (lib/telegram/bot-api.ts) before the body is read; the account is the one whose owner connected that chat.",
   "src/app/api/webhooks/footage/route.ts":
     "Black Forest Labs saying a clip is ready. Authenticated by what we gave them for that one take: an HMAC of its id under the service key, compared in constant time (lib/footage/make.ts isTheirCall); without it, 401 before anything is read. Nothing in the body is read either: it only makes the server look at the address it kept itself. Thirty in ten minutes per take.",
   "src/app/api/cron/footage/route.ts":

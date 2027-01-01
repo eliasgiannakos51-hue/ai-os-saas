@@ -234,6 +234,7 @@ checkTrue(
 //               removes them is the filter that removes real ones.
 // ---------------------------------------------------------------------
 const DECLARED = {
+  "telegram/webhook": { bound: "limited", scope: "telegram_webhook", why: "what was written to the bot, answered after the reply: an answer is one of the month's free Chat messages or a chargedStep (lib/telegram/answer.ts), a voice message is reserved and settled as listening (lib/telegram/voice.ts), an agent starts after a press that said its price (lib/telegram/talk.ts), and everything of a day stops at what its person allowed there (telegram_links.daily_credits); three hundred an hour for a chat and sixty for an account on top" },
   "my-stuff/preview": { bound: "limited", scope: "stuff_preview", why: "reads one row of the person's own and signs the address of its picture, its clip or its sound (lib/my-stuff/preview-load.ts); it makes nothing and asks no model — the studios' own file it takes the signing from (lib/footage/make.ts) is what is seen from here. Twelve hundred an hour, which is a list walked from end to end a few times" },
   "editing/cut": { bound: "limited", scope: "edit_cut", why: "each call is a chargedStep two calls down (lib/editing/cut-write.ts writeCut, lib/billing/charged-step.ts), which reserves before the model and settles what it cost; two hundred an hour on top of that" },
   // --- made once for everybody, and kept ---
@@ -392,6 +393,9 @@ if (undeclared.length) {
 // below is otherwise right across the tree; this is the one route whose
 // refusal a status code cannot carry.
 const REFUSES_BY_REDIRECT = new Set(["src/app/api/discord/callback/route.ts"]);
+// Telegram sends again whatever is not answered 200, so what is over its limit is
+// received and then not looked at: the update is dropped before anything is asked.
+const REFUSES_IN_SILENCE = { "src/app/api/telegram/webhook/route.ts": /if \(!limit\.allowed\) update = null;/ };
 
 const brokenClaims = [];
 for (const [name, entry] of Object.entries(DECLARED)) {
@@ -417,7 +421,7 @@ for (const [name, entry] of Object.entries(DECLARED)) {
     }
     // A limiter whose answer is never acted on is a counter. The route has
     // to be able to refuse.
-    if (!/\b429\b/.test(SOURCE.get(found.route) || "") && !REFUSES_BY_REDIRECT.has(found.route)) {
+    if (!/\b429\b/.test(SOURCE.get(found.route) || "") && !REFUSES_BY_REDIRECT.has(found.route) && !REFUSES_IN_SILENCE[found.route]?.test(SOURCE.get(found.route) || "")) {
       brokenClaims.push(`${name}: declared "limited", but the route never answers 429`);
     }
   }

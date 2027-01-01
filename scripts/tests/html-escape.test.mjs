@@ -100,14 +100,15 @@ for (const f of files) {
   if (f === "src/lib/html-escape.ts") continue;
   const src = stripComments(readFileSync(f, "utf8"));
   if (/\b(?:function|const)\s+(?:escapeHtml|htmlEscape|escapeAttr)\b/.test(src)) local.push(f);
-  if (/\bescapeTelegramHtml\s*\(/.test(src)) narrowUsers.push(f);
+  if (/\bescapeTelegramHtml\b/.test(src)) narrowUsers.push(f);
 }
 check("no file defines its own HTML escaper", local.length === 0, local.join(", "));
 check(
   "the narrow escaper is used only where its exception was argued",
-  narrowUsers.every((f) => f === "src/lib/notify/channels/telegram.ts"),
+  narrowUsers.every((f) => ["src/lib/notify/channels/telegram.ts", "src/lib/telegram/format.ts", "src/lib/telegram/talk.ts"].includes(f)),
   narrowUsers.join(", ")
 );
+check("...and never in an address: a link in a message is the full escaper's", /href="\$\{escapeHtml\(url\)\}"/.test(readFileSync("src/lib/telegram/format.ts", "utf8")) && !narrowUsers.some((f) => /href="\$\{(?:safe|escapeTelegramHtml)\(/.test(readFileSync(f, "utf8"))));
 check("...and it IS used there", narrowUsers.includes("src/lib/notify/channels/telegram.ts"));
 
 // A FLOOR on the users of the real one, so "nobody defines their own" is

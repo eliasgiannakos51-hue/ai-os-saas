@@ -694,6 +694,12 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     breaks: "a refunded or lost-dispute credit pack keeps its credits on the balance",
   },
   {
+    kind: "function",
+    fn: "telegram_spend",
+    migration: "20270106000000_telegram_talk.sql",
+    breaks: "what is spent in Telegram is not counted for the day, so the limit its person set there stops nothing",
+  },
+  {
     // Without the FUNCTION, nothing is ever added to the business's own
     // network — extraction is best-effort, never allowed to fail the chat
     // itself (lib/chat/memory.ts), the same shape memory_record above is
@@ -904,5 +910,12 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     column: "versions",
     migration: "20270105000000_skills_write.sql",
     breaks: "a skill is drafted and shown and «Κράτα τη» answers that it did not work: the table still refuses every write",
+  },
+  {
+    kind: "column",
+    table: "telegram_links",
+    column: "daily_credits",
+    migration: "20270106000000_telegram_talk.sql",
+    breaks: "the Telegram bot answers nothing: it stops before the first message it cannot mark as answered, and the Connect page shows the chat without its limit",
   },
 ];

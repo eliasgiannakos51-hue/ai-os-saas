@@ -1,6 +1,6 @@
 import "server-only";
 import { createHmac } from "node:crypto";
-import { parseEncryptionKey } from "@/lib/integrations/crypto";
+import { encryptSecret, parseEncryptionKey } from "@/lib/integrations/crypto";
 
 /**
  * A TELEGRAM CHAT ID, IN THE ONE SHAPE A DATABASE MAY HOLD IT SEARCHABLY.
@@ -72,6 +72,9 @@ export function chatIdFingerprint(chatId: string | number): string {
   if (normalised.length === 0) throw new Error("chatIdFingerprint: empty chat id");
   return createHmac("sha256", subKey()).update(normalised).digest("hex");
 }
+
+/** The same id where it has to come back, to write to the chat: sealed for its own account, so a value moved to another row does not open. */
+export const sealChatId = (chatId: string, userId: string): string => encryptSecret(chatId, `ionexa:telegram:chat:${userId}`);
 
 /** For tests that need the derivation reset between two different keys. */
 export function __resetTelegramKeyForTest(): void {

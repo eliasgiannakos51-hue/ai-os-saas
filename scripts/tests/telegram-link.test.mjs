@@ -174,9 +174,9 @@ console.log("\n== 4. the route: signed in, switched on, bounded — in that orde
   // BOTH of them. Checking that the scope appears at all passed while
   // POST's had been emptied and only DELETE's remained — found by
   // telegram-link.mutation.mjs on 2026-10-31.
-  check("every acting call is rate limited, POST and DELETE alike",
-    (src.match(/scope: "telegram_link_act"/g) ?? []).length === 2,
-    `${(src.match(/scope: "telegram_link_act"/g) ?? []).length} of 2`);
+  check("every acting call is rate limited, POST, PATCH and DELETE alike",
+    (src.match(/scope: "telegram_link_act"/g) ?? []).length === 3,
+    `${(src.match(/scope: "telegram_link_act"/g) ?? []).length} of 3`);
   check("...and the limiter's answer is branched on", /if \(!allowed\) return NextResponse\.json\(\{ ok: false, code: "rateLimited" \}/.test(src));
   check("it logs through logApiError", /logApiError\("\/api\/telegram\/link"/.test(src));
   check("it declares itself dynamic", /export const dynamic = "force-dynamic"/.test(src));
@@ -282,11 +282,9 @@ console.log("\n== 7. the screen: the two lists, the honest gap, and one quiet bu
   check("nothing runs before approval is one of them", /t\("cannot\.approve"\)/.test(shellCode));
   check("...and never a key or a code in a message is another", /t\("cannot\.secrets"\)/.test(shellCode));
   check("...and private chats only is a third", /t\("cannot\.groups"\)/.test(shellCode));
-  // THE HALF THAT IS NOT BUILT, LABELLED. κομμάτι 2 is the webhook; until
-  // it lands, a code sent to the bot does nothing, and saying so is the
-  // difference between unfinished and broken.
-  check("the screen says the bot cannot answer a code yet", /t\("noWebhookYet"\)/.test(shellCode));
-  check("...and that line is rendered, not merely defined", /data-testid="telegram-no-webhook-yet"/.test(shell));
+  // The webhook is there since 2027-01-01: what the chat may use in a day stands in its place.
+  check("the screen no longer says the bot cannot answer", !/noWebhookYet/.test(shellCode));
+  check("what it may spend in a day is set here, where its person is signed in", /data-testid="telegram-daily"/.test(shell) && /method: "PATCH"/.test(shellCode));
   // The page spends its one filled accent control on the OAuth consent
   // panel's «Έγκριση» (one-primary-action.test.mjs holds it at 1).
   check("this section adds no second white button", !/bg-button/.test(shellCode));

@@ -198,8 +198,9 @@ console.log("\n== 6. the screen and the words ==");
 // ---------------------------------------------------------------------
 check('"image-studio" is no longer a switch', !/\n  "image-studio": "/.test(code("src/lib/flags/flags.ts")));
 const page = code("src/app/dashboard/images/page.tsx");
-check("the page draws the tool for a plan that has it, with no switch, and a wall otherwise",
-  !/isFeatureOn/.test(page) && /if \(!included\) \{[\s\S]*<UpgradeRequired[\s\S]*<ImageShell/.test(page) && !/BuildModulePage/.test(page));
+// One switch since 2027-01-02, and it decides only WHICH screen: the wall is above it.
+check("the page draws the tool for a plan that has it, and a wall otherwise, before any switch is asked",
+  (page.match(/isFeatureOn\(/g) ?? []).length === 1 && page.indexOf("if (!included)") < page.indexOf('isFeatureOn("image-stage", user)') && /if \(!included\) \{[\s\S]*<UpgradeRequired[\s\S]*<ImageShell/.test(page) && !/BuildModulePage/.test(page));
 check("...with the prices of this account, and whether pictures can be made at all", /getPurchasedPackCreditPriceEur\(user\.id\)\]\);/.test(page) && /prices=\{imagePrices\(plan, packPriceEur\)\}/.test(page) && /configured=\{Boolean\(imageApiKey\(\)\)\}/.test(page) &&
     /const designPrice = \(await designCredits\(plan, packPriceEur\)\) \* DESIGN_VARIANTS;/.test(page) && /designPrice=\{designPrice\}/.test(page));
 const shell = code("src/components/images/image-shell.tsx");

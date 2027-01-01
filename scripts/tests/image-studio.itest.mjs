@@ -52,21 +52,21 @@ globalThis.fetch = async (url, init) => {
 // ---------------------------------------------------------------------
 console.log("\n== 1. the request ==");
 // ---------------------------------------------------------------------
-let out = await gemini.callImage({ apiKey: "k-test", model: "gemini-2.5-flash-image", prompt: "a boat", aspect: "4:5" });
+let out = await gemini.callImage({ apiKey: "k-test", model: "gemini-nano-banana-3", prompt: "a boat", aspect: "4:5" });
 check("a picture comes back as the bytes of a picture", out.ok && out.mime === "image/png" && out.data.equals(PNG));
 let req = seen[0];
 check("the model is in the address, the key in a header and never in it",
-  req.url === "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent" && req.init.headers["x-goog-api-key"] === "k-test" && !req.url.includes("k-test"));
+  req.url === "https://generativelanguage.googleapis.com/v1beta/models/gemini-nano-banana-3:generateContent" && req.init.headers["x-goog-api-key"] === "k-test" && !req.url.includes("k-test"));
 check("a picture is asked for, in the chosen shape, at the default size",
   JSON.stringify(req.body.generationConfig) === JSON.stringify({ responseModalities: ["IMAGE"], imageConfig: { aspectRatio: "4:5" } }));
 check("...with the words alone", req.body.contents[0].parts.length === 1 && req.body.contents[0].parts[0].text === "a boat");
 
 seen = [];
-out = await gemini.callImage({ apiKey: "k-test", model: "gemini-3-pro-image-preview", prompt: "same, larger", aspect: "16:9", size: "4K", source: { data: PNG, mime: "image/png" } });
+out = await gemini.callImage({ apiKey: "k-test", model: "gemini-3-pro-image", prompt: "same, larger", aspect: "16:9", size: "4K", source: { data: PNG, mime: "image/png" } });
 req = seen[0];
 check("a change or a larger size sends the picture FIRST, then the words",
   req.body.contents[0].parts[0].inlineData?.data === PNG.toString("base64") && req.body.contents[0].parts[0].inlineData?.mimeType === "image/png" && req.body.contents[0].parts[1].text === "same, larger");
-check("...and the largest size is asked for by name", req.body.generationConfig.imageConfig.imageSize === "4K" && req.url.includes("/gemini-3-pro-image-preview:generateContent"));
+check("...and the largest size is asked for by name", req.body.generationConfig.imageConfig.imageSize === "4K" && req.url.includes("/gemini-3-pro-image:generateContent"));
 
 // ---------------------------------------------------------------------
 console.log("\n== 2. every answer ==");

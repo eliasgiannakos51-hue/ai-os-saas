@@ -440,12 +440,14 @@ const COMPANY = {
   // pictures to Gemini under either name, so both are Google now.
   GEMINI_API_KEY: "Google",
   GOOGLE_API_KEY: "Google",
+  // The Image tool on the approved screen (lib/images/make-picture.ts, 2027-01-02).
+  BFL_API_KEY: "Black Forest Labs",
   SLACK_CLIENT_ID: "Slack",
   TELEGRAM_BOT_TOKEN: "Telegram",
 };
 // Not sub-processors, each for a reason that is CHECKED below rather than
 // trusted: a key the inventory lists but no code sends anything with.
-const INVENTORY_ONLY = ["DEEPGRAM_API_KEY", "BFL_API_KEY", "IDEOGRAM_API_KEY", "RUNWAYML_API_SECRET"];
+const INVENTORY_ONLY = ["DEEPGRAM_API_KEY", "IDEOGRAM_API_KEY", "RUNWAYML_API_SECRET"];
 // Text providers the failover CAN use, off unless an operator names them in
 // AI_PROVIDER_ORDER (lib/ai/providers/registry.ts: DEFAULT_PROVIDER_ORDER
 // is anthropic alone). The day that default changes, these become

@@ -128,7 +128,7 @@ check("...and a tile behind a switch is live only while it is open",
   !availableTools({ imageKey: true }).some((t) => t.switch) &&
     ready.filter((t) => t.switch).every((t) => availableTools({ imageKey: true, switches: { [t.switch]: true } }).some((x) => x.name === t.name)));
 const toolsPageCode = stripComments(readFileSync("src/app/dashboard/tools/page.tsx", "utf8"));
-check("...and the All tools page asks each switch for the person looking", /isFeatureOn\(key, user\)/.test(toolsPageCode) && /availableTools\(\{ imageKey: Boolean\(imageApiKey\(\)\), switches \}\)/.test(toolsPageCode));
+check("...and the All tools page asks each switch for the person looking", /isFeatureOn\(key, user\)/.test(toolsPageCode) && /const imageKey = Boolean\(imageApiKey\(\)\) \|\| \(pictureKeys\(\)\.bfl && \(await isFeatureOn\("image-stage", user\)\)\);/.test(toolsPageCode) && /availableTools\(\{ imageKey, switches \}\)/.test(toolsPageCode));
 const withKey = availableTools({ imageKey: true }).map((t) => t.name);
 const withoutKey = availableTools({ imageKey: false }).map((t) => t.name);
 // Changed 2026-12-19: without the image key the Image tool opens on DESIGN
@@ -141,7 +141,7 @@ check("...and inside, without the key, it opens on Design and refuses only a pho
   /useState<"photo" \| "design" \| "retouch" \| "qr">\(configured \? "photo" : "design"\)/.test(imageShell) && /if \(!configured && !chosenIsDesign && kind === "photo"\)/.test(imageShell));
 check("nothing `availableTools` returns is ever a not-ready tile", availableTools({ imageKey: true }).every((t) => t.ready));
 check("the tools page hands the grid `live` (which addresses are the real tool), not a hidden/shown filter",
-  /availableTools\(\{ imageKey: Boolean\(imageApiKey\(\)\), switches \}\)\.map\(\(tool\) => tool\.href\)/.test(stripComments(readFileSync("src/app/dashboard/tools/page.tsx", "utf8"))) &&
+  /availableTools\(\{ imageKey, switches \}\)\.map\(\(tool\) => tool\.href\)/.test(stripComments(readFileSync("src/app/dashboard/tools/page.tsx", "utf8"))) &&
     /live=\{live\}/.test(stripComments(readFileSync("src/app/dashboard/tools/page.tsx", "utf8"))));
 // CONTEXT.md §5: "ό,τι δεν είναι λειτουργικό δεν εμφανίζεται" — hidden
 // tools are filtered out of the grid, not drawn with Coming Soon.
@@ -182,7 +182,7 @@ console.log("\n== 0e. no switch HIDES a tile ==");
 // for the owner. So the page may ask switches, but only into `live`.
 const toolsPage = stripComments(readFileSync("src/app/dashboard/tools/page.tsx", "utf8"));
 check("the tools page asks switches only through isFeatureOn, only to decide which tiles are live",
-  !/isFlagKey|readFlagAudiences/.test(toolsPage) && (toolsPage.match(/isFeatureOn\(/g) ?? []).length === 1 && /<ToolsGrid isOwner=\{isOwner\} pinned=\{[^}]+\} live=\{live\} \/>/.test(toolsPage));
+  !/isFlagKey|readFlagAudiences/.test(toolsPage) && (toolsPage.match(/isFeatureOn\(/g) ?? []).length === 2 && /isFeatureOn\("image-stage", user\)/.test(toolsPage) && /<ToolsGrid isOwner=\{isOwner\} pinned=\{[^}]+\} live=\{live\} \/>/.test(toolsPage));
 check("...and no tile of the final grid names a switch", !/flag:/.test(readFileSync("src/lib/nav/all-tools.ts", "utf8").replace(/\/\/.*$/gm, "")));
 
 console.log("\n== 0f. names and lines, worded in every language ==");

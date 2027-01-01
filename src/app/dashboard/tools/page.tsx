@@ -11,6 +11,7 @@ import { readRecentPrefs } from "@/lib/nav/recent-tools";
 import { ALL_TOOLS, availableTools } from "@/lib/nav/all-tools";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { imageApiKey } from "@/lib/images/gemini-image";
+import { pictureKeys } from "@/lib/images/make-picture";
 
 export const dynamic = "force-dynamic";
 
@@ -47,17 +48,15 @@ export default async function ToolsPage() {
   // EVERY TILE OF THE FINAL GRID IS DRAWN NOW (the owner's "ALL TOOLS: ΟΛΑ
   // ΤΑ ΤΕΤΡΑΓΩΝΑ", 2026-10-24) — `live` is only which ones are the real
   // tool rather than the Coming Soon screen at the same address.
-  // STILL GEMINI ALONE, ON PURPOSE (docs/IMAGE-PROVIDERS.md, κομμάτι 1).
-  // The Draft provider (BFL, already in the owner's Vercel) can open the
-  // tile without Gemini once it actually generates something — that flip
-  // lands with κομμάτι 3, together with the code that makes Draft real.
-  // Flipping it here first would open a live screen with no working path
-  // whenever only the Draft key is set, which is worse than Coming Soon.
+  // EITHER PROVIDER OPENS THE IMAGE TILE where the approved screen is open to this person
+  // (lib/images/make-picture.ts asks both); where it is not, Google alone does, because
+  // the screen of before knows no other (docs/IMAGE-PROVIDERS.md).
   // Each tile behind a switch asks it for THIS person, the way its page will.
   const switchKeys = [...new Set(ALL_TOOLS.flatMap((tool) => (tool.switch ? [tool.switch] : [])))];
   const opened = await Promise.all(switchKeys.map((key) => isFeatureOn(key, user)));
   const switches = Object.fromEntries(switchKeys.map((key, i) => [key, opened[i]]));
-  const live = availableTools({ imageKey: Boolean(imageApiKey()), switches }).map((tool) => tool.href);
+  const imageKey = Boolean(imageApiKey()) || (pictureKeys().bfl && (await isFeatureOn("image-stage", user)));
+  const live = availableTools({ imageKey, switches }).map((tool) => tool.href);
 
   return (
     <div className="min-h-full">

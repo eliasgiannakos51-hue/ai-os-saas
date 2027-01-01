@@ -30,7 +30,7 @@ import { promptsFor, SAMPLES } from "./lib/cinematic-prompts.mjs";
 
 const DIR = "docs/samples/cinematic";
 const API = "https://generativelanguage.googleapis.com/v1beta";
-const IMAGE_MODEL = process.env.CINEMATIC_IMAGE_MODEL || "gemini-3-pro-image-preview";
+const IMAGE_MODEL = process.env.CINEMATIC_IMAGE_MODEL || "gemini-3-pro-image";
 const VIDEO_MODEL = process.env.CINEMATIC_VIDEO_MODEL || "veo-3.1-fast-generate-preview";
 const WORK = process.env.CINEMATIC_WORK || "/tmp/cinematic-media";
 const args = process.argv.slice(2);

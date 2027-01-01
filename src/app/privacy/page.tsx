@@ -118,6 +118,12 @@ export default function PrivacyPage() {
             not receive your account details.
           </li>
           <li>
+            <span className="text-foreground/90">Black Forest Labs</span> —
+            only if you use the Image tool: it receives the description you
+            write and any picture you give it or change, and makes the
+            pictures. It does not receive your account details.
+          </li>
+          <li>
             <span className="text-foreground/90">Telegram</span> and{" "}
             <span className="text-foreground/90">Discord</span> — only if you
             choose them as a destination for notifications or agent results:

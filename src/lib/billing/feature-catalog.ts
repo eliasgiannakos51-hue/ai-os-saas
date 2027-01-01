@@ -1348,7 +1348,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     id: "imageStudio",
     group: "make",
     minPlan: "starter",
-    routes: ["images/generate", "images/design", "images/[id]/edit", "images/[id]/full", "images/[id]/download", "images/[id]"],
+    routes: ["images/generate", "images/design", "images/[id, "images/pictures", "images/[id]/change", "images/brand"]/edit", "images/[id]/full", "images/[id]/download", "images/[id]"],
     charges: true,
     notSold:
       "open to everyone since 2026-10-23 but no picture is made until the image provider's key " +

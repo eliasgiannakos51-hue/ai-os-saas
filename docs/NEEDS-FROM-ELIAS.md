@@ -7,7 +7,9 @@
 
 ## Οι νέες οθόνες (2027-01-02) — δες τες και άνοιξέ τες
 
-Slides, Document, Posts, Analyze, Deep Research, Games, Connect, Coding και Translate έχουν τη νέα οθόνη. Εσύ τη βλέπεις ήδη. Για να τη δουν όλοι, στο `/dashboard/system-health` βάλε στο «Όλοι» τους διακόπτες `slides-stage`, `document-stage`, `posts-stage`, `analyze-stage`, `research-stage`, `games-stage`, `connect-stage`, `coding-stage`, `translate-stage` (αυτός θέλει και τον `translate-tool`).
+Slides, Document, Posts, Analyze, Deep Research, Games, Connect, Coding, Translate και Image έχουν τη νέα οθόνη. Εσύ τη βλέπεις ήδη. Για να τη δουν όλοι, στο `/dashboard/system-health` βάλε στο «Όλοι» τους διακόπτες `slides-stage`, `document-stage`, `posts-stage`, `analyze-stage`, `research-stage`, `games-stage`, `connect-stage`, `coding-stage`, `translate-stage` (αυτός θέλει και τον `translate-tool`), `image-stage`.
+
+- **Image: δοκίμασέ το πρώτο.** Το κλειδί της Black Forest Labs (`BFL_API_KEY`) είναι ήδη στο Vercel, άρα πρέπει να βγάζει εικόνες αμέσως. Γράψε μια περιγραφή. Αν πει ότι ο πάροχος δεν απαντά, θέλει credits στο dashboard.bfl.ai.
 
 - **Connect: δοκίμασε μία σύνδεση.** Άνοιξε το Connect, πάτα Notion (ή άλλη που έχεις) και μπες στη δική τους σελίδα. Από εδώ δεν φτάνω τους διακομιστές τους. Αν κάποια δεν συνδεθεί, στείλε μου τι γράφει.
 - **Coding με GitHub:** θέλει ακόμα τη GitHub App (item 11). Χωρίς αυτήν ανοίγεις φάκελο ή .zip και κατεβάζεις το αποτέλεσμα.
@@ -1022,16 +1024,11 @@ access → Allowed domains: πρόσθεσε `ionexa.ai`· και οι τέσσ�
 3. Deployments → το τελευταίο → ⋯ → **Redeploy**.
 4. Στο All tools εμφανίζεται το «Εικόνα»· τίποτα άλλο δεν αλλάζει.
 
-**Β2, νέο 2026-10-30 — το Πρόχειρο θέλει ΑΛΛΟ κλειδί από αυτό που ήδη
-υπάρχει.** Η έρευνα της οδηγίας «16. IMAGE» (κομμάτι 1, βλ.
-`docs/IMAGE-PROVIDERS.md`) βρήκε ότι το `BFL_API_KEY` που είναι ήδη στο
-Vercel **δεν μπορεί να καλέσει το FLUX.1 [schnell]** — το ίδιο το API
-της Black Forest Labs δεν το έχει στη λίστα endpoints του, μόνο ως
-ανοιχτά βάρη. Χρειάζεται `TOGETHER_API_KEY` (together.ai) για να
-δουλέψει το Πρόχειρο πραγματικά — αυτό μπλοκάρει το Κομμάτι 3, όχι
-προαιρετικό πια. **Κόστος:** $0 για το κλειδί, ≈$0,003/εικόνα όταν
-χρησιμοποιηθεί. Λεπτομέρειες και τι θα γίνει με το `BFL_API_KEY` που
-ήδη υπάρχει: `docs/IMAGE-PROVIDERS.md`, ΘΕΛΩ 2-3.
+**Β2, 2027-01-01 — δεν χρειάζεται άλλο κλειδί για το Πρόχειρο.** Το
+`BFL_API_KEY` που έχεις ήδη στο Vercel φτάνει: η νέα οθόνη του Image
+(`image-stage`) φτιάχνει εικόνες με το FLUX 3 της Black Forest Labs. Το
+Gemini (το Β) δίνει επιπλέον αληθινό 8K και καλύτερο Τελικό. Το
+`TOGETHER_API_KEY` που ζητούσα εδώ δεν χρειάζεται πια.
 
 **Γ. Τα pull requests τα κάνεις merge εσύ** (κανόνας σου). Κάθε μία
 από τις δύο φάσεις έχει δικό της PR· ο σύνδεσμος είναι στην τελική αναφορά.

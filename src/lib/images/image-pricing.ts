@@ -13,8 +13,12 @@ import { IMAGE_VARIANTS } from "@/lib/images/image-studio";
  * are checked, and they live here, in one place, so that check changes one
  * line.
  *
- *   preview  gemini-2.5-flash-image, one 1024px picture: $0.039
- *   full     gemini-3-pro-image-preview, one 4K picture:  $0.24
+ *   preview  gemini-nano-banana-3, one 1K picture: $0.0336
+ *   full     gemini-3-pro-image, one 4K picture:   $0.24
+ *
+ * The models were changed on 2027-01-02: Google closed gemini-3-pro-image-preview on
+ * 2026-06-25 and closes gemini-2.5-flash-image on 2027-03-15
+ * (docs/IMAGE-PROVIDERS.md). The request is the same.
  *
  * THE SAME FORMULA AS EVERY OTHER CHARGE. The credits are
  * creditsForRealCostOnAccount over resolveMarginFor("image_generate", …),
@@ -22,11 +26,11 @@ import { IMAGE_VARIANTS } from "@/lib/images/image-studio";
  * is the price taken, for this plan and this account's credit size, and
  * no margin is decided here.
  */
-export const IMAGE_PREVIEW_MODEL = "gemini-2.5-flash-image";
-export const IMAGE_FULL_MODEL = "gemini-3-pro-image-preview";
+export const IMAGE_PREVIEW_MODEL = "gemini-nano-banana-3";
+export const IMAGE_FULL_MODEL = "gemini-3-pro-image";
 
 export const IMAGE_RATES_USD = {
-  preview: 0.039,
+  preview: 0.0336,
   full: 0.24,
 } as const;
 

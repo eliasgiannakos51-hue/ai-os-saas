@@ -12,6 +12,7 @@ import { imagePrices, type ImagePrices } from "@/lib/images/image-pricing";
 import {
   IMAGE_BUCKET,
   IMAGE_URL_TTL_SECONDS,
+  earlierOf,
   imageFilename,
   readAspect,
   readVariants,
@@ -127,9 +128,9 @@ export function everyPath(variants: ImageVariant[]): string[] {
 }
 
 /** The rows as the screen draws them, each picture behind a short signed address. */
-export async function showImages(rows: ImageRow[], userId: string): Promise<ShownImage[]> {
+export async function showImages(rows: ImageRow[], userId: string, withEarlier = false): Promise<ShownImage[]> {
   const parsed = rows.map((row) => ({ row, variants: readVariants(row.variants, userId) }));
-  const paths = parsed.flatMap((p) => p.variants.map((v) => v.path));
+  const paths = parsed.flatMap((p) => p.variants.flatMap((v) => [v.path, ...(withEarlier ? earlierOf(v) : [])]));
   const signed = new Map<string, string>();
   if (paths.length > 0) {
     const { data } = await createAdminClient().storage.from(IMAGE_BUCKET).createSignedUrls(paths, IMAGE_URL_TTL_SECONDS);
@@ -143,7 +144,16 @@ export async function showImages(rows: ImageRow[], userId: string): Promise<Show
     createdAt: row.created_at,
     variants: variants
       .filter((v) => signed.has(v.path))
-      .map((v) => ({ index: v.index, url: signed.get(v.path)!, full: Boolean(v.fullPath), design: Boolean(v.fullPath?.endsWith(".svg")) })),
+      .map((v) => ({
+        index: v.index,
+        url: signed.get(v.path)!,
+        full: Boolean(v.fullPath),
+        design: Boolean(v.fullPath?.endsWith(".svg")),
+        ...(v.aspect ? { aspect: v.aspect } : {}),
+        ...(v.fullSize ? { fullSize: v.fullSize } : {}),
+        ...(v.layers ? { layers: v.layers } : {}),
+        ...(withEarlier ? { earlier: earlierOf(v).map((p) => signed.get(p) ?? "") } : {}),
+      })),
   }));
 }
 

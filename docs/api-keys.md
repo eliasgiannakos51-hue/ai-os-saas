@@ -74,7 +74,7 @@ on no feature.** The panel says so next to each of them.
 |---|---|---|---|---|---|---|---|
 | **Google (Gemini), second name** | `GEMINI_API_KEY` | Accepted in place of `GOOGLE_API_KEY` by the key check and the cinematic media script. The failover chain reads `GOOGLE_API_KEY` only | Nothing | per token / per image / per second of video | yes | aistudio.google.com/apikey | with images and video (V6 1.3–1.5) |
 | **Deepgram** | `DEEPGRAM_API_KEY` | Nothing yet — a second speech-to-text, for meetings. Greek support unverified | Nothing | per audio minute | yes, a starting credit | console.deepgram.com | after a Greek test |
-| **Black Forest Labs (Flux)** | `BFL_API_KEY` | Nothing yet — photoreal images. Images go through Gemini first (owner, 2026-10-03) | Nothing | per image | no | api.bfl.ai | later |
+| **Black Forest Labs (Flux)** | `BFL_API_KEY` | The Image tool on the approved screen (`image-stage`, 2027-01-01): drafts, changes and, without a Google key, everything (`src/lib/images/make-picture.ts`) | The Image tool, for whoever `image-stage` is open to | per image | no | api.bfl.ai | later |
 | **Ideogram** | `IDEOGRAM_API_KEY` | Nothing yet — images with text in them. No free call exists to test the key | Nothing | per image | no | ideogram.ai/manage-api | later |
 | **Runway** | `RUNWAYML_API_SECRET` | Nothing, and not to be wired: the owner chose Gemini only for video (2026-10-03) | Nothing | per second of video | no | dev.runwayml.com | never, unless that changes |
 

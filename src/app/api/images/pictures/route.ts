@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { logApiError } from "@/lib/log-error";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { markAiMade } from "@/lib/images/ai-mark";
 import { brandColours } from "@/lib/images/brand-kit";
@@ -57,51 +58,56 @@ export async function POST(request: Request) {
     if (!source) return refuse("no_such_picture", 404);
     references.unshift(await forModel(source.data, 1536));
   }
-  const colours = body.brand === true ? await brandColours(supabase, user.id) : [];
-  const description = verdict.text;
+  try {
+    const colours = body.brand === true ? await brandColours(supabase, user.id) : [];
+    const description = verdict.text;
 
-  const paid = await paidPicture<{ row: ImageRow; made: number }>({
-    user,
-    gate,
-    endpoint: "image_generate",
-    fingerprint: `${description}:${aspect}:${quality}:${count}:${style}:${web}`,
-    usd: stepUsd(steps[0]) * count,
-    route: "/api/images/pictures",
-    metadata: { kind: "variants", quality, count, style, web, ad, references: references.length, model: steps[0].model },
-    run: async (costs) => {
-      const id = crypto.randomUUID();
-      const made: Made[] = await Promise.all(
-        Array.from({ length: count }, (_, index) =>
-          makePicture(steps, { prompt: makePrompt({ description, style, index, count, references: references.length, colours, ad }), images: references, aspect, signal: work }, costs)
-        )
-      );
-      const variants: ImageVariant[] = [];
-      for (const [index, one] of made.entries()) {
-        if (!one.ok) continue;
-        const path = imagePath(user.id, id, `v${index}`, one.mime);
-        if (await storePicture(path, Buffer.from(markAiMade(one.data)), one.mime)) variants.push({ index, path, mime: one.mime, fullPath: null, previous: [], ...(aspect === "3:2" ? { aspect } : {}), ...(layers.length > 0 ? { layers } : {}) });
-      }
-      if (variants.length === 0) {
-        if (work.aborted) return { ok: false, kind: "aborted", detail: "stopped" };
-        const why = made.find((m) => !m.ok && m.kind === "refused") ?? made.find((m) => !m.ok);
-        return why && !why.ok ? { ok: false, kind: why.kind, detail: why.detail } : { ok: false, kind: "save", detail: "no picture could be stored" };
-      }
-      // THE ROW BEFORE THE CHARGE: pictures nobody can reach are not worth paying for.
-      const { data: row, error } = await createAdminClient()
-        .from("generated_images")
-        .insert({ id, user_id: user.id, prompt: description, aspect: rowAspect(aspect), variants, status: "done", credits_charged: 0 })
-        .select(IMAGE_ROW_COLUMNS)
-        .single();
-      if (error || !row) {
-        await removePictures(variants.map((v) => v.path));
-        return { ok: false, kind: "save", detail: error?.message ?? "no row" };
-      }
-      return { ok: true, value: { row: row as ImageRow, made: variants.length } };
-    },
-  });
-  if (!paid.ok) return paid.response;
-  const { row, made } = paid.value;
-  await createAdminClient().from("generated_images").update({ credits_charged: paid.creditsCharged }).eq("id", row.id).eq("user_id", user.id);
-  const [image] = await showImages([row], user.id, true);
-  return NextResponse.json({ ok: true, image, made, creditsCharged: paid.creditsCharged });
+    const paid = await paidPicture<{ row: ImageRow; made: number }>({
+      user,
+      gate,
+      endpoint: "image_generate",
+      fingerprint: `${description}:${aspect}:${quality}:${count}:${style}:${web}`,
+      usd: stepUsd(steps[0]) * count,
+      route: "/api/images/pictures",
+      metadata: { kind: "variants", quality, count, style, web, ad, references: references.length, model: steps[0].model },
+      run: async (costs) => {
+        const id = crypto.randomUUID();
+        const made: Made[] = await Promise.all(
+          Array.from({ length: count }, (_, index) =>
+            makePicture(steps, { prompt: makePrompt({ description, style, index, count, references: references.length, colours, ad }), images: references, aspect, signal: work }, costs)
+          )
+        );
+        const variants: ImageVariant[] = [];
+        for (const [index, one] of made.entries()) {
+          if (!one.ok) continue;
+          const path = imagePath(user.id, id, `v${index}`, one.mime);
+          if (await storePicture(path, Buffer.from(markAiMade(one.data)), one.mime)) variants.push({ index, path, mime: one.mime, fullPath: null, previous: [], ...(aspect === "3:2" ? { aspect } : {}), ...(layers.length > 0 ? { layers } : {}) });
+        }
+        if (variants.length === 0) {
+          if (work.aborted) return { ok: false, kind: "aborted", detail: "stopped" };
+          const why = made.find((m) => !m.ok && m.kind === "refused") ?? made.find((m) => !m.ok);
+          return why && !why.ok ? { ok: false, kind: why.kind, detail: why.detail } : { ok: false, kind: "save", detail: "no picture could be stored" };
+        }
+        // THE ROW BEFORE THE CHARGE: pictures nobody can reach are not worth paying for.
+        const { data: row, error } = await createAdminClient()
+          .from("generated_images")
+          .insert({ id, user_id: user.id, prompt: description, aspect: rowAspect(aspect), variants, status: "done", credits_charged: 0 })
+          .select(IMAGE_ROW_COLUMNS)
+          .single();
+        if (error || !row) {
+          await removePictures(variants.map((v) => v.path));
+          return { ok: false, kind: "save", detail: error?.message ?? "no row" };
+        }
+        return { ok: true, value: { row: row as ImageRow, made: variants.length } };
+      },
+    });
+    if (!paid.ok) return paid.response;
+    const { row, made } = paid.value;
+    await createAdminClient().from("generated_images").update({ credits_charged: paid.creditsCharged }).eq("id", row.id).eq("user_id", user.id);
+    const [image] = await showImages([row], user.id, true);
+    return NextResponse.json({ ok: true, image, made, creditsCharged: paid.creditsCharged });
+  } catch (err) {
+    logApiError("/api/images/pictures", err);
+    return refuse("failed", 500);
+  }
 }

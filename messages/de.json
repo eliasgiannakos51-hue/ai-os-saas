@@ -7366,6 +7366,128 @@
           "c": "Ein Leuchtturmwärter findet eine Flaschenpost"
         }
       }
+    },
+    "speech": {
+      "credits": "{count, plural, one {# Credit} other {# Credits}}",
+      "seconds": "{count} s",
+      "minutes": "{count, plural, one {# Minute} other {# Minuten}}",
+      "play": "Abspielen",
+      "pause": "Anhalten",
+      "seek": "Stelle im Ton",
+      "delete": "Löschen",
+      "deleteConfirm": "Mit allem Gesprochenen löschen?",
+      "download": "{format} herunterladen",
+      "toEditing": "An Editing senden",
+      "marked": "In der Datei als KI-erstellt gekennzeichnet.",
+      "new": "Neu",
+      "length": "Länge",
+      "file": "Datei",
+      "exact": "Mein eigener Text, unverändert",
+      "paid": "erledigt",
+      "priceOf": "Sprechen, {time}",
+      "notYet": "Noch nicht gesprochen. Lies die Zeilen, ändere, was du willst, und drück dann die weiße Taste.",
+      "unspoken": "geändert",
+      "script": "Skript · {count, plural, one {# Zeile} other {# Zeilen}}",
+      "lineN": "Zeile {n}",
+      "wordsOf": "Die Worte von Zeile {n}",
+      "typeIt": "Selbst schreiben",
+      "sayExactly": "Was gesagt werden soll, Wort für Wort…",
+      "giveTo": "An {name} geben",
+      "removeLine": "Herausnehmen",
+      "speak": "Stimme erzeugen · {count, plural, one {# Zeile} other {# Zeilen}} · {price}",
+      "spoken": "Es ist gesprochen. Drück auf Abspielen.",
+      "partly": "{made} von {asked} Zeilen wurden gesprochen. Der Rest wurde nicht berechnet.",
+      "written": "Es ist zum Lesen bereit.",
+      "changed": "Es ist geändert.",
+      "change": "Was soll sich ändern?",
+      "kind": {
+        "title": "Art",
+        "voice": "Sprechertext",
+        "podcast": "Podcast für zwei",
+        "other": "Musik, Effekte, Säubern",
+        "avatar": "Gefilmter Moderator",
+        "drawn": "Gezeichneter Moderator"
+      },
+      "style": {
+        "title": "Stil",
+        "calm": "Ruhig",
+        "lively": "Lebhaft",
+        "formal": "Förmlich"
+      },
+      "voices": {
+        "title": "Stimmen",
+        "only": "Nur fertige Stimmen. Drück auf Abspielen, um eine zu hören.",
+        "nth": "Stimme {n}",
+        "hear": "{name} anhören",
+        "female": "Frau",
+        "male": "Mann"
+      },
+      "heading": "Was soll gesagt werden?",
+      "why": "Sag, wofür es ist, und lies jede Zeile, bevor sie gesprochen wird.",
+      "whyPodcast": "Zwei Menschen reden über das, was du sagst. Du liest jede Zeile, bevor sie gesprochen wird.",
+      "whyExact": "Füge deinen Text ein. Er wird genau so vorgelesen, wie du ihn geschrieben hast; fürs Schreiben zahlst du nichts.",
+      "placeholder": "Ein Sprechertext für…",
+      "placeholderPodcast": "Ein Podcast über…",
+      "paste": "Füge den Text ein, der gelesen werden soll…",
+      "examples": {
+        "a": "Eine Begrüßung für meine Bäckerei, warm und kurz",
+        "b": "Der Anfang eines Videos über Wandern im Frühling",
+        "c": "Eine Telefonansage für eine Zahnarztpraxis",
+        "pa": "Wie Sauerteigbrot entsteht, für Anfänger",
+        "pb": "Drei Wege, heute Nacht besser zu schlafen",
+        "pc": "Was sich dieses Jahr in unserer Stadt geändert hat"
+      },
+      "working": {
+        "write": "Wird geschrieben…",
+        "change": "Wird geändert…",
+        "speak": "Wird gesprochen…",
+        "file": "Wird zusammengesetzt… {percent} %"
+      },
+      "errors": {
+        "tooShort": "Sag ein wenig mehr dazu.",
+        "tooLong": "Das ist zu lang. Höchstens {limit} Zeichen.",
+        "credits": "Dafür reichen die Credits nicht.",
+        "busy": "Zu viel auf einmal. Versuch es gleich noch einmal.",
+        "notConfigured": "Es sind noch keine Stimmen verbunden.",
+        "refused": "Der Anbieter hat es abgelehnt. Ändere den Inhalt.",
+        "price": "Der Preis ist jetzt {count, plural, one {# Credit} other {# Credits}}. Drück noch einmal, wenn du einverstanden bist.",
+        "voiceGone": "Eine dieser Stimmen gibt es nicht mehr. Wähle eine andere.",
+        "unavailable": "Der Anbieter antwortet nicht. Nichts wurde berechnet.",
+        "failed": "Etwas ging schief. Nichts ging verloren.",
+        "offline": "Keine Verbindung. Versuch es noch einmal."
+      },
+      "avatar": {
+        "heading": "Was soll dein Moderator sagen?",
+        "why": "Ein erfundener Moderator sagt deine Worte in die Kamera. Du hörst die Stimme, bevor du das Video bezahlst.",
+        "placeholder": "Eine Begrüßung für meine Seite…",
+        "examples": {
+          "a": "Eine Begrüßung für die Seite meiner Bäckerei",
+          "b": "Was es diesen Monat in unserem Laden Neues gibt",
+          "c": "Wie man einen Termin bucht, in dreißig Sekunden"
+        },
+        "presenter": "Moderator · nur fertige",
+        "nth": "Moderator {n}",
+        "backdrop": "Hintergrund",
+        "backdrops": {
+          "shop": "Kleiner Laden",
+          "plain": "Schlicht",
+          "office": "Büro",
+          "kitchen": "Küche"
+        },
+        "ratio": "Format",
+        "quality": "Qualität und Auflösung",
+        "normal": "Standard",
+        "high": "Hoch",
+        "priceFilm": "Filmen",
+        "afterVoice": "nach der Stimme",
+        "make": "Video erstellen · {price}",
+        "filming": "Es wird gefilmt. Du kannst die Seite schließen.",
+        "making": "Wird gefilmt…",
+        "failed": "Hat nicht geklappt. Nichts wurde berechnet.",
+        "underway": "Wird gefilmt · {done} / {count}",
+        "download": "Video herunterladen",
+        "facts": "{time} in {ratio}"
+      }
     }
   },
   "module": {

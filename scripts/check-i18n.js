@@ -761,6 +761,8 @@ const LOCALE_ALLOWED = new Set([
   "el:dashboard.images.panel.credits",
   // Video and Films (2027-01-03): the same unit, beside the same numbers.
   "el:dashboard.footage.credits",
+  "el:dashboard.speech.credits",
+  "el:dashboard.speech.kind.podcast",
   "el:dashboard.footage.film.credits",
   "de:dashboard.footage.film.credits",
   // Autonomous Agents (V3). Same loanword/cognate cases as everywhere else

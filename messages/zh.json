@@ -7366,6 +7366,128 @@
           "c": "灯塔守护人发现了瓶中信"
         }
       }
+    },
+    "speech": {
+      "credits": "{count, plural, other {# 积分}}",
+      "seconds": "{count} 秒",
+      "minutes": "{count, plural, other {# 分钟}}",
+      "play": "播放",
+      "pause": "暂停",
+      "seek": "声音位置",
+      "delete": "删除",
+      "deleteConfirm": "连同所有录好的语音一起删除？",
+      "download": "下载 {format}",
+      "toEditing": "发送到 Editing",
+      "marked": "文件内已标明由 AI 制作。",
+      "new": "新建",
+      "length": "时长",
+      "file": "文件",
+      "exact": "我自己的文字，原样朗读",
+      "paid": "完成",
+      "priceOf": "配音，{time}",
+      "notYet": "还没有配音。先读一读各行，改好后按白色按钮。",
+      "unspoken": "已修改",
+      "script": "稿子 · {count, plural, other {# 行}}",
+      "lineN": "第 {n} 行",
+      "wordsOf": "第 {n} 行的文字",
+      "typeIt": "自己写",
+      "sayExactly": "要说的话，一字不差…",
+      "giveTo": "让 {name} 说",
+      "removeLine": "去掉",
+      "speak": "生成语音 · {count, plural, other {# 行}} · {price}",
+      "spoken": "配好了，按播放。",
+      "partly": "{asked} 行中配好了 {made} 行，其余没有扣费。",
+      "written": "可以读了。",
+      "changed": "已修改。",
+      "change": "要改什么？",
+      "kind": {
+        "title": "类型",
+        "voice": "旁白",
+        "podcast": "播客",
+        "other": "音乐、音效、降噪",
+        "avatar": "实拍主持人",
+        "drawn": "手绘主持人"
+      },
+      "style": {
+        "title": "风格",
+        "calm": "平静",
+        "lively": "活泼",
+        "formal": "正式"
+      },
+      "voices": {
+        "title": "声音",
+        "only": "只用现成的声音。按播放试听。",
+        "nth": "声音 {n}",
+        "hear": "试听 {name}",
+        "female": "女声",
+        "male": "男声"
+      },
+      "heading": "要说什么？",
+      "why": "说说用途，每一行都能先读再配音。",
+      "whyPodcast": "两个人聊你说的话题。每一行都能先读再配音。",
+      "whyExact": "粘贴你的文字，会一字不差地朗读，写稿不收费。",
+      "placeholder": "一段旁白，用于…",
+      "placeholderPodcast": "一期播客，关于…",
+      "paste": "粘贴要朗读的文字…",
+      "examples": {
+        "a": "给我的面包店写一段温暖简短的欢迎词",
+        "b": "春天徒步视频的开头",
+        "c": "牙科诊所的电话问候",
+        "pa": "酸面包怎么做，写给新手",
+        "pb": "今晚睡得更好的三个办法",
+        "pc": "今年我们的城市有什么变化"
+      },
+      "working": {
+        "write": "正在写…",
+        "change": "正在修改…",
+        "speak": "正在配音…",
+        "file": "正在合成… {percent}%"
+      },
+      "errors": {
+        "tooShort": "请再多说一点。",
+        "tooLong": "太长了，最多 {limit} 个字符。",
+        "credits": "积分不够。",
+        "busy": "一次太多了，请稍后再试。",
+        "notConfigured": "还没有连接声音。",
+        "refused": "提供方拒绝了它，请修改内容。",
+        "price": "现在的价格是 {count, plural, other {# 积分}}。同意的话再按一次。",
+        "voiceGone": "其中一个声音已经不可用，请另选一个。",
+        "unavailable": "提供方没有响应，没有扣费。",
+        "failed": "出了点问题，没有丢失任何内容。",
+        "offline": "没有网络，请重试。"
+      },
+      "avatar": {
+        "heading": "主持人要说什么？",
+        "why": "一位虚构的主持人对着镜头说你的话。付视频费用前可以先听声音。",
+        "placeholder": "给我的网站写一段欢迎词…",
+        "examples": {
+          "a": "给我面包店的网站写一段欢迎词",
+          "b": "本月店里的新鲜事",
+          "c": "三十秒讲清如何预约"
+        },
+        "presenter": "主持人 · 只有现成的",
+        "nth": "主持人 {n}",
+        "backdrop": "背景",
+        "backdrops": {
+          "shop": "小店",
+          "plain": "纯色",
+          "office": "办公室",
+          "kitchen": "厨房"
+        },
+        "ratio": "比例",
+        "quality": "质量和分辨率",
+        "normal": "标准",
+        "high": "高",
+        "priceFilm": "拍摄",
+        "afterVoice": "配音之后",
+        "make": "制作视频 · {price}",
+        "filming": "正在拍摄，你可以关闭页面。",
+        "making": "正在拍…",
+        "failed": "没有成功，没有扣费。",
+        "underway": "正在拍摄 · {done} / {count}",
+        "download": "下载视频",
+        "facts": "{time}，{ratio}"
+      }
     }
   },
   "module": {

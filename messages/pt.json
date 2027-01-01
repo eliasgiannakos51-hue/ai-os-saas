@@ -7366,6 +7366,128 @@
           "c": "Um faroleiro encontra uma carta numa garrafa"
         }
       }
+    },
+    "speech": {
+      "credits": "{count, plural, one {# crédito} other {# créditos}}",
+      "seconds": "{count} s",
+      "minutes": "{count, plural, one {# minuto} other {# minutos}}",
+      "play": "Reproduzir",
+      "pause": "Pausa",
+      "seek": "Ponto do som",
+      "delete": "Eliminar",
+      "deleteConfirm": "Eliminar, com tudo o que foi dito?",
+      "download": "Transferir {format}",
+      "toEditing": "Enviar para o Editing",
+      "marked": "Marcado dentro do ficheiro como feito com IA.",
+      "new": "Novo",
+      "length": "Duração",
+      "file": "Ficheiro",
+      "exact": "O meu texto, tal como está",
+      "paid": "feito",
+      "priceOf": "Para o dizer, {time}",
+      "notYet": "Ainda não foi dito. Lê as linhas, muda o que quiseres e carrega no botão branco.",
+      "unspoken": "mudou",
+      "script": "Guião · {count, plural, one {# linha} other {# linhas}}",
+      "lineN": "Linha {n}",
+      "wordsOf": "As palavras da linha {n}",
+      "typeIt": "Escreve tu",
+      "sayExactly": "O que deve dizer, palavra por palavra…",
+      "giveTo": "Dá-la a {name}",
+      "removeLine": "Tirar",
+      "speak": "Fazer a voz · {count, plural, one {# linha} other {# linhas}} · {price}",
+      "spoken": "Está dito. Carrega em reproduzir.",
+      "partly": "Foram ditas {made} de {asked} linhas. As outras não foram cobradas.",
+      "written": "Está pronto para ler.",
+      "changed": "Está mudado.",
+      "change": "O que deve mudar?",
+      "kind": {
+        "title": "Tipo",
+        "voice": "Locução",
+        "podcast": "Podcast a dois",
+        "other": "Música, efeitos, limpeza",
+        "avatar": "Apresentador filmado",
+        "drawn": "Apresentador desenhado"
+      },
+      "style": {
+        "title": "Estilo",
+        "calm": "Calmo",
+        "lively": "Animado",
+        "formal": "Sério"
+      },
+      "voices": {
+        "title": "Vozes",
+        "only": "Só vozes já feitas. Carrega em reproduzir para ouvir uma.",
+        "nth": "Voz {n}",
+        "hear": "Ouvir {name}",
+        "female": "mulher",
+        "male": "homem"
+      },
+      "heading": "O que se deve ouvir?",
+      "why": "Diz para que é e lê cada linha antes de ser dita.",
+      "whyPodcast": "Duas pessoas falam sobre o que disseres. Lês cada linha antes de ser dita.",
+      "whyExact": "Cola o teu texto. É lido exatamente como o escreveste e não pagas pela escrita.",
+      "placeholder": "Uma locução para…",
+      "placeholderPodcast": "Um podcast sobre…",
+      "paste": "Cola o texto que vai ser lido…",
+      "examples": {
+        "a": "Umas boas-vindas para a minha padaria, calorosas e curtas",
+        "b": "O início de um vídeo sobre caminhadas na primavera",
+        "c": "Uma mensagem telefónica para uma clínica dentária",
+        "pa": "Como se faz pão de massa-mãe, para principiantes",
+        "pb": "Três maneiras de dormir melhor esta noite",
+        "pc": "O que mudou na nossa cidade este ano"
+      },
+      "working": {
+        "write": "A escrever…",
+        "change": "A mudar…",
+        "speak": "A dizer…",
+        "file": "A juntar… {percent}%"
+      },
+      "errors": {
+        "tooShort": "Diz um pouco mais.",
+        "tooLong": "É demasiado longo. Até {limit} caracteres.",
+        "credits": "Os créditos não chegam para isto.",
+        "busy": "Demasiado de uma vez. Tenta daqui a pouco.",
+        "notConfigured": "Ainda não há vozes ligadas.",
+        "refused": "O fornecedor recusou-o. Muda o que diz.",
+        "price": "O preço é agora {count, plural, one {# crédito} other {# créditos}}. Carrega outra vez se concordas.",
+        "voiceGone": "Uma destas vozes já não existe. Escolhe outra.",
+        "unavailable": "O fornecedor não responde. Nada foi cobrado.",
+        "failed": "Algo correu mal. Nada se perdeu.",
+        "offline": "Sem ligação. Tenta de novo."
+      },
+      "avatar": {
+        "heading": "O que deve dizer o teu apresentador?",
+        "why": "Um apresentador inventado diz as tuas palavras para a câmara. Ouves a voz antes de pagar o vídeo.",
+        "placeholder": "Umas boas-vindas para o meu site…",
+        "examples": {
+          "a": "Umas boas-vindas para o site da minha padaria",
+          "b": "As novidades da nossa loja este mês",
+          "c": "Como marcar uma consulta, em trinta segundos"
+        },
+        "presenter": "Apresentador · só já feitos",
+        "nth": "Apresentador {n}",
+        "backdrop": "Fundo",
+        "backdrops": {
+          "shop": "Loja pequena",
+          "plain": "Liso",
+          "office": "Escritório",
+          "kitchen": "Cozinha"
+        },
+        "ratio": "Proporção",
+        "quality": "Qualidade e resolução",
+        "normal": "Média",
+        "high": "Alta",
+        "priceFilm": "Para o filmar",
+        "afterVoice": "depois da voz",
+        "make": "Fazer o vídeo · {price}",
+        "filming": "A filmar. Podes fechar a página.",
+        "making": "A filmar…",
+        "failed": "Não resultou. Nada foi cobrado.",
+        "underway": "A filmar · {done} / {count}",
+        "download": "Transferir o vídeo",
+        "facts": "{time} em {ratio}"
+      }
     }
   },
   "module": {

@@ -7366,6 +7366,128 @@
           "c": "Un gardien de phare trouve une lettre dans une bouteille"
         }
       }
+    },
+    "speech": {
+      "credits": "{count, plural, one {# crédit} other {# crédits}}",
+      "seconds": "{count} s",
+      "minutes": "{count, plural, one {# minute} other {# min}}",
+      "play": "Lire",
+      "pause": "Mettre en pause",
+      "seek": "Endroit du son",
+      "delete": "Supprimer",
+      "deleteConfirm": "Le supprimer, avec tout ce qui a été dit ?",
+      "download": "Télécharger en {format}",
+      "toEditing": "Envoyer vers Editing",
+      "marked": "Marqué comme fait par IA dans le fichier.",
+      "new": "Nouveau",
+      "length": "Durée",
+      "file": "Fichier",
+      "exact": "Mon propre texte, tel quel",
+      "paid": "fait",
+      "priceOf": "Pour le dire, {time}",
+      "notYet": "Pas encore dit. Lisez les lignes, changez ce que vous voulez, puis appuyez sur le bouton blanc.",
+      "unspoken": "changé",
+      "script": "Texte · {count, plural, one {# ligne} other {# lignes}}",
+      "lineN": "Ligne {n}",
+      "wordsOf": "Les mots de la ligne {n}",
+      "typeIt": "L’écrire vous-même",
+      "sayExactly": "Ce qui doit être dit, mot pour mot…",
+      "giveTo": "La donner à {name}",
+      "removeLine": "L’enlever",
+      "speak": "Faire la voix · {count, plural, one {# ligne} other {# lignes}} · {price}",
+      "spoken": "C’est dit. Appuyez sur lecture.",
+      "partly": "{made} lignes sur {asked} ont été dites. Les autres n’ont pas été débitées.",
+      "written": "C’est prêt à lire.",
+      "changed": "C’est changé.",
+      "change": "Que faut-il changer ?",
+      "kind": {
+        "title": "Type",
+        "voice": "Voix off",
+        "podcast": "Podcast à deux",
+        "other": "Musique, effets, nettoyage",
+        "avatar": "Présentateur filmé",
+        "drawn": "Présentateur dessiné"
+      },
+      "style": {
+        "title": "Ton",
+        "calm": "Calme",
+        "lively": "Vivant",
+        "formal": "Formel"
+      },
+      "voices": {
+        "title": "Voix",
+        "only": "Uniquement des voix toutes prêtes. Appuyez sur lecture pour en écouter une.",
+        "nth": "Voix {n}",
+        "hear": "Écouter {name}",
+        "female": "femme",
+        "male": "homme"
+      },
+      "heading": "Que faut-il entendre ?",
+      "why": "Dites à quoi cela sert, et lisez chaque ligne avant qu’elle soit dite.",
+      "whyPodcast": "Deux personnes parlent de ce que vous dites. Vous lisez chaque ligne avant qu’elle soit dite.",
+      "whyExact": "Collez votre texte. Il est lu exactement comme vous l’avez écrit, et l’écriture ne coûte rien.",
+      "placeholder": "Une voix off pour…",
+      "placeholderPodcast": "Un podcast sur…",
+      "paste": "Collez le texte à lire…",
+      "examples": {
+        "a": "Un accueil pour ma boulangerie, chaleureux et court",
+        "b": "Le début d’une vidéo sur la randonnée au printemps",
+        "c": "Un message d’accueil pour un cabinet dentaire",
+        "pa": "Comment se fait le pain au levain, pour débutants",
+        "pb": "Trois façons de mieux dormir ce soir",
+        "pc": "Ce qui a changé dans notre ville cette année"
+      },
+      "working": {
+        "write": "Écriture…",
+        "change": "Modification…",
+        "speak": "Lecture en cours…",
+        "file": "Assemblage… {percent} %"
+      },
+      "errors": {
+        "tooShort": "Dites-en un peu plus.",
+        "tooLong": "C’est trop long. Jusqu’à {limit} caractères.",
+        "credits": "Pas assez de crédits pour cela.",
+        "busy": "Trop de demandes à la fois. Réessayez dans un instant.",
+        "notConfigured": "Aucune voix n’est encore reliée.",
+        "refused": "Le fournisseur l’a refusé. Changez ce qui est dit.",
+        "price": "Le prix est maintenant de {count, plural, one {# crédit} other {# crédits}}. Appuyez de nouveau si vous êtes d’accord.",
+        "voiceGone": "L’une de ces voix n’existe plus. Choisissez-en une autre.",
+        "unavailable": "Le fournisseur ne répond pas. Rien n’a été débité.",
+        "failed": "Un problème est survenu. Rien n’a été perdu.",
+        "offline": "Pas de connexion. Réessayez."
+      },
+      "avatar": {
+        "heading": "Que doit dire votre présentateur ?",
+        "why": "Un présentateur inventé dit vos mots face caméra. Vous entendez la voix avant de payer la vidéo.",
+        "placeholder": "Un accueil pour mon site…",
+        "examples": {
+          "a": "Un accueil pour le site de ma boulangerie",
+          "b": "Les nouveautés de notre boutique ce mois-ci",
+          "c": "Comment prendre rendez-vous, en trente secondes"
+        },
+        "presenter": "Présentateur · tout prêts uniquement",
+        "nth": "Présentateur {n}",
+        "backdrop": "Arrière-plan",
+        "backdrops": {
+          "shop": "Petite boutique",
+          "plain": "Uni",
+          "office": "Bureau",
+          "kitchen": "Cuisine"
+        },
+        "ratio": "Format",
+        "quality": "Qualité et résolution",
+        "normal": "Normale",
+        "high": "Haute",
+        "priceFilm": "Pour le filmer",
+        "afterVoice": "après la voix",
+        "make": "Faire la vidéo · {price}",
+        "filming": "Tournage en cours. Vous pouvez fermer la page.",
+        "making": "En tournage…",
+        "failed": "Cela n’a pas marché. Rien n’a été débité.",
+        "underway": "En tournage · {done} / {count}",
+        "download": "Télécharger la vidéo",
+        "facts": "{time} en {ratio}"
+      }
     }
   },
   "module": {

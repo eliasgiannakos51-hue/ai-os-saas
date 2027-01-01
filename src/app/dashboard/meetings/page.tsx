@@ -19,7 +19,9 @@ import { effectiveCreditPriceEurForAccount } from "@/lib/billing/credit-formula"
 import { resolveMarginFor } from "@/lib/billing/margin-policy";
 import { estimateForAction } from "@/lib/billing/estimate";
 import { CHARS_PER_SPOKEN_MINUTE, meetingLimits } from "@/lib/meetings/meeting-limits";
+import { MeetingStage, type StageMeeting } from "@/components/meetings/meeting-stage";
 import { MeetingsWorkspace, type MeetingRow } from "@/components/meetings/meetings-workspace";
+import { readLines, readNames } from "@/lib/meetings/stage";
 import { isFeatureOn } from "@/lib/flags/flags";
 
 export function generateMetadata(): Promise<Metadata> {
@@ -79,7 +81,7 @@ export default async function MeetingsPage() {
   // screen. The two table reads go through the user's own session client,
   // so RLS decides what comes back rather than a filter this page
   // remembered to write.
-  const [packPrice, allowance, meetingsRead, actionsRead, questionsRead] = await Promise.all([
+  const [packPrice, allowance, meetingsRead, actionsRead, questionsRead, stage] = await Promise.all([
     getPurchasedPackCreditPriceEur(user.id),
     readVoiceUsage(createAdminClient(), user.id, limitMinutes),
     supabase
@@ -103,6 +105,7 @@ export default async function MeetingsPage() {
       .select("id, meeting_id, question, answer, created_at")
       .order("created_at", { ascending: false })
       .limit(300),
+    isFeatureOn("meeting-stage", user).then((on) => (on ? supabase.from("meetings").select("id, lines, speakers, told").order("created_at", { ascending: false }).limit(30) : null)),
   ]);
   const data = meetingsRead.data;
   const actions = actionsRead.data;
@@ -155,6 +158,18 @@ export default async function MeetingsPage() {
         ).map((p) => ({ id: String(p.id), name: String(p.name ?? "") })),
       }
     : null;
+
+  // THE APPROVED SCREEN (docs/design/approved/03-Meetings.png) for whoever "meeting-stage"
+  // is open to, once 20270104000000_meeting_lines.sql has run.
+  if (stage && !stage.error) {
+    const more = new Map(((stage.data ?? []) as { id: string; lines: unknown; speakers: unknown; told: unknown }[]).map((m) => [m.id, m]));
+    const rows = ((data ?? []) as MeetingRow[]).map((m): StageMeeting => ({ ...m, lines: readLines(more.get(m.id)?.lines), speakers: readNames(more.get(m.id)?.speakers), told: more.get(m.id)?.told === true }));
+    return (
+      <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
+        <MeetingStage limits={meetingLimits()} price={price} meetings={rows} keptActions={actions ?? []} questions={questions ?? []} projects={goals?.projects ?? null} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">

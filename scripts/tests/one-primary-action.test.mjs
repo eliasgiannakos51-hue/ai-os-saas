@@ -496,7 +496,9 @@ const BASELINE = {
   // the only one on the page that writes a row somebody reads tomorrow.
   // Transcribe is an outline control on purpose; see the comment at that
   // button in components/meetings/meetings-workspace.tsx.
-  "dashboard/meetings/page.tsx": 1,
+  // TWO since 2027-01-01, and never on one screen: that one, or, for whoever
+  // the switch "meeting-stage" is open to, the send of the shell's field.
+  "dashboard/meetings/page.tsx": 2,
   // ZERO. /memory's one filled control was the paywall's "view plans",
   // and the paywall is a declared replacement surface measured below —
   // the page itself draws none. Nothing was demoted here; the number is

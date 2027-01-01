@@ -225,6 +225,7 @@ console.log("\n== 5. the summary is in the meeting's language ==");
 // ---------------------------------------------------------------------
 {
   const an = await loadTs(ANALYSIS);
+  check("a listener that says \"ell\" means the \"el\" of everything else", an.normaliseLanguage("ell") === "el" && an.normaliseLanguage("eng") === "en" && an.normaliseLanguage("Greek") === "el" && an.normaliseLanguage("zzzz") === null, [an.normaliseLanguage("ell"), an.normaliseLanguage("Greek"), an.normaliseLanguage("zzzz")]);
   const greek = an.systemPrompt(an.languageNameFor("el"));
   check("the prompt names the language the meeting was in", /Greek/.test(greek), greek.slice(0, 120));
   check("...in capitals, as the instruction rather than as context", /GREEK/.test(greek));
@@ -468,7 +469,7 @@ console.log("\n== 9. click a transcript line, the audio seeks (Κομμάτι 5)
     "the per-line times are computed from the provider's own reply, not re-derived from the merged text",
     /diarizedTranscriptLines\(result\.segments/.test(t)
   );
-  const linesInResponses = [...t.matchAll(/lines:\s*transcriptLines/g)].length;
+  const linesInResponses = [...t.matchAll(/lines:\s*heard\?\.lines \?\? transcriptLines/g)].length;
   check("the per-line times are returned on BOTH outcomes — saved, and the unsaved fallback", linesInResponses === 2, String(linesInResponses));
 
   // THE SCREEN. A line is a click target ONLY while this meeting still

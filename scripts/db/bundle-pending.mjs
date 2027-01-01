@@ -49,6 +49,7 @@ const PROOF = {
   // the privilege name is an error on Postgres 15/16, where this file does nothing.
   "20261226000000_revoke_maintain.sql": "current_setting('server_version_num')::int < 170000 or not exists (select 1 from information_schema.table_privileges where table_schema = 'public' and privilege_type = 'MAINTAIN' and grantee in ('anon', 'authenticated'))",
   "20261224000000_open_memory_import.sql": "(select audience from public.feature_flags where key = 'memory-import') = 'everyone'",
+  "20270104000000_meeting_lines.sql": "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'meetings' and column_name = 'lines')",
   "20270103000000_footage.sql": "to_regclass('public.footage_takes') is not null",
   "20270102030000_user_translations.sql": "to_regclass('public.user_translations') is not null",
   "20270102020000_code_project.sql": "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'code_sessions' and column_name = 'files')",

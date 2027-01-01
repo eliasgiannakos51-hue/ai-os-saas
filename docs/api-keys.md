@@ -56,7 +56,7 @@ does nothing.
 
 | Provider | Env var | What it enables | What goes silent without it | Cost shape | Free tier | URL | Priority |
 |---|---|---|---|---|---|---|---|
-| **ElevenLabs** | `ELEVENLABS_API_KEY` | Text-to-speech. Reading an agent run or a chat reply aloud; the hands-free loop; since 2027-01-04 the voice-overs and podcasts of Audio (`audio-stage`) and what the presenters of Avatars say (`avatar-stage`, `src/lib/footage/voices.ts`) | The speaker button is **not rendered** and hands-free cannot start; Audio and Avatars show the screen they had before | per character | yes | elevenlabs.io/app/settings/api-keys | V5 |
+| **ElevenLabs** | `ELEVENLABS_API_KEY` | Text-to-speech. Reading an agent run or a chat reply aloud; the hands-free loop; since 2027-01-04 the voice-overs and podcasts of Audio (`audio-stage`) and what the presenters of Avatars say (`avatar-stage`, `src/lib/footage/voices.ts`). And speech-to-text with Scribe (`src/lib/editing/cut-listen.ts`): the subtitles of Editing (`edit-stage`) and the recordings of Meetings (`meeting-stage`, `src/lib/meetings/hear.ts`) | The speaker button is **not rendered** and hands-free cannot start; Audio, Avatars and the listening of Meetings are as they were before, and Editing offers no subtitles | per character | yes | elevenlabs.io/app/settings/api-keys | V5 |
 | **Unsplash** | `UNSPLASH_ACCESS_KEY` | Real photographs in generated websites | Photo placeholders are **removed** — a site with fewer but relevant images rather than random ones | free with attribution; rate-limited per hour | yes | unsplash.com/oauth/applications | V5 |
 
 `UNSPLASH_REQUESTS_PER_GENERATION` caps how many photos one generation may

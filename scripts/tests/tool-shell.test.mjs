@@ -185,7 +185,9 @@ for (const f of users) {
     // its plain list in the single case the projects could not be read.
     // And Coding, while "coding-stage" is on trial: the screen of before is
     // what the switch goes back to (2027-01-02). It leaves with the switch.
-    const keepsFallback = component === "FlowShell" || (component === "CodingStage" && /if \(await isFeatureOn\("coding-stage", user\)\) \{/.test(src));
+    const keepsFallback = component === "FlowShell" || (component === "CodingStage" && /if \(await isFeatureOn\("coding-stage", user\)\) \{/.test(src))
+      // And Meetings, while "meeting-stage" is (2027-01-01), for the same reason.
+      || (component === "MeetingStage" && /isFeatureOn\("meeting-stage", user\)/.test(src));
     check(`${p}: draws it inside the full-height wrapper${keepsFallback ? "" : ", with no old body behind it"}`,
       drawn >= 0 && (wrapper >= 0 || wrapperIndented >= 0) && (keepsFallback || !/-workspace"/.test(src.replace(/import type [^;]*;/g, ""))));
   }

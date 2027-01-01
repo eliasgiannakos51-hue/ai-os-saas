@@ -91,7 +91,9 @@ export default function PrivacyPage() {
           <li>
             <span className="text-foreground/90">ElevenLabs</span> — only if
             you ask for text to be read aloud, or make a voice in the Audio or
-            Avatars tool: receives that text.
+            Avatars tool: receives that text. If you ask for subtitles in Edit,
+            or add a meeting recording, it receives that sound, to write down
+            what is said.
           </li>
           <li>
             <span className="text-foreground/90">Stripe</span> — payments.

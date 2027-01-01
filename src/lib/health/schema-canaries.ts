@@ -891,4 +891,11 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     migration: "20270103000000_footage.sql",
     breaks: "Video and Films stay as they were before the approved screens: the pages ask for the table first",
   },
+  {
+    kind: "column",
+    table: "meetings",
+    column: "lines",
+    migration: "20270104000000_meeting_lines.sql",
+    breaks: "Meetings stays as it was before the approved screen: the page asks for the column first, and a meeting is kept as text without its seconds",
+  },
 ];

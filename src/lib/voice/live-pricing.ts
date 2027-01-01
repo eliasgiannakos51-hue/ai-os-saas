@@ -29,6 +29,8 @@ export const LIVE_MODEL = "gpt-realtime-2.1-mini";
 /** What transcribes the person's side, so the conversation can be kept
  *  as text. Billed by the provider on top of the realtime model. */
 export const LIVE_TRANSCRIBE_MODEL = "gpt-4o-mini-transcribe";
+/** Asked when that one is refused: OpenAI removes it on 2027-02-26 and names this in its place. */
+export const LIVE_TRANSCRIBE_NEXT = "gpt-live-transcribe";
 
 /** One of the provider's own stock voices. Never a cloned one: FS1's
  *  «ΔΕΝ ΚΑΝΕΙ» is «ποτέ αντίγραφο φωνής πραγματικού ανθρώπου», and the

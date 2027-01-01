@@ -2,6 +2,7 @@ import "server-only";
 import Anthropic from "@anthropic-ai/sdk";
 import type { AdapterCall, AdapterResponse, AiToolCall } from "@/lib/ai/providers/types";
 import { citationsFromAnthropicContent } from "@/lib/ai/providers/citations";
+import { talker } from "@/lib/ai/next/talker";
 
 /**
  * ANTHROPIC, through the SDK this app already depends on.
@@ -24,7 +25,7 @@ export const STREAM_ABOVE_TOKENS = 16_000;
 
 export async function callAnthropic(call: AdapterCall): Promise<AdapterResponse> {
   const { request } = call;
-  const client = new Anthropic({ apiKey: call.apiKey });
+  const client = talker(new Anthropic({ apiKey: call.apiKey }), call.newer === true);
 
   // LONG ANSWERS STREAM (2026-12-14). The SDK refuses a non-streamed
   // request whose max_tokens could take over ten minutes (above 21,333):

@@ -88,6 +88,14 @@ export const MODEL_PRICING_USD: Record<string, ModelPricing> = {
   // charging at the permanent $3/$15 list price is the safe direction, and
   // the intro window expires on its own.
   "claude-sonnet-5": tier(3, 15),
+  // The ones that come next (lib/ai/next/next-models.ts), read on 2027-01-01. What is read from
+  // their cache costs half of what tier() says, so a long conversation is counted a little dear.
+  "claude-sonnet-5-5": tier(2, 10),
+  "claude-sonnet-5-6": tier(2, 10),
+  "claude-opus-5-5": tier(4, 20),
+  "claude-opus-5-6": tier(4, 20),
+  // For a prompt of up to a hundred thousand tokens: see LONG_PROMPT.
+  "claude-haiku-5-5": tier(0.1, 0.5),
   // Opus tier — $5 / $25 per MTok.
   "claude-opus-4-5": tier(5, 25),
   "claude-opus-4-6": tier(5, 25),
@@ -268,8 +276,11 @@ function n(value: number | null | undefined): number {
  * the stored margin, computed from the same understated cost, still reads
  * a healthy 4x.
  */
+/** A model whose whole request costs more once its prompt, cache and all, is longer than this. */
+export const LONG_PROMPT: Record<string, { above: number; times: number }> = { "claude-haiku-5-5": { above: 100_000, times: 5 } };
+
 export function priceUsage(usage: AnthropicUsageLike | null | undefined, model?: string): UsageBreakdown {
-  const p = pricingForModel(model);
+  const p = pricingForModel(model), long = model ? LONG_PROMPT[normalizeModelId(model)] : undefined;
   const inputTokens = n(usage?.input_tokens);
   const outputTokens = n(usage?.output_tokens);
   const cacheReadTokens = n(usage?.cache_read_input_tokens);
@@ -293,12 +304,13 @@ export function priceUsage(usage: AnthropicUsageLike | null | undefined, model?:
   // omits the breakdown still prices every token it charged us for.
   const cacheWriteTokens = cacheWriteTotal - cacheWrite1hTokens;
 
+  const times = long && inputTokens + cacheReadTokens + cacheWriteTotal > long.above ? long.times : 1;
   const usdCost =
-    (inputTokens / 1_000_000) * p.inputPerMTok +
-    (outputTokens / 1_000_000) * p.outputPerMTok +
-    (cacheWriteTokens / 1_000_000) * p.cacheWritePerMTok +
-    (cacheWrite1hTokens / 1_000_000) * p.cacheWrite1hPerMTok +
-    (cacheReadTokens / 1_000_000) * p.cacheReadPerMTok +
+    (times * inputTokens / 1_000_000) * p.inputPerMTok +
+    (times * outputTokens / 1_000_000) * p.outputPerMTok +
+    (times * cacheWriteTokens / 1_000_000) * p.cacheWritePerMTok +
+    (times * cacheWrite1hTokens / 1_000_000) * p.cacheWrite1hPerMTok +
+    (times * cacheReadTokens / 1_000_000) * p.cacheReadPerMTok +
     webSearches * WEB_SEARCH_USD_PER_QUERY +
     webFetches * WEB_FETCH_USD_PER_REQUEST;
 

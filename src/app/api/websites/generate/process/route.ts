@@ -18,6 +18,7 @@ import { hasActiveBetaBypass } from "@/lib/beta";
 import { checkBypassCeiling } from "@/lib/billing/bypass-ceiling";
 import { resolveEffectivePlan, getPurchasedPackCreditPriceEur } from "@/lib/billing/credits";
 import { effectiveCreditPriceEurForAccount } from "@/lib/billing/credit-formula";
+import { speakingFor } from "@/lib/ai/next/talker";
 import { CostAccumulator } from "@/lib/billing/cost-accumulator";
 import { estimateForAction } from "@/lib/billing/estimate";
 import { loadWorkspaceContext, renderWorkspaceContext } from "@/lib/ai/workspace-context";
@@ -559,7 +560,7 @@ export async function POST(request: Request) {
       if (brand && (brand.used.name !== null || brand.used.colours.length > 0)) {
         notes.push({ kind: "fromMemory", name: brand.used.name, colours: brand.used.colours });
       }
-      htmlContent = await generateWebsiteHtml(
+      htmlContent = await speakingFor(user.id, () => generateWebsiteHtml(
         apiKey,
         `${description}${brand?.brief ?? ""}`,
         referenceImages,
@@ -571,7 +572,7 @@ export async function POST(request: Request) {
         (cap, started) => notes.push({ kind: "pageCap", cap, started }),
         memoryBlock,
         businessContext
-      );
+      ));
       clearInterval(stopPoll);
       // Real-photo placeholder resolution (Unsplash; unresolved
       // placeholders are removed, never substituted with random images) —

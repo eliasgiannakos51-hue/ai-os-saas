@@ -19,8 +19,10 @@ const ITS_HISTORY = ["src/lib/ai/model-retirements.ts", "src/lib/billing/model-p
 
 const gone = R.MODEL_RETIREMENTS.filter((r) => r.gone), sources = walk("src").filter((f) => !ITS_HISTORY.includes(f)).map((f) => [f, readFileSync(f, "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "")]);
 check(`the whole of src is read (${sources.length} files), for ${gone.length} models that are gone`, sources.length > 1500 && gone.length >= 8);
-const asked = gone.flatMap((r) => sources.filter(([, s]) => s.includes(`"${r.model}"`)).map(([f]) => `${r.model} in ${f}`));
+const asked = gone.filter((r) => !r.until).flatMap((r) => sources.filter(([, s]) => s.includes(`"${r.model}"`)).map(([f]) => `${r.model} in ${f}`));
 check("none of them is asked for", asked.length === 0, asked);
+const until = gone.filter((r) => r.until), voices = readFileSync("src/lib/voice/voice-providers.ts", "utf8"), live = readFileSync("src/lib/voice/live-provider.ts", "utf8");
+check(`the ${until.length} that are asked for until their day have something after it`, until.length === 3 && until.every((r) => r.until.length > 40 && sources.some(([, s]) => s.includes(`"${r.instead}"`))) && /if \(params\.diarize && \(response\.status === 400 \|\| response\.status === 404\)\)[\s\S]{0,420}transcribeAudio\(\{ \.\.\.params, diarize: false \}\)/.test(voices) && /response = await ask\(LIVE_TRANSCRIBE_NEXT\)/.test(live));
 check("none is a row that the router may choose", gone.every((r) => C.AI_CATALOG.every((m) => m.id !== r.model)));
 const ids = new Set(C.AI_CATALOG.map((m) => m.id)), routed = Object.values(table.tiers).flatMap((t) => [t.primary, t.fallback]);
 check("every model of the router's table is in the catalog", routed.length === 8 && routed.every((id) => ids.has(id)), routed);

@@ -178,8 +178,8 @@ check("the session names the model the price is for, from the one constant", /mo
 check("the voice is a stock one by name — never an object with an id", /output: \{ voice: LIVE_VOICE \}/.test(provider) && typeof live.LIVE_VOICE === "string" && !/voice:\s*\{\s*id/.test(provider));
 check("no press to talk: the provider answers when a turn ends", /create_response: true/.test(provider));
 check("speaking over the answer stops it", /interrupt_response: true/.test(provider));
-check("the person's side is transcribed, so the conversation can be kept", /transcription: \{\s*model: LIVE_TRANSCRIBE_MODEL/.test(provider));
-check("the offer goes to the provider with the server's key, as a form with the session", /form\.set\("sdp", params\.offerSdp\)/.test(provider) && /form\.set\("session", JSON\.stringify\(liveSessionConfig\(params\)\)\)/.test(provider) && /Authorization: `Bearer \$\{apiKey\}`/.test(provider));
+check("the person's side is transcribed, so the conversation can be kept", /transcription: \{\s*model: params\.hears \?\? LIVE_TRANSCRIBE_MODEL/.test(provider));
+check("the offer goes to the provider with the server's key, as a form with the session", /form\.set\("sdp", params\.offerSdp\)/.test(provider) && /form\.set\("session", JSON\.stringify\(liveSessionConfig\(\{ \.\.\.params, hears \}\)\)\)/.test(provider) && /Authorization: `Bearer \$\{apiKey\}`/.test(provider));
 check("a call that comes back with no id is refused, not handed on", at(provider, "if (!callId) {") < at(provider, "return { ok: true, answerSdp, callId };") && /if \(!callId\) \{[\s\S]{0,400}?return \{ ok: false/.test(provider));
 check("a hang-up that finds no such call counts as ended", /response\.ok \|\| response\.status === 404/.test(provider));
 check("both calls move with OPENAI_BASE_URL", (provider.match(/\$\{openAiBase\(\)\}\/realtime\/calls/g) ?? []).length === 2);

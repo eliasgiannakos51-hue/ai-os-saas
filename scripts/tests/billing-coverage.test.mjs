@@ -68,6 +68,7 @@ const M = config.marginMultiplier;
 // Adding a call without adding it here fails the build.
 // ---------------------------------------------------------------------
 const DECLARED = {
+  "src/lib/ai/next/talker.ts": { calls: 6, billing: "settled", note: "the newer model first and today's after it (2027-01-01): it hands back the SDK's own Message, and whoever asked records its usage under the model that answered, as before" },
   "src/lib/website-builder.ts": { calls: 4, billing: "settled", note: "generate/edit stream + classifier + patch, all via CostAccumulator" },
   // SETTLED WHETHER OR NOT IT FOUND ANYTHING, which is the unusual part
   // and the reason it is worth a note. The call happened and the tokens

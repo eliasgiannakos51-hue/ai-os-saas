@@ -1,7 +1,7 @@
 import "server-only";
 import { logApiError } from "@/lib/log-error";
 import { openAiBase, type VoiceFailure } from "@/lib/voice/voice-providers";
-import { LIVE_MODEL, LIVE_TRANSCRIBE_MODEL, LIVE_VOICE } from "@/lib/voice/live-pricing";
+import { LIVE_MODEL, LIVE_TRANSCRIBE_MODEL, LIVE_TRANSCRIBE_NEXT, LIVE_VOICE } from "@/lib/voice/live-pricing";
 
 /**
  * THE LIVE CALL, FROM THE SERVER'S SIDE (FS1).
@@ -36,7 +36,7 @@ export function liveConfigured(): boolean {
 
 /** The session the call is opened with. Exported so the gate can read
  *  exactly what is sent rather than a description of it. */
-export function liveSessionConfig(params: { instructions: string; language?: string }) {
+export function liveSessionConfig(params: { instructions: string; language?: string; hears?: string }) {
   return {
     type: "realtime",
     model: LIVE_MODEL,
@@ -46,7 +46,7 @@ export function liveSessionConfig(params: { instructions: string; language?: str
       input: {
         // The person's side as text, so the conversation can be kept.
         transcription: {
-          model: LIVE_TRANSCRIBE_MODEL,
+          model: params.hears ?? LIVE_TRANSCRIBE_MODEL,
           ...(params.language ? { language: params.language } : {}),
         },
         // NO PRESS TO TALK, AND SPEAKING OVER IT STOPS IT. The provider
@@ -92,15 +92,18 @@ export async function openLiveCall(params: {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), CALL_TIMEOUT_MS);
   try {
-    const form = new FormData();
-    form.set("sdp", params.offerSdp);
-    form.set("session", JSON.stringify(liveSessionConfig(params)));
-    const response = await fetch(`${openAiBase()}/realtime/calls`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${apiKey}` },
-      body: form,
-      signal: controller.signal,
-    });
+    const ask = (hears: string) => {
+      const form = new FormData();
+      form.set("sdp", params.offerSdp);
+      form.set("session", JSON.stringify(liveSessionConfig({ ...params, hears })));
+      return fetch(`${openAiBase()}/realtime/calls`, { method: "POST", headers: { Authorization: `Bearer ${apiKey}` }, body: form, signal: controller.signal });
+    };
+    let response = await ask(LIVE_TRANSCRIBE_MODEL);
+    // A session refused as a request, once what writes the person's words down is gone: the one that took its place.
+    if (response.status === 400 || response.status === 404) {
+      logApiError("voice:live:open", new Error(`${LIVE_TRANSCRIBE_MODEL} refused (${response.status} ${(await response.text().catch(() => "")).slice(0, 300)}); asking ${LIVE_TRANSCRIBE_NEXT}`));
+      response = await ask(LIVE_TRANSCRIBE_NEXT);
+    }
     if (!response.ok) {
       const body = await response.text().catch(() => "");
       logApiError("voice:live:open", new Error(`${response.status} ${body.slice(0, 300)}`));

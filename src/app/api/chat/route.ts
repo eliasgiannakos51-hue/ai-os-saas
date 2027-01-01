@@ -57,6 +57,8 @@ import {
 import { loadLegacyEntitlements } from "@/lib/billing/legacy-entitlements";
 import type { PlanSlug } from "@/lib/billing/plans";
 import { CHAT_MODEL } from "@/lib/ai-models";
+import { talker } from "@/lib/ai/next/talker";
+import { usesNext } from "@/lib/ai/next/uses-next";
 import { buildCachedSystem, buildCachedMessages } from "@/lib/ai/cached-system";
 import { readWorkMode, workModeInstruction, type WorkMode } from "@/lib/chat/work-modes";
 import { assistantVoiceInstruction, readAssistantVoice, type AssistantVoice } from "@/lib/chat/assistant-voice";
@@ -1084,7 +1086,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const anthropic = new Anthropic({ apiKey });
+    const anthropic = talker(new Anthropic({ apiKey }), await usesNext(user.id));
     const finalConversationId = conversationId;
 
     // THE STOP BUTTON — V4.6. The reader pressing ✕ aborts their fetch;

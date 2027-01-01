@@ -30,6 +30,7 @@ import {
   resolveEffectivePlanSlug,
   getPurchasedPackCreditPriceEur,
 } from "@/lib/billing/credits";
+import { speakingFor } from "@/lib/ai/next/talker";
 import { CostAccumulator } from "@/lib/billing/cost-accumulator";
 import { estimateForAction } from "@/lib/billing/estimate";
 import { resolvePricingConfig } from "@/lib/billing/pricing-config";
@@ -372,14 +373,14 @@ export async function POST(request: Request) {
     const photoSource = parsePhotoSource(website.description ?? "");
     try {
       void recordAiCallForDailySpend(estimate.estimatedCredits);
-      const editResult = await editWebsiteHtml(
+      const editResult = await speakingFor(user.id, () => editWebsiteHtml(
         apiKey,
         section === null ? sourceHtml : (markBoxForEdit(sourceHtml, section) ?? sourceHtml),
         section === null ? changeRequest : scopeChangeToBox(changeRequest),
         referenceImages,
         formEndpointUrl,
         costs
-      );
+      ));
       updatedHtml = editResult.html;
       if (section !== null) {
         // The rest of the page is the STORED page, whatever the model

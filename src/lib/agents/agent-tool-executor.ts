@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { logApiError } from "@/lib/log-error";
+import { speakingFor } from "@/lib/ai/next/talker";
 import { CostAccumulator } from "@/lib/billing/cost-accumulator";
 import { AGENT_TOOLS, type ToolInvocation, type AgentTool } from "./agent-tools";
 import { classifySpending, type SpendingTier } from "./agent-spending-tiers";
@@ -414,7 +415,7 @@ async function runToolImplementation(
         const { generateWebsiteHtml, classifyWebsiteDescription } = await import("@/lib/website-builder");
         const { websiteNameFrom } = await import("@/lib/website-name");
         const costsAcc = costs ?? new CostAccumulator();
-        const classification = await classifyWebsiteDescription(apiKey, description, costsAcc);
+        const classification = await speakingFor(userId, () => classifyWebsiteDescription(apiKey, description, costsAcc));
         if (!classification.isWebsiteRequest) return `The description was not recognized as a website request: ${("message" in classification ? classification.message : "unclear description")}`;
         const name = websiteNameFrom(description);
         const admin = createAdminClient();
@@ -423,7 +424,7 @@ async function runToolImplementation(
           status: "generating",
         }).select("id").single();
         if (!row) return "Error: could not create website record.";
-        const html = await generateWebsiteHtml(apiKey, description, /* referenceImages */ undefined, /* onDelta */ undefined, /* formEndpointUrl */ undefined, costsAcc);
+        const html = await speakingFor(userId, () => generateWebsiteHtml(apiKey, description, /* referenceImages */ undefined, /* onDelta */ undefined, /* formEndpointUrl */ undefined, costsAcc));
         if (!html) {
           await admin.from("user_websites").update({ status: "failed" }).eq("id", row.id);
           return "Website generation failed: no HTML produced.";

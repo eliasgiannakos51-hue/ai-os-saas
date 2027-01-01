@@ -213,6 +213,13 @@ export async function transcribeAudio(params: {
       model = VOICE_MODELS.transcribeOld;
       response = await ask(model);
     }
+    // THE ONE THAT TELLS SPEAKERS APART IS GONE (OpenAI removes it on 2027-02-26 and names no other
+    // that does): the meeting is written down without who said what, instead of not at all.
+    if (params.diarize && (response.status === 400 || response.status === 404)) {
+      logApiError("voice:transcribe", new Error(`${model} refused (${response.status} ${(await response.text().catch(() => "")).slice(0, 300)}); writing without speakers`));
+      const plain = await transcribeAudio({ ...params, diarize: false });
+      return plain.ok ? { ...plain, segments: [] } : plain;
+    }
 
     if (!response.ok) {
       const body = await response.text().catch(() => "");

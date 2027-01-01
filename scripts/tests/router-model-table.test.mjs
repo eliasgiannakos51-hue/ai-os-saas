@@ -86,8 +86,10 @@ refuse("a quality score without its date", { ...DEFAULT, overrides: { "code:simp
 console.log("\n== 4. EVERY MODEL THE APP NAMES IS IN THE CATALOG ==");
 // =====================================================================
 // The files that LIST models rather than use them: the price list, the
-// cache minimums, the days they close, and the catalog itself.
-const LISTS = new Set(["src/lib/billing/model-pricing.ts", "src/lib/ai/cached-system.ts", "src/lib/ai/providers/catalog.ts", "src/lib/ai/model-retirements.ts"]);
+// cache minimums, the days they close, which model follows which (the
+// router still names the one before; `next-models.test.mjs` holds the row),
+// and the catalog itself.
+const LISTS = new Set(["src/lib/billing/model-pricing.ts", "src/lib/ai/cached-system.ts", "src/lib/ai/providers/catalog.ts", "src/lib/ai/model-retirements.ts", "src/lib/ai/next/next-models.ts"]);
 function walk(dir, out = []) {
   for (const name of readdirSync(dir)) {
     const p = path.join(dir, name);

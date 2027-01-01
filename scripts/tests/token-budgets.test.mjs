@@ -381,6 +381,9 @@ CLASSIFIED.routedUnmarked = [
 //                 be invisible to modelText because the caller never asked
 //                 for that ceiling. Checked below.
 CLASSIFIED.passthrough = [
+  // 2027-01-01: the caller's own ceiling, with room added for the thinking the
+  // next models always do. It chooses nothing of its own.
+  "src/lib/ai/next/next-models.ts",
   "src/lib/ai/providers/adapters/anthropic.ts",
   "src/lib/ai/providers/adapters/groq.ts",
   // Same shape as groq.ts (agent/mistral, 2026-11-07): an OpenAI-compatible
@@ -408,6 +411,12 @@ CLASSIFIED.passthrough = [
   // passthrough.
   const FORWARDS = /(?:max_tokens|maxTokens)\s*:\s*[a-z][A-Za-z.]*\.?(?:maxTokens|outputTokens)/;
   const DECLARES_ONLY = /maxTokens\s*:\s*number\s*;/;
+  // 2027-01-01: the next models think before they answer and count it in the
+  // same ceiling, so next-models.ts GROWS the caller's: `answer` is the
+  // caller's times the longer tokens, and every ceiling there starts from it.
+  const GROWS = /answer = Math\.ceil\(p\.max_tokens \* MORE_TOKENS\)/, FROM_IT = /max_tokens: Math\.min\(MOST_OUTPUT, answer/g;
+  const grows = (src) => GROWS.test(src) && (src.match(FROM_IT) ?? []).length === (src.match(/max_tokens: (?!number)/g) ?? []).length;
+  ok("a grown ceiling is recognised, and one beside it that is not grown is refused", grows("answer = Math.ceil(p.max_tokens * MORE_TOKENS); max_tokens: Math.min(MOST_OUTPUT, answer)") && !grows("answer = Math.ceil(p.max_tokens * MORE_TOKENS); max_tokens: Math.min(MOST_OUTPUT, answer); max_tokens: room"));
   ok("the forwarding shape is recognised", FORWARDS.test("max_tokens: request.maxTokens"));
   ok("...and the batch builder's", FORWARDS.test("maxTokens: spec.outputTokens"));
   ok("...and a hardcoded ceiling is not forwarding", !FORWARDS.test("max_tokens: 4096"));
@@ -415,7 +424,7 @@ CLASSIFIED.passthrough = [
   ok("...and a value is not a declaration", !DECLARES_ONLY.test("maxTokens: 4096,"));
   const forwards = CLASSIFIED.passthrough.filter((f) => {
     const src = strip(readFileSync(f, "utf8"));
-    return FORWARDS.test(src) || DECLARES_ONLY.test(src);
+    return FORWARDS.test(src) || DECLARES_ONLY.test(src) || grows(src);
   });
   ok(
     `every passthrough forwards the caller's ceiling or only declares it (${forwards.length}/${CLASSIFIED.passthrough.length})`,

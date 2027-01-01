@@ -20,6 +20,7 @@ import {
   getPurchasedPackCreditPriceEur,
 } from "@/lib/billing/credits";
 import { effectiveCreditPriceEurForAccount } from "@/lib/billing/credit-formula";
+import { speakingFor } from "@/lib/ai/next/talker";
 import { CostAccumulator } from "@/lib/billing/cost-accumulator";
 import { settleReservation } from "@/lib/billing/reservations";
 import { checkNeedsClarification, clarificationMetadata } from "@/lib/clarification";
@@ -385,7 +386,7 @@ export async function POST(request: Request) {
     // lib/website-builder.ts).
     try {
       void recordAiCallForDailySpend(1);
-      const classification = await classifyWebsiteDescription(apiKey, description, costs);
+      const classification = await speakingFor(user.id, () => classifyWebsiteDescription(apiKey, description, costs));
       if (!classification.isWebsiteRequest) {
         // Same reasoning as the clarification branch: the call ran and
         // cost money, so it is settled even though nothing gets generated.

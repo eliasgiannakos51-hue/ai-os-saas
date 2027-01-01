@@ -379,6 +379,8 @@ export type AdapterCall = {
   model: string;
   request: AiRequest;
   signal: AbortSignal;
+  /** The newer model first, and this one when it does not answer (lib/ai/next/talker.ts). Anthropic's alone. */
+  newer?: boolean;
 };
 
 export type AdapterResponse = {

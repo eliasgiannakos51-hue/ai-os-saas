@@ -62,7 +62,8 @@ const layout = stripComments(readFileSync("src/app/dashboard/layout.tsx", "utf8"
 check("every dashboard page mounts it", /<MobileTabBar \/>/.test(layout));
 check("...and the page body leaves its height free below md", /<main id="main-content" className="flex-1 pb-16 md:pb-0">/.test(layout));
 const chat = stripComments(readFileSync("src/app/dashboard/chat/page.tsx", "utf8"));
-check("the conversation, which fills the screen, keeps its field above the bar", /h-\[calc\(100dvh-8rem\)\] md:h-\[calc\(100vh-4rem\)\]/.test(chat));
+const full = [...chat.matchAll(/className="((?:min-)?h-\[calc\([^"]*)"/g)].map((m) => m[1]);
+check("the conversation, which fills the screen, keeps its field above the bar", full.length >= 2 && full.every((c) => c === "h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]"), full);
 const home = stripComments(readFileSync("src/app/dashboard/overview/page.tsx", "utf8"));
 check("...and Home's block is centred in the space that is left", /min-h-\[calc\(100dvh-8rem\)\][^"]*md:min-h-\[calc\(100vh-4rem\)\]/.test(home));
 

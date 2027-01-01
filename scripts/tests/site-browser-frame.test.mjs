@@ -76,7 +76,7 @@ check("that shared class is declared exactly once in globals.css", (css.match(/^
 console.log("\n== 5. Motion is a SHARED component, not inline/copied code (Apps directive, 2026-10-30) ==");
 check("Site imports the shared MotionButton and its list, does not re-declare them", /import \{ MotionButton, MotionList \} from "@\/components\/shell\/motion-button"/.test(shell));
 check("...and renders the button in the same actions bar as the viewport toggle", /\{!editor && viewportGroup\}[\s\S]{0,600}<MotionButton \/>/.test(shell));
-check("...and in the editor layout (ED2), the same list in «More», one press away", /id: "motion", label: tShell\("motion\.button"\),[^}]*panel: <MotionList \/>/.test(shell));
+check("...and in the editor layout (ED2), the same list in «More», one press away", /id: "motion", label: tShell\("motion\.button"\),[^}]*panel: stage \? <MotionList value=\{movesNow\}[\s\S]{0,360}\/> : <MotionList \/>/.test(shell));
 check("no Motion state/markup is left inline in website-shell.tsx (fully extracted)", !/motionOpen|motionPreview|MOTION_STYLES/.test(shell));
 
 console.log("\n== 6. the Motion button and list themselves — the owner's stop-gate, in the shared file ==");

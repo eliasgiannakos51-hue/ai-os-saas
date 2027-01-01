@@ -1976,7 +1976,34 @@
           "ownPhoto": "My photo"
         }
       },
-      "shortPlaceholder": "Describe the website you want…"
+      "shortPlaceholder": "Describe the website you want…",
+      "stage": {
+        "preview": "Preview link",
+        "previewNote": "Anyone with this link sees the site as you work on it, until {day}. It is not published and no search engine shows it.",
+        "previewFailed": "The link could not be made. Try again.",
+        "noPreview": "Preview links are not set up yet.",
+        "moves": "The whole site moves now. Undo takes it back.",
+        "partMoves": "“{name}” moves now. Undo takes it back.",
+        "still": "Nothing moves any more.",
+        "moveFailed": "That did not work. The site is as it was.",
+        "moveAll": "How the whole site moves",
+        "movePart": "How “{name}” moves",
+        "looking": "Looking it over on a phone and on a computer…",
+        "fine": "Looked over on a phone and on a computer: all good.",
+        "foundTitle": "{count, plural, one {One thing to look at} other {# things to look at}} before you publish",
+        "found": {
+          "sideways": "Something is wider than the screen: “{what}”.",
+          "contrast": "{count, plural, one {# text is} other {# texts are}} hard to read on the background: “{what}”.",
+          "pictures": "{count, plural, one {# picture does} other {# pictures do}} not load: “{what}”.",
+          "links": "{count, plural, one {# link goes} other {# links go}} nowhere: “{what}”.",
+          "errors": "The page’s own code stops with an error.",
+          "heavy": "It weighs {size} MB, which is slow on a phone."
+        },
+        "onPhone": "On a phone.",
+        "onComputer": "On a computer.",
+        "fix": "Put them right",
+        "fixing": "Put right what the look-over found."
+      }
     },
     "marketplace": {
       "title": "Ready-made helpers",

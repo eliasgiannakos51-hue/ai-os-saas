@@ -1976,7 +1976,34 @@
           "ownPhoto": "Ma photo"
         }
       },
-      "shortPlaceholder": "Décris le site que tu veux…"
+      "shortPlaceholder": "Décris le site que tu veux…",
+      "stage": {
+        "preview": "Lien d’aperçu",
+        "previewNote": "Toute personne ayant ce lien voit le site tel que vous y travaillez, jusqu’au {day}. Il n’est pas publié et aucun moteur de recherche ne le montre.",
+        "previewFailed": "Le lien n’a pas pu être créé. Réessayez.",
+        "noPreview": "Les liens d’aperçu ne sont pas encore configurés.",
+        "moves": "Tout le site bouge maintenant. Annuler le remet comme avant.",
+        "partMoves": "« {name} » bouge maintenant. Annuler le remet comme avant.",
+        "still": "Plus rien ne bouge.",
+        "moveFailed": "Cela n’a pas marché. Le site est comme il était.",
+        "moveAll": "Comment tout le site bouge",
+        "movePart": "Comment « {name} » bouge",
+        "looking": "Vérification sur un téléphone et sur un ordinateur…",
+        "fine": "Vérifié sur téléphone et sur ordinateur : tout va bien.",
+        "foundTitle": "{count, plural, one {Une chose à regarder} other {# choses à regarder}} avant de publier",
+        "found": {
+          "sideways": "Quelque chose est plus large que l’écran : « {what} ».",
+          "contrast": "{count, plural, one {# texte se lit} other {# textes se lisent}} mal sur le fond : « {what} ».",
+          "pictures": "{count, plural, one {# image ne se charge pas} other {# images ne se chargent pas}} : « {what} ».",
+          "links": "{count, plural, one {# lien ne mène} other {# liens ne mènent}} nulle part : « {what} ».",
+          "errors": "Le code de la page s’arrête sur une erreur.",
+          "heavy": "Elle pèse {size} Mo, ce qui est lent sur un téléphone."
+        },
+        "onPhone": "Sur un téléphone.",
+        "onComputer": "Sur un ordinateur.",
+        "fix": "Corriger",
+        "fixing": "Corrige ce que la vérification a trouvé."
+      }
     },
     "marketplace": {
       "title": "Assistants prêts à l’emploi",

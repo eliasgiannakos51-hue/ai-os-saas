@@ -297,6 +297,8 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       "websites/[id]/cancel",
       "websites/[id]/regenerate",
       "websites/[id]/undo",
+      "websites/[id]/motion",
+      "websites/[id]/preview-link",
     ],
     charges: true,
     // WRONG UNTIL 2026-09-13, AND THIS FILE SAID SO CONFIDENTLY. It named

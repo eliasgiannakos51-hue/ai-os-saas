@@ -116,7 +116,9 @@ const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
  * just frame-ancestors, found by rebuild.prodtest.mjs's own live fetch of
  * /a/<subdomain> rather than by inspection. The app never frames itself:
  * every iframe in src/ renders `srcDoc`, which `frame-ancestors` does not
- * govern.
+ * govern. A site shown before it is published (/preview/, 2027-01-01)
+ * is the third such path, found the same way: by asking the built app for
+ * it (site-stage.prodtest.mjs), not by reading this file.
  *
  * The microphone stays allowed for the app's own origin: voice input
  * (src/components/voice/) asks for it.
@@ -274,7 +276,7 @@ const nextConfig = {
     const hostPattern = contentDomainHostPattern(process.env.PUBLISHED_SITE_DOMAIN);
     return [
       {
-        source: "/((?!s/|a/).*)",
+        source: "/((?!s/|a/|preview/).*)",
         ...(hostPattern ? { missing: [{ type: "host", value: hostPattern }] } : {}),
         headers: APP_SECURITY_HEADERS,
       },

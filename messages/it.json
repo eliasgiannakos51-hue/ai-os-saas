@@ -1976,7 +1976,34 @@
           "ownPhoto": "Mia foto"
         }
       },
-      "shortPlaceholder": "Descrivi il sito che vuoi…"
+      "shortPlaceholder": "Descrivi il sito che vuoi…",
+      "stage": {
+        "preview": "Link di anteprima",
+        "previewNote": "Chi ha questo link vede il sito mentre ci lavori, fino a {day}. Non è pubblicato e nessun motore di ricerca lo mostra.",
+        "previewFailed": "Il link non è stato creato. Riprova.",
+        "noPreview": "I link di anteprima non sono ancora configurati.",
+        "moves": "Ora tutto il sito si muove. Annulla lo riporta indietro.",
+        "partMoves": "Ora «{name}» si muove. Annulla lo riporta indietro.",
+        "still": "Non si muove più nulla.",
+        "moveFailed": "Non ha funzionato. Il sito è com’era.",
+        "moveAll": "Come si muove tutto il sito",
+        "movePart": "Come si muove «{name}»",
+        "looking": "Lo si guarda su un telefono e su un computer…",
+        "fine": "Controllato su telefono e su computer: tutto a posto.",
+        "foundTitle": "{count, plural, one {Una cosa da guardare} other {# cose da guardare}} prima di pubblicare",
+        "found": {
+          "sideways": "Qualcosa è più largo dello schermo: «{what}».",
+          "contrast": "{count, plural, one {# testo si legge} other {# testi si leggono}} male sullo sfondo: «{what}».",
+          "pictures": "{count, plural, one {# immagine non si carica} other {# immagini non si caricano}}: «{what}».",
+          "links": "{count, plural, one {# link non porta} other {# link non portano}} da nessuna parte: «{what}».",
+          "errors": "Il codice della pagina si ferma con un errore.",
+          "heavy": "Pesa {size} MB, che è lento su un telefono."
+        },
+        "onPhone": "Su un telefono.",
+        "onComputer": "Su un computer.",
+        "fix": "Sistema tutto",
+        "fixing": "Sistema ciò che il controllo ha trovato."
+      }
     },
     "marketplace": {
       "title": "Aiutanti pronti",

@@ -252,6 +252,11 @@ const OUTSIDE_EVERY_POPULATION = {
     why:
       "the affiliate share link. No session, because a share link is followed by somebody with no account yet. It touches NO database at all — deliberately never validating the code against affiliate_codes, because a route that answered differently for a real code would enumerate them one guess at a time — and its whole body reads a path segment, sets the REFERRAL_COOKIE and redirects to /signup. Nothing to own, nothing inserted, no model called, and the attribution happens later in auth/callback where a real user exists.",
   },
+  "src/app/preview/[token]/[[...page]]/route.ts": {
+    has: ["bound:in_memory_window"],
+    why:
+      "an unpublished draft shown to whoever was given its link (lib/publishing/preview-link.ts). The person opening it is somebody the owner sent it to and often has no account, so there is no session to read; the link itself is the permission: the site's id and an end date seven days on, signed with a key made from INTEGRATION_ENCRYPTION_KEY, made only by api/websites/[id]/preview-link for the site's own owner. Nobody can write one or change the id inside one, and a wrong or old one is answered with the same 404 as no site. It reads three named columns of that one user_websites row through the admin client, writes nothing and calls no model, behind the same publicRequestAllowed window as /s/[subdomain], and the page gets what a published page gets at its door: the scripts taken out, the security scan, the sandboxed headers, and no-store and noindex besides.",
+  },
   "src/app/s/[subdomain]/route.ts": {
     has: ["bound:in_memory_window"],
     why:

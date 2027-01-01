@@ -32,7 +32,7 @@ export default function robots(): MetadataRoute.Robots {
       // (src/app/shared/[token]/page.tsx) is the second, independent
       // layer: this line stops the crawl, that one stops the index if
       // something crawls it anyway.
-      disallow: ["/dashboard", "/api", "/login", "/forgot-password", "/reset-password", "/shared"],
+      disallow: ["/dashboard", "/api", "/login", "/forgot-password", "/reset-password", "/shared", "/preview"],
     },
     sitemap: `${BASE_URL}/sitemap.xml`,
   };

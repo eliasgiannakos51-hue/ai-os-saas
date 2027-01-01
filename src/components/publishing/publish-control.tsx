@@ -35,6 +35,8 @@ export type PublishApi = {
   /** Published at least once — live now, or taken offline since. */
   everPublished: boolean;
   url: string | null;
+  /** Where it is, or where it will be: the same template the dialog previews with, and the name it suggests. */
+  address: string | null;
   busy: boolean;
   /** Opens the address dialog (the first publish, or publishing again after taking it offline). */
   openPublish: () => void;
@@ -62,6 +64,7 @@ export function PublishControl({
   onLiveChange,
   headless = false,
   onApi,
+  before,
 }: {
   websiteId: string;
   websiteName: string;
@@ -69,6 +72,8 @@ export function PublishControl({
   /** Draw no buttons — only the address dialog when it is opened — and tell `onApi` everything. */
   headless?: boolean;
   onApi?: (api: PublishApi) => void;
+  /** Said over the address, before anything goes live (the look-over of components/website-builder/use-site-check.ts). */
+  before?: React.ReactNode;
   /**
    * Told whenever this control learns, or changes, whether the site is
    * live. It owns that fact — it fetches it itself — and the website
@@ -292,13 +297,14 @@ export function PublishControl({
       isLive,
       everPublished: site !== null,
       url: siteUrl,
+      address: siteUrl ?? (urlTemplate && suggestSubdomain(websiteName) ? urlTemplate.split(SUBDOMAIN_TOKEN).join(suggestSubdomain(websiteName)) : null),
       busy,
       openPublish: () => setOpen(true),
       publishChanges: () => void actions.current.publish(),
       unpublish: () => void actions.current.unpublish(),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [loading, isLive, site !== null, siteUrl, busy]);
+  }, [loading, isLive, site !== null, siteUrl, urlTemplate, websiteName, busy]);
 
   if (loading && !headless) {
     return (
@@ -484,6 +490,7 @@ export function PublishControl({
             </div>
 
             <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4">
+              {before}
               <label htmlFor="publish-subdomain" className="mb-1.5 block text-xs font-medium text-foreground">
                 {t("addressLabel")}
               </label>

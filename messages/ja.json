@@ -1976,7 +1976,34 @@
           "ownPhoto": "自分の写真"
         }
       },
-      "shortPlaceholder": "作りたいサイトを説明してください…"
+      "shortPlaceholder": "作りたいサイトを説明してください…",
+      "stage": {
+        "preview": "プレビューリンク",
+        "previewNote": "このリンクを知っている人は、{day}まで、作業中のサイトをそのまま見られます。公開はされておらず、検索にも出ません。",
+        "previewFailed": "リンクを作れませんでした。もう一度お試しください。",
+        "noPreview": "プレビューリンクはまだ設定されていません。",
+        "moves": "サイト全体が動くようになりました。取り消しで元に戻ります。",
+        "partMoves": "「{name}」が動くようになりました。取り消しで元に戻ります。",
+        "still": "もう何も動きません。",
+        "moveFailed": "うまくいきませんでした。サイトは元のままです。",
+        "moveAll": "サイト全体の動き方",
+        "movePart": "「{name}」の動き方",
+        "looking": "スマートフォンとパソコンで確認しています…",
+        "fine": "スマートフォンとパソコンで確認しました。問題ありません。",
+        "foundTitle": "公開前に見ておくことが{count, plural, other {# 件}}あります",
+        "found": {
+          "sideways": "画面より幅の広いものがあります：「{what}」。",
+          "contrast": "背景の上で読みにくい文字が{count, plural, other {# か所}}あります：「{what}」。",
+          "pictures": "読み込めない画像が{count, plural, other {# 枚}}あります：「{what}」。",
+          "links": "行き先のないリンクが{count, plural, other {# 件}}あります：「{what}」。",
+          "errors": "ページ自身のコードがエラーで止まります。",
+          "heavy": "重さが {size} MB あり、スマートフォンでは遅くなります。"
+        },
+        "onPhone": "スマートフォンで。",
+        "onComputer": "パソコンで。",
+        "fix": "直す",
+        "fixing": "確認で見つかったことを直して。"
+      }
     },
     "marketplace": {
       "title": "すぐ使える助っ人",

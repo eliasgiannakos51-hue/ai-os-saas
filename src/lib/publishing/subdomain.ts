@@ -1,3 +1,4 @@
+import { greekToLatin } from "@/lib/text/greek-latin";
 // Subdomain validation for published sites.
 //
 // Pure and client-safe: the publish dialog checks as the user types, and
@@ -105,12 +106,12 @@ export function validateSubdomain(raw: unknown): SubdomainCheck {
  * user then has to fix is worse than an empty box.
  */
 export function suggestSubdomain(name: string): string {
-  const base = String(name ?? "")
-    .toLowerCase()
+  // Greek first becomes Latin letters (2027-01-01: «Φούρνος της Γειτονιάς» suggested nothing
+  // at all, and its owner had to spell an address out); then whatever marks are left go, so
+  // "Café" contributes "cafe" rather than percent-escapes.
+  const base = greekToLatin(String(name ?? "").toLowerCase())
     .normalize("NFD")
-    // Strip combining marks, so "Café Ελλάς" contributes "caf" rather than
-    // being mangled into percent-escapes.
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/-+/g, "-")
     .replace(/^-|-$/g, "")

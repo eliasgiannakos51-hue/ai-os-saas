@@ -109,6 +109,11 @@ for (const name of [
   );
 }
 
+// A Greek name suggests the address its owner would write (2027-01-01: it suggested nothing).
+check("a Greek name in Latin letters", subdomain.suggestSubdomain("Φούρνος της Γειτονιάς"), "fournos-tis-geitonias");
+check("its double letters as they sound", ["Ευάγγελος", "Μπάμπης & Υιοί", "Ψαροταβέρνα Ντόρα", "Αυγή"].map((n) => subdomain.suggestSubdomain(n)).join(" "), "evangelos bampis-yioi psarotaverna-ntora avgi");
+check("Café keeps its e", subdomain.suggestSubdomain("Acme Café"), "acme-cafe");
+
 // The URL shape, and the switch to real subdomains that must not require a
 // data migration.
 check(

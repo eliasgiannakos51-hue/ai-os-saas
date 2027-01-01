@@ -1976,7 +1976,34 @@
           "ownPhoto": "A minha foto"
         }
       },
-      "shortPlaceholder": "Descreve o site que queres…"
+      "shortPlaceholder": "Descreve o site que queres…",
+      "stage": {
+        "preview": "Link de pré-visualização",
+        "previewNote": "Quem tiver este link vê o site tal como estás a trabalhar nele, até {day}. Não está publicado e nenhum motor de busca o mostra.",
+        "previewFailed": "Não foi possível criar o link. Tenta de novo.",
+        "noPreview": "Os links de pré-visualização ainda não estão configurados.",
+        "moves": "O site todo mexe-se agora. Anular volta atrás.",
+        "partMoves": "“{name}” mexe-se agora. Anular volta atrás.",
+        "still": "Já nada se mexe.",
+        "moveFailed": "Não resultou. O site está como estava.",
+        "moveAll": "Como se mexe o site todo",
+        "movePart": "Como se mexe “{name}”",
+        "looking": "A ver como fica no telemóvel e no computador…",
+        "fine": "Visto no telemóvel e no computador: tudo bem.",
+        "foundTitle": "{count, plural, one {Uma coisa a ver} other {# coisas a ver}} antes de publicar",
+        "found": {
+          "sideways": "Há algo mais largo do que o ecrã: “{what}”.",
+          "contrast": "{count, plural, one {# texto lê-se} other {# textos leem-se}} mal sobre o fundo: “{what}”.",
+          "pictures": "{count, plural, one {# imagem não carrega} other {# imagens não carregam}}: “{what}”.",
+          "links": "{count, plural, one {# link não leva} other {# links não levam}} a lado nenhum: “{what}”.",
+          "errors": "O próprio código da página para com um erro.",
+          "heavy": "Pesa {size} MB, o que é lento no telemóvel."
+        },
+        "onPhone": "No telemóvel.",
+        "onComputer": "No computador.",
+        "fix": "Corrigir",
+        "fixing": "Corrige o que foi encontrado."
+      }
     },
     "marketplace": {
       "title": "Ajudantes prontos",

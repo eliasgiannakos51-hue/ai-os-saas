@@ -611,7 +611,7 @@ console.log('\n== 12. Site and Document to their approved screens, under the sam
     const ids = [...site.matchAll(/\{ id: "([a-z]+)", label:/g)].map((m) => m[1]);
     check(`Site: nothing the old bar had is dropped — «More» holds undo, the download, the versions, the translation, Motion, the live site and taking it offline (${ids.join(", ")})`,
       ["undo", "download", "versions", "translate", "motion", "live", "unpublish"].every((id) => ids.includes(id)) &&
-        /actions: editor \? \(\s*<>\s*\{liveUrl && <CopyButton[^>]*\/>\}\s*<MoreMenu label=\{tShell\("editor\.more"\)\}/.test(site));
+        /actions: editor \? \(\s*<>\s*\{liveUrl && <CopyButton[^>]*\/>\}\s*(?:\{stage && !liveUrl && [\s\S]{0,360}<\/button>\}\s*)?<MoreMenu label=\{tShell\("editor\.more"\)\}/.test(site));
   }
   check("«More» is a menu button: its items are menuitems, arrows move, Esc gives focus back, a press outside closes it",
     /aria-haspopup="menu"/.test(more) && /role="menu"/.test(more) && (more.match(/role="menuitem"/g) ?? []).length >= 2 &&
@@ -622,7 +622,7 @@ console.log('\n== 12. Site and Document to their approved screens, under the sam
   check("...and the AI label is not lost: one muted line under the page, the long sentence, never hidden from a screen reader",
     /\{editor && <AiGeneratedNotice variant="line" \/>\}\s*<\/div>/.test(site) && /if \(variant === "line"\) \{[\s\S]{0,400}\{t\("long"\)\}/.test(notice) && !/aria-hidden="true"[^>]*>\s*\{t\("long"\)\}/.test(notice));
   check("Site: the frame's bar is a shield and the address in the editor layout, no dots — the live address once it is live, the name before",
-    (site.match(/chrome=\{editor \? "address" : "dots"\} liveAddress=\{editor \? liveUrl : null\}/g) ?? []).length === 2 &&
+    (site.match(/chrome=\{editor \? "address" : "dots"\} liveAddress=\{frameAddress\}/g) ?? []).length === 2 && /const frameAddress = editor \? \(liveUrl \?\? \(stage \? \(publishing\?\.address \?\? null\) : null\)\) : null;/.test(site) &&
       /\{chrome === "address" \? \(\s*<div className="browser-frame-address">\s*<Shield\b[\s\S]{0,300}\{liveAddress \? shownAddress\(liveAddress\) : address\}/.test(frameSrc) &&
       !/browser-frame-address[\s\S]{0,400}bg-danger/.test(frameSrc));
   check("Site: the tag is the version and whether it is live, when both are known",

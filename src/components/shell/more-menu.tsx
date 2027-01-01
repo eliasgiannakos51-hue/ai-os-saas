@@ -52,8 +52,11 @@ export function MoreMenu({ label, backLabel, items, testId = "editor-more", icon
       const target = event.target as Node;
       if (!menu.current?.contains(target) && !button.current?.contains(target)) close(false);
     };
+    // A press inside a frame (Site's page, a game) is not heard here: the window only loses its focus to it.
+    const onBlur = () => { if (document.activeElement?.tagName === "IFRAME") close(false); };
     document.addEventListener("pointerdown", onDown);
-    return () => document.removeEventListener("pointerdown", onDown);
+    window.addEventListener("blur", onBlur);
+    return () => { document.removeEventListener("pointerdown", onDown); window.removeEventListener("blur", onBlur); };
   }, [open, panel]);
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {

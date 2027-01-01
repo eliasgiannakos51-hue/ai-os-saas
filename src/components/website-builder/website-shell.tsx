@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
-import { useTranslations } from "next-intl";
-import { Download, ExternalLink, EyeOff, Files, Globe, History, Languages, Monitor, Palette, Smartphone, Sparkles, Square, Undo2, X } from "lucide-react";
+import { useLocale, useTranslations } from "next-intl";
+import { Download, ExternalLink, EyeOff, Files, Globe, History, Languages, Link2, Monitor, Palette, Smartphone, Sparkles, Square, Undo2, X } from "lucide-react";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { useCredits } from "@/components/credits/credits-context";
 import { useToast } from "@/components/toast/toast-context";
@@ -14,13 +14,18 @@ import { SiteHistory, useLatestSiteVersion } from "@/components/website-builder/
 import { BrowserFrame } from "@/components/website-builder/browser-frame";
 import { MotionButton, MotionList } from "@/components/shell/motion-button";
 import { MoreMenu, type MoreItem } from "@/components/shell/more-menu";
+import { PublicAddress } from "@/components/shell/public-address";
+import { SiteCheckNote } from "@/components/website-builder/site-check-note";
 import { SitePickFrame } from "@/components/website-builder/site-pick-frame";
+import { useSiteCheck } from "@/components/website-builder/use-site-check";
 import { CopyButton } from "@/components/ui/copy-button";
 import { useRememberedLine } from "@/components/website-builder/use-remembered-line";
 import { ToolShell, ChosenBox, OPTION, ACTION, workIsBeside, type ShellTurn } from "@/components/shell/tool-shell";
 import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
 import { FieldCost, useEditorShell } from "@/components/shell/editor-shell-context";
 import { isSiteRunning, requestSiteChange, requestSiteStop, requestSiteUndo, startSiteGeneration, watchSite } from "@/lib/website-builder/site-requests";
+import { repairWords } from "@/lib/website-builder/site-check";
+import { motionsOf, type SiteMotion } from "@/lib/website-builder/site-motion";
 import { admitPhotos, uploadSitePhotos } from "@/lib/website-builder/site-photos";
 import { ACCEPTED_REFERENCE_IMAGE_TYPES, MAX_REFERENCE_IMAGES } from "@/lib/website-reference-image";
 import { formatBytes } from "@/lib/format-bytes";
@@ -108,6 +113,7 @@ export function WebsiteShell({
   initialBrief,
   initialOpenId = null,
   translate = false,
+  stage = false,
   initialProjectId = null,
 }: {
   initialWebsites: UserWebsite[];
@@ -116,6 +122,8 @@ export function WebsiteShell({
   initialOpenId?: string | null;
   /** The switch "translate" (package 28), read by the page. */
   translate?: boolean;
+  /** The switch "site-stage": a preview link, the look-over before publishing, and Motion that really moves. Needs the editor layout. */
+  stage?: boolean;
   /** From `?projectId=` — a DIFFERENT query param from `initialOpenId`'s
    *  `?project=` on purpose: that one already names a specific SITE to
    *  open, and reusing its name for "the project to join" would collide.
@@ -126,6 +134,7 @@ export function WebsiteShell({
   const t = useTranslations("dashboard.websiteBuilder");
   const tShell = useTranslations("dashboard.toolShell");
   const tEstimate = useTranslations("credits.estimate");
+  const locale = useLocale();
   // The approved editor layout (the switch "editor-shell"): only where the
   // computer | phone control sits, and the price said inside the field.
   const editor = useEditorShell();
@@ -209,6 +218,9 @@ export function WebsiteShell({
   // from «More». Neither exists under the old shell.
   const [publishState, setPublishState] = useState<{ siteId: string; api: PublishApi } | null>(null);
   const [translating, setTranslating] = useState(false);
+  const tStage = useTranslations("dashboard.websiteBuilder.stage");
+  const [moving, setMoving] = useState(false);
+  const [preview, setPreview] = useState<{ siteId: string; url: string; until: string } | null>(null);
   const describeNote = useGenerationNoteText();
   const composerRef = useRef<ChatComposerHandle>(null);
   const mountedRef = useRef(true);
@@ -340,9 +352,9 @@ export function WebsiteShell({
     }
   }
 
-  async function change(request: string) {
+  async function change(request: string, wholePage = false) {
     if (!current) return;
-    const part = chosen;
+    const part = wholePage ? null : chosen;
     const partLabel = chosenLabel;
     const slug = pageSlug;
     setBusy(true);
@@ -407,6 +419,28 @@ export function WebsiteShell({
     } finally {
       setBusy(false);
     }
+  }
+
+  /** Free, and one more version, so Undo takes it back (api/websites/[id]/motion). */
+  async function move(way: SiteMotion) {
+    if (!current || moving) return;
+    setMoving(true);
+    try {
+      const data = await fetch(`/api/websites/${current.id}/motion`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ way, page: pageSlug, part: chosen }) }).then((r) => r.json()).catch(() => null);
+      const record = data?.ok ? (data.record as UserWebsite) : null;
+      if (!record) { say({ role: "tool", text: data?.code === "busy" ? t("generating") : tStage("moveFailed") }); return; }
+      setWebsites((prev) => prev.map((w) => (w.id === record.id ? record : w)));
+      setHistoryRound((n) => n + 1);
+      say({ role: "tool", text: way === "none" ? tStage("still") : chosen === null ? tStage("moves") : tStage("partMoves", { name: chosenLabel }), siteId: record.id });
+    } finally {
+      setMoving(false);
+    }
+  }
+  async function previewLink() {
+    if (!current) return;
+    const data = await fetch(`/api/websites/${current.id}/preview-link`, { method: "POST" }).then((r) => r.json()).catch(() => null);
+    if (data?.ok) setPreview({ siteId: current.id, url: String(data.url), until: String(data.until) });
+    else say({ role: "tool", text: data?.code === "not_configured" ? tStage("noPreview") : tStage("previewFailed") });
   }
 
   function send(text: string) {
@@ -487,6 +521,10 @@ export function WebsiteShell({
   // the preview is the version's; the parts, the checks and the next
   // change stay the latest's.
   const shown = viewing && current && viewing.website_id === current.id ? viewing : null;
+  // LOOKED OVER BY ITSELF after each writing of the open page (lib/website-builder/site-check.ts).
+  const check = useSiteCheck(stage && editor && complete && !shown && !running(current!) ? { key: `${current!.id}:${pageSlug}:${html.length}:${historyRound}`, html } : null);
+  const moves = useMemo(() => (stage && complete ? motionsOf(html) : []), [stage, complete, html]);
+  const movesNow: SiteMotion | null = chosen !== null ? (moves[chosen] ?? "none") : moves.length > 0 && moves.every((m) => m === moves[0]) ? moves[0] : null;
   const shownHtml = shown ? normalisePages(shown.pages).pages.find((p) => p.slug === pageSlug)?.html ?? shown.html_content : "";
   const showingHistory = Boolean(current) && history === current!.id;
   // «History», the same press over the preview and over the list: pressed
@@ -575,6 +613,8 @@ export function WebsiteShell({
   const publishing = publishState && current && publishState.siteId === current.id && current.status === "completed" ? publishState.api : null;
   const latestVersion = useLatestSiteVersion(editor && current?.status === "completed" ? current.id : null, `${historyRound}:${current?.status ?? ""}:${current?.html_content?.length ?? 0}`);
   const liveUrl = publishing?.isLive && publishing.url ? publishing.url : null;
+  // In the frame's bar: where it is, or (with "site-stage") where it will be once it is published.
+  const frameAddress = editor ? (liveUrl ?? (stage ? (publishing?.address ?? null) : null)) : null;
   const siteTag =
     editor && current && current.status === "completed" && !running(current) && publishing && !publishing.loading
       ? latestVersion !== null
@@ -599,7 +639,8 @@ export function WebsiteShell({
         ...(translate && current.status === "completed"
           ? [{ id: "translate", label: tTranslate("button"), icon: <Languages className="h-4 w-4 shrink-0" aria-hidden="true" />, onSelect: () => setTranslating(true), testId: "translate-open" }]
           : []),
-        { id: "motion", label: tShell("motion.button"), icon: <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />, panel: <MotionList />, testId: "motion-button" },
+        { id: "motion", label: tShell("motion.button"), icon: <Sparkles className="h-4 w-4 shrink-0" aria-hidden="true" />, panel: stage ? <MotionList value={movesNow} busy={moving || busy || !complete} heading={chosen === null ? tStage("moveAll") : tStage("movePart", { name: chosenLabel })} onPick={(way) => void move(way)} /> : <MotionList />, testId: "motion-button" },
+        ...(stage && liveUrl ? [{ id: "preview", label: tStage("preview"), icon: <Link2 className="h-4 w-4 shrink-0" aria-hidden="true" />, onSelect: () => void previewLink(), testId: "site-preview-link-more" }] : []),
         ...(liveUrl
           ? [
               { id: "live", label: tPub("viewLive"), icon: <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />, href: liveUrl, testId: "site-view-live" },
@@ -621,7 +662,8 @@ export function WebsiteShell({
           actions: editor ? (
             <>
               {liveUrl && <CopyButton label={tPub("copyLink")} text={liveUrl} className="btn-quiet" data-testid="site-copy-link" />}
-              <MoreMenu label={tShell("editor.more")} backLabel={tShell("back")} items={moreItems} />
+              {stage && !liveUrl && current.status === "completed" && <button type="button" onClick={() => void previewLink()} data-testid="site-preview-link" className="btn-outline"><Link2 className="h-4 w-4" aria-hidden="true" />{tStage("preview")}</button>}
+              <MoreMenu label={tShell("editor.more")} backLabel={tShell("editor.more")} items={moreItems} />
             </>
           ) : (
             <>
@@ -744,7 +786,7 @@ export function WebsiteShell({
                 </div>
               )}
               {shown ? (
-                <BrowserFrame address={current.name} viewport={viewport} chrome={editor ? "address" : "dots"} liveAddress={editor ? liveUrl : null}>
+                <BrowserFrame address={current.name} viewport={viewport} chrome={editor ? "address" : "dots"} liveAddress={frameAddress}>
                   <iframe
                     key={`${shown.id}:${pageSlug}`}
                     srcDoc={shownHtml}
@@ -755,7 +797,7 @@ export function WebsiteShell({
                   />
                 </BrowserFrame>
               ) : complete ? (
-                <BrowserFrame address={current.name} viewport={viewport} chrome={editor ? "address" : "dots"} liveAddress={editor ? liveUrl : null}>
+                <BrowserFrame address={current.name} viewport={viewport} chrome={editor ? "address" : "dots"} liveAddress={frameAddress}>
                   {editor ? (
                     <SitePickFrame
                       key={`${current.id}:${pageSlug}`}
@@ -786,6 +828,7 @@ export function WebsiteShell({
               ) : (
                 <p className="text-xs text-muted">{running(current) ? t("generating") : current.status === "flagged" ? t("flaggedBody") : failedText(current)}</p>
               )}
+              {stage && editor && !shown && complete && <SiteCheckNote check={check} busy={busy} cost={tEstimate("approx", { count: changeCost(html) })} onFix={(found) => { say({ role: "user", text: tStage("fixing") }); void change(repairWords(found), true); }} />}
               {editor && <AiGeneratedNotice variant="line" />}
             </div>
           ),
@@ -800,8 +843,9 @@ export function WebsiteShell({
         width (components/shell/editor-shell.tsx), and two PublishControls
         would be two answers to "is it live". */}
     {editor && current && current.status === "completed" && (
-      <PublishControl key={current.id} headless websiteId={current.id} websiteName={current.name} onApi={(api) => setPublishState({ siteId: current.id, api })} />
+      <PublishControl key={current.id} headless websiteId={current.id} websiteName={current.name} onApi={(api) => setPublishState({ siteId: current.id, api })} before={stage && complete ? <SiteCheckNote check={check} /> : undefined} />
     )}
+    {preview && current?.id === preview.siteId && <PublicAddress title={tStage("preview")} what={tStage("previewNote", { day: new Date(preview.until).toLocaleDateString(locale, { weekday: "long", day: "numeric", month: "long" }) })} url={preview.url} busy={false} onClose={() => setPreview(null)} />}
     {editor && translating && current && (
       <TranslateDialog
         kind="site"

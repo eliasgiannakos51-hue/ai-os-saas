@@ -82,9 +82,11 @@ for (const [name, src] of Object.entries(routes)) {
 const exported = [...store.matchAll(/export async function (\w+)\(\s*([^)]*)\)/g)].map((m) => ({ name: m[1], params: m[2] }));
 check(`the store's functions were read (${exported.length})`, exported.length >= 6, exported.map((e) => e.name).join(", "));
 check("every store function takes the user id: none takes a row id alone", exported.every((e) => /\buserId\b|params: \{[\s\S]*userId/.test(e.params) || /params:/.test(e.params)), exported.filter((e) => !/\buserId\b/.test(e.params) && !/params:/.test(e.params)).map((e) => e.name).join(", "));
-const queries = store.split(/createAdminClient\(\)/).length - 1;
-const scoped = (store.match(/\.eq\("user_id", (userId|params\.userId)\)/g) ?? []).length;
-check(`every read, update and delete of a row is scoped by user_id (${scoped}: list, count, delete, save, get)`, scoped >= 5 && /insert\(\{\s*user_id: params\.userId/.test(store), `${queries} clients, ${scoped} scopes`);
+// EVERY ONE OF THEM, not five of them: with nine queries in the file a count of five still
+// passed when the list lost its owner (found 2027-01-02 by the suite's own mutation).
+const queries = store.split(/\.from\("mcp_servers"\)/).slice(1).map((rest) => rest.slice(0, rest.indexOf(";")));
+const loose = queries.filter((q) => !/\.insert\(\{\s*user_id: params\.userId/.test(q) && !/\.eq\("user_id", (?:params\.)?userId\)/.test(q));
+check(`every read, update and delete of a row is scoped by user_id (${queries.length} queries)`, queries.length >= 8 && loose.length === 0, loose.map((q) => q.slice(0, 90)).join("\n        "));
 check("a row is fetched by id AND user together, never by id alone",
   (store.match(/\.eq\("id", id\)\s*\.eq\("user_id", userId\)/g) ?? []).length >= 3 && !/\.eq\("id", id\)\s*\.(maybeSingle|single|select)/.test(store));
 for (const [name, src] of Object.entries(routes)) {

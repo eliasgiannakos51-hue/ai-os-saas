@@ -634,6 +634,14 @@ export const HELP_TIPS: HelpTip[] = [
     corrects: "that getting credits back refunds money, or takes away what was made",
   },
   {
+    // Helpers of one's own (2027-01-01), behind "own-helpers".
+    id: "helpers",
+    file: "src/app/dashboard/helpers/page.tsx",
+    route: "src/app/dashboard/helpers/page.tsx",
+    keyPrefix: "help.helpers",
+    corrects: "that a helper does things by itself, or that «Τα λογιστικά μου» is an accountant",
+  },
+  {
     // What waits for a yes (2027-01-01), behind "waiting-list".
     id: "waiting",
     file: "src/app/dashboard/waiting/page.tsx",

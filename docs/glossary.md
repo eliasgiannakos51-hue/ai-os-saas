@@ -217,6 +217,9 @@ Removing one from the product is always allowed.
 | business.make.post.ask | a first sentence the reader sends from their own page |
 | business.make.reply.ask | a first sentence the reader sends from their own page |
 | business.make.campaign.ask | a first sentence the reader sends from their own page |
+| helpers.ideas.accounts.does | what the reader tells a helper of their own |
+| helpers.ideas.accounts.b | a question the reader sends to a helper of their own |
+| helpers.ideas.words.does | what the reader tells a helper of their own |
 | dashboard.firstTask.tasks.plan.text | an example prompt the reader would type |
 | dashboard.comingSoon.examples.apps.a | an example prompt the reader would type |
 | dashboard.comingSoon.examples.video.a | an example prompt the reader would type |

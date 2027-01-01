@@ -245,7 +245,8 @@
       "sheets": "Sheets",
       "business": "My business",
       "usage": "Where the credits went",
-      "waiting": "Approvals waiting"
+      "waiting": "Approvals waiting",
+      "helpers": "Your helpers"
     },
     "hints": {
       "chat": "Ask anything — not tied to any module.",
@@ -316,7 +317,8 @@
       "pilot": "Control your device with natural language — tell IOWork what to do and watch it happen.",
       "business": "The name, prices, hours and colours of your business, once for every tool, and a card for your customers.",
       "usage": "What each tool took this month, every charge, and what came back.",
-      "waiting": "Automations, posts and comments that wait for your answer."
+      "waiting": "Automations, posts and comments that wait for your answer.",
+      "helpers": "Conversations with your own instructions and documents."
     },
     "closeMenu": "Close menu",
     "rail": {
@@ -8943,6 +8945,11 @@
       "is": "Everything that stopped to ask you.",
       "does": "It gathers the automations that wait for approval, the posts that have an hour and no approval, and your customers’ comments.",
       "doesNot": "It does not decide for you. A post that you approve does not go up by itself: it reminds you at its hour."
+    },
+    "helpers": {
+      "is": "Conversations that already know their job.",
+      "does": "It keeps a name, instructions, up to five of your documents and a few ready questions. It follows them for the whole conversation.",
+      "doesNot": "It sends nothing, buys nothing and books nothing. It is not an accountant, a lawyer or a doctor."
     }
   },
   "helpCentre": {
@@ -11626,6 +11633,59 @@
         "label": "Name",
         "value": "Value",
         "source": "From the file"
+      }
+    }
+  },
+  "helpers": {
+    "title": "Your helpers",
+    "why": "A helper already knows what it does, how it speaks and which of your documents it reads. You talk to it in Chat, at the same price.",
+    "make": "Make a helper",
+    "ideasWhy": "Or start from one that is ready, and change it:",
+    "talk": "Talk to it",
+    "edit": "Change it",
+    "remove": "Delete it",
+    "removeSure": "Press again to delete it. Your conversations stay.",
+    "name": "What it is called",
+    "nameHint": "The bookings helper",
+    "does": "What it does, and how",
+    "doesHint": "Write it as you would say it to a person: what you want done, who it is for, in what tone, what to avoid.",
+    "asks": "How a talk begins (optional)",
+    "ask": "Question {n}",
+    "askHint": "What do I answer to this message?",
+    "knows": "Which of your documents it reads",
+    "knowsWhy": "Up to {count, plural, one {# document} other {# documents}}. They go with every message, so the more there are, the more a message costs.",
+    "noDocuments": "You have no documents yet. What you write in Documents appears here.",
+    "untitled": "Untitled",
+    "save": "Save",
+    "cancel": "Cancel",
+    "with": "You are talking to: {name}",
+    "removed": "{count, plural, one {A line with a password or a key was not saved.} other {# lines with passwords or keys were not saved.}}",
+    "notYet": "Not ready yet: a step is missing in the database.",
+    "errors": {
+      "name": "Give it a name first.",
+      "does": "Write first what you want it to do.",
+      "secret": "Nothing was left to save: passwords and keys do not go into a helper.",
+      "many": "You already have {count, plural, one {# helper} other {# helpers}}. Delete one to make another.",
+      "failed": "It did not work. What you wrote is still here: try again."
+    },
+    "ideas": {
+      "accounts": {
+        "name": "My accounts",
+        "does": "You gather and tidy what my accountant needs: income, expenses, what is missing. You explain accounting terms in plain words. You write clear questions for the accountant. You never decide about taxes.",
+        "a": "Which papers should I gather for this month?",
+        "b": "Write my questions for the accountant"
+      },
+      "bookings": {
+        "name": "The bookings helper",
+        "does": "You write answers to customers who ask for a booking: polite, short, with the prices and hours I gave you. If the day, the number of people or the phone is missing, you ask for it. You never confirm on your own.",
+        "a": "Answer this message from a customer:",
+        "b": "Say politely that we are full"
+      },
+      "words": {
+        "name": "My copywriter",
+        "does": "You write for my business: plain English, short sentences, no exaggeration. You give two versions and say which one you would choose.",
+        "a": "Write a few words for the shop door",
+        "b": "Make this text shorter:"
       }
     }
   }

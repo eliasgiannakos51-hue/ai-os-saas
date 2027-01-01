@@ -347,6 +347,8 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   { table: "morning_notes", label: "morning_notes", scope: "account" },
   { table: "reports", label: "reports", scope: "account" },
   { table: "content_refusals", label: "content_refusals", scope: "account" },
+  // A helper of one's own for Chat (2027-01-01): every word of it was written by the person.
+  { table: "user_helpers", label: "user_helpers", scope: "user_content" },
   { table: "client_links", label: "client_links", scope: "account" },
   { table: "client_comments", label: "client_comments", scope: "account" },
   { table: "telegram_links", label: "telegram_links", scope: "user_content" },

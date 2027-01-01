@@ -106,6 +106,11 @@ export const PALETTE_ALIASES: PaletteAliases = {
     en: ["costs", "spend", "billing"],
     el: ["κόστος", "κόστη", "μονάδες"],
   },
+  // Helpers of one's own (2027-01-01).
+  helpers: {
+    en: ["helpers", "my helper", "custom gpt"],
+    el: ["βοηθοί", "βοηθός μου", "δικός μου βοηθός"],
+  },
   // What waits for a yes (2027-01-01).
   waiting: {
     en: ["approvals", "waiting", "approve"],

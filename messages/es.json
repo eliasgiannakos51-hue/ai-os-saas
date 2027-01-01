@@ -245,7 +245,8 @@
       "sheets": "Hojas",
       "business": "Mi negocio",
       "usage": "En qué se fueron los créditos",
-      "waiting": "Aprobaciones pendientes"
+      "waiting": "Aprobaciones pendientes",
+      "helpers": "Tus ayudantes"
     },
     "hints": {
       "chat": "Pregunta lo que sea — sin vínculo a ningún módulo.",
@@ -316,7 +317,8 @@
       "pilot": "Controla tu dispositivo con lenguaje natural — dile a IOWork qué hacer.",
       "business": "El nombre, los precios, el horario y los colores de tu negocio, una vez para todas las herramientas, y una tarjeta para tus clientes.",
       "usage": "Lo que ha gastado cada herramienta este mes, cada cargo y lo que ha vuelto.",
-      "waiting": "Automatizaciones, publicaciones y comentarios que esperan tu respuesta."
+      "waiting": "Automatizaciones, publicaciones y comentarios que esperan tu respuesta.",
+      "helpers": "Conversaciones con tus propias instrucciones y documentos."
     },
     "closeMenu": "Cerrar el menú",
     "rail": {
@@ -8943,6 +8945,11 @@
       "is": "Todo lo que se ha detenido para preguntarte.",
       "does": "Reúne las automatizaciones que esperan aprobación, las publicaciones con hora y sin aprobar, y los comentarios de tus clientes.",
       "doesNot": "No decide por ti. Una publicación aprobada no se publica sola: te avisa a su hora."
+    },
+    "helpers": {
+      "is": "Conversaciones que ya conocen su trabajo.",
+      "does": "Guarda un nombre, instrucciones, hasta cinco documentos tuyos y unas preguntas listas. Las sigue en toda la conversación.",
+      "doesNot": "No envía, no compra y no reserva nada. No es un gestor, un abogado ni un médico."
     }
   },
   "helpCentre": {
@@ -11679,6 +11686,59 @@
         "label": "Nombre",
         "value": "Valor",
         "source": "Del archivo"
+      }
+    }
+  },
+  "helpers": {
+    "title": "Tus ayudantes",
+    "why": "Un ayudante ya sabe qué hace, cómo habla y qué documentos tuyos lee. Hablas con él en el Chat, al mismo precio.",
+    "make": "Crear un ayudante",
+    "ideasWhy": "O empieza por uno listo, y cámbialo:",
+    "talk": "Hablar con él",
+    "edit": "Cambiarlo",
+    "remove": "Borrarlo",
+    "removeSure": "Pulsa otra vez para borrarlo. Las conversaciones se quedan.",
+    "name": "Cómo se llama",
+    "nameHint": "El ayudante de reservas",
+    "does": "Qué hace y cómo",
+    "doesHint": "Escríbelo como se lo dirías a una persona: qué quieres que haga, para quién, con qué tono, qué no debe hacer.",
+    "asks": "Cómo empieza la charla (si quieres)",
+    "ask": "Pregunta {n}",
+    "askHint": "¿Qué contesto a este mensaje?",
+    "knows": "Qué documentos tuyos lee",
+    "knowsWhy": "Hasta {count, plural, one {# documento} other {# documentos}}. Van con cada mensaje: cuantos más haya, más cuesta el mensaje.",
+    "noDocuments": "Aún no tienes documentos. Lo que escribas en Documents aparece aquí.",
+    "untitled": "Sin título",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "with": "Hablas con: {name}",
+    "removed": "{count, plural, one {No se guardó una línea con una contraseña o una clave.} other {No se guardaron # líneas con contraseñas o claves.}}",
+    "notYet": "Aún no está listo: falta un paso en la base de datos.",
+    "errors": {
+      "name": "Ponle primero un nombre.",
+      "does": "Escribe primero qué quieres que haga.",
+      "secret": "No quedó nada que guardar: las contraseñas y claves no van en un ayudante.",
+      "many": "Ya tienes {count, plural, one {# ayudante} other {# ayudantes}}. Borra uno para crear otro.",
+      "failed": "No funcionó. Lo que escribiste sigue aquí: inténtalo otra vez."
+    },
+    "ideas": {
+      "accounts": {
+        "name": "Mi contabilidad",
+        "does": "Reúnes y ordenas lo que necesita mi gestor: ingresos, gastos, lo que falta. Explicas los términos con palabras sencillas. Escribes preguntas claras para el gestor. Nunca decides sobre impuestos.",
+        "a": "¿Qué papeles reúno para este mes?",
+        "b": "Escribe mis preguntas para el gestor"
+      },
+      "bookings": {
+        "name": "El ayudante de reservas",
+        "does": "Escribes respuestas a clientes que piden reserva: amables, breves, con mis precios y horarios. Si falta el día, las personas o el teléfono, lo pides. Nunca confirmas por tu cuenta.",
+        "a": "Contesta este mensaje de un cliente:",
+        "b": "Di con amabilidad que estamos llenos"
+      },
+      "words": {
+        "name": "Mi redactor",
+        "does": "Escribes para mi negocio: español sencillo, frases cortas, sin exagerar. Das dos versiones y dices cuál elegirías.",
+        "a": "Escribe unas palabras para la puerta de la tienda",
+        "b": "Acorta este texto:"
       }
     }
   }

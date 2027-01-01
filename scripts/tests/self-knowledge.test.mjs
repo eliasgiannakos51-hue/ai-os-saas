@@ -47,7 +47,7 @@ check("each with its words and the address where it is done", (block.match(/^## 
 check("it does not turn the talk to itself", /If the question is not about Ionexa itself, do not mention any of this/.test(block));
 check("as long as four short pages and no longer", S.selfKnowledge(Array.from({ length: 9 }, () => ({ ...EL[0], body: "α".repeat(5_000) }))).length < 4 * (S.MOST_ARTICLE_CHARS + 120) + 1_200);
 const chat = code("src/app/api/chat/route.ts");
-check("in Chat: behind its switch, not in the mentor's talk, and outside what is cached", /const aboutIonexa = !mentorMode && \(await isFeatureOn\("self-knowledge", user\)\) \? await ionexaPages\(message, locale\) : "";/.test(chat) && /assistantVoiceInstruction\(assistantVoice\) \+\s*aboutIonexa \+/.test(chat) && !/aboutIonexa/.test(chat.slice(chat.indexOf("const systemPerUser ="), chat.indexOf("const systemDynamicSuffix ="))));
+check("in Chat: behind its switch, not in the mentor's talk, and outside what is cached", /const aboutIonexa = !mentorMode && !helper && \(await isFeatureOn\("self-knowledge", user\)\) \? await ionexaPages\(message, locale\) : "";/.test(chat) && /assistantVoiceInstruction\(assistantVoice\) \+\s*aboutIonexa \+/.test(chat) && !/aboutIonexa/.test(chat.slice(chat.indexOf("const systemPerUser ="), chat.indexOf("const systemDynamicSuffix ="))));
 check("an article that answers by itself is still the answer, and asks no model", chat.indexOf("return await answerFromKnowledgeBase(") < chat.indexOf("const aboutIonexa ="));
 
 console.log("\n== 4. the address in the answer, and the read behind it ==");

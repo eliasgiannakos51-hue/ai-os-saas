@@ -245,7 +245,8 @@
       "sheets": "Folhas",
       "business": "O meu negócio",
       "usage": "Para onde foram os créditos",
-      "waiting": "Aprovações pendentes"
+      "waiting": "Aprovações pendentes",
+      "helpers": "Os teus ajudantes"
     },
     "hints": {
       "chat": "Pergunte qualquer coisa — sem ligação a nenhum módulo.",
@@ -316,7 +317,8 @@
       "pilot": "Controla o teu dispositivo com linguagem natural — diz ao IOWork o que fazer.",
       "business": "O nome, os preços, o horário e as cores do teu negócio, uma vez para todas as ferramentas, e um cartão para os teus clientes.",
       "usage": "O que cada ferramenta gastou este mês, cada cobrança e o que voltou.",
-      "waiting": "Automatizações, publicações e comentários à espera da tua resposta."
+      "waiting": "Automatizações, publicações e comentários à espera da tua resposta.",
+      "helpers": "Conversas com as tuas instruções e documentos."
     },
     "closeMenu": "Fechar o menu",
     "rail": {
@@ -8943,6 +8945,11 @@
       "is": "Tudo o que parou para te perguntar.",
       "does": "Junta as automatizações que esperam aprovação, as publicações com hora e sem aprovação, e os comentários dos teus clientes.",
       "doesNot": "Não decide por ti. Uma publicação aprovada não sai sozinha: avisa-te à hora marcada."
+    },
+    "helpers": {
+      "is": "Conversas que já conhecem o seu trabalho.",
+      "does": "Guarda um nome, instruções, até cinco documentos teus e algumas perguntas prontas. Segue-as em toda a conversa.",
+      "doesNot": "Não envia, não compra e não reserva nada. Não é contabilista, advogado nem médico."
     }
   },
   "helpCentre": {
@@ -11679,6 +11686,59 @@
         "label": "Nome",
         "value": "Valor",
         "source": "Do ficheiro"
+      }
+    }
+  },
+  "helpers": {
+    "title": "Os teus ajudantes",
+    "why": "Um ajudante já sabe o que faz, como fala e que documentos teus lê. Falas com ele no Chat, ao mesmo preço.",
+    "make": "Criar um ajudante",
+    "ideasWhy": "Ou começa por um pronto, e muda-o:",
+    "talk": "Falar com ele",
+    "edit": "Mudar",
+    "remove": "Apagar",
+    "removeSure": "Carrega outra vez para apagar. As conversas ficam.",
+    "name": "Como se chama",
+    "nameHint": "O ajudante das reservas",
+    "does": "O que faz e como",
+    "doesHint": "Escreve como dirias a uma pessoa: o que queres que faça, para quem, com que tom, o que evitar.",
+    "asks": "Como começa a conversa (se quiseres)",
+    "ask": "Pergunta {n}",
+    "askHint": "O que respondo a esta mensagem?",
+    "knows": "Que documentos teus lê",
+    "knowsWhy": "Até {count, plural, one {# documento} other {# documentos}}. Vão com cada mensagem: quantos mais forem, mais custa a mensagem.",
+    "noDocuments": "Ainda não tens documentos. O que escreves em Documents aparece aqui.",
+    "untitled": "Sem título",
+    "save": "Guardar",
+    "cancel": "Cancelar",
+    "with": "Estás a falar com: {name}",
+    "removed": "{count, plural, one {Uma linha com uma palavra-passe ou chave não foi guardada.} other {# linhas com palavras-passe ou chaves não foram guardadas.}}",
+    "notYet": "Ainda não está pronto: falta um passo na base de dados.",
+    "errors": {
+      "name": "Dá-lhe primeiro um nome.",
+      "does": "Escreve primeiro o que queres que faça.",
+      "secret": "Não ficou nada para guardar: palavras-passe e chaves não entram num ajudante.",
+      "many": "Já tens {count, plural, one {# ajudante} other {# ajudantes}}. Apaga um para criar outro.",
+      "failed": "Não funcionou. O que escreveste ainda está aqui: tenta outra vez."
+    },
+    "ideas": {
+      "accounts": {
+        "name": "A minha contabilidade",
+        "does": "Juntas e arrumas o que o meu contabilista precisa: receitas, despesas, o que falta. Explicas os termos em palavras simples. Escreves perguntas claras para ele. Nunca decides sobre impostos.",
+        "a": "Que papéis junto para este mês?",
+        "b": "Escreve as minhas perguntas para o contabilista"
+      },
+      "bookings": {
+        "name": "O ajudante das reservas",
+        "does": "Escreves respostas a clientes que pedem reserva: educadas, curtas, com os meus preços e horários. Se faltar o dia, as pessoas ou o telefone, pedes. Nunca confirmas sozinho.",
+        "a": "Responde a esta mensagem de um cliente:",
+        "b": "Diz com educação que estamos cheios"
+      },
+      "words": {
+        "name": "O meu redator",
+        "does": "Escreves para o meu negócio: português simples, frases curtas, sem exageros. Dás duas versões e dizes qual escolherias.",
+        "a": "Escreve umas palavras para a porta da loja",
+        "b": "Encurta este texto:"
       }
     }
   }

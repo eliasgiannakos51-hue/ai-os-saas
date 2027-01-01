@@ -116,6 +116,8 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       "receipt",
       // A link for the customer: the panel in four tools' bars (2027-01-01).
       "clientLink",
+      // Helpers of one's own: their page, the Chat's column and the name beside a talk (2027-01-01).
+      "helpers",
       // The morning note, in Settings (components/settings/morning-settings.tsx, 2027-01-01).
       "morning",
       // What waits for a yes: its page, and the number beside Settings (2027-01-01).

@@ -63,6 +63,8 @@ const LOCALE_ALLOWED = new Set([
   "de:clientLink.page.kinds.dashboard",
   "it:clientLink.page.kinds.dashboard",
   "fr:clientLink.page.kinds.chat",
+  // One of a helper's first questions (2027-01-01): a question is a question in French.
+  "fr:helpers.ask",
   "fr:answerBlocks.minutes",
   "fr:answerBlocks.keep.document",
   "fr:answerBlocks.keep.words.minutes",

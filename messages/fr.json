@@ -245,7 +245,8 @@
       "sheets": "Feuilles",
       "business": "Mon activité",
       "usage": "Où sont passés les crédits",
-      "waiting": "Validations en attente"
+      "waiting": "Validations en attente",
+      "helpers": "Tes assistants"
     },
     "hints": {
       "chat": "Demandez n'importe quoi — sans lien avec un module.",
@@ -316,7 +317,8 @@
       "pilot": "Contrôle ton appareil en langage naturel — dis à IOWork quoi faire.",
       "business": "Le nom, les prix, les horaires et les couleurs de ton activité, une fois pour tous les outils, et une carte pour tes clients.",
       "usage": "Ce que chaque outil a pris ce mois-ci, chaque débit, et ce qui est revenu.",
-      "waiting": "Automatisations, publications et commentaires qui attendent ta réponse."
+      "waiting": "Automatisations, publications et commentaires qui attendent ta réponse.",
+      "helpers": "Des conversations avec tes consignes et tes documents."
     },
     "closeMenu": "Fermer le menu",
     "rail": {
@@ -8943,6 +8945,11 @@
       "is": "Tout ce qui s’est arrêté pour te demander.",
       "does": "Elle réunit les automatisations en attente, les publications planifiées non validées et les commentaires de tes clients.",
       "doesNot": "Elle ne décide pas à ta place. Une publication validée ne part pas toute seule : tu es prévenu à l’heure dite."
+    },
+    "helpers": {
+      "is": "Des conversations qui connaissent déjà leur travail.",
+      "does": "Il garde un nom, des consignes, jusqu’à cinq de tes documents et quelques questions prêtes. Il les suit pendant toute la conversation.",
+      "doesNot": "Il n’envoie rien, n’achète rien et ne réserve rien. Ce n’est ni un comptable, ni un avocat, ni un médecin."
     }
   },
   "helpCentre": {
@@ -11679,6 +11686,59 @@
         "label": "Nom",
         "value": "Valeur",
         "source": "Du fichier"
+      }
+    }
+  },
+  "helpers": {
+    "title": "Tes assistants",
+    "why": "Un assistant sait déjà ce qu’il fait, comment il parle et lesquels de tes documents il lit. Tu lui parles dans le Chat, au même prix.",
+    "make": "Créer un assistant",
+    "ideasWhy": "Ou pars d’un modèle, et change-le :",
+    "talk": "Lui parler",
+    "edit": "Modifier",
+    "remove": "Supprimer",
+    "removeSure": "Appuie encore pour le supprimer. Les conversations restent.",
+    "name": "Son nom",
+    "nameHint": "L’assistant des réservations",
+    "does": "Ce qu’il fait, et comment",
+    "doesHint": "Écris-le comme tu le dirais à quelqu’un : ce que tu veux, pour qui, sur quel ton, ce qu’il faut éviter.",
+    "asks": "Comment commence la discussion (si tu veux)",
+    "ask": "Question {n}",
+    "askHint": "Que répondre à ce message ?",
+    "knows": "Lesquels de tes documents il lit",
+    "knowsWhy": "Jusqu’à {count, plural, one {# document} other {# documents}}. Ils partent avec chaque message : plus il y en a, plus le message coûte.",
+    "noDocuments": "Tu n’as pas encore de documents. Ce que tu écris dans Documents apparaît ici.",
+    "untitled": "Sans titre",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "with": "Tu parles à : {name}",
+    "removed": "{count, plural, one {Une ligne avec un mot de passe ou une clé n’a pas été enregistrée.} other {# lignes avec des mots de passe ou des clés n’ont pas été enregistrées.}}",
+    "notYet": "Pas encore prêt : il manque une étape dans la base de données.",
+    "errors": {
+      "name": "Donne-lui d’abord un nom.",
+      "does": "Écris d’abord ce que tu veux qu’il fasse.",
+      "secret": "Il ne reste rien à enregistrer : mots de passe et clés ne vont pas dans un assistant.",
+      "many": "Tu as déjà {count, plural, one {# assistant} other {# assistants}}. Supprime-en un pour en créer un autre.",
+      "failed": "Ça n’a pas marché. Ton texte est toujours là : réessaie."
+    },
+    "ideas": {
+      "accounts": {
+        "name": "Ma comptabilité",
+        "does": "Tu rassembles et ranges ce dont mon comptable a besoin : recettes, dépenses, ce qui manque. Tu expliques les termes simplement. Tu écris des questions claires pour lui. Tu ne décides jamais des impôts.",
+        "a": "Quels papiers réunir pour ce mois ?",
+        "b": "Écris mes questions pour le comptable"
+      },
+      "bookings": {
+        "name": "L’assistant des réservations",
+        "does": "Tu écris les réponses aux clients qui veulent réserver : polies, courtes, avec mes prix et mes horaires. S’il manque le jour, le nombre de personnes ou le téléphone, tu le demandes. Tu ne confirmes jamais seul.",
+        "a": "Réponds à ce message d’un client :",
+        "b": "Dis poliment que nous sommes complets"
+      },
+      "words": {
+        "name": "Mon rédacteur",
+        "does": "Tu écris pour mon entreprise : français simple, phrases courtes, sans exagération. Tu donnes deux versions et dis laquelle tu choisirais.",
+        "a": "Écris quelques mots pour la porte du magasin",
+        "b": "Raccourcis ce texte :"
       }
     }
   }

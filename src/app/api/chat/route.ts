@@ -87,6 +87,7 @@ import { loadCodingContextForChat } from "@/lib/ai/cross-module-store";
 import { moduleVocabulary } from "@/lib/ai/module-vocabulary";
 import { AI_QUALITY_CHECKLIST_EL } from "@/lib/ai-quality-checklist";
 import { AI_CONDUCT_EL } from "@/lib/ai-conduct";
+import { helperOfTalk, helperText } from "@/lib/helpers/load";
 import { matchCannedAnswer, type CannedMatch } from "@/lib/support/knowledge-base";
 import { loadCannedArticles, loadHelpArticles } from "@/lib/support/help-articles";
 import { articlesFor, selfKnowledge } from "@/lib/support/self-knowledge";
@@ -346,6 +347,7 @@ export async function POST(request: Request) {
     let message: string;
     let conversationId: string | null;
     let requestedProjectId: string | null;
+    let requestedHelperId: string | null;
     let mentorMode: boolean;
     let mentorPreset: string | null;
     let skipClarification = false;
@@ -367,6 +369,8 @@ export async function POST(request: Request) {
       // move a conversation between projects.
       requestedProjectId =
         typeof body?.projectId === "string" && body.projectId ? body.projectId : null;
+      // Who the talk is with, and read only when it begins, like the project (lib/helpers/load.ts helperOfTalk).
+      requestedHelperId = typeof body?.helperId === "string" && body.helperId ? body.helperId : null;
       mentorMode = body?.mentorMode === true;
       mentorPreset = typeof body?.mentorPreset === "string" ? body.mentorPreset : null;
       // "Answer it anyway." The same flag the other four surfaces send
@@ -449,6 +453,9 @@ export async function POST(request: Request) {
     // with the article (found 2026-10-08,
     // scripts/tests/chat-attachments-edges.prodtest.mjs).
     const carriesFiles = Array.isArray(rawAttachments) && rawAttachments.length > 0;
+    // A HELPER OF THEIR OWN (Part 18 §4.6, the switch "own-helpers"). «Πόσο κοστίζει;» asked of «ο βοηθός
+    // κρατήσεων» is about their own prices, so no article of ours answers it.
+    const helper = !mentorMode && (await isFeatureOn("own-helpers", user)) ? await helperOfTalk(supabase, user.id, conversationId, requestedHelperId) : null;
     const articleMatch = mentorMode
       ? null
       : carriesFiles
@@ -471,7 +478,7 @@ export async function POST(request: Request) {
       (await conversationCarriesFiles(supabase, conversationId))
         ? null
         : articleMatch;
-    if (cannedMatch) {
+    if (cannedMatch && !helper) {
       return await answerFromKnowledgeBase({
         supabase,
         userId: user.id,
@@ -530,7 +537,7 @@ export async function POST(request: Request) {
     const business = await businessAsked;
     // A question about Ionexa itself goes with the articles nearest to it (lib/support/self-knowledge.ts), and says only
     // what is in them. Read from the message, so it is per message and stays out of the cached part.
-    const aboutIonexa = !mentorMode && (await isFeatureOn("self-knowledge", user)) ? await ionexaPages(message, locale) : "";
+    const aboutIonexa = !mentorMode && !helper && (await isFeatureOn("self-knowledge", user)) ? await ionexaPages(message, locale) : "";
 
     // PDFS AND IMAGES, AND WHICH MEMORIES AN ANSWER USED (MASTER 16,
     // package 9), behind the switch "chat-attachments". With it off,
@@ -829,6 +836,8 @@ export async function POST(request: Request) {
     // the prefix differs on every message and nothing after them can ever
     // be cached — which is why this reorder is a requirement rather than
     // a tidy-up. Nothing is added or removed; the same text is sent.
+    // A helper's words and its documents are the same in every message of its talk, so they are cached with the account's own.
+    const helperWords = helper ? await helperText(supabase, user.id, helper) : "";
     const systemPerUser =
       buildMemoryPromptAddition(memories, { numbered: citeMemories }) +
       (citeMemories ? memoryCitationInstruction(memories.length) : "") +
@@ -836,6 +845,7 @@ export async function POST(request: Request) {
       mentorContext +
       tradingMentorContext +
       productMentorContext +
+      helperWords +
       userContext +
       integrationInstruction +
       (skillsSteady ? skillsText : "");
@@ -1018,7 +1028,7 @@ export async function POST(request: Request) {
       newConversationTitle = truncateTitle(message);
       const { data: newConversation, error: createConvError } = await supabase
         .from("chat_conversations")
-        .insert({ user_id: user.id, title: newConversationTitle })
+        .insert({ user_id: user.id, title: newConversationTitle, ...(helper ? { helper_id: helper.id } : {}) })
         .select("id")
         .single();
 

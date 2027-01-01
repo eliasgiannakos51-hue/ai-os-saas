@@ -50,6 +50,7 @@ import {
   SKILLS_ICON,
   BUSINESS_ICON,
   USAGE_ICON,
+  HELPERS_ICON,
   WAITING_ICON,
   PILOT_ICON,
 } from "@/lib/module-icons";
@@ -646,6 +647,8 @@ export const SETTINGS_GROUP: SidebarGroupConfig = {
     { href: "/dashboard/skills", label: "Skills", icon: SKILLS_ICON, hintKey: "skills", hidden: true },
     // Where the credits went (2027-01-01): opened from the number in the top bar and from Settings. notFound() where "fair-credits" is not open.
     { href: "/dashboard/usage", label: "Credits used", icon: USAGE_ICON, hintKey: "usage", hidden: true },
+    // Helpers of one's own (2027-01-01): opened from the foot of the Chat's column. notFound() where "own-helpers" is not open.
+    { href: "/dashboard/helpers", label: "Your helpers", icon: HELPERS_ICON, hintKey: "helpers", hidden: true },
     // What waits for a yes (2027-01-01): opened from the number beside Settings. notFound() where "waiting-list" is not open.
     { href: "/dashboard/waiting", label: "Approvals waiting", icon: WAITING_ICON, hintKey: "waiting", hidden: true },
     // «Η επιχείρησή μου» (2027-01-01): «μία σελίδα, μέσα στο Settings». The page is the Coming soon screen where "business-profile" is not open.

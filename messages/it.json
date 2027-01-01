@@ -245,7 +245,8 @@
       "sheets": "Fogli",
       "business": "La mia attività",
       "usage": "Dove sono andati i crediti",
-      "waiting": "Approvazioni in attesa"
+      "waiting": "Approvazioni in attesa",
+      "helpers": "I tuoi aiutanti"
     },
     "hints": {
       "chat": "Chiedi qualsiasi cosa — non legato a nessun modulo.",
@@ -316,7 +317,8 @@
       "pilot": "Controlla il tuo dispositivo con linguaggio naturale — di a IOWork cosa fare.",
       "business": "Nome, prezzi, orari e colori della tua attività, una volta per tutti gli strumenti, e una scheda per i tuoi clienti.",
       "usage": "Quanto ha preso ogni strumento questo mese, ogni addebito e quello che è tornato.",
-      "waiting": "Automazioni, post e commenti che aspettano una tua risposta."
+      "waiting": "Automazioni, post e commenti che aspettano una tua risposta.",
+      "helpers": "Conversazioni con le tue istruzioni e i tuoi documenti."
     },
     "closeMenu": "Chiudi il menu",
     "rail": {
@@ -8943,6 +8945,11 @@
       "is": "Tutto quello che si è fermato per chiederti.",
       "does": "Raccoglie le automazioni in attesa di approvazione, i post con un orario ma non approvati e i commenti dei tuoi clienti.",
       "doesNot": "Non decide al posto tuo. Un post approvato non si pubblica da solo: ti avvisa all’ora giusta."
+    },
+    "helpers": {
+      "is": "Conversazioni che conoscono già il loro lavoro.",
+      "does": "Conserva un nome, istruzioni, fino a cinque tuoi documenti e alcune domande pronte. Le segue per tutta la conversazione.",
+      "doesNot": "Non invia, non compra e non prenota nulla. Non è un commercialista, un avvocato o un medico."
     }
   },
   "helpCentre": {
@@ -11679,6 +11686,59 @@
         "label": "Nome",
         "value": "Valore",
         "source": "Dal file"
+      }
+    }
+  },
+  "helpers": {
+    "title": "I tuoi aiutanti",
+    "why": "Un aiutante sa già cosa fa, come parla e quali tuoi documenti legge. Gli parli in Chat, allo stesso prezzo.",
+    "make": "Crea un aiutante",
+    "ideasWhy": "Oppure parti da uno pronto, e cambialo:",
+    "talk": "Parlagli",
+    "edit": "Modificalo",
+    "remove": "Eliminalo",
+    "removeSure": "Premi di nuovo per eliminarlo. Le conversazioni restano.",
+    "name": "Come si chiama",
+    "nameHint": "L’aiutante delle prenotazioni",
+    "does": "Cosa fa e come",
+    "doesHint": "Scrivilo come lo diresti a una persona: cosa vuoi che faccia, per chi, con che tono, cosa evitare.",
+    "asks": "Come inizia la conversazione (se vuoi)",
+    "ask": "Domanda {n}",
+    "askHint": "Cosa rispondo a questo messaggio?",
+    "knows": "Quali tuoi documenti legge",
+    "knowsWhy": "Fino a {count, plural, one {# documento} other {# documenti}}. Vanno con ogni messaggio: più sono, più costa il messaggio.",
+    "noDocuments": "Non hai ancora documenti. Quello che scrivi in Documents appare qui.",
+    "untitled": "Senza titolo",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "with": "Stai parlando con: {name}",
+    "removed": "{count, plural, one {Una riga con una password o una chiave non è stata salvata.} other {# righe con password o chiavi non sono state salvate.}}",
+    "notYet": "Non è ancora pronto: manca un passaggio nel database.",
+    "errors": {
+      "name": "Dagli prima un nome.",
+      "does": "Scrivi prima cosa vuoi che faccia.",
+      "secret": "Non è rimasto nulla da salvare: password e chiavi non vanno in un aiutante.",
+      "many": "Hai già {count, plural, one {# aiutante} other {# aiutanti}}. Eliminane uno per crearne un altro.",
+      "failed": "Non ha funzionato. Quello che hai scritto è ancora qui: riprova."
+    },
+    "ideas": {
+      "accounts": {
+        "name": "La mia contabilità",
+        "does": "Raccogli e ordini ciò che serve al mio commercialista: entrate, uscite, cosa manca. Spieghi i termini con parole semplici. Scrivi domande chiare per lui. Non decidi mai sulle tasse.",
+        "a": "Quali documenti raccolgo per questo mese?",
+        "b": "Scrivi le mie domande per il commercialista"
+      },
+      "bookings": {
+        "name": "L’aiutante delle prenotazioni",
+        "does": "Scrivi risposte ai clienti che chiedono una prenotazione: cortesi, brevi, con i miei prezzi e orari. Se manca il giorno, le persone o il telefono, lo chiedi. Non confermi mai da solo.",
+        "a": "Rispondi a questo messaggio di un cliente:",
+        "b": "Di’ con cortesia che siamo al completo"
+      },
+      "words": {
+        "name": "Il mio copywriter",
+        "does": "Scrivi per la mia attività: italiano semplice, frasi brevi, senza esagerare. Dai due versioni e dici quale sceglieresti.",
+        "a": "Scrivi due parole per la porta del negozio",
+        "b": "Accorcia questo testo:"
       }
     }
   }

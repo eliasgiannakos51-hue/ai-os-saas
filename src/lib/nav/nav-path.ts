@@ -70,6 +70,8 @@ export const NAV_STATIC_SEGMENTS: readonly string[] = [
   // /dashboard/videos (see src/lib/nav/all-tools.ts HIDDEN_FROM_ALL_TOOLS).
   "app-builder",
   "audio",
+  // Helpers of one's own (2027-01-01), behind "own-helpers".
+  "helpers",
   // What waits for a yes (2027-01-01), behind "waiting-list".
   "waiting",
   // Where the credits went (2027-01-01), behind "fair-credits".

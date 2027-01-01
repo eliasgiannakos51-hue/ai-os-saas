@@ -1584,6 +1584,20 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     cell: () => ({ type: "cross" }),
   },
   {
+    // HELPERS OF ONE'S OWN (2027-01-01, docs/MASTER.md Part 18 §4.6): writing one asks no model; what a talk with it costs, Chat charges.
+    id: "ownHelpers",
+    group: "ask",
+    minPlan: "free",
+    pages: ["helpers"],
+    sidebar: ["/dashboard/helpers"],
+    routes: ["helpers"],
+    charges: false,
+    notSold: "Not sold and not reachable: the link in the Chat's column is not drawn and the page answers 404 for anyone the switch 'own-helpers' is not open to, which starts with the owner and the test account.",
+    enforcedIn: "src/app/api/helpers/route.ts",
+    enforcedSymbol: 'if (!(await isFeatureOn("own-helpers", user)))',
+    cell: () => ({ type: "cross" }),
+  },
+  {
     // WHAT WAITS FOR A YES (2027-01-01, docs/MASTER.md Part 18 §4.4): one list of what its own tools already ask. No model and no charge; what a yes costs, the tool charges.
     id: "waitingList",
     group: "see",

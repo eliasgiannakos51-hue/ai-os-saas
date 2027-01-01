@@ -13,6 +13,9 @@ import { readNdjsonStream } from "@/lib/ndjson-stream";
 import { Tooltip } from "@/components/ui/tooltip";
 import { InlineTitle } from "@/components/chat/inline-title";
 import { HelpTip } from "@/components/ui/help-tip";
+import { HelperOpening } from "@/components/helpers/helper-opening";
+import type { HelperSeen } from "@/lib/helpers/helper";
+import { HELPERS_ICON } from "@/lib/module-icons";
 import { ClientLinkMenu } from "@/components/client-link/client-link-menu";
 import { FavoriteButton } from "@/components/favorites/favorite-button";
 import { ConversationColumn } from "@/components/chat/conversation-column";
@@ -92,6 +95,7 @@ export function ChatWorkspace({
   initialWorkMode,
   workArea = false,
   link = false,
+  helpers = null,
   opensTools = false,
   siteWall = null,
   attachments = false,
@@ -136,6 +140,8 @@ export function ChatWorkspace({
   workArea?: boolean;
   /** A talk may be given to somebody to read (the switch "view-link"). */
   link?: boolean;
+  /** The person's own helpers (the switch "own-helpers"): who they are, which talk is with which, and the one this page was opened with. */
+  helpers?: { list: HelperSeen[]; of: Record<string, string>; asked: string | null } | null;
   /** The switch "chat-opens-tools" (package 7): a request for a site opens
    *  the Site beside the conversation instead of being answered in words. */
   opensTools?: boolean;
@@ -181,6 +187,10 @@ export function ChatWorkspace({
   // Studio's and the voice conversation (components/chat/use-chat-failure-words.ts).
   const chatFailure = useChatFailureWords();
   const t = useTranslations("dashboard.chat");
+  const tHelpers = useTranslations("helpers");
+  // Who a new talk is with, and who each talk there is was begun with.
+  const [helperId, setHelperId] = useState<string | null>(helpers?.asked ?? null);
+  const [helperOf, setHelperOf] = useState<Record<string, string>>(helpers?.of ?? {});
   const tSteps = useTranslations("aiSteps");
   const chatStepLabel = (label: string | null) => (isChatStep(label) ? tSteps(CHAT_STEP_MESSAGE[label]) : null);
   const tVoice = useTranslations("voice");
@@ -241,6 +251,7 @@ export function ChatWorkspace({
   const [siteHidden, setSiteHidden] = useState(false);
   const locale = useLocale();
   const activeConversation = conversations.find((c) => c.id === activeId) ?? null;
+  const helper = helpers?.list.find((h) => h.id === (activeId ? helperOf[activeId] : helperId)) ?? null;
   const [headerRenaming, setHeaderRenaming] = useState(false);
   // The provenance rides on the message it belongs to rather than in a
   // parallel map: a reply and the list of entries it was built from are
@@ -540,6 +551,7 @@ export function ChatWorkspace({
   // guard.
   function startNewChat() {
     requestTokenRef.current += 1;
+    setHelperId(null);
     setSiteBrief(null);
     setOpenWorkId(null);
     setActiveId(null);
@@ -751,6 +763,7 @@ export function ChatWorkspace({
           ...(initialProjectId && !sentFromId ? { projectId: initialProjectId } : {}),
           ...(mentorPreset ? { mentorPreset } : {}),
           ...(workMode ? { workMode } : {}),
+          ...(helperId && !sentFromId ? { helperId } : {}),
           ...(options.skipClarification ? { skipClarification: true } : {}),
           // Where the person is: what «αύριο» means when Chat reads their calendar.
           timeZone: resolveBrowserTimeZone(),
@@ -832,6 +845,7 @@ export function ChatWorkspace({
             setActiveId(event.conversationId as string);
           }
           if (event.isNewConversation) {
+            if (helperId && event.conversationId) { const made = String(event.conversationId); setHelperOf((was) => ({ ...was, [made]: helperId })); }
             const nowIso = new Date().toISOString();
             setConversations((prev) => [
               {
@@ -992,6 +1006,7 @@ export function ChatWorkspace({
           <ConversationColumn
             conversations={conversations}
             projects={projects}
+            helpers={helpers !== null}
             activeId={activeId}
             onOpen={openFromColumn}
             // THE DEFECT THIS GUARDS AGAINST IS NEW HERE, not carried
@@ -1124,6 +1139,7 @@ export function ChatWorkspace({
             </div>
           )}
 
+          {helper && !isEmpty && <span data-testid="chat-helper" title={tHelpers("with", { name: helper.name })} className="ms-2 inline-flex min-w-0 shrink items-center gap-1.5 text-xs text-muted"><HELPERS_ICON className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="truncate max-sm:sr-only">{helper.name}</span></span>}
           {link && activeConversation && <div className="shrink-0"><ClientLinkMenu kind="chat" id={activeConversation.id} disabled={sending} /></div>}
 
           {activeConversation && (
@@ -1155,6 +1171,8 @@ export function ChatWorkspace({
             <div className="flex h-full items-center justify-center text-sm text-muted">
               {tCommon("loading")}
             </div>
+          ) : isEmpty && helper ? (
+            <HelperOpening helper={helper} disabled={sending} onAsk={(ask) => { if (!/[:：]\s*$/.test(ask)) return void handleSend(ask); composerRef.current?.setText(`${ask.trim()} `); composerRef.current?.focus(); }} />
           ) : isEmpty ? (
             /* CHAT WITH NO MESSAGE (MASTER Μέρος 14.2, 2026-10-07): «στο
                κέντρο η γη του Ionexa με τον χαιρετισμό, και από κάτω το

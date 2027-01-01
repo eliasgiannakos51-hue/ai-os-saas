@@ -245,7 +245,8 @@
       "sheets": "Tabellen",
       "business": "Mein Geschäft",
       "usage": "Wohin die Credits gingen",
-      "waiting": "Offene Freigaben"
+      "waiting": "Offene Freigaben",
+      "helpers": "Deine Helfer"
     },
     "hints": {
       "chat": "Frag alles — an kein Modul gebunden.",
@@ -316,7 +317,8 @@
       "pilot": "Steuere dein Gerät mit natürlicher Sprache — sag IOWork was er tun soll.",
       "business": "Name, Preise, Zeiten und Farben deines Geschäfts, einmal für alle Werkzeuge, und eine Karte für deine Kunden.",
       "usage": "Was jedes Werkzeug diesen Monat gekostet hat, jede Abbuchung und was zurückkam.",
-      "waiting": "Automatisierungen, Beiträge und Kommentare, die auf deine Antwort warten."
+      "waiting": "Automatisierungen, Beiträge und Kommentare, die auf deine Antwort warten.",
+      "helpers": "Unterhaltungen mit deinen eigenen Anweisungen und Dokumenten."
     },
     "closeMenu": "Menü schließen",
     "rail": {
@@ -8943,6 +8945,11 @@
       "is": "Alles, was angehalten hat, um dich zu fragen.",
       "does": "Es sammelt Automatisierungen, die auf Freigabe warten, Beiträge mit Uhrzeit ohne Freigabe und die Kommentare deiner Kunden.",
       "doesNot": "Es entscheidet nicht für dich. Ein freigegebener Beitrag erscheint nicht von selbst: Du wirst zur Uhrzeit erinnert."
+    },
+    "helpers": {
+      "is": "Unterhaltungen, die ihre Aufgabe schon kennen.",
+      "does": "Er behält Namen, Anweisungen, bis zu fünf deiner Dokumente und ein paar fertige Fragen und folgt ihnen im ganzen Gespräch.",
+      "doesNot": "Er sendet, kauft und bucht nichts. Er ist keine Steuerberatung, kein Anwalt und kein Arzt."
     }
   },
   "helpCentre": {
@@ -11679,6 +11686,59 @@
         "label": "Name",
         "value": "Wert",
         "source": "Aus der Datei"
+      }
+    }
+  },
+  "helpers": {
+    "title": "Deine Helfer",
+    "why": "Ein Helfer weiß schon, was er tut, wie er spricht und welche deiner Dokumente er liest. Du sprichst mit ihm im Chat, zum selben Preis.",
+    "make": "Helfer anlegen",
+    "ideasWhy": "Oder beginne mit einem fertigen und ändere ihn:",
+    "talk": "Mit ihm sprechen",
+    "edit": "Ändern",
+    "remove": "Löschen",
+    "removeSure": "Zum Löschen noch einmal drücken. Die Unterhaltungen bleiben.",
+    "name": "Wie er heißt",
+    "nameHint": "Der Helfer für Buchungen",
+    "does": "Was er tut und wie",
+    "doesHint": "Schreib es so, wie du es einem Menschen sagen würdest: was er tun soll, für wen, in welchem Ton, was nicht.",
+    "asks": "Womit ein Gespräch beginnt (wenn du willst)",
+    "ask": "Frage {n}",
+    "askHint": "Was antworte ich auf diese Nachricht?",
+    "knows": "Welche deiner Dokumente er liest",
+    "knowsWhy": "Bis zu {count, plural, one {# Dokument} other {# Dokumente}}. Sie gehen mit jeder Nachricht mit: je mehr, desto teurer die Nachricht.",
+    "noDocuments": "Du hast noch keine Dokumente. Was du in Documents schreibst, erscheint hier.",
+    "untitled": "Ohne Titel",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "with": "Du sprichst mit: {name}",
+    "removed": "{count, plural, one {Eine Zeile mit einem Passwort oder Schlüssel wurde nicht gespeichert.} other {# Zeilen mit Passwörtern oder Schlüsseln wurden nicht gespeichert.}}",
+    "notYet": "Noch nicht bereit: In der Datenbank fehlt ein Schritt.",
+    "errors": {
+      "name": "Gib ihm zuerst einen Namen.",
+      "does": "Schreib zuerst, was er tun soll.",
+      "secret": "Es blieb nichts zu speichern: Passwörter und Schlüssel gehören nicht in einen Helfer.",
+      "many": "Du hast schon {count, plural, one {# Helfer} other {# Helfer}}. Lösche einen, um einen neuen anzulegen.",
+      "failed": "Das hat nicht geklappt. Dein Text ist noch da: Versuch es noch einmal."
+    },
+    "ideas": {
+      "accounts": {
+        "name": "Meine Buchhaltung",
+        "does": "Du sammelst und ordnest, was meine Steuerberatung braucht: Einnahmen, Ausgaben, was fehlt. Du erklärst Fachbegriffe einfach. Du schreibst klare Fragen für sie. Über Steuern entscheidest du nie.",
+        "a": "Welche Unterlagen soll ich für diesen Monat sammeln?",
+        "b": "Schreib meine Fragen an die Steuerberatung"
+      },
+      "bookings": {
+        "name": "Der Helfer für Buchungen",
+        "does": "Du schreibst Antworten an Kunden, die buchen möchten: höflich, kurz, mit meinen Preisen und Zeiten. Fehlen Tag, Personenzahl oder Telefon, fragst du nach. Du bestätigst nie selbst.",
+        "a": "Antworte auf diese Kundennachricht:",
+        "b": "Sag höflich, dass wir ausgebucht sind"
+      },
+      "words": {
+        "name": "Mein Texter",
+        "does": "Du schreibst Texte für mein Geschäft: einfaches Deutsch, kurze Sätze, keine Übertreibung. Du gibst zwei Fassungen und sagst, welche du nehmen würdest.",
+        "a": "Schreib ein paar Worte für die Ladentür",
+        "b": "Mach diesen Text kürzer:"
       }
     }
   }

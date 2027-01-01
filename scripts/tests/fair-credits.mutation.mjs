@@ -32,5 +32,7 @@ const MUTANTS = [
   { name: "the page counts purchases among what was spent", file: PAGE, from: '.eq("user_id", user.id).eq("description", WORK_CHARGE)', to: '.eq("user_id", user.id)', expect: "the page reads the ledger" },
   { name: "the page is there with the switch closed", file: PAGE, from: '  if (!(await isFeatureOn("fair-credits", user))) notFound();\n', to: "", expect: "closed, there is no page" },
   { name: "the message is gone before it is read", file: TOAST, from: "action ? ACTION_DURATION_MS : VISIBLE_DURATION_MS", to: "VISIBLE_DURATION_MS", expect: "stays long enough" },
+  { name: "a charge that no price named", file: "src/app/api/transitions/detect/route.ts", from: "const bypassCredits = unlimited || onUs;", to: "const bypassCredits = unlimited;", expect: "is on us, where the switch is open" },
+  { name: "on us without an end", file: "src/app/api/transitions/detect/route.ts", from: "if (onUs && !(await", to: "if (false && !(await", expect: "so many a day" },
 ];
 runMutations({ name: "fair-credits", gate: "scripts/tests/fair-credits.test.mjs", targets: [...new Set(MUTANTS.map((m) => m.file))], mutants: MUTANTS });

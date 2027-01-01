@@ -88,7 +88,8 @@ import { moduleVocabulary } from "@/lib/ai/module-vocabulary";
 import { AI_QUALITY_CHECKLIST_EL } from "@/lib/ai-quality-checklist";
 import { AI_CONDUCT_EL } from "@/lib/ai-conduct";
 import { matchCannedAnswer, type CannedMatch } from "@/lib/support/knowledge-base";
-import { loadCannedArticles } from "@/lib/support/help-articles";
+import { loadCannedArticles, loadHelpArticles } from "@/lib/support/help-articles";
+import { articlesFor, selfKnowledge } from "@/lib/support/self-knowledge";
 import { getLocale } from "next-intl/server";
 import { attachWebSources } from "@/lib/chat/web-sources";
 import { deckChartsFrom } from "@/lib/presentations/deck-charts";
@@ -231,12 +232,19 @@ function ndjsonLine(event: Record<string, unknown>): Uint8Array {
  * indistinguishable from the "settled with no measured usage" bug it
  * already alerts on.
  */
+/** The articles are in two languages and an English one stands in for a missing one, so any reader's question has them; the answer is in the reader's own. */
+async function ionexaPages(message: string, locale: string): Promise<string> {
+  return selfKnowledge(articlesFor(message, await loadHelpArticles(locale)));
+}
+
 async function answerFromKnowledgeBase(params: {
   supabase: Awaited<ReturnType<typeof createClient>>;
   userId: string;
   message: string;
   conversationId: string | null;
   match: CannedMatch;
+  /** The address as a link that can be pressed, behind "self-knowledge". */
+  pressable: boolean;
 }): Promise<Response> {
   const { supabase, userId, message, match } = params;
   let conversationId = params.conversationId;
@@ -272,7 +280,7 @@ async function answerFromKnowledgeBase(params: {
   // deliberately states no price, allowance or limit, and this is how the
   // user gets to them.
   const answer = match.article.href
-    ? `${match.article.body}\n\n→ ${match.article.href}`
+    ? `${match.article.body}\n\n→ ${params.pressable ? `[${match.article.title}](${match.article.href})` : match.article.href}`
     : match.article.body;
 
   const finalConversationId = conversationId;
@@ -470,6 +478,7 @@ export async function POST(request: Request) {
         message,
         conversationId,
         match: cannedMatch,
+        pressable: await isFeatureOn("self-knowledge", user),
       });
     }
 
@@ -519,6 +528,9 @@ export async function POST(request: Request) {
       ? await loadRecentMemories(supabase, user.id, memoryWindow)
       : [];
     const business = await businessAsked;
+    // A question about Ionexa itself goes with the articles nearest to it (lib/support/self-knowledge.ts), and says only
+    // what is in them. Read from the message, so it is per message and stays out of the cached part.
+    const aboutIonexa = !mentorMode && (await isFeatureOn("self-knowledge", user)) ? await ionexaPages(message, locale) : "";
 
     // PDFS AND IMAGES, AND WHICH MEMORIES AN ANSWER USED (MASTER 16,
     // package 9), behind the switch "chat-attachments". With it off,
@@ -842,6 +854,7 @@ export async function POST(request: Request) {
     // five (lib/chat/work-modes.ts).
     const systemDynamicSuffix =
       assistantVoiceInstruction(assistantVoice) +
+      aboutIonexa +
       buildEntityMentionPromptAddition(mentionedEntities) + codingContext + deepDive.prompt + (skillsSteady ? "" : skillsText) + workModeInstruction(workMode);
     // Kept as the concatenation of the two halves, unchanged, because
     // every cost estimate below sizes the request with

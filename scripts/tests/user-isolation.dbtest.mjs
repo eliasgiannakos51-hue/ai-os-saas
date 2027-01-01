@@ -227,6 +227,10 @@ const SEALED_ON_PURPOSE = [
   "payments_subscriptions",
   "payments_transactions",
   "voice_live_sessions",
+  // 2027-01-01, one more: what a Telegram message asked and what was answered,
+  // while it waits. The bot's server writes and reads it; the browser never
+  // does (20270106000000_telegram_talk.sql).
+  "telegram_asks",
 ];
 const sealed = owned.filter(([t]) => !readable.has(t)).map(([t]) => t).sort();
 check(

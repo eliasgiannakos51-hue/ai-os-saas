@@ -1,8 +1,8 @@
 # The first run — ja
 
-Everything a new person reads from the signup form to the first thing the product tells them about their own data: **628 strings**. The whole product is 8180, which is why this file exists.
+Everything a new person reads from the signup form to the first thing the product tells them about their own data: **631 strings**. The whole product is 8239, which is why this file exists.
 
-**Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 384 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
+**Start with tier 1. It is 25 sentences and it is the whole ask** — if you only ever read that, the round was worth doing. Tier 2 is 387 labels to skim. Tier 3 is the rest, listed so nothing is hidden.
 
 **What to look for.** Not correctness alone — a sentence can be correct and still be wrong here. Does it sound like a person wrote it? Would you say it to a customer? Is a technical word translated that should have been left alone, or left in English when nobody would? Anything you would not say out loud is worth marking.
 
@@ -170,7 +170,7 @@ CSV またはタブ区切り、最大 {max}。保存する前に読み取り結�
 
 何でも書いてください — 製品のアイデア、トレード、ユーザーからのフィードバック、指標 — 自動的に適切なモジュールに入ります。
 
-## Tier 2 — The labels — skim these (384)
+## Tier 2 — The labels — skim these (387)
 
 _On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language._
 
@@ -1868,6 +1868,12 @@ DevOps
 
 財務
 
+**`sidebar.items.footage`**
+
+> EN — Videos and sound
+
+動画と音声
+
 **`sidebar.items.formSubmissions`**
 
 > EN — Form submissions
@@ -2138,6 +2144,12 @@ IOWork
 
 設定
 
+**`sidebar.items.sheets`**
+
+> EN — Sheets
+
+シート
+
 **`sidebar.items.skills`**
 
 > EN — Skills
@@ -2185,6 +2197,12 @@ IOWork
 > EN — Trading Workflow
 
 トレーディングワークフロー
+
+**`sidebar.items.translations`**
+
+> EN — Translations
+
+翻訳
 
 **`sidebar.items.verifyCode`**
 

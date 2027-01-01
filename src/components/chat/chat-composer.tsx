@@ -2,6 +2,7 @@
 
 import {
   forwardRef,
+  useEffect,
   useImperativeHandle,
   useLayoutEffect,
   useRef,
@@ -15,6 +16,7 @@ import {
 import Link from "next/link";
 import { ArrowUp, LayoutGrid, Paperclip, Plus, Square } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { takeSent } from "@/lib/my-stuff/send";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { VoiceInput } from "@/components/voice/voice-input";
 
@@ -158,6 +160,25 @@ export const ChatComposer = forwardRef<
     observer.observe(el);
     return () => observer.disconnect();
   }, [editor, placeholder]);
+
+  // WORDS SENT HERE FROM ANOTHER SCREEN (lib/my-stuff/send.ts, «Send to…»): in the
+  // field as if they had been typed, once, and nothing is sent on before the person does.
+  useEffect(() => {
+    const sent = takeSent(window.location.pathname);
+    if (!sent) return;
+    setInput(sent);
+    onLengthChange?.(sent.length);
+    requestAnimationFrame(() => {
+      const el = textareaRef.current;
+      if (!el) return;
+      resize(el);
+      el.focus();
+      el.setSelectionRange(0, 0);
+      el.scrollTop = 0;
+    });
+    // Once, as the field appears.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useImperativeHandle(ref, () => ({
     setText: (text: string) => {

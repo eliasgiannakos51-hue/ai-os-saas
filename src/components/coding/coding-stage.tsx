@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Download, GitPullRequest, Trash2, Upload } from "lucide-react";
+import { useOpenRecord } from "@/lib/use-open-record";
 import { useLocale, useTranslations } from "next-intl";
 import { CostEstimateHint } from "@/components/credits/cost-estimate";
 import { useCostEstimate } from "@/components/credits/use-cost-estimate";
@@ -51,7 +52,7 @@ async function readZipped(file: File): Promise<UploadedFile[]> {
   return inside.map((f) => ({ path: f.name, text: new TextDecoder().decode(f.bytes) })).filter((f) => !f.text.includes("\u0000"));
 }
 
-export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, systemChars }: { sessions: CodeSession[]; initialTask?: string; isAdmin: boolean; githubConfigured: boolean; systemChars: number }) {
+export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, systemChars, openId }: { sessions: CodeSession[]; initialTask?: string; isAdmin: boolean; githubConfigured: boolean; systemChars: number; /** One of them, opened as the page arrives. */ openId?: string | null }) {
   const t = useTranslations("coding.stage");
   const tCoding = useTranslations("coding");
   const tNames = useTranslations("dashboard.tools.names");
@@ -235,6 +236,7 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
     take(got.files, github.repo.split("/")[1] ?? github.repo);
   }
 
+  useOpenRecord(openId, (id) => openRow(id));
   async function openRow(id: string) {
     const row = rows.find((r) => r.id === id);
     if (!row || busy) return;

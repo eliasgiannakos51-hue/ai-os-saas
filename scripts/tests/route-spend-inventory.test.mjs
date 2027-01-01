@@ -234,6 +234,7 @@ checkTrue(
 //               removes them is the filter that removes real ones.
 // ---------------------------------------------------------------------
 const DECLARED = {
+  "my-stuff/preview": { bound: "limited", scope: "stuff_preview", why: "reads one row of the person's own and signs the address of its picture, its clip or its sound (lib/my-stuff/preview-load.ts); it makes nothing and asks no model — the studios' own file it takes the signing from (lib/footage/make.ts) is what is seen from here. Twelve hundred an hour, which is a list walked from end to end a few times" },
   "editing/cut": { bound: "limited", scope: "edit_cut", why: "each call is a chargedStep two calls down (lib/editing/cut-write.ts writeCut, lib/billing/charged-step.ts), which reserves before the model and settles what it cost; two hundred an hour on top of that" },
   // --- made once for everybody, and kept ---
   "speech/presenters/[id]": { bound: "limited", scope: "presenter_view", why: "one of six ready-made presenters before one of four places in three shapes: drawn the first time anybody needs it and kept in shared/presenters, seventy-two pictures in all and then never again (lib/footage/presenters.ts); after that it reads and makes small a picture that is there" },

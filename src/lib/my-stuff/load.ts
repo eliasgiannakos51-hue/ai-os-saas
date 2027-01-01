@@ -34,11 +34,9 @@ export const MAX_ITEMS = 200;
  * read as "nothing here".
  *
  * `null` MEANS "no restriction", `[]` MEANS "restricted to nothing" —
- * NOT THE SAME THING. The Video/Audio buckets (buckets.ts) are real,
- * honestly-empty kind lists (no backing table exists yet) — a caller
- * that collapsed `[]` to "every kind" here would turn "this bucket has
- * nothing" into "show the whole account", the opposite of what Κομμάτι
- * 3's own check asks for.
+ * NOT THE SAME THING. A caller that collapsed `[]` to "every kind" here
+ * would turn "this bucket has nothing" into "show the whole account", the
+ * opposite of what Κομμάτι 3's own check asks for.
  */
 export async function loadMyStuff(
   supabase: SupabaseClient,
@@ -59,6 +57,8 @@ export async function loadMyStuff(
         .order(source.timeColumn, { ascending: false })
         .limit(PER_SOURCE_LIMIT);
       if (error || !data) {
+        // A table whose migration has not been run yet holds nothing of anybody's: that is not a read that failed.
+        if (error?.code === "42P01" || error?.code === "PGRST205") return [] as MyStuffItem[];
         if (error) logApiError("my-stuff:load", error, { table: source.table });
         failed.push(source.kind);
         return [] as MyStuffItem[];

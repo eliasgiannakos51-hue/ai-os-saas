@@ -238,7 +238,10 @@
       "games": "Games",
       "skills": "Skills",
       "payments": "Payments",
-      "pilot": "IOWork"
+      "pilot": "IOWork",
+      "footage": "Videos and sound",
+      "translations": "Translations",
+      "sheets": "Sheets"
     },
     "hints": {
       "chat": "Ask anything — not tied to any module.",
@@ -3867,7 +3870,14 @@
         "trading": "Trading",
         "images": "Images",
         "meetings": "Meetings",
-        "apps": "Apps"
+        "apps": "Apps",
+        "video": "Videos",
+        "films": "Films",
+        "avatars": "Avatars",
+        "audio": "Audio",
+        "translation": "Translations",
+        "games": "Games",
+        "sheets": "Sheets"
       },
       "errors": {
         "empty": "Write a question.",
@@ -7685,6 +7695,43 @@
       "why": "A recording becomes a summary, a list of what to do, and who said what.",
       "lineAt": "Line at {time}",
       "new": "New"
+    },
+    "stuff": {
+      "uploaded": "Uploaded",
+      "chat": "Ionexa Chat",
+      "field": "Search or ask about anything you made or uploaded…",
+      "ask": "Ask about it: “{words}”",
+      "name": "Name",
+      "madeWith": "Made with",
+      "date": "Date",
+      "any": "Any",
+      "sort": "Sort",
+      "sorts": {
+        "newest": "Recent",
+        "oldest": "Oldest",
+        "az": "A to Z",
+        "za": "Z to A"
+      },
+      "nothing": "Nothing here yet. What you make in any tool, and what you upload, appears here.",
+      "usedIn": "Used in",
+      "inProject": "Project: {name}",
+      "shared": "Shared",
+      "onlyYou": "Only you",
+      "toProject": "Add to Project",
+      "sendTo": "Send to…",
+      "linkTo": "Link to…",
+      "toVideo": "Video, to set it moving",
+      "noPreview": "No picture of this one. Open it to see it.",
+      "noWords": "There are no words in it to send.",
+      "notSent": "This browser would not carry it across. Copy the text instead.",
+      "facts": {
+        "pages": "{count, plural, one {# page} other {# pages}}",
+        "version": "version {count}",
+        "slides": "{count, plural, one {# slide} other {# slides}}",
+        "posts": "{count, plural, one {# post} other {# posts}}",
+        "scenes": "{count, plural, one {# scene} other {# scenes}}",
+        "rows": "{count, plural, one {# row} other {# rows}}"
+      }
     }
   },
   "module": {
@@ -9530,6 +9577,26 @@
       "tooLong": "That name is longer than {limit} characters.",
       "failed": "That didn't work — try again.",
       "limitReached": "You have used all {limit} projects on your plan. Upgrade to add more."
+    },
+    "stage": {
+      "new": "New project",
+      "updated": "updated {day}",
+      "leave": "Cancel",
+      "finish": "Mark as done",
+      "again": "Make it active again",
+      "more": "More",
+      "knows": "What Ionexa knows about this project",
+      "usedHere": "Used in everything you make here",
+      "addFact": "Add something it should know…",
+      "edit": "Change",
+      "keep": "Keep",
+      "forget": "Forget it",
+      "tooMuch": "That is more than a project remembers. Make it shorter.",
+      "recent": "Recent",
+      "nothing": "Nothing yet. Ask for something below, or add things from My Stuff.",
+      "field": "Ask, or make something for this project…",
+      "brandKit": "Brand Kit",
+      "priceFirst": "You see the price before anything runs"
     }
   },
   "finance": {

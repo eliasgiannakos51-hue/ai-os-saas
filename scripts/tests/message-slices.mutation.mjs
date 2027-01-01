@@ -129,7 +129,7 @@ const MUTANTS = [
     // useTranslations() with no namespace.
     // 75 -> 76 on 2026-11-11: payments-dashboard.tsx template-literal key.
     // 78 -> 80 on 2026-12-02: pilot-shell.tsx (template-literal and variable keys).
-    from: "    unbounded: 80,",
+    from: "    unbounded: 83,",
     // NOT `unbounded: 0,`. That was the old `to`, and it is ALSO the
     // marketing group's real value three entries down — so once `from`
     // went stale, check-mutation-tree saw the `to` present, the `from`

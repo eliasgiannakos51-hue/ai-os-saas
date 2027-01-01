@@ -46,6 +46,27 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // My Stuff and Projects on their approved screens (2027-01-01): the product's own names
+  // (Ionexa Chat, Brand Kit, Avatar) and words that are the same in both languages.
+  "el:dashboard.stuff.inProject",
+  "el:projects.stage.brandKit",
+  "es:dashboard.myStuff.kinds.audio",
+  "es:projects.stage.brandKit",
+  "fr:dashboard.myStuff.kinds.films",
+  "fr:dashboard.myStuff.kinds.avatars",
+  "fr:dashboard.myStuff.kinds.audio",
+  "fr:dashboard.stuff.date",
+  "fr:dashboard.stuff.facts.pages",
+  "fr:dashboard.stuff.facts.version",
+  "fr:projects.stage.brandKit",
+  "de:dashboard.myStuff.kinds.video",
+  "de:dashboard.myStuff.kinds.audio",
+  "de:dashboard.stuff.chat",
+  "de:dashboard.stuff.name",
+  "de:projects.stage.brandKit",
+  "it:dashboard.myStuff.kinds.audio",
+  "it:projects.stage.brandKit",
+  "pt:projects.stage.brandKit",
   // «Pause» is the real word in French and German, identical to English.
   "fr:dashboard.editing.cine.pause",
   "de:dashboard.editing.cine.pause",

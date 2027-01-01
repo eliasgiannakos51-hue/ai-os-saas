@@ -238,7 +238,10 @@
       "games": "Juegos",
       "skills": "Habilidades",
       "payments": "Pagos",
-      "pilot": "IOWork"
+      "pilot": "IOWork",
+      "footage": "Vídeos y sonido",
+      "translations": "Traducciones",
+      "sheets": "Hojas"
     },
     "hints": {
       "chat": "Pregunta lo que sea — sin vínculo a ningún módulo.",
@@ -3867,7 +3870,14 @@
         "trading": "Trading",
         "images": "Imágenes",
         "meetings": "Reuniones",
-        "apps": "Apps"
+        "apps": "Apps",
+        "video": "Vídeos",
+        "films": "Películas",
+        "avatars": "Avatares",
+        "audio": "Audio",
+        "translation": "Traducciones",
+        "games": "Juegos",
+        "sheets": "Hojas"
       },
       "errors": {
         "empty": "Escribe una pregunta.",
@@ -7685,6 +7695,43 @@
       "why": "Una grabación se convierte en un resumen, una lista de lo que hay que hacer y quién dijo qué.",
       "lineAt": "Línea en {time}",
       "new": "Nueva"
+    },
+    "stuff": {
+      "uploaded": "Subido",
+      "chat": "Chat de Ionexa",
+      "field": "Busca o pregunta por lo que has hecho o subido…",
+      "ask": "Pregunta por ello: «{words}»",
+      "name": "Nombre",
+      "madeWith": "Hecho con",
+      "date": "Fecha",
+      "any": "Todos",
+      "sort": "Orden",
+      "sorts": {
+        "newest": "Recientes",
+        "oldest": "Más antiguos",
+        "az": "De la A a la Z",
+        "za": "De la Z a la A"
+      },
+      "nothing": "Aún no hay nada. Lo que haces en cualquier herramienta y lo que subes aparece aquí.",
+      "usedIn": "Se usa en",
+      "inProject": "Proyecto: {name}",
+      "shared": "Quién lo ve",
+      "onlyYou": "Solo tú",
+      "toProject": "Añadir a un proyecto",
+      "sendTo": "Enviar a…",
+      "linkTo": "Vincular con…",
+      "toVideo": "Vídeo, para ponerlo en movimiento",
+      "noPreview": "No hay imagen de esto. Ábrelo para verlo.",
+      "noWords": "No contiene texto que enviar.",
+      "notSent": "Este navegador no lo ha llevado. Copia el texto.",
+      "facts": {
+        "pages": "{count, plural, one {# página} other {# páginas}}",
+        "version": "versión {count}",
+        "slides": "{count, plural, one {# diapositiva} other {# diapositivas}}",
+        "posts": "{count, plural, one {# publicación} other {# publicaciones}}",
+        "scenes": "{count, plural, one {# escena} other {# escenas}}",
+        "rows": "{count, plural, one {# fila} other {# filas}}"
+      }
     }
   },
   "module": {
@@ -9530,6 +9577,26 @@
       "tooLong": "Ese nombre supera los {limit} caracteres.",
       "failed": "No funcionó — inténtalo de nuevo.",
       "limitReached": "Has usado los {limit} proyectos de tu plan. Mejora tu plan para añadir más."
+    },
+    "stage": {
+      "new": "Nuevo proyecto",
+      "updated": "actualizado {day}",
+      "leave": "Cancelar",
+      "finish": "Marcar como terminado",
+      "again": "Volver a activarlo",
+      "more": "Más",
+      "knows": "Lo que Ionexa sabe de este proyecto",
+      "usedHere": "Se usa en todo lo que haces aquí",
+      "addFact": "Añade algo que deba saber…",
+      "edit": "Cambiar",
+      "keep": "Guardar",
+      "forget": "Olvidarlo",
+      "tooMuch": "Es más de lo que recuerda un proyecto. Hazlo más corto.",
+      "recent": "Reciente",
+      "nothing": "Aún no hay nada. Pide algo abajo o añade cosas desde Lo tuyo.",
+      "field": "Pregunta o crea algo para este proyecto…",
+      "brandKit": "Brand Kit",
+      "priceFirst": "Ves el precio antes de que se ejecute nada"
     }
   },
   "finance": {

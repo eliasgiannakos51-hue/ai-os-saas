@@ -87,8 +87,8 @@ const MUTANTS = [
   {
     name: "a page's tags are searched as its words",
     file: SOURCES,
-    from: 'if (column === "html_content") parts.push(textOfHtml(text(value)));',
-    to: 'if (column === "html_content") parts.push(text(value));',
+    from: 'if (column === "html_content") parts.push(textOfHtml(wordIn(value)));',
+    to: 'if (column === "html_content") parts.push(wordIn(value));',
     expect: "a page's tags are not its words",
   },
   {
@@ -150,7 +150,7 @@ const MUTANTS = [
   {
     name: "a file's page markers are searched and shown as its words",
     file: SOURCES,
-    from: '    else if (column === "extracted_text") parts.push(textOfFile(text(value)));\n',
+    from: '    else if (column === "extracted_text") parts.push(textOfFile(wordIn(value)));\n',
     to: "",
     expect: "a file is found by what it says, its snippet its words with no page marker or English label",
   },

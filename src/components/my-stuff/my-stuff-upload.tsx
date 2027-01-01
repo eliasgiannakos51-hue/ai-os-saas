@@ -25,7 +25,7 @@ import type { WorkspaceFile } from "@/lib/files/answer";
  * user_files exactly like a Files-tool upload, which is why it appears
  * in My Stuff's own list (kind "file") with no change to Κομμάτι 1-4.
  */
-export function MyStuffUpload({ onUploaded }: { onUploaded: () => void }) {
+export function MyStuffUpload({ onUploaded, bar = false }: { onUploaded: () => void; /** In the bar of the approved screen: how much is used, and one outlined button. */ bar?: boolean }) {
   const t = useTranslations("dashboard.myStuff.upload");
   const tFiles = useTranslations("dashboard.files");
   const failures = useFilesFailureWords();
@@ -102,6 +102,19 @@ export function MyStuffUpload({ onUploaded }: { onUploaded: () => void }) {
       setBusy(false);
     }
   }
+
+  if (bar) return (
+    <div
+      className="flex items-center gap-3"
+      data-testid="my-stuff-upload"
+      onDragOver={(e) => e.preventDefault()}
+      onDrop={(e) => { e.preventDefault(); void uploadMany(e.dataTransfer.files); }}
+    >
+      {usage && <span className="hidden text-[13px] text-muted sm:block" data-testid="my-stuff-upload-usage">{usage.storageCap === null ? formatBytes(usage.storageBytes) : tFiles("storage", { used: formatBytes(usage.storageBytes), cap: formatBytes(usage.storageCap) })}</span>}
+      <button type="button" onClick={() => inputRef.current?.click()} disabled={busy} aria-label={busy ? t("uploading") : t("button")} data-testid="my-stuff-upload-button" className="btn-outline px-3 sm:px-4"><Upload className="h-4 w-4 shrink-0" aria-hidden="true" /><span className="hidden sm:inline">{busy ? t("uploading") : t("button")}</span></button>
+      <input ref={inputRef} type="file" multiple hidden data-testid="my-stuff-upload-input" onChange={(e) => { void uploadMany(e.target.files); e.target.value = ""; }} />
+    </div>
+  );
 
   return (
     <div

@@ -713,11 +713,8 @@ console.log("\n== 9. Κομμάτι 3: the five count boxes read the SAME tables
     byKind.documents === librarySrc.LIBRARY_SOURCES.find((s) => s.kind === "document").table);
   ok("images reads the SAME table My Stuff's own 'images' entry does",
     byKind.images === myStuffSrc.MY_STUFF_SOURCES.find((s) => s.kind === "images").table);
-  // video HAS no My Stuff/Library entry to check against — Video (task
-  // #90-97) has no generator yet, so this just pins the one real table
-  // (the baseline schema's own ai_videos, already read by this
-  // component's RESULT_TABLES) rather than a name nobody chose on purpose.
-  ok("video pins the one real table that exists for it (no generator writes to it yet)", byKind.video === "ai_videos");
+  // The studios' table since 2027-01-01; until then ai_videos, which nothing wrote to.
+  ok("video reads the SAME table My Stuff's own 'video' entry does", byKind.video === myStuffSrc.MY_STUFF_SOURCES.find((s) => s.kind === "video").table && byKind.video === "footage_projects");
 
   console.log("-- the count is over THIS project's own members, nothing wider --");
   const members = [

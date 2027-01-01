@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { projectsOf } from "@/lib/my-stuff/projects-of";
 import { loadMyStuff } from "@/lib/my-stuff/load";
 import { isMyStuffKind, type MyStuffKind } from "@/lib/my-stuff/sources";
 import { IN_PROJECT, isUuid, projectEdgeFilter, projectMembers } from "@/lib/projects/project";
@@ -21,8 +22,7 @@ export const fetchCache = "force-no-store";
  * once ("Documents" alone is five), so the filter row sends one `kind=`
  * per kind in the bucket rather than inventing a second param name.
  * ABSENT ENTIRELY still means "every kind", unchanged from Κομμάτι 1 —
- * but PRESENT-WITH-NOTHING-VALID (the Video/Audio buckets, which are
- * real, honestly-empty kind lists) must NOT collapse to the same thing,
+ * but PRESENT-WITH-NOTHING-VALID must NOT collapse to the same thing,
  * so presence is read with `.has()`, not "did anything survive the
  * isMyStuffKind filter".
  *
@@ -47,7 +47,11 @@ export async function GET(request: Request) {
   const query = (url.searchParams.get("q") ?? "").slice(0, 200);
   const projectId = url.searchParams.get("project");
 
-  const { items, failed } = await loadMyStuff(supabase, user.id, { kinds, query });
+  const [{ items, failed }, inProjects] = await Promise.all([
+    loadMyStuff(supabase, user.id, { kinds, query }),
+    // The approved screen's column of projects (src/lib/my-stuff/projects-of.ts); the older one does not ask for it.
+    url.searchParams.get("projects") === "1" ? projectsOf(supabase, user.id) : undefined,
+  ]);
 
   if (projectId && isUuid(projectId)) {
     const { data: edgeRows } = await supabase
@@ -57,8 +61,8 @@ export async function GET(request: Request) {
       .or(projectEdgeFilter(projectId))
       .limit(500);
     const memberKeys = new Set(projectMembers(edgeRows ?? [], projectId).map((m) => `${m.table}:${m.id}`));
-    return NextResponse.json({ ok: true, items: items.filter((item) => memberKeys.has(item.key)), failed });
+    return NextResponse.json({ ok: true, items: items.filter((item) => memberKeys.has(item.key)), failed, inProjects });
   }
 
-  return NextResponse.json({ ok: true, items, failed });
+  return NextResponse.json({ ok: true, items, failed, inProjects });
 }

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useOpenRecord } from "@/lib/use-open-record";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Download, FileText, FolderUp, Languages, Plus, SquareArrowOutUpRight, X } from "lucide-react";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
@@ -50,7 +51,7 @@ const TYPES: Record<string, string> = { docx: "application/vnd.openxmlformats-of
 const labelOf = (code: string) => LANGUAGES.find((l) => l.code === code)?.label ?? code;
 const plain = (texts: readonly string[]): OfficePiece[] => texts.map((text) => ({ text, marked: false }));
 
-export function TranslateStage({ rows: given, initialText }: { rows: TranslationRow[]; initialText?: string }) {
+export function TranslateStage({ rows: given, initialText, openId }: { rows: TranslationRow[]; initialText?: string; /** One of the rows, opened as the page arrives. */ openId?: string | null }) {
   const t = useTranslations("dashboard.translateTool.stage");
   const tOld = useTranslations("dashboard.translateTool");
   const tNames = useTranslations("dashboard.tools.names");
@@ -179,6 +180,7 @@ export function TranslateStage({ rows: given, initialText }: { rows: Translation
       if (picker.current) picker.current.value = "";
     }
   }
+  useOpenRecord(openId, (rowId) => openRow(rowId));
   async function openRow(rowId: string) {
     if (busy) return;
     setBusy({ what: "open" });

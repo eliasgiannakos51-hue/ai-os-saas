@@ -126,6 +126,9 @@ export function citationsFor(answer: string, candidates: readonly MyStuffCandida
     .map((c) => ({ kind: c.kind, id: c.id, title: c.title, href: c.href }));
 }
 
+/** What a question is answered with; the screen counts its price from the same one (stage-data.ts). */
+export const MY_STUFF_MODEL = "claude-sonnet-4-6";
+
 /** Over this many characters is a message, not a question about one
  *  account's own records — the same ceiling family lib/coding/operations.ts
  *  (MAX_INPUT_CHARS) and lib/data-analysis's question route keep, sized

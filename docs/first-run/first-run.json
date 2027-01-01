@@ -1,6 +1,6 @@
 {
-  "total": 8180,
-  "onPath": 628,
+  "total": 8239,
+  "onPath": 631,
   "thresholds": {
     "sentenceWords": 12,
     "readDepth": 1
@@ -16,7 +16,7 @@
       "n": 2,
       "title": "The labels — skim these",
       "note": "On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language.",
-      "count": 384
+      "count": 387
     },
     {
       "n": 3,
@@ -2185,6 +2185,12 @@
           "file": "src/components/dashboard/sidebar.tsx"
         },
         {
+          "key": "sidebar.items.footage",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/dashboard/sidebar.tsx"
+        },
+        {
           "key": "sidebar.items.formSubmissions",
           "depth": 1,
           "tier": 2,
@@ -2455,6 +2461,12 @@
           "file": "src/components/dashboard/sidebar.tsx"
         },
         {
+          "key": "sidebar.items.sheets",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/dashboard/sidebar.tsx"
+        },
+        {
           "key": "sidebar.items.skills",
           "depth": 1,
           "tier": 2,
@@ -2498,6 +2510,12 @@
         },
         {
           "key": "sidebar.items.tradingWorkflow",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/dashboard/sidebar.tsx"
+        },
+        {
+          "key": "sidebar.items.translations",
           "depth": 1,
           "tier": 2,
           "file": "src/components/dashboard/sidebar.tsx"

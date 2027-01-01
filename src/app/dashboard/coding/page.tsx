@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
+import { readRequestedId } from "@/lib/library/requested";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { pageTitle } from "@/lib/page-title";
@@ -36,7 +37,7 @@ export function generateMetadata(): Promise<Metadata> {
 // note in the deep-research page for why the name is checked by a gate.
 export default async function CodingPage(
   props: {
-    searchParams: Promise<{ brief?: string }>;
+    searchParams: Promise<{ brief?: string; record?: string }>;
   }
 ) {
   const searchParams = await props.searchParams;
@@ -77,6 +78,7 @@ export default async function CodingPage(
           isAdmin={isAdminEmail(user.email)}
           githubConfigured={githubAppConfigured()}
           systemChars={projectSystem("English").length}
+          openId={readRequestedId(searchParams.record)}
         />
       </div>
     );

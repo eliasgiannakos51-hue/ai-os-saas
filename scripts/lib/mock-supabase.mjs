@@ -12,7 +12,7 @@ const b64u = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const jwt = (claims) => `${b64u({ alg: "HS256", typ: "JWT" })}.${b64u(claims)}.test-signature`;
 
 /** The switches of the owner-approved tool screens (src/lib/flags/flags.ts). */
-export const APPROVED_STAGES = ["slides-stage", "document-stage", "posts-stage", "analyze-stage", "research-stage", "games-stage", "connect-stage", "coding-stage", "translate-stage", "image-stage", "video-stage", "film-stage", "audio-stage", "avatar-stage", "edit-stage", "meeting-stage"];
+export const APPROVED_STAGES = ["slides-stage", "document-stage", "posts-stage", "analyze-stage", "research-stage", "games-stage", "connect-stage", "coding-stage", "translate-stage", "image-stage", "video-stage", "film-stage", "audio-stage", "avatar-stage", "edit-stage", "meeting-stage", "stuff-stage", "projects-stage"];
 
 export const MOCK_USER = {
   id: "00000000-0000-4000-8000-000000000001",

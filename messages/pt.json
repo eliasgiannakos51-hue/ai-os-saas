@@ -238,7 +238,10 @@
       "games": "Jogos",
       "skills": "Habilidades",
       "payments": "Pagamentos",
-      "pilot": "IOWork"
+      "pilot": "IOWork",
+      "footage": "Vídeos e som",
+      "translations": "Traduções",
+      "sheets": "Folhas"
     },
     "hints": {
       "chat": "Pergunte qualquer coisa — sem ligação a nenhum módulo.",
@@ -3867,7 +3870,14 @@
         "trading": "Trading",
         "images": "Imagens",
         "meetings": "Reuniões",
-        "apps": "Apps"
+        "apps": "Apps",
+        "video": "Vídeos",
+        "films": "Filmes",
+        "avatars": "Avatares",
+        "audio": "Áudio",
+        "translation": "Traduções",
+        "games": "Jogos",
+        "sheets": "Folhas"
       },
       "errors": {
         "empty": "Escreve uma pergunta.",
@@ -7685,6 +7695,43 @@
       "why": "Uma gravação torna-se um resumo, uma lista do que há a fazer e quem disse o quê.",
       "lineAt": "Linha em {time}",
       "new": "Nova"
+    },
+    "stuff": {
+      "uploaded": "Enviado",
+      "chat": "Chat da Ionexa",
+      "field": "Procura ou pergunta sobre o que criaste ou enviaste…",
+      "ask": "Perguntar sobre isto: “{words}”",
+      "name": "Nome",
+      "madeWith": "Feito com",
+      "date": "Data",
+      "any": "Todos",
+      "sort": "Ordem",
+      "sorts": {
+        "newest": "Recentes",
+        "oldest": "Mais antigos",
+        "az": "De A a Z",
+        "za": "De Z a A"
+      },
+      "nothing": "Ainda não há nada. O que crias em cada ferramenta e o que envias aparece aqui.",
+      "usedIn": "Usado em",
+      "inProject": "Projeto: {name}",
+      "shared": "Quem vê",
+      "onlyYou": "Só tu",
+      "toProject": "Adicionar a um projeto",
+      "sendTo": "Enviar para…",
+      "linkTo": "Ligar a…",
+      "toVideo": "Vídeo, para dar movimento",
+      "noPreview": "Não há imagem deste item. Abre-o para ver.",
+      "noWords": "Não tem texto para enviar.",
+      "notSent": "Este navegador não o transportou. Copia o texto.",
+      "facts": {
+        "pages": "{count, plural, one {# página} other {# páginas}}",
+        "version": "versão {count}",
+        "slides": "{count, plural, one {# diapositivo} other {# diapositivos}}",
+        "posts": "{count, plural, one {# publicação} other {# publicações}}",
+        "scenes": "{count, plural, one {# cena} other {# cenas}}",
+        "rows": "{count, plural, one {# linha} other {# linhas}}"
+      }
     }
   },
   "module": {
@@ -9530,6 +9577,26 @@
       "tooLong": "Esse nome passa dos {limit} caracteres.",
       "failed": "Não resultou — tenta outra vez.",
       "limitReached": "Usaste os {limit} projetos do teu plano. Muda de plano para adicionares mais."
+    },
+    "stage": {
+      "new": "Novo projeto",
+      "updated": "atualizado {day}",
+      "leave": "Cancelar",
+      "finish": "Marcar como concluído",
+      "again": "Tornar ativo de novo",
+      "more": "Mais",
+      "knows": "O que a Ionexa sabe deste projeto",
+      "usedHere": "Usado em tudo o que crias aqui",
+      "addFact": "Acrescenta algo que deva saber…",
+      "edit": "Alterar",
+      "keep": "Guardar",
+      "forget": "Esquecer",
+      "tooMuch": "É mais do que um projeto guarda. Encurta-o.",
+      "recent": "Recentes",
+      "nothing": "Ainda nada. Pede algo abaixo ou adiciona itens de As tuas coisas.",
+      "field": "Pergunta ou cria algo para este projeto…",
+      "brandKit": "Brand Kit",
+      "priceFirst": "Vês o preço antes de qualquer coisa começar"
     }
   },
   "finance": {

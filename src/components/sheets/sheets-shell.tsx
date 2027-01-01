@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useOpenRecord } from "@/lib/use-open-record";
 import { useLocale, useTranslations } from "next-intl";
 import { Download, FileText, Plus } from "lucide-react";
 import { evaluate, shown, type SheetData } from "@/lib/sheets/engine";
@@ -63,7 +64,7 @@ import {
  * carries the same marker dot (components/three-d/three-d-shell.tsx).
  */
 
-export function SheetsShell() {
+export function SheetsShell({ openId }: { /** A saved one, opened as the page arrives. */ openId?: string | null } = {}) {
   const t = useTranslations("dashboard.sheets");
   const tNames = useTranslations("dashboard.tools.names");
   // docs/QUEUE.md ED2 (2026-11-09): the old shell has no bar slot of its
@@ -361,6 +362,7 @@ export function SheetsShell() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [books]);
 
+  useOpenRecord(openId, (id) => openSaved(id));
   async function openSaved(id: string) {
     const d = (await fetch(`/api/sheets/${id}`).then((r) => r.json()).catch(() => null)) as { ok?: boolean; sheet?: { id: string; books: Books } } | null;
     if (!d?.ok || !d.sheet) {

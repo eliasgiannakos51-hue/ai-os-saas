@@ -29,6 +29,10 @@ import { getFavoritableByTable } from "@/lib/favoritable";
  * before this round; see docs/PROGRESS.md's Κομμάτι 3 entry for the
  * per-kind bucket mapping this unlocks.
  *
+ * SEVEN MORE ON 2027-01-01, when the studios had tables of their own: Video,
+ * Films, Avatars and Audio (all four in footage_projects), Translate, Games and
+ * Sheets.
+ *
  * `MyStuffKind` is deliberately its OWN union rather than an extension of
  * `LibraryKind` — the Library's own gate (scripts/tests/library.test.mjs)
  * holds `LibraryKind` to exactly the seven kinds it lists, and widening
@@ -36,7 +40,10 @@ import { getFavoritableByTable } from "@/lib/favoritable";
  * claims to cover.
  */
 
-export type MyStuffKind = LibraryKind | "chat" | "coding" | "finance" | "sales" | "trading" | "images" | "meetings" | "apps";
+export type MyStuffKind =
+  | LibraryKind
+  | "chat" | "coding" | "finance" | "sales" | "trading" | "images" | "meetings" | "apps"
+  | "video" | "films" | "avatars" | "audio" | "translation" | "games" | "sheets";
 
 export type MyStuffSource = {
   kind: MyStuffKind;
@@ -64,6 +71,11 @@ const myStuffText = (value: unknown): string => (typeof value === "string" ? val
 function favoriteHref(table: string, fallback: string): (id: string) => string {
   const favoritable = getFavoritableByTable(table);
   return (id: string) => (favoritable ? favoritable.hrefFor(id) : fallback);
+}
+
+/** One row at its own address: `?record=`, read by every page that is given one (scripts/tests/deep-links.test.mjs). */
+function at(page: string): (id: string) => string {
+  return (id: string) => `${page}?record=${encodeURIComponent(id)}`;
 }
 
 // THE SEVEN THE LIBRARY ALREADY READS, taken as-is — same table, same
@@ -96,7 +108,8 @@ const chat: MyStuffSource = {
 const coding: MyStuffSource = {
   kind: "coding",
   table: "code_sessions",
-  columns: "id, title, operation, created_at",
+  // `status` is what `keep` reads: without it in the list every row was dropped, and no code was ever here.
+  columns: "id, title, operation, status, created_at",
   contentColumns: "input,output",
   titleOf: (row) => myStuffText(row.title),
   timeColumn: "created_at",
@@ -104,10 +117,9 @@ const coding: MyStuffSource = {
   // old ai_coding_requests tracker and was never run (same two reasons
   // library/sources.ts's own `site`/`posts`/`slides` entries filter).
   keep: (row) => row.status === "done",
-  // Coding has no per-session address of its own — each row is one turn
-  // of a conversation the tool keeps client-side, not a page with an id
-  // in its URL — so the citation opens the tool itself.
-  hrefFor: favoriteHref("code_sessions", "/dashboard/coding"),
+  // The approved Coding screen opens one conversation by its id (?record=);
+  // the older one has no such reader and opens at its list.
+  hrefFor: at("/dashboard/coding"),
 };
 
 const finance: MyStuffSource = {
@@ -152,7 +164,7 @@ const trading: MyStuffSource = {
 const images: MyStuffSource = {
   kind: "images",
   table: "generated_images",
-  columns: "id, prompt, created_at",
+  columns: "id, prompt, status, created_at",
   // No separate body column — the prompt IS the whole record, same as
   // `sales`'s lead_name below.
   contentColumns: "",
@@ -170,11 +182,7 @@ const meetings: MyStuffSource = {
   titleOf: (row) => myStuffText(row.title),
   timeColumn: "created_at",
   keep: () => true,
-  // No favoritable.ts entry and no per-meeting dashboard route exists yet
-  // (src/components/meetings/meetings-workspace.tsx keeps the open one in
-  // client state, not a URL) — the same situation `coding` is already in
-  // above, same fallback shape.
-  hrefFor: favoriteHref("meetings", "/dashboard/meetings"),
+  hrefFor: at("/dashboard/meetings"),
 };
 
 const apps: MyStuffSource = {
@@ -185,8 +193,41 @@ const apps: MyStuffSource = {
   titleOf: (row) => myStuffText(row.title),
   timeColumn: "created_at",
   keep: () => true,
-  hrefFor: favoriteHref("user_apps", "/dashboard/app-builder"),
+  hrefFor: at("/dashboard/app-builder"),
 };
+
+// WHAT THE NEW STUDIOS MAKE. One table holds five kinds of footage (src/lib/footage/plan.ts),
+// so each tool reads the same table and keeps its own; the seven tables below are newer than
+// this list, and a database that has not one of them yet has nothing of that kind (load.ts).
+const footage = (kind: MyStuffKind, page: string, kinds: readonly string[]): MyStuffSource => ({
+  kind,
+  table: "footage_projects",
+  columns: "id, title, kind, created_at",
+  contentColumns: "plan",
+  titleOf: (row) => myStuffText(row.title),
+  timeColumn: "created_at",
+  keep: (row) => kinds.includes(myStuffText(row.kind)),
+  hrefFor: at(page),
+});
+const made = (kind: MyStuffKind, table: string, page: string, contentColumns: string): MyStuffSource => ({
+  kind,
+  table,
+  columns: "id, title, created_at",
+  contentColumns,
+  titleOf: (row) => myStuffText(row.title),
+  timeColumn: "created_at",
+  keep: () => true,
+  hrefFor: at(page),
+});
+const STUDIOS: readonly MyStuffSource[] = [
+  footage("video", "/dashboard/video-studio", ["video"]),
+  footage("films", "/dashboard/films", ["film"]),
+  footage("avatars", "/dashboard/avatars", ["avatar"]),
+  footage("audio", "/dashboard/audio", ["voice", "podcast"]),
+  made("translation", "user_translations", "/dashboard/translate", "pieces"),
+  made("games", "user_games", "/dashboard/games", "description"),
+  made("sheets", "user_sheets", "/dashboard/sheets", "books"),
+];
 
 export const MY_STUFF_SOURCES: readonly MyStuffSource[] = [
   ...FROM_LIBRARY,
@@ -198,12 +239,19 @@ export const MY_STUFF_SOURCES: readonly MyStuffSource[] = [
   images,
   meetings,
   apps,
+  ...STUDIOS,
 ];
 
 export const MY_STUFF_KINDS: readonly MyStuffKind[] = MY_STUFF_SOURCES.map((s) => s.kind);
 
 export function isMyStuffKind(value: unknown): value is MyStuffKind {
   return typeof value === "string" && (MY_STUFF_KINDS as readonly string[]).includes(value);
+}
+
+/** Which kind a row of a table is; the studios share one table, and there the row says which (`kind`). Null for a table that is not in My Stuff. */
+export function kindOfRow(table: string, row: Record<string, unknown>): MyStuffKind | null {
+  const sources = MY_STUFF_SOURCES.filter((s) => s.table === table);
+  return (sources.length > 1 ? sources.find((s) => s.keep(row)) : sources[0])?.kind ?? null;
 }
 
 export function sourceForKind(kind: MyStuffKind): MyStuffSource | undefined {

@@ -35,7 +35,7 @@ export type StageMeeting = MeetingRow & { lines: Line[]; speakers: string[]; tol
 type Chosen = { what: "name"; who: number } | { what: "line"; i: number } | { what: "title" } | null;
 type Busy = { what: "pack" | "listen" | "sum" | "ask" | "send"; share?: number } | null;
 
-export function MeetingStage({ limits, price, meetings, keptActions, questions, projects }: { limits: MeetingLimits; price: MeetingPrice; meetings: StageMeeting[]; keptActions: KeptAction[]; questions: MeetingQuestion[]; /** The person's active projects, for a goal; null while goals from a meeting are off. */ projects: { id: string; name: string }[] | null }) {
+export function MeetingStage({ limits, price, meetings, keptActions, questions, projects, openId: asked }: { limits: MeetingLimits; price: MeetingPrice; meetings: StageMeeting[]; keptActions: KeptAction[]; questions: MeetingQuestion[]; /** The person's active projects, for a goal; null while goals from a meeting are off. */ projects: { id: string; name: string }[] | null; /** One of them, opened as the page arrives. */ openId?: string | null }) {
   const t = useTranslations("dashboard.meeting");
   const tOld = useTranslations("dashboard.meetings");
   const tError = useTranslations("errors.codes");
@@ -50,7 +50,7 @@ export function MeetingStage({ limits, price, meetings, keptActions, questions, 
 
   const [rows, setRows] = useState(meetings);
   const [kept, setKept] = useState(keptActions);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenId] = useState<string | null>(asked ?? null);
   const [turns, setTurns] = useState<ShellTurn[]>([]);
   const [busy, setBusy] = useState<Busy>(null);
   const [told, setTold] = useState(false);

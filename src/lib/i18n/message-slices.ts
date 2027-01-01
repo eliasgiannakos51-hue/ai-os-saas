@@ -211,7 +211,9 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
     // `t(\`apps.${app}\`)` (the PilotStepKey / PilotApp unions of
     // lib/pilot/intent.ts) and `t(k)` over its three suggestion and three
     // permission keys — two entries, one file.
-    unbounded: 80,
+    // 80 -> 83 on 2027-01-01: My Stuff and Projects on their approved screens name a
+    // filter, an order and a fact by its id (`filters.${b}`), each out of a fixed list.
+    unbounded: 83,
   },
   {
     name: "onboarding",

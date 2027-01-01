@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { LayoutGrid } from "lucide-react";
+import { readRequestedId } from "@/lib/library/requested";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { isFeatureOn } from "@/lib/flags/flags";
@@ -36,7 +37,7 @@ export function generateMetadata(): Promise<Metadata> {
  * Without the Site's plan, the wall that says which plan has it — the
  * routes refuse the same gate (lib/apps/app-access.ts).
  */
-export default async function AppBuilderPage(props: { searchParams?: Promise<{ ask?: string }> }) {
+export default async function AppBuilderPage(props: { searchParams?: Promise<{ ask?: string; record?: string }> }) {
   const searchParams = props.searchParams ? await props.searchParams : undefined;
   const user = await getCurrentUser();
   if (!user) redirect("/login");
@@ -75,7 +76,7 @@ export default async function AppBuilderPage(props: { searchParams?: Promise<{ a
     .limit(RECORD_CAP);
   return (
     <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
-      <AppBuilderShell initialApps={(data as AppRow[] | null) ?? []} systemChars={appSystemPrompt().length} initialText={readExampleParam(searchParams?.ask)} />
+      <AppBuilderShell initialApps={(data as AppRow[] | null) ?? []} systemChars={appSystemPrompt().length} initialText={readExampleParam(searchParams?.ask)} initialOpenId={readRequestedId(searchParams?.record)} />
     </div>
   );
 }

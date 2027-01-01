@@ -152,7 +152,7 @@ check("anyone the switch is not open to gets the Coming Soon screen, never a 404
   /<ComingSoonShell[\s\S]{0,80}toolKey="sheets"/.test(page) && !/notFound\(\)/.test(page));
 check("...and the reason is written in the page, next to the call",
   /notify-tool-ready\.mjs/.test(readFileSync(PAGE, "utf8")));
-check("the real shell is behind that same check", /<SheetsShell \/>/.test(page));
+check("the real shell is behind that same check", /<SheetsShell openId=\{readRequestedId\(\(await props\.searchParams\)\.record\)\} \/>/.test(page));
 check("the page draws it inside the full-height wrapper", /<div className="h-\[calc\(100dvh-8rem\)\] md:h-\[calc\(100vh-4rem\)\]">/.test(page));
 
 // ---------------------------------------------------------------------

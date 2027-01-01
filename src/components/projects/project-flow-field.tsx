@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { Send } from "lucide-react";
+import { ArrowUp, Send } from "lucide-react";
+import { isQuestion } from "@/lib/projects/stage";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { LargeActionConfirm } from "@/components/credits/cost-estimate";
 import { useCredits } from "@/components/credits/credits-context";
@@ -72,6 +73,7 @@ export function ProjectFlowField({
   prices,
   available,
   defaultColour,
+  docked,
 }: {
   projectId: string;
   projectName: string;
@@ -79,8 +81,11 @@ export function ProjectFlowField({
   prices: FlowPrices;
   available: FlowAvailability;
   defaultColour: string | null;
+  /** On the approved screen (components/projects/projects-stage.tsx): the field at the foot of the project, its plan and its progress over it, and a question goes to the project's own Chat. */
+  docked?: { colour: string | null; onColour: (hex: string) => void; chat: ReactNode };
 }) {
   const { t, kind, notYet } = useFlowWords();
+  const tStage = useTranslations("projects.stage");
   const tKey = useTranslations();
   const locale = useLocale();
   const router = useRouter();
@@ -200,8 +205,12 @@ export function ProjectFlowField({
     const said = text.trim().slice(0, MAX_FLOW_SAID);
     if (!said) return;
     setNotice(null);
+    const toChat = () => router.push(`/dashboard/chat?project=${encodeURIComponent(projectId)}&ask=${encodeURIComponent(said)}`);
+    if (docked && isQuestion(said)) { toChat(); return; }
     const p = withoutUnavailable(planFlow(said), (step) => canRun(available, step));
     if (p.steps.length === 0) {
+      // Nothing in it is a thing to make: then it was asked, and the Chat of this project answers.
+      if (docked && p.notYet.length === 0 && p.unavailable.length === 0) { toChat(); return; }
       setNotice(p.notYet.length > 0 ? t("notYet", { names: p.notYet.map((n) => notYet[n]).join(", ") }) : p.unavailable.length > 0 ? t("unavailable", { names: p.unavailable.map((k2) => kind[k2]).join(", ") }) : t("nothing"));
       return;
     }
@@ -276,6 +285,91 @@ export function ProjectFlowField({
   // Newest first, same order the server already hands them in (page-data.ts).
   const flowList = Object.values(flows);
 
+  const plans = (
+    <>
+      {notice && <p data-testid="project-flow-notice" className={docked ? "text-[13px] text-muted" : "text-[11px] text-muted"}>{notice}</p>}
+      {draft && (
+        <PlanCard
+          steps={draft.plan.steps}
+          prices={Object.fromEntries(draft.plan.steps.map((s) => [s.id, stepPrice(draft, s.id, s.kind, s.after)]))}
+          total={totalOf(draft)}
+          unavailable={draft.plan.unavailable}
+          colour={draft.colour}
+          colourFromMemory={brandColour !== null && draft.colour === brandColour}
+          onColour={(hex) => setDraft((prev) => (prev ? { ...prev, colour: hex } : prev))}
+          file={draft.file}
+          fileBusy={fileBusy}
+          onFile={(file) => void pickFile(file)}
+          approved={false}
+          busy={busy}
+          onApprove={() => withConfirm(totalOf(draft), () => void approve())}
+        />
+      )}
+    </>
+  );
+  const progress = (list: Flow[]) => list.map((flow) => (
+    <FlowProgress
+      key={flow.id}
+      projectHref={`/dashboard/projects?id=${encodeURIComponent(projectId)}`}
+      onRetry={(stepId) => void retry(flow.id, stepId)}
+      steps={flow.plan.steps.map((s): StepView => {
+        const state = flow.states[s.id] ?? null;
+        const here = runningHere.current.has(`${flow.id}:${s.id}`);
+        return {
+          ...s,
+          state,
+          href: state?.status === "done" && state.row ? hrefOf(s.kind, state.row) : null,
+          retry: !here && ((state?.status === "running" && !(state.row && (s.kind === "site" || s.kind === "research"))) || state?.status === "failed"),
+        };
+      })}
+    />
+  ));
+  const confirm = confirming && (
+    <LargeActionConfirm
+      credits={confirming.credits}
+      onConfirm={() => {
+        const go = confirming.go;
+        setConfirming(null);
+        go();
+      }}
+      onCancel={() => setConfirming(null)}
+    />
+  );
+
+  if (docked) {
+    // What is finished is in the project already; over the field stands only what is not.
+    const going = flowList.filter((flow) => flow.plan.steps.some((s) => flow.states[s.id]?.status !== "done")).slice(0, 2);
+    return (
+      <div className="flex flex-col gap-3" data-testid="project-flow-field">
+        {(draft || notice || going.length > 0) && <div className="flex max-h-[42vh] flex-col gap-3 overflow-y-auto">{progress(going)}{plans}</div>}
+        <form className="project-field" onSubmit={(e) => { e.preventDefault(); plan(); }}>
+          <textarea
+            data-testid="project-flow-said"
+            aria-label={tStage("field")}
+            value={text}
+            placeholder={tStage("field")}
+            rows={2}
+            disabled={busy}
+            onChange={(e) => setText(e.target.value.slice(0, MAX_FLOW_SAID))}
+            onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); plan(); } }}
+            className="w-full resize-none bg-transparent px-4 pt-3.5 text-[15px] text-foreground outline-none placeholder:text-muted disabled:opacity-60"
+          />
+          <div className="flex items-center gap-1 px-2 pb-2">
+            {docked.chat}
+            <label className="relative inline-flex min-h-[44px] cursor-pointer items-center gap-2 rounded-item px-2 text-[13px] text-body transition-colors duration-150 hover:text-foreground">
+              <span className="project-colour" style={{ background: docked.colour ?? brandColour ?? undefined }} aria-hidden="true" />
+              {tStage("brandKit")}
+              <input type="color" defaultValue={docked.colour ?? brandColour ?? DEFAULT_FLOW_COLOUR} onBlur={(e) => docked.onColour(e.target.value)} aria-label={tStage("brandKit")} data-testid="project-brand" className="absolute inset-0 h-full w-full cursor-pointer opacity-0" />
+            </label>
+            <span className="ms-auto hidden text-[13px] text-muted sm:block">{tStage("priceFirst")}</span>
+            <button type="submit" data-testid="project-flow-plan" disabled={busy || !text.trim()} aria-label={tKey("dashboard.createAnything.send")} className="ms-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-button text-button-ink transition-opacity duration-150 hover:opacity-90 disabled:opacity-40 sm:ms-2"><ArrowUp className="h-4 w-4" aria-hidden="true" /></button>
+          </div>
+        </form>
+        {confirm}
+      </div>
+    );
+  }
+
   return (
     <div className="surface space-y-3" data-testid="project-flow-field">
       <h2 className="text-sm font-semibold text-foreground">{t("placeholder")}</h2>
@@ -308,59 +402,15 @@ export function ProjectFlowField({
           <Send className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
-      {notice && <p data-testid="project-flow-notice" className="text-[11px] text-muted">{notice}</p>}
-
-      {draft && (
-        <PlanCard
-          steps={draft.plan.steps}
-          prices={Object.fromEntries(draft.plan.steps.map((s) => [s.id, stepPrice(draft, s.id, s.kind, s.after)]))}
-          total={totalOf(draft)}
-          unavailable={draft.plan.unavailable}
-          colour={draft.colour}
-          colourFromMemory={brandColour !== null && draft.colour === brandColour}
-          onColour={(hex) => setDraft((prev) => (prev ? { ...prev, colour: hex } : prev))}
-          file={draft.file}
-          fileBusy={fileBusy}
-          onFile={(file) => void pickFile(file)}
-          approved={false}
-          busy={busy}
-          onApprove={() => withConfirm(totalOf(draft), () => void approve())}
-        />
-      )}
+      {plans}
 
       {flowList.length > 0 && (
         <div className="space-y-3 border-t border-divider pt-3">
-          {flowList.map((flow) => (
-            <FlowProgress
-              key={flow.id}
-              projectHref={`/dashboard/projects?id=${encodeURIComponent(projectId)}`}
-              onRetry={(stepId) => void retry(flow.id, stepId)}
-              steps={flow.plan.steps.map((s): StepView => {
-                const state = flow.states[s.id] ?? null;
-                const here = runningHere.current.has(`${flow.id}:${s.id}`);
-                return {
-                  ...s,
-                  state,
-                  href: state?.status === "done" && state.row ? hrefOf(s.kind, state.row) : null,
-                  retry: !here && ((state?.status === "running" && !(state.row && (s.kind === "site" || s.kind === "research"))) || state?.status === "failed"),
-                };
-              })}
-            />
-          ))}
+          {progress(flowList)}
         </div>
       )}
 
-      {confirming && (
-        <LargeActionConfirm
-          credits={confirming.credits}
-          onConfirm={() => {
-            const go = confirming.go;
-            setConfirming(null);
-            go();
-          }}
-          onCancel={() => setConfirming(null)}
-        />
-      )}
+      {confirm}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { pageTitle } from "@/lib/page-title";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
+import { readRequestedId } from "@/lib/library/requested";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { ComingSoonShell } from "@/components/tools/coming-soon-shell";
@@ -30,7 +31,7 @@ export function generateMetadata(): Promise<Metadata> {
  * tile's badge notwithstanding — sees exactly the same Coming Soon screen
  * as before.
  */
-export default async function TranslatePage() {
+export default async function TranslatePage(props: { searchParams: Promise<{ record?: string }> }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
   if (await isFeatureOn("translate-tool", user)) {
@@ -41,7 +42,7 @@ export default async function TranslatePage() {
       const { data } = await supabase.from("user_translations").select("id, title, updated_at").eq("user_id", user.id).order("updated_at", { ascending: false }).limit(60);
       return (
         <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
-          <TranslateStage rows={(data ?? []).map((r) => ({ id: String(r.id), title: String(r.title ?? ""), updatedAt: String(r.updated_at ?? "") }))} />
+          <TranslateStage rows={(data ?? []).map((r) => ({ id: String(r.id), title: String(r.title ?? ""), updatedAt: String(r.updated_at ?? "") }))} openId={readRequestedId((await props.searchParams).record)} />
         </div>
       );
     }

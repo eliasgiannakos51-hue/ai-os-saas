@@ -221,7 +221,7 @@ defaults to `'related'`.
 > (`src/lib/presentations/`); this document was written afterwards and
 > never caught up.
 >
-> It now lists **33** — the thirteen classifiers, those five, and fifteen
+> It now lists **37** — the thirteen classifiers, those five, and nineteen
 > more in `src/lib/projects/linkable-extras.ts` so a project can hold the
 > work the person actually came to do: six that redesign phase 2 added,
 > four that Flows (package 36, 2026-10-07) add because a flow files its
@@ -239,7 +239,7 @@ defaults to `'related'`.
 > label would have made one of them unclickable in a project's member
 > list, in whichever language happened to collide.
 >
-> - link-only (`src/lib/projects/linkable-extras.ts`): files, conversations, missions, agents, presentations, posts, sites, generated-images, research, analyses, automation-flows, coding, documents, meetings, app-builder
+> - link-only (`src/lib/projects/linkable-extras.ts`): files, conversations, missions, agents, presentations, posts, sites, generated-images, research, analyses, automation-flows, coding, documents, meetings, app-builder, footage, translations, games, sheets
 >
 > Every number and both lists above are read off the registries by
 > `scripts/tests/projects.test.mjs`, which goes red if any of the three

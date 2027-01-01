@@ -5,7 +5,7 @@ import type { MyStuffKind } from "@/lib/my-stuff/sources";
  * the filter row's OWN grouping: All, Documents, Images, Data, More
  * (Video, Audio, Sites and Apps, Meetings), Project, Sort. Project and
  * Sort are not kind-based and have no entry here; this file is only the
- * "which of the fifteen MY_STUFF_KINDS does each named bucket mean" half.
+ * "which of MY_STUFF_KINDS does each named bucket mean" half.
  *
  * A SUBSET VIEW, NOT A REPARTITION OF MY_STUFF_KINDS. "chat" and "coding"
  * are deliberately in none of the seven buckets below — a conversation
@@ -39,15 +39,12 @@ export const TOP_BUCKETS: readonly MyStuffBucket[] = ["documents", "images", "da
 export const MORE_BUCKETS: readonly MyStuffBucket[] = ["video", "audio", "sitesApps", "meetings"];
 
 export const BUCKET_KINDS: Record<MyStuffBucket, readonly MyStuffKind[]> = {
-  documents: ["document", "research", "slides", "posts", "file"],
+  documents: ["document", "research", "slides", "posts", "file", "translation"],
   images: ["images"],
-  data: ["analysis", "finance", "sales", "trading"],
-  // NO REAL BACKING TABLE EXISTS for either yet (docs/NEEDS-FROM-ELIAS.md
-  // has the open item) — the chip still renders, honestly empty, rather
-  // than silently dropping a sub-filter the owner named by hand.
-  video: [],
-  audio: [],
-  sitesApps: ["site", "apps"],
+  data: ["analysis", "sheets", "finance", "sales", "trading"],
+  video: ["video", "films", "avatars"],
+  audio: ["audio"],
+  sitesApps: ["site", "apps", "games"],
   meetings: ["meetings"],
 };
 

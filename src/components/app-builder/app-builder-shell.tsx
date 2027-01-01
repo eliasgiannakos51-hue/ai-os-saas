@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
+import { useOpenRecord } from "@/lib/use-open-record";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Clock, LayoutGrid } from "lucide-react";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
@@ -51,7 +52,7 @@ export type AppRow = { id: string; title: string; definition: unknown; status: s
  * (lib/apps/app-system.ts, server-only), handed down by the page so the
  * price on screen counts what the route's hold counts.
  */
-export function AppBuilderShell({ initialApps, systemChars, initialText }: { initialApps: AppRow[]; systemChars: number; initialText?: string }) {
+export function AppBuilderShell({ initialApps, systemChars, initialText, initialOpenId }: { initialApps: AppRow[]; systemChars: number; initialText?: string; /** One of them, opened as the page arrives. */ initialOpenId?: string | null }) {
   const t = useTranslations("dashboard.appBuilder");
   const tNames = useTranslations("dashboard.tools.names");
   const tSteps = useTranslations("aiSteps");
@@ -105,6 +106,7 @@ export function AppBuilderShell({ initialApps, systemChars, initialText }: { ini
   const activeScreen = screens.find((s) => s.key === activeScreenKey) ?? null;
   const activeCollection = activeScreen ? definition?.collections.find((c) => c.key === activeScreen.collection) ?? null : null;
 
+  useOpenRecord(initialOpenId, (id) => { if (apps.some((a) => a.id === id)) openApp(id); });
   function openApp(id: string) {
     if (openId !== id) {
       setTab("preview");

@@ -35,7 +35,7 @@ export type LibrarySource = {
   hrefFor: (id: string) => string;
 };
 
-const text = (value: unknown): string => (typeof value === "string" ? value : "");
+const wordIn = (value: unknown): string => (typeof value === "string" ? value : "");
 
 export const LIBRARY_SOURCES: readonly LibrarySource[] = [
   {
@@ -43,7 +43,7 @@ export const LIBRARY_SOURCES: readonly LibrarySource[] = [
     table: "user_websites",
     columns: "id, name, status, created_at",
     contentColumns: "html_content",
-    titleOf: (row) => text(row.name),
+    titleOf: (row) => wordIn(row.name),
     timeColumn: "created_at",
     keep: (row) => row.status !== "failed",
     // Read by WebsiteShell (initialOpenId) and by the old workspace.
@@ -54,7 +54,7 @@ export const LIBRARY_SOURCES: readonly LibrarySource[] = [
     table: "ai_presentations",
     columns: "id, title, description, error, created_at",
     contentColumns: "slides",
-    titleOf: (row) => text(row.title),
+    titleOf: (row) => wordIn(row.title),
     timeColumn: "created_at",
     keep: (row) => !row.error,
     hrefFor: (id) => `/dashboard/presentations?record=${encodeURIComponent(id)}`,
@@ -64,7 +64,7 @@ export const LIBRARY_SOURCES: readonly LibrarySource[] = [
     table: "generated_posts",
     columns: "id, description, status, created_at",
     contentColumns: "posts",
-    titleOf: (row) => text(row.description),
+    titleOf: (row) => wordIn(row.description),
     timeColumn: "created_at",
     keep: (row) => row.status !== "failed",
     hrefFor: (id) => `/dashboard/posts?record=${encodeURIComponent(id)}`,
@@ -74,7 +74,7 @@ export const LIBRARY_SOURCES: readonly LibrarySource[] = [
     table: "user_documents",
     columns: "id, title, created_at",
     contentColumns: "content",
-    titleOf: (row) => text(row.title),
+    titleOf: (row) => wordIn(row.title),
     timeColumn: "created_at",
     keep: () => true,
     hrefFor: (id) => `/dashboard/documents/${encodeURIComponent(id)}`,
@@ -84,7 +84,7 @@ export const LIBRARY_SOURCES: readonly LibrarySource[] = [
     table: "research_reports",
     columns: "id, topic, status, created_at",
     contentColumns: "sections",
-    titleOf: (row) => text(row.topic),
+    titleOf: (row) => wordIn(row.topic),
     timeColumn: "created_at",
     keep: (row) => row.status === "ready",
     hrefFor: (id) => `/dashboard/deep-research?record=${encodeURIComponent(id)}`,
@@ -94,7 +94,7 @@ export const LIBRARY_SOURCES: readonly LibrarySource[] = [
     table: "data_analyses",
     columns: "id, title, file_name, created_at",
     contentColumns: "headers",
-    titleOf: (row) => text(row.title) || text(row.file_name),
+    titleOf: (row) => wordIn(row.title) || wordIn(row.file_name),
     timeColumn: "created_at",
     keep: () => true,
     hrefFor: (id) => `/dashboard/data-analysis?id=${encodeURIComponent(id)}`,
@@ -104,7 +104,7 @@ export const LIBRARY_SOURCES: readonly LibrarySource[] = [
     table: "user_files",
     columns: "id, filename, processing_status, uploaded_at",
     contentColumns: "extracted_text",
-    titleOf: (row) => text(row.filename),
+    titleOf: (row) => wordIn(row.filename),
     timeColumn: "uploaded_at",
     keep: (row) => row.processing_status !== "failed",
     hrefFor: (id) => `/dashboard/files?record=${encodeURIComponent(id)}`,
@@ -158,8 +158,8 @@ export function searchableText(source: LibrarySource, row: Record<string, unknow
   const parts: string[] = [source.titleOf(row)];
   for (const column of source.contentColumns.split(",").map((c) => c.trim()).filter(Boolean)) {
     const value = row[column];
-    if (column === "html_content") parts.push(textOfHtml(text(value)));
-    else if (column === "extracted_text") parts.push(textOfFile(text(value)));
+    if (column === "html_content") parts.push(textOfHtml(wordIn(value)));
+    else if (column === "extracted_text") parts.push(textOfFile(wordIn(value)));
     else stringsIn(value, parts);
   }
   return parts.join(" \n ");

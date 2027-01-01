@@ -704,6 +704,57 @@ body {
     border-bottom: 1px solid rgb(var(--divider));
   }
   .meeting-row:last-child { border-bottom: 0; }
+  /* MY STUFF and PROJECTS (docs/design/approved/01-MyStuff.png, M01-MyStuff.png, 24-Projects.png). */
+  .stuff-bar { /* .tbar: the name of the screen, and what is done to all of it */
+    @apply flex min-h-[56px] shrink-0 items-center gap-3 px-4 sm:px-6;
+    border-bottom: 1px solid rgb(var(--divider));
+  }
+  .stuff-ask { /* the one field: it narrows, and it is asked */
+    @apply flex items-center gap-3 rounded-field bg-panel px-4 transition-colors duration-150;
+    border: 1px solid rgb(var(--border));
+  }
+  .stuff-ask:focus-within { border-color: rgb(var(--foreground) / 0.4); }
+  .stuff-chip {
+    @apply inline-flex min-h-[44px] shrink-0 items-center rounded-full px-4 text-[13px] text-body transition-colors duration-150 hover:text-foreground
+           aria-pressed:bg-panel aria-pressed:text-foreground lg:min-h-9;
+    border: 1px solid rgb(var(--border));
+  }
+  .stuff-chip[aria-pressed="true"] { border-color: rgb(var(--muted)); }
+  .stuff-row { /* name, made with, project, date: one line of each on a screen, two lines of one on a phone */
+    @apply grid w-full grid-cols-1 items-center gap-x-4 px-3 text-start text-[14px] text-muted sm:grid-cols-[minmax(0,1fr)_7.5rem_8rem_5.5rem];
+    border-bottom: 1px solid rgb(var(--divider));
+  }
+  .stuff-head { @apply hidden pb-2 pt-4 text-[13px] sm:grid; }
+  .stuff-item { @apply min-h-[56px] py-2 transition-colors duration-150 hover:bg-panel-hover aria-[current]:rounded-card aria-[current]:bg-panel lg:min-h-[46px]; }
+  .stuff-icon { @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-item bg-panel text-muted lg:h-7 lg:w-7; }
+  .stuff-item[aria-current] .stuff-icon { @apply bg-background; }
+  .stuff-panel { /* beside the list on a screen, in its place on a phone */
+    @apply flex min-h-0 w-full flex-col lg:w-[41%] lg:max-w-[560px] lg:shrink-0;
+  }
+  @media (min-width: 1024px) { .stuff-panel { border-inline-start: 1px solid rgb(var(--divider)); } }
+  .stuff-frame {
+    @apply flex min-h-[220px] w-full items-center justify-center overflow-hidden rounded-card bg-panel p-4;
+    border: 1px solid rgb(var(--divider));
+  }
+  .stuff-paper { @apply mx-auto flex max-h-[420px] w-full max-w-[300px] flex-col gap-1.5 overflow-hidden rounded-item bg-paper p-6 text-button-ink; }
+  .stuff-tag {
+    @apply inline-flex min-h-[28px] max-w-full items-center truncate rounded-item px-2.5 py-1 text-[13px] text-foreground transition-colors duration-150 hover:bg-panel-hover;
+    border: 1px solid rgb(var(--border));
+  }
+  .stuff-input { @apply min-h-[44px] w-full rounded-item bg-panel px-3 py-2 text-[15px] text-foreground outline-none placeholder:text-muted; border: 1px solid rgb(var(--border)); }
+  .stuff-input:focus { border-color: rgb(var(--foreground) / 0.4); }
+  @media (min-width: 1024px) { .project-list { border-inline-end: 1px solid rgb(var(--divider)); } }
+  .project-card { /* one kind of thing in a project: the newest of it, and how many */
+    @apply flex min-w-0 flex-col rounded-card bg-panel p-2.5 text-start transition-colors duration-150 enabled:hover:bg-panel-hover disabled:cursor-default;
+    border: 1px solid rgb(var(--divider));
+  }
+  .project-card[aria-pressed="true"] { border-color: rgb(var(--muted)); }
+  .project-picture { @apply flex h-14 w-full items-start justify-center overflow-hidden rounded-item bg-background; }
+  .project-picture > .stuff-paper { @apply max-h-none max-w-none gap-1 rounded-none p-3; zoom: 0.6; }
+  .project-tool { @apply inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-item text-muted transition-colors duration-150 hover:text-foreground disabled:opacity-40; }
+  .project-field { @apply w-full rounded-field bg-panel; border: 1px solid rgb(var(--border)); }
+  .project-field:focus-within { border-color: rgb(var(--foreground) / 0.4); }
+  .project-colour { @apply inline-block h-4 w-4 rounded-full bg-tag; border: 1px solid rgb(var(--border)); }
   .image-toolbox { /* what the open tool asks, under the picture */
     @apply flex w-full max-w-xl flex-wrap items-center justify-center gap-x-4 gap-y-2 rounded-card bg-panel px-4 py-3 text-[13px];
   }

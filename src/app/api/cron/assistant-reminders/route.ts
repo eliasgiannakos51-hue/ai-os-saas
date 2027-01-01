@@ -41,9 +41,9 @@ export async function GET(request: Request) {
     const now = new Date();
     // A SUSPENDED ACCOUNT'S WORK DOES NOT RUN (lib/auth/suspended-accounts.ts).
     const suspended = await suspendedUserIds(admin, "/api/cron/assistant-reminders");
-    const { data: due, error } = await admin
+    const read = (columns: string) => admin
       .from("assistant_tasks")
-      .select("id, user_id, title")
+      .select(columns)
       .eq("timed", true)
       .eq("done", false)
       .is("reminded_at", null)
@@ -52,6 +52,9 @@ export async function GET(request: Request) {
       .not("user_id", "in", suspendedIn(suspended))
       .order("due_at", { ascending: true })
       .limit(BATCH);
+    let { data: due, error } = await read("id, user_id, title, url");
+    // The page a reminder opens is a later migration (20270101010000_assistant_task_url.sql): without it they still ring.
+    if (isMissingColumn(error)) ({ data: due, error } = await read("id, user_id, title"));
     if (error) {
       // Its migration has not been pasted yet: nothing to send, nothing wrong.
       if (isMissingTable(error) || isMissingColumn(error)) return NextResponse.json({ ok: true, code: "not_ready", due: 0, sent: 0 });
@@ -59,7 +62,7 @@ export async function GET(request: Request) {
     }
     const pushes = createPushBatch();
     let sent = 0;
-    for (const task of due ?? []) {
+    for (const task of (due ?? []) as unknown as { id: string; user_id: string; title: string | null; url?: string | null }[]) {
       const { data: claimed } = await admin
         .from("assistant_tasks")
         .update({ reminded_at: now.toISOString() })
@@ -72,7 +75,8 @@ export async function GET(request: Request) {
       const t = emailTranslator(await emailLocaleFor(userId));
       const title = t("dashboard.assistant.task.push");
       const body = String(task.title ?? "").slice(0, 200);
-      const url = "/dashboard/assistant?view=day";
+      // Its own page when another tool made it (an approved post), the Assistant's day otherwise.
+      const url = task.url?.startsWith("/dashboard/") ? task.url : "/dashboard/assistant?view=day";
       await createNotification({ userId, source: "assistant", title, body, url });
       pushes.add(() => sendPushToUser(userId, "mission_reminders", { title, body, url, tag: String(task.id) }));
       sent++;

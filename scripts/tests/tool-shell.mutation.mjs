@@ -63,8 +63,8 @@ const MUTANTS = [
   {
     name: "a fifth option under the field",
     file: POSTS,
-    from: '      options={[\n',
-    to: '      options={[\n        <button key="a" type="button" />,\n        <button key="b" type="button" />,\n        <button key="c" type="button" />,\n',
+    from: '      options={editing && editor ? [] : [\n',
+    to: '      options={editing && editor ? [] : [\n        <button key="a" type="button" />,\n        <button key="b" type="button" />,\n        <button key="c" type="button" />,\n',
     expect: "at most four",
   },
   {
@@ -77,8 +77,8 @@ const MUTANTS = [
   {
     name: "the box of limits comes back",
     file: POSTS,
-    from: '          <p className="mt-1.5 text-[11px] text-muted">{t("limits.no_publish")}</p>',
-    to: '          <p className="mt-1.5 text-[11px] text-muted">{t("limits.no_publish")}</p>\n          {POST_LIMITS.map((l) => <p key={l}>{l}</p>)}',
+    from: '          {!editing && <p className="mt-1.5 text-[11px] text-muted">{t("limits.no_publish")}</p>}',
+    to: '          {!editing && <p className="mt-1.5 text-[11px] text-muted">{t("limits.no_publish")}</p>}\n          {POST_LIMITS.map((l) => <p key={l}>{l}</p>)}',
     expect: "no box of limits",
   },
   {
@@ -119,7 +119,7 @@ const MUTANTS = [
   {
     name: "Posts stops showing the price before sending",
     file: POSTS,
-    from: "          {!running && length > 0 && <CostEstimateHint credits={estimate.credits} />}\n",
+    from: "          {!running && length > 0 && <CostEstimateHint credits={editing ? editEstimate.credits : estimate.credits} />}\n",
     to: "",
     expect: "the price shows before sending",
   },
@@ -133,8 +133,8 @@ const MUTANTS = [
   {
     name: "the shell imports the old page",
     file: POSTS,
-    from: 'import { ToolShell, OPTION, type ShellTurn } from "@/components/shell/tool-shell";',
-    to: 'import { ToolShell, OPTION, type ShellTurn } from "@/components/shell/tool-shell";\nimport { PostsWorkspace } from "@/components/posts/posts-workspace";',
+    from: 'import { ToolShell, ChosenBox, OPTION, type ShellTurn } from "@/components/shell/tool-shell";',
+    to: 'import { ToolShell, ChosenBox, OPTION, type ShellTurn } from "@/components/shell/tool-shell";\nimport { PostsWorkspace } from "@/components/posts/posts-workspace";',
     expect: "imports no page component",
   },
   {
@@ -145,7 +145,7 @@ const MUTANTS = [
     // move landed. Three pushes any count from 0 to 4 over the line.
     name: "Slides: a fifth option",
     file: SLIDES,
-    from: '      options={[\n',
+    from: '      options={stage && wide && editing ? [] : [\n',
     to: '      options={[\n        <button key="x1" type="button" />,\n        <button key="x2" type="button" />,\n        <button key="x3" type="button" />,\n',
     expect: "at most four",
   },
@@ -180,7 +180,7 @@ const MUTANTS = [
   {
     name: "Research: a subject said is run at once, with no plan to approve",
     file: RESEARCH,
-    from: "      onSend={(text) => void plan(text)}",
+    from: "      onSend={(text) => void (editing ? changeSection(text) : plan(text))}",
     to: "      onSend={(text) => void run(text)}",
     expect: "is PLANNED, not run",
   },

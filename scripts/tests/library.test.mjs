@@ -71,6 +71,7 @@ const PART_OF_ANOTHER = {
   website_form_submissions: "what a visitor sent through a published site, not something made here",
   data_analysis_questions: "a question asked of an analysis, shown with it",
   data_analysis_charts: "a chart of an analysis, shown with it",
+  work_versions: "an earlier version of a document, a deck, a set of posts or a report, reached from it",
   file_collections: "a folder of files, not a file",
   file_collection_items: "a file's place in a folder",
 };
@@ -83,6 +84,7 @@ const BOOKKEEPING = {
   ai_provider_log: "which model answered, for the owner",
   credit_transactions: "credits spent",
   user_credits: "the credit balance",
+  assistant_tasks: "the Assistant's own list: the reminder that rings at an approved post's hour",
   usage_overage_ledger: "usage past the plan",
   usage_overage_settings: "the person's setting for usage past the plan",
   rate_limit_log: "the rate limit's own count",

@@ -7,7 +7,7 @@ import { AI_SAFETY_BOUNDARIES_EN, AI_CRISIS_CLASSIFIER_EN } from "@/lib/ai-condu
 import { AI_QUALITY_CHECKLIST_EN } from "@/lib/ai-quality-checklist";
 import { UNTRUSTED_OPEN, UNTRUSTED_CLOSE } from "@/lib/agents/agent-config";
 import { languageNameFor } from "@/lib/text/language-name";
-import { PLATFORMS, POST_PLATFORMS, type PostPlatform } from "@/lib/posts/platforms";
+import { PLATFORMS, POST_PLATFORMS, type Post, type PostPlatform } from "@/lib/posts/platforms";
 import type { AiToolSpec } from "@/lib/ai/providers/types";
 
 export const POSTS_MODEL = "claude-sonnet-4-6";
@@ -82,6 +82,26 @@ export const WRITE_POSTS_TOOL: ToolDefinition = {
     required: ["posts"],
   },
 };
+
+/**
+ * SOME OF THE POSTS, CHANGED AS ASKED. The others are not shown: each post is
+ * written for its own network, so a change to one owes the rest nothing. The
+ * posts and the words asked for are both text a person typed, so both are data.
+ */
+export function buildPostsEditMessage(posts: readonly Post[], instruction: string, locale: string): string {
+  const scrub = (text: string) => text.split(UNTRUSTED_OPEN).join("(marker removed)").split(UNTRUSTED_CLOSE).join("(marker removed)");
+  return `Here ${posts.length === 1 ? "is a post" : "are posts"} already written. Make the change asked for and return ${posts.length === 1 ? "it" : "every one of them"} through write_posts, in ${languageNameFor(locale)}, for: ${posts.map((p) => p.platform).join(", ")}. Keep whatever the change does not touch.
+
+THE POSTS:
+${UNTRUSTED_OPEN}
+${scrub(posts.map((p) => `[${p.platform}]\n${p.text}\nHASHTAGS: ${p.hashtags.join(" ") || "none"}`).join("\n\n"))}
+${UNTRUSTED_CLOSE}
+
+THE CHANGE ASKED FOR:
+${UNTRUSTED_OPEN}
+${scrub(instruction)}
+${UNTRUSTED_CLOSE}`;
+}
 
 /**
  * @param businessContext - what this account sells and is working on,

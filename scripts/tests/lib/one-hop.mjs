@@ -46,7 +46,7 @@ export function callsThroughImport(src, pattern) {
       const name = raw.replace(/^\s*type\s+/, "").split(/\s+as\s+/).pop().trim();
       const original = raw.replace(/^\s*type\s+/, "").split(/\s+as\s+/)[0].trim();
       if (!name || !bodies.has(original)) continue;
-      if (new RegExp(pattern.source).test(bodies.get(original)) && new RegExp(`\\b${name}\\s*\\(`).test(body)) found.push(original);
+      if (new RegExp(pattern.source).test(bodies.get(original)) && new RegExp(`\\b${name}\\s*(?:<[^>()]*>)?\\(`).test(body)) found.push(original);
     }
   }
   return found;

@@ -1,6 +1,7 @@
 import { isBlank, parseDate, parseNumber, type TableProfile } from "@/lib/data-analysis/profile";
 import { AGGREGATIONS, aggregate, type Aggregation } from "@/lib/data-analysis/charts";
 import { foldForMatch } from "@/lib/text/unicode-patterns";
+import { forecastNext, type DatedValue, type Forecast } from "@/lib/data-analysis/forecast";
 
 /**
  * ASKING THE DATA A QUESTION — and the answer coming from the DATA.
@@ -28,7 +29,8 @@ import { foldForMatch } from "@/lib/text/unicode-patterns";
  * Pure.
  */
 
-export const FILTER_OPS = ["=", "!=", ">", ">=", "<", "<=", "contains"] as const;
+/** "months": a date column, whatever the year — «the winter» is "12,1,2". */
+export const FILTER_OPS = ["=", "!=", ">", ">=", "<", "<=", "contains", "months"] as const;
 export type FilterOp = (typeof FILTER_OPS)[number];
 
 export type Filter = { column: string; op: FilterOp; value: string };
@@ -43,9 +45,23 @@ export type DataQuery = {
   filters: Filter[];
   /** How many groups to return, biggest first. */
   limit: number;
+  /** With a date column in `groupBy`: one bucket for each month (or…), in order of time. */
+  period?: QueryPeriod;
+  /** The same arithmetic over two parts of the rows, side by side: «winter» against «summer». */
+  compare?: { a: ComparePart; b: ComparePart };
 };
 
-export type QueryRow = { group: string; value: number; rows: number };
+export const QUERY_PERIODS = ["day", "week", "month", "year"] as const;
+export type QueryPeriod = (typeof QUERY_PERIODS)[number];
+export type ComparePart = { label: string; filters: Filter[] };
+
+export type QueryRow = {
+  group: string;
+  value: number;
+  rows: number;
+  /** With `compare`: the same group in the second part, or null where it has no rows. */
+  other?: { value: number; rows: number } | null;
+};
 export type QueryResult = {
   query: DataQuery;
   rows: QueryRow[];
@@ -53,6 +69,10 @@ export type QueryResult = {
    *  rows cannot be read as an answer over the file. */
   matchedRows: number;
   totalRows: number;
+  /** Every group's value together, for sums and counts: what a share is a share of. */
+  total?: number;
+  /** Next month, where the file has dates (lib/data-analysis/forecast.ts). */
+  forecast?: Forecast | null;
 };
 
 export const MAX_QUERY_GROUPS = 50;
@@ -97,8 +117,41 @@ export function validateQuery(raw: unknown, profile: TableProfile): QueryVerdict
     measure = candidate.measure;
   }
 
+  const read = readFilters(candidate.filters, known);
+  if (!read.ok) return read;
+  const { filters } = read;
+
+  let period: QueryPeriod | undefined;
+  if (typeof candidate.period === "string" && (QUERY_PERIODS as readonly string[]).includes(candidate.period)) {
+    // By month of a column that has no dates in it is by nothing.
+    if (!groupBy || known.get(groupBy)?.type !== "date") return { ok: false, reason: `${String(groupBy)} has no dates to split by ${candidate.period}` };
+    period = candidate.period as QueryPeriod;
+  }
+
+  let compare: DataQuery["compare"];
+  if (candidate.compare && typeof candidate.compare === "object" && !period) {
+    const parts: ComparePart[] = [];
+    for (const side of ["a", "b"]) {
+      const raw = (candidate.compare as Record<string, unknown>)[side] as { label?: unknown; filters?: unknown } | undefined;
+      const part = readFilters(raw?.filters, known);
+      if (!part.ok) return part;
+      const label = typeof raw?.label === "string" ? raw.label.replace(/\s+/g, " ").trim().slice(0, 40) : "";
+      if (!label || part.filters.length === 0) return { ok: false, reason: "a comparison needs two named parts" };
+      parts.push({ label, filters: part.filters });
+    }
+    compare = { a: parts[0], b: parts[1] };
+  }
+
+  const limitRaw = Number(candidate.limit);
+  // Time is not cut to the ten biggest: a month left out is a hole in the line.
+  const limit = period ? MAX_QUERY_GROUPS : Number.isFinite(limitRaw) && limitRaw > 0 ? Math.min(Math.trunc(limitRaw), MAX_QUERY_GROUPS) : 10;
+
+  return { ok: true, query: { ...(groupBy ? { groupBy } : {}), ...(measure ? { measure } : {}), aggregation: aggregation as Aggregation, filters, limit, ...(period ? { period } : {}), ...(compare ? { compare } : {}) } };
+}
+
+function readFilters(list: unknown, known: ReadonlyMap<string, { type: string }>): { ok: true; filters: Filter[] } | { ok: false; reason: string } {
   const filters: Filter[] = [];
-  for (const f of Array.isArray(candidate.filters) ? candidate.filters : []) {
+  for (const f of Array.isArray(list) ? list : []) {
     if (!f || typeof f !== "object") continue;
     const raw = f as Record<string, unknown>;
     if (typeof raw.column !== "string" || !known.has(raw.column)) {
@@ -108,14 +161,17 @@ export function validateQuery(raw: unknown, profile: TableProfile): QueryVerdict
       return { ok: false, reason: `unknown filter: ${String(raw.op)}` };
     }
     if (typeof raw.value !== "string") return { ok: false, reason: "a filter has no value" };
+    if (raw.op === "months" && (known.get(raw.column)?.type !== "date" || monthsIn(raw.value).size === 0)) return { ok: false, reason: `${raw.column} has no months to choose from` };
     filters.push({ column: raw.column, op: raw.op as FilterOp, value: raw.value.slice(0, 200) });
     if (filters.length >= 8) break;
   }
 
-  const limitRaw = Number(candidate.limit);
-  const limit = Number.isFinite(limitRaw) && limitRaw > 0 ? Math.min(Math.trunc(limitRaw), MAX_QUERY_GROUPS) : 10;
+  return { ok: true, filters };
+}
 
-  return { ok: true, query: { ...(groupBy ? { groupBy } : {}), ...(measure ? { measure } : {}), aggregation: aggregation as Aggregation, filters, limit } };
+/** «12,1,2» as the months it names. */
+function monthsIn(value: string): Set<number> {
+  return new Set(value.split(/[^0-9]+/).map(Number).filter((m) => m >= 1 && m <= 12));
 }
 
 function compare(cellRaw: string, filter: Filter, columnKind: "number" | "date" | "text"): boolean {
@@ -138,6 +194,10 @@ function compare(cellRaw: string, filter: Filter, columnKind: "number" | "date" 
     const b = parseNumber(filter.value);
     if (a === null || b === null) return false;
     return filter.op === ">" ? a > b : filter.op === ">=" ? a >= b : filter.op === "<" ? a < b : a <= b;
+  }
+  if (filter.op === "months") {
+    const d = parseDate(cell);
+    return d !== null && monthsIn(filter.value).has(Number(d.slice(5, 7)));
   }
   if (columnKind === "date") {
     const a = parseDate(cell);
@@ -162,6 +222,7 @@ export function runQuery(
   headers: readonly string[],
   rows: readonly (readonly string[])[]
 ): QueryResult {
+  if (query.compare) return runComparison(query, query.compare, profile, headers, rows);
   const columnOf = (name: string) => profile.columns.find((c) => c.name === name);
   const indexOf = (name: string) => headers.indexOf(name);
 
@@ -194,7 +255,10 @@ export function runQuery(
     if (!matches) continue;
     matchedRows++;
 
-    const group = groupIndex >= 0 ? (isBlank(row[groupIndex] ?? "") ? "(blank)" : (row[groupIndex] ?? "").trim()) : "all";
+    const named = groupIndex >= 0 && query.period ? periodOf(row[groupIndex] ?? "", query.period) : null;
+    // A row with no date is in no month.
+    if (query.period && !named) continue;
+    const group = named ? named : groupIndex >= 0 ? (isBlank(row[groupIndex] ?? "") ? "(blank)" : (row[groupIndex] ?? "").trim()) : "all";
 
     if (query.aggregation === "count") {
       const bucket = buckets.get(group) ?? [];
@@ -217,9 +281,81 @@ export function runQuery(
     value: aggregate(query.aggregation, values),
     rows: values.length,
   }));
-  out.sort((a, b) => b.value - a.value || a.group.localeCompare(b.group));
+  if (query.period) out.sort((a, b) => a.group.localeCompare(b.group));
+  else out.sort((a, b) => b.value - a.value || a.group.localeCompare(b.group));
 
-  return { query, rows: out.slice(0, query.limit), matchedRows, totalRows: rows.length };
+  const additive = query.aggregation === "sum" || query.aggregation === "count";
+  return {
+    query,
+    // Of a long time the newest part, of anything else the biggest.
+    rows: query.period ? out.slice(-query.limit) : out.slice(0, query.limit),
+    matchedRows,
+    totalRows: rows.length,
+    ...(additive ? { total: out.reduce((s, r) => s + r.value, 0) } : {}),
+  };
+}
+
+/** Both parts by the same arithmetic, group by group, the first part's biggest first. */
+function runComparison(query: DataQuery, parts: NonNullable<DataQuery["compare"]>, profile: TableProfile, headers: readonly string[], rows: readonly (readonly string[])[]): QueryResult {
+  const { compare: _parts, ...base } = query;
+  void _parts;
+  const side = (p: ComparePart) => runQuery({ ...base, filters: [...query.filters, ...p.filters], limit: Number.MAX_SAFE_INTEGER }, profile, headers, rows);
+  const a = side(parts.a);
+  const b = side(parts.b);
+  const other = new Map(b.rows.map((r) => [r.group, { value: r.value, rows: r.rows }]));
+  const out: QueryRow[] = a.rows.map((r) => ({ ...r, other: other.get(r.group) ?? null }));
+  // A group that stands only in the second part is not left out: it stopped.
+  for (const r of b.rows) if (!a.rows.some((x) => x.group === r.group)) out.push({ group: r.group, value: 0, rows: 0, other: { value: r.value, rows: r.rows } });
+  return { query, rows: out.slice(0, query.limit), matchedRows: a.matchedRows + b.matchedRows, totalRows: rows.length };
+}
+
+/** The day, week (by its Monday), month or year a date stands in, written so that it sorts. */
+function periodOf(raw: string, period: QueryPeriod): string | null {
+  const iso = parseDate(raw.trim());
+  if (!iso) return null;
+  if (period === "day") return iso;
+  if (period === "month") return iso.slice(0, 7);
+  if (period === "year") return iso.slice(0, 4);
+  const d = new Date(`${iso}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+}
+
+/**
+ * NEXT MONTH FOR WHAT WAS ASKED ABOUT, where the file has dates: the same
+ * column and the same arithmetic, for the same groups. What the question said
+ * about time is left out of it (a line through the winters alone is not a line
+ * through the year); everything else it said is kept. Null where there is
+ * nothing to follow: no dates, or a smallest or largest value.
+ */
+export function forecastFor(query: DataQuery, profile: TableProfile, headers: readonly string[], rows: readonly (readonly string[])[]): Forecast | null {
+  if (query.aggregation === "min" || query.aggregation === "max") return null;
+  const isDate = (name: string | undefined) => profile.columns.find((c) => c.name === name)?.type === "date";
+  const dateColumn = isDate(query.groupBy)
+    ? query.groupBy
+    : ([...query.filters, ...(query.compare?.a.filters ?? [])].find((f) => isDate(f.column))?.column ?? profile.columns.find((c) => c.type === "date")?.name);
+  if (!dateColumn) return null;
+  const at = headers.indexOf(dateColumn);
+  const measure = profile.columns.find((c) => c.name === query.measure);
+  const measureAt = query.measure ? headers.indexOf(query.measure) : -1;
+  const groupAt = query.groupBy && !isDate(query.groupBy) ? headers.indexOf(query.groupBy) : -1;
+  const kept = query.filters.filter((f) => !isDate(f.column)).map((filter) => {
+    const column = profile.columns.find((c) => c.name === filter.column);
+    return { filter, index: headers.indexOf(filter.column), kind: column?.type === "number" || column?.type === "integer" ? ("number" as const) : ("text" as const) };
+  });
+  const groups = new Map<string, DatedValue[]>();
+  for (const row of rows) {
+    if (!kept.every(({ filter, index, kind }) => index >= 0 && compare(row[index] ?? "", filter, kind))) continue;
+    const date = parseDate((row[at] ?? "").trim());
+    if (!date) continue;
+    const value = query.aggregation === "count" ? 1 : parseNumber(row[measureAt] ?? "", measure?.numberFormat ?? "plain");
+    if (value === null) continue;
+    const group = groupAt >= 0 ? (isBlank(row[groupAt] ?? "") ? "(blank)" : (row[groupAt] ?? "").trim()) : "all";
+    const list = groups.get(group) ?? [];
+    list.push({ date, value });
+    groups.set(group, list);
+  }
+  return forecastNext(groups, { dateColumn, average: query.aggregation === "mean" });
 }
 
 
@@ -250,6 +386,11 @@ export function numbersNotInEvidence(answer: string, result: QueryResult): strin
   for (const row of result.rows) {
     remember(row.value);
     remember(row.rows);
+    if (row.other) {
+      remember(row.other.value);
+      remember(row.other.rows);
+      if (row.other.value !== 0) remember(((row.value - row.other.value) / Math.abs(row.other.value)) * 100);
+    }
     // A percentage of the matched rows is a legitimate thing for the
     // sentence to state, and it is arithmetic on numbers that ARE in the
     // evidence rather than a new fact.
@@ -302,3 +443,16 @@ Reply with JSON only:
 
 The framing must contain NO figures. The application fills in the numbers from the real result; any number you write there will be removed.
 If the question cannot be answered from these columns, reply {"error": "why not"} instead.`;
+
+/**
+ * What the approved screen can also draw (the switch "analyze-stage"): time, and
+ * two parts of the rows side by side. Added to the instructions above and
+ * never in place of them.
+ */
+export const QUESTION_SYSTEM_STAGE = `${QUESTION_SYSTEM}
+
+TWO MORE THINGS A QUERY MAY SAY:
+- "period": "day|week|month|year", together with a date column in "groupBy": one value for each, in order of time. Use it for how something moved over time.
+- "compare": {"a": {"label": "Winter", "filters": [...]}, "b": {"label": "Summer", "filters": [...]}}: the same arithmetic over two parts of the rows, side by side. Use it when the question sets one thing against another (a season, a year, a branch, before and after). Write the labels in the language of the question. Not together with "period".
+And one more filter: {"column": "a_date_column", "op": "months", "value": "12,1,2"} keeps those months of every year. Seasons are named for the northern hemisphere unless the question says otherwise.
+Never estimate or predict anything: when the file has dates the application works out next month by itself.`;

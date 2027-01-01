@@ -151,6 +151,7 @@ export default async function PresentationsPage(
         ownImageUrls={ownImageUrls}
         unsplashConfigured={isUnsplashConfigured()}
         chartsFromFile={await isFeatureOn("slides-charts", user)}
+        stage={await isFeatureOn("slides-stage", user)}
       />
     </div>
   );

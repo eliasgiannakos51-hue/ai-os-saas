@@ -31,7 +31,8 @@ const safeUrl = (url: string): string | null => {
   }
 };
 
-export function linkCitations(body: string, sources: readonly CitedSource[], entryCount = 0): string {
+/** `bare`: the number alone, for the approved page's chips (docs/design/approved/05-DeepResearch.png). */
+export function linkCitations(body: string, sources: readonly CitedSource[], entryCount = 0, bare = false): string {
   const marked = annotateDanglingCitations(body, sources.length, entryCount);
   // A marker already followed by "(" or "⚠" is left alone: the first is a
   // link the text wrote itself, the second a number with no source.
@@ -40,6 +41,6 @@ export function linkCitations(body: string, sources: readonly CitedSource[], ent
     const href = source ? safeUrl(source.url) : null;
     if (!href) return whole;
     const title = source.title.replace(/["\\]/g, "'").slice(0, 200);
-    return `[\\[${digits}\\]](<${href.replace(/[<>\s]/g, encodeURIComponent)}> "${title}")`;
+    return `[${bare ? digits : `\\[${digits}\\]`}](<${href.replace(/[<>\s]/g, encodeURIComponent)}> "${title}")`;
   });
 }

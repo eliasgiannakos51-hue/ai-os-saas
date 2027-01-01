@@ -346,6 +346,8 @@ export async function POST(request: Request) {
     }
 
     let deck: Deck = withSourcesSlides(outcome.deck, reportSources);
+    // The approved picture's colours (docs/design/approved/12-Slides.png); changed on the slide bar.
+    if (await isFeatureOn("slides-stage", user)) deck = { ...deck, theme: "warm" };
     if (charts.length > 0) {
       const first = charts[0].source;
       const say = emailTranslator(locale);

@@ -350,7 +350,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     // "translate" (package 28) is the PDF's translation made a copy: it
     // charges as that does, on every plan; its SITE half also asks for the
     // plan that includes the Site (websiteBuilder), in the route itself.
-    routes: ["documents", "documents/[id]", "documents/[id]/pdf", "documents/[id]/pdf-estimate", "documents/[id]/docx", "translate"],
+    routes: ["documents", "documents/[id]", "documents/[id]/pdf", "documents/[id]/pdf-estimate", "documents/[id]/docx", "documents/image", "versions", "translate"],
     charges: true,
     enforcedIn: "src/app/api/documents/[id]/pdf/route.ts",
     enforcedSymbol: "reserveCredits",
@@ -387,6 +387,8 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     routes: [
       "presentations/generate",
       "presentations/[id]/edit",
+      // By hand: order, words, colours. No model, no charge.
+      "presentations/[id]",
       "presentations/[id]/pdf",
       "presentations/[id]/pptx",
     ],
@@ -402,7 +404,9 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     capability: "posts",
     sidebar: ["/dashboard/posts"],
     pages: ["posts"],
-    routes: ["posts/generate", "posts/[id]/image"],
+    // "posts/[id]" is the plan by hand (words, hours, approval): free. Its
+    // edit asks the model for one post and charges, on the plan that writes them.
+    routes: ["posts/generate", "posts/[id]", "posts/[id]/edit", "posts/[id]/image"],
     charges: true,
     enforcedIn: "src/app/api/posts/generate/route.ts",
     enforcedSymbol: 'accountHasCapability(await resolveEffectivePlanSlug(user), "posts"',
@@ -523,6 +527,11 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       "research/[id]/cancel",
       "research/[id]/continue",
       "research/[id]/pdf",
+      // One section changed with words: no new search, charged by what is sent.
+      "research/[id]/edit",
+      // The report as a document, and which of its sources still open: free.
+      "research/[id]/document",
+      "research/[id]/links",
     ],
     charges: true,
     enforcedIn: "src/lib/files/limits.ts",
@@ -557,6 +566,8 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       "data-analysis/[id]/price",
       "data-analysis/[id]/ask",
       "data-analysis/[id]/export",
+      // The answers as a file, a document or a deck: nothing is asked again.
+      "data-analysis/[id]/report",
       "import/csv/analyse",
       "import/csv/apply",
       "import/paste",

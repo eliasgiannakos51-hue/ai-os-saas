@@ -4,6 +4,8 @@ import { isRtlLocale } from "@/lib/pdf/rtl";
 import { UNSPLASH_HOME_URL, withUnsplashUtm } from "@/lib/website-image-placeholders";
 import type { Deck, Slide, SlideChart } from "@/lib/presentations/deck";
 import type { LoadedImage } from "@/lib/presentations/images";
+import { THEME_COLOURS, type DeckTheme } from "@/lib/presentations/themes";
+import { CREDIT_BOX, layoutSlide, tallestPoint } from "@/lib/presentations/layout";
 
 /**
  * A DECK AS A .PPTX — editable text boxes, not pictures of slides.
@@ -298,6 +300,64 @@ function englishSource(chart: SlideChart): string {
   return `From ${file} (${rows} rows): ${how}`;
 }
 
+/**
+ * A SLIDE OF A DECK THAT HAS COLOURS, drawn from the measurements the screen
+ * and the PDF use (lib/presentations/layout.ts), its type already sized to its
+ * words. Still text boxes, a native chart and a picture somebody can edit.
+ */
+function addLaidOut(pres: PptxGenJS, target: PptxGenJS.Slide, deck: Deck, index: number, theme: DeckTheme, rtl: boolean, image: LoadedImage | undefined, sourceText: (chart: SlideChart) => string) {
+  const slide = deck.slides[index];
+  const colours = THEME_COLOURS[theme];
+  const tones = { ink: colours.ink, body: colours.body, muted: colours.muted, photo: "FFFFFF", photoMuted: "E5E7EB" };
+  target.background = { color: colours.ground };
+  for (const box of layoutSlide(deck, index, { rtl, hasImage: Boolean(image), source: slide.chart ? sourceText(slide.chart) : undefined })) {
+    const { x, y, w, h } = box;
+    if (box.kind === "image") {
+      if (image) target.addImage({ data: imageData(image), x, y, w, h, sizing: { type: "cover", w, h } });
+    } else if (box.kind === "band") {
+      target.addShape("rect", { x, y, w, h, fill: { color: "000000", transparency: 35 } });
+    } else if (box.kind === "bar") {
+      target.addShape("rect", { x, y, w, h, fill: { color: colours.accent } });
+    } else if (box.kind === "chart") {
+      const chart = slide.chart;
+      if (!chart) continue;
+      const pie = chart.kind === "pie";
+      const tallest = tallestPoint(chart.points);
+      target.addChart(
+        chart.kind === "line" ? pres.ChartType.line : pie ? pres.ChartType.pie : pres.ChartType.bar,
+        [{ name: chart.source.y ?? chart.source.x, labels: chart.points.map((p) => p.label), values: chart.points.map((p) => p.value) }],
+        {
+          x, y, w, h,
+          barDir: "col",
+          barGapWidthPct: 28,
+          chartColors: pie ? [...colours.slices] : chart.kind === "bar" ? chart.points.map((_, i) => (i === tallest ? colours.accent : colours.tint)) : [colours.accent],
+          showValue: true,
+          dataLabelFontSize: 9,
+          dataLabelColor: pie ? "FFFFFF" : colours.ink,
+          showLegend: pie,
+          legendPos: "r",
+          legendFontSize: 9,
+          legendColor: colours.body,
+          catAxisLabelFontSize: 9,
+          catAxisLabelColor: colours.muted,
+          valAxisHidden: true,
+          valGridLine: { style: "none" },
+          lineDataSymbol: "circle",
+          showTitle: false,
+        }
+      );
+    } else {
+      const style = { x, y, w, h, margin: 0, fontSize: box.size, bold: box.bold, italic: box.italic, color: tones[box.tone], align: align(rtl), valign: box.valign, rtlMode: rtl, lineSpacingMultiple: 1.0 } as const;
+      if (box.bulleted) target.addText(box.lines.map((b) => ({ text: b, options: { bullet: { indent: box.size * 1.35 }, breakLine: true, paraSpaceAfter: box.size * 0.42 } })), style);
+      else target.addText(box.lines.join("\n"), style);
+    }
+  }
+  if (image && slide.image?.kind === "unsplash") {
+    target.addText(credit(slide) ?? "", { x: CREDIT_BOX.x, y: CREDIT_BOX.y, w: CREDIT_BOX.w, h: CREDIT_BOX.h, margin: 0, fontSize: CREDIT_BOX.size, color: slide.layout === "title" ? tones.photoMuted : tones.muted, align: align(rtl), hyperlink: { url: withUnsplashUtm(slide.image.photographerUrl) } });
+  }
+  if (slide.notes) target.addNotes(slide.notes);
+}
+
 export async function renderDeckPptx(
   deck: Deck,
   images: Map<number, LoadedImage>,
@@ -310,8 +370,12 @@ export async function renderDeckPptx(
 
   deck.slides.forEach((slide, index) => {
     const target = pres.addSlide();
-    target.background = { color: BG };
     const image = images.get(index);
+    if (deck.theme) {
+      addLaidOut(pres, target, deck, index, deck.theme, rtl, image, sourceText);
+      return;
+    }
+    target.background = { color: BG };
     switch (slide.layout) {
       case "title":
         addTitleSlide(target, slide, rtl, image);

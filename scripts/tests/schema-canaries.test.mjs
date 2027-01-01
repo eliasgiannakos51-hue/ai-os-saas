@@ -189,8 +189,6 @@ const NOT_PROBEABLE = {
     "only writes three rows into feature_flags (apps-public, learn-tool, contracts-tool; the owner's «Ναι, για όλους», 2026-12-20). It creates nothing a probe could find; whether it ran is on /dashboard/system-health itself, where each of those switches reads «everyone» once it has.",
   "20261221000000_open_510_switches.sql":
     "only writes rows into feature_flags, one per switch it opens (the owner's «Ναι, για όλους», 2026-12-19). It creates nothing a probe could find; whether it ran is on /dashboard/system-health itself, where each of those switches reads «everyone» once it has.",
-  "20261219000000_revoke_unargued_grants.sql":
-    "only REVOKES: execute on two billing functions from anon/authenticated, and update/delete on work_stops and delete on agent_approvals. It creates nothing, and a grant is invisible to the database API the probe reads through (the probe runs as the service role, which keeps every grant). Held by grants-and-policies.dbtest.mjs, which fails on the very grants this removes, and by the system-health exposure report (db_exposure_report: grant_without_policy).",
   // 20261204000001_iowork_commands_running.sql was here until it fell out of the window (2026-12-24).
   // 20261130000000_automation_runs_waiting_idx.sql was here until it fell out of the window (2026-12-19).
   // 20261115000001 and 20261115000002 were here until they fell out of

@@ -67,8 +67,8 @@ const MUTANTS = [
   {
     name: "a stored set drops its picture",
     file: PLATFORMS,
-    from: "  return image ? { ...verdict.set, image } : verdict.set;",
-    to: "  return verdict.set;",
+    from: "...(image ? { image } : {}) };",
+    to: "};",
     expect: "a stored set keeps its picture",
   },
   {
@@ -130,7 +130,7 @@ const MUTANTS = [
   {
     name: "the «+» is offered whatever the choice",
     file: SHELL,
-    from: '        pictures && pictureSource === "own"\n          ? { accept: ACCEPTED_ATTACHMENT_IMAGE_TYPES.join(","), label: t("picture.attach"), onFiles: addOwnPhoto }',
+    from: '        pictures && !editing && pictureSource === "own"\n          ? { accept: ACCEPTED_ATTACHMENT_IMAGE_TYPES.join(","), label: t("picture.attach"), onFiles: addOwnPhoto }',
     to: '        pictures\n          ? { accept: ACCEPTED_ATTACHMENT_IMAGE_TYPES.join(","), label: t("picture.attach"), onFiles: addOwnPhoto }',
     expect: "the field's «+» is there only for the person's own photo",
   },

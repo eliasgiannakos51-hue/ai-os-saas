@@ -306,7 +306,11 @@ console.log("\n== 2. the lines ==");
 // 757 -> 759: the Whiteboard's shade swatches (a hairline so the white one
 // shows, as clip-editor.tsx's do) and the rule between rows of a dashboard
 // table (2026-12-23, whiteboard-shell.tsx and dashboards-shell.tsx).
-ok(`border utilities (${r.counts.borders}), ceiling 759`, r.counts.borders <= 759);
+// 759 -> 775: the five screens the owner approved (2027-01-01,
+// docs/design/approved/11-Document.png, 04-Analyze.png, 05-DeepResearch.png,
+// 13-Posts.png and 12-Slides.png), drawn as they are there: a hairline between
+// the rows of a table, the sources, the networks of a plan and the versions.
+ok(`border utilities (${r.counts.borders}), ceiling 775`, r.counts.borders <= 775);
 // 6 -> 7 WITH THE BORDER COUNT UNMOVED, which is the only shape of this
 // trade worth allowing. /dashboard/ai-memory is a list of remembered
 // facts, forty of them on a talkative account. Written the ordinary way —

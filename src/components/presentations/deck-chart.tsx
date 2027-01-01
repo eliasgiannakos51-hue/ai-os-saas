@@ -12,6 +12,25 @@ const H = 140;
 const SLICE_COLOURS = ["rgb(var(--chart-1))", "rgb(var(--chart-2))", "rgb(var(--chart-3))", "rgb(var(--chart-4))", "rgb(var(--chart-5))"];
 const ACCENT = SLICE_COLOURS[0];
 
+/** Where a chart's numbers came from, in the reader's words: the file, its rows and the arithmetic. */
+export function useChartSource(): (chart: SlideChart) => string {
+  const t = useTranslations("presentations.chart");
+  return ({ source: { file, x, y, rows, aggregation } }) => {
+    // One literal key per arithmetic, so the message slicer sees each.
+    const how =
+      aggregation === "sum"
+        ? t("how.sum", { x, y: y ?? "" })
+        : aggregation === "mean"
+          ? t("how.mean", { x, y: y ?? "" })
+          : aggregation === "min"
+            ? t("how.min", { x, y: y ?? "" })
+            : aggregation === "max"
+              ? t("how.max", { x, y: y ?? "" })
+              : t("how.count", { x, y: "" });
+    return t("source", { file, rows, how });
+  };
+}
+
 /**
  * A CHART SLIDE'S CHART ON THE PAGE (package 13): the shapes the PDF draws
  * (lib/presentations/chart-geometry.ts), every point with its value under
@@ -22,18 +41,7 @@ export function DeckChart({ chart }: { chart: SlideChart }) {
   const t = useTranslations("presentations.chart");
   const locale = useLocale();
   const shapes = chartShapes(chart, W, H);
-  const { file, x, y, rows, aggregation, dataId } = chart.source;
-  // One literal key per arithmetic, so the message slicer sees each.
-  const how =
-    aggregation === "sum"
-      ? t("how.sum", { x, y: y ?? "" })
-      : aggregation === "mean"
-        ? t("how.mean", { x, y: y ?? "" })
-        : aggregation === "min"
-          ? t("how.min", { x, y: y ?? "" })
-          : aggregation === "max"
-            ? t("how.max", { x, y: y ?? "" })
-            : t("how.count", { x, y: "" });
+  const from = useChartSource();
   const values = chart.points.map((p) => `${p.label}: ${formatChartValue(p.value, locale)}`);
   return (
     <figure data-testid="slide-chart" data-kind={chart.kind} className="mt-2">
@@ -59,8 +67,8 @@ export function DeckChart({ chart }: { chart: SlideChart }) {
         ))}
       </ul>
       <figcaption data-testid="slide-chart-source" className="mt-1 text-[11px] text-muted">
-        {t("source", { file, rows, how })}{" "}
-        <Link href={`/dashboard/data-analysis?id=${encodeURIComponent(dataId)}`} className="underline underline-offset-2">
+        {from(chart)}{" "}
+        <Link href={`/dashboard/data-analysis?id=${encodeURIComponent(chart.source.dataId)}`} className="underline underline-offset-2">
           {t("openFile")}
         </Link>
       </figcaption>

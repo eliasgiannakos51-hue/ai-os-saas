@@ -45,7 +45,7 @@ import http from "node:http";
 import { spawn } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
-import { startMockSupabase, MOCK_USER } from "../lib/mock-supabase.mjs";
+import { APPROVED_STAGES, startMockSupabase, MOCK_USER } from "../lib/mock-supabase.mjs";
 import { statefulTables } from "./lib/stand-in-tables.mjs";
 import { startFakeAnthropic, toolMessage, textMessage, searchMessage, OVERLOADED } from "./lib/fake-anthropic.mjs";
 import { englishRuns, englishIn } from "./lib/english-on-greek.mjs";
@@ -89,6 +89,8 @@ const DECK_INPUT = {
   ],
 };
 
+// The screens of before (the approved ones have files of their own, scripts/tests/lib/stage-app.mjs).
+const OFF = Object.fromEntries(APPROVED_STAGES.map((key) => [key, "off"]));
 const store = { research_reports: [], ai_presentations: [], user_credits: [], feature_flags: [], user_documents: [], ai_cost_log: [] };
 const tables = statefulTables(store, {
   // As the database fills a report the plan route writes.
@@ -236,7 +238,7 @@ try {
     store.ai_presentations.splice(0, Infinity);
     store.user_credits.splice(0, Infinity, { user_id: MOCK_USER.id, credits_remaining: run.credits, credits_total: 3000 });
     MOCK_USER.user_metadata = { subscription_tier: run.tier ?? "growth" };
-    store.feature_flags.splice(0, Infinity, ...Object.entries(run.flags ?? {}).map(([key, audience]) => ({ key, audience })));
+    store.feature_flags.splice(0, Infinity, ...Object.entries({ ...OFF, ...run.flags }).map(([key, audience]) => ({ key, audience })));
     model.setAnswer(answerFor(run.answer === "overloaded" ? "overloaded" : "ok"));
     model.calls.splice(0, Infinity);
     tables.rpcCalls.splice(0, Infinity);
@@ -414,7 +416,7 @@ try {
     store.ai_presentations.splice(0, Infinity);
     store.user_documents.splice(0, Infinity);
     store.user_credits.splice(0, Infinity, { user_id: MOCK_USER.id, credits_remaining: run.credits ?? 3000, credits_total: 3000 });
-    store.feature_flags.splice(0, Infinity, ...Object.entries(run.flags).map(([key, audience]) => ({ key, audience })));
+    store.feature_flags.splice(0, Infinity, ...Object.entries({ ...OFF, ...run.flags }).map(([key, audience]) => ({ key, audience })));
     MOCK_USER.user_metadata = { subscription_tier: "growth" };
     model.setAnswer(answerFor(run.mode));
     model.calls.splice(0, Infinity);

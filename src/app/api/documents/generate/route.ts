@@ -20,6 +20,7 @@ import { blocksToHtml, checkDocDescription, docEstimateInputChars, isDocKind, ty
 import { DOCUMENT_MODEL } from "@/lib/documents/writer-prompt";
 import { writeDocument } from "@/lib/documents/write-call";
 import { writerGate } from "@/lib/documents/writer-access";
+import { isFeatureOn } from "@/lib/flags/flags";
 import { workSignal } from "@/lib/work/stop";
 
 export const dynamic = "force-dynamic";
@@ -116,7 +117,7 @@ export async function POST(request: Request) {
     const memoryBlock = memoryActiveFor({ surface: "chat", user, planLimit: plan?.capabilities.chatMemoryLimit ?? 0 })
       ? await memoryPromptFor(supabase, user.id, plan?.capabilities.chatMemoryLimit ?? 0)
       : "";
-    const outcome = await writeDocument({ description, kind, locale, businessContext, memoryBlock, costs, userId: user.id, signal: work });
+    const outcome = await writeDocument({ description, kind, locale, page: await isFeatureOn("document-stage", user), businessContext, memoryBlock, costs, userId: user.id, signal: work });
 
     if (!outcome.ok && (outcome.kind === "aborted" || outcome.kind === "provider")) {
       await releaseReservation(user.id, reservationId);

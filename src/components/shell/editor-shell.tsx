@@ -268,7 +268,7 @@ export const EditorShell = forwardRef<ChatComposerHandle, Props>(function Editor
                 )}
               </div>
               <div className="flex-1" />
-              <div data-testid="editor-actions" className="hidden items-center gap-2 lg:flex">
+              <div data-testid="editor-actions" className="hidden items-center gap-2 lg:flex [&_.chip-link]:whitespace-nowrap">
                 {work.actions}
                 {primary && <PrimaryButton primary={primary} where="bar" />}
               </div>

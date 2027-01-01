@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronDown, FileDown, PenLine } from "lucide-react";
+import { ChevronDown, FileDown, FilePlus2, PenLine } from "lucide-react";
 import { useToast } from "@/components/toast/toast-context";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { saveFileResponse } from "@/components/ui/download-pdf-button";
@@ -13,15 +13,21 @@ import { ToolShell, ChosenBox, OPTION, ACTION, workIsBeside, type ShellTurn } fr
 import { useEditorShell } from "@/components/shell/editor-shell-context";
 import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
 import { DocumentPdfButton } from "@/components/documents/document-pdf-button";
+import { DocumentPage, type PickedPart } from "@/components/documents/document-page";
+import { useHandSave } from "@/components/shell/use-hand-save";
+import { VersionsMenu } from "@/components/shell/versions-menu";
 import { TranslateButton } from "@/components/translate/translate-button";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
-import type { PdfBlock } from "@/lib/pdf/blocks";
+import { htmlToBlocks, type PdfBlock } from "@/lib/pdf/blocks";
+import { createClient } from "@/lib/supabase/client";
+import { ACCEPTED_ATTACHMENT_IMAGE_TYPES, CREATE_ATTACHMENT_BUCKET, MAX_ATTACHMENT_IMAGE_BYTES, buildAttachmentImagePath } from "@/lib/create-attachment-image";
 import { WorkController, stopWork } from "@/lib/work/client";
 import {
   DOC_KINDS,
   MAX_DOC_DESCRIPTION_CHARS,
   MAX_DOC_INSTRUCTION_CHARS,
   blockText,
+  blocksToHtml,
   docEditEstimateInputChars,
   docEstimateInputChars,
   type DocKind,
@@ -47,6 +53,7 @@ export function DocumentsShell({
   docs,
   translate = false,
   initialText,
+  stage = false,
 }: {
   initialOpenId?: string | null;
   docs: WrittenDocRow[];
@@ -54,8 +61,11 @@ export function DocumentsShell({
   translate?: boolean;
   /** A quick-job tile's example text, dropped into the field unsent (lib/nav/quick-jobs.ts). */
   initialText?: string;
+  /** The switch "document-stage": the approved page (components/documents/document-page.tsx). */
+  stage?: boolean;
 }) {
   const t = useTranslations("dashboard.documents.writer");
+  const tPage = useTranslations("dashboard.documents.page");
   // The approved editor layout (the switch "editor-shell"): the Word file
   // is the bar's one white button there, instead of an icon among the rest.
   const editor = useEditorShell();
@@ -80,10 +90,86 @@ export function DocumentsShell({
   const [box, setBox] = useState<number | null>(null);
   const [pane, setPane] = useState<"doc" | null>(() => (open ? "doc" : null));
   const [exporting, setExporting] = useState(false);
+  // THE PAGE (`stage`). The part a change by words is about, and a number that
+  // changes when the page must take new words in: another document, an answer, an older version.
+  const [part, setPart] = useState<PickedPart | null>(null);
+  const [revision, setRevision] = useState(0);
+  // Each document as it is now, by id: the page's own list and a card of the
+  // conversation both hold what it was, and opening one must not bring that back.
+  const newest = useRef(new Map<string, Open>());
+  const { saving, later: saveLater, now: saveNow, clear: clearSaving } = useHandSave<{ title: string; html: string }>(async (id, value) => {
+    const res = await fetch(`/api/documents/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: value.title, content: { html: value.html } }), keepalive: value.html.length < 60_000 });
+    return res.ok;
+  }, 900);
   const setOpen = (next: Open | null) => {
-    setOpenDoc(next);
+    if (stage) void saveNow();
+    setOpenDoc(next && stage ? (newest.current.get(next.id) ?? next) : next);
     setBox(null);
+    setPart(null);
+    setRevision((v) => v + 1);
+    clearSaving();
   };
+  /** A change by hand: the words are on the page already; this keeps them,
+   *  written out from their blocks, so no browser's own markup is stored. */
+  function typed(change: { title?: string; html?: string }) {
+    if (!open) return;
+    const next: Open = { ...open, ...(change.title === undefined ? {} : { title: change.title }), ...(change.html === undefined ? {} : { blocks: htmlToBlocks(change.html) }) };
+    setOpenDoc(next);
+    newest.current.set(open.id, next);
+    saveLater(open.id, { title: next.title, html: blocksToHtml(next.blocks) });
+  }
+  async function addPicture(file: File): Promise<string | null> {
+    if (!(ACCEPTED_ATTACHMENT_IMAGE_TYPES as readonly string[]).includes(file.type) || file.size > MAX_ATTACHMENT_IMAGE_BYTES) {
+      addToast(tPage("pictureRefused"), "error");
+      return null;
+    }
+    const supabase = createClient();
+    const { data: { user } } = await supabase.auth.getUser();
+    const path = user ? buildAttachmentImagePath(user.id, file.name) : null;
+    const { error } = path ? await supabase.storage.from(CREATE_ATTACHMENT_BUCKET).upload(path, file, { contentType: file.type }) : { error: true };
+    if (error) addToast(tPage("pictureFailed"), "error");
+    return error ? null : path;
+  }
+  /** A document deleted from the list goes with its earlier versions and with the pictures only they and it pointed at. */
+  async function removeDocument(id: string) {
+    const supabase = createClient();
+    const { data: kept } = await supabase.from("work_versions").select("content").eq("tool", "document").eq("item_id", id);
+    const { error } = await supabase.from("user_documents").delete().eq("id", id);
+    if (error) {
+      addToast(t("errors.failed"), "error");
+      return;
+    }
+    const html = (kept ?? []).map((v) => String((v.content as { html?: unknown } | null)?.html ?? ""));
+    const blocks = [...(newest.current.get(id)?.blocks ?? docs.find((d) => d.id === id)?.blocks ?? []), ...html.flatMap(htmlToBlocks)];
+    const pictures = [...new Set(blocks.flatMap((b) => (b.kind === "image" ? [b.path] : [])))];
+    await supabase.from("work_versions").delete().eq("tool", "document").eq("item_id", id);
+    if (pictures.length > 0) await supabase.storage.from(CREATE_ATTACHMENT_BUCKET).remove(pictures);
+    newest.current.delete(id);
+    if (open?.id === id) {
+      setOpen(null);
+      setPane(null);
+    }
+    router.refresh();
+  }
+  async function blank() {
+    if (running) return;
+    setRunning(true);
+    try {
+      const res = await fetch("/api/documents", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: tPage("blankTitle") }) });
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body?.id) {
+        addToast(t("errors.failed"), "error");
+        return;
+      }
+      setOpen({ id: String(body.id), title: tPage("blankTitle"), blocks: [] });
+      setPane("doc");
+      router.refresh();
+    } catch {
+      addToast(t("errors.failed"), "error");
+    } finally {
+      setRunning(false);
+    }
+  }
   // THE [◧] COLUMN, remembered per device — same key shape as
   // Chat's own (components/chat/chat-workspace.tsx, components/chat/conversation-column.tsx).
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -146,6 +232,8 @@ export function DocumentsShell({
 
   async function write(description: string) {
     if (running) return;
+    // Said over an empty page, it fills that page: the empty one goes once the written one is there.
+    const emptyPage = stage && open && !open.blocks.some((b) => blockText(b).trim()) ? open.id : null;
     say("user", description);
     setRunning(true);
     const controller = new WorkController();
@@ -164,6 +252,7 @@ export function DocumentsShell({
       }
       const made: Open = { id: String(body.id), title: String(body.title), blocks: body.blocks as PdfBlock[] };
       say("tool", t("done", { title: made.title }), made);
+      if (emptyPage) await fetch(`/api/documents/${emptyPage}`, { method: "DELETE" }).catch(() => null);
       setOpen(made);
       setPane("doc");
       router.refresh();
@@ -182,11 +271,16 @@ export function DocumentsShell({
     const controller = new WorkController();
     abortRef.current = controller;
     try {
+      // The model is shown the stored document: what was typed goes there first.
+      if (stage && !(await saveNow())) {
+        say("tool", tPage("notSaved"));
+        return;
+      }
       const response = await fetch(`/api/documents/${open.id}/edit`, {
         method: "POST",
         headers: controller.headers({ "Content-Type": "application/json" }),
         signal: controller.signal,
-        body: JSON.stringify({ instruction: instruction.slice(0, MAX_DOC_INSTRUCTION_CHARS), ...(box === null ? {} : { blockIndex: box }) }),
+        body: JSON.stringify({ instruction: instruction.slice(0, MAX_DOC_INSTRUCTION_CHARS), ...(stage && part ? { from: part.from, to: part.to } : box === null ? {} : { blockIndex: box }) }),
       });
       const body = await response.json().catch(() => null);
       if (!response.ok || !body?.ok) {
@@ -194,7 +288,13 @@ export function DocumentsShell({
         return;
       }
       const changed: Open = { id: open.id, title: String(body.title), blocks: body.blocks as PdfBlock[] };
-      say("tool", box === null ? t("changed") : t("blockChanged", { n: box + 1 }), changed);
+      say("tool", stage && part ? tPage("partChanged", { name: part.name || tPage("start") }) : box === null ? t("changed") : t("blockChanged", { n: box + 1 }), changed);
+      if (stage) {
+        newest.current.set(changed.id, changed);
+        // The same part stays picked, as long as it now is.
+        if (part) setPart({ ...part, to: part.to + changed.blocks.length - open.blocks.length });
+        setRevision((v) => v + 1);
+      }
       // The same box stays chosen: the next words are usually about it.
       setOpenDoc(changed);
       setPane("doc");
@@ -211,6 +311,10 @@ export function DocumentsShell({
     if (exporting) return;
     setExporting(true);
     try {
+      if (stage && !(await saveNow())) {
+        addToast(tPage("notSaved"), "error");
+        return;
+      }
       const res = await fetch(`/api/documents/${id}/docx`);
       if (!res.ok) {
         addToast(t("errors.exportFailed"), "error");
@@ -249,7 +353,7 @@ export function DocumentsShell({
             title: turn.doc.title,
             open: pane === "doc" && open?.id === turn.doc.id,
             onOpen: () => {
-              setOpen(turn.doc!);
+              if (!stage || open?.id !== turn.doc!.id) setOpen(turn.doc!);
               setPane("doc");
             },
           },
@@ -270,14 +374,47 @@ export function DocumentsShell({
                 <FileDown className="h-4 w-4" aria-hidden="true" />
               </button>
               )}
-              <DocumentPdfButton documentId={open.id} />
+              <DocumentPdfButton documentId={open.id} before={stage ? saveNow : undefined} />
               {translate && <TranslateButton kind="document" id={open.id} actionClassName={ACTION} openHref={(id) => `/dashboard/documents/${id}`} />}
-              <Link href={`/dashboard/documents/${open.id}`} aria-label={t("openEditor")} title={t("openEditor")} data-testid="document-open-editor" className={ACTION}>
+              {stage && (
+                <VersionsMenu
+                  tool="document"
+                  id={open.id}
+                  before={saveNow}
+                  disabled={running}
+                  onRestored={(content, title) => {
+                    const html = (content as { html?: unknown } | null)?.html;
+                    const back: Open = { id: open.id, title: title || open.title, blocks: htmlToBlocks(typeof html === "string" ? html : "") };
+                    newest.current.set(back.id, back);
+                    setOpenDoc(back);
+                    setPart(null);
+                    setRevision((v) => v + 1);
+                  }}
+                />
+              )}
+              {!stage && <Link href={`/dashboard/documents/${open.id}`} aria-label={t("openEditor")} title={t("openEditor")} data-testid="document-open-editor" className={ACTION}>
                 <PenLine className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              </Link>}
             </>
           ),
-          body: (
+          body: stage ? (
+            <DocumentPage
+              html={blocksToHtml(open.blocks)}
+              revision={revision}
+              title={open.title}
+              onTitle={(title) => typed({ title })}
+              onChange={(html) => typed({ html })}
+              picked={part}
+              onPick={setPart}
+              addPicture={addPicture}
+              disabled={running}
+              extra={
+                <p role="status" data-testid="doc-saved" data-state={saving ?? "none"} className={`min-h-4 text-center text-xs ${saving === "failed" ? "text-danger" : "text-muted"}`}>
+                  {saving === "saving" ? tPage("saving") : saving === "saved" ? tPage("saved") : saving === "failed" ? tPage("notSaved") : tPage("hint")}
+                </p>
+              }
+            />
+          ) : (
             // THE PAGE, CENTRED ON THE STAGE in the editor layout
             // (11-Document.png, `.paper`: at most 740px, white, the ink on
             // it); the blocks as they always were under the old shell.
@@ -304,7 +441,7 @@ export function DocumentsShell({
                     <button
                       type="button"
                       onClick={(event) => {
-                        if (block.kind === "rule") return;
+                        if (!("runs" in block)) return;
                         setBox((v) => (v === index ? null : index));
                         // In the editor layout the field is under the page
                         // on a phone too, so the page stays; and the field
@@ -330,6 +467,8 @@ export function DocumentsShell({
                           <span className={editor ? "text-button-ink/70" : "text-muted"}>{block.marker}</span>
                           <span>{block.runs.map((r) => r.text).join("")}</span>
                         </span>
+                      ) : block.kind === "table" || block.kind === "image" ? (
+                        <span className={`block whitespace-pre-line text-sm leading-relaxed ${editor ? "text-button-ink" : "text-body"}`}>{blockText(block)}</span>
                       ) : block.kind === "rule" ? (
                         <span className={`block h-px ${editor ? "bg-button-ink/15" : "bg-border"}`} />
                       ) : (
@@ -358,9 +497,9 @@ export function DocumentsShell({
           </span>
         ) : null
       }
-      placeholder={editing && box !== null ? (editor ? tShell("editor.changeThis") : tShell("box.placeholder", { name: t("block", { n: box + 1 }) })) : editing ? t("changePlaceholder") : t("placeholder")}
+      placeholder={stage && editing && part ? (editor ? tShell("editor.changeThis") : tShell("box.placeholder", { name: part.name || tPage("start") })) : editing && box !== null ? (editor ? tShell("editor.changeThis") : tShell("box.placeholder", { name: t("block", { n: box + 1 }) })) : editing ? t("changePlaceholder") : t("placeholder")}
       sending={running}
-      onSend={(text) => void (editing ? change(text) : write(text))}
+      onSend={(text) => void (editing && !(stage && !open?.blocks.some((b) => blockText(b).trim())) ? change(text) : write(text))}
       onStop={() => stopWork(abortRef.current)}
       onLengthChange={setLength}
       // Once a document is open its kind is fixed (the option is disabled
@@ -392,6 +531,14 @@ export function DocumentsShell({
             </div>
           )}
         </span>,
+        ...(stage && !editing
+          ? [
+              <button key="blank" type="button" onClick={() => void blank()} disabled={running} data-testid="document-blank" className={OPTION}>
+                <FilePlus2 className="h-3.5 w-3.5" aria-hidden="true" />
+                {tPage("blank")}
+              </button>,
+            ]
+          : []),
       ]}
       empty={{
         heading: t("empty.heading"),
@@ -420,6 +567,7 @@ export function DocumentsShell({
               setOpen({ id: row.id, title: row.title, blocks: row.blocks });
               setPane("doc");
             }}
+            onDelete={stage ? removeDocument : undefined}
             onNavigate={() => {
               if (typeof window !== "undefined" && window.innerWidth < 768) toggleHistory();
             }}
@@ -428,6 +576,7 @@ export function DocumentsShell({
       }}
       footer={
         <>
+          {stage && editing && part && <ChosenBox label={part.name || tPage("start")} onClear={() => setPart(null)} />}
           {editing && box !== null && <ChosenBox label={t("block", { n: box + 1 })} onClear={() => setBox(null)} />}
           {!running && length > 0 ? <CostEstimateHint credits={editing ? editEstimate.credits : estimate.credits} /> : null}
         </>

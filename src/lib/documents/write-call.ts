@@ -16,6 +16,8 @@ import {
   buildDocUserMessage,
   buildRewriteBlockMessage,
   buildRewriteDocMessage,
+  buildRewriteSectionMessage,
+  WRITE_PAGE_TOOL,
 } from "@/lib/documents/writer-prompt";
 
 /**
@@ -38,6 +40,8 @@ async function call(params: {
   message: string;
   tool: ToolDefinition;
   maxTokens: number;
+  /** The page that draws tables and pictures (the switch "document-stage"). */
+  page?: boolean;
   memoryBlock?: string;
   costs: CostAccumulator;
   userId?: string;
@@ -53,7 +57,7 @@ async function call(params: {
         purpose: "create",
         model: DOCUMENT_MODEL,
         maxTokens: params.maxTokens,
-        system: buildCachedSystem({ staticPrefix: buildDocSystemPrompt(), perUserBlock: params.memoryBlock ?? "", model: DOCUMENT_MODEL }),
+        system: buildCachedSystem({ staticPrefix: buildDocSystemPrompt(params.page), perUserBlock: params.memoryBlock ?? "", model: DOCUMENT_MODEL }),
         messages: [{ role: "user", content: params.message }],
         tools: [params.tool],
         // The tool's input IS the document. Left to decide, the model
@@ -85,13 +89,14 @@ export async function writeDocument(params: {
   description: string;
   kind: DocKind;
   locale: string;
+  page?: boolean;
   businessContext?: string;
   memoryBlock?: string;
   costs: CostAccumulator;
   userId?: string;
   signal?: AbortSignal;
 }): Promise<DocCallResult<WrittenDoc>> {
-  const out = await call({ ...params, message: buildDocUserMessage(params.description, params.kind, params.locale, params.businessContext ?? ""), tool: writeTool, maxTokens: DOCUMENT_MAX_TOKENS });
+  const out = await call({ ...params, message: buildDocUserMessage(params.description, params.kind, params.locale, params.businessContext ?? ""), tool: params.page ? WRITE_PAGE_TOOL : writeTool, maxTokens: DOCUMENT_MAX_TOKENS });
   if (!out.ok) return out;
   const verdict = parseDocToolInput(out.value, params.description.slice(0, 60));
   return verdict.ok ? { ok: true, value: verdict.doc } : { ok: false, kind: "unusable", detail: verdict.reason };
@@ -119,13 +124,33 @@ export async function rewriteDocument(params: {
   blocks: readonly PdfBlock[];
   instruction: string;
   locale: string;
+  page?: boolean;
   memoryBlock?: string;
   costs: CostAccumulator;
   userId?: string;
   signal?: AbortSignal;
 }): Promise<DocCallResult<WrittenDoc>> {
-  const out = await call({ ...params, message: buildRewriteDocMessage(params.title, params.blocks, params.instruction, params.locale), tool: writeTool, maxTokens: DOCUMENT_MAX_TOKENS });
+  const out = await call({ ...params, message: buildRewriteDocMessage(params.title, params.blocks, params.instruction, params.locale), tool: params.page ? WRITE_PAGE_TOOL : writeTool, maxTokens: DOCUMENT_MAX_TOKENS });
   if (!out.ok) return out;
-  const verdict = parseDocToolInput(out.value, params.title);
+  const verdict = parseDocToolInput(out.value, params.title, params.blocks.filter((b) => b.kind === "image"));
   return verdict.ok ? { ok: true, value: verdict.doc } : { ok: false, kind: "unusable", detail: verdict.reason };
+}
+
+/** One section rewritten; the answer is that section's blocks alone. */
+export async function rewriteSection(params: {
+  title: string;
+  blocks: readonly PdfBlock[];
+  from: number;
+  to: number;
+  instruction: string;
+  locale: string;
+  memoryBlock?: string;
+  costs: CostAccumulator;
+  userId?: string;
+  signal?: AbortSignal;
+}): Promise<DocCallResult<PdfBlock[]>> {
+  const out = await call({ ...params, page: true, message: buildRewriteSectionMessage(params.title, params.blocks, params.from, params.to, params.instruction, params.locale), tool: WRITE_PAGE_TOOL, maxTokens: DOCUMENT_MAX_TOKENS });
+  if (!out.ok) return out;
+  const verdict = parseDocToolInput(out.value, params.title, params.blocks.filter((b) => b.kind === "image"));
+  return verdict.ok ? { ok: true, value: verdict.doc.blocks } : { ok: false, kind: "unusable", detail: verdict.reason };
 }

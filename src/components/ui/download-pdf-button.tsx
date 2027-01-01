@@ -82,6 +82,7 @@ export function DownloadPdfButton({
   label,
   fallbackName,
   className,
+  before,
 }: {
   /** The PDF route, e.g. `/api/documents/<id>/pdf`. */
   href: string;
@@ -90,6 +91,8 @@ export function DownloadPdfButton({
   /** Used only if the route sent no filename. */
   fallbackName: string;
   className?: string;
+  /** What has to be done first, such as saving; false means it was not, and there is no file. */
+  before?: () => Promise<boolean>;
 }) {
   const t = useTranslations("common.downloadPdf");
   const { addToast } = useToast();
@@ -99,6 +102,10 @@ export function DownloadPdfButton({
     if (loading) return;
     setLoading(true);
     try {
+      if (before && !(await before())) {
+        addToast(t("failed"), "error");
+        return;
+      }
       const res = await fetch(href);
       if (!res.ok) {
         const body = await res.json().catch(() => null);

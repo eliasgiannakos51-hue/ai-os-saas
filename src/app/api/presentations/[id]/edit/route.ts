@@ -32,6 +32,7 @@ import {
   slidesWantingImages,
   type Deck,
 } from "@/lib/presentations/deck";
+import { keepVersion } from "@/lib/work/versions";
 import { anyProviderConfigured } from "@/lib/ai/providers/registry";
 import { editDeck } from "@/lib/presentations/generate";
 import { memoryPromptFor } from "@/lib/memory/store";
@@ -247,7 +248,8 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       return NextResponse.json({ error: "unusable", creditsCharged: settlement.creditsCharged }, { status: 502 });
     }
 
-    let deck: Deck = boxed ?? outcome.deck;
+    // Its colours are the stored deck's: the model is never asked about them.
+    let deck: Deck = boxed ?? { ...outcome.deck, ...(stored.theme ? { theme: stored.theme } : {}) };
     const wanted = slidesWantingImages(deck);
     // THE SAME SOURCE THE DECK WAS MADE WITH. An edit is not a place to
     // change where the pictures come from: "own" means the person's
@@ -291,6 +293,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       },
     });
 
+    await keepVersion(supabase, { userId: user.id, tool: "slides", itemId: params.id, title: stored.title, content: stored, note: instruction });
     const { error: saveError } = await supabase
       .from("ai_presentations")
       .update({

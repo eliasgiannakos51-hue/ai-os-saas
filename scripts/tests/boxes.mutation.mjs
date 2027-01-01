@@ -95,8 +95,8 @@ const MUTANTS = [
   {
     name: "Slides: the model's deck is saved whole",
     file: SLIDES_ROUTE,
-    from: "    let deck: Deck = boxed ?? outcome.deck;",
-    to: "    let deck: Deck = outcome.deck;",
+    from: "    let deck: Deck = boxed ?? { ...outcome.deck, ",
+    to: "    let deck: Deck = { ...outcome.deck, ",
     expect: "the rest of the deck is the stored deck",
   },
   {
@@ -130,8 +130,8 @@ const MUTANTS = [
   {
     name: "Slides: another deck keeps the old deck's slide chosen",
     file: SLIDES,
-    from: "    setOpenDeck(next);\n    setBox(null);",
-    to: "    setOpenDeck(next);",
+    from: "    setBox(stage && next?.id ? 0 : null);\n",
+    to: "",
     expect: "forgets the chosen slide",
   },
   {

@@ -128,6 +128,12 @@ export type Post = {
   /** Normalised: each starts with "#", no spaces, no duplicates, at most
    *  the platform's maxHashtags. */
   hashtags: string[];
+  /** When it goes out, chosen by the person (lib/posts/plan.ts). */
+  at?: string | null;
+  /** When the person approved it, as it reads now, for that hour. */
+  approvedAt?: string;
+  /** The reminder that rings at its hour (assistant_tasks). */
+  reminderId?: string;
 };
 
 export type PostSet = {
@@ -149,7 +155,7 @@ export function postClipboardText(post: Post): string {
   return post.hashtags.length > 0 ? `${post.text}\n\n${post.hashtags.join(" ")}` : post.text;
 }
 
-function normaliseHashtag(raw: unknown): string | null {
+export function normaliseHashtag(raw: unknown): string | null {
   const word = String(raw ?? "")
     .trim()
     .replace(/^#+/, "")
@@ -232,9 +238,17 @@ export function parseStoredPostSet(raw: unknown): PostSet | null {
   );
   const verdict = parsePostsToolInput(input, { platforms, locale });
   if (!verdict.ok) return null;
+  // Its hour, its approval and its reminder are the person's and the app's, never the model's.
+  const iso = (v: unknown) => (typeof v === "string" && Number.isFinite(Date.parse(v)) ? v : null);
+  const posts = verdict.set.posts.map((post): Post => {
+    const row = (input.posts as unknown[]).find((p) => (p as { platform?: unknown } | null)?.platform === post.platform) as Record<string, unknown>;
+    const at = iso(row.at);
+    const approvedAt = iso(row.approvedAt);
+    return { ...post, ...(at ? { at } : {}), ...(at && approvedAt ? { approvedAt } : {}), ...(typeof row.reminderId === "string" && /^[0-9a-f-]{36}$/i.test(row.reminderId) ? { reminderId: row.reminderId } : {}) };
+  });
   // The picture as stored, checked again: a row is not a type.
   const image = parsePostImage(input.image);
-  return image ? { ...verdict.set, image } : verdict.set;
+  return { ...verdict.set, posts, ...(image ? { image } : {}) };
 }
 
 /**

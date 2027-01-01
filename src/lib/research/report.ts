@@ -2,7 +2,8 @@ import type { ClientStep } from "@/lib/jobs/job-timeline";
 
 export type Question = { question: string; why: string };
 export type Source = { title: string; url: string };
-export type Section = { heading: string; body: string };
+/** `label`: what the writer said the section stands on; what is shown is labelOf's (lib/research/labels.ts). */
+export type Section = { heading: string; body: string; label?: string };
 
 /** A research report as the Research page reads it (research_reports, and api/research/[id]). */
 export type ResearchReport = {

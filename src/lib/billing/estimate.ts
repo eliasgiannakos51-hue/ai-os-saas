@@ -644,6 +644,16 @@ export const ACTION_PROFILES = {
     baseOutputChars: 16000,
     outputCharsPerInputChar: 1,
   },
+  // One section of a finished report, changed (api/research/[id]/edit). One
+  // call and no search: the report, its findings and the change go up —
+  // lib/research/stage.ts's sectionEditChars counts them, for the screen and
+  // the route alike — and a section of a few paragraphs comes back.
+  researchSection: {
+    systemPromptTokens: 700,
+    auxiliaryCalls: [],
+    baseOutputChars: 900,
+    outputCharsPerInputChar: 0.05,
+  },
   // Reading a dataset's PROFILE and saying what it means
   // (api/data-analysis/[id]/analyse). The model never sees a row — it is
   // handed the column types, the statistics and the correlations that

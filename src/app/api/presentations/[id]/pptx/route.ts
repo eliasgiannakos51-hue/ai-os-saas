@@ -4,6 +4,8 @@ import { logApiError } from "@/lib/log-error";
 import { allowExport } from "@/lib/export-guard";
 import { safeFilename } from "@/lib/pdf/blocks";
 import { parseStoredDeck } from "@/lib/presentations/deck";
+import { dressed } from "@/lib/presentations/by-hand";
+import { isFeatureOn } from "@/lib/flags/flags";
 import { loadDeckImages } from "@/lib/presentations/images";
 import { chartSourceText } from "@/lib/presentations/deck-charts";
 import { emailTranslator } from "@/lib/email/email-locale";
@@ -48,9 +50,11 @@ export async function GET(_request: Request, props: { params: Promise<{ id: stri
     if (error) throw error;
     if (!row) return NextResponse.json({ error: "not_found" }, { status: 404 });
 
-    const deck = parseStoredDeck(row.slides);
+    const kept = parseStoredDeck(row.slides);
     // A hand-typed note from the old form has no slides to export.
-    if (!deck) return NextResponse.json({ error: "not_ready" }, { status: 409 });
+    if (!kept) return NextResponse.json({ error: "not_ready" }, { status: 409 });
+    // As the screen shows it (lib/presentations/layout.ts), or as before with the switch off.
+    const deck = dressed(kept, await isFeatureOn("slides-stage", user));
 
     const images = await loadDeckImages(deck, supabase, "/api/presentations/[id]/pptx");
     // Where each chart's numbers came from, in the deck's own language.

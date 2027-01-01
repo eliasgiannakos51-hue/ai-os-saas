@@ -103,6 +103,7 @@ export default async function PostsPage(
         initialOpenId={wanted}
         pictures={await isFeatureOn("posts-images", user)}
         unsplashConfigured={isUnsplashConfigured()}
+        stage={await isFeatureOn("posts-stage", user)}
       />
     </div>
   );

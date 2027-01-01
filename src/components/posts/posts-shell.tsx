@@ -4,12 +4,19 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { ChevronDown, Clock, Download, ImageIcon, Trash2, X } from "lucide-react";
+import { CalendarCheck, ChevronDown, Clock, Download, ImageIcon, Trash2, X } from "lucide-react";
 import { useToast } from "@/components/toast/toast-context";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { CopyButton } from "@/components/ui/copy-button";
 import { CostEstimateHint, useCostEstimate } from "@/components/credits/cost-estimate";
-import { ToolShell, OPTION, type ShellTurn } from "@/components/shell/tool-shell";
+import { ToolShell, ChosenBox, OPTION, type ShellTurn } from "@/components/shell/tool-shell";
+import { useEditorShell } from "@/components/shell/editor-shell-context";
+import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
+import { useHandSave } from "@/components/shell/use-hand-save";
+import { VersionsMenu } from "@/components/shell/versions-menu";
+import { ApprovePosts, PostsBoard } from "@/components/posts/posts-board";
+import { saveBlob } from "@/components/ui/download-pdf-button";
+import { byTime, postsCalendar, readTyped, swapTimes, unapproved, withOfferedTimes } from "@/lib/posts/plan";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 import { createClient } from "@/lib/supabase/client";
 import {
@@ -25,8 +32,10 @@ import {
   MAX_DESCRIPTION_CHARS,
   PLATFORMS,
   POST_PLATFORMS,
+  parseStoredPostSet,
   postClipboardText,
   postsEstimateInputChars,
+  type Post,
   type PostPlatform,
   type PostRow,
   type PostSet,
@@ -58,6 +67,7 @@ export function PostsShell({
   initialOpenId = null,
   pictures = false,
   unsplashConfigured = false,
+  stage = false,
 }: {
   history: PostRow[];
   initialDescription?: string;
@@ -67,8 +77,11 @@ export function PostsShell({
   pictures?: boolean;
   /** UNSPLASH_ACCESS_KEY is set: the Unsplash choice is offered only then. */
   unsplashConfigured?: boolean;
+  /** The switch "posts-stage": the approved screen (components/posts/posts-board.tsx). */
+  stage?: boolean;
 }) {
   const t = useTranslations("posts");
+  const editor = useEditorShell();
   const tShell = useTranslations("dashboard.toolShell");
   const tNames = useTranslations("dashboard.tools.names");
   const tSteps = useTranslations("aiSteps");
@@ -87,9 +100,150 @@ export function PostsShell({
   const [turns, setTurns] = useState<{ id: string; role: "user" | "tool"; text: string; shown?: Shown }[]>([]);
   const asked = initialOpenId ? history.find((row) => row.id === initialOpenId && row.set) : undefined;
   const [open, setOpen] = useState<"posts" | "recent" | null>(asked ? "posts" : null);
-  const [shown, setShown] = useState<Shown | null>(asked?.set ? { id: asked.id, set: asked.set, platforms: asked.platforms } : null);
+  const [shown, setShownSet] = useState<Shown | null>(() => (asked?.set ? timed({ id: asked.id, set: asked.set, platforms: asked.platforms }) : null));
+
+  // THE BOARD (`stage`). The picked post, a number that changes when words come
+  // from somewhere other than the board, and each set as it is now: the page's
+  // own list and a card of the conversation both hold what it was.
+  const [picked, setPicked] = useState<PostPlatform | null>(null);
+  const [revision, setRevision] = useState(0);
+  const [approving, setApproving] = useState(false);
+  const [listOpen, setListOpen] = useState(false);
+  const [approveBusy, setApproveBusy] = useState(false);
+  const newest = useRef(new Map<string, PostSet>());
+  const { saving, later: saveLater, now: saveNow, clear: clearSaving } = useHandSave<readonly Post[]>((id, posts) => putPosts(id, posts).then(Boolean));
+  /** A set with an hour offered for every post that has none: shown, and kept only once something is changed or approved. */
+  function timed(next: Shown): Shown {
+    return stage ? { ...next, set: { ...next.set, posts: withOfferedTimes(next.set.posts, new Date()) } } : next;
+  }
+  function setShown(next: Shown | null) {
+    if (stage) void saveNow();
+    const now = next?.id ? newest.current.get(next.id) : undefined;
+    setShownSet(next && timed(now ? { ...next, set: now } : next));
+    setPicked(null);
+    setRevision((v) => v + 1);
+    clearSaving();
+  }
+  async function putPosts(id: string, posts: readonly Post[], approve: PostPlatform[] = []): Promise<{ set: PostSet; reminders: boolean } | null> {
+    const res = await fetch(`/api/posts/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ posts: posts.map((p) => ({ platform: p.platform, typed: postClipboardText(p), at: p.at })), approve }),
+      keepalive: true,
+    });
+    const body = await res.json().catch(() => null);
+    return res.ok && body?.ok ? { set: body.set as PostSet, reminders: body.reminders !== false } : null;
+  }
+  /** A change by hand to one post; what was approved is what was read, so the approval goes. */
+  function handPost(platform: PostPlatform, change: Partial<Post>) {
+    if (!shown?.id) return;
+    keepPosts(shown.set.posts.map((p) => (p.platform === platform ? unapproved({ ...p, ...change }) : p)));
+  }
+  function keepPosts(posts: Post[]) {
+    if (!shown?.id) return;
+    const set = { ...shown.set, posts };
+    setShownSet({ ...shown, set });
+    newest.current.set(shown.id, set);
+    saveLater(shown.id, posts);
+  }
+  async function approve(platforms: PostPlatform[]) {
+    if (!shown?.id || approveBusy) return;
+    setApproveBusy(true);
+    try {
+      if (!(await saveNow())) throw new Error("not saved");
+      const done = await putPosts(shown.id, shown.set.posts, platforms);
+      if (!done) throw new Error("not saved");
+      newest.current.set(shown.id, done.set);
+      setShownSet({ ...shown, set: done.set });
+      addToast(done.reminders ? t("stage.willRing", { count: platforms.length }) : t("stage.noReminders"));
+      router.refresh();
+    } catch {
+      addToast(t("stage.notSaved"), "error");
+    } finally {
+      setApproveBusy(false);
+    }
+  }
+  function toggleApproval(platform: PostPlatform) {
+    const post = shown?.set.posts.find((p) => p.platform === platform);
+    if (!post) return;
+    if (!post.approvedAt) return void approve([platform]);
+    // Taken back: saved at once, so its reminder goes with it.
+    void takeBack(platform);
+  }
+  async function takeBack(platform: PostPlatform) {
+    if (!shown?.id || approveBusy) return;
+    setApproveBusy(true);
+    try {
+      const res = (await saveNow()) && (await fetch(`/api/posts/${shown.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ posts: [], unapprove: [platform] }) }));
+      const body = res ? await res.json().catch(() => null) : null;
+      if (!res || !res.ok || !body?.ok) throw new Error("not saved");
+      newest.current.set(shown.id, body.set as PostSet);
+      setShownSet({ ...shown, set: body.set as PostSet });
+    } catch {
+      addToast(t("stage.notSaved"), "error");
+    } finally {
+      setApproveBusy(false);
+    }
+  }
+  async function change(instruction: string) {
+    if (running || !shown?.id) return;
+    setTurns((prev) => [...prev, { id: `u${prev.length}`, role: "user", text: instruction }]);
+    const say = (text: string, made?: Shown) => setTurns((prev) => [...prev, { id: `t${prev.length}`, role: "tool", text, shown: made }]);
+    setRunning(true);
+    const controller = new WorkController();
+    abortRef.current = controller;
+    try {
+      // The model is shown the stored post: what was typed goes there first.
+      if (!(await saveNow())) return say(t("stage.notSaved"));
+      const res = await fetch(`/api/posts/${shown.id}/edit`, {
+        method: "POST",
+        headers: controller.headers({ "Content-Type": "application/json" }),
+        signal: controller.signal,
+        body: JSON.stringify({ instruction, ...(picked ? { platform: picked } : {}) }),
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body?.ok) return say(refusal(String(body?.code ?? "")));
+      const made: Shown = { ...shown, set: body.set as PostSet };
+      newest.current.set(shown.id, made.set);
+      setShownSet(timed(made));
+      setRevision((v) => v + 1);
+      say(picked ? t("stage.oneChanged", { platform: PLATFORMS[picked].label }) : t("stage.allChanged"), made);
+      setOpen("posts");
+      router.refresh();
+    } catch {
+      say(controller.signal.aborted ? tSteps("stopped") : t("errors.failed"));
+    } finally {
+      if (abortRef.current === controller) abortRef.current = null;
+      setRunning(false);
+    }
+  }
+  function refusal(code: string): string {
+    return code === "too_long"
+      ? t("errors.tooLong", { limit: MAX_DESCRIPTION_CHARS })
+      : code === "too_short"
+        ? t("errors.tooShort")
+        : code === "insufficient_credits" || code === "reserve_failed"
+          ? t("errors.insufficient")
+          : code === "rate_limited" || code === "bypass_ceiling"
+            ? t("errors.rateLimited")
+            : code === "ai_unavailable" || code === "not_configured"
+              ? t("errors.unavailable")
+              : code === "unusable"
+                ? t("errors.unusable")
+                : code === "not_saved"
+                  ? t("stage.notSaved")
+                  : t("errors.failed");
+  }
+  function calendar() {
+    if (!shown?.id) return;
+    const text = postsCalendar(shown.id, shown.set.posts, { title: (platform) => t("stage.calendarTitle", { platform }), link: `${window.location.origin}/dashboard/posts?record=${shown.id}`, now: new Date() });
+    saveBlob(new Blob([text], { type: "text/calendar" }), "posts.ics");
+  }
+  const editing = stage && open === "posts" && Boolean(shown?.id);
 
   const estimate = useCostEstimate("postsGenerate", { inputChars: postsEstimateInputChars(length, platforms) });
+  const touched = editing ? (shown?.set.posts.filter((p) => !picked || p.platform === picked) ?? []) : [];
+  const editEstimate = useCostEstimate("postsGenerate", { inputChars: touched.length > 0 ? postsEstimateInputChars(length + touched.reduce((n, p) => n + postClipboardText(p).length, 0), touched.map((p) => p.platform)) : 0 });
 
   const abortRef = useRef<AbortController | null>(null);
 
@@ -186,20 +340,7 @@ export function PostsShell({
       if (!response.ok) {
         await discardUpload();
         const code = String(body?.error ?? "");
-        const message =
-          code === "too_long"
-            ? t("errors.tooLong", { limit: MAX_DESCRIPTION_CHARS })
-            : code === "too_short"
-              ? t("errors.tooShort")
-              : code === "insufficient_credits" || code === "reserve_failed"
-                ? t("errors.insufficient")
-                : code === "rate_limited" || code === "bypass_ceiling"
-                  ? t("errors.rateLimited")
-                  : code === "ai_unavailable" || code === "not_configured"
-                    ? t("errors.unavailable")
-                    : code === "unusable"
-                      ? t("errors.unusable")
-                      : t("errors.failed");
+        const message = refusal(code);
         setTurns((prev) => [...prev, { id: `t${prev.length}`, role: "tool", text: message }]);
         return;
       }
@@ -228,7 +369,8 @@ export function PostsShell({
   }
 
   async function remove(id: string) {
-    if (!window.confirm(t("history.deleteConfirm"))) return;
+    // The column of earlier work asks by itself; the list of before asks here.
+    if (!stage && !window.confirm(t("history.deleteConfirm"))) return;
     const { error } = await supabase.from("generated_posts").delete().eq("id", id);
     if (error) {
       // The database's own message is English; the reader gets the screen's words.
@@ -258,9 +400,9 @@ export function PostsShell({
           text: turn.text,
           card: {
             title: t("result.title"),
-            open: open === "posts" && shown === turn.shown,
+            open: open === "posts" && (stage && turn.shown.id ? shown?.id === turn.shown.id : shown === turn.shown),
             onOpen: () => {
-              setShown(turn.shown!);
+              if (!stage || shown?.id !== turn.shown!.id) setShown(turn.shown!);
               setOpen("posts");
             },
           },
@@ -274,7 +416,57 @@ export function PostsShell({
   const missing = shown ? shown.platforms.filter((p) => !shown.set.posts.some((post) => post.platform === p)) : [];
 
   const work =
-    open === "posts" && shown
+    editing && shown?.id
+      ? {
+          title: history.find((r) => r.id === shown.id)?.description.slice(0, 34) || t("result.title"),
+          status: t("stage.status", { count: shown.set.posts.length }),
+          primary: { label: t("stage.approveAll"), icon: <CalendarCheck className="h-4 w-4" aria-hidden="true" />, onClick: () => setApproving(true) },
+          actions: (
+            <>
+              <VersionsMenu
+                tool="posts"
+                id={shown.id}
+                before={saveNow}
+                disabled={running}
+                onRestored={(content) => {
+                  const set = parseStoredPostSet(content);
+                  if (!set || !shown.id) return;
+                  newest.current.set(shown.id, set);
+                  setShownSet(timed({ ...shown, set }));
+                  setRevision((v) => v + 1);
+                }}
+              />
+              {!editor && (
+                <button type="button" onClick={() => setApproving(true)} data-testid="posts-approve-all" className={OPTION}>
+                  <CalendarCheck className="h-3.5 w-3.5" aria-hidden="true" />
+                  {t("stage.approveAll")}
+                </button>
+              )}
+              <CopyButton text={byTime(shown.set.posts).map((p) => `${PLATFORMS[p.platform].label}\n${postClipboardText(p)}`).join("\n\n---\n\n")} label={tShell("posts.copyAll")} />
+            </>
+          ),
+          body: (
+            <PostsBoard
+              posts={shown.set.posts}
+              revision={revision}
+              picked={picked}
+              onPick={setPicked}
+              onTyped={(platform, words) => handPost(platform, readTyped(platform, words))}
+              onTime={(platform, at) => handPost(platform, { at })}
+              onSwap={(a, b) => keepPosts(swapTimes(shown.set.posts, a, b))}
+              onApprove={toggleApproval}
+              picture={(platform) => (shown.id && shown.set.image ? <PostPicture id={shown.id} platform={platform} image={shown.set.image} label={PLATFORMS[platform].label} /> : null)}
+              disabled={running}
+              editor={editor}
+              note={
+                <p role="status" data-testid="posts-saved" data-state={saving ?? "none"} className={`min-h-4 text-center text-xs ${saving === "failed" ? "text-danger" : "text-muted"}`}>
+                  {saving === "saving" ? t("stage.saving") : saving === "saved" ? t("stage.saved") : saving === "failed" ? t("stage.notSaved") : missing.length > 0 ? missing.map((p) => t("result.missing", { platform: PLATFORMS[p].label })).join(" ") : <>{t("stage.hint")} <span className="hidden lg:inline">{t("stage.hintDrag")}</span></>}
+                </p>
+              }
+            />
+          ),
+        }
+      : open === "posts" && shown
       ? {
           title: t("result.title"),
           actions: <CopyButton text={allText} label={tShell("posts.copyAll")} variant="icon" />,
@@ -349,9 +541,49 @@ export function PostsShell({
         : null;
 
   return (
+    <>
+    {approving && shown && (
+      <ApprovePosts
+        posts={shown.set.posts}
+        busy={approveBusy}
+        onApprove={(platforms) => void approve(platforms).then(() => setApproving(false))}
+        onCalendar={calendar}
+        onClose={() => setApproving(false)}
+      />
+    )}
     <ToolShell
       ref={composerRef}
       name={tNames("posts")}
+      history={
+        stage
+          ? {
+              open: listOpen,
+              onToggle: () => setListOpen((v) => !v),
+              onNew: () => {
+                setShown(null);
+                setOpen(null);
+                composerRef.current?.focus();
+              },
+              newLabel: t("stage.new"),
+              column: (
+                <ShellHistoryColumn
+                  rows={history.filter((row) => row.set).map((row) => ({ id: row.id, title: row.description }))}
+                  activeId={shown?.id ?? null}
+                  onOpen={(id) => {
+                    const row = history.find((r) => r.id === id);
+                    if (!row?.set) return;
+                    setShown({ id: row.id, set: row.set, platforms: row.platforms });
+                    setOpen("posts");
+                  }}
+                  onDelete={remove}
+                  onNavigate={() => {
+                    if (window.innerWidth < 768) setListOpen(false);
+                  }}
+                />
+              ),
+            }
+          : undefined
+      }
       turns={shellTurns}
       empty={{
         heading: t("empty.heading"),
@@ -366,23 +598,23 @@ export function PostsShell({
         running ? (
           <span className="inline-flex items-center gap-2 text-xs text-muted">
             <ThinkingIndicator size="sm" />
-            {t("form.generating")}
+            {editing ? t("stage.changing") : t("form.generating")}
           </span>
         ) : null
       }
-      placeholder={t("form.shortPlaceholder")}
+      placeholder={editing ? (picked ? (editor ? tShell("editor.changeThis") : tShell("box.placeholder", { name: PLATFORMS[picked].label })) : t("stage.changeAll")) : t("form.shortPlaceholder")}
       sending={running}
-      onSend={(text) => void write(text)}
+      onSend={(text) => void (editing ? change(text) : write(text))}
       onStop={() => stopWork(abortRef.current)}
       initialText={initialDescription}
       onLengthChange={setLength}
       attach={
-        pictures && pictureSource === "own"
+        pictures && !editing && pictureSource === "own"
           ? { accept: ACCEPTED_ATTACHMENT_IMAGE_TYPES.join(","), label: t("picture.attach"), onFiles: addOwnPhoto }
           : undefined
       }
       tray={
-        pictures && pictureSource === "own" ? (
+        pictures && !editing && pictureSource === "own" ? (
           ownPhoto ? (
             <p data-testid="posts-photo-chip" className="mb-2 flex min-h-[44px] max-w-full items-center gap-2 rounded-item bg-panel px-2 py-1 text-xs text-foreground">
               <Image src={ownPhoto.preview} alt="" width={36} height={36} unoptimized className="h-9 w-9 shrink-0 rounded-item object-cover" />
@@ -405,7 +637,8 @@ export function PostsShell({
           )
         ) : undefined
       }
-      options={[
+      // Which networks and which picture belong to new posts; over open ones the field is one row.
+      options={editing && editor ? [] : [
         <span key="platforms" className="relative">
           <button
             type="button"
@@ -466,7 +699,7 @@ export function PostsShell({
               </span>,
             ]
           : []),
-        <button
+        ...(stage ? [] : [<button
           key="recent"
           type="button"
           onClick={() => setOpen((v) => (v === "recent" ? null : "recent"))}
@@ -476,17 +709,19 @@ export function PostsShell({
         >
           <Clock className="h-3.5 w-3.5" aria-hidden="true" />
           {t("history.title")}
-        </button>,
+        </button>]),
       ]}
       footer={
         <>
-          {!running && length > 0 && <CostEstimateHint credits={estimate.credits} />}
-          <p className="mt-1.5 text-[11px] text-muted">{t("limits.no_publish")}</p>
+          {editing && picked && <ChosenBox label={PLATFORMS[picked].label} onClear={() => setPicked(null)} />}
+          {!running && length > 0 && <CostEstimateHint credits={editing ? editEstimate.credits : estimate.credits} />}
+          {!editing && <p className="mt-1.5 text-[11px] text-muted">{t("limits.no_publish")}</p>}
         </>
       }
       work={work}
       onCloseWork={() => setOpen(null)}
     />
+    </>
   );
 }
 

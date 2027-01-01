@@ -62,7 +62,7 @@ import { randomUUID } from "node:crypto";
 import { chromium } from "playwright";
 import sharp from "sharp";
 import IntlMessageFormat from "intl-messageformat";
-import { startMockSupabase, MOCK_USER } from "../lib/mock-supabase.mjs";
+import { APPROVED_STAGES, startMockSupabase, MOCK_USER } from "../lib/mock-supabase.mjs";
 
 let pass = 0;
 const failures = [];
@@ -231,7 +231,9 @@ const supa = await startMockSupabase({
       writes.push({ table, patch });
       state.rows[table] = state.rows[table].map((row) => ({ ...row, ...patch }));
     }
-    const rows = req.method === "GET" && table === "site_versions" ? filtered(rowsOf(table), url.searchParams) : rowsOf(table);
+    // The approved screens have files of their own (scripts/tests/lib/stage-app.mjs): off here.
+    const stages = table === "feature_flags" ? APPROVED_STAGES.map((key) => ({ key, audience: "off" })) : [];
+    const rows = req.method === "GET" && table === "site_versions" ? filtered(rowsOf(table), url.searchParams) : [...rowsOf(table), ...stages];
     if ((req.headers.prefer ?? "").includes("count=")) {
       res.writeHead(200, { "Content-Type": "application/json", "Content-Range": rows.length > 0 ? `0-${rows.length - 1}/${rows.length}` : "*/0" });
       res.end(JSON.stringify(req.method === "HEAD" ? null : rows));
@@ -397,7 +399,8 @@ try {
     }
   }
   const TEST = await start({ ...base, TEST_ACCOUNT_EMAILS: MOCK_USER.email });
-  const OWNER = await start({ ...base, ADMIN_EMAILS: MOCK_USER.email });
+  // A co-admin, not the owner: the owner sees every switch on, and this file is about the screen of before.
+  const OWNER = await start({ ...base, ADMIN_EMAILS: `boss@example.com,${MOCK_USER.email}` });
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium" });
 
   for (const device of [

@@ -53,6 +53,7 @@ export default async function DataAnalysisPage(
   const selectedId = searchParams.id ?? analyses[0]?.id ?? null;
   let current: React.ComponentProps<typeof AnalysisWorkspace>["current"] = null;
 
+  const stage = await isFeatureOn("analyze-stage", user);
   if (selectedId) {
     // RLS scopes every one of these: an id belonging to somebody else
     // simply comes back empty.
@@ -72,7 +73,7 @@ export default async function DataAnalysisPage(
         .select("id, question, answer, evidence")
         .eq("analysis_id", selectedId)
         .order("created_at", { ascending: false })
-        .limit(10),
+        .limit(stage ? 30 : 10),
       // The old tracker's rows. Read-only, and shown so a user who typed
       // notes into the previous version of this page does not find them
       // gone — see the migration's section 5 for why they were not
@@ -101,12 +102,19 @@ export default async function DataAnalysisPage(
         return buildChart(spec, profile, headers, rows);
       });
 
-      const questions: AskRecord[] = (questionRows ?? []).map((row) => ({
-        id: String(row.id),
-        question: String(row.question ?? ""),
-        answer: (row.answer as string | null) ?? null,
-        evidence: (row.evidence as AskRecord["evidence"]) ?? null,
-      }));
+      // WHAT WAS KEPT IS NOT ALWAYS A RESULT. A question the file cannot answer
+      // is stored as `{ refused: "why" }` (api/data-analysis/[id]/ask), and
+      // until 2027-01-01 that went to the screen as if it had rows: drawing it
+      // threw, and the file could not be opened again. The reason is the answer.
+      const questions: AskRecord[] = (questionRows ?? []).map((row) => {
+        const kept = row.evidence as (AskRecord["evidence"] & { refused?: unknown }) | null;
+        return {
+          id: String(row.id),
+          question: String(row.question ?? ""),
+          answer: (row.answer as string | null) ?? (typeof kept?.refused === "string" ? kept.refused.slice(0, 300) : null),
+          evidence: kept && Array.isArray(kept.rows) ? kept : null,
+        };
+      });
 
       current = {
         id: String(analysis.id),
@@ -180,6 +188,7 @@ export default async function DataAnalysisPage(
         pages
         initialText={readExampleParam(searchParams.ask)}
         canClean={canClean}
+        stage={stage}
       />
     </div>
   );

@@ -34,6 +34,8 @@
  * is the guarantee, and the exporters lay out against the guarantee.
  */
 
+import { isDeckTheme, type DeckTheme } from "./themes";
+
 /** The layouts a slide may have. The model picks one per slide. */
 export const SLIDE_LAYOUTS = ["title", "bullets", "section", "quote", "image", "chart"] as const;
 export type SlideLayout = (typeof SLIDE_LAYOUTS)[number];
@@ -191,6 +193,9 @@ export type Deck = {
   locale: string;
   imageSource: ImageSource;
   slides: Slide[];
+  /** The colours it is drawn in (lib/presentations/themes.ts). None on a deck
+   *  made before there was a choice: it is drawn as it always was. */
+  theme?: DeckTheme;
 };
 
 /** Bound the deck's slide count to what the exporters lay out. */
@@ -270,7 +275,15 @@ export function parseDeckToolInput(
   if (!title) return { ok: false, reason: "no_title" };
   return {
     ok: true,
-    deck: { version: 1, title, locale: context.locale, imageSource: context.imageSource, slides },
+    deck: {
+      version: 1,
+      title,
+      locale: context.locale,
+      imageSource: context.imageSource,
+      slides,
+      // Never the model's: a theme is the person's choice, kept in the row.
+      ...(options.keepImages && isDeckTheme(input.theme) ? { theme: input.theme } : {}),
+    },
   };
 }
 

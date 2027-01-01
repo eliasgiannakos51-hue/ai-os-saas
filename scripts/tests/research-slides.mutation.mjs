@@ -39,8 +39,8 @@ const MUTANTS = [
   {
     name: "the numbers link through a reference, so [1][2] is one link",
     file: CITED,
-    from: '    return `[\\\\[${digits}\\\\]](<${href.replace(/[<>\\s]/g, encodeURIComponent)}> "${title}")`;',
-    to: "    return `[${digits}]`;",
+    from: "}](<${href.replace(/[<>\\s]/g, encodeURIComponent)}> \"${title}\")`;",
+    to: "}][s]`;",
     gate: RUN,
     expect: "every valid number is a link",
   },

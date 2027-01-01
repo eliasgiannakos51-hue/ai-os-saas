@@ -126,7 +126,7 @@ console.log("\n== 5. the routes ==");
   ok("edit: read by id AND owner", /\.from\("user_documents"\)\s*\.select\("id, title, content"\)\s*\.eq\("id", params\.id\)\s*\.eq\("user_id", user\.id\)/.test(edit));
   ok("...the plan before anything is read or spent", at(edit, /await writerGate\(user\)/) < at(edit, /\.from\("user_documents"\)/));
   ok("...a box keeps every other block (keepOnlyBlock)", /next = keepOnlyBlock\(stored, box, out\.value\)/.test(edit));
-  ok("...a line is not a box", /stored\[box\]\.kind === "rule"/.test(edit));
+  ok("...a line, a picture or a table is not a box", /box !== null && !\("runs" in stored\[box\]\)/.test(edit));
   ok("...priced as a block change or a whole change", /box === null \? "documentEdit" : "documentBlockEdit"/.test(edit));
   ok("...saved by id AND owner, and a failed save said, not swallowed", /\.update\(\{ title: nextTitle[\s\S]*?\.eq\("id", params\.id\)\s*\.eq\("user_id", user\.id\)/.test(edit) && /code: "not_saved"/.test(edit));
   const docx = read("src/app/api/documents/[id]/docx/route.ts");

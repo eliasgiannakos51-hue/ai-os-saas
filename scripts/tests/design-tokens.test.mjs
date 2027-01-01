@@ -88,6 +88,7 @@ console.log("\n== 2. no colour written straight into a component ==");
 // Checked BOTH ways: the file must still carry a literal, or the entry is
 // stale and goes.
 const LITERAL_ALLOWED = {
+  "src/components/presentations/slide-canvas.tsx": "what stands over the person's own photo on a slide — white words, a dark band — the same in the PDF and the PowerPoint file made of it: their deck, not the app",
   "src/components/auth/social-auth-buttons.tsx": "a third party's sign-in mark, drawn in the colours its owner requires",
   "src/components/website-builder/design-controls.tsx": "the colour picker's starting value for the USER'S website palette — their content, not the app",
   "src/components/projects/project-detail.tsx": "the colour picker's fallback value for a PROJECT'S own two colours (20261025000000_projects_colours.sql) — the user's content, not the app's",

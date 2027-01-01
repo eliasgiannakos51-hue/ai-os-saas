@@ -7,6 +7,8 @@ import { createClient } from "@/lib/supabase/server";
 import { logApiError } from "@/lib/log-error";
 import { htmlToBlocks } from "@/lib/pdf/blocks";
 import { PdfDocument } from "@/lib/pdf/document";
+import { blockText } from "@/lib/documents/writer";
+import { loadDocPictures } from "@/lib/documents/images";
 import { pdfResponse } from "@/lib/pdf/render";
 import { resolveLanguage } from "@/lib/text/resolve-language";
 import { isAdminEmail } from "@/lib/auth/admin-emails";
@@ -103,7 +105,7 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
     // is in Greek can be holding an Arabic document, and it is the document
     // that has to be laid out right to left.
     const detectedLocale = resolveLanguage(
-      `${storedTitle} ${storedBlocks.map((b) => ("runs" in b ? b.runs.map((r) => r.text).join(" ") : "")).join(" ")}`,
+      `${storedTitle} ${storedBlocks.map(blockText).join(" ")}`,
       "en"
     );
     const subtitle = new Date(doc.updated_at).toISOString().slice(0, 10);
@@ -115,6 +117,7 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
         subtitle,
         blocks: storedBlocks,
         locale: detectedLocale,
+        images: await loadDocPictures(supabase, storedBlocks, "/api/documents/[id]/pdf"),
       });
       return await pdfResponse(element, { filename: storedTitle, fallbackName: "document" });
     }
@@ -269,6 +272,7 @@ export async function GET(request: Request, props: { params: Promise<{ id: strin
       subtitle,
       blocks,
       locale: lang,
+      images: await loadDocPictures(supabase, blocks, "/api/documents/[id]/pdf"),
     });
     const pdf = await pdfResponse(element, { filename: translated.title, fallbackName: "document" });
     // The receipt rides in headers: the body is the PDF.

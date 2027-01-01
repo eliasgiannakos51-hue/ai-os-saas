@@ -845,4 +845,17 @@ export const SCHEMA_CANARIES: readonly SchemaCanary[] = [
     migration: "20261231020000_iowork_device_load.sql",
     breaks: "the connected computer's processor, memory and disk are not kept, and the Assistant's System card shows none",
   },
+  {
+    kind: "table",
+    table: "work_versions",
+    migration: "20270101000000_work_versions.sql",
+    breaks: "no earlier version of a document, a deck, posts or a report is kept, and «Versions» on each says so; the work itself saves as before",
+  },
+  {
+    kind: "column",
+    table: "assistant_tasks",
+    column: "url",
+    migration: "20270101010000_assistant_task_url.sql",
+    breaks: "an approved post still rings at its hour, but a press on the notification opens the Assistant's day instead of the post",
+  },
 ];

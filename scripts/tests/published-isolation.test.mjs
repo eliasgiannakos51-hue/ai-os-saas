@@ -258,7 +258,7 @@ console.log("\n== 5. a domain of their own, when one is set ==");
   const rebuildPage = readFileSync("src/app/dashboard/rebuild/page.tsx", "utf8");
   const shell = readFileSync("src/components/rebuild/rebuild-shell.tsx", "utf8");
   ok("Rebuild shows an app's address on the content domain when there is one",
-    /publishedAppBase=\{publishedAppBase\(contentDomain\(process\.env\.PUBLISHED_SITE_DOMAIN\)\)\}/.test(rebuildPage) &&
+    /publishedAppBase: publishedAppBase\(contentDomain\(process\.env\.PUBLISHED_SITE_DOMAIN\)\),/.test(rebuildPage) && /<RebuildShell \{\.\.\.given\} \/>/.test(rebuildPage) &&
       /const appUrl = publishedAppBase \?\? \(typeof window !== "undefined" \? window\.location\.origin : ""\);/.test(shell));
 }
 

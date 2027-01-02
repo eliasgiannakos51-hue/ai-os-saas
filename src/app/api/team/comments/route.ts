@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { logApiError } from "@/lib/log-error";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { may } from "@/lib/team/space";
+import { may, mayWith } from "@/lib/team/space";
 import { drawn, hasTeamPlan, itemIn, teamOf } from "@/lib/team/space-store";
 import { settle, takeBack, writeComment } from "@/lib/team/comments-store";
 
@@ -29,6 +29,7 @@ export async function POST(request: Request) {
     if (a instanceof NextResponse) return a;
     const { body, admin, user, team } = a, item = typeof body.item === "string" && UUID.test(body.item) ? await itemIn(admin, team.ownerId, body.item) : null, now = item && (await drawn(admin, item));
     if (!item || !now) return no("not_found", 404);
+    if (!mayWith(team.standing, "comment", item)) return no("not_allowed", 403);
     const made = await writeComment(admin, team, user, item, now.parts.map((p) => ({ key: p.key, name: p.name })), body);
     return typeof made === "string" ? no(made, made === "full" ? 409 : 400) : NextResponse.json({ ok: true, comment: made });
   } catch (err) { return failed(err); }

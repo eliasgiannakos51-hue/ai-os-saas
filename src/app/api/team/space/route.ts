@@ -3,17 +3,18 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import { logApiError } from "@/lib/log-error";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { ACTS, isAccess, isTeamKind, may } from "@/lib/team/space";
+import { ACTS, isAccess, isLets, isTeamKind, letsFor, may } from "@/lib/team/space";
 import { businessOf, shareBusiness } from "@/lib/team/business";
 import { isBlank } from "@/lib/business/profile";
-import { hasTeamPlan, itemIn, mineFor, note, share, spaceOf, teamOf } from "@/lib/team/space-store";
+import { hasTeamPlan, itemIn, mineFor, note, setLets, share, spaceOf, teamOf } from "@/lib/team/space-store";
 
 export const dynamic = "force-dynamic";
 
 /**
  * WHAT A TEAM HAS IN COMMON (docs/QUEUE.md TM46; lib/team/space.ts), behind "team-space", which is asked of the team's OWNER.
  * GET: the space as this person may see it. POST { kind, id }: puts something of their own in it. DELETE { id }: takes it
- * out, and the thing stays where it is. PATCH { member, access }: what somebody may do; PATCH { business }: one business for
+ * out, and the thing stays where it is. PATCH { member, access }: what somebody may do; PATCH { item, lets }: what the
+ * team may do with one thing, said by whoever put it there or an admin; PATCH { business }: one business for
  * everybody in it, said by whoever has the team (lib/team/business.ts). Who the person is in the team
  * is read again on every request. No model, no charge.
  */
@@ -72,8 +73,9 @@ export async function DELETE(request: Request) {
 }
 
 export async function PATCH(request: Request) {
-  const body = (await request.json().catch(() => null)) as { member?: unknown; access?: unknown; business?: unknown } | null;
+  const body = (await request.json().catch(() => null)) as { member?: unknown; access?: unknown; business?: unknown; item?: unknown; lets?: unknown } | null;
   if (typeof body?.business === "boolean") return oneBusiness(body.business);
+  if (body?.item !== undefined) return theyMay(body.item, body.lets);
   if (typeof body?.member !== "string" || !UUID.test(body.member) || !isAccess(body.access)) return no("invalid", 400);
   try {
     const a = await asked();
@@ -96,5 +98,19 @@ async function oneBusiness(on: boolean) {
     if (name === null) return no("none_written", 409);
     await note(a.admin, a.team.ownerId, a.user, on ? "shared" : "unshared", name);
     return NextResponse.json({ ok: true });
+  } catch (err) { return failed(err); }
+}
+
+async function theyMay(id: unknown, lets: unknown) {
+  if (typeof id !== "string" || !UUID.test(id) || !isLets(lets)) return no("invalid", 400);
+  try {
+    const a = await asked();
+    if (a instanceof NextResponse) return a;
+    const item = await itemIn(a.admin, a.team.ownerId, id);
+    if (!item) return no("not_found", 404);
+    // Whoever may take it out of the space says what may be done with it in there.
+    if (!may(a.team.standing, item.shared_by === a.user.id ? "take_back_own" : "take_back_any")) return no("not_allowed", 403);
+    if (!letsFor(item.kind).includes(lets)) return no("invalid", 400);
+    return (await setLets(a.admin, item, a.user, lets)) ? NextResponse.json({ ok: true }) : no("not_ready", 503);
   } catch (err) { return failed(err); }
 }

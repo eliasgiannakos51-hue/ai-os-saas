@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { logApiError } from "@/lib/log-error";
+import { getClientIp } from "@/lib/get-client-ip";
+import { getSiteUrl } from "@/lib/site-url";
 import { createPaymentCheckout } from "@/lib/payments/checkout";
 import type { PaymentsAccount } from "@/lib/payments/connect";
 import type { PaymentsProduct } from "@/lib/payments/products";
@@ -28,9 +30,11 @@ export async function POST(
   req: Request,
   { params }: { params: Promise<{ productId: string }> }
 ) {
+  const { productId } = await params;
+  // A form on a page sent this, and what comes back is what its person sees: the page again with a sentence, and never a line of code.
+  const back = () => NextResponse.redirect(new URL(`/pay/${encodeURIComponent(productId)}?problem=1`, getSiteUrl()), 303);
   try {
-    const { productId } = await params;
-    const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const ip = getClientIp(req);
 
     const limited = await checkRateLimit({
       scope: "public_pay",
@@ -39,7 +43,7 @@ export async function POST(
       windowMinutes: 60,
     });
     if (!limited.allowed) {
-      return NextResponse.json({ error: "rate_limited" }, { status: 429 });
+      return back();
     }
 
     const admin = createAdminClient();
@@ -53,7 +57,7 @@ export async function POST(
       .maybeSingle();
 
     if (!row || !row.payments_accounts?.charges_enabled) {
-      return NextResponse.json({ error: "not_found" }, { status: 404 });
+      return back();
     }
 
     const account = row.payments_accounts as unknown as PaymentsAccount;
@@ -61,13 +65,13 @@ export async function POST(
 
     const result = await createPaymentCheckout({ account, product });
     if (!result.ok) {
-      return NextResponse.json({ error: result.reason }, { status: 400 });
+      return back();
     }
 
     // Redirect the browser to Stripe Checkout.
     return NextResponse.redirect(result.url, 303);
   } catch (err) {
     logApiError("api/pay/[productId]:POST", err);
-    return NextResponse.json({ error: "internal" }, { status: 500 });
+    return back();
   }
 }

@@ -66,6 +66,7 @@ export const FEATURE_TIERS: Record<string, Tier> = {
 
   // Complex: real reasoning, but bounded and usually reviewed.
   chat_message: "complex",
+  api_ask: "complex",
   agent_run: "complex",
   data_analyse: "complex",
   code_assist: "complex",

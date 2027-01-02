@@ -99,6 +99,8 @@ const MOTION = [
   /\bmouse\.down\(/,
 ];
 
+// In a list of devices that are walked one after the other, or each handed to somebody of their own (three people, one of them on a phone).
+const both = (src) => /\[\s*(?:\[\s*)?DESKTOP\b[\s\S]{0,60}\bPHONE\b/.test(src) || (/\(\s*[^()]+,\s*DESKTOP\)/.test(src) && /\(\s*[^()]+,\s*PHONE\)/.test(src));
 const HARNESS = `\n${stripComments(readFileSync(join(DIR, "lib/stage-app.mjs"), "utf8"))}`;
 const report = [];
 for (const file of files) {
@@ -106,7 +108,7 @@ for (const file of files) {
   // A file on the shared harness drives both devices when it opens PHONE: the
   // finger and the two widths are in scripts/tests/lib/stage-app.mjs, whose
   // press() dispatches real touches. One that only imports it is not counted so.
-  const src = /from "\.\/lib\/stage-app\.mjs"/.test(own) && /\[\s*(?:\[\s*)?DESKTOP\b[\s\S]{0,60}\bPHONE\b/.test(own.replace(/^import .*$/gm, "")) ? own + HARNESS : own;
+  const src = /from "\.\/lib\/stage-app\.mjs"/.test(own) && both(own.replace(/^import .*$/gm, "")) ? own + HARNESS : own;
   const widths = widthsIn(src);
   const drives = INPUT.some((re) => re.test(src));
   const moves = MOTION.some((re) => re.test(src));

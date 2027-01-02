@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type ClipboardEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type ReactNode, type RefObject } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDownAZ, ArrowDownToLine, ArrowUpAZ, BetweenHorizontalStart, BetweenVerticalStart, ChartColumn, ChartPie, ClipboardPaste, Columns3, Copy, Download, FileText, FolderOpen, Plus, Presentation, Redo2, Rows3, Share2, Table2, Trash2, Type, Undo2 } from "lucide-react";
@@ -16,18 +16,19 @@ import { useToast } from "@/components/toast/toast-context";
 import { useCredits } from "@/components/credits/credits-context";
 import { CostEstimateHint } from "@/components/credits/cost-estimate";
 import { useCostEstimate } from "@/components/credits/use-cost-estimate";
-import { SheetGrid, type GridSelection } from "@/components/sheets/sheet-grid";
+import { SheetGrid, type GridSelection, type OtherHere } from "@/components/sheets/sheet-grid";
 import { FormulaSays, SelectionSums, SheetChart } from "@/components/sheets/sheet-side";
 import { ClientLinkMenu } from "@/components/client-link/client-link-menu";
-import { useWorkbook } from "@/components/sheets/use-workbook";
+import { useWorkbook, type Workbook } from "@/components/sheets/use-workbook";
 import { useOpenRecord } from "@/lib/use-open-record";
 import { WorkController, stopWork } from "@/lib/work/client";
 import { downloadCSV, toCSV } from "@/lib/download/table-csv";
 import { useFormatRelativeTime } from "@/lib/use-relative-time";
 import { evaluateBook, shown, type CellValue, type SheetData } from "@/lib/sheets/engine";
 import { buildXlsx, hasHeaderRow, sheetRows } from "@/lib/sheets/xlsx";
-import { cellName, selectionRange, selectionSize } from "@/lib/sheets/grid";
+import { cellName, selectionRange, selectionSize, type Cell } from "@/lib/sheets/grid";
 import { chartOf, chartsForFile, endsInTotal, readExtras, sheetsSeen, tableAround, withExtras, type Extras, type KeptChart } from "@/lib/sheets/extras";
+import { wentTo } from "@/lib/team/sheet";
 import { onScreen, readDelimited, reshape, reshapeRange, shiftFormula, sorted, typed, writeTabbed, writesComma, type Axis } from "@/lib/sheets/move";
 import { MAX_SHEETS_PER_BOOK, titleOf, type Books } from "@/lib/sheets/saved";
 
@@ -44,13 +45,35 @@ const ACCEPT = ".xlsx,.csv,.tsv,.txt";
 const AT = (row: number, col: number): GridSelection => { const at = { row, col }; return { anchor: at, focus: at }; };
 type Copied = { text: string; cells: string[][]; row: number; col: number };
 
+/** One cell of any tab as one number, which is how the others are told where somebody is (src/app/api/team/thing/route.ts). */
+export const placeOf = (tab: number, at: Cell): number => (tab * 10_000 + at.row) * 26 + at.col;
+const cellAt = (place: number): { tab: number; row: number; col: number } => ({ tab: Math.floor(place / 260_000), row: Math.floor(place / 26) % 10_000, col: place % 26 });
+
+/** What is different when a team writes it (components/team/team-sheet.tsx). */
+export type SheetTeam = {
+  /** Said where the saving is said. */
+  status: string;
+  /** Who else is here, and who changed what. */
+  head: ReactNode;
+  here: readonly { name: string; place: number }[];
+  at: (place: number) => void;
+  /** Called with the book before and after what the others did came onto the page. */
+  moved: RefObject<((was: Books, now: Books) => void) | null>;
+  back: () => void;
+};
+
 export function SheetsStage({ openId, link = false }: { openId: string | null; link?: boolean }) {
+  const tOld = useTranslations("dashboard.sheets"), router = useRouter();
+  const book = useWorkbook((books) => readExtras(books).title || titleOf(seenOnly(books), tOld("work.title")), (item) => router.push(`/dashboard/team?item=${item}&write=1`));
+  return <SheetsPage book={book} openId={openId} link={link} />;
+}
+
+export function SheetsPage({ book, openId, link = false, team = null }: { book: Workbook; openId: string | null; link?: boolean; team?: SheetTeam | null }) {
   const t = useTranslations("dashboard.sheets.stage"), tOld = useTranslations("dashboard.sheets"), tNames = useTranslations("dashboard.tools.names"), tShell = useTranslations("dashboard.toolShell");
   const locale = useLocale(), editor = useEditorShell(), router = useRouter(), { addToast } = useToast(), { refresh } = useCredits(), relative = useFormatRelativeTime();
   const comma = useMemo(() => writesComma(locale), [locale]);
-  const book = useWorkbook((books) => readExtras(books).title || titleOf(seenOnly(books), tOld("work.title")));
   const { books, change } = book;
-  const [open, setOpen] = useState(false), [active, setActive] = useState(1), [selection, setSelection] = useState<GridSelection>(AT(0, 0)), [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
+  const [open, setOpen] = useState(team !== null), [active, setActive] = useState(1), [selection, setSelection] = useState<GridSelection>(AT(0, 0)), [touched, setTouched] = useState<ReadonlySet<string>>(new Set());
   const [turns, setTurns] = useState<ShellTurn[]>([]), [busy, setBusy] = useState<"words" | "file" | "send" | null>(null), [length, setLength] = useState(0), [naming, setNaming] = useState<"book" | "tab" | null>(null), [historyOpen, setHistoryOpen] = useState(false);
   const grid = useRef<HTMLDivElement>(null), formula = useRef<HTMLInputElement>(null), picker = useRef<HTMLInputElement>(null), composer = useRef<ChatComposerHandle>(null), abort = useRef<AbortController | null>(null), copied = useRef<Copied | null>(null);
 
@@ -62,13 +85,13 @@ export function SheetsStage({ openId, link = false }: { openId: string | null; l
   const charts = extras.charts.filter((c) => c.sheet === at), full = Object.keys(data).length > 0, title = extras.title || titleOf(seenOnly(books), tOld("work.title"));
   const price = useCostEstimate("sheetBuild", { inputChars: 12_000 + length + JSON.stringify(data).length });
 
-  const [draft, setDraft] = useState("");
+  const [draft, setDraft] = useState(""), typing = useRef(false);
   const written = (v: string) => (comma && !v.startsWith("=") && /^-?\d+\.\d+%?$/.test(v) ? v.replace(".", ",") : v);
-  // What the bar shows is the cell that is chosen, whatever changed it.
+  // What the bar shows is the cell that is chosen, whatever changed it; while somebody writes in it, what they write.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- `written` only depends on the language
-  useEffect(() => { setDraft(written(raw)); }, [here, raw, at]);
+  useEffect(() => { if (!typing.current) setDraft(written(raw)); }, [here, raw, at]);
 
-  const select = (next: GridSelection) => { setSelection(next); if (touched.size > 0) setTouched(new Set()); };
+  const select = (next: GridSelection) => { chose.current = true; setSelection(next); if (touched.size > 0) setTouched(new Set()); };
   const put = (cells: SheetData, said = "") => change((all) => {
     const next = { ...(all[at] ?? {}) };
     for (const [ref, v] of Object.entries(cells)) if (v === "") delete next[ref]; else next[ref] = v;
@@ -76,10 +99,27 @@ export function SheetsStage({ openId, link = false }: { openId: string | null; l
   }, said);
   const keep = (make: (e: Extras) => Extras) => change((all) => withExtras(all, make(readExtras(all))));
   function commit(down: boolean) {
-    const v = typed(draft, comma);
-    if (v !== raw) put({ [here]: v });
+    const v = typed(draft, comma), wrote = typing.current;
+    typing.current = false;
+    // Only who wrote in the bar writes in the cell: with others here, what it shows may be from a moment ago.
+    if (v !== raw && (wrote || !team)) put({ [here]: v }); else setDraft(written(raw));
     if (down) { setSelection(AT(Math.min(anchor.row + 1, 9_999), anchor.col)); grid.current?.focus(); }
   }
+
+  // -- with others: where each is, and the cell that one is in goes with its row when somebody puts one in above it --
+  const others = useMemo<OtherHere[]>(() => (team?.here ?? []).flatMap((h) => { if (h.place < 0) return []; const c = cellAt(h.place); return c.tab === at ? [{ name: h.name, ref: cellName(c.row, c.col) }] : []; }), [team?.here, at]);
+  // Nobody is anywhere until they have chosen a cell: everybody opens it at A1.
+  const tell = team?.at, chose = useRef(false);
+  useEffect(() => { if (chose.current) tell?.(placeOf(at, { row: anchor.row, col: anchor.col })); }, [tell, at, anchor.row, anchor.col]);
+  useEffect(() => {
+    if (!team) return;
+    team.moved.current = (was, now) => {
+      if (!was[at] || !now[at]) return;
+      const row = wentTo(was[at], now[at], "row"), col = wentTo(was[at], now[at], "col"), to = (c: Cell): Cell => { const y = row(c.row + 1), x = col(c.col + 1); return { row: y > 0 ? Math.min(9_999, y - 1) : c.row, col: x > 0 ? Math.min(25, x - 1) : c.col }; };
+      setSelection((s) => { const next = { anchor: to(s.anchor), focus: to(s.focus) }; return next.anchor.row === s.anchor.row && next.anchor.col === s.anchor.col && next.focus.row === s.focus.row && next.focus.col === s.focus.col ? s : next; });
+    };
+    return () => { team.moved.current = null; };
+  }, [team, at]);
 
   // -- the table: what is done to the cells that are chosen --
   const used = { row: Math.max(0, ...Object.keys(data).map((r) => Number(/\d+$/.exec(r)?.[0] ?? 1) - 1)) };
@@ -245,11 +285,11 @@ export function SheetsStage({ openId, link = false }: { openId: string | null; l
           placeholder={tOld("formula.empty")}
           aria-label={tOld("formula.label")}
           data-testid="sheets-formula-value"
-          onChange={(e) => setDraft(e.target.value)}
+          onChange={(e) => { typing.current = true; setDraft(e.target.value); }}
           onKeyDown={(e) => {
             if (e.key === "Enter") { e.preventDefault(); commit(true); }
             else if (e.key === "Tab") { e.preventDefault(); commit(false); setSelection(AT(anchor.row, Math.min(25, anchor.col + 1))); grid.current?.focus(); }
-            else if (e.key === "Escape") { e.preventDefault(); setDraft(written(raw)); grid.current?.focus(); }
+            else if (e.key === "Escape") { e.preventDefault(); typing.current = false; setDraft(written(raw)); grid.current?.focus(); }
           }}
           onBlur={() => commit(false)}
           className="min-h-[44px] min-w-0 flex-1 bg-transparent font-mono text-[13px] text-foreground outline-none placeholder:text-muted"
@@ -293,14 +333,14 @@ export function SheetsStage({ openId, link = false }: { openId: string | null; l
       {charts.length > 0 && <div data-testid="sheets-charts" className="flex flex-col gap-3">{charts.map((c) => <SheetChart key={c.id} chart={c} values={values} onKind={(kind) => keep((e) => ({ ...e, charts: e.charts.map((x) => (x.id === c.id ? { ...x, kind } : x)) }))} onRemove={() => keep((e) => ({ ...e, charts: e.charts.filter((x) => x.id !== c.id) }))} />)}</div>}
     </>
   ) : null;
-  const status = book.state === "saving" ? tOld("saved.saving") : book.state === "saved" ? tOld("saved.saved") : book.state === "failed" ? tOld("saved.failed") : null;
+  const status = team ? team.status : book.state === "saving" ? tOld("saved.saving") : book.state === "saved" ? tOld("saved.saved") : book.state === "failed" ? tOld("saved.failed") : null;
   const primary = { label: tOld("download"), icon: <Download className={icon} aria-hidden="true" />, onClick: download, disabled: !full };
   const work = open ? {
     title, status, primary, panel,
     actions: (
       <>
-        {link && book.id && full && <ClientLinkMenu kind="sheet" id={book.id} before={book.save} disabled={busy !== null} />}
-        {book.id && <VersionsMenu tool="sheets" id={book.id} before={book.save} onRestored={(content) => { if (book.id) { book.load(content as Books, { id: book.id, keep: false }); goTo(sheetsSeen(content as Books)[0] ?? 1); } }} disabled={busy !== null} />}
+        {!team && link && book.id && full && <ClientLinkMenu kind="sheet" id={book.id} before={book.save} disabled={busy !== null} />}
+        {!team && book.id && <VersionsMenu tool="sheets" id={book.id} before={book.save} onRestored={(content) => { if (book.id) { book.load(content as Books, { id: book.id, keep: false }); goTo(sheetsSeen(content as Books)[0] ?? 1); } }} disabled={busy !== null} />}
         <MoreMenu label={t("sendTo")} backLabel={tShell("editor.more")} testId="sheets-send" icon={<Share2 className={icon} aria-hidden="true" />} items={[
           { id: "analyze", label: t("toAnalyze"), icon: <ChartPie className={icon} aria-hidden="true" />, onSelect: () => void sendOn("analyze"), disabled: !full || busy !== null, testId: "sheets-to-analyze" },
           { id: "slides", label: t("toSlides"), icon: <Presentation className={icon} aria-hidden="true" />, onSelect: () => void sendOn("slides"), disabled: !full || busy !== null, testId: "sheets-to-slides" },
@@ -309,7 +349,7 @@ export function SheetsStage({ openId, link = false }: { openId: string | null; l
           { id: "name", label: t("rename"), icon: <Type className={icon} aria-hidden="true" />, onSelect: () => { setNaming("book"); composer.current?.focus(); }, testId: "sheets-rename" },
           { id: "tab", label: t("renameTab"), icon: <Type className={icon} aria-hidden="true" />, onSelect: () => { setNaming("tab"); composer.current?.focus(); }, testId: "sheets-rename-tab" },
           { id: "tab-out", label: t("removeTab"), icon: <Trash2 className={icon} aria-hidden="true" />, onSelect: removeTab, disabled: seen.length < 2, testId: "sheets-remove-tab" },
-          { id: "file", label: t("openFile"), icon: <FolderOpen className={icon} aria-hidden="true" />, onSelect: () => picker.current?.click(), testId: "sheets-open-file" },
+          ...(team ? [] : [{ id: "file", label: t("openFile"), icon: <FolderOpen className={icon} aria-hidden="true" />, onSelect: () => picker.current?.click(), testId: "sheets-open-file" }]),
           { id: "csv", label: tOld("csv"), icon: <FileText className={icon} aria-hidden="true" />, onSelect: () => downloadCSV(`${fileName()}.csv`, `\uFEFF${csvOf()}`), disabled: !full, testId: "sheets-download-csv" },
         ]} />
         {!editor && <button type="button" disabled={!full} onClick={download} className={OPTION} data-testid="sheets-download">{primary.icon}{primary.label}</button>}
@@ -317,13 +357,14 @@ export function SheetsStage({ openId, link = false }: { openId: string | null; l
     ),
     body: (
       <div className="flex min-h-0 w-full flex-1 flex-col gap-2" data-testid="sheets-stage">
+        {team?.head}
         {bar}
         {/* A height of its own: the stage around it is as tall as what it holds, and the grid draws the rows it has room for. */}
         <div className="h-[46dvh] lg:h-[max(18rem,calc(100dvh-25rem))]">
           <SheetGrid
-            name={title} values={values} headed={headed} selection={selection} onSelect={select} touched={touched} comma={comma} gridRef={grid}
+            name={title} values={values} headed={headed} selection={selection} onSelect={select} touched={touched} others={others} comma={comma} gridRef={grid}
             onClear={clear} onFill={fill} onUndo={(redo) => book.undo(redo)} onCopy={onCopy} onPaste={onPaste}
-            onType={(ch) => { setDraft(ch); formula.current?.focus(); }}
+            onType={(ch) => { typing.current = true; setDraft(ch); formula.current?.focus(); }}
             onEdit={() => { formula.current?.focus(); const end = formula.current?.value.length ?? 0; formula.current?.setSelectionRange(end, end); }}
           />
         </div>
@@ -351,7 +392,7 @@ export function SheetsStage({ openId, link = false }: { openId: string | null; l
         onSend={(text) => void send(text)}
         onStop={() => stopWork(abort.current)}
         onLengthChange={setLength}
-        attach={{ accept: ACCEPT, label: t("openFile"), onFiles: (files) => void openFile(files) }}
+        attach={team ? undefined : { accept: ACCEPT, label: t("openFile"), onFiles: (files) => void openFile(files) }}
         options={open ? [] : [
           <button key="file" type="button" disabled={busy !== null} onClick={() => picker.current?.click()} className={OPTION} data-testid="sheets-open"><FolderOpen className="h-3.5 w-3.5" aria-hidden="true" />{t("openFile")}</button>,
           <button key="new" type="button" disabled={busy !== null} onClick={() => void fresh(true)} className={OPTION} data-testid="sheets-new"><Plus className="h-3.5 w-3.5" aria-hidden="true" />{t("blank")}</button>,
@@ -364,7 +405,7 @@ export function SheetsStage({ openId, link = false }: { openId: string | null; l
             {!naming && busy === null && length > 0 && <CostEstimateHint credits={price.credits} />}
           </>
         }
-        history={{
+        history={team ? undefined : {
           open: historyOpen,
           onToggle: () => setHistoryOpen((v) => !v),
           onNew: () => void fresh(false).then(() => composer.current?.focus()),
@@ -372,7 +413,7 @@ export function SheetsStage({ openId, link = false }: { openId: string | null; l
           column: <ShellHistoryColumn rows={book.saved.map((s) => ({ id: s.id, title: s.title || tOld("work.title"), status: relative(s.updated_at) }))} activeId={book.id} onOpen={(id) => void openSaved(id)} onDelete={async (id) => { if (await book.remove(id)) { if (id === book.id) { book.load({ 1: {} }, { id: null, keep: false }); setOpen(false); } } else addToast(t("notRemoved"), "error"); }} onNavigate={() => { if (window.innerWidth < 768) setHistoryOpen(false); }} />,
         }}
         work={work}
-        onCloseWork={() => void fresh(false)}
+        onCloseWork={() => (team ? team.back() : void fresh(false))}
       />
     </>
   );

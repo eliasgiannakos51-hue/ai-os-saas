@@ -20,6 +20,8 @@ import { logSecurityCheck } from "@/lib/security-check-log";
 import { getSiteUrl, getSiteHostname } from "@/lib/site-url";
 import { nextVersionNumber } from "@/lib/website-versioning";
 import { businessBlock } from "@/lib/business/store";
+import { fillShop, shopBlock } from "@/lib/payments/shop";
+import { soldBy } from "@/lib/payments/shop-store";
 import { isAdminEmail } from "@/lib/auth/admin-emails";
 import { accountHasCapability } from "@/lib/billing/capability-gate";
 import { hasActiveBetaBypass } from "@/lib/beta";
@@ -375,7 +377,8 @@ export async function POST(request: Request) {
     let business = "";
     try {
       void recordAiCallForDailySpend(estimate.estimatedCredits);
-      business = await businessBlock(supabase, user.id);
+      const sold = await soldBy(user);
+      business = (await businessBlock(supabase, user.id)) + shopBlock(sold);
       const editResult = await speakingFor(user.id, () => editWebsiteHtml(
         apiKey,
         section === null ? sourceHtml : (markBoxForEdit(sourceHtml, section) ?? sourceHtml),
@@ -394,7 +397,7 @@ export async function POST(request: Request) {
       }
       usedCheapPatch = editResult.usedCheapPatch;
       images = await resolveWebsiteImagePlaceholders(updatedHtml, { photoSource });
-      updatedHtml = images.html;
+      updatedHtml = sold.length > 0 ? fillShop(images.html, sold, getSiteUrl(), `${changeRequest}\n${sourceHtml}`).html : images.html;
 
       // Same enforcement as generation: an edit that adds a nav item can
       // reintroduce <a href="/about"> just as easily as a fresh generation

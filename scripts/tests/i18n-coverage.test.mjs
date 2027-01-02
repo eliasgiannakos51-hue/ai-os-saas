@@ -1116,16 +1116,6 @@ const OWNER_ONLY_BASELINE = {
 const ATTRIBUTION_BASELINE = {
   "src/lib/pdf/deck.tsx": 2,
 };
-// PUBLIC PAY PAGES (Ionexa Payments, 2026-11-11). The customer paying is
-// NOT an Ionexa user — they have no locale setting and no account. Stripe's
-// own checkout page is in the customer's browser language; these pages use
-// English as the common language for the product name and "Pay", "Secured
-// by Stripe", "Payment successful". Translating them requires detecting the
-// browser's Accept-Language, which is a feature, not a missing translation.
-const PUBLIC_PAY_BASELINE = {
-  "src/app/pay/[productId]/page.tsx": 2,
-  "src/app/pay/success/page.tsx": 3,
-};
 // TOOL PREVIEW CONTENT (2026-11-15). Static mockup text shown inside each
 // tool's landing/coming-soon screen — what the tool will look like. The
 // strings are labels and example data ("Headphones", "€89.99", "142 runs")
@@ -1149,7 +1139,7 @@ const AUTOMATION_CANVAS_BASELINE = {
   // 1 -> 0 on 2027-01-02: the marks of a run («Βήμα 2», «Τρέχει…», «Απέτυχε») and the yes / no of a condition.
   "src/components/automations/flow-canvas.tsx": 0,
 };
-const BARE_TEXT_BASELINE = { ...LEGAL_BASELINE, ...OWNER_ONLY_BASELINE, ...ATTRIBUTION_BASELINE, ...PUBLIC_PAY_BASELINE, ...TOOL_PREVIEW_BASELINE, ...AUTOMATION_CANVAS_BASELINE };
+const BARE_TEXT_BASELINE = { ...LEGAL_BASELINE, ...OWNER_ONLY_BASELINE, ...ATTRIBUTION_BASELINE, ...TOOL_PREVIEW_BASELINE, ...AUTOMATION_CANVAS_BASELINE };
 
 const BASELINE_TOTAL = Object.values(BARE_TEXT_BASELINE).reduce((a, b) => a + b, 0);
 

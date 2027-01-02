@@ -203,6 +203,7 @@ const FAILOVER_NAMES = {
   "src/lib/business/desk-answer.ts": "οι απαντήσεις της κάρτας σε πελάτες",
   "src/lib/business/read.ts": "η ανάγνωση μιας επιχείρησης από φωτογραφία ή σελίδα",
   "src/lib/telegram/answer.ts": "οι απαντήσεις στο Telegram",
+  "src/lib/api/answer.ts": "οι απαντήσεις σε δικό σου πρόγραμμα",
   "src/app/api/whiteboard/route.ts": "ο πίνακας ιδεών (Whiteboard)",
   "src/app/api/dashboards/route.ts": "τα dashboards από δεδομένα",
   "src/app/api/learn/route.ts": "τα μαθήματα, τα διαγωνίσματα, οι κάρτες και τα προγράμματα της Μάθησης",

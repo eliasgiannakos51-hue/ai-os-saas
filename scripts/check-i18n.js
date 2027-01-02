@@ -172,6 +172,7 @@ const LOCALE_ALLOWED = new Set([
   // Portuguese «Oval»; French «dates».
   "de:dashboard.tools.names.dashboards",
   "de:dashboard.tools.names.whiteboard",
+  "de:teamSpace.kinds.whiteboard",
   "de:dashboard.whiteboard.newText",
   "de:dashboard.whiteboard.add.text",
   "de:dashboard.whiteboard.add.ellipse",

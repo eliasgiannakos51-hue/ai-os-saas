@@ -5,6 +5,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { BusinessCard } from "@/components/business/business-card";
 import { GlobeMark } from "@/components/ui/globe-mark";
 import { CardDesk } from "@/components/business/card-desk";
+import { CardShop } from "@/components/business/card-shop";
 import { ReportLink } from "@/components/reports/report-link";
 import { PausedPage } from "@/components/publishing/paused-page";
 import { loadCard, type PublicCard } from "@/lib/business/card";
@@ -37,6 +38,7 @@ export default async function BusinessCardPage(props: { params: Promise<{ slug: 
   return (
     <main lang={language} className="business-card flex min-h-[100dvh] flex-col bg-background">
       <div className="flex-1"><BusinessCard profile={profile} logo={card.logo} locale={locale} now={new Date().toISOString()} live /></div>
+      {card.sold.length > 0 && <CardShop sold={card.sold} colours={profile.colours} locale={locale} />}
       {desk && (desk.answers || desk.bookings) && <CardDesk slug={(await props.params).slug} profile={{ name: profile.name, phone: profile.phone, hours: profile.hours, closed: profile.closed, timezone: profile.timezone, colours: profile.colours }} answers={desk.answers} bookings={desk.bookings} people={desk.people} now={new Date().toISOString()} />}
       {profile !== card.profile && <p data-testid="card-translated" className="px-6 text-center text-xs text-muted">{t("translated")}</p>}
       <p className="flex justify-center pb-8 pt-2 text-xs text-muted">

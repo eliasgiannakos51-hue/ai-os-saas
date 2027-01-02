@@ -13,21 +13,39 @@ import { getPlan, TEAM_SEAT_PRICE, CURRENCY_SYMBOL } from "@/lib/billing/plans";
 import { isAdminEmail } from "@/lib/auth/admin-emails";
 import { teamRedirectTarget } from "@/lib/nav/early-redirects";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { JOIN_TOKEN, linkOpen, may } from "@/lib/team/space";
+import { JOIN_TOKEN, linkOpen, may, mayWith } from "@/lib/team/space";
 import { drawn, hasTeamPlan, itemIn, linkOf, nameFor, teamOf } from "@/lib/team/space-store";
 import { commentsOn, peopleOf } from "@/lib/team/comments-store";
 import { proposalsOn } from "@/lib/team/propose";
 import { TeamItemView } from "@/components/team/team-item-view";
 import { TeamJoin } from "@/components/team/team-join";
+import { commonProject, thingIn } from "@/lib/team/project";
+import { TeamWrite } from "@/components/team/team-write";
+import { TeamSheet } from "@/components/team/team-sheet";
+import { TeamSlides } from "@/components/team/team-slides";
+import { TeamBoard } from "@/components/team/team-board";
+import { isThingKind } from "@/lib/team/things";
+import { thingNow } from "@/lib/team/things-store";
+import { isFeatureOn } from "@/lib/flags/flags";
+import type { Deck } from "@/lib/presentations/deck";
+import type { Books } from "@/lib/sheets/saved";
+import type { Board } from "@/lib/whiteboard/board";
+import { nowOf } from "@/lib/team/together-store";
 import { TeamSpace } from "@/components/team/team-space";
+
+/** A sheet, a presentation and a whiteboard are written by whoever has the tool they are written with. */
+const STAGE = { sheet: "sheets-stage", slides: "slides-stage", whiteboard: "whiteboard-tool" } as const;
 
 export function generateMetadata(): Promise<Metadata> {
   return pageTitle("sidebar.items.team");
 }
 
+/** A thing opened from inside a project is seen: what the team says of it, it says of the project. */
+const NO_TALK = { first: [], people: [], me: "", mayWrite: false, mayTakeAny: false, proposals: null };
+
 export default async function TeamPage(
   props: {
-    searchParams: Promise<{ setup?: string; join?: string; item?: string }>;
+    searchParams: Promise<{ setup?: string; join?: string; item?: string; write?: string; thing?: string }>;
   }
 ) {
   const searchParams = await props.searchParams;
@@ -78,9 +96,25 @@ export default async function TeamPage(
   const admin = createAdminClient(), team = await teamOf(admin, user, mine);
   const asked = typeof searchParams?.item === "string" && /^[0-9a-f-]{36}$/i.test(searchParams.item) ? searchParams.item : null;
   if (asked && team && may(team.standing, "see")) {
-    const named = await itemIn(admin, team.ownerId, asked), [first, people, proposed] = named ? await Promise.all([commentsOn(admin, team.ownerId, asked, user.id), peopleOf(admin, team.ownerId), proposalsOn(admin, named)]) : [[], [], { by: {}, chars: 0 }];
+    const named = await itemIn(admin, team.ownerId, asked);
+    // SEVERAL PEOPLE ON ONE DOCUMENT (docs/QUEUE.md CO51.1), when whoever has it lets the team write in it.
+    if (named && searchParams?.write === "1" && mayWith(team.standing, "write", named)) {
+      const now = named.kind === "document" ? await nowOf(admin, named) : null, whose = named.shared_by === user.id ? "" : await nameFor(admin, named.shared_by);
+      if (isThingKind(named.kind) && (await isFeatureOn(STAGE[named.kind], user))) {
+        const thing = await thingNow(admin, named, named.kind);
+        if (thing && thing !== "not_ready" && named.kind === "sheet") return <TeamSheet key={asked} id={asked} first={{ ...thing, body: thing.body as Books }} by={whose} />;
+        if (thing && thing !== "not_ready" && named.kind === "whiteboard") return <TeamBoard key={asked} id={asked} first={{ ...thing, body: thing.body as Board }} by={whose} out={await isFeatureOn("board-out", user)} />;
+        if (thing && thing !== "not_ready") return <TeamSlides key={asked} id={asked} first={{ ...thing, body: thing.body as Deck }} by={whose} />;
+      }
+      if (named.kind === "document" && now && now !== "not_ready") return <TeamWrite key={asked} id={asked} first={now} by={whose} own={named.shared_by === user.id} />;
+    }
+    // A PROJECT (docs/QUEUE.md TM46.3): what is in it, and one thing of it opened from there.
+    const inside = named?.kind === "project" && typeof searchParams?.thing === "string" ? await thingIn(admin, named, searchParams.thing) : null;
+    if (named?.kind === "project" && typeof searchParams?.thing === "string") return <TeamItemView id={asked} thing={searchParams.thing} kind={inside?.kind ?? "document"} title={inside?.title ?? ""} by="" item={inside && (await drawn(admin, inside, searchParams.thing))} mayCopy={may(team.standing, "copy")} mayWrite={false} talk={NO_TALK} />;
+    const project = named?.kind === "project" ? await commonProject(admin, named) : null;
+    const [first, people, proposed] = named ? await Promise.all([commentsOn(admin, team.ownerId, asked, user.id), peopleOf(admin, team.ownerId), proposalsOn(admin, named)]) : [[], [], { by: {}, chars: 0 }];
     const sharer = named && named.shared_by !== user.id ? await nameFor(admin, named.shared_by) : "";
-    return <TeamItemView id={asked} kind={named?.kind ?? "document"} title={named?.title ?? ""} by={sharer} item={named && (await drawn(admin, named))} mayCopy={may(team.standing, "copy")} talk={{ first, people: people.filter((p) => p.id !== user.id).map((p) => p.name), me: people.find((p) => p.id === user.id)?.name ?? "", mayWrite: may(team.standing, "comment"), mayTakeAny: may(team.standing, "take_back_any"), proposals: named?.kind === "document" ? { ...proposed, has: named.shared_by === user.id, owner: sharer } : null }} />;
+    return <TeamItemView id={asked} kind={named?.kind ?? "document"} title={named?.title ?? ""} by={sharer} item={named && (await drawn(admin, named))} project={project} mayCopy={named?.kind !== "project" && may(team.standing, "copy")} mayWrite={named ? mayWith(team.standing, "write", named) && (!isThingKind(named.kind) || (await isFeatureOn(STAGE[named.kind], user))) : false} talk={{ first, people: people.filter((p) => p.id !== user.id).map((p) => p.name), me: people.find((p) => p.id === user.id)?.name ?? "", mayWrite: named ? mayWith(team.standing, "comment", named) : false, mayTakeAny: may(team.standing, "take_back_any"), proposals: named?.kind === "document" ? { ...proposed, has: named.shared_by === user.id, owner: sharer } : null }} />;
   }
   if (!mine && (joining || team || typeof user.user_metadata?.team_owner_id === "string")) {
     const link = joining ? await linkOf(admin, joining) : null, s = await getTranslations("teamSpace");

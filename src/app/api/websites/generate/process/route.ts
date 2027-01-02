@@ -3,6 +3,8 @@ import { NextResponse } from "next/server";
 import { scrubSecrets } from "@/lib/scrub-secrets";
 import { loadMemories, memoryPromptFor } from "@/lib/memory/store";
 import { businessBlock, withProfileBrand } from "@/lib/business/store";
+import { fillShop, shopBlock } from "@/lib/payments/shop";
+import { soldBy } from "@/lib/payments/shop-store";
 import { brandBriefFor, readBrand } from "@/lib/memory/brand";
 import { memoryActiveFor } from "@/lib/memory/memory-policy";
 import { createClient } from "@/lib/supabase/server";
@@ -542,7 +544,8 @@ export async function POST(request: Request) {
       // buildGenerateSystemBlocks, where the ordering is the cost.
       await markStep("writing");
       // What they wrote on «Η επιχείρησή μου» is not memory: it is there whether or not memory is on (lib/business/store.ts).
-      const business = await businessBlock(supabase, user.id);
+      const sold = await soldBy(user);
+      const business = (await businessBlock(supabase, user.id)) + shopBlock(sold);
       const memoryBlock = (memoryActiveFor({
         surface: "website",
         user,
@@ -586,6 +589,8 @@ export async function POST(request: Request) {
       await markStep("photos");
       images = await resolveWebsiteImagePlaceholders(htmlContent, { photoSource });
       htmlContent = images.html;
+      // «#buy-3» is the address of what it sells (lib/payments/shop.ts), before anything below reads the page's links.
+      if (sold.length > 0) htmlContent = fillShop(htmlContent, sold, getSiteUrl(), description).html;
       await markEvidence("photos", { key: "photos", count: images.used.length });
       // PICTURES THE PAGE ASKED FOR AND DID NOT GET.
       //

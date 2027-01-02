@@ -6,7 +6,7 @@ import { writerGate } from "@/lib/documents/writer-access";
 import { logApiError } from "@/lib/log-error";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { decide, propose } from "@/lib/team/propose";
-import { may } from "@/lib/team/space";
+import { may, mayWith } from "@/lib/team/space";
 import { hasTeamPlan, itemIn, teamOf } from "@/lib/team/space-store";
 import { workSignal } from "@/lib/work/stop";
 
@@ -25,7 +25,8 @@ async function asked(request: Request) {
   if (!team) return no("no_team", 404);
   if (!may(team.standing, "comment")) return no("not_allowed", 403);
   const item = await itemIn(admin, team.ownerId, body.item);
-  return item ? { body, id: body.id, admin, user, team, item } : no("not_found", 404);
+  if (!item) return no("not_found", 404);
+  return mayWith(team.standing, "comment", item) ? { body, id: body.id, admin, user, team, item } : no("not_allowed", 403);
 }
 const failed = (err: unknown) => { logApiError("/api/team/comments/proposal", err); return no("failed", 500); };
 

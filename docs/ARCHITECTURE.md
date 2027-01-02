@@ -36,7 +36,7 @@
 | Αριθμοί | `data-analysis`, `sheets`, `dashboards`, `canvases`, `whiteboard` |
 | Επιχείρηση | `business`, `brand`, `finance`, `sales`, `trading`, `insights`, `client-link`, `reports` |
 | Δουλειά και χρόνος | `projects`, `flows`, `goals`, `meetings`, `waiting`, `work`, `morning`, `evening`, `team` |
-| Αυτόματα | `automations`, `agents`, `jobs`, `integrations`, `mcp`, `telegram`, `discord`, `iowork`, `pilot` |
+| Αυτόματα | `automations`, `agents`, `jobs`, `integrations`, `mcp`, `api`, `telegram`, `discord`, `iowork`, `pilot` |
 | Ό,τι έφτιαξες | `my-stuff`, `library`, `search`, `sample-data` |
 | Η οθόνη | `ui`, `nav`, `overview`, `onboarding`, `landing`, `transitions`, `pwa`, `i18n`, `ideas` |
 | Ειδοποιήσεις | `notifications`, `notify`, `push`, `email`, `support` |

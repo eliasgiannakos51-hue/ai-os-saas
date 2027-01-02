@@ -37,11 +37,13 @@ export async function chargedStep<T>(p: {
   fingerprint: string;
   route: string;
   metadata: Record<string, unknown>;
+  /** Instead of a person's twenty calls an hour: what a program may (lib/api/limits.ts). Everything after it is the same. */
+  limit?: () => Promise<{ allowed: boolean }>;
   run: (costs: CostAccumulator) => Promise<StepOutcome<T>>;
 }): Promise<ChargedStep<T>> {
   const refuse = (code: string, status: number, more: Record<string, unknown> = {}): ChargedStep<T> => ({ ok: false, response: NextResponse.json({ ok: false, code, ...more }, { status }) });
   const { user, feature } = p;
-  const breaker = await checkAiCallAllowed(user.id, feature, fingerprintRequest(p.fingerprint, p.action));
+  const breaker = p.limit ? await p.limit() : await checkAiCallAllowed(user.id, feature, fingerprintRequest(p.fingerprint, p.action));
   if (!breaker.allowed) return refuse("rate_limited", 429);
   const isAdmin = isAdminEmail(user.email);
   const isBeta = await hasActiveBetaBypass(user);

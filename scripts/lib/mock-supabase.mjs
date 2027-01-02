@@ -15,7 +15,7 @@ const jwt = (claims) => `${b64u({ alg: "HS256", typ: "JWT" })}.${b64u(claims)}.t
 export const APPROVED_STAGES = ["slides-stage", "document-stage", "posts-stage", "analyze-stage", "research-stage", "games-stage", "connect-stage", "coding-stage", "translate-stage", "image-stage", "video-stage", "film-stage", "audio-stage", "avatar-stage", "edit-stage", "meeting-stage", "stuff-stage", "projects-stage", "rebuild-stage", "apps-stage", "site-stage", "chat-stage", "skills-stage", "sheets-stage"];
 
 /** Every switch that starts at «the owner and the test account», and was added after most of the walks were written. */
-export const CLOSED_UNLESS_SAID = [...APPROVED_STAGES, "editor-shell", "next-models", "business-profile", "fair-credits", "client-link", "morning", "waiting-list", "card-desk", "receipt-photo", "campaign", "self-knowledge", "view-link", "own-helpers", "meeting-contact", "listen-doc", "research-sources", "goals-today", "finance-month", "dashboard-live", "board-out", "private-chat", "backtest", "business-today", "team-space", "goal-dates", "sales-drafts", "chat-apps", "read-scan", "made-check", "coding-helpers", "voice-sight", "research-parallel", "evening-note", "help-desk", "content-check"];
+export const CLOSED_UNLESS_SAID = [...APPROVED_STAGES, "editor-shell", "next-models", "business-profile", "fair-credits", "client-link", "morning", "waiting-list", "public-api", "online-shop", "card-desk", "receipt-photo", "campaign", "self-knowledge", "view-link", "own-helpers", "meeting-contact", "listen-doc", "research-sources", "goals-today", "finance-month", "dashboard-live", "board-out", "private-chat", "backtest", "business-today", "team-space", "goal-dates", "sales-drafts", "chat-apps", "read-scan", "made-check", "coding-helpers", "voice-sight", "research-parallel", "evening-note", "help-desk", "content-check"];
 /**
  * The switches a walk spoke of, and every other one closed: what a CUSTOMER has. Nearly every walk signs its user in as the test
  * account, to whom a switch that nobody spoke of is open; so each new screen quietly took the place of the one that the
@@ -35,6 +35,20 @@ export const MOCK_USER = {
   user_metadata: {},
   identities: [],
 };
+
+/** The cookie that somebody is signed in with. A walk with several people at once gives each browser its own, and answers /auth/v1/user by the token's `sub` (scripts/tests/team-together.prodtest.mjs). */
+export function cookieFor(user) {
+  const nowSec = Math.floor(Date.now() / 1000);
+  const session = {
+    access_token: jwt({ sub: user.id, aud: "authenticated", role: "authenticated", email: user.email, iat: nowSec, exp: nowSec + 3600 }),
+    token_type: "bearer",
+    expires_in: 3600,
+    expires_at: nowSec + 3600,
+    refresh_token: "test-refresh-token",
+    user,
+  };
+  return { name: "sb-127-auth-token", value: "base64-" + Buffer.from(JSON.stringify(session)).toString("base64url") };
+}
 
 /**
  * Starts the stand-in on a FIXED port.
@@ -164,37 +178,17 @@ export async function startMockSupabase({ port: askedPort = 54341, tableRows = {
   // supabase-js derives the cookie name from the URL's first hostname
   // label (`sb-${hostname.split(".")[0]}`), so for 127.0.0.1 that is "127".
   const projectRef = "127";
-  const nowSec = Math.floor(Date.now() / 1000);
   // Well-formed JWTs: supabase-js parses the access token locally to read
   // its expiry BEFORE it will call the server, so an opaque string makes it
   // drop the session and report "not logged in" with no network call.
   const anonKey = jwt({ iss: "supabase", ref: projectRef, role: "anon", iat: 1, exp: 2000000000 });
   const serviceKey = jwt({ iss: "supabase", ref: projectRef, role: "service_role", iat: 1, exp: 2000000000 });
-  const session = {
-    access_token: jwt({
-      sub: MOCK_USER.id,
-      aud: "authenticated",
-      role: "authenticated",
-      email: MOCK_USER.email,
-      iat: nowSec,
-      exp: nowSec + 3600,
-    }),
-    token_type: "bearer",
-    expires_in: 3600,
-    expires_at: nowSec + 3600,
-    refresh_token: "test-refresh-token",
-    user: MOCK_USER,
-  };
-
   return {
     url: `http://127.0.0.1:${port}`,
     anonKey,
     serviceKey,
     hits,
-    authCookie: {
-      name: `sb-${projectRef}-auth-token`,
-      value: "base64-" + Buffer.from(JSON.stringify(session)).toString("base64url"),
-    },
+    authCookie: cookieFor(MOCK_USER),
     close: () => server.close(),
   };
 }

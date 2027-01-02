@@ -7,11 +7,11 @@ import "server-only";
  * Imported inside, as lib/ai/providers/eu-only.ts does and for its reason: the router's own graph
  * reaches no package of a vendor.
  */
-const KEPT_MS = 60_000;
-const known = new Map<string, { on: boolean; at: number }>();
+const NEXT_KEPT_MS = 60_000;
+const nextKnown = new Map<string, { on: boolean; at: number }>();
 export async function usesNext(userId: string, now: number = Date.now()): Promise<boolean> {
-  const before = known.get(userId);
-  if (before && now - before.at < KEPT_MS) return before.on;
+  const before = nextKnown.get(userId);
+  if (before && now - before.at < NEXT_KEPT_MS) return before.on;
   let on = false;
   try {
     const [{ createAdminClient }, { isFeatureOn }] = await Promise.all([import("@/lib/supabase/admin"), import("@/lib/flags/flags")]);
@@ -21,7 +21,7 @@ export async function usesNext(userId: string, now: number = Date.now()): Promis
     // eslint-disable-next-line no-console
     console.error(`[next-models] could not read the switch: ${err instanceof Error ? err.message : String(err)}`);
   }
-  if (known.size > 5_000) known.clear();
-  known.set(userId, { on, at: now });
+  if (nextKnown.size > 5_000) nextKnown.clear();
+  nextKnown.set(userId, { on, at: now });
   return on;
 }

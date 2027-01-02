@@ -6,7 +6,7 @@
  *      SKIP_BUILD=1 SHOT_DIR=/tmp/shots node scripts/tests/receipt.prodtest.mjs
  *
  * On a computer and on a phone: a photograph is read into fields and nothing is written; the person
- * puts one right and saves it; the same receipt again is asked about; one in dollars leaves the amount
+ * puts one right and saves it, with the VAT and the tax number that it says; the same receipt again is asked about; one in dollars leaves the amount
  * to them; a photograph of something else says so. Then a post with other hours and another phone
  * than the profile's, and a site whose link cannot be asked about, which is not called dead.
  */
@@ -26,7 +26,9 @@ const fresh = () => ({
   user_websites: [{ id: SITE, user_id: ME, name: "Ο φούρνος μου", status: "completed", html_content: '<!DOCTYPE html><html><body><p>Κυριακή 10:00 – 14:00</p><p>2310 555 123</p><a href="https://partner.invalid/page">Συνεργάτης</a></body></html>', pages: null, editing_started_at: null, created_at: `${yesterday}T10:00:00Z` }],
 });
 const store = fresh(), objects = new Map();
-let reads = { is_receipt: true, from: "ΔΕΗ Α.Ε.", day: yesterday, total: "84,30", currency: "EUR", what: "Ρεύμα" };
+/** ΔΕΗ's own number, and two rates of VAT as a bill prints them. */
+const BILL = { is_receipt: true, from: "ΔΕΗ Α.Ε.", day: yesterday, total: "84,30", currency: "EUR", what: "Ρεύμα", vat: ["3,20", "1,54"], tax_number: "EL 090000045" };
+let reads = BILL;
 const asked = [];
 const app = await startStage({
   store,
@@ -49,7 +51,7 @@ try {
   const origin = await app.start("staff");
   for (const device of [DESKTOP, PHONE]) {
     const tag = device.label, p = await app.open(origin, device), { page } = p, said = page.getByTestId("receipt-said"), form = page.getByTestId("receipt-form");
-    Object.assign(store, fresh()); asked.length = 0; reads = { is_receipt: true, from: "ΔΕΗ Α.Ε.", day: yesterday, total: "84,30", currency: "EUR", what: "Ρεύμα" };
+    Object.assign(store, fresh()); asked.length = 0; reads = BILL;
     const take = () => page.getByTestId("receipt-file").setInputFiles({ name: "apodeixi.jpg", mimeType: "image/jpeg", buffer: PAPER }), value = (id) => page.getByTestId(id).inputValue();
 
     console.log(`\n== ${tag}: a receipt ==`);
@@ -60,6 +62,10 @@ try {
     await take();
     await form.waitFor({ timeout: 25_000 });
     check("read from one photograph, each thing in its own field, charged once", asked.join() === "1" && app.ledger.settled.length === settled + 1 && (await value("receipt-what")) === "Ρεύμα · ΔΕΗ Α.Ε." && (await value("receipt-amount")) === "84,30" && (await value("receipt-day")) === yesterday && (await page.getByTestId("receipt-expense").isChecked()), [asked, await value("receipt-what"), await value("receipt-amount")]);
+    check("the VAT of both rates together, and the tax number with its first zero", (await value("receipt-vat")) === "4,74" && (await value("receipt-tax-number")) === "090000045" && (await page.getByTestId("receipt-tax-odd").count()) === 0);
+    await page.getByTestId("receipt-tax-number").fill("090000046");
+    check("one digit that is wrong is said, before it is written", (await page.getByTestId("receipt-tax-odd").innerText()) === T.taxNumberOdd);
+    await page.getByTestId("receipt-tax-number").fill("090000045");
     check("nothing is in the books yet", store.finance_entries.length === 0);
     await page.getByTestId("receipt").evaluate((e) => e.scrollIntoView({ block: "start" }));
     await p.shot(`receipt-${tag}`);
@@ -68,10 +74,15 @@ try {
     await said.waitFor({ timeout: 10_000 });
     check("with no amount it says so, and writes nothing", (await said.innerText()).includes(T.wrongAmount) && store.finance_entries.length === 0);
     await page.getByTestId("receipt-amount").fill("84,35");
+    await page.getByTestId("receipt-vat").fill("84,35");
+    await p.press("receipt-save");
+    await until(async () => (await said.innerText().catch(() => "")).includes(T.wrongVat), 10_000);
+    check("a VAT as large as the amount is said, and nothing is written", (await said.innerText()).includes(T.wrongVat) && store.finance_entries.length === 0);
+    await page.getByTestId("receipt-vat").fill("4,74");
     await p.press("receipt-save");
     await until(() => store.finance_entries.length === 1, 10_000);
     const entry = store.finance_entries[0];
-    check("saved as the person put it right, on the day of the receipt", entry?.amount === 84.35 && entry.type === "expense" && entry.description === "Ρεύμα · ΔΕΗ Α.Ε." && entry.occurred_at.startsWith(yesterday) && entry.user_id === ME && /84,35/.test(await said.innerText()), entry);
+    check("saved as the person put it right, on the day of the receipt", entry?.amount === 84.35 && Number(entry.vat) === 4.74 && entry.tax_number === "090000045" && entry.type === "expense" && entry.description === "Ρεύμα · ΔΕΗ Α.Ε." && entry.occurred_at.startsWith(yesterday) && entry.user_id === ME && /84,35/.test(await said.innerText()), entry);
     reads = { ...reads, total: "84,35" };
     await take();
     await form.waitFor({ timeout: 25_000 });

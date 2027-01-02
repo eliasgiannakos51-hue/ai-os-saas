@@ -12,7 +12,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * Asked again within a minute, so that somebody who leaves the team does not keep it.
  */
 type Admin = ReturnType<typeof createAdminClient>;
-const KEPT_MS = 60_000;
+const TEAM_KEPT_MS = 60_000;
 const kept = new Map<string, { profile: Profile | null; at: number }>();
 /** Before the migration there is no such column, and nothing is shared. */
 const notReady = (error: { code?: string } | null) => ["42P01", "42703", "PGRST205", "PGRST204"].includes(error?.code ?? "");
@@ -26,7 +26,7 @@ export async function businessOf(admin: Admin, ownerId: string): Promise<{ share
 /** The business that somebody works for, when they have written none of their own; null when nobody shares one with them. */
 export async function teamBusiness(userId: string): Promise<Profile | null> {
   const before = kept.get(userId);
-  if (before && Date.now() - before.at < KEPT_MS) return before.profile;
+  if (before && Date.now() - before.at < TEAM_KEPT_MS) return before.profile;
   const admin = createAdminClient();
   const { data, error } = await admin.from("team_members").select("owner_id").eq("member_user_id", userId).eq("status", "active").limit(1);
   if (error && !notReady(error)) throw error;

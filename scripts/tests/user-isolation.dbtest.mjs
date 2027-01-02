@@ -195,6 +195,11 @@ const SEALED_ON_PURPOSE = [
   "team_invite_links",
   "team_log",
   "team_comments",
+  // 20270121000000_team_write.sql: who changed what (src/lib/team/together-store.ts). Who is on the page now (team_here) is
+  // sealed too, and is not one of these: its row names a person as `who`, which is not an owner's column.
+  "team_edits",
+  // 2027-01-02, 20270123000000_api_keys.sql: what a key to the Ionexa API hashes to. The server gives its person the name and the days (src/lib/api/keys-store.ts).
+  "api_keys",
   "account_deletion_requests",
   // 2026-10-05, 20261012000000_cost_log_server_reads.sql: the cost log and
   // the provider log carry our cost, margin and model names, so the server

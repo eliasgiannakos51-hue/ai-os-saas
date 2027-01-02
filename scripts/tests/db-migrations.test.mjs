@@ -654,9 +654,12 @@ if (!DB) {
   // createAdminClient(), and production_errors is additionally behind an
   // isAdminEmail() gate on the page that shows it.
   const DENY_ALL_BY_DESIGN = {
+    api_keys: "what each key to the Ionexa API hashes to (20270123000000_api_keys.sql), read and written by src/lib/api/keys-store.ts for the person who asks",
     team_items: "what a team has in common, by name (20270119000000_team_space.sql): read and written by src/lib/team/space-store.ts after it asked who the person is in that team at this moment. A policy would have to answer that by itself, and somebody taken off a team a second ago would still be reading",
     team_invite_links: "the hash, the role and the end of a link into a team (20270119000000_team_space.sql); a row that an account could write would be a way into somebody else's team",
     team_comments: "what was written beside something a team has in common (20270119000000_team_space.sql): read and written by src/lib/team/comments-store.ts after it asked who the person is in that team; an account that could write a row could sign it with another's name",
+    team_edits: "who changed what in a document that a team writes together (20270121000000_team_write.sql), read and written by src/lib/team/together-store.ts after the route asked who the person is in the team; a row that an account could write would be words put in somebody's mouth",
+    team_here: "who has a common document open (20270121000000_team_write.sql), for some seconds: written by src/lib/team/together-store.ts for the person who asks",
     team_log: "who did what in a team (20270119000000_team_space.sql), shown to its people by src/app/api/team/space/route.ts; a person who could write or delete a line could hide what they did",
     // Added 2026-12-19, the same tables and reasons as user-isolation.dbtest.mjs
     // SEALED_ON_PURPOSE, which this copy had not caught up with.

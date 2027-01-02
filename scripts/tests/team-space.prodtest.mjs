@@ -37,7 +37,14 @@ const fresh = () => ({
   ],
   user_canvases: [{ id: DASH, user_id: people.owner.id, kind: "dashboard", title: "Πωλήσεις", updated_at: at, created_at: at, content: { from: "finance", dashboard: { title: "Πωλήσεις", tiles: [{ id: "t1", kind: "number", title: "Σύνολο", measure: "Ποσό", agg: "sum", by: null, period: null, filter: null, limit: 12 }] }, table: { headers: ["Πόλη", "Ποσό"], rows: [["Λάρισα", "1100"], ["Βόλος", "20"]] }, tableCut: false } }],
 });
-const store = fresh(), reset = () => { for (const [k, rows] of Object.entries(fresh())) store[k] = rows; for (const [k, p] of Object.entries(people)) p.user_metadata = structuredClone(lent[k]); };
+/** Maria's project (TM46.3): her document with its picture, a whiteboard, and a sheet of the owner's that somebody linked by mistake. */
+const PROJECT = id(17), BOARD = id(18), link = (table, source, n, user = people.member.id) => ({ id: id(n), user_id: user, source_table: table, source_id: source, target_table: "projects", target_id: PROJECT, relationship_type: "in_project", created_at: at });
+const withProject = () => {
+  store.projects = [{ id: PROJECT, user_id: people.member.id, name: "Ο γάμος της Άννας", goal: "Catering για 120 άτομα", notes: "Τηλέφωνο μετά τις 6", status: "active", primary_colour: null, secondary_colour: null, share_token: null, created_at: "2027-01-01T12:00:00Z", updated_at: at }];
+  store.user_canvases.push({ id: BOARD, user_id: people.member.id, kind: "whiteboard", title: "Ιδέες για το μενού", content: { title: "Ιδέες για το μενού", items: [{ id: "a", kind: "note", x: 0, y: 0, w: 180, h: 100, text: "Πίτες", tone: 0 }] }, created_at: at, updated_at: at });
+  store.entity_links = [link("user_documents", DOC, 51), link("user_canvases", BOARD, 52), link("user_sheets", SHEET, 53)];
+};
+const store = { ...fresh(), projects: [], entity_links: [] }, reset = () => { for (const [k, rows] of Object.entries(fresh())) store[k] = rows; store.projects = []; store.entity_links = []; for (const [k, p] of Object.entries(people)) p.user_metadata = structuredClone(lent[k]); };
 const app = await startStage({
   store,
   defaults: { team_log: { at }, team_invite_links: { used_at: null, used_by: null }, team_members: { member_user_id: null, joined_at: null, invited_at: at, role: "member" } },
@@ -73,16 +80,19 @@ try {
     "link for a member": () => ask("/api/team/join", "POST", { access: "member" }),
     "take off an admin": (who) => ask("/api/team/remove", "POST", { memberId: who === "admin" ? id(24) : id(21) }),
     "take off a viewer": () => ask("/api/team/remove", "POST", { memberId: who23() }),
+    // CO51.4: what the team may do with something that the owner put in; and with a sheet nobody writes at once.
+    "say what the team may do with it": () => ask("/api/team/space", "PATCH", { item: id(33), lets: "see" }),
+    "let it be written in, when it cannot": () => ask("/api/team/space", "PATCH", { item: id(34), lets: "write" }),
   };
   const who23 = () => id(23);
   const WANT = {
-    owner: [200, 200, 200, 200, 404, 200, 200, 200, 200, 200, 200, 200],
-    admin: [200, 200, 200, 200, 404, 200, 200, 403, 403, 200, 404, 200],
-    member: [200, 200, 200, 200, 404, 200, 403, 403, 403, 403, 404, 404],
-    viewer: [200, 200, 403, 403, 403, 403, 403, 403, 403, 403, 404, 404],
-    stranger: [404, 404, 404, 404, 404, 404, 404, 404, 404, 404, 404, 404],
+    owner: [200, 200, 200, 200, 404, 200, 200, 200, 200, 200, 200, 200, 200, 400],
+    admin: [200, 200, 200, 200, 404, 200, 200, 403, 403, 200, 404, 200, 200, 400],
+    member: [200, 200, 200, 200, 404, 200, 403, 403, 403, 403, 404, 404, 403, 403],
+    viewer: [200, 200, 403, 403, 403, 403, 403, 403, 403, 403, 404, 404, 403, 403],
+    stranger: [404, 404, 404, 404, 404, 404, 404, 404, 404, 404, 404, 404, 404, 404],
     // The owner of another team: everything they may do is in their own team, and nothing of this one is there.
-    other: [200, 404, 404, 200, 404, 404, 404, 404, 200, 200, 404, 404],
+    other: [200, 404, 404, 200, 404, 404, 404, 404, 200, 200, 404, 404, 404, 404],
   };
   const keys = await (async () => { const { d } = await ask("/api/team/space"); return d; })();
   check("the owner sees four things, three people and each one's name", keys?.items?.length === 4 && keys.people.length === 3 && keys.owner === "Νίκος" && keys.items.filter((i) => i.by === "Μαρία").length === 2, keys);
@@ -198,6 +208,45 @@ try {
     become("stranger");
     await page.goto(`${origin}/dashboard/team?item=${id(31)}`, { waitUntil: "networkidle" });
     check("for whoever was taken off there is no space any more", (await page.getByTestId("team-item-view").count()) === 0 && !(await page.content()).includes("Μπουφές"));
+
+    console.log(`\n== ${tag}: a whole project ==`);
+    reset(); withProject(); people.member.user_metadata.team_owner_id = people.owner.id; become("member");
+    await page.goto(`${origin}/dashboard/team`, { waitUntil: "networkidle" });
+    await p.press("team-add");
+    await page.getByTestId("team-own").waitFor({ timeout: 15_000 });
+    await p.press(page.getByTestId("team-own-item").filter({ hasText: "Ο γάμος της Άννας" }));
+    await until(() => store.team_items.some((i) => i.kind === "project"));
+    const put = store.team_items.find((i) => i.kind === "project");
+    check("a project is put in by its name, like anything else", put?.item_id === PROJECT && put.title === "Ο γάμος της Άννας" && put.shared_by === people.member.id, put);
+    people.viewer.user_metadata.team_owner_id = people.owner.id; become("viewer");
+    await page.goto(`${origin}/dashboard/team?item=${put.id}`, { waitUntil: "networkidle" });
+    const shown = await page.getByTestId("team-item-view").innerText(), things = page.getByTestId("team-project-thing");
+    check("what it is for, its notes, and what is in it, for whoever only looks too", ["Ο γάμος της Άννας", "Catering για 120 άτομα", "Τηλέφωνο μετά τις 6", "Προσφορά catering", "Ιδέες για το μενού"].every((w) => shown.includes(w)), shown);
+    check("only what is of the one who has it: a link to somebody else's sheet shows nothing", !shown.includes("Τιμές") && (await things.count()) === 2);
+    check("the document opens from it, and so does the whiteboard", (await things.filter({ hasText: "Προσφορά" }).getAttribute("data-opens")) === "true" && (await things.filter({ hasText: "Ιδέες" }).getAttribute("data-opens")) === "true");
+    await p.shot(`team-project-${tag}`);
+    check("as wide as the screen", (await p.sideways()) <= 0);
+    await p.press(things.filter({ hasText: "Προσφορά" }).locator("a"));
+    await page.locator(".client-words").first().waitFor({ timeout: 15_000 });
+    const image = page.locator(".client-words img").first(), drawnAt = await image.getAttribute("src"), real = await page.evaluate((u) => fetch(u).then((x) => [x.status, x.headers.get("content-type")]), drawnAt);
+    check("drawn as it is, its picture with it, and a way back to the project", (await page.getByTestId("team-item-view").innerText()).includes("Μπουφές 2.400 €") && real.join() === "200,image/png" && (await page.getByTestId("team-back").getAttribute("href")) === `/dashboard/team?item=${put.id}`, [drawnAt, real]);
+    check("whoever only looks makes nothing theirs", (await page.getByTestId("team-copy").count()) === 0 && (await page.evaluate(([i, x]) => fetch("/api/team/copy", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: i, thing: x }) }).then((y) => y.status), [put.id, `document:${DOC}`])) === 403);
+    // Out of the project a moment ago: its address, which somebody still has, opens nothing.
+    store.entity_links = store.entity_links.filter((l) => l.source_id !== DOC);
+    await page.reload({ waitUntil: "networkidle" });
+    check("taken out of the project, it opens from it no more, nor its picture", (await page.getByTestId("team-item-gone").count()) === 1 && (await page.evaluate((u) => fetch(u).then((x) => x.status), drawnAt)) === 404);
+    store.entity_links.push(link("user_documents", DOC, 51));
+    become("admin"); people.admin.user_metadata.team_owner_id = people.owner.id;
+    await page.goto(`${origin}/dashboard/team?item=${put.id}&thing=${encodeURIComponent(`document:${DOC}`)}`, { waitUntil: "networkidle" });
+    await p.press("team-copy");
+    await until(() => store.user_documents.some((d) => d.user_id === people.admin.id), 15_000);
+    check("one thing of it may be made one's own", store.user_documents.some((d) => d.user_id === people.admin.id && d.title === "Προσφορά catering"));
+    // Maria leaves.
+    become("owner");
+    await page.goto(`${origin}/dashboard/team`, { waitUntil: "networkidle" });
+    const went = await page.evaluate((m) => fetch("/api/team/remove", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ memberId: m }) }).then((x) => x.status), id(22));
+    const stayed = store.projects.find((x) => x.user_id === people.owner.id), inIt = store.entity_links.filter((l) => l.target_id === stayed?.id);
+    check("she leaves, and the project stays with the team, with what can be copied of it", went === 200 && stayed?.name === "Ο γάμος της Άννας" && store.team_items.find((i) => i.id === put.id)?.item_id === stayed.id && inIt.length === 2 && ["user_documents", "user_canvases"].every((t) => inIt.some((l) => l.source_table === t && store[t].find((d) => d.id === l.source_id)?.user_id === people.owner.id)) && store.projects.some((x) => x.user_id === people.member.id), [went, stayed, inIt]);
 
     console.log(`\n== ${tag}: one business for the team ==`);
     reset(); Object.assign(store, { business_profiles: [], chat_conversations: [], chat_messages: [], chat_memory: [] }); become("owner");

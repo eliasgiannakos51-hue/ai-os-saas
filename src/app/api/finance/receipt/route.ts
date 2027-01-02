@@ -13,6 +13,7 @@ import { SUPPORTED_LOCALES } from "@/i18n/constants";
 import { localNow } from "@/lib/business/profile";
 import { profileFor } from "@/lib/business/store";
 import { readEntry, receiptSystem } from "@/lib/finance/receipt";
+import { isMissingColumn } from "@/lib/assistant/missing-table";
 import { RECEIPT_MODEL, lookAtReceipt } from "@/lib/finance/receipt-read";
 
 export const dynamic = "force-dynamic";
@@ -47,7 +48,10 @@ export async function POST(request: Request) {
       inputChars: system.length + attachmentInputChars({ textChars: 0, imageCount: 1 }), fingerprint: JSON.stringify(named.list[0]), metadata: {},
       run: (costs) => lookAtReceipt({ system, image, today, userId: user.id, signal, costs }),
     });
-    return step.ok ? NextResponse.json({ ok: true, receipt: step.value, creditsCharged: step.creditsCharged }) : step.response;
+    if (!step.ok) return step.response;
+    // Whether the books can keep the VAT and the tax number yet (20270120000000_receipt_tax.sql): the screen asks for neither before that.
+    const { error } = await supabase.from("finance_entries").select("vat, tax_number").eq("user_id", user.id).limit(1);
+    return NextResponse.json({ ok: true, receipt: step.value, tax: !isMissingColumn(error), creditsCharged: step.creditsCharged });
   } catch (err) {
     logApiError("/api/finance/receipt", err, { userId: user.id });
     return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });
@@ -60,14 +64,14 @@ export async function PUT(request: Request) {
   if (me.no) return me.no;
   const { user, supabase } = me, body = (await request.json().catch(() => null)) as { entry?: unknown; timezone?: unknown; again?: unknown } | null, read = readEntry(body?.entry, todayIn(zoneOf(body?.timezone)));
   if (!read.ok) return NextResponse.json({ ok: false, code: "wrong", field: read.wrong }, { status: 400 });
-  const { description, amount, day, type } = read.entry, at = `${day}T12:00:00.000Z`;
+  const { description, amount, day, type, vat, taxNumber } = read.entry, at = `${day}T12:00:00.000Z`;
   try {
     if (body?.again !== true) {
       const { data: same, error } = await supabase.from("finance_entries").select("id").eq("user_id", user.id).eq("type", type).eq("amount", amount).gte("occurred_at", `${day}T00:00:00.000Z`).lte("occurred_at", `${day}T23:59:59.999Z`).limit(1);
       if (error) throw error;
       if (same?.length) return NextResponse.json({ ok: false, code: "same", id: same[0].id }, { status: 409 });
     }
-    const { data, error } = await supabase.from("finance_entries").insert({ user_id: user.id, description, type, amount, occurred_at: at }).select("id, description, type, amount").single();
+    const { data, error } = await supabase.from("finance_entries").insert({ user_id: user.id, description, type, amount, occurred_at: at, ...(vat !== null ? { vat } : {}), ...(taxNumber ? { tax_number: taxNumber } : {}) }).select("id, description, type, amount").single();
     if (error || !data) throw error ?? new Error("no row returned");
     return NextResponse.json({ ok: true, entry: data });
   } catch (err) {

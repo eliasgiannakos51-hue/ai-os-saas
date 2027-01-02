@@ -22,6 +22,9 @@ import { ExportDataButton } from "@/components/settings/export-data-button";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { MorningSettings } from "@/components/settings/morning-settings";
 import { EveningSettings } from "@/components/settings/evening-settings";
+import { getSiteUrl } from "@/lib/site-url";
+import { ApiKeys } from "@/components/settings/api-keys";
+import { mayHaveKeys } from "@/lib/api/keys-store";
 import { WaitingNumber } from "@/components/waiting/waiting-number";
 import { DangerZone } from "@/components/settings/danger-zone";
 import { PaymentProblem } from "@/components/billing/payment-problem";
@@ -423,6 +426,8 @@ export default async function SettingsPage() {
         )}
 
         <AchievementsSection unlocked={unlockedAchievements} />
+
+        {(await mayHaveKeys(user)) === "yes" && <ApiKeys site={getSiteUrl()} />}
 
         <div className="mb-6 space-y-3 surface">
           <h2 className="text-sm font-semibold text-foreground">{t("exportData.title")}</h2>

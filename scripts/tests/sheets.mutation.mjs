@@ -330,7 +330,7 @@ const MUTANTS = [
   {
     name: "a saved workbook keeps whatever was sent",
     file: "src/lib/sheets/saved.ts",
-    from: "      if (!cellFromName(ref) || typeof value !== \"string\" || value.length > MAX_CELL_CHARS) return null;",
+    from: "      if (!cellFromName(ref) || typeof value !== \"string\" || value.length > MAX_SHEET_CELL_CHARS) return null;",
     to: "      if (typeof value !== \"string\") return null;",
     expect: "a cell that is not a cell name is refused",
   },

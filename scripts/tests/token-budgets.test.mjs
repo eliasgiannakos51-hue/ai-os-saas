@@ -216,6 +216,8 @@ const CLASSIFIED = {
     // Telegram (2027-01-01): 2500 tokens of prose for a phone, where 120 words are asked for;
     // a cut answer is read as it is, and the next message goes on from it.
     "src/lib/telegram/answer.ts",
+    // The API (2027-01-02): 3000 tokens of prose; a cut answer reaches the program with "complete": false.
+    "src/lib/api/answer.ts",
     // Whiteboard and Dashboards (2026-12-23): 6000 and 3000 tokens of one
     // forced tool call; a cut answer is no complete call, readPlan or
     // readDashboard returns nothing, and the page says nothing was drawn.

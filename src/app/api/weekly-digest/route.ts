@@ -6,6 +6,10 @@ import { logApiError } from "@/lib/log-error";
 import { collectDigestFacts } from "@/lib/notify/digest-data";
 import { buildDigest } from "@/lib/notify/digest";
 import { isSuspended } from "@/lib/auth/suspension";
+import { sendOwnerWeek } from "@/lib/admin/week-store";
+import type { User } from "@supabase/supabase-js";
+
+const PER_PAGE = 1_000;
 
 export const dynamic = "force-dynamic";
 
@@ -40,11 +44,17 @@ export async function GET(request: Request) {
     }
 
     const admin = createAdminClient();
-    const { data: usersData, error: usersError } = await admin.auth.admin.listUsers();
-
-    if (usersError) {
-      logApiError("/api/weekly-digest", usersError, { stage: "list_users" });
-      return NextResponse.json({ ok: false, error: "Could not load users." }, { status: 500 });
+    // EVERY PAGE OF THEM. Without the page, Supabase gives the first fifty accounts and says nothing of the rest: the fifty-first person who
+    // asked for a weekly digest would never have had one (found 2027-01-02). The same walk as api/cron/monthly-credits.
+    const users: User[] = [];
+    for (let page = 1; page <= 200; page++) {
+      const { data, error } = await admin.auth.admin.listUsers({ page, perPage: PER_PAGE });
+      if (error) {
+        logApiError("/api/weekly-digest", error, { stage: "list_users", page });
+        return NextResponse.json({ ok: false, error: "Could not load users." }, { status: 500 });
+      }
+      users.push(...data.users);
+      if (data.users.length < PER_PAGE) break;
     }
 
     const now = new Date();
@@ -52,7 +62,7 @@ export async function GET(request: Request) {
     let skipped = 0;
     let failed = 0;
 
-    for (const user of usersData.users) {
+    for (const user of users) {
       // Nothing is sent to a suspended account (2026-11-05 review, A1);
       // listUsers already carries what lib/auth/suspension.ts reads.
       if (!user.email || isSuspended(user)) continue;
@@ -85,7 +95,13 @@ export async function GET(request: Request) {
       }
     }
 
-    return NextResponse.json({ ok: true, sent, skippedNoActivity: skipped, failed });
+    // THE OWNER'S OWN WEEK, after everybody else's (lib/admin/week.ts): what it cost, who joined, and the five things that went wrong most.
+    const ownerWeek = await sendOwnerWeek(users, now).catch((err) => {
+      logApiError("/api/weekly-digest", err, { stage: "owner_week" });
+      return "not_sent" as const;
+    });
+
+    return NextResponse.json({ ok: true, sent, skippedNoActivity: skipped, failed, ownerWeek });
   } catch (err) {
     logApiError("/api/weekly-digest", err);
     return NextResponse.json({ ok: false, error: "Something went wrong." }, { status: 500 });

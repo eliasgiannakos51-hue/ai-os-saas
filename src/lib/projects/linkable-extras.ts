@@ -195,4 +195,6 @@ export const LINK_ONLY_MODULES: LinkableModule[] = [
   { slug: "translations", titleKey: "sidebar.items.translations", table: "user_translations", headlineKey: "title", fields: [] },
   { slug: "games", titleKey: "sidebar.items.games", table: "user_games", headlineKey: "title", fields: [] },
   { slug: "sheets", titleKey: "sidebar.items.sheets", table: "user_sheets", headlineKey: "title", fields: [] },
+  // A whiteboard and a dashboard, one table for both: the row says which it is, and «Add to Project» had been missing from both (found 2027-01-02).
+  { slug: "canvases", titleKey: "sidebar.items.canvases", table: "user_canvases", headlineKey: "title", fields: [] },
 ];

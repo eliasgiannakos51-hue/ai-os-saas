@@ -1,13 +1,23 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from "react";
 import { Bold, Columns3, Heading1, Heading2, Image as ImageIcon, Italic, Link2, List, ListOrdered, Rows3, Table2, Trash2, Underline, Undo2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { htmlToBlocks } from "@/lib/pdf/blocks";
 import { blocksToHtml, gapsIn } from "@/lib/documents/writer";
+import { asStored, caretIn, standing, together } from "@/lib/team/merge";
 
 /** The part of the page a change by words is about: its blocks, as the server counts them, and its heading. */
 export type PickedPart = { from: number; to: number; name: string };
+
+/** FOR A PAGE THAT SEVERAL PEOPLE WRITE (components/team/team-write.tsx): what is on it now, other words put in around the person's own, and where they are. */
+export type PageHands = {
+  read: () => string;
+  /** False while a letter is still being composed: asked again in a moment. */
+  put: (html: string) => boolean;
+  /** Which paragraph the caret is in, or -1. */
+  place: () => number;
+};
 
 /** A step back is one pause in the typing, not one letter. */
 const STEP_MS = 700;
@@ -45,6 +55,9 @@ export function DocumentPage({
   addPicture,
   disabled,
   extra,
+  hands,
+  pictureAt,
+  others = [],
 }: {
   html: string;
   /** Changes when `html` is something this page did not type: another document, a change by words, an older version. */
@@ -54,11 +67,16 @@ export function DocumentPage({
   onChange: (html: string) => void;
   picked: PickedPart | null;
   onPick: (part: PickedPart | null) => void;
-  /** Puts a file in the person's own folder and gives its path back, or null. */
-  addPicture: (file: File) => Promise<string | null>;
+  /** Puts a file in the person's own folder and gives its path back, or null. Without it there is no button for one. */
+  addPicture: ((file: File) => Promise<string | null>) | null;
   disabled: boolean;
   /** Drawn at the end of the bar: the saving line and the versions. */
   extra?: ReactNode;
+  hands?: Ref<PageHands>;
+  /** Where a picture is read from, when it is not the person's own file. */
+  pictureAt?: (path: string) => string;
+  /** Who else is on the page, by name, and at which paragraph. */
+  others?: readonly { name: string; place: number }[];
 }) {
   const t = useTranslations("dashboard.documents.page");
   const root = useRef<HTMLDivElement>(null);
@@ -70,7 +88,9 @@ export function DocumentPage({
   const [gaps, setGaps] = useState<{ words: string; n: number }[]>([]);
   const [linking, setLinking] = useState<string | null>(null);
   const range = useRef<Range | null>(null);
-  const steps = useRef<{ html: string; caret: number }[]>([]);
+  /** `after`: the page just before somebody else's words came in, when they have since: the step back is then taken around them. */
+  const steps = useRef<{ html: string; caret: number; after?: string }[]>([]);
+  const composing = useRef(false);
   const lastStep = useRef(0);
   const [canUndo, setCanUndo] = useState(false);
 
@@ -144,6 +164,17 @@ export function DocumentPage({
     setOutline(null);
   }, [picked, partOf]);
 
+  // Beside which paragraph each of the others is, measured where it stands now.
+  const [spots, setSpots] = useState<{ name: string; top: number; height: number }[]>([]), [stamp, setStamp] = useState(0);
+  const company = useRef(0);
+  company.current = others.length;
+  const beside = others.map((o) => `${o.place}:${o.name}`).join("|");
+  useLayoutEffect(() => {
+    const box = frame.current?.getBoundingClientRect(), all = root.current ? ([...root.current.children] as HTMLElement[]) : [];
+    setSpots(!box ? [] : others.flatMap((o) => { const at = all[o.place]?.getBoundingClientRect(); return at ? [{ name: o.name, top: at.top - box.top, height: at.height }] : []; }));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `beside` is what of `others` is drawn
+  }, [beside, revision, stamp]);
+
   const readGaps = useCallback(() => {
     const page = root.current;
     if (!page) return;
@@ -202,26 +233,91 @@ export function DocumentPage({
     setCanUndo(true);
   }
 
+  const dressPictures = useCallback(() => {
+    if (pictureAt && root.current) for (const image of root.current.querySelectorAll<HTMLImageElement>("img[data-file]")) { const at = pictureAt(image.dataset.file ?? ""); if (image.getAttribute("src") !== at) image.src = at; }
+  }, [pictureAt]);
+
   const changed = useCallback(() => {
     if (!root.current) return;
     onChange(root.current.innerHTML);
     readGaps();
     measure();
+    if (company.current > 0) setStamp((v) => v + 1);
   }, [onChange, readGaps, measure]);
 
   function undo() {
     const last = steps.current.pop();
     if (!last || !root.current) return;
-    root.current.innerHTML = last.html;
+    if (last.after === undefined) root.current.innerHTML = last.html;
+    else root.current.innerHTML = together(last.after, last.html, root.current.innerHTML) || "<p><br></p>";
+    dressPictures();
     putCaret(last.caret);
     lastStep.current = 0;
     setCanUndo(steps.current.length > 0);
     changed();
   }
 
+  /**
+   * SOMEBODY ELSE'S WORDS, put in where they belong. Only the paragraphs that are not the same are touched, so the
+   * caret, what is selected and the keyboard of a phone stay where they are; in a paragraph that both are
+   * writing, the caret goes along with the letters it was beside.
+   */
+  const put = useCallback((next: string): boolean => {
+    const page = root.current;
+    if (!page || composing.current) return false;
+    const was = page.innerHTML, here = window.getSelection(), mine = here && here.rangeCount > 0 && page.contains(here.anchorNode) ? top(here.anchorNode) : null;
+    const now = ([...page.children] as HTMLElement[]).map((el) => ({ el, is: asStored(el.outerHTML) })).filter((x) => x.is);
+    const made = document.createElement("template");
+    made.innerHTML = next;
+    const want = ([...made.content.children] as HTMLElement[]).map((el) => ({ el, is: asStored(el.outerHTML) })).filter((x) => x.is);
+    const to = standing(now.map((x) => x.is), want.map((x) => x.is));
+    if (now.length === want.length && to.every((n) => n >= 0)) return true;
+    for (const one of steps.current) one.after ??= was;
+    lastStep.current = 0;
+    let j = 0, before: HTMLElement | null = null, gone: HTMLElement[] = [];
+    const settle = (until: number) => {
+      for (; j < until; j++) {
+        const fresh = want[j].el, old = gone.shift();
+        if (!old) { if (before) before.after(fresh); else page.prepend(fresh); before = fresh; continue; }
+        if (old === mine && old.tagName === fresh.tagName) {
+          // The paragraph the person is in stays the same paragraph: its words are changed, and the caret is put beside the letters it was beside.
+          const words = old.textContent ?? "", r = document.createRange();
+          r.selectNodeContents(old);
+          r.setEnd(here!.anchorNode!, here!.anchorOffset);
+          const at = r.toString().length, loose = at === words.length ? (/\s+$/.exec(words)?.[0] ?? "") : "";
+          // Between two words with a space on each side: stored they are one space, and the word that is about to be typed would run into the next.
+          const between = at < words.length && /\s$/.test(words.slice(0, at)) && /^\s/.test(words.slice(at));
+          old.innerHTML = fresh.innerHTML;
+          // The space somebody has just typed is not in what is stored, and the next letter needs it.
+          if (loose && !/\s$/.test(old.textContent ?? "")) old.append(document.createTextNode("\u00a0"));
+          const walk = document.createTreeWalker(old, NodeFilter.SHOW_TEXT);
+          let left = loose ? (old.textContent ?? "").length : caretIn(words, old.textContent ?? "", at), stood = false;
+          for (let node = walk.nextNode(); node && !stood; node = walk.nextNode()) { const n = node.textContent?.length ?? 0; if (left <= n) { if (between && !/^\s/.test((node.textContent ?? "").slice(left)) && (left < n || walk.nextNode())) (node as Text).insertData(left, "\u00a0"); here!.collapse(node, left); stood = true; } else left -= n; }
+          before = old;
+        } else { old.replaceWith(fresh); before = fresh; }
+      }
+      for (const old of gone) old.remove();
+      gone = [];
+    };
+    now.forEach((x, i) => { if (to[i] < 0) { gone.push(x.el); return; } settle(to[i]); j = to[i] + 1; before = x.el; });
+    settle(want.length);
+    if (page.children.length === 0) page.innerHTML = "<p><br></p>";
+    dressPictures();
+    readGaps();
+    measure();
+    setStamp((v) => v + 1);
+    return true;
+  }, [top, dressPictures, readGaps, measure]);
+  useImperativeHandle(hands, () => ({
+    read: () => root.current?.innerHTML ?? "",
+    put,
+    place: () => { const at = range.current && root.current?.contains(range.current.startContainer) ? top(range.current.startContainer) : null; return at ? [...root.current!.children].indexOf(at) : -1; },
+  }), [put, top]);
+
   useLayoutEffect(() => {
     if (!root.current) return;
     root.current.innerHTML = html || "<p><br></p>";
+    dressPictures();
     steps.current = [];
     lastStep.current = 0;
     setCanUndo(false);
@@ -371,7 +467,7 @@ export function DocumentPage({
   async function takePicture(list: FileList | null) {
     const chosen = list?.[0];
     if (!chosen) return;
-    const path = await addPicture(chosen);
+    const path = addPicture && (await addPicture(chosen));
     if (!path) return;
     const image = document.createElement("img");
     image.dataset.file = path;
@@ -439,7 +535,7 @@ export function DocumentPage({
           {press(t("list"), "list", <List className={icon} aria-hidden="true" />, () => run("insertUnorderedList"), marks.ul)}
           {press(t("numbers"), "numbers", <ListOrdered className={icon} aria-hidden="true" />, () => run("insertOrderedList"), marks.ol)}
           {press(t("table"), "table", <Table2 className={icon} aria-hidden="true" />, putTable, undefined, inTable)}
-          {press(t("picture"), "picture", <ImageIcon className={icon} aria-hidden="true" />, () => file.current?.click())}
+          {addPicture && press(t("picture"), "picture", <ImageIcon className={icon} aria-hidden="true" />, () => file.current?.click())}
           {press(t("link"), "link", <Link2 className={icon} aria-hidden="true" />, () => setLinking((v) => (v === null ? "" : null)), linking !== null)}
           {line}
           {press(t("undo"), "undo", <Undo2 className={`${icon} rtl:-scale-x-100`} aria-hidden="true" />, undo, undefined, !canUndo)}
@@ -498,6 +594,11 @@ export function DocumentPage({
           className="mb-4 w-full bg-transparent text-3xl font-bold leading-tight tracking-tight text-button-ink outline-none placeholder:text-button-ink/70"
         />
         <div ref={frame} className="relative">
+          {spots.map((o) => (
+            <div key={o.name} aria-hidden="true" data-testid="doc-other" className="pointer-events-none absolute -start-3 border-s-2 border-button-ink/60 sm:-start-4" style={{ top: o.top, height: o.height }}>
+              <span dir="auto" className="absolute -top-5 start-0 max-w-40 truncate rounded-full bg-button-ink/80 px-2 py-0.5 text-[11px] font-semibold leading-snug text-paper">{o.name}</span>
+            </div>
+          ))}
           {outline && (
             <div aria-hidden="true" data-testid="doc-part" className="pointer-events-none absolute -inset-x-3 rounded-card bg-button-ink/5 ring-2 ring-button-ink sm:-inset-x-4" style={{ top: outline.top, height: outline.height }}>
               <span className="absolute -top-3 end-3 rounded-full bg-button-ink px-2 py-0.5 text-[11px] font-semibold leading-snug text-paper">{t("selected")}</span>
@@ -513,6 +614,8 @@ export function DocumentPage({
             data-testid="doc-words"
             className="doc-words relative min-h-[40vh] outline-none"
             onFocus={() => document.execCommand("defaultParagraphSeparator", false, "p")}
+            onCompositionStart={() => { composing.current = true; }}
+            onCompositionEnd={() => { composing.current = false; }}
             onClick={(e) => pick(e.target)}
             onInput={() => {
               // Everything deleted leaves nothing to type in.

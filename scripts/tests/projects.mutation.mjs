@@ -314,7 +314,7 @@ const MUTANTS = [
   {
     name: "the document goes back to a total nobody counted",
     file: DOC,
-    from: "> It now lists **37**",
+    from: "> It now lists **38**",
     to: "> It now lists **19**",
     expect: "docs/projects.md prints the real total",
   },

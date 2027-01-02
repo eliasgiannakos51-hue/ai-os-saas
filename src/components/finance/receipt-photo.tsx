@@ -9,11 +9,12 @@ import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { useChatAttachments } from "@/components/chat/chat-attachments";
 import { useCredits } from "@/components/credits/credits-context";
 import { useCostEstimate } from "@/components/credits/use-cost-estimate";
-import { MOST_RECEIPT, nameOf, type Receipt } from "@/lib/finance/receipt";
+import { MOST_RECEIPT, isGreekTaxNumber, nameOf, readTaxNumber, type Receipt, type WrongField } from "@/lib/finance/receipt";
 import { priceText } from "@/lib/business/profile";
 
 const FIELD = "min-h-[44px] w-full rounded-field bg-background px-3 text-base text-foreground sm:text-sm";
-type Form = { description: string; amount: string; day: string; type: "income" | "expense" };
+/** `vat` and `taxNumber` are not there before the books can keep them. */
+type Form = { description: string; amount: string; day: string; type: "income" | "expense"; vat?: string; taxNumber?: string };
 
 /** A RECEIPT BY PHOTOGRAPH (lib/finance/receipt.ts), above the finance records: taken or chosen, read, put right by the person, and written only when they press «save». */
 export function ReceiptPhoto() {
@@ -40,11 +41,13 @@ export function ReceiptPhoto() {
         const r = d.receipt as Receipt, foreign = r.total !== null && r.currency !== "EUR";
         // The finances are in euro: another currency is shown, and the amount is left to be written.
         setOther(foreign ? priceText(r.total!, r.currency, locale) : "");
-        setForm({ description: nameOf(r), amount: r.total === null || foreign ? "" : new Intl.NumberFormat(locale, { minimumFractionDigits: 2, useGrouping: false }).format(r.total), day: r.day ?? "", type: r.income ? "income" : "expense" });
+        const written = (n: number | null) => (n === null || foreign ? "" : new Intl.NumberFormat(locale, { minimumFractionDigits: 2, useGrouping: false, numberingSystem: "latn" }).format(n));
+        setForm({ description: nameOf(r), amount: written(r.total), day: r.day ?? "", type: r.income ? "income" : "expense", ...(d.tax === true ? { vat: written(r.vat), taxNumber: r.taxNumber } : {}) });
       } finally { attach.clear(); setBusy(null); }
     })();
   }, [ready, one, attach, locale, reportUsage, t]);
 
+  const wrong: Record<WrongField, string> = { description: t("wrongWhat"), amount: t("wrongAmount"), day: t("wrongDay"), vat: t("wrongVat"), taxNumber: t("wrongTaxNumber") };
   async function save(again = false) {
     if (!form || busy) return;
     setBusy("save"); setSaid(null);
@@ -55,7 +58,7 @@ export function ReceiptPhoto() {
       setForm(null);
       return router.refresh();
     }
-    setSaid(d?.code === "same" ? { kind: "same", text: t("same"), href: `/dashboard/finance?record=${d.id}` } : { kind: "problem", text: d?.code !== "wrong" ? t("notSaved") : d.field === "amount" ? t("wrongAmount") : d.field === "day" ? t("wrongDay") : t("wrongWhat") });
+    setSaid(d?.code === "same" ? { kind: "same", text: t("same"), href: `/dashboard/finance?record=${d.id}` } : { kind: "problem", text: d?.code === "wrong" ? wrong[d.field as WrongField] : t("notSaved") });
   }
   const put = (change: Partial<Form>) => { setForm((f) => f && { ...f, ...change }); setSaid(null); };
   return (
@@ -70,6 +73,13 @@ export function ReceiptPhoto() {
           <label className="grid gap-1.5 text-[13px] text-muted sm:col-span-2">{t("what")}<input value={form.description} maxLength={MOST_RECEIPT.description} onChange={(e) => put({ description: e.target.value })} data-testid="receipt-what" className={FIELD} /></label>
           <label className="grid gap-1.5 text-[13px] text-muted">{t("amount")}<input value={form.amount} inputMode="decimal" onChange={(e) => put({ amount: e.target.value })} data-testid="receipt-amount" className={`${FIELD} tabular-nums`} />{other && <span data-testid="receipt-other">{t("other", { amount: other })}</span>}</label>
           <label className="grid content-start gap-1.5 text-[13px] text-muted">{t("day")}<input type="date" value={form.day} max={today()} onChange={(e) => put({ day: e.target.value })} data-testid="receipt-day" className={FIELD} /></label>
+          {form.vat !== undefined && <label className="grid content-start gap-1.5 text-[13px] text-muted">{t("vat")}<input value={form.vat} inputMode="decimal" onChange={(e) => put({ vat: e.target.value })} data-testid="receipt-vat" className={`${FIELD} tabular-nums`} /></label>}
+          {form.taxNumber !== undefined && (
+            <label className="grid content-start gap-1.5 text-[13px] text-muted">{t("taxNumber")}<input value={form.taxNumber} maxLength={24} autoCapitalize="characters" spellCheck={false} onChange={(e) => put({ taxNumber: e.target.value })} data-testid="receipt-tax-number" className={`${FIELD} tabular-nums`} />
+              {/* The last digit of a Greek one is worked out from the rest, so a digit that was read wrong shows before it reaches the accountant. */}
+              {locale === "el" && /^\d{9}$/.test(readTaxNumber(form.taxNumber)) && !isGreekTaxNumber(readTaxNumber(form.taxNumber)) && <span data-testid="receipt-tax-odd">{t("taxNumberOdd")}</span>}
+            </label>
+          )}
           <fieldset className="flex flex-wrap gap-x-5 sm:col-span-2">
             <legend className="sr-only">{t("kind")}</legend>
             {(["expense", "income"] as const).map((k) => <label key={k} className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm text-foreground"><input type="radio" name="receipt-kind" checked={form.type === k} onChange={() => put({ type: k })} data-testid={`receipt-${k}`} className="h-5 w-5 accent-foreground" />{k === "expense" ? t("expense") : t("income")}</label>)}

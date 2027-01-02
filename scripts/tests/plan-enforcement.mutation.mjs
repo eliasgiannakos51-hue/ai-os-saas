@@ -122,7 +122,7 @@ const MUTANTS = [
     dimension: "D. a held tier leaks",
     name: "a held tier is quietly published as a row while still unbuilt",
     file: CATALOG,
-    from: '    notBuilt:\n      "there is no api_keys table and no route that authenticates by key — every route " +\n      "in this product authenticates a browser session",',
+    from: '    notBuilt:\n      "the marketplace shares agent templates account-wide; there is no visibility " +\n      "column and nothing that could scope a listing to one account",',
     to: '    notBuilt: "todo",',
     expect: "every held tier says why it is not built, in words",
   },

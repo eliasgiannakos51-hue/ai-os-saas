@@ -31,6 +31,11 @@ try {
   ok("what a person writes is never held to be the same", sql(`select count(*) from public.finance_entries where user_id = '${A}' and source_ref is null`) === "2");
   ok("every category the screen has is taken, none is fine, and another word is not", [...INCOME_KINDS, ...EXPENSE_KINDS].every((k) => { write(A, null, k); return true; }) && (write(A, null, null), true) && refused(() => write(A, null, "fun"), /check/));
   ok("its owner puts one right, and nobody else's", as(A, "with x as (update public.finance_entries set category = 'other_income' where source_ref = 'payment:cs_1' returning 1) select count(*) from x") === "1" && sql(`select category from public.finance_entries where user_id = '${B}'`) === "sales");
+  // 20270120000000_receipt_tax.sql: what a receipt says of VAT and who issued it.
+  const paper = (vat, number) => sql(`insert into public.finance_entries (user_id, description, type, amount, vat, tax_number) values ('${B}', 'ΔΕΗ', 'expense', 10, ${vat}, ${number}) returning tax_number`);
+  ok("a receipt's VAT and tax number, its first zero with it; none of them is fine", paper("1.94", "'090000045'").startsWith("090000045") && (paper("null", "null"), true));
+  ok("a VAT of nothing and words for a tax number are not taken", refused(() => paper("0", "null"), /finance_entries_vat_check/) && refused(() => paper("null", "'άγνωστο'"), /finance_entries_tax_number_check/));
+  ok("an amount can be put right under its VAT", sql(`update public.finance_entries set amount = 1 where user_id = '${B}' and vat = 1.94 returning amount`).startsWith("1.00"));
 } finally {
   clean();
 }

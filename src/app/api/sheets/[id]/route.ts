@@ -5,6 +5,8 @@ import { logApiError } from "@/lib/log-error";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { MAX_SHEET_TITLE, readBooks } from "@/lib/sheets/saved";
 import { SITTING_MINUTES, keepVersion } from "@/lib/work/versions";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { commonOf } from "@/lib/team/together-store";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +35,9 @@ export async function GET(_request: Request, context: { params: Promise<{ id: st
     return NextResponse.json({ ok: false, code: "failed" }, { status: 500 });
   }
   if (!data) return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
-  return NextResponse.json({ ok: true, sheet: { ...data, books: readBooks(data.books) ?? { 1: {} } } });
+  // One that the team writes too is written where it is put together with what the others make (docs/QUEUE.md CO51.1).
+  const common = await commonOf(createAdminClient, o.user, "sheet", o.id);
+  return NextResponse.json({ ok: true, sheet: { ...data, books: readBooks(data.books) ?? { 1: {} } }, ...(common ? { item: common.id } : {}) });
 }
 
 export async function PUT(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -47,6 +51,9 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   const books = readBooks(body?.books);
   if (!books) return NextResponse.json({ ok: false, code: "invalid" }, { status: 400 });
   const title = typeof body?.title === "string" ? body.title.trim().slice(0, MAX_SHEET_TITLE) : "";
+  // The whole book, over whatever the others have made of it since: refused, and the page takes what was made here to where it is put together.
+  const common = await commonOf(createAdminClient, o.user, "sheet", o.id);
+  if (common) return NextResponse.json({ ok: false, code: "together", item: common.id }, { status: 409 });
   // What was there is kept before it is written over: always before a change by words, and once in
   // ten minutes of work by hand (src/lib/work/versions.ts).
   if (await isFeatureOn("sheets-stage", o.user)) {

@@ -118,7 +118,7 @@ const MUTANTS = [
   {
     name: "what was read reaches the model as instructions",
     file: RUNNER,
-    from: "wrapUntrusted(material.slice(0, MAX_READ_CHARS))",
+    from: "wrapUntrusted(material.slice(0, MAX_READ_CHARS - known.length))",
     to: "material.slice(0, MAX_READ_CHARS)",
     expect: "what was read is handed to the model as data",
   },
@@ -268,6 +268,20 @@ const MUTANTS = [
     from: '              <section aria-labelledby="flow-settings-title" className="',
     to: '              <div hidden></div><section aria-labelledby="flow-settings-title" className="',
     expect: "the limit, how it runs and the minutes it saves are on the screen",
+  },
+  {
+    name: "a step works as if it had never met the person",
+    file: RUNNER,
+    from: "emailLocaleFor(ctx.user.id)), known);\n      // NOTHING CAME BACK",
+    to: "emailLocaleFor(ctx.user.id)));\n      // NOTHING CAME BACK",
+    expect: "knowing the business and the procedure",
+  },
+  {
+    name: "what is known is read on top of what the step was priced on",
+    file: RUNNER,
+    from: "material.slice(0, MAX_READ_CHARS - known.length)",
+    to: "material.slice(0, MAX_READ_CHARS)",
+    expect: "knowing the business and the procedure",
   },
   {
     name: "an automation that fails says so every quarter of an hour",

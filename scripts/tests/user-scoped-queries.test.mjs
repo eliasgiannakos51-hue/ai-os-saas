@@ -81,6 +81,12 @@ const ALLOWED = new Map([
       "owner_id, and only when they are an admin of it.",
   ],
   [
+    "src/lib/team/together-store.ts::sittingsOf",
+    "Who changed what in one thing of a team, read by its item and by the owner_id " +
+      "of the team that the route has just found this person in; the userId only " +
+      "marks which of the sittings are their own.",
+  ],
+  [
     "src/lib/team/space-store.ts::spaceOf",
     "Every table is read by the owner_id of a team that teamOf has just found " +
       "this person in; the userId only marks which of the things in it are " +
@@ -328,6 +334,8 @@ console.log("\n== the OTHER shape: functions scoped by the CALLER'S client ==");
       "Keyed by row.id from getActionableDeletions in the same run, only after a step of that account's erase failed, and only while the row still has its account (user_id not null). The id is never from a request: the cron route reads no body and takes no parameter.",
     "modesByFlowIds@src/app/api/cron/automation-flows/route.ts":
       "Reads every due automation's mode in the same tick that already swept automation_flows across every account on purpose (step 3, the cron's own header) — the SAME cross-account shape collectAgentBatches above is argued under, for the same reason: there is no one caller to scope a client to. It answers only id and mode, keyed by flow ids the cron already holds from that earlier, equally cross-account read; nothing identifying a stranger's account reaches this function or leaves it.",
+    "loadProjectDetail@src/lib/team/project.ts":
+      "A project that somebody put in their team's space, read for another of the team, whose own client may not see it. Its number is the one in the team's own row (team_items), found by the owner_id of a team that the route has just found the person in, and `read` asks again that the project is of the one who put it there (shared_by); inside, every row is filtered to the project's owner.",
     "loadProjectDetail@src/app/shared/[token]/page.tsx":
       "There is no session here to scope a caller's client to — this is Projects Κομμάτι 7's public share page, reached by the token alone. byToken.id is not attacker-supplied: it is read ONE line above from projects.share_token, an unguessable value randomBytes(24) generates server-side in api/projects/[id]/share's own POST, and a token that does not resolve already returned before this call. So the id this hands loadProjectDetail is exactly the one capability the token proves, the same argument the cron entries above make for an id read first through the user's own client.",
     // FS1 live voice: closeLiveSession updates voice_live_sessions, a

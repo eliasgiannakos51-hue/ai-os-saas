@@ -12,6 +12,8 @@ import { MoreMenu } from "@/components/shell/more-menu";
 import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
 import { ACTION, ChosenBox, OPTION, ToolShell } from "@/components/shell/tool-shell";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
+import { useToast } from "@/components/toast/toast-context";
+import { savePdfResponse } from "@/components/ui/download-pdf-button";
 import { SequencePlayer, type SequencePlayerHandle } from "@/components/video/sequence-player";
 import { useFootage, type FootagePrices, type Listed } from "@/components/video/use-footage";
 import { estimateForAction } from "@/lib/billing/estimate";
@@ -32,6 +34,18 @@ import { useFormatRelativeTime } from "@/lib/use-relative-time";
  */
 export function FilmStage({ prices, initialList, initialId = null }: { prices: FootagePrices; initialList: Listed[]; initialId?: string | null }) {
   const f = useFootage("film", initialList, initialId);
+  const tPdf = useTranslations("common.downloadPdf");
+  const { addToast } = useToast();
+  /** The script on paper (api/footage/[id]/pdf): free, it was paid for when it was written. */
+  async function scriptOnPaper(id: string) {
+    try {
+      const res = await fetch(`/api/footage/${id}/pdf`);
+      if (!res.ok) throw new Error(String(res.status));
+      savePdfResponse(await res.blob(), res, "film-script");
+    } catch {
+      addToast(tPdf("failed"), "error");
+    }
+  }
   const { t, project, busy, making, say } = f;
   const tNames = useTranslations("dashboard.tools.names");
   const tOld = useTranslations("dashboard.films.panel");
@@ -296,6 +310,7 @@ export function FilmStage({ prices, initialList, initialId = null }: { prices: F
             { id: "watch", label: t("film.watch"), icon: <Play className="h-4 w-4" aria-hidden="true" />, onSelect: () => setWatching(true), disabled: watch.disabled, testId: "film-watch" },
             ...(filmed.length > 0 ? [{ id: "editing", label: t("toEditing"), icon: <Scissors className="h-4 w-4" aria-hidden="true" />, onSelect: () => window.location.assign(`/dashboard/editing?footage=${project.id}`), testId: "film-to-editing" }] : []),
             { id: "download", label: filmed.length === scenes.length ? t("download", { size: plan.size }) : t("downloadDraft"), icon: <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />, onSelect: () => void f.download(t("film.endCredits", { title: project.title })), disabled: off || watch.disabled, testId: "film-download" },
+            ...(plan.script.length > 0 ? [{ id: "script-pdf", label: t("film.scriptPdf"), icon: <FileText className="h-4 w-4" aria-hidden="true" />, onSelect: () => void scriptOnPaper(project.id), testId: "film-script-pdf" }] : []),
             ...(making ? [{ id: "stop", label: t("stopAll"), icon: <X className="h-4 w-4" aria-hidden="true" />, onSelect: () => void f.stop(), testId: "film-stop" }] : []),
             { id: "delete", label: t("delete"), icon: <Trash2 className="h-4 w-4" aria-hidden="true" />, onSelect: () => { if (window.confirm(t("deleteConfirm"))) void f.remove(project.id); }, testId: "film-delete" },
           ]}

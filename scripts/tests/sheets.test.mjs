@@ -384,7 +384,7 @@ console.log("\n== KEPT AS YOU WORK (2026-12-19) ==");
   check("a cell that is not a cell name is refused", saved.readBooks({ 1: { "A1; drop": "x" } }) === null && saved.readBooks({ 1: { A1: 5 } }) === null);
   check("a sheet number that is not one is refused", saved.readBooks({ x: { A1: "a" } }) === null && saved.readBooks([]) === null && saved.readBooks({}) === null);
   check("too many sheets is refused", saved.readBooks(Object.fromEntries(Array.from({ length: saved.MAX_SHEETS_PER_BOOK + 1 }, (_, i) => [i + 1, {}]))) === null);
-  check("a cell longer than the limit is refused", saved.readBooks({ 1: { A1: "x".repeat(saved.MAX_CELL_CHARS + 1) } }) === null);
+  check("a cell longer than the limit is refused", saved.readBooks({ 1: { A1: "x".repeat(saved.MAX_SHEET_CELL_CHARS + 1) } }) === null);
   check("the name is the first words of the first sheet, never a number or a formula",
     saved.titleOf({ 1: { B1: "=1+1", A2: "Τιμοκατάλογος", A1: "2026" } }, "Sheet") === "Τιμοκατάλογος" && saved.titleOf({ 1: { A1: "42" } }, "Sheet") === "Sheet");
 

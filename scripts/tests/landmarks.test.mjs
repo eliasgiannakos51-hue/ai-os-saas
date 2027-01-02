@@ -100,8 +100,8 @@ console.log("== 2. nor do the components those pages render ==");
   // only once the file stopped rendering a <main>, not when it stopped
   // being rendered at all. An exemption can be true about a file and
   // meaningless about the product.
-  // paused-page.tsx is the whole of what a stranger sees at a paused app or game (src/app/app, src/app/g); public-home.tsx is the whole front page while its switch is on (src/app/page.tsx).
-  const ALLOWED = new Set(["src/components/legal/legal-layout.tsx", "src/components/publishing/paused-page.tsx", "src/components/landing/public-home.tsx"]);
+  // paused-page.tsx is the whole of what a stranger sees at a paused app or game (src/app/app, src/app/g); public-home.tsx is the whole front page while its switch is on (src/app/page.tsx); pay-page.tsx is the whole of what a customer sees when they pay (src/app/pay).
+  const ALLOWED = new Set(["src/components/legal/legal-layout.tsx", "src/components/publishing/paused-page.tsx", "src/components/landing/public-home.tsx", "src/components/payments/pay-page.tsx"]);
   const unexpected = shared.filter((f) => !ALLOWED.has(f));
   check("no shared component renders a <main> without being on the list",
     unexpected.length === 0, unexpected.join(", "));

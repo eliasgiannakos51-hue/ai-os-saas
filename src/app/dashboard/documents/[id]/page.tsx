@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { DocumentEditor } from "@/components/documents/document-editor";
 import { loadFavoriteIds } from "@/lib/favorites";
 import { isFeatureOn } from "@/lib/flags/flags";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { commonDocument } from "@/lib/team/together-store";
 import type { UserDocument } from "@/types/document";
 
 export function generateMetadata(): Promise<Metadata> {
@@ -36,6 +38,10 @@ export default async function DocumentEditorPage(props: { params: Promise<{ id: 
   if (!doc) {
     notFound();
   }
+
+  // A document that their team writes too is written on the team's page: this older one saves over whatever is there (docs/QUEUE.md CO51.1).
+  const common = await commonDocument(createAdminClient, user, params.id);
+  if (common) redirect(`/dashboard/team?item=${common.id}&write=1`);
 
   const favorited = await loadFavoriteIds(supabase, user.id, "user_documents", [doc.id as string]);
 

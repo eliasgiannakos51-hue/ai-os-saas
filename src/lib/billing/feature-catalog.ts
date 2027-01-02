@@ -942,7 +942,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     minPlan: "professional",
     sidebar: ["/dashboard/team"],
     pages: ["team"],
-    routes: ["team/invite", "team/remove", "team/space", "team/join", "team/copy", "team/picture", "team/comments"],
+    routes: ["team/invite", "team/remove", "team/space", "team/join", "team/copy", "team/picture", "team/comments", "team/write", "team/thing"],
     charges: false,
     capability: "teamCollaboration",
     enforcedIn: "src/app/api/team/invite/route.ts",
@@ -1454,7 +1454,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     group: "make",
     minPlan: "starter",
     pages: ["video-studio"],
-    routes: ["video/compose", "footage", "footage/[id]", "footage/[id]/change", "footage/[id]/shoot", "webhooks/footage", "cron/footage"],
+    routes: ["video/compose", "footage", "footage/[id]", "footage/[id]/change", "footage/[id]/shoot", "footage/[id]/pdf", "webhooks/footage", "cron/footage"],
     charges: true,
     notSold: "Built 2026-12-19 without a video provider (motion graphics from a storyboard, drawn and recorded in the browser), behind the switch 'video-tool'; filmed scene by scene since 2027-01-03 (FLUX 3.1 Video, src/lib/footage), behind 'video-stage'. Kept out of the price table until the owner opens it and decides what the row says.",
     enforcedIn: "src/app/dashboard/video-studio/page.tsx",
@@ -1816,14 +1816,16 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
   {
     id: "publicApi",
     group: "run",
+    // THE IONEXA API (2027-01-02, docs/QUEUE.md PAR-28): a key in Settings, and a question from a program of one's own, charged as a Chat message is.
     minPlan: "professional",
     capability: "publicApi",
-    charges: false,
-    notBuilt:
-      "there is no api_keys table and no route that authenticates by key — every route " +
-      "in this product authenticates a browser session",
-    enforcedIn: "src/lib/billing/plans.ts",
-    enforcedSymbol: "publicApi",
+    pages: [],
+    sidebar: [],
+    routes: ["keys", "v1/ask", "v1/account"],
+    charges: true,
+    notSold: "Not sold and not reachable: the setting is not drawn, no key is made and no key answers for anyone the switch 'public-api' is not open to, which starts with the owner and the test account.",
+    enforcedIn: "src/lib/api/keys-store.ts",
+    enforcedSymbol: 'accountHasCapability(plan?.slug, "publicApi", false)',
     cell: (p) => boolCell(p.capabilities.publicApi),
   },
   {

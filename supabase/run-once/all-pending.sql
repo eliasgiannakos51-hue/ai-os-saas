@@ -1,5 +1,5 @@
 -- ============================================================================
--- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (38, από 20261208000000).
+-- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (42, από 20261208000000).
 -- Επικόλλησέ το όλο στο Supabase SQL editor και πάτα Run, μία φορά.
 -- Τρέχει όλο ή τίποτα (begin … commit). Στο τέλος βγαίνει ένας πίνακας:
 -- μία γραμμή ανά migration, με «ok» δίπλα σε όσα είναι πια στη βάση.
@@ -2209,6 +2209,304 @@ comment on table public.team_invite_links is 'Links that ask one person into a t
 comment on table public.team_comments is 'What was written beside something common (src/lib/team/comments-store.ts).';
 comment on table public.team_log is 'Who did what in a team''s space (src/lib/team/space-store.ts).';
 
+-- ───────────────────────────── 20270120000000_receipt_tax.sql ─────────────────────────────
+-- ============================================================================
+-- THE VAT AND THE TAX NUMBER THAT A RECEIPT SAYS (docs/QUEUE.md FS47.1;
+-- 2027-01-02).
+-- ============================================================================
+--
+-- finance_entries.vat: the VAT that the paper itself says is inside the amount,
+-- in euro, as the person left it in the field before pressing «save»
+-- (src/lib/finance/receipt.ts). Never worked out from a rate. Empty when the
+-- paper does not say it, and for every entry written in words. It is not held to
+-- be under the amount here: the amount can be put right later on its own, and that
+-- must not fail because of it.
+--
+-- finance_entries.tax_number: the tax number of whoever issued it, for the
+-- accountant's file (src/lib/finance/month.ts).
+--
+-- BEFORE THIS IS RUN a receipt is read and written as it is today, without the
+-- two fields. Nothing that is there changes.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: alter table public.finance_entries drop column if exists vat;
+--              alter table public.finance_entries drop column if exists tax_number;
+--              (the entries stay; the VAT and the tax numbers go)
+-- ============================================================================
+
+alter table public.finance_entries add column if not exists vat numeric(14, 2);
+alter table public.finance_entries add column if not exists tax_number text;
+
+alter table public.finance_entries drop constraint if exists finance_entries_vat_check;
+alter table public.finance_entries add constraint finance_entries_vat_check check (vat is null or vat > 0);
+alter table public.finance_entries drop constraint if exists finance_entries_tax_number_check;
+alter table public.finance_entries add constraint finance_entries_tax_number_check check (tax_number is null or tax_number ~ '^[A-Z0-9]{5,16}$');
+
+comment on column public.finance_entries.vat is 'The VAT that the receipt itself says is inside the amount (src/lib/finance/receipt.ts); null when it does not say.';
+comment on column public.finance_entries.tax_number is 'The tax number of whoever issued the receipt (src/lib/finance/receipt.ts).';
+
+-- ───────────────────────────── 20270121000000_team_write.sql ─────────────────────────────
+-- ============================================================================
+-- A TEAM WRITES ONE DOCUMENT TOGETHER (docs/QUEUE.md CO51.1, CO51.4 and CO51.5;
+-- 2027-01-02), and has a whole project in common (TM46.3): what the team may do with each common thing, a document that
+-- several people write at once, and who changed what.
+-- ============================================================================
+--
+-- team_items.lets: what the team may do with it: see it, write beside it
+-- (comment), or write in it. Said by whoever put it there or an admin. What a
+-- person may do is the less of this and of their own place in the team
+-- (src/lib/team/space.ts).
+--
+-- user_documents.rev: how many times its words have changed. A trigger counts,
+-- whoever writes: a page that saves says which number it was made from, and one
+-- made from an older number is not written over the newer; the page puts the two
+-- together and tries again (src/lib/team/merge.ts, together-store.ts).
+--
+-- team_edits: who changed what in a common document, one row for each sitting
+-- of each person: the paragraphs as they were and as they became, and the whole
+-- as it was before, so that it can be brought back. The newest eighty of each
+-- document stay.
+--
+-- team_here: who has it open now, and where. A row a person, a few seconds old.
+--
+-- THE SERVER'S ALONE, like the rest of a team's space
+-- (20270119000000_team_space.sql, which is run first).
+--
+-- BEFORE THIS IS RUN what is common is seen and commented on, as it was.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop table if exists public.team_edits, public.team_here;
+--              drop trigger if exists user_documents_rev on public.user_documents;
+--              drop function if exists public.count_document_change();
+--              drop function if exists public.team_edits_trim();
+--              alter table public.user_documents drop column if exists rev;
+--              alter table public.team_items drop column if exists lets;
+--              delete from public.team_items where kind = 'project';
+--              (every document stays as it was last written, every project where it is)
+-- ============================================================================
+
+alter table public.team_items add column if not exists lets text not null default 'comment';
+alter table public.team_items drop constraint if exists team_items_lets_check;
+alter table public.team_items add constraint team_items_lets_check check (lets in ('see', 'comment', 'write'));
+-- A project is a thing in common too (TM46.3, src/lib/team/project.ts).
+alter table public.team_items drop constraint if exists team_items_kind_check;
+alter table public.team_items add constraint team_items_kind_check check (kind in ('document', 'slides', 'sheet', 'dashboard', 'project'));
+comment on column public.team_items.lets is 'What the team may do with it: see, comment or write (src/lib/team/space.ts).';
+
+alter table public.team_log drop constraint if exists team_log_what_check;
+alter table public.team_log add constraint team_log_what_check
+  check (what in ('invited', 'joined', 'access', 'removed', 'shared', 'unshared', 'copied', 'kept', 'lets'));
+
+alter table public.user_documents add column if not exists rev bigint not null default 0;
+comment on column public.user_documents.rev is 'How many times its words have changed; counted by a trigger, and asked of whoever saves a document that a team writes together (src/lib/team/together-store.ts).';
+
+create or replace function public.count_document_change()
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+  -- Whoever writes the row does not choose the number.
+  new.rev := old.rev + (case when new.content is distinct from old.content then 1 else 0 end);
+  return new;
+end;
+$$;
+revoke all on function public.count_document_change() from public, anon, authenticated;
+drop trigger if exists user_documents_rev on public.user_documents;
+create trigger user_documents_rev before update on public.user_documents
+  for each row execute function public.count_document_change();
+
+create table if not exists public.team_edits (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  item uuid not null references public.team_items(id) on delete cascade,
+  who uuid not null references auth.users(id) on delete cascade,
+  who_name text not null default '' check (char_length(who_name) <= 120),
+  changes jsonb not null default '[]'::jsonb check (pg_column_size(changes) <= 400000),
+  before text not null default '' check (char_length(before) <= 500000),
+  since timestamptz not null default now(),
+  at timestamptz not null default now()
+);
+create index if not exists team_edits_item_idx on public.team_edits (item, at desc);
+create index if not exists team_edits_who_idx on public.team_edits (who);
+
+create or replace function public.team_edits_trim()
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+  delete from public.team_edits e
+  where e.id in (select id from public.team_edits where item = new.item order by at desc, id desc offset 80);
+  return null;
+end;
+$$;
+revoke all on function public.team_edits_trim() from public, anon, authenticated;
+drop trigger if exists team_edits_trim on public.team_edits;
+create trigger team_edits_trim after insert on public.team_edits
+  for each row execute function public.team_edits_trim();
+
+create table if not exists public.team_here (
+  item uuid not null references public.team_items(id) on delete cascade,
+  who uuid not null references auth.users(id) on delete cascade,
+  who_name text not null default '' check (char_length(who_name) <= 120),
+  place int not null default -1,
+  at timestamptz not null default now(),
+  primary key (item, who)
+);
+create index if not exists team_here_who_idx on public.team_here (who);
+
+alter table public.team_edits enable row level security;
+alter table public.team_here enable row level security;
+revoke all on public.team_edits, public.team_here from anon, authenticated;
+
+comment on table public.team_edits is 'Who changed what in a document that a team writes together, a row for each sitting (src/lib/team/together-store.ts).';
+comment on table public.team_here is 'Who has a common document open now (src/lib/team/together-store.ts).';
+
+-- ───────────────────────────── 20270122000000_team_things.sql ─────────────────────────────
+-- ============================================================================
+-- A SHEET, A PRESENTATION AND A WHITEBOARD WRITTEN BY SEVERAL PEOPLE AT ONCE
+-- (docs/QUEUE.md CO51.1; 2027-01-02), as a document already is
+-- (20270121000000_team_write.sql, which is run first).
+-- ============================================================================
+--
+-- user_sheets.rev, ai_presentations.rev, user_canvases.rev: how many times
+-- what is in it has changed. A trigger counts, whoever writes: the page that saves says which
+-- number it was made from, and one made from an older number is not written
+-- over the newer; the page puts the two together and tries again
+-- (src/lib/team/things.ts, things-store.ts).
+--
+-- Who changed what and who is here are kept where a document's are
+-- (public.team_edits, public.team_here).
+--
+-- team_items.kind: a whiteboard can be put in common too.
+--
+-- BEFORE THIS IS RUN a sheet and a presentation in common are seen, spoken of
+-- and copied, as they were, and a whiteboard cannot be put there.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: delete from public.team_items where kind = 'whiteboard';
+--              alter table public.team_items drop constraint if exists team_items_kind_check;
+--              alter table public.team_items add constraint team_items_kind_check
+--                check (kind in ('document', 'slides', 'sheet', 'dashboard', 'project'));
+--              drop trigger if exists user_canvases_rev on public.user_canvases;
+--              drop function if exists public.count_canvas_change();
+--              alter table public.user_canvases drop column if exists rev;
+--              drop trigger if exists user_sheets_rev on public.user_sheets;
+--              drop trigger if exists ai_presentations_rev on public.ai_presentations;
+--              drop function if exists public.count_sheet_change();
+--              drop function if exists public.count_deck_change();
+--              alter table public.user_sheets drop column if exists rev;
+--              alter table public.ai_presentations drop column if exists rev;
+--              (every sheet, presentation and board stays as it was last written)
+-- ============================================================================
+
+alter table public.user_sheets add column if not exists rev bigint not null default 0;
+comment on column public.user_sheets.rev is 'How many times its cells have changed; counted by a trigger, and asked of whoever saves a sheet that a team writes together (src/lib/team/things-store.ts).';
+alter table public.ai_presentations add column if not exists rev bigint not null default 0;
+comment on column public.ai_presentations.rev is 'How many times its slides have changed; counted by a trigger, and asked of whoever saves a presentation that a team writes together (src/lib/team/things-store.ts).';
+
+create or replace function public.count_sheet_change()
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+  -- Whoever writes the row does not choose the number.
+  new.rev := old.rev + (case when new.books is distinct from old.books then 1 else 0 end);
+  return new;
+end;
+$$;
+revoke all on function public.count_sheet_change() from public, anon, authenticated;
+drop trigger if exists user_sheets_rev on public.user_sheets;
+create trigger user_sheets_rev before update on public.user_sheets
+  for each row execute function public.count_sheet_change();
+
+create or replace function public.count_deck_change()
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+  new.rev := old.rev + (case when new.slides is distinct from old.slides then 1 else 0 end);
+  return new;
+end;
+$$;
+revoke all on function public.count_deck_change() from public, anon, authenticated;
+drop trigger if exists ai_presentations_rev on public.ai_presentations;
+create trigger ai_presentations_rev before update on public.ai_presentations
+  for each row execute function public.count_deck_change();
+
+alter table public.user_canvases add column if not exists rev bigint not null default 0;
+comment on column public.user_canvases.rev is 'How many times what is on it has changed; counted by a trigger, and asked of whoever saves a whiteboard that a team writes together (src/lib/team/things-store.ts).';
+
+create or replace function public.count_canvas_change()
+returns trigger
+language plpgsql
+security invoker
+set search_path = public
+as $$
+begin
+  new.rev := old.rev + (case when new.content is distinct from old.content then 1 else 0 end);
+  return new;
+end;
+$$;
+revoke all on function public.count_canvas_change() from public, anon, authenticated;
+drop trigger if exists user_canvases_rev on public.user_canvases;
+create trigger user_canvases_rev before update on public.user_canvases
+  for each row execute function public.count_canvas_change();
+
+alter table public.team_items drop constraint if exists team_items_kind_check;
+alter table public.team_items add constraint team_items_kind_check check (kind in ('document', 'slides', 'sheet', 'dashboard', 'project', 'whiteboard'));
+
+-- ───────────────────────────── 20270123000000_api_keys.sql ─────────────────────────────
+-- ============================================================================
+-- KEYS TO THE IONEXA API (docs/QUEUE.md PAR-28, 2027-01-02; the switch
+-- "public-api").
+-- ============================================================================
+--
+-- public.api_keys: one row for each key that somebody made in Settings. THE
+-- KEY IS NOT HERE: only what it hashes to, and its first letters, by which its
+-- person tells one from another. It is shown once, when it is made
+-- (src/lib/api/keys-store.ts).
+--
+-- Written and read by the service role alone, after the route has asked who
+-- somebody is: no account reads a hash, its own or another's.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop table if exists public.api_keys; (every key stops
+--              working at once, and nothing else changes)
+-- ============================================================================
+
+create table if not exists public.api_keys (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  name text not null check (char_length(name) between 1 and 60),
+  starts text not null check (starts ~ '^ion_[A-Za-z0-9_-]{4}$'),
+  hash text not null unique check (hash ~ '^[0-9a-f]{64}$'),
+  created_at timestamptz not null default now(),
+  last_used_at timestamptz,
+  revoked_at timestamptz
+);
+create index if not exists api_keys_user_idx on public.api_keys (user_id, created_at desc);
+
+alter table public.api_keys enable row level security;
+revoke all on public.api_keys from anon, authenticated;
+
+comment on table public.api_keys is 'Keys to the Ionexa API: what each hashes to and its first letters, never the key (src/lib/api/keys-store.ts).';
+
 commit;
 
 -- Ο ΕΛΕΓΧΟΣ: μία γραμμή ανά migration.
@@ -2250,4 +2548,8 @@ union all select 35 as n, '20270116000000_finance_month.sql' as migration, case 
 union all select 36 as n, '20270117000000_dashboard_alerts.sql' as migration, case when to_regclass('public.dashboard_alerts') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 37 as n, '20270118000000_evening_note.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'morning_notes' and column_name = 'last_evening') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 38 as n, '20270119000000_team_space.sql' as migration, case when to_regclass('public.team_log') is not null and to_regclass('public.team_comments') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'team_members' and column_name = 'access') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'team_comments' and column_name = 'proposal_state') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'business_profiles' and column_name = 'team_shared') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 39 as n, '20270120000000_receipt_tax.sql' as migration, case when (select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'finance_entries' and column_name in ('vat', 'tax_number')) = 2 then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 40 as n, '20270121000000_team_write.sql' as migration, case when to_regclass('public.team_edits') is not null and to_regclass('public.team_here') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'team_items' and column_name = 'lets') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'user_documents' and column_name = 'rev') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 41 as n, '20270122000000_team_things.sql' as migration, case when (select count(*) from information_schema.columns where table_schema = 'public' and table_name in ('user_sheets', 'ai_presentations', 'user_canvases') and column_name = 'rev') = 3 and exists (select 1 from pg_constraint where conname = 'team_items_kind_check' and pg_get_constraintdef(oid) like '%whiteboard%') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 42 as n, '20270123000000_api_keys.sql' as migration, case when to_regclass('public.api_keys') is not null and not has_table_privilege('authenticated', 'public.api_keys', 'select') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 order by n;

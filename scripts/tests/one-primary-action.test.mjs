@@ -585,7 +585,9 @@ const BASELINE = {
   // that draws this button.
   "dashboard/discord/page.tsx": 2,
   "dashboard/settings/page.tsx": 1,
-  "dashboard/team/page.tsx": 1,
+  // TWO that are never on one screen (2027-01-02): a common sheet or presentation is the whole page while it is open (the page returns
+  // early with it), and its field's send is its one; the form that invites is the landing's.
+  "dashboard/team/page.tsx": 2,
   "dashboard/trading-journal/page.tsx": 1,
   "dashboard/trading-workflow/page.tsx": 1,
   "dashboard/videos/page.tsx": 1,

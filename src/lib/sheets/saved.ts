@@ -10,7 +10,7 @@ import { cellFromName } from "@/lib/sheets/grid";
  */
 export const MAX_SHEETS_PER_BOOK = 20;
 export const MAX_CELLS_PER_BOOK = 50_000;
-export const MAX_CELL_CHARS = 5_000;
+export const MAX_SHEET_CELL_CHARS = 5_000;
 export const MAX_SHEET_TITLE = 120;
 export const SAVED_SHEETS_LIST = 50;
 
@@ -29,7 +29,7 @@ export function readBooks(raw: unknown): Books | null {
     if (++sheets > MAX_SHEETS_PER_BOOK) return null;
     const data: SheetData = {};
     for (const [ref, value] of Object.entries(sheet as Record<string, unknown>)) {
-      if (!cellFromName(ref) || typeof value !== "string" || value.length > MAX_CELL_CHARS) return null;
+      if (!cellFromName(ref) || typeof value !== "string" || value.length > MAX_SHEET_CELL_CHARS) return null;
       if (value === "") continue;
       if (++cells > MAX_CELLS_PER_BOOK) return null;
       data[ref] = value;

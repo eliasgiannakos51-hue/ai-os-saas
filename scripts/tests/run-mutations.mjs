@@ -192,7 +192,7 @@ if (suites.length === 0) {
 // 308 -> 319 on 2026-12-20: the suites of the 510-list rounds (audio-tool,
 // video-tool, model-3d, clip-editor, photo-retouch, app-public,
 // learn-contracts and the rest). Counted with `ls scripts/tests/*.mutation.mjs | wc -l`.
-const FLOOR = 397;
+const FLOOR = 400;
 
 function trackedDirty() {
   const out = spawnSync("git", ["status", "--porcelain", "--untracked-files=no"], {

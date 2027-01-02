@@ -104,6 +104,13 @@ const BOOKKEEPING = {
   // thing somebody made, and it is public.projects — not a tool here —
   // that this row is ABOUT.
   entity_links: "which project a result belongs to, not a thing somebody made",
+  // A team's space (2027-01-02): what is in it is somebody's own document, sheet, presentation or board, which is in the Library as that.
+  team_items: "which of somebody's things a team has in common",
+  team_log: "what happened in a team's space",
+  team_invite_links: "a link that asks somebody into a team",
+  team_edits: "who changed what in a common thing",
+  team_here: "who has a common thing open at this moment",
+  billing_problems: "a payment that did not go through",
 };
 function filesUnder(dir) {
   const out = [];

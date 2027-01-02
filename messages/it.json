@@ -243,6 +243,7 @@
       "footage": "Video e suono",
       "translations": "Traduzioni",
       "sheets": "Fogli",
+      "canvases": "Lavagne e dashboard",
       "business": "La mia attività",
       "usage": "Dove sono andati i crediti",
       "waiting": "Approvazioni in attesa",
@@ -7061,7 +7062,7 @@
       "saved": "Salvato.",
       "saveFailed": "Non salvato. Riproverà alla prossima modifica.",
       "hint": "Trascina per spostare, Maiusc+clic per più elementi, rotella per lo zoom. Con due selezionati, il pulsante catena li unisce.",
-      "placeholderSelected": "Cosa cambiare nei {count} selezionati?",
+      "placeholderSelected": "{count, plural, one {Cosa cambiare in quello che hai scelto?} many {Cosa cambiare nei # elementi scelti?} other {Cosa cambiare nei # elementi scelti?}}",
       "placeholderEdit": "Cosa cambiare sulla lavagna?",
       "placeholder": "Cosa disegno? es. «il flusso di un reso»",
       "toolbar": "Strumenti della lavagna",
@@ -7793,7 +7794,10 @@
           "a": "Una nonna tiene aperto il suo forno un’ultima notte",
           "b": "Due sconosciuti perdono lo stesso ultimo treno",
           "c": "Un guardiano del faro trova una lettera in una bottiglia"
-        }
+        },
+        "scriptPdf": "Sceneggiatura in PDF",
+        "scriptNote": "In corsivo: ciò che ha aggiunto Ionexa.",
+        "scriptMadeWith": "Scritto con l’IA, con IONEXA"
       }
     },
     "speech": {
@@ -11725,7 +11729,7 @@
   },
   "receipt": {
     "title": "Una ricevuta con foto",
-    "why": "Legge di chi è, quando e quanto. Non si scrive niente finché non lo vedi e premi «Scrivilo». Circa {credits} crediti a foto.",
+    "why": "Legge di chi è, quando, quanto, l’IVA e la partita IVA. Non si scrive niente finché non lo vedi e premi «Scrivilo». Circa {credits} crediti a foto.",
     "take": "Scatta o scegli una foto",
     "reading": "La sto leggendo…",
     "look": "Controlla se ha letto bene. Quello che non era chiaro è rimasto vuoto.",
@@ -11749,7 +11753,12 @@
     "notSaved": "Non è stata registrata. I dati sono ancora qui: riprova.",
     "wrongAmount": "Scrivi l’importo, per esempio 24,50.",
     "wrongDay": "Scegli il giorno scritto sulla ricevuta.",
-    "wrongWhat": "Scrivi che cos’era."
+    "wrongWhat": "Scrivi che cos’era.",
+    "vat": "IVA compresa nell’importo",
+    "taxNumber": "Partita IVA di chi l’ha emessa",
+    "taxNumberOdd": "Non è un codice fiscale greco valido: una cifra è stata letta male. Guarda di nuovo.",
+    "wrongVat": "L’IVA è minore dell’importo. Scrivi per esempio 4,74, oppure lascia vuoto.",
+    "wrongTaxNumber": "Non sembra una partita IVA. Correggila o lascia vuoto."
   },
   "answerBlocks": {
     "drawing": "Lo sto disegnando…",
@@ -11899,7 +11908,9 @@
       "what": "Che cos’era",
       "category": "Categoria",
       "amount": "Importo (€)",
-      "note": "Le categorie sono state lette dalle parole di ogni voce e forse vanno corrette. Non sono documenti fiscali."
+      "note": "Le categorie sono state lette dalle parole di ogni voce e forse vanno corrette. Non sono documenti fiscali.",
+      "vat": "IVA (€)",
+      "taxNumber": "Partita IVA di chi emette"
     },
     "auto": {
       "sale": "Vendita: {what}",
@@ -11926,7 +11937,11 @@
     "notSaved": "La categoria non è cambiata. Riprova.",
     "forAccountant": "Excel per il commercialista",
     "tax": "Per tasse e IVA, chiedi al tuo commercialista.",
-    "cut": "Le voci sono troppe e non ci stanno tutte. I totali sono incompleti."
+    "cut": "Le voci sono troppe e non ci stanno tutte. I totali sono incompleti.",
+    "vatExpense": "IVA indicata sulle ricevute delle spese",
+    "vatIncome": "IVA indicata sulle ricevute delle entrate",
+    "entryVat": "IVA {amount}",
+    "entryTaxNumber": "P. IVA {number}"
   },
   "dashboardLive": {
     "columns": {
@@ -12087,7 +12102,7 @@
     },
     "accessWhy": {
       "admin": "Invita e toglie persone, mette e toglie qualsiasi cosa.",
-      "member": "Vede le cose comuni, le copia, commenta e mette le sue.",
+      "member": "Vede le cose comuni, le copia, commenta, scrive dove è permesso e mette le sue.",
       "viewer": "Vede le cose comuni e nient’altro."
     },
     "did": {
@@ -12098,20 +12113,23 @@
       "shared": "{who} ha messo: {about}",
       "unshared": "{who} ha tolto: {about}",
       "copied": "{who} ha fatto una copia: {about}",
-      "kept": "{who} ha tenuto per il team: {about}"
+      "kept": "{who} ha tenuto per il team: {about}",
+      "lets": "{who} ha cambiato cosa può fare il team con: {about}"
     },
     "kinds": {
       "document": "Documento",
       "slides": "Presentazione",
       "sheet": "Foglio",
-      "dashboard": "Dashboard"
+      "whiteboard": "Lavagna",
+      "dashboard": "Dashboard",
+      "project": "Progetto"
     },
     "title": "Le cose comuni del team",
     "why": "Qui c’è solo quello che qualcuno ci mette. Il resto del tuo lavoro, le tue conversazioni e la tua memoria restano tuoi.",
     "ofOwner": "Team: {name}",
     "empty": "Non c’è ancora nulla in comune.",
     "add": "Metti qualcosa di tuo",
-    "addNone": "Non hai documenti, presentazioni, fogli o dashboard che non siano già qui.",
+    "addNone": "Tutto quello che hai è già qui.",
     "close": "Chiudi",
     "by": "Da: {name}",
     "mine": "Tuo",
@@ -12151,6 +12169,22 @@
       "write": "Scrivi la tua attività",
       "uses": "I tuoi strumenti usano l’attività «{name}» finché non ne scrivi una tua.",
       "yours": "Hai scritto una tua attività, e i tuoi strumenti usano quella."
+    },
+    "lets": {
+      "see": "Lo vedono",
+      "comment": "Commentano",
+      "write": "Scrivono"
+    },
+    "letsOf": "Cosa può farne il team: {what}",
+    "write": "Scrivici dentro",
+    "writeWhy": "Più persone possono scrivere insieme. Nessuno cancella quello che scrive un altro.",
+    "project": {
+      "goal": "A cosa serve",
+      "things": "Cosa contiene",
+      "empty": "Non contiene ancora niente.",
+      "unnamed": "Senza titolo",
+      "notes": "Note",
+      "back": "Torna al progetto"
     }
   },
   "goalDates": {
@@ -12308,5 +12342,72 @@
     "failed": "Si è fermato qui. Ciò che è stato letto resta; premi «Continua».",
     "pages": "{count, plural, one {# pagina} many {# pagine} other {# pagine}}",
     "unclear": "{count, plural, one {In # punto non si capiva e non è stato indovinato: è segnato con […].} many {In # punti non si capiva e non è stato indovinato: sono segnati con […].} other {In # punti non si capiva e non è stato indovinato: sono segnati con […].}}"
+  },
+  "teamWrite": {
+    "back": "Commenti e anteprima",
+    "of": "Appartiene a: {name}",
+    "here": "Ora qui: {names}",
+    "alone": "Ora stai scrivendo solo tu.",
+    "saved": "Tutto salvato",
+    "writing": "Salvataggio…",
+    "away": "Non c’è connessione. Continua a scrivere: resta qui ed entra appena torna.",
+    "closed": "Non puoi più scrivere qui. Quello che era stato inviato è dentro.",
+    "gone": "Non è più nello spazio comune.",
+    "who": "Chi ha cambiato cosa",
+    "whoNone": "Non è ancora cambiato niente.",
+    "whoFailed": "Non è stato letto. Chiudilo e riaprilo.",
+    "you": "Tu",
+    "somebody": "Qualcuno",
+    "more": "{count, plural, one {Ancora # modifica} many {Ancora # di modifiche} other {Ancora # modifiche}}",
+    "putBack": "Come prima",
+    "putBackWhy": "Tutto torna com’era prima di queste modifiche. Va via anche quello che tutti hanno scritto dopo. Resta nell’elenco e si può riprendere.",
+    "putBackYes": "Sì, torna indietro",
+    "putBackDone": "È tornato com’era prima.",
+    "putBackFailed": "Non è tornato. Riprova.",
+    "leave": "Lascialo",
+    "onSlide": "Sulla diapositiva {n} con te: {names}"
+  },
+  "apiKeys": {
+    "title": "Ionexa nel tuo programma",
+    "why": "Con una chiave, un tuo programma o un tuo sito interroga Ionexa e riceve una risposta. Si paga come un messaggio in Chat. Le tue conversazioni e i tuoi file non ci entrano mai.",
+    "name": "A cosa serve? Per esempio, il mio negozio",
+    "make": "Crea una chiave",
+    "once": "Questa è la chiave. Conservala subito in un posto sicuro: non la vedrai più.",
+    "copy": "Copia la chiave",
+    "kept": "L’ho conservata",
+    "used": "Ultimo uso: {date}",
+    "unused": "Non ancora usata",
+    "stop": "Revoca",
+    "stopOne": "Revoca la chiave «{name}»",
+    "stopAsk": "Quello che la usa smetterà di funzionare.",
+    "keep": "Lasciala",
+    "full": "Hai dieci chiavi, il massimo. Revoca quella che non ti serve più.",
+    "notReady": "Non è ancora pronto: manca un passaggio nel database.",
+    "failed": "Non ha funzionato. Riprova.",
+    "how": "Come si usa",
+    "copyExample": "Copia l’esempio",
+    "exampleAsk": "A che ora aprite il sabato?",
+    "howBusiness": "Con \"business\": true risponde con quello che hai scritto in La mia attività. Chi chiede può leggerlo, quindi non metterlo se non deve.",
+    "howMore": "\"messages\" al posto di \"question\" manda un’intera conversazione, \"instructions\" dice come rispondere e \"web\": true cerca su internet.",
+    "howLimits": "Fino a 120 domande all’ora e 1.000 al giorno. /api/v1/account dice quanti crediti restano.",
+    "howSafe": "La chiave resta sul tuo server. Non metterla mai in una pagina o in un’app che altri scaricano."
+  },
+  "shop": {
+    "online": "Compra online",
+    "buy": "Compra",
+    "buyOne": "Compra: {name}",
+    "pay": "Paga {price}",
+    "aMonth": "al mese",
+    "aYear": "all’anno",
+    "stripe": "Paghi sulla pagina di Stripe. I dati della tua carta non passano da noi.",
+    "cancelled": "Non è stato pagato nulla. Puoi riprovare quando vuoi.",
+    "problem": "La pagina di pagamento non si è aperta. Riprova tra poco.",
+    "gone": "Non è più in vendita",
+    "goneWhy": "Quello che cerchi non è disponibile. Chiedi al negozio.",
+    "paid": "Il pagamento è andato a buon fine",
+    "paidWhy": "Grazie. Puoi chiudere questa pagina.",
+    "looked": "Tutto fatto",
+    "lookedWhy": "Puoi chiudere questa pagina.",
+    "madeWith": "Fatta con Ionexa"
   }
 }

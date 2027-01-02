@@ -83,6 +83,8 @@ const PLAN_MARGIN_ENV_KEYS: Record<PlanSlug, string> = {
 export const FEATURE_MARGIN_GROUPS: Record<string, string> = {
   chat_message: "CREDIT_MARGIN_CHAT",
   chat_free: "CREDIT_MARGIN_CHAT",
+  // A question from a program of somebody's own (lib/api/answer.ts): the estimate is Chat's, and the charge is Chat's too.
+  api_ask: "CREDIT_MARGIN_CHAT",
   website_generate: "CREDIT_MARGIN_WEBSITE_GENERATE",
   website_generate_precheck: "CREDIT_MARGIN_WEBSITE_GENERATE",
   deep_research: "CREDIT_MARGIN_DEEP_RESEARCH",

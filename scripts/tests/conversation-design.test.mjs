@@ -45,7 +45,7 @@ check("the answer being written turns faster, and offers nothing to press yet",
 check("the latest finished answer keeps turning, calmly; older ones are drawn still",
   /still=\{sending \|\| msg\.id !== lastAnswerId\}/.test(ws) && /const lastAnswerId = \[\.\.\.messages\]\.reverse\(\)\.find\(\(m\) => m\.role === "assistant"\)\?\.id;/.test(ws));
 check("again is offered only under the latest answer, and not while one is written",
-  /onRetry=\{!sending && msg\.id === lastAnswerId && retryText \? \(\) => void handleSend\(retryText\) : undefined\}/.test(ws));
+  /onRetry=\{!sending && msg\.id === lastAnswerId && retryText \? \(\) => void handleSend\(retryText, msg\.ready \? \{ again: true \} : \{\}\) : undefined\}/.test(ws));
 check("the thumbs exist only on an answer the server has a row for",
   /\{persisted && \(/.test(actions) && /persisted=\{PERSISTED_ID\.test\(msg\.id\)\}/.test(ws));
 check("...and write through the rating route, putting the thumb back if it fails",

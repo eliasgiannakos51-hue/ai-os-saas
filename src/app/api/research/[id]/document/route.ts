@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { aiGeneratedNotice } from "@/lib/agents/ai-disclosure";
 import { emailTranslator } from "@/lib/email/email-locale";
 import { isFeatureOn } from "@/lib/flags/flags";
+import { recordOrigin } from "@/lib/origin/store";
 import { logApiError } from "@/lib/log-error";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { researchReportToDocumentHtml } from "@/lib/research/report-to-html";
@@ -45,6 +46,7 @@ export async function POST(_request: Request, props: { params: Promise<{ id: str
     if (found) return NextResponse.json({ ok: true, href: `/dashboard/documents?record=${found.id}` });
     const { data: made, error: saveError } = await supabase.from("user_documents").insert({ user_id: user.id, title, content: { html, source: "research", locale } }).select("id").single();
     if (saveError || !made) throw saveError ?? new Error("no row");
+    await recordOrigin(supabase, user, { kind: "document", id: String(made.id) }, { kind: "research", id });
     return NextResponse.json({ ok: true, href: `/dashboard/documents?record=${made.id}` });
   } catch (err) {
     logApiError("/api/research/[id]/document", err);

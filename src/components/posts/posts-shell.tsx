@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { arrived } from "@/lib/origin/carry";
 import { useLocale, useTranslations } from "next-intl";
 import { CalendarCheck, ChevronDown, Clock, Download, ImageIcon, Trash2, X } from "lucide-react";
 import { useToast } from "@/components/toast/toast-context";
@@ -356,6 +357,7 @@ export function PostsShell({
       }
       uploaded = null;
       const made: Shown = { id: (body?.id as string | null) ?? null, set: body.set as PostSet, platforms: chosen };
+      if (made.id) arrived({ kind: "posts", id: made.id }, text);
       setTurns((prev) => [
         ...prev,
         { id: `t${prev.length}`, role: "tool", text: tShell("posts.done", { count: made.set.posts.length }), shown: made },

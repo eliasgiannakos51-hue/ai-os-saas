@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { arrived } from "@/lib/origin/carry";
 import { useLocale, useTranslations } from "next-intl";
 import { ChevronDown, FileDown, FilePlus2, Headphones, PenLine } from "lucide-react";
 import { useToast } from "@/components/toast/toast-context";
@@ -280,6 +281,7 @@ export function DocumentsShell({
       }
       const made: Open = { id: String(body.id), title: String(body.title), blocks: body.blocks as PdfBlock[] };
       say("tool", t("done", { title: made.title }), made);
+      arrived({ kind: "document", id: made.id }, description);
       if (emptyPage) await fetch(`/api/documents/${emptyPage}`, { method: "DELETE" }).catch(() => null);
       setOpen(made);
       setPane("doc");

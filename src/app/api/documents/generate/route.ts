@@ -117,7 +117,7 @@ export async function POST(request: Request) {
     // database's chat_memory_surface_check does not allow).
     // What they wrote on «Η επιχείρησή μου» is not memory: it is there whether or not memory is on (lib/business/store.ts).
     const memoryBlock = (memoryActiveFor({ surface: "chat", user, planLimit: plan?.capabilities.chatMemoryLimit ?? 0 })
-      ? await memoryPromptFor(supabase, user.id, plan?.capabilities.chatMemoryLimit ?? 0)
+      ? await memoryPromptFor(supabase, user.id, plan?.capabilities.chatMemoryLimit ?? 0, { user, surface: "document" })
       : "") + (await businessBlock(supabase, user.id));
     const outcome = await writeDocument({ description, kind, locale, page: await isFeatureOn("document-stage", user), businessContext, memoryBlock, costs, userId: user.id, signal: work });
 

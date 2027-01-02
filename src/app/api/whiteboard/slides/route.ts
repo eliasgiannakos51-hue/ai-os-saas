@@ -6,6 +6,7 @@ import { boardToDeck } from "@/lib/whiteboard/out";
 import { emailTranslator } from "@/lib/email/email-locale";
 import { SUPPORTED_LOCALES } from "@/i18n/constants";
 import { sourceForKind } from "@/lib/my-stuff/sources";
+import { recordOrigin } from "@/lib/origin/store";
 import { logApiError } from "@/lib/log-error";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -30,6 +31,7 @@ export async function POST(request: Request) {
     const { deck, left } = made;
     const { data: row, error: notWritten } = await supabase.from("ai_presentations").insert({ user_id: user.id, title: deck.title, description: deck.title, slide_count: deck.slides.length, status: "draft", slides: deck, locale, image_source: deck.imageSource, source: "generated", credits_charged: 0 }).select("id").single();
     if (notWritten || !row) throw notWritten ?? new Error("no row");
+    await recordOrigin(supabase, user, { kind: "slides", id: String(row.id) }, { kind: "whiteboard", id: body.id });
     return NextResponse.json({ ok: true, href: sourceForKind("slides")!.hrefFor(String(row.id)), slides: deck.slides.length, left });
   } catch (err) {
     logApiError("/api/whiteboard/slides", err, { userId: user.id });

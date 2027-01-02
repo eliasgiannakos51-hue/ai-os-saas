@@ -299,6 +299,7 @@ console.log("== 6. which routes can reach a provider call, and what bounds them 
     [path.join("jobs", "[id]"), "GET. same — reapJob only"],
     [path.join("jobs", "[id]", "continue"), "bounded by claimJob: one claim per job, and the job was created through a route that did check"],
     [path.join("research", "[id]", "continue"), "bounded by claimChunk, same shape"],
+    [path.join("templates", "offer"), "bounded by checkRateLimit, thirty in an hour for an account, and by what it reads: one automation or one helper that already ran five times, once"],
     [path.join("agents", "[id]", "run"), "checkRateLimit + the agent runner's own checkAiCallAllowed in lib/agents/execute-agent.ts"],
     [path.join("import", "csv", "apply"), "checkRateLimit on the route"],
     [path.join("websites", "[id]", "submit-form"), "public: two checkRateLimit scopes, per-IP and per-website"],

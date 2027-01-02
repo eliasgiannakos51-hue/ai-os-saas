@@ -143,6 +143,15 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   { table: "chat_conversations", label: "chat_conversations", scope: "user_content" },
   { table: "chat_messages", label: "chat_messages", scope: "user_content" },
   { table: "chat_memory", label: "chat_memory", scope: "user_content" },
+  // What it used to say, and which tool was told which line (20270124000000_memory_care.sql).
+  { table: "chat_memory_past", label: "chat_memory_past", scope: "user_content" },
+  { table: "chat_memory_uses", label: "chat_memory_uses", scope: "account" },
+  // What they were answered, to be given to them again when they ask the same (20270125000000_ready_answers.sql): its words are in chat_messages already.
+  { table: "ready_answers", label: "ready_answers", scope: "user_content", serverExportColumns: ["id", "answer", "credits", "created_at", "expires_at"] },
+  // What they said others may begin from, as it was given (20270126000000_shared_templates.sql).
+  { table: "offered_templates", label: "offered_templates", scope: "user_content", serverExportColumns: ["id", "kind", "name", "about", "body", "status", "created_at", "decided_at"] },
+  // For a lost phone (20270127000000_second_step.sql): when each code was made and used. What it hashes to is nobody's to have.
+  { table: "recovery_codes", label: "recovery_codes", scope: "sensitive_redacted", redactColumns: ["hash"], serverExportColumns: ["created_at", "used_at"] },
   // business_contacts (the 2026-11-07 market round, docs/QUEUE.md «ΤΟ
   // MOAT»): the customers, suppliers and partners named in a
   // conversation — behind the switch "business-contact-memory".

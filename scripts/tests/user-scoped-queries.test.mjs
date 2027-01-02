@@ -44,6 +44,18 @@ function check(name, cond, detail) {
 // EVERY ENTRY IS A CLAIM SOMEBODY CAN CHECK. "It is fine" is not a reason.
 const ALLOWED = new Map([
   [
+    "src/lib/memory/settle.ts::settleRivals",
+    "Reads the lines of `p.userId` (.eq(\"user_id\", p.userId)) through the person's own session, and puts aside by public.memory_put_aside, which takes auth.uid()'s own lines and no other. The id is on `p`, which this scan does not read.",
+  ],
+  [
+    "src/lib/ready/store.ts::keepReady",
+    "Deletes and writes with user_id: p.userId, which api/chat takes from getUser(). The id is on `p`, which this scan does not read; ready-answers.test.mjs runs it over two people.",
+  ],
+  [
+    "src/lib/templates/store.ts::saveOffer",
+    "One insert with user_id: p.userId, which api/templates/offer takes from getUser(). The id is on `p`, which this scan does not read; shared-templates.test.mjs runs it.",
+  ],
+  [
     "src/lib/reports/store.ts::keepPicture",
     "Reads and writes no table: it puts one picture in the folder of the person who is sending it (`${userId}/report-…`), whose id api/reports takes from getUser() and never from what was sent.",
   ],

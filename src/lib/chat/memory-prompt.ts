@@ -1,3 +1,5 @@
+import { mayHaveChanged } from "@/lib/memory/care";
+
 // The two sentences the prompt makes out of a remembered fact.
 //
 // SPLIT OUT OF ./memory.ts for the same reason memory-policy.ts and
@@ -16,12 +18,12 @@ export type RememberedFact = {
   text: string;
   timesSeen: number;
   lastSeenAt: string;
+  /** When its person last said «this still holds» (the Memory page). */
+  confirmedAt?: string | null;
 };
 
 /** Said more than once. The threshold is 2 and it is the whole distinction. */
 const REPEATED_AT = 2;
-/** Beyond this, "a while ago" is more honest than nothing. */
-const STALE_AFTER_DAYS = 180;
 
 /**
  * "PREFERS X" AND "DID X ONCE" ARE DIFFERENT CLAIMS, and until times_seen
@@ -38,13 +40,14 @@ export function buildMemoryPromptAddition(memories: RememberedFact[], options: {
   const now = Date.now();
   const bulletList = memories
     .map((m, i) => {
-      const parsed = Date.parse(m.lastSeenAt);
-      const days = Number.isFinite(parsed) ? Math.floor((now - parsed) / 86_400_000) : 0;
       const weight =
         m.timesSeen >= REPEATED_AT
           ? `επαναλαμβάνεται, ${m.timesSeen} φορές`
-          : "αναφέρθηκε μία φορά";
-      const age = days >= STALE_AFTER_DAYS ? ", πριν από πάνω από έξι μήνες" : "";
+          : m.confirmedAt
+            ? "το επιβεβαίωσε"
+            : "αναφέρθηκε μία φορά";
+      // HALF A YEAR WITH NOBODY SAYING IT OR CONFIRMING IT: not a certainty any more (lib/memory/care.ts, MASTER 4.2).
+      const age = mayHaveChanged(m, now) ? ", πριν από πάνω από έξι μήνες: ίσως έχει αλλάξει" : "";
       // NUMBERED when the answer is asked to say which it used
       // (lib/chat/memory-citations.ts): the number is how it says so.
       return `${options.numbered ? `[${i + 1}]` : "-"} ${m.text} (${weight}${age})`;
@@ -53,7 +56,9 @@ export function buildMemoryPromptAddition(memories: RememberedFact[], options: {
   return (
     "\n\nΠράγματα που ήδη ξέρεις για αυτόν τον χρήστη από προηγούμενες συνομιλίες. " +
     "Ό,τι επαναλαμβάνεται είναι σταθερό· ό,τι αναφέρθηκε μία φορά μπορεί να ήταν περιστασιακό — " +
-    "μην το παρουσιάζεις ως μόνιμη προτίμηση:\n" +
+    "μην το παρουσιάζεις ως μόνιμη προτίμηση" +
+    (memories.some((m) => mayHaveChanged(m, now)) ? ". Ό,τι «ίσως έχει αλλάξει» μην το λες ως σίγουρο· όπου μπορείς να ρωτήσεις, ρώτα αν ισχύει" : "") +
+    ":\n" +
     bulletList
   );
 }

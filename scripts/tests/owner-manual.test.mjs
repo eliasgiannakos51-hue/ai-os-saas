@@ -195,6 +195,8 @@ const FAILOVER_NAMES = {
   "src/lib/skills/draft.ts": "οι δεξιότητες που γράφονται με λόγια",
   "src/lib/safety/content-check.ts": "ο έλεγχος για όσα δεν φτιάχνονται, με δικό μας κόστος",
   "src/lib/finance/receipt-read.ts": "η ανάγνωση μιας απόδειξης",
+  "src/lib/memory/settle.ts": "το τι αντικαταστάθηκε στη μνήμη",
+  "src/lib/ready/second-look.ts": "ο έλεγχος για προσωπικά στοιχεία πριν δοθεί κάτι σε άλλους",
   "src/lib/safety/seen.ts": "η ματιά σε κάθε εικόνα πριν εμφανιστεί",
   "src/lib/files/scan-read.ts": "η ανάγνωση σαρωμένων PDF",
   "src/lib/sales/write-message.ts": "τα προσχέδια μηνυμάτων στις Πωλήσεις",

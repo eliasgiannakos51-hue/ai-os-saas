@@ -3,6 +3,7 @@
 import { useNotAllowed } from "@/components/safety/use-not-allowed";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { carry } from "@/lib/origin/carry";
 import { useTranslations } from "next-intl";
 import { ArrowDownToLine, Brush, ChevronDown, Droplet, Film, ImagePlus, Layers, Maximize2, Megaphone, Plus, SquareArrowOutUpRight, Trash2, Type, X } from "lucide-react";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
@@ -529,7 +530,7 @@ export function ImageStage({ initialImages, initialOpenId = null, prices, design
                 items={[
                   { id: "download", label: t("downloadThis"), icon: <ArrowDownToLine className="h-4 w-4" aria-hidden="true" />, onSelect: () => void download(shown.id, main, false), testId: "image-download" },
                   ...(design ? [] : [{ id: "ad", label: tOld("tools.productAd"), icon: <Megaphone className="h-4 w-4" aria-hidden="true" />, onSelect: () => openTool("ad"), disabled: busy !== null || makePrice === null, testId: "image-ad" }]),
-                  ...(animateReady ? [{ id: "animate", label: tOld("tools.animate"), icon: <Film className="h-4 w-4" aria-hidden="true" />, onSelect: () => window.location.assign(`/dashboard/video-studio?photo=${encodeURIComponent(main.url)}`), testId: "image-animate" }] : []),
+                  ...(animateReady ? [{ id: "animate", label: tOld("tools.animate"), icon: <Film className="h-4 w-4" aria-hidden="true" />, onSelect: () => { carry("/dashboard/video-studio", { kind: "images", id: shown.id }); window.location.assign(`/dashboard/video-studio?photo=${encodeURIComponent(main.url)}`); }, testId: "image-animate" }] : []),
                   { id: "delete", label: tOld("delete"), icon: <Trash2 className="h-4 w-4" aria-hidden="true" />, onSelect: () => { if (window.confirm(tOld("deleteConfirm"))) void removeImage(shown.id); }, testId: "image-delete" },
                 ]}
               />

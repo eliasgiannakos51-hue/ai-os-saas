@@ -7,6 +7,7 @@ import { recordAiCallForDailySpend } from "@/lib/ai-circuit-breaker";
 import { memoryFold } from "./memory-fold";
 import { BRAND_COLOURS_PREFIX, BRAND_NAME_PREFIX, splitBrandLines } from "@/lib/memory/brand";
 import { CONTACT_PREFIX, contactNameFold, splitContactLines } from "@/lib/memory/contacts";
+import { settleRivals } from "@/lib/memory/settle";
 import type { RememberedFact } from "./memory-prompt";
 
 const MEMORY_MODEL = "claude-sonnet-4-6";
@@ -79,6 +80,7 @@ export async function extractAndStoreMemory({
   costs,
   brand = false,
   contacts = false,
+  care = false,
 }: {
   supabase: SupabaseClient;
   userId: string;
@@ -94,6 +96,8 @@ export async function extractAndStoreMemory({
   brand?: boolean;
   /** The switch "business-contact-memory": ask for named customers/suppliers/partners as their own lines, recorded into business_contacts rather than chat_memory. */
   contacts?: boolean;
+  /** The switch "memory-care": what a new line replaced steps aside (lib/memory/settle.ts). */
+  care?: boolean;
 }): Promise<void> {
   try {
     // No separate circuit-breaker check here — this only ever runs once
@@ -173,13 +177,15 @@ export async function extractAndStoreMemory({
     // left empty because the whole answer was contact lines is dropped
     // rather than recorded as a blank fact.
     for (const row of (brand ? splitBrandLines(afterContacts) : [afterContacts]).filter((r) => r.trim().length > 0)) {
-      const { error } = await supabase.rpc("chat_memory_record", {
+      const { data: kept, error } = await supabase.rpc("chat_memory_record", {
         p_memory_text: row,
         p_memory_fold: memoryFold(row),
         p_conversation_id: conversationId,
       });
       if (error) {
         logApiError("chat:extractAndStoreMemory", error, { stage: "record", userId });
+      } else if (care && typeof kept === "string") {
+        await settleRivals({ supabase, userId, fresh: { id: kept, text: row }, costs });
       }
     }
   } catch (err) {
@@ -194,7 +200,7 @@ export async function loadRecentMemories(
 ): Promise<RememberedFact[]> {
   const { data, error } = await supabase
     .from("chat_memory")
-    .select("id, memory_text, times_seen, last_seen_at")
+    .select("id, memory_text, times_seen, last_seen_at, confirmed_at")
     .eq("user_id", userId)
     // LAST SEEN, NOT CREATED. Ordering by created_at meant a fact learned
     // two years ago and repeated yesterday sorted behind a one-off from
@@ -213,6 +219,7 @@ export async function loadRecentMemories(
     text: row.memory_text as string,
     timesSeen: Number(row.times_seen ?? 1),
     lastSeenAt: String(row.last_seen_at ?? ""),
+    confirmedAt: (row.confirmed_at as string | null) ?? null,
   }));
 }
 

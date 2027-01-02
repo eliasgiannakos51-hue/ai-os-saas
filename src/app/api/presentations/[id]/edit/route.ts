@@ -209,7 +209,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       user,
       planLimit: memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin),
     })
-      ? await memoryPromptFor(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin))
+      ? await memoryPromptFor(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin), { user, surface: "presentation" })
       : "") + (await businessBlock(supabase, user.id));
 
     const outcome = await editDeck({

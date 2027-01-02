@@ -163,7 +163,7 @@ console.log("\n== 4. the database was put back ==");
 // restore made every later result noise.
 const after = psql("select count(*) from pg_policies where schemaname='storage' and tablename='objects'").trim();
 const rlsAfter = psql("select relrowsecurity from pg_class where oid='storage.objects'::regclass").trim();
-check(`the ten policies are still there (${before} before, ${after} after)`, after === before && after === "10", `${before} -> ${after}`);
+check(`the eleven policies are still there (${before} before, ${after} after)`, after === before && after === "11", `${before} -> ${after}`);
 check(`row level security is still on (${rlsBefore} -> ${rlsAfter})`, rlsAfter === rlsBefore && rlsAfter === "t");
 check("and the diagnostic is quiet again", findings().length === 0);
 

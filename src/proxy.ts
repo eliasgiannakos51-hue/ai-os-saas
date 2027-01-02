@@ -6,6 +6,7 @@ import { signInSearch } from "@/lib/nav/after-sign-in";
 import { PERMANENT_MOVES, onboardingRedirectTarget, teamRedirectTarget } from "@/lib/nav/early-redirects";
 import { isAdminEmail } from "@/lib/auth/admin-emails";
 import { isSuspended } from "@/lib/auth/suspension";
+import { SECOND_STEP_PAGE, beforeTheCode, needsSecondStep, secondFactor } from "@/lib/auth/second-step";
 import { crossSiteVerdict } from "@/lib/security/cross-site";
 import { contentDomain, requestHost, routeContentHost } from "@/lib/publishing/content-origin";
 
@@ -227,6 +228,26 @@ export async function proxy(request: NextRequest) {
       url.pathname = "/verify-email";
       url.search = "";
       return withRefreshedCookies(NextResponse.redirect(url));
+    }
+  }
+
+  // A SECOND CODE, WHERE ITS PERSON ASKED FOR ONE (docs/QUEUE.md SA3, lib/auth/second-step.ts). The password alone is not enough for that
+  // account: pages go to the code, API calls are refused by name. The session is read only for an account that has a factor, and only for its
+  // level: getUser() above has just checked it.
+  if (user && secondFactor(user)) {
+    const path = request.nextUrl.pathname;
+    const { data } = await supabase.auth.getSession();
+    if (needsSecondStep(user, data.session?.access_token) && !beforeTheCode(path)) {
+      if (path.startsWith("/api/")) {
+        return withRefreshedCookies(NextResponse.json({ ok: false, code: "second_step_needed" }, { status: 403 }));
+      }
+      if (isDashboardRoute || isAuthRoute || path.startsWith("/onboarding")) {
+        const url = request.nextUrl.clone();
+        const next = signInSearch(request.nextUrl);
+        url.pathname = SECOND_STEP_PAGE;
+        url.search = next;
+        return withRefreshedCookies(NextResponse.redirect(url));
+      }
     }
   }
 

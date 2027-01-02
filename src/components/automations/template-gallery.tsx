@@ -6,6 +6,10 @@ import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { FlowSteps, type Connected } from "@/components/automations/flow-boxes";
 import { aiBoxCount } from "@/lib/automations/boxes";
 import { GALLERY, templateBoxes, type SoonTemplateId, type TemplateId } from "@/lib/automations/templates";
+import type { FlowBody } from "@/lib/templates/strip";
+
+/** One that worked for somebody and that the owner said others may begin from (lib/templates/store.ts). */
+export type SharedFlow = { id: string; name: string; about: string; body: FlowBody };
 
 /**
  * THE READY-MADE AUTOMATIONS (the owner, 2026-11-05, after the automation
@@ -32,14 +36,18 @@ export function TemplateGallery({
   disabled,
   connected,
   onStart,
+  shared = [],
+  onStartShared,
 }: {
   /** One AI box of one run, at the most it reads (lib/automations/flow-pricing.ts). */
   stepPrice: number;
   /** The template being made right now, if any. */
-  starting: TemplateId | null;
+  starting: string | null;
   disabled: boolean;
   connected: Connected;
   onStart: (id: TemplateId) => void;
+  shared?: SharedFlow[];
+  onStartShared?: (id: string) => void;
 }) {
   const t = useTranslations("dashboard.automations");
   const group: Record<(typeof GALLERY)[number]["group"], string> = {
@@ -82,6 +90,29 @@ export function TemplateGallery({
   return (
     <div data-testid="flow-templates" className="space-y-6">
       <p className="text-sm text-muted">{t("templates.intro")}</p>
+      {shared.length > 0 && onStartShared ? (
+        <section aria-labelledby="templates-shared" className="space-y-3" data-testid="shared-flows">
+          <h2 id="templates-shared" className="text-xs font-medium text-foreground">{t("templates.shared")}</h2>
+          <ul className="grid gap-3 lg:grid-cols-2">
+            {shared.map((s) => {
+              const price = stepPrice * aiBoxCount(s.body.boxes);
+              return (
+                <li key={s.id} data-testid="shared-flow" className="flex flex-col gap-3 rounded-card bg-panel p-4">
+                  <div className="space-y-1">
+                    <h3 className="break-words text-sm font-medium text-foreground">{s.name}</h3>
+                    <p className="break-words text-xs text-muted">{s.about}</p>
+                  </div>
+                  <div className="rounded-item bg-workspace p-3"><FlowSteps boxes={s.body.boxes} connected={connected} preview /></div>
+                  <div className="mt-auto space-y-2">
+                    <p className="flex flex-wrap items-center gap-1.5 text-[11px] text-muted"><Zap className="h-3 w-3 text-foreground/70" aria-hidden="true" /><span>{t("templates.free")}</span><span aria-hidden="true">·</span><span>{price > 0 ? t("priceRun", { count: price }) : t("priceRunFree")}</span></p>
+                    <button type="button" disabled={disabled} onClick={() => onStartShared(s.id)} data-testid="shared-flow-start" className="inline-flex min-h-[44px] items-center gap-1.5 rounded-item bg-panel-hover px-3 text-xs font-medium text-foreground hover:bg-tag disabled:opacity-60">{starting === s.id ? <ThinkingIndicator size="sm" /> : <Plus className="h-3.5 w-3.5" aria-hidden="true" />}{t("templates.start")}</button>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
       {GALLERY.map((g) => (
         <section key={g.group} aria-labelledby={`templates-${g.group}`} className="space-y-3">
           <h2 id={`templates-${g.group}`} className="text-xs font-medium text-foreground">

@@ -83,6 +83,13 @@ alter table auth.users add column if not exists updated_at timestamptz default n
 -- loud direction again — the function that reads them would fail here.
 alter table auth.users add column if not exists raw_app_meta_data jsonb default '{}'::jsonb;
 alter table auth.users add column if not exists banned_until timestamptz;
+-- The second factors of an account (an authenticator app). Real Supabase has the table, with an enum for its status; what
+-- supabase/migrations/20270127000000_second_step.sql reads of it is these three columns.
+create table if not exists auth.mfa_factors (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  status text not null default 'unverified'
+);
 create or replace function auth.uid() returns uuid language sql stable as $$
   select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid
 $$;

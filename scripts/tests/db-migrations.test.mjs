@@ -654,6 +654,11 @@ if (!DB) {
   // createAdminClient(), and production_errors is additionally behind an
   // isAdminEmail() gate on the page that shows it.
   const DENY_ALL_BY_DESIGN = {
+    ready_answers: "one person's own answers, given to them again (20270125000000_ready_answers.sql), read and written by src/lib/ready/store.ts",
+    ready_counts: "how ready answers went, by day (20270125000000_ready_answers.sql), for the owner's page",
+    offered_templates: "what its maker said others may begin from (20270126000000_shared_templates.sql), read and written by src/lib/templates/store.ts",
+    shared_templates: "what others may begin from, without its maker (20270126000000_shared_templates.sql), given out by src/lib/templates/store.ts",
+    recovery_codes: "what recovery codes hash to (20270127000000_second_step.sql), written by api/account/second-step for the person who asks",
     api_keys: "what each key to the Ionexa API hashes to (20270123000000_api_keys.sql), read and written by src/lib/api/keys-store.ts for the person who asks",
     team_items: "what a team has in common, by name (20270119000000_team_space.sql): read and written by src/lib/team/space-store.ts after it asked who the person is in that team at this moment. A policy would have to answer that by itself, and somebody taken off a team a second ago would still be reading",
     team_invite_links: "the hash, the role and the end of a link into a team (20270119000000_team_space.sql); a row that an account could write would be a way into somebody else's team",
@@ -839,6 +844,10 @@ if (!DB) {
     // argument, writes only for auth.uid() (20261121; argued in
     // grants-and-policies.dbtest.mjs EXPECTED, 2026-12-19).
     "business_contact_record",
+    // Three of 20270124000000_memory_care.sql, the same shape again: the line by its id, and only where user_id = auth.uid() (memory-care.dbtest.mjs tries another person's).
+    "memory_confirm",
+    "memory_put_aside",
+    "memory_bring_back",
   ];
   const unexpected = leaky
     ? leaky.split(", ").filter((s) => !ALLOWED.some((a) => s.startsWith(`${a}(`)))

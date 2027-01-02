@@ -8,6 +8,9 @@ import { loadSkills } from "@/lib/skills/load";
 import { worthASkill } from "@/lib/skills/worth";
 import { SkillMark, namedSkill, skillsInstruction, skillsToShow } from "@/lib/skills/use";
 import { isFeatureOn } from "@/lib/flags/flags";
+import { giveReady } from "@/lib/ready/give";
+import { mayKeep, readyKey, staysTrue } from "@/lib/ready/key";
+import { countReady, findReady, keepReady } from "@/lib/ready/store";
 import { readChatAttachments, parseStoredAttachments, conversationAttachments } from "@/lib/chat/attachment-types";
 import { loadAttachmentContent, attachmentInputChars, isMissingColumn, conversationCarriesFiles } from "@/lib/chat/attachments";
 import { memoryCitationInstruction, MemoryMarkerHoldback, takeMemoryMarker, citedMemories, MEMORY_MARK_OPEN } from "@/lib/chat/memory-citations";
@@ -76,6 +79,7 @@ import {
 } from "@/lib/chat/memory";
 import { isChatMemoryEnabled, chatMemoryActive } from "@/lib/chat/memory-policy";
 import { memoryActiveFor } from "@/lib/memory/memory-policy";
+import { tellMemories } from "@/lib/memory/settle";
 import { businessBlock } from "@/lib/business/store";
 import { findMentionedEntities, buildEntityMentionPromptAddition } from "@/lib/chat/entity-mentions";
 import { loadMentorContext } from "@/lib/chat/mentor-context";
@@ -86,6 +90,7 @@ import {
   linkConversationToProject,
   ownedProjectId,
   projectOfConversation,
+  CONVERSATIONS_TABLE,
 } from "@/lib/projects/conversation-scope";
 import { selectRelevantModules, resolveSelectionConfig } from "@/lib/ai/module-relevance";
 import { loadCodingContextForChat } from "@/lib/ai/cross-module-store";
@@ -356,6 +361,7 @@ export async function POST(request: Request) {
     let mentorMode: boolean;
     let mentorPreset: string | null;
     let skipClarification = false;
+    let again = false;
     let workMode: WorkMode | null = null;
     let assistantVoice: AssistantVoice | null = null;
     let rawAttachments: unknown = undefined;
@@ -384,6 +390,8 @@ export async function POST(request: Request) {
       // sends the SAME text again on a conversation that still has no
       // history, and would meet the identical question for ever.
       skipClarification = body?.skipClarification === true;
+      // «Ξαναρώτα» under a ready answer: asked of the model, alone, without what stands above it (lib/ready/give.ts).
+      again = body?.again === true;
       // The way of working a Home quick action chose
       // (lib/chat/work-modes.ts) — one of four, or none.
       workMode = readWorkMode(body?.workMode);
@@ -974,6 +982,24 @@ export async function POST(request: Request) {
           ? "over_cost_cap"
           : null;
 
+    // THE SAME QUESTION, FROM THE SAME PERSON (docs/BUILD-SPECS.md 2.14, the switch "ready-answers"): the answer they were given is given
+    // again, at once, for a quarter of it. Only for a question that stands alone: it opens a conversation, carries no file, no project, no
+    // helper and no mentor, names nothing of theirs, and is not about today (lib/ready/key.ts). The talk in which it was asked before has it for its
+    // title, so a talk that is «named» is no reason. A free message that was taken for it goes back.
+    const next = await usesNext(user.id);
+    const readyOn = (!conversationId || again) && !mentorMode && !helper && !assistantVoice && !carriesFiles && !activeProjectId && !asksOneOfThem && mentionedEntities.every((e) => e.table === CONVERSATIONS_TABLE) && deepDive.reads.length === 0 && !codingContext && staysTrue(message) && (await isFeatureOn("ready-answers", user));
+    const told = business + aboutIonexa + skillsText + workModeInstruction(workMode);
+    const readyFor = readyOn ? readyKey({ question: message, locale, model: `${MODEL}:${next}`, told: systemStaticPrefix + told }) : null;
+    const askedAgain = again && readyFor !== null;
+    if (askedAgain) await countReady(user.id, "again");
+    const ready = readyFor && !askedAgain ? await findReady(user.id, readyFor) : null;
+    if (ready) {
+      if (isFreeMessage) await releaseFreeChatMessage(user.id);
+      const given = await giveReady({ supabase, userId: user.id, message, ready, plan, free: bypassCredits || isFreeMessage, freeRemaining: isFreeMessage && freeGrant?.granted ? freeGrant.remaining + 1 : null });
+      if (given) return given;
+      if (isFreeMessage) await consumeFreeChatMessage(user.id, plan?.slug ?? "free", legacy);
+    }
+
     // The pre-check runs before the conversation history is loaded, so it
     // sizes on the message and system prompt alone. The real reserve, taken
     // just before the stream, adds the history — see reserveCredits below.
@@ -1081,7 +1107,7 @@ export async function POST(request: Request) {
         .eq("conversation_id", conversationId)
         .order("created_at", { ascending: false })
         .limit(HISTORY_LIMIT);
-    let { data: historyRows, error: historyError } = await readHistory(attachmentsOn ? `role, content, attachments${apps.length > 0 ? ", provenance" : ""}` : "role, content");
+    let { data: historyRows, error: historyError } = askedAgain ? { data: [], error: null } : await readHistory(attachmentsOn ? `role, content, attachments${apps.length > 0 ? ", provenance" : ""}` : "role, content");
     if (attachmentsOn && isMissingColumn(historyError)) {
       ({ data: historyRows, error: historyError } = await readHistory("role, content"));
     }
@@ -1224,6 +1250,8 @@ export async function POST(request: Request) {
         const skillMark = shownSkills.length > 0 ? new SkillMark(shownSkills.length) : null;
         let lastRoundBlocks: Anthropic.ContentBlock[] = [];
         let webSearchCount = 0;
+        // The answer came in one go, with no tool between its parts (lib/ready/key.ts mayKeep).
+        let wholeAtOnce = false;
 
         // RESERVE, now that the full request (history included) is known.
         // Taken inside the stream but BEFORE the Anthropic call, so a
@@ -1548,6 +1576,7 @@ export async function POST(request: Request) {
             // Not a tool round (or the ceiling is reached) — this is the
             // final answer. On the ceiling the model simply never sees
             // another result, and answers with what it has.
+            wholeAtOnce = round === 0 && finalResponse.stop_reason === "end_turn";
             if (toolUses.length === 0 || round === MAX_TOOL_ROUNDS) break;
 
             conversation.push({ role: "assistant", content: finalResponse.content });
@@ -1610,6 +1639,7 @@ export async function POST(request: Request) {
           if (finished.release) safeEnqueue(controller, ndjsonLine({ type: "delta", text: finished.release }));
           assistantText = takeMemoryMarker(assistantText, memories.length).text;
           memoriesUsed = citedMemories(memories, finished.cited);
+          await tellMemories(user, memoriesUsed.map((m) => m.id), "chat");
         }
 
         if (!assistantText.trim()) {
@@ -1648,6 +1678,7 @@ export async function POST(request: Request) {
             costs,
             brand: true,
             contacts: businessContactsOn,
+            care: await isFeatureOn("memory-care", user),
           });
         }
 
@@ -1759,6 +1790,10 @@ export async function POST(request: Request) {
         }
         if (assistantMessageError) {
           logApiError("/api/chat", assistantMessageError, { stage: "save_assistant_message" });
+        }
+        // KEPT FOR THEM TO BE GIVEN AGAIN: a whole answer that stood on nothing that changes.
+        if (readyFor && assistantRow?.id && mayKeep({ whole: wholeAtOnce, searched: webSearchCount > 0, tool: waits.ask !== null, chart: chart !== null, memories: memories.length, told: citeMemories, used: memoriesUsed.length })) {
+          await keepReady({ userId: user.id, key: readyFor, messageId: assistantRow.id, answer: finalText, credits: settlement.wouldHaveChargedCredits ?? settlement.creditsCharged, costUsd: settlement.realCostUsd });
         }
 
         // Touches updated_at via the set_updated_at trigger so the

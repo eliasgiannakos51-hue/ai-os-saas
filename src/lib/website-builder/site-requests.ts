@@ -1,3 +1,4 @@
+import { arrived } from "@/lib/origin/carry";
 import { fetchWithAuthRetry } from "@/lib/fetch-with-auth-retry";
 import { ApiError } from "@/lib/errors/api-error";
 import { isTimedLimitCode, type ApiErrorPayload } from "@/lib/errors/error-codes";
@@ -144,6 +145,7 @@ export async function startSiteGeneration(input: {
     return { kind: "notMade", offTopic: false, serverMessage: typeof data.message === "string" ? data.message : `server: ${JSON.stringify(data).slice(0, 200)}` };
   }
   const record = data.record as UserWebsite;
+  arrived({ kind: "site", id: String(record.id) }, input.description);
   // THE WORKER, fired and not awaited: it runs for minutes, and the
   // status is watched below. keepalive so leaving the page does not
   // cancel the hand-over. A duplicate the server suppressed already has

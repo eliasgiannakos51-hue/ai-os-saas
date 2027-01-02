@@ -3,6 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { checkCronAuth } from "@/lib/cron-auth";
 import { logApiError } from "@/lib/log-error";
 import { NAV_RETENTION_DAYS } from "@/lib/nav/nav-path";
+import { sweepReady } from "@/lib/ready/store";
 
 export const dynamic = "force-dynamic";
 export const fetchCache = "force-no-store";
@@ -92,9 +93,12 @@ export async function GET(request: Request) {
     // COUNTED SEPARATELY, like the other two: a total cannot tell you
     // which of the three functions was dropped.
     const deletedOrphanLinks = typeof orphanData === "number" ? orphanData : 0;
+    // Ready answers past their days (docs/BUILD-SPECS.md 2.14): they are not given any more, and here they go. Null: it could not be done, or is not there yet.
+    const deletedReady = await sweepReady();
     return NextResponse.json({
       ok: true,
       deleted,
+      deletedReady,
       deletedSuggestions,
       deletedOrphanLinks,
       retentionDays: NAV_RETENTION_DAYS,

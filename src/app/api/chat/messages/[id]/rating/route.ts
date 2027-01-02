@@ -3,6 +3,9 @@ import { createClient } from "@/lib/supabase/server";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { logApiError } from "@/lib/log-error";
 import { parseRating } from "@/lib/chat/answer-rating";
+import { isFeatureOn } from "@/lib/flags/flags";
+import { readReady } from "@/lib/ready/line";
+import { forgetReady } from "@/lib/ready/store";
 
 export const dynamic = "force-dynamic";
 
@@ -51,6 +54,11 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       return fail("update_failed", 500);
     }
     if (!data || data.length === 0) return fail("not_found", 404);
+    // An answer that did not please is not given again (docs/BUILD-SPECS.md 2.14 ΣΤ), the first one or a ready one.
+    if (parsed.rating === -1 && (await isFeatureOn("ready-answers", user))) {
+      const { data: row } = await supabase.from("chat_messages").select("provenance").eq("id", id).eq("user_id", user.id).maybeSingle();
+      await forgetReady(user.id, { messageId: id, readyId: readReady((row?.provenance as { ready?: unknown } | null)?.ready)?.id ?? null });
+    }
     return NextResponse.json({ ok: true, rating: parsed.rating });
   } catch (err) {
     logApiError("/api/chat/messages/[id]/rating", err);

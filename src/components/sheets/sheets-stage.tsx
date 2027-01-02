@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ClipboardEvent, type ReactNode, type RefObject } from "react";
 import { useRouter } from "next/navigation";
+import { tie } from "@/lib/origin/carry";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDownAZ, ArrowDownToLine, ArrowUpAZ, BetweenHorizontalStart, BetweenVerticalStart, ChartColumn, ChartPie, ClipboardPaste, Columns3, Copy, Download, FileText, FolderOpen, Plus, Presentation, Redo2, Rows3, Share2, Table2, Trash2, Type, Undo2 } from "lucide-react";
 import { ToolShell, ChosenBox, type ShellTurn } from "@/components/shell/tool-shell";
@@ -264,6 +265,7 @@ export function SheetsPage({ book, openId, link = false, team = null }: { book: 
       const res = await fetch("/api/data-analysis/upload", { method: "POST", body: form }), d = (await res.json().catch(() => null)) as { id?: string } | null;
       if (!res.ok || !d?.id) { addToast(t("sendFailed"), "error"); return; }
       await book.save();
+      if (book.id) tie({ kind: "analysis", id: d.id }, { kind: "sheets", id: book.id });
       router.push(to === "slides" ? `/dashboard/presentations?data=${d.id}` : `/dashboard/data-analysis?id=${d.id}`);
     } catch { addToast(t("sendFailed"), "error"); }
     finally { setBusy(null); }

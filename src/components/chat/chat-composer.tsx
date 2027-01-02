@@ -188,6 +188,12 @@ export const ChatComposer = forwardRef<
     return () => observer.disconnect();
   }, [editor, placeholder]);
 
+  // WORDS THAT WERE PUT IN IT and not typed: as tall as they are once they are really there. Measured before the value landed, a document sent
+  // from My Stuff left the box at its empty height (seen 2027-01-02, scripts/tests/made-from.prodtest.mjs).
+  useLayoutEffect(() => {
+    if (input && textareaRef.current) resize(textareaRef.current);
+  }, [input]);
+
   // WORDS SENT HERE FROM ANOTHER SCREEN (lib/my-stuff/send.ts, «Send to…»): in the
   // field as if they had been typed, once, and nothing is sent on before the person does.
   useEffect(() => {
@@ -321,7 +327,7 @@ export const ChatComposer = forwardRef<
                 // does), and at one line it was cut in half (measured
                 // 2026-11-05, scripts/tests/editor-shell.prodtest.mjs).
                 `max-h-40 min-w-0 flex-1 resize-none overflow-y-auto bg-transparent px-2 py-3 text-sm text-foreground outline-none placeholder:text-muted ${shape === "landing" ? "min-h-16 basis-full" : "min-h-[44px] min-w-[8rem]"}`
-              : `focus-glow max-h-[45vh] min-h-[6.5rem] w-full resize-none overflow-y-auto rounded-field border border-border bg-panel px-4 pb-14 pt-3.5 text-sm text-foreground outline-none placeholder:text-muted focus:border-foreground/60 ${dragging ? "ring-1 ring-foreground/60" : ""}`
+              : `focus-glow block max-h-[45vh] min-h-[6.5rem] w-full resize-none overflow-y-auto rounded-field border border-border bg-panel px-4 pb-14 pt-3.5 text-sm text-foreground outline-none placeholder:text-muted focus:border-foreground/60 ${dragging ? "ring-1 ring-foreground/60" : ""}`
           }
           // Not over open work (the one-row shape): there the page is what
           // the person came back to, and a field focused on arrival drew
@@ -329,6 +335,8 @@ export const ChatComposer = forwardRef<
           // (ED2, 2026-11-05). The start screen and Chat still open on it.
           autoFocus={shape !== "inline"}
         />
+        {/* The ground of the controls' row: a message longer than the box scrolls, and its lines went behind the icons (seen 2027-01-02). */}
+        {!editor && <span aria-hidden="true" className="pointer-events-none absolute inset-x-px bottom-px h-[3.25rem] rounded-b-field bg-panel" />}
         {/* THE MICROPHONE SITS BESIDE THE BOX, NEVER INSTEAD OF IT, and
             what it produces lands in the textarea for the user to read
             and fix — it does not send. Renders nothing at all when the

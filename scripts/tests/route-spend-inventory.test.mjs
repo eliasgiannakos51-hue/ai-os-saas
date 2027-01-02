@@ -234,6 +234,8 @@ checkTrue(
 //               removes them is the filter that removes real ones.
 // ---------------------------------------------------------------------
 const DECLARED = {
+  "system-health/templates": { bound: "limited", scope: "template_decide", why: "owner-only (isAdminEmail): the yes or no on an automation or a helper that somebody offered to others, one row read and one written. No model and nothing sent: the webhook it reaches by import belongs to the runner of automations (lib/automations), which it does not run" },
+  "translate/glossary": { bound: "none", why: "GET reads the words that stay as they are, out of the person's own memory and business. No model: lib/memory/store.ts, which reads the memory, also holds the question about what a new line replaced (lib/memory/settle.ts), and only a new line asks it" },
   "business/desk": { bound: "limited", scope: "card_desk", why: "the owner of a card turns bookings and questions on or off, and reads who asked: small reads and one row of their own. No model; three hundred an hour" },
   "business/desk/book": { bound: "limited", scope: "card_booking_ip", why: "a customer with no account asks to come: one row, a line in the owner's bell and a push to their own device. No model and no mail; ten an hour from one place and two hundred a day on one card" },
   "business/desk/bookings": { bound: "limited", scope: "card_booking_answer", why: "the owner answers a booking: one row, and one mail to the address that asked, when it left one. No model; two hundred an hour" },
@@ -548,6 +550,7 @@ const CONTINUES_SOMEBODY_ELSES_HOLD = {
   },
   "voice/usage": { bound: "reads_only", why: "reads a usage counter; the provider URL is a constant in voice-providers, imported to say whether voice is configured at all." },
   "voice/live/end": { bound: "reads_only", why: "closes a live voice session and saves the transcript. The model call is autoTitleFromMessage (conversation titling) and hangupLiveCall (a POST to the provider's hangup endpoint, not a generation). All spending was done by start and tick before this route runs; it reserves nothing and generates nothing." },
+  "translate/glossary": { bound: "reads_only", why: "reads the person's own memory; the model it reaches by import is asked only when something new is learned (lib/memory/settle.ts), and this route learns nothing." },
   "system-health/keys": { bound: "reads_only", why: "owner-only; one GET per provider to a model or account LIST, never a generation, and only when the owner presses the button. There is no loop to stop." },
 };
 // ...or through a shared step it calls whose own body reserves

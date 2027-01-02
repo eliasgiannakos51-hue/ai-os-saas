@@ -641,6 +641,8 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       // the rows, no model call and nothing held — the route's own
       // comment says so (src/app/api/automations/templates/route.ts).
       "automations/templates",
+      // What worked for somebody, given to others with their yes and the owner's (2027-01-02, docs/QUEUE.md E.8).
+      "templates/offer",
       "automations/flows/[id]",
       "automations/flows/[id]/change",
       "automations/flows/[id]/undo",
@@ -1032,7 +1034,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       "open to everyone since 2026-10-23 (no switch); the plan tier is the owner's to confirm, " +
       "so it is published as a row when he does",
     pages: ["my-stuff"],
-    routes: ["my-stuff/ask", "my-stuff/browse", "my-stuff/sessions/[id]", "my-stuff/details", "my-stuff/preview"],
+    routes: ["my-stuff/ask", "my-stuff/browse", "my-stuff/sessions/[id]", "my-stuff/details", "my-stuff/preview", "origin"],
     charges: true,
     enforcedIn: "src/app/api/my-stuff/ask/route.ts",
     enforcedSymbol: "reserveCredits",
@@ -1324,6 +1326,8 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       "signup",
       "auth/login",
       "auth/device-check",
+      // A second code at the sign-in, for whoever turns it on (2027-01-02, docs/QUEUE.md SA3). In every plan: safety is not sold.
+      "account/second-step",
       "auth/resend-confirmation",
       "health",
       // «Μόνο Ευρώπη» (agent/mistral, 2026-11-07): a privacy-shaped
@@ -1882,7 +1886,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     // than giving it a hidden one — see that file's reasoning).
     pages: ["business-health", "costs", "routing", "system-health", "admin"],
     routes: [
-      "system-health/files", "system-health/flags", "system-health/keys", "system-health/resolve", "system-health/test-alert", "cron/cost-alerts",
+      "system-health/files", "system-health/flags", "system-health/keys", "system-health/resolve", "system-health/test-alert", "system-health/ready", "system-health/templates", "cron/cost-alerts",
       "admin/users", "admin/users/credits", "admin/costs", "admin/revenue", "admin/suspend", "admin/refund", "admin/payments", "admin/audit-log",
       "admin/debug-plan", "admin/set-owner",
     ],

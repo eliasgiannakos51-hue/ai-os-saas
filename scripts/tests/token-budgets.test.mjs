@@ -207,6 +207,9 @@ const CLASSIFIED = {
     "src/lib/files/scan-read.ts",
     // A look at a made picture (2027-01-01): 120 tokens for a yes, a no and one word; a cut answer has no whole input, and the picture is shown.
     "src/lib/safety/seen.ts",
+    // Two small questions of 2027-01-02: which older memory a new one replaced (numbers, forty tokens), and whether somebody is in what is given to others.
+    "src/lib/memory/settle.ts",
+    "src/lib/ready/second-look.ts",
     // A question on a business card (2027-01-01): 400 tokens where one to three sentences are asked for;
     // a cut answer is shown to its last whole sentence (lib/business/desk.ts, readAnswer).
     "src/lib/business/desk-answer.ts",

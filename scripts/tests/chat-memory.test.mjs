@@ -245,7 +245,7 @@ for (const file of [
     .join("\n");
   check(
     "chat_memory is created by the migration path, IF NOT EXISTS",
-    /create table if not exists (?:public\.)?chat_memory/i.test(migrations),
+    /create table if not exists (?:public\.)?chat_memory\s*\(/i.test(migrations),
     "the table the whole feature depends on must be built by the files that actually run"
   );
   check(

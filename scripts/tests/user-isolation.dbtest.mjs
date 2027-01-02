@@ -200,6 +200,11 @@ const SEALED_ON_PURPOSE = [
   "team_edits",
   // 2027-01-02, 20270123000000_api_keys.sql: what a key to the Ionexa API hashes to. The server gives its person the name and the days (src/lib/api/keys-store.ts).
   "api_keys",
+  // 2027-01-02: one's own ready answers, what one offered to others, what is shared without its maker, and recovery codes. The server alone reads them (20270125000000_ready_answers.sql, 20270126000000_shared_templates.sql, 20270127000000_second_step.sql).
+  // ready_counts and shared_templates are sealed too, and name nobody: they are not in this list, which is of tables that are somebody's.
+  "ready_answers",
+  "offered_templates",
+  "recovery_codes",
   "account_deletion_requests",
   // 2026-10-05, 20261012000000_cost_log_server_reads.sql: the cost log and
   // the provider log carry our cost, margin and model names, so the server
@@ -995,7 +1000,7 @@ check(
   // section probes. A probe list that has drifted from the schema tests
   // ten policies that are not there.
   const live = new Set(
-    psql("select policyname from pg_policies where schemaname='storage' and tablename='objects'")
+    psql("select policyname from pg_policies where schemaname='storage' and tablename='objects' and permissive = 'PERMISSIVE'")
       .split("\n").map((l) => l.trim()).filter(Boolean)
   );
   const missing = STORAGE_POLICIES.filter((p) => !live.has(p.policy)).map((p) => p.policy);
@@ -1004,6 +1009,9 @@ check(
     missing.length === 0 && live.size === STORAGE_POLICIES.length,
     missing.length ? `not in the database: ${missing.join(", ")}` : `database has ${live.size}`
   );
+  // And the one that gives nobody anything: behind the ten stands a question of its own, which only takes away (20270127000000_second_step.sql; second-step.dbtest.mjs asks it).
+  const taking = psql("select string_agg(policyname, ',') from pg_policies where schemaname='storage' and tablename='objects' and permissive = 'RESTRICTIVE'").trim();
+  check("...and one more stands behind them all, and only takes away", taking === "second_step_on_files", taking);
 }
 
 for (const { bucket, cmd, policy } of STORAGE_POLICIES) {

@@ -71,7 +71,8 @@ export type HealthReason = (typeof HEALTH_REASONS)[number];
  *   28000/28P01  invalid_authorization / invalid_password.
  *   57014     query_canceled, which is a statement timeout.
  */
-const SCHEMA_CODES = new Set(["PGRST205", "PGRST202", "42P01", "42703"]);
+/** What the API says of a table, a function or a column that no migration has made yet. */
+export const SCHEMA_MISSING: ReadonlySet<string> = new Set(["PGRST205", "PGRST202", "42P01", "42703"]);
 const AUTH_CODES = new Set(["PGRST301", "42501", "28000", "28P01"]);
 const TIMEOUT_CODES = new Set(["57014", "ETIMEDOUT", "UND_ERR_CONNECT_TIMEOUT", "UND_ERR_HEADERS_TIMEOUT"]);
 const UNREACHABLE_CODES = new Set(["ENOTFOUND", "ECONNREFUSED", "ECONNRESET", "EAI_AGAIN", "UND_ERR_SOCKET"]);
@@ -98,7 +99,7 @@ export function classifyProbeError(error: ProbeError | null | undefined): Health
   if (!error) return "ok";
   const code = String(error.code ?? "").trim();
   if (code) {
-    if (SCHEMA_CODES.has(code)) return "schema_missing";
+    if (SCHEMA_MISSING.has(code)) return "schema_missing";
     if (AUTH_CODES.has(code)) return "unauthorized";
     if (TIMEOUT_CODES.has(code)) return "timeout";
     if (UNREACHABLE_CODES.has(code)) return "unreachable";

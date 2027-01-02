@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { arrived } from "@/lib/origin/carry";
 import { useTranslations } from "next-intl";
 import { ArrowDownToLine, ArrowLeft, ArrowRight, ChevronDown, CircleAlert, Minus, Music, Plus, Scissors, Trash2, X } from "lucide-react";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
@@ -118,6 +119,7 @@ export function VideoStage({ prices, initialList, initialId = null, initialText 
     const data = await f.call("/api/footage", { kind: "video", said, ratio, look, seconds, photos }, { what: "write" });
     if (!data) return;
     f.setProject(data.project as typeof project);
+    if (photos.length > 0) arrived({ kind: "video", id: String((data.project as { id: string }).id) });
     setChosen(null);
     setAt(null);
     setPhotos([]);

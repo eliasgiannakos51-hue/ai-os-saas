@@ -19,6 +19,8 @@ import { useToast } from "@/components/toast/toast-context";
 import { formatDate } from "@/lib/format-number";
 import { memoryFold } from "@/lib/chat/memory-fold";
 import type { MemoryKind, MemorySurface } from "@/lib/memory/surfaces";
+import { mayHaveChanged } from "@/lib/memory/care";
+import type { Care } from "@/lib/memory/load-care";
 
 export type RememberedRow = {
   id: string;
@@ -27,6 +29,8 @@ export type RememberedRow = {
   createdAt: string;
   lastSeenAt: string;
   confirmed: boolean;
+  /** When its person last said that it still holds. */
+  confirmedAt: string | null;
   conversationId: string | null;
   /** Where this was FIRST learned — provenance, not scope. */
   surface: MemorySurface;
@@ -39,12 +43,15 @@ export function AiMemoryList({
   disabledSurfaces: initialDisabled,
   prunableIds,
   windowSize,
+  care = null,
 }: {
   rows: RememberedRow[];
   surfaces: readonly MemorySurface[];
   disabledSurfaces: readonly MemorySurface[];
   prunableIds: string[];
   windowSize: number;
+  /** The switch "memory-care" (lib/memory/load-care.ts). Null: the page as it was. */
+  care?: Care | null;
 }) {
   const t = useTranslations("aiMemory");
   const locale = useLocale();
@@ -55,6 +62,12 @@ export function AiMemoryList({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const [clearing, setClearing] = useState(false);
+  const [onlyOld, setOnlyOld] = useState(false);
+  const tNames = useTranslations("dashboard.tools.names");
+  const old = care?.ready ? rows.filter((r) => mayHaveChanged(r)) : [];
+  // The last of them was answered: the whole list again, and not an empty one.
+  const shown = onlyOld && old.length > 0 ? old : rows;
+  const TOLD = { chat: t("surfaces.chat"), website: tNames("site"), presentation: tNames("slides"), posts: tNames("posts"), coding: tNames("coding"), agent: t("surfaces.agent"), document: tNames("document") };
   /**
    * THE PER-FEATURE SWITCHES — V6 #2.
    *
@@ -113,6 +126,14 @@ export function AiMemoryList({
     addToast(t("deleted"));
   }
 
+  async function stillHolds(id: string) {
+    setBusyId(id);
+    const { data, error } = await supabase.rpc("memory_confirm", { p_id: id });
+    setBusyId(null);
+    if (error || !data) { addToast(t("couldNotSave"), "error"); return; }
+    setRows((current) => current.map((r) => (r.id === id ? { ...r, confirmed: true, confirmedAt: String(data) } : r)));
+  }
+
   async function saveCorrection(row: RememberedRow) {
     const text = draft.trim();
     if (!text || text === row.text) {
@@ -123,7 +144,7 @@ export function AiMemoryList({
     // DELETE FIRST, and if the insert then fails the person has lost a
     // line — so the order is chosen the other way: write the new one, and
     // only remove the old one once the new one is really there.
-    const { error: insertError } = await supabase.rpc("chat_memory_record", {
+    const { data: kept, error: insertError } = await supabase.rpc("chat_memory_record", {
       p_memory_text: text,
       p_memory_fold: memoryFold(text),
       p_conversation_id: row.conversationId,
@@ -133,6 +154,8 @@ export function AiMemoryList({
       addToast(t("couldNotSave"), "error");
       return;
     }
+    // Its person wrote it: it holds from today.
+    if (care?.ready && typeof kept === "string") await supabase.rpc("memory_confirm", { p_id: kept });
     const { error: deleteError } = await supabase.from("chat_memory").delete().eq("id", row.id);
     setBusyId(null);
     setEditingId(null);
@@ -142,7 +165,7 @@ export function AiMemoryList({
     }
     setRows((current) =>
       current.map((r) =>
-        r.id === row.id ? { ...r, text, timesSeen: 1, confirmed: true, lastSeenAt: new Date().toISOString() } : r
+        r.id === row.id ? { ...r, id: typeof kept === "string" ? kept : r.id, text, timesSeen: 1, confirmed: true, confirmedAt: new Date().toISOString(), lastSeenAt: new Date().toISOString() } : r
       )
     );
     addToast(t("saved"));
@@ -182,12 +205,15 @@ export function AiMemoryList({
           {t("summary", { total: rows.length, window: Math.min(windowSize, rows.length) })}
         </p>
         <div className="flex flex-wrap items-center gap-2">
+          {old.length > 0 && (
+            <button type="button" aria-pressed={onlyOld} onClick={() => setOnlyOld((was) => !was)} data-testid="memory-old" className="btn-secondary h-11 shrink-0 whitespace-nowrap px-4 text-xs">{onlyOld ? t("care.all") : t("care.old", { count: old.length })}</button>
+          )}
           {stillPrunable > 0 ? (
             <button
               type="button"
               onClick={pruneOld}
               disabled={clearing}
-              className="btn-secondary h-11 px-4 text-xs"
+              className="btn-secondary h-11 shrink-0 whitespace-nowrap px-4 text-xs"
             >
               {t("pruneButton", { count: stillPrunable })}
             </button>
@@ -196,7 +222,7 @@ export function AiMemoryList({
             type="button"
             onClick={clearAll}
             disabled={clearing || rows.length === 0}
-            className="btn-secondary h-11 px-4 text-xs"
+            className="btn-secondary h-11 shrink-0 whitespace-nowrap px-4 text-xs"
           >
             <Trash2 className="me-1.5 h-4 w-4" aria-hidden="true" />
             {t("clearAll")}
@@ -210,8 +236,8 @@ export function AiMemoryList({
           the creep it exists to stop. `divide-y` is the repo's own pattern
           for this and reads lighter at length. */}
       <ul className="surface divide-y divide-border p-0">
-        {rows.map((row, index) => {
-          const inWindow = index < windowSize;
+        {shown.map((row) => {
+          const inWindow = rows.indexOf(row) < windowSize, changed = Boolean(care?.ready) && mayHaveChanged(row), told = care?.told[row.id] ?? [];
           return (
             <li
               key={row.id}
@@ -239,7 +265,7 @@ export function AiMemoryList({
                         </button>
                         <button
                           type="button"
-                          className="btn-secondary h-11 px-4 text-xs"
+                          className="btn-secondary h-11 shrink-0 whitespace-nowrap px-4 text-xs"
                           onClick={() => setEditingId(null)}
                         >
                           {t("cancel")}
@@ -265,6 +291,8 @@ export function AiMemoryList({
                     {row.lastSeenAt !== row.createdAt ? (
                       <span>{t("lastSeen", { date: formatDate(row.lastSeenAt, locale) })}</span>
                     ) : null}
+                    {care?.ready && row.confirmedAt && !changed ? <span>{t("care.confirmed", { date: formatDate(row.confirmedAt, locale) })}</span> : null}
+                    {told.length > 0 ? <span data-testid="memory-told">{t("care.told", { tools: new Intl.ListFormat(locale, { type: "conjunction" }).format(told.map((s) => TOLD[s])) })}</span> : null}
                     {!inWindow ? <span title={t("outsideWindowHelp")}>{t("outsideWindow")}</span> : null}
                     {row.conversationId ? (
                       <Link
@@ -278,6 +306,12 @@ export function AiMemoryList({
                       <span>{t("conversationGone")}</span>
                     )}
                   </div>
+                  {changed && editingId !== row.id ? (
+                    <div className="mt-1 flex flex-wrap items-center gap-x-3 text-[13px]" data-testid="memory-may-have-changed">
+                      <span className="text-body">{t("care.mayHaveChanged")}</span>
+                      <button type="button" disabled={busyId === row.id} onClick={() => void stillHolds(row.id)} data-testid="memory-holds" className="btn-quiet">{t("care.holds")}</button>
+                    </div>
+                  ) : null}
                 </div>
 
                 <div className="flex shrink-0 items-center gap-1">

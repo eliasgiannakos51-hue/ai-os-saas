@@ -551,7 +551,7 @@ export async function POST(request: Request) {
         user,
         planLimit: memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin),
       })
-        ? await memoryPromptFor(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin))
+        ? await memoryPromptFor(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin), { user, surface: "website" })
         : "") + business;
       // THE BUSINESS, REMEMBERED (package 6, unconditional since
       // 2026-10-22, verified end-to-end 2026-10-08/09): a name and

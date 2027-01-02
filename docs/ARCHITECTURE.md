@@ -29,15 +29,15 @@
 | Βάση και αρχεία | `supabase`, `files`, `zip`, `download`, `pdf`, `import` |
 | Χρέωση | `billing`, `stripe`, `payments`, `affiliate` |
 | Μοντέλα | `ai`, `evals` |
-| Chat και φωνή | `chat`, `memory`, `voice`, `skills`, `helpers`, `learn`, `assistant`, `create-studio` |
+| Chat και φωνή | `chat`, `ready`, `memory`, `voice`, `skills`, `helpers`, `learn`, `assistant`, `create-studio` |
 | Γραφή | `documents`, `presentations`, `posts`, `research`, `translate`, `contracts`, `notes`, `text` |
 | Sites και εφαρμογές | `website-builder`, `websites`, `cinematic`, `publishing`, `seo`, `apps`, `rebuild`, `games`, `coding`, `github` |
 | Εικόνα, βίντεο, ήχος | `images`, `video`, `footage`, `editing`, `avatars`, `audio`, `three-d` |
 | Αριθμοί | `data-analysis`, `sheets`, `dashboards`, `canvases`, `whiteboard` |
 | Επιχείρηση | `business`, `brand`, `finance`, `sales`, `trading`, `insights`, `client-link`, `reports` |
 | Δουλειά και χρόνος | `projects`, `flows`, `goals`, `meetings`, `waiting`, `work`, `morning`, `evening`, `team` |
-| Αυτόματα | `automations`, `agents`, `jobs`, `integrations`, `mcp`, `api`, `telegram`, `discord`, `iowork`, `pilot` |
-| Ό,τι έφτιαξες | `my-stuff`, `library`, `search`, `sample-data` |
+| Αυτόματα | `automations`, `templates`, `agents`, `jobs`, `integrations`, `mcp`, `api`, `telegram`, `discord`, `iowork`, `pilot` |
+| Ό,τι έφτιαξες | `my-stuff`, `origin`, `library`, `search`, `sample-data` |
 | Η οθόνη | `ui`, `nav`, `overview`, `onboarding`, `landing`, `transitions`, `pwa`, `i18n`, `ideas` |
 | Ειδοποιήσεις | `notifications`, `notify`, `push`, `email`, `support` |
 | Διαχείριση και υγεία | `admin`, `flags`, `health`, `errors` |

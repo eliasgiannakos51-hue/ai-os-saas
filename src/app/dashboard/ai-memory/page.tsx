@@ -43,6 +43,8 @@ import { EmptyState } from "@/components/empty-state";
 import { getPlan } from "@/lib/billing/plans";
 import { resolveEffectivePlanSlug } from "@/lib/billing/credits";
 import { isChatMemoryEnabled, chatMemoryActive } from "@/lib/chat/memory-policy";
+import { loadCare } from "@/lib/memory/load-care";
+import { PastMemories } from "@/components/memory/past-memories";
 
 export function generateMetadata(): Promise<Metadata> {
   return pageTitle("sidebar.items.aiMemory");
@@ -84,6 +86,7 @@ export default async function AiMemoryPage() {
     createdAt: String(r.created_at ?? ""),
     lastSeenAt: String(r.last_seen_at ?? r.created_at ?? ""),
     confirmed: Boolean(r.confirmed_at),
+    confirmedAt: r.confirmed_at ? String(r.confirmed_at) : null,
     conversationId: r.source_conversation_id ? String(r.source_conversation_id) : null,
     // WHERE IT WAS LEARNED, and what kind of claim it is — V6 #2. Shown
     // per row rather than grouped into six lists: a person looking for one
@@ -125,6 +128,9 @@ export default async function AiMemoryPage() {
       }));
     }
   }
+
+  // WHAT MAY HAVE CHANGED, what a newer line replaced, and who was told what (2027-01-02, docs/QUEUE.md 1.2).
+  const care = (await isFeatureOn("memory-care", user)) ? await loadCare(supabase, user.id) : null;
 
   const planSlug = await resolveEffectivePlanSlug(user);
 
@@ -177,8 +183,10 @@ export default async function AiMemoryPage() {
           // because "it remembers 340 things" and "it is told 20 of them"
           // are different sentences and only one of them is what happens.
           windowSize={planLimit}
+          care={care}
         />
       )}
+      {care && care.past.length > 0 && <PastMemories rows={care.past} />}
       {businessContactsOn ? (
         <div className="mt-10">
           <h2 className="text-lg font-medium text-foreground">{t("contacts.heading")}</h2>

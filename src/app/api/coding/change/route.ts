@@ -73,7 +73,7 @@ export async function POST(request: Request) {
     const memories = memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin);
     const [chat, memory] = await Promise.all([
       loadChatContextForCoding(supabase, ask),
-      memoryActiveFor({ surface: "coding", user, planLimit: memories }) ? memoryPromptFor(supabase, user.id, memories) : Promise.resolve(""),
+      memoryActiveFor({ surface: "coding", user, planLimit: memories }) ? memoryPromptFor(supabase, user.id, memories, { user, surface: "coding" }) : Promise.resolve(""),
     ]);
     const system = [projectSystem(languageNameFor(resolveLanguage(ask, typeof body?.language === "string" ? body.language : "en"))), memory, chat.text].filter((part) => part.trim() !== "");
 

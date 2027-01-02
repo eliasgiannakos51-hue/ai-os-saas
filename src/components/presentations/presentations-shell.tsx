@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
+import { arrived } from "@/lib/origin/carry";
 import { useLocale, useTranslations } from "next-intl";
 import { BarChart3, ChevronDown, FileDown, Image as ImageIcon, Play, Plus, X } from "lucide-react";
 import { useToast } from "@/components/toast/toast-context";
@@ -376,7 +377,7 @@ export function PresentationsShell({
       // The deck is made from the file; the next one starts without it.
       setDataFile(null);
       if (body?.images && body.images.wanted > 0 && body.images.found === 0 && imageSource !== "none") say("tool", t("result.noPhotoFound"));
-      if (made.id) { newest.current.set(made.id, made.deck); inAccount.current.set(made.id, made.deck); }
+      if (made.id) { arrived({ kind: "slides", id: made.id }, description); newest.current.set(made.id, made.deck); inAccount.current.set(made.id, made.deck); }
       setOpen(made);
       setPane("deck");
       router.refresh();

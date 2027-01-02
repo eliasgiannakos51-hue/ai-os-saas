@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { blocksToHtml } from "@/lib/documents/writer";
 import { emailTranslator } from "@/lib/email/email-locale";
 import { isFeatureOn } from "@/lib/flags/flags";
+import { recordOrigin } from "@/lib/origin/store";
 import { logApiError } from "@/lib/log-error";
 import type { ProposedAction } from "@/lib/meetings/meeting-analysis";
 import { UNNAMED, clockOf, minutesOf, readLines, readNames } from "@/lib/meetings/stage";
@@ -32,6 +33,7 @@ export async function POST(_request: Request, props: { params: Promise<{ id: str
     ));
     const { data: made, error: failed } = await supabase.from("user_documents").insert({ user_id: user.id, title: String(m.title ?? "").slice(0, 200), content: { html, source: "meeting", locale } }).select("id").single();
     if (failed || !made) throw failed ?? new Error("no row");
+    await recordOrigin(supabase, user, { kind: "document", id: String(made.id) }, { kind: "meetings", id });
     return NextResponse.json({ ok: true, href: `/dashboard/documents?record=${made.id}` });
   } catch (err) {
     logApiError("/api/meetings/[id]/document", err);

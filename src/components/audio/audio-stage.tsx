@@ -2,6 +2,8 @@
 
 import { useNotAllowed } from "@/components/safety/use-not-allowed";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { arrived, tie } from "@/lib/origin/carry";
+import { readThing } from "@/lib/origin/origin";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDownToLine, ChevronDown, Scissors, Trash2, X } from "lucide-react";
 import { AudioShell } from "@/components/audio/audio-shell";
@@ -270,7 +272,7 @@ export function AudioStage({ rate, avatar: filmPrices = null, initialList, initi
       return void call(`/api/speech/${project.id}/change`, { said: text, line: line?.id, again: Boolean(line && spoken.has(line.id)) }, "change").then((data) => { if (data) say("tool", data.unspoken ? `${String(data.reply ?? "")} ${refusal({ code: data.unspoken })}`.trim() : String(data.reply ?? "") || t("changed")); });
     }
     const speechKind: SpeechKind = kind === "other" ? "voice" : kind;
-    void call("/api/speech", { kind: speechKind, style, exact: exact && speechKind !== "podcast", ...(from && !exact ? { from: from.key } : {}), ...(speechKind === "avatar" ? { avatar: who } : {}), said: text, seconds: speechKind === "podcast" ? minutes * 60 : seconds, voices: picked.filter((v): v is Voice => v !== null).map((v) => v.id) }, "write").then((data) => { if (data) { setFrom(null); setChosen(null); say("tool", String(data.reply ?? "") || t("written")); } });
+    void call("/api/speech", { kind: speechKind, style, exact: exact && speechKind !== "podcast", ...(from && !exact ? { from: from.key } : {}), ...(speechKind === "avatar" ? { avatar: who } : {}), said: text, seconds: speechKind === "podcast" ? minutes * 60 : seconds, voices: picked.filter((v): v is Voice => v !== null).map((v) => v.id) }, "write").then((data) => { const of = from && !exact ? readThing(from.key) : null; if (data) { setFrom(null); setChosen(null); const made = (data.project as { id?: string } | undefined)?.id; if (made) { if (of) tie({ kind: speechKind === "avatar" ? "avatars" : "audio", id: made }, of); else arrived({ kind: speechKind === "avatar" ? "avatars" : "audio", id: made }, text); } say("tool", String(data.reply ?? "") || t("written")); } });
   }
   const name = project ? project.title.replace(/[^\p{L}\p{M}\p{N} _-]+/gu, "").trim().slice(0, 60) || "audio" : "audio";
   async function download() {

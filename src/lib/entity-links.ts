@@ -2,6 +2,7 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { LINKABLE_MODULES, moduleHref } from "@/lib/knowledge-graph";
 import { logApiError } from "@/lib/log-error";
+import { MADE_FROM } from "@/lib/origin/origin";
 import type { ModuleTitleKey } from "@/lib/modules";
 
 export type LinkedEntity = {
@@ -38,12 +39,15 @@ export async function loadLinkedEntities(
         .select("id, source_id, target_table, target_id")
         .eq("user_id", userId)
         .eq("source_table", table)
+        // What one thing was made from is drawn by the product, not by a person (lib/origin/origin.ts).
+        .neq("relationship_type", MADE_FROM)
         .in("source_id", ids),
       supabase
         .from("entity_links")
         .select("id, target_id, source_table, source_id")
         .eq("user_id", userId)
         .eq("target_table", table)
+        .neq("relationship_type", MADE_FROM)
         .in("target_id", ids),
     ]);
 

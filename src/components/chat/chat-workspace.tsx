@@ -50,6 +50,8 @@ import { SkillLine, SkillOffer } from "@/components/skills/skill-line";
 import { AppAskCard } from "@/components/chat/app-ask";
 import { readAsk, type AppAsk } from "@/lib/mcp/chat-app";
 import { readSkillUsed, type SkillUsed } from "@/lib/skills/use";
+import { ReadyLine } from "@/components/chat/ready-line";
+import { readReady, type ReadyLine as Ready } from "@/lib/ready/line";
 import { KeepOffered } from "@/components/chat/answer-block";
 import { CHAT_ACCEPT, CHAT_ACCEPT_ALL, discardChatImages } from "@/lib/chat/attach-client";
 import { parseStoredAttachments, type ChatAttachment } from "@/lib/chat/attachment-types";
@@ -277,6 +279,8 @@ export function ChatWorkspace({
       memoriesUsed?: MemoryUsed[];
       /** The skill this answer followed, and whether its work is worth one. */
       skill?: SkillUsed | null;
+      /** It was one of theirs, given again (lib/ready/give.ts). */
+      ready?: Ready | null;
       suggestSkill?: boolean;
       /** What waits for a press in an app they connected (lib/mcp/chat-app.ts). */
       app?: AppAsk | null;
@@ -523,6 +527,7 @@ export function ChatWorkspace({
             provenance: basis.modules ?? undefined,
             memoriesUsed: basis.memories,
             skill: readSkillUsed((stored as { skill?: unknown } | null)?.skill),
+            ready: readReady((stored as { ready?: unknown } | null)?.ready),
             app: readAsk((stored as { app?: unknown } | null)?.app),
           };
         })
@@ -688,7 +693,13 @@ export function ChatWorkspace({
     suggestions: string[][];
   } | null>(null);
 
-  async function handleSend(text: string, options: { skipClarification?: boolean } = {}) {
+  /** The question that an answer answered: the person's own message just above it. */
+  function askedFor(answerId: string): string | null {
+    const at = messages.findIndex((m) => m.id === answerId), above = at > 0 ? messages[at - 1] : null;
+    return above?.role === "user" ? above.content : null;
+  }
+
+  async function handleSend(text: string, options: { skipClarification?: boolean; /** «Ξαναρώτα» under a ready answer. */ again?: boolean } = {}) {
     if (!text || sending) return;
     setClarify(null);
 
@@ -775,7 +786,8 @@ export function ChatWorkspace({
           ...(mentorPreset ? { mentorPreset } : {}),
           ...(workMode ? { workMode } : {}),
           ...(helperId && !sentFromId ? { helperId } : {}),
-          ...(options.skipClarification ? { skipClarification: true } : {}),
+          ...(options.skipClarification || options.again ? { skipClarification: true } : {}),
+          ...(options.again ? { again: true } : {}),
           // Where the person is: what «αύριο» means when Chat reads their calendar.
           timeZone: resolveBrowserTimeZone(),
           ...(carried ? { attachments: carried.attachments } : {}),
@@ -826,7 +838,7 @@ export function ChatWorkspace({
       let finishedTimeline: ClientStep[] | undefined;
       let savedId: string | null = null;
       let memoriesUsed: MemoryUsed[] = [];
-      let skill: SkillUsed | null = null, suggestSkill = false, app: AppAsk | null = null;
+      let skill: SkillUsed | null = null, suggestSkill = false, app: AppAsk | null = null, ready: Ready | null = null;
       const { interrupted } = await readNdjsonStream(res.body, (event) => {
         if (event.type === "done") {
           usageEvent = event;
@@ -837,6 +849,7 @@ export function ChatWorkspace({
           if (typeof event.messageId === "string" && PERSISTED_ID.test(event.messageId)) savedId = event.messageId;
           memoriesUsed = readMemoriesUsed(event.memoriesUsed);
           skill = readSkillUsed(event.skill);
+          ready = readReady(event.ready);
           suggestSkill = event.suggestSkill === true;
           app = readAsk(event.app);
         }
@@ -926,6 +939,7 @@ export function ChatWorkspace({
             timeline: finishedTimeline,
             memoriesUsed,
             skill,
+            ready,
             suggestSkill,
             app,
           },
@@ -1293,7 +1307,7 @@ export function ChatWorkspace({
                         still={sending || msg.id !== lastAnswerId}
                         aloud={stage}
                         skillFrom={skills && msg.id === lastAnswerId && !sending && PERSISTED_ID.test(msg.id) ? msg.conversation_id : undefined}
-                        onRetry={!sending && msg.id === lastAnswerId && retryText ? () => void handleSend(retryText) : undefined}
+                        onRetry={!sending && msg.id === lastAnswerId && retryText ? () => void handleSend(retryText, msg.ready ? { again: true } : {}) : undefined}
                         onRated={(rating) => { setMessages((m) => m.map((x) => (x.id === msg.id ? { ...x, rating } : x))); setWhyFor(askWhy && rating === -1 ? msg.id : null); }}
                       />
                       {whyFor === msg.id && <ReportAnswer messageId={msg.id} onDone={() => setWhyFor(null)} />}
@@ -1334,6 +1348,8 @@ export function ChatWorkspace({
                       {/* WHICH SKILL IT FOLLOWED, and the offer to keep this work
                           as one (components/skills/skill-line.tsx). */}
                       <SkillLine skill={msg.skill} />
+                      {/* A READY ANSWER says so, and can be asked again for its whole price (docs/BUILD-SPECS.md 2.14 Ε). */}
+                      <ReadyLine ready={msg.ready} busy={sending} onAgain={askedFor(msg.id) ? () => void handleSend(askedFor(msg.id)!, { again: true }) : undefined} />
                       {/* WHAT WOULD BE DONE in an app they connected, until they press (components/chat/app-ask.tsx). */}
                       {msg.app && PERSISTED_ID.test(msg.id) ? <AppAskCard messageId={msg.id} ask={msg.app} /> : null}
                       {skills && msg.suggestSkill && msg.id === lastAnswerId && msg.conversation_id ? <SkillOffer conversationId={msg.conversation_id} /> : null}

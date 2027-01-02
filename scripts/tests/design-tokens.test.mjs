@@ -347,5 +347,13 @@ for (const f of UI_FILES) {
 }
 check(`no control sets a height under 44px for the phone (${smallTargets.length})`, smallTargets.length === 0, smallTargets.slice(0, 8).join("\n        "));
 
+// ---------------------------------------------------------------------
+console.log("\n== 10. a button's name has a rule ==");
+// `btn-primary` and `btn-secondary` stood on the Memory page with no rule anywhere: a class that nobody wrote emits nothing, and the buttons were
+// bare words until somebody looked (2027-01-02).
+const RULES = new Set((readFileSync("src/app/globals.css", "utf8").match(/\.btn-[a-z]+(?=[\s,{:])/g) ?? []).map((c) => c.slice(1)));
+const nameless = UI_FILES.flatMap((f) => [...new Set((CODE.get(f).match(/(?<=["'`\s])btn-[a-z]+(?=["'`\s])/g) ?? []).filter((c) => !RULES.has(c)))].map((c) => `${f}: ${c}`));
+check(`every btn- class that is used is written in globals.css (${RULES.size} are)`, RULES.size >= 4 && nameless.length === 0, nameless.join("\n        "));
+
 console.log(failures.length === 0 ? `\nALL PASS: ${pass} passed, 0 failed` : `\n${failures.length} FAILED, ${pass} passed`);
 process.exit(failures.length === 0 ? 0 : 1);

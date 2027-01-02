@@ -6,8 +6,11 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { logApiError } from "@/lib/log-error";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { checkRateLimit } from "@/lib/rate-limit";
-import { FLOW_COLUMNS, MAX_FLOWS, flowGate, readTimeZone, refuse } from "@/lib/automations/flow-access";
+import { FLOW_COLUMNS, MAX_FLOWS, UUID, flowGate, readTimeZone, refuse } from "@/lib/automations/flow-access";
 import { isTemplateId, templateFlow, templateEdges, type TemplateId } from "@/lib/automations/templates";
+import type { Box, FlowEdge } from "@/lib/automations/boxes";
+import { takeShared } from "@/lib/templates/store";
+import type { FlowBody } from "@/lib/templates/strip";
 
 export const dynamic = "force-dynamic";
 
@@ -46,8 +49,10 @@ export async function POST(request: Request) {
   } catch {
     return refuse("invalid_body", 400);
   }
-  if (!isTemplateId(body.template)) return refuse("bad_template", 400);
-  const template: TemplateId = body.template;
+  // {shared}: one that worked for somebody and that the owner said others may begin from (lib/templates/store.ts), by its id and never by its boxes.
+  const sharedId = typeof body.shared === "string" && UUID.test(body.shared) ? body.shared : null;
+  if (!sharedId && !isTemplateId(body.template)) return refuse("bad_template", 400);
+  const template = (sharedId ?? body.template) as TemplateId;
   const timeZone = readTimeZone(body.timeZone);
 
   const supabase = await createClient();
@@ -57,7 +62,7 @@ export async function POST(request: Request) {
   if (!user) return refuse("not_signed_in", 401);
   const gate = await flowGate(user);
   if (gate instanceof NextResponse) return gate;
-  if (!(await isFeatureOn("automation-templates", user))) return refuse("not_enabled", 403);
+  if (!(await isFeatureOn("automation-templates", user)) || (sharedId && !(await isFeatureOn("shared-templates", user)))) return refuse("not_enabled", 403);
 
   // Twenty presses an hour per account: a person starting from the
   // gallery makes one or two; a script making rows is what this stops.
@@ -103,9 +108,21 @@ export async function POST(request: Request) {
     // Complex templates use English hardcoded (i18n keys pending):
     ...complex as Record<string, { name: string; said: string; instruction: string }>,
   } as Record<TemplateId, { name: string; said: string; instruction: string }>;
-  const { name, said, instruction } = words[template];
-  const boxes = templateFlow(template, instruction);
-  const edges = templateEdges(template);
+  let name: string, said: string, boxes: Box[] | null, edges: FlowEdge[] | null;
+  if (sharedId) {
+    const taken = await takeShared("automation", sharedId).catch((err) => { logApiError("/api/automations/templates", err, { stage: "shared" }); return null; });
+    if (!taken) return refuse("bad_template", 404);
+    const flow = taken.body as FlowBody;
+    ({ name, about: said } = taken);
+    boxes = flow.boxes;
+    edges = flow.edges;
+  } else {
+    const own = words[template];
+    name = own.name;
+    said = own.said;
+    boxes = templateFlow(template, own.instruction);
+    edges = templateEdges(template);
+  }
   if (!boxes) {
     // The template's own words did not make a row: a translation shorter
     // than an AI box allows. scripts/tests/automations.test.mjs §12 holds

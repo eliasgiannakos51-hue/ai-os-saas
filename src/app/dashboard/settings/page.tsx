@@ -11,6 +11,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { CheckoutNotice } from "@/components/billing/checkout-notice";
 import { PasswordChangeForm } from "@/components/settings/password-change-form";
+import { SecondStep } from "@/components/settings/second-step";
+import { secondFactor } from "@/lib/auth/second-step";
 import { ChatMemorySettings } from "@/components/settings/chat-memory-settings";
 import { EuOnlySettings } from "@/components/settings/eu-only-settings";
 import { AccessibilitySettings } from "@/components/settings/accessibility-settings";
@@ -342,6 +344,9 @@ export default async function SettingsPage() {
         />
 
         <PasswordChangeForm />
+
+        {/* A SECOND CODE AT THE SIGN-IN (docs/QUEUE.md SA3). Whoever has it on sees it whatever the switch says: that is where it is turned off. */}
+        {(await isFeatureOn("second-step", user)) || secondFactor(user) ? <SecondStep /> : null}
 
         <div className="mt-6">
           <ChatMemorySettings

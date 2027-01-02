@@ -141,7 +141,7 @@ const MUTANTS = [
     file: GATE,
     from: "const SPENDS = /\\b(reserveCredits|settleReservation|deductCredits)\\s*\\(/;",
     to: "const SPENDS = /\\b(reserveCredits|settleReservation)\\s*\\(/;",
-    expect: "no entry claims to charge while none of its routes does",
+    expect: "the scan sees a charge that is taken at once",
   },
   {
     dimension: "D. the gate's own scrapers",

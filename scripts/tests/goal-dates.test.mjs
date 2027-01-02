@@ -78,7 +78,7 @@ function db(runs, version) {
 }
 const runs = [{ step_index: 1, step_text: "Πάρε προσφορές" }, { step_index: 2, step_text: "Διάλεξε" }, { step_index: 3, step_text: "Υπόγραψε" }];
 {
-  const a = db(runs, 7), next = D.applyChanges(p5, read([{ do: "move", step: 4, after: 1 }, { do: "remove", step: 3 }, { do: "text", step: 2, text: "Πάρε τρεις προσφορές" }])), did = await rewriteMissionSteps(a.client, "g", "u", 7, next.plan, next.from, a.client);
+  const a = db(runs, 7), next = D.applyChanges(p5, read([{ do: "move", step: 4, after: 1 }, { do: "remove", step: 3 }, { do: "text", step: 2, text: "Πάρε τρεις προσφορές" }])), did = await rewriteMissionSteps(a.client, "g", "u", 7, next.plan, next.from, a.client).catch((e) => ({ ok: false, threw: String(e) }));
   const where = (s) => a.state.runs.find((r) => r.step_text === s)?.step_index;
   check("moved with its step, reworded with it, and gone with the one that was taken out", did.ok && a.state.runs.length === 2 && next.plan.steps[where("Υπόγραψε")]?.text === "Υπόγραψε" && next.plan.steps[where("Πάρε τρεις προσφορές")]?.text === "Πάρε τρεις προσφορές" && a.state.version === 8, a.state.runs);
   const b = db(runs, 9), lost = await rewriteMissionSteps(b.client, "g", "u", 7, next.plan, next.from, b.client);

@@ -23,7 +23,7 @@ export async function GET(request: Request) {
   try {
     const t = await getTranslations("financeMonth"), made = await loadMonth(supabase, user.id, month, isValidTimeZone(zone) ? zone : "Europe/Athens");
     const names: Record<Category, string> = { sales: t("names.sales"), other_income: t("names.other_income"), goods: t("names.goods"), rent: t("names.rent"), utilities: t("names.utilities"), staff: t("names.staff"), taxes: t("names.taxes"), marketing: t("names.marketing"), travel: t("names.travel"), equipment: t("names.equipment"), services: t("names.services"), other: t("names.other") };
-    const bytes = buildXlsx(monthSheets(made.entries, made, { summary: t("file.summary"), entries: t("file.entries"), income: t("income"), expense: t("expense"), left: t("left"), day: t("file.day"), kind: t("file.kind"), what: t("file.what"), category: t("file.category"), amount: t("file.amount"), note: t("file.note"), names }));
+    const bytes = buildXlsx(monthSheets(made.entries, made, { vat: t("file.vat"), taxNumber: t("file.taxNumber"), vatIncome: t("vatIncome"), vatExpense: t("vatExpense"), summary: t("file.summary"), entries: t("file.entries"), income: t("income"), expense: t("expense"), left: t("left"), day: t("file.day"), kind: t("file.kind"), what: t("file.what"), category: t("file.category"), amount: t("file.amount"), note: t("file.note"), names }));
     return new Response(new Uint8Array(bytes), { headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", "Content-Disposition": `attachment; filename="ionexa-${month}.xlsx"`, "Cache-Control": "no-store" } });
   } catch (err) {
     logApiError("/api/finance/month/export", err, { userId: user.id });

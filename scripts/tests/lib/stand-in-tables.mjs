@@ -77,13 +77,14 @@ function matches(row, url) {
 
 /**
  * @param {Record<string, object[]>} store  table -> its rows, kept and changed in place
- * @param {{ rpc?: Record<string, (args: object) => unknown>, defaults?: Record<string, object> }} [options]
+ * @param {{ rpc?: Record<string, (args: object) => unknown>, defaults?: Record<string, object>, triggers?: Record<string, (was: object, now: object) => void> }} [options]
  *   `defaults`: a table's column defaults, as the database fills them on
- *   insert (a job's `running = false`, which its claim filters on).
+ *   insert (a job's `running = false`, which its claim filters on). `triggers`: what the database does to a row by itself
+ *   when it is updated (a document's number, 20270121000000_team_write.sql).
  * @returns the `handle` for startMockSupabase, with `writes` (every insert,
  *   update and delete, in order) and `rpcCalls` (every RPC, with its args).
  */
-export function statefulTables(store, { rpc = {}, defaults = {} } = {}) {
+export function statefulTables(store, { rpc = {}, defaults = {}, triggers = {} } = {}) {
   const writes = [];
   const rpcCalls = [];
   function handle({ req, res, url, body, json }) {
@@ -143,7 +144,7 @@ export function statefulTables(store, { rpc = {}, defaults = {} } = {}) {
     if (req.method === "PATCH") {
       let patch = {};
       try { patch = JSON.parse(body || "{}"); } catch {}
-      for (const r of hit) Object.assign(r, patch, { updated_at: new Date().toISOString() });
+      for (const r of hit) { const was = structuredClone(r); Object.assign(r, patch, { updated_at: new Date().toISOString() }); triggers[table]?.(was, r); }
       writes.push({ table, method: "PATCH", patch, count: hit.length });
       return answer(hit);
     }

@@ -126,6 +126,7 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       "businessToday",
       "teamSpace",
       "teamTalk",
+      "teamWrite",
       "goalDates",
       "salesMessage",
       "chatApps",
@@ -137,6 +138,8 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       "helpers",
       // The morning note, in Settings (components/settings/morning-settings.tsx, 2027-01-01).
       "morning",
+      // Keys to the Ionexa API, in Settings (components/settings/api-keys.tsx, 2027-01-02).
+      "apiKeys",
       // What waits for a yes: its page, and the number beside Settings (2027-01-01).
       "waiting",
       // «Πρόβλημα;», and what was wrong with an answer (2027-01-01).

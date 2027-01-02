@@ -74,7 +74,7 @@ export async function createPaymentCheckout(params: {
             },
           }),
       success_url: params.successUrl || `${base}/pay/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: params.cancelUrl || `${base}/pay/cancel`,
+      cancel_url: params.cancelUrl || `${base}/pay/${params.product.id}?cancelled=1`,
       customer_email: params.customerEmail || undefined,
       metadata: {
         ionexa_user_id: params.account.user_id,

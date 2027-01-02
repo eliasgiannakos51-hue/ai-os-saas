@@ -1,28 +1,14 @@
-import { CheckCircle } from "lucide-react";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
+import { PayPage } from "@/components/payments/pay-page";
 
-/**
- * /pay/success — the customer lands here after a successful payment.
- * Static, no auth, no database. Just a confirmation.
- */
-export const metadata = { title: "Payment successful", robots: "noindex" };
+/** Where a customer lands when Stripe has taken the payment. It reads nothing and promises nothing: what was paid is in Stripe's own message and in the seller's Payments. */
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("shop"))("paid"), robots: { index: false, follow: false } };
+}
 
-export default function PaySuccessPage() {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md text-center">
-        <div className="rounded-card border border-divider bg-panel p-8">
-          <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-success/10">
-            <CheckCircle className="h-7 w-7 text-success" />
-          </div>
-          <h1 className="mb-2 text-xl font-semibold text-foreground">
-            Payment successful
-          </h1>
-          <p className="text-sm text-muted">
-            Thank you for your payment. You will receive a confirmation email from Stripe.
-          </p>
-        </div>
-        <p className="mt-4 text-xs text-muted">Powered by Ionexa Payments</p>
-      </div>
-    </div>
-  );
+export default async function PaidPage({ searchParams }: { searchParams: Promise<{ from?: string }> }) {
+  // Whoever comes back from Stripe's page for their subscription may have paid nothing there.
+  const t = await getTranslations("shop"), looked = (await searchParams).from === "subscription";
+  return <PayPage title={t(looked ? "looked" : "paid")} madeWith={t("madeWith")}><p className="mt-3 text-base leading-relaxed text-body">{t(looked ? "lookedWhy" : "paidWhy")}</p></PayPage>;
 }

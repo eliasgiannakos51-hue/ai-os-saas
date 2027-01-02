@@ -352,7 +352,7 @@ console.log("\n== 3. the ratchet, and what it is honestly on ==");
   // same mechanism.
   // 86 -> 87 ON 2026-11-12: agent-tool-executor.ts (1 new createAdminClient
   // call for payments tools naming the limitation in the tool function).
-  const CENSUS_CEILING = 87;
+  const CENSUS_CEILING = 86;
   const census = withReason.length + withoutReason.length;
   reportBaseline("COMMENT_LIMITATION_CENSUS", CENSUS_CEILING, census);
   ok(`at most ${CENSUS_CEILING} comment blocks carry a limitation phrase`,

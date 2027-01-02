@@ -116,6 +116,8 @@ const HANDLED = {
   "src/app/dashboard/layout.tsx": "the layout itself: suspended accounts (user_metadata.suspended) redirect to /suspended",
   // A running app (2026-12-19) sends anyone it is not for back to the
   // builder, which says why: the switch, the plan, or a plan not yet approved.
+  // A document that a team writes too (2027-01-02) is written on the team's page, where what two people type is put together.
+  "src/app/dashboard/documents/[id]/page.tsx": "the page itself: on to /dashboard/team?item= when the document's team writes it too",
   "src/app/dashboard/app-builder/[id]/page.tsx": "the page itself: back to /dashboard/app-builder when the switch, the plan or the approval is missing",
 };
 const UNREACHABLE = {

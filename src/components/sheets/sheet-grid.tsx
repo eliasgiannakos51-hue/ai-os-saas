@@ -28,7 +28,11 @@ function widthsOf(values: Record<string, CellValue>): number[] {
   return most.map((chars) => (chars === 0 ? COL_WIDTH : Math.max(72, Math.min(260, Math.round(chars * 7.4) + 20))));
 }
 
-export function SheetGrid({ name, values, headed, selection, onSelect, touched, comma, onClear, onType, onEdit, onUndo, onCopy, onPaste, onFill, gridRef }: {
+/** Somebody else who has this sheet open, and the cell that they are in (components/team/team-sheet.tsx). */
+export type OtherHere = { name: string; ref: string };
+const NOBODY: readonly OtherHere[] = [];
+
+export function SheetGrid({ name, values, headed, selection, onSelect, touched, others = NOBODY, comma, onClear, onType, onEdit, onUndo, onCopy, onPaste, onFill, gridRef }: {
   name: string;
   values: Record<string, CellValue>;
   headed: boolean;
@@ -36,6 +40,7 @@ export function SheetGrid({ name, values, headed, selection, onSelect, touched, 
   onSelect: (next: GridSelection) => void;
   /** The cells the last request changed, shown until something else is done. */
   touched: ReadonlySet<string>;
+  others?: readonly OtherHere[];
   comma: boolean;
   onClear: () => void;
   /** A character typed over a cell: it replaces what is there. */
@@ -101,6 +106,7 @@ export function SheetGrid({ name, values, headed, selection, onSelect, touched, 
     if (e.key.length === 1 && !control && !e.altKey) { e.preventDefault(); onType(e.key); }
   }
 
+  const theirs = useMemo(() => { const all = new Map<string, string>(); for (const o of others) all.set(o.ref, [all.get(o.ref), o.name].filter(Boolean).join(", ")); return all; }, [others]);
   const head = (row: number, kept: boolean) => (
     <div key={kept ? "kept" : row} className={kept ? "sticky z-20 flex bg-workspace" : "flex"} style={{ height: ROW_HEIGHT, width: across, ...(kept ? { top: ROW_HEIGHT } : {}) }}>
       <button type="button" tabIndex={-1} onClick={() => onSelect({ anchor: { row, col: 0 }, focus: { row, col: LAST.col } })} data-testid={kept ? undefined : "sheets-row-head"} className={`sticky start-0 z-10 shrink-0 sheet-line text-center text-[11px] leading-[28px] tabular-nums ${row >= range.top && row <= range.bottom ? "bg-panel-hover text-foreground" : "bg-panel text-muted"}`} style={{ width: ROW_HEADER_WIDTH }}>{row + 1}</button>
@@ -114,12 +120,13 @@ export function SheetGrid({ name, values, headed, selection, onSelect, touched, 
             data-testid={kept ? "sheets-kept-cell" : "sheets-cell"}
             data-cell={ref}
             data-touched={touched.has(ref) || undefined}
+            data-other={theirs.get(ref)}
             onPointerDown={(e) => { drag.current = e.pointerType === "mouse"; again.current = e.pointerType !== "mouse" && here && anchor === focus; onSelect(e.shiftKey ? { anchor, focus: { row, col } } : one({ row, col })); }}
             // On a phone a second touch of the chosen cell is what writes in it.
             onClick={() => { if (again.current) onEdit(); }}
             onPointerEnter={() => { if (drag.current) onSelect({ anchor, focus: { row, col } }); }}
             onDoubleClick={onEdit}
-            className={`shrink-0 truncate sheet-line px-2 text-[13px] leading-[28px] ${typeof v === "number" ? "text-end tabular-nums" : ""} ${wrong ? "text-warning" : "text-foreground"} ${headed && row === 0 ? "font-semibold" : ""} ${here ? "bg-foreground/15 ring-1 ring-inset ring-foreground" : inside ? "bg-foreground/15" : touched.has(ref) ? "bg-success/15" : ""}`}
+            className={`shrink-0 truncate sheet-line px-2 text-[13px] leading-[28px] ${typeof v === "number" ? "text-end tabular-nums" : ""} ${wrong ? "text-warning" : "text-foreground"} ${headed && row === 0 ? "font-semibold" : ""} ${here ? "bg-foreground/15 ring-1 ring-inset ring-foreground" : inside ? "bg-foreground/15" : touched.has(ref) ? "bg-success/15" : ""} ${theirs.has(ref) ? "outline outline-2 outline-dashed -outline-offset-2 outline-muted" : ""}`}
             style={{ width: w }}
           >
             {onScreen(v, comma, shown)}
@@ -156,6 +163,8 @@ export function SheetGrid({ name, values, headed, selection, onSelect, touched, 
             <button key={col} type="button" tabIndex={-1} onClick={() => onSelect({ anchor: { row: 0, col }, focus: { row: LAST.row, col } })} data-testid="sheets-column-head" className={`shrink-0 sheet-line text-center text-[11px] font-medium leading-[28px] ${col >= range.left && col <= range.right ? "bg-panel-hover text-foreground" : "text-muted"}`} style={{ width: w, height: ROW_HEIGHT }}>{columnName(col)}</button>
           ))}
         </div>
+        {/* Who is in which cell, over it; under it in the first row, where over it is the head. */}
+        {[...theirs].flatMap(([ref, who]) => { const c = cellFromName(ref); return c ? [<span key={ref} dir="auto" data-testid="sheets-other" className="pointer-events-none absolute z-[5] max-w-[10rem] truncate rounded-item bg-foreground px-1 text-[10px] leading-[14px] text-background" style={{ insetInlineStart: starts[c.col], top: c.row === 0 ? 2 * ROW_HEIGHT : (c.row + 1) * ROW_HEIGHT - 14 }}>{who}</span>] : []; })}
         {headed && first > 0 && head(0, true)}
         <div style={{ height: Math.max(0, (first - (headed && first > 0 ? 1 : 0)) * ROW_HEIGHT) }} />
         {rows.map((row) => head(row, false))}

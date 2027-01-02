@@ -333,6 +333,10 @@ try {
     check("the script to read, with what the person wrote told apart", (await page.locator('[data-testid="film-script"] [data-own="true"]').innerText()).includes("γιαγιά") && (await page.locator('[data-testid="film-script"] [data-own="false"]').count()) === 1 + 0, await page.locator('[data-testid="film-script"]').innerHTML().then((h) => h.slice(0, 500)));
     check("nothing is drawn before it is approved", calls.length === 0);
     await p.shot(`film-stage-script-${device.label}`);
+    await press("film-more");
+    const [paper] = await Promise.all([page.waitForEvent("download", { timeout: 30_000 }), press("film-script-pdf")]);
+    const bytes = readFileSync(await paper.path());
+    check("the script on paper: a real PDF, with its own name", bytes.subarray(0, 5).toString() === "%PDF-" && bytes.length > 3000 && /\.pdf$/.test(paper.suggestedFilename()), `${paper.suggestedFilename()} ${bytes.length}`);
     await press(button());
     await ready("Σχεδίασέ τους");
     await press(button());

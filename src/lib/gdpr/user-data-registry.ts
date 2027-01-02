@@ -349,6 +349,8 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   { table: "business_bookings", label: "business_bookings", scope: "user_content" },
   { table: "business_unanswered", label: "business_unanswered", scope: "user_content" },
   { table: "morning_notes", label: "morning_notes", scope: "account" },
+  // The account reads none of it (20270123000000_api_keys.sql), and what a key hashes to is nobody's to have: its name and its days.
+  { table: "api_keys", label: "api_keys", scope: "sensitive_redacted", redactColumns: ["hash"], serverExportColumns: ["id", "name", "starts", "created_at", "last_used_at", "revoked_at"] },
   { table: "reports", label: "reports", scope: "account" },
   { table: "content_refusals", label: "content_refusals", scope: "account" },
   // A helper of one's own for Chat (2027-01-01): every word of it was written by the person.
@@ -757,6 +759,11 @@ export const NON_PERSONAL_TABLES = [
   "team_items",
   "team_invite_links",
   "team_log",
+  // A document that a team writes together (20270121000000_team_write.sql): what each person's sitting changed in it, and who has it
+  // open at this moment. The words are in the document, exported with whoever has it, and its earlier forms with its versions;
+  // these say which of the team wrote them, and go with the account of either.
+  "team_edits",
+  "team_here",
   // V4 #26. Both carry a user_id and NEITHER is exported, which needs
   // saying rather than assuming.
   //

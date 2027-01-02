@@ -79,8 +79,8 @@ const MUTANTS = [
     // shipped it and forgot the row.
     name: 'a held tier grows a real route and stays hidden',
     file: CATALOG,
-    from: '    capability: "publicApi",\n    charges: false,',
-    to: '    capability: "publicApi",\n    charges: false,\n    routes: ["credits/balance"],',
+    from: '    capability: "privateMarketplace",\n    charges: false,',
+    to: '    capability: "privateMarketplace",\n    charges: false,\n    routes: ["credits/balance"],',
     expect: 'no held tier has a page or a route behind it already',
   },
   {

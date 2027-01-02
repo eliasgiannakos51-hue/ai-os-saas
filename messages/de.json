@@ -243,6 +243,7 @@
       "footage": "Videos und Ton",
       "translations": "Übersetzungen",
       "sheets": "Tabellen",
+      "canvases": "Whiteboards und Dashboards",
       "business": "Mein Geschäft",
       "usage": "Wohin die Credits gingen",
       "waiting": "Offene Freigaben",
@@ -7061,7 +7062,7 @@
       "saved": "Gespeichert.",
       "saveFailed": "Nicht gespeichert. Mit der nächsten Änderung wird es erneut versucht.",
       "hint": "Ziehen zum Verschieben, Shift+Klick für mehrere, Mausrad zum Zoomen. Mit zwei ausgewählten verbindet sie der Ketten-Knopf.",
-      "placeholderSelected": "Was soll sich an den {count} ausgewählten ändern?",
+      "placeholderSelected": "{count, plural, one {Was soll sich an dem ausgewählten ändern?} other {Was soll sich an den # ausgewählten ändern?}}",
       "placeholderEdit": "Was soll sich am Board ändern?",
       "placeholder": "Was soll ich zeichnen? z. B. «Ablauf für eine Rücksendung»",
       "toolbar": "Board-Werkzeuge",
@@ -7793,7 +7794,10 @@
           "a": "Eine Großmutter hält ihre Bäckerei eine letzte Nacht offen",
           "b": "Zwei Fremde verpassen denselben letzten Zug",
           "c": "Ein Leuchtturmwärter findet eine Flaschenpost"
-        }
+        },
+        "scriptPdf": "Drehbuch als PDF",
+        "scriptNote": "Kursiv: was Ionexa ergänzt hat.",
+        "scriptMadeWith": "Mit KI geschrieben, mit IONEXA"
       }
     },
     "speech": {
@@ -11725,7 +11729,7 @@
   },
   "receipt": {
     "title": "Beleg per Foto",
-    "why": "Liest, von wem, wann und wie viel. Nichts wird eingetragen, bevor du es siehst und „Eintragen“ drückst. Etwa {credits} Credits pro Foto.",
+    "why": "Liest, von wem, wann, wie viel, die Mehrwertsteuer und die Steuernummer. Nichts wird eingetragen, bevor du es siehst und „Eintragen“ drückst. Etwa {credits} Credits pro Foto.",
     "take": "Foto aufnehmen oder wählen",
     "reading": "Wird gelesen…",
     "look": "Prüfe, ob alles richtig gelesen wurde. Was nicht klar war, ist leer.",
@@ -11749,7 +11753,12 @@
     "notSaved": "Nicht eingetragen. Die Angaben sind noch da: Versuch es noch einmal.",
     "wrongAmount": "Schreib den Betrag, zum Beispiel 24,50.",
     "wrongDay": "Wähle den Tag, der auf dem Beleg steht.",
-    "wrongWhat": "Schreib, was es war."
+    "wrongWhat": "Schreib, was es war.",
+    "vat": "Mehrwertsteuer im Betrag",
+    "taxNumber": "Steuernummer des Ausstellers",
+    "taxNumberOdd": "Das ist keine gültige griechische Steuernummer: Eine Ziffer wurde falsch gelesen. Sieh noch einmal nach.",
+    "wrongVat": "Die Mehrwertsteuer ist kleiner als der Betrag. Schreib zum Beispiel 4,74 oder lass das Feld leer.",
+    "wrongTaxNumber": "Das sieht nicht nach einer Steuernummer aus. Korrigiere sie oder lass das Feld leer."
   },
   "answerBlocks": {
     "drawing": "Ich zeichne es…",
@@ -11899,7 +11908,9 @@
       "what": "Was es war",
       "category": "Kategorie",
       "amount": "Betrag (€)",
-      "note": "Die Kategorien wurden aus den Worten jedes Eintrags gelesen und müssen vielleicht korrigiert werden. Das sind keine Steuerunterlagen."
+      "note": "Die Kategorien wurden aus den Worten jedes Eintrags gelesen und müssen vielleicht korrigiert werden. Das sind keine Steuerunterlagen.",
+      "vat": "MwSt. (€)",
+      "taxNumber": "Steuernummer des Ausstellers"
     },
     "auto": {
       "sale": "Verkauf: {what}",
@@ -11926,7 +11937,11 @@
     "notSaved": "Die Kategorie wurde nicht geändert. Versuch es noch einmal.",
     "forAccountant": "Excel für die Steuerberatung",
     "tax": "Zu Steuern und Umsatzsteuer frag deine Steuerberatung.",
-    "cut": "Es sind zu viele Einträge, nicht alle passen. Die Summen sind unvollständig."
+    "cut": "Es sind zu viele Einträge, nicht alle passen. Die Summen sind unvollständig.",
+    "vatExpense": "Mehrwertsteuer auf den Belegen der Ausgaben",
+    "vatIncome": "Mehrwertsteuer auf den Belegen der Einnahmen",
+    "entryVat": "MwSt. {amount}",
+    "entryTaxNumber": "Steuernr. {number}"
   },
   "dashboardLive": {
     "columns": {
@@ -12087,7 +12102,7 @@
     },
     "accessWhy": {
       "admin": "Lädt ein und nimmt heraus, legt alles hinein und nimmt alles heraus.",
-      "member": "Sieht das Gemeinsame, kopiert es, kommentiert und legt Eigenes hinein.",
+      "member": "Sieht das Gemeinsame, kopiert es, kommentiert, schreibt, wo es erlaubt ist, und legt Eigenes hinein.",
       "viewer": "Sieht das Gemeinsame und sonst nichts."
     },
     "did": {
@@ -12098,20 +12113,23 @@
       "shared": "{who} hat hineingelegt: {about}",
       "unshared": "{who} hat herausgenommen: {about}",
       "copied": "{who} hat eine Kopie gemacht: {about}",
-      "kept": "{who} hat für das Team behalten: {about}"
+      "kept": "{who} hat für das Team behalten: {about}",
+      "lets": "{who} hat geändert, was das Team darf: {about}"
     },
     "kinds": {
       "document": "Dokument",
       "slides": "Präsentation",
       "sheet": "Blatt",
-      "dashboard": "Dashboard"
+      "whiteboard": "Whiteboard",
+      "dashboard": "Dashboard",
+      "project": "Projekt"
     },
     "title": "Was das Team gemeinsam hat",
     "why": "Hier ist nur, was jemand hineinlegt. Deine übrige Arbeit, deine Gespräche und dein Gedächtnis bleiben deine.",
     "ofOwner": "Team: {name}",
     "empty": "Es gibt noch nichts Gemeinsames.",
     "add": "Etwas von dir hineinlegen",
-    "addNone": "Du hast kein Dokument, keine Präsentation, kein Blatt und kein Dashboard, das nicht schon hier ist.",
+    "addNone": "Alles, was du hast, ist schon hier.",
     "close": "Schließen",
     "by": "Von: {name}",
     "mine": "Deins",
@@ -12151,6 +12169,22 @@
       "write": "Unternehmen eintragen",
       "uses": "Deine Werkzeuge nutzen das Unternehmen „{name}“, bis du ein eigenes einträgst.",
       "yours": "Du hast ein eigenes Unternehmen eingetragen, und deine Werkzeuge nutzen dieses."
+    },
+    "lets": {
+      "see": "Ansehen",
+      "comment": "Kommentieren",
+      "write": "Schreiben"
+    },
+    "letsOf": "Was das Team damit tun darf: {what}",
+    "write": "Darin schreiben",
+    "writeWhy": "Mehrere können gleichzeitig schreiben. Niemand überschreibt den anderen.",
+    "project": {
+      "goal": "Worum es geht",
+      "things": "Was darin ist",
+      "empty": "Es ist noch nichts darin.",
+      "unnamed": "Ohne Titel",
+      "notes": "Notizen",
+      "back": "Zurück zum Projekt"
     }
   },
   "goalDates": {
@@ -12308,5 +12342,72 @@
     "failed": "Hier ging es nicht weiter. Was gelesen wurde, bleibt; drücke „Weiter“.",
     "pages": "{count, plural, one {# Seite} other {# Seiten}}",
     "unclear": "{count, plural, one {An # Stelle war es nicht zu erkennen, und es wurde nicht geraten: Sie ist mit […] markiert.} other {An # Stellen war es nicht zu erkennen, und es wurde nicht geraten: Sie sind mit […] markiert.}}"
+  },
+  "teamWrite": {
+    "back": "Kommentare und Ansicht",
+    "of": "Gehört: {name}",
+    "here": "Gerade hier: {names}",
+    "alone": "Gerade schreibst nur du.",
+    "saved": "Alles gespeichert",
+    "writing": "Wird gespeichert…",
+    "away": "Keine Verbindung. Schreib weiter: Es bleibt hier und kommt hinein, sobald sie wieder da ist.",
+    "closed": "Du kannst hier nicht mehr schreiben. Was schon gesendet war, ist drin.",
+    "gone": "Es ist nicht mehr im gemeinsamen Bereich.",
+    "who": "Wer hat was geändert",
+    "whoNone": "Noch hat sich nichts geändert.",
+    "whoFailed": "Das wurde nicht geladen. Schließ es und öffne es noch einmal.",
+    "you": "Du",
+    "somebody": "Jemand",
+    "more": "{count, plural, one {Noch # Änderung} other {Noch # Änderungen}}",
+    "putBack": "Wie vorher",
+    "putBackWhy": "Alles wird wieder, wie es vor diesen Änderungen war. Auch was alle danach geschrieben haben, verschwindet. Es bleibt in der Liste und lässt sich zurückholen.",
+    "putBackYes": "Ja, zurück",
+    "putBackDone": "Es ist wieder wie vorher.",
+    "putBackFailed": "Das hat nicht geklappt. Versuch es noch einmal.",
+    "leave": "Lass es",
+    "onSlide": "Mit dir auf Folie {n}: {names}"
+  },
+  "apiKeys": {
+    "title": "Ionexa in deinem eigenen Programm",
+    "why": "Mit einem Schlüssel fragt ein Programm oder eine Website von dir Ionexa und bekommt eine Antwort. Es wird wie eine Nachricht im Chat berechnet. Deine Unterhaltungen und Dateien sind nie dabei.",
+    "name": "Wofür ist er? Zum Beispiel mein Laden",
+    "make": "Schlüssel erstellen",
+    "once": "Das ist der Schlüssel. Bewahre ihn jetzt sicher auf: Du siehst ihn nicht noch einmal.",
+    "copy": "Schlüssel kopieren",
+    "kept": "Ich habe ihn gesichert",
+    "used": "Zuletzt benutzt: {date}",
+    "unused": "Noch nicht benutzt",
+    "stop": "Widerrufen",
+    "stopOne": "Schlüssel „{name}“ widerrufen",
+    "stopAsk": "Was ihn benutzt, funktioniert dann nicht mehr.",
+    "keep": "Behalten",
+    "full": "Du hast zehn Schlüssel, mehr gehen nicht. Widerrufe einen, den du nicht mehr brauchst.",
+    "notReady": "Noch nicht bereit: In der Datenbank fehlt ein Schritt.",
+    "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
+    "how": "So wird er benutzt",
+    "copyExample": "Beispiel kopieren",
+    "exampleAsk": "Wann öffnet ihr am Samstag?",
+    "howBusiness": "Mit \"business\": true antwortet es mit dem, was du in Mein Geschäft geschrieben hast. Wer fragt, kann es lesen; lass es weg, wenn das nicht sein soll.",
+    "howMore": "\"messages\" statt \"question\" schickt ein ganzes Gespräch, \"instructions\" sagt, wie geantwortet wird, und \"web\": true sucht im Internet.",
+    "howLimits": "Bis zu 120 Fragen pro Stunde und 1.000 am Tag. /api/v1/account sagt, wie viele Credits übrig sind.",
+    "howSafe": "Der Schlüssel bleibt auf deinem Server. Setze ihn nie in eine Seite oder in eine App, die andere herunterladen."
+  },
+  "shop": {
+    "online": "Online kaufen",
+    "buy": "Kaufen",
+    "buyOne": "Kaufen: {name}",
+    "pay": "{price} bezahlen",
+    "aMonth": "im Monat",
+    "aYear": "im Jahr",
+    "stripe": "Du bezahlst auf der Seite von Stripe. Deine Kartendaten laufen nicht über uns.",
+    "cancelled": "Es wurde nichts bezahlt. Du kannst es jederzeit noch einmal versuchen.",
+    "problem": "Die Bezahlseite ging nicht auf. Versuch es gleich noch einmal.",
+    "gone": "Das wird nicht mehr verkauft",
+    "goneWhy": "Was du suchst, ist nicht verfügbar. Frag im Laden nach.",
+    "paid": "Die Zahlung ist erfolgt",
+    "paidWhy": "Danke. Du kannst diese Seite schließen.",
+    "looked": "Alles erledigt",
+    "lookedWhy": "Du kannst diese Seite schließen.",
+    "madeWith": "Erstellt mit Ionexa"
   }
 }

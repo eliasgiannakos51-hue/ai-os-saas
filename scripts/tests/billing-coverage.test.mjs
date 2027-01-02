@@ -234,6 +234,9 @@ const ROUTED = {
   "src/lib/telegram/answer.ts": {
     note: "An answer in Telegram (2027-01-01): one chat call, reached only through api/telegram/webhook. A short message is one of the month's free Chat messages; any other reserves on the chatMessage estimate before the model and settles as chat_message on what was used (lib/billing/charged-step.ts).",
   },
+  "src/lib/api/answer.ts": {
+    note: "An answer to a program (2027-01-02, docs/QUEUE.md PAR-28): one chat call, reached only through POST api/v1/ask with a key. The route's chargedStep runs it: reserved on the chatMessage estimate before the model and settled as api_ask on what was used; its usage goes into the step's own CostAccumulator.",
+  },
   "src/lib/safety/content-check.ts": {
     note: "Whether a picture, a video, a film, a presenter or a recording may be made (2027-01-01, docs/QUEUE.md CM43.1): one forced-tool judge call of at most 200 tokens on the smallest model, before the hold. It is never charged, whether the answer is yes or no: the owner asked that a refusal costs nothing, and a charge for being asked would be a charge for nothing. What bounds it is what bounds the nine routes that call it: each has the account's own rate limit or breaker, and a plan, in front of it.",
   },

@@ -30,7 +30,9 @@ import {
 import { DOCUMENT_MODEL } from "@/lib/documents/writer-prompt";
 import { rewriteBlock, rewriteDocument, rewriteSection } from "@/lib/documents/write-call";
 import { isFeatureOn } from "@/lib/flags/flags";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { keepVersion } from "@/lib/work/versions";
+import { commonDocument, putAround } from "@/lib/team/together-store";
 import { writerGate } from "@/lib/documents/writer-access";
 import { workSignal } from "@/lib/work/stop";
 
@@ -199,6 +201,13 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       metadata: { documentId: params.id, block: box, blocksBefore: stored.length, blocks: next.length, locale },
     });
     await keepVersion(supabase, { userId: user.id, tool: "document", itemId: params.id, title, content, note: instruction });
+    // Their team writes it too (docs/QUEUE.md CO51.1): whatever it became while the model was writing stays, and this goes in around it.
+    const common = await commonDocument(createAdminClient, user, params.id);
+    if (common) {
+      const put = await putAround(createAdminClient(), { item: common, user, was: typeof content.html === "string" ? content.html : "", made: blocksToHtml(next), title: nextTitle });
+      if (!put) return NextResponse.json({ ok: false, code: "not_saved", creditsCharged: settlement.creditsCharged }, { status: 500 });
+      return NextResponse.json({ ok: true, id: params.id, title: put.title, blocks: htmlToBlocks(put.html), html: put.html, locale, creditsCharged: settlement.creditsCharged });
+    }
     const { error: saveError } = await supabase
       .from("user_documents")
       .update({ title: nextTitle, content: { ...content, html: blocksToHtml(next), locale }, updated_at: new Date().toISOString() })

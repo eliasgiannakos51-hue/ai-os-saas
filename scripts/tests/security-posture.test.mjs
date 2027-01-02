@@ -215,6 +215,11 @@ const ADMIN_ONLY_TABLES = new Set([
   "team_invite_links",
   "team_log",
   "team_comments",
+  // 20270121000000_team_write.sql: who changed what, and who is on the page now (src/lib/team/together-store.ts).
+  "team_edits",
+  "team_here",
+  // Keys to the Ionexa API (20270123000000_api_keys.sql): what each hashes to. Its person is given the name and the days by src/lib/api/keys-store.ts.
+  "api_keys",
   // Who asked for what is not made (2027-01-01): read by the server for the owner's list, and by no account.
   "content_refusals",
   "telegram_seen",
@@ -651,6 +656,10 @@ const NO_SESSION_BY_DESIGN = {
     "row already final, so a replayed answer cannot turn 'refused' into 'done'. " +
     "Rate-limited to 2400/hour per device.",
   "src/app/api/webhooks/stripe/route.ts": "authenticated by Stripe signature, not a cookie",
+  "src/app/api/v1/ask/route.ts":
+    "a program of somebody's own, with no cookie: identity is the key in the Authorization header, thirty-two random bytes whose SHA-256 is looked up by callerOf() (lib/api/keys-store.ts) before the body is read. Each request asks again whether the key was taken back, the account suspended, the switch open and the plan one that has the API. Sixty a minute for a key, and the answer is a charged step with its own hour and day.",
+  "src/app/api/v1/account/route.ts":
+    "the same key, looked up by the same callerOf(). It says the plan and the credits that are left, and nobody's name or address.",
   "src/app/api/telegram/webhook/route.ts":
     "Telegram calls it, with no cookie: identity is the secret it repeats with every message, made from the key and the bot's token and compared in constant time by fromTelegram() (lib/telegram/bot-api.ts) before the body is read; the account is the one whose owner connected that chat.",
   "src/app/api/webhooks/footage/route.ts":

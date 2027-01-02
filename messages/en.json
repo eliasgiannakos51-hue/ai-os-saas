@@ -243,6 +243,7 @@
       "footage": "Videos and sound",
       "translations": "Translations",
       "sheets": "Sheets",
+      "canvases": "Whiteboards and dashboards",
       "business": "My business",
       "usage": "Where the credits went",
       "waiting": "Approvals waiting",
@@ -7061,7 +7062,7 @@
       "saved": "Saved.",
       "saveFailed": "Not saved. It will try again with the next change.",
       "hint": "Drag to move, Shift+click for several, wheel to zoom. With two selected, the link button joins them.",
-      "placeholderSelected": "What should change in the {count} selected?",
+      "placeholderSelected": "{count, plural, one {What should change in the one you selected?} other {What should change in the # you selected?}}",
       "placeholderEdit": "What should change on the board?",
       "placeholder": "What should I draw? e.g. «a flow for a product return»",
       "toolbar": "Board tools",
@@ -7793,7 +7794,10 @@
           "a": "A grandmother keeps her bakery open one last night",
           "b": "Two strangers miss the same last train",
           "c": "A lighthouse keeper finds a letter in a bottle"
-        }
+        },
+        "scriptPdf": "Script as a PDF",
+        "scriptNote": "In italics: what Ionexa added.",
+        "scriptMadeWith": "Written with AI, with IONEXA"
       }
     },
     "speech": {
@@ -11672,7 +11676,7 @@
   },
   "receipt": {
     "title": "A receipt by photograph",
-    "why": "It reads who it is from, when and how much. Nothing is written before you see it and press “Write it”. About {credits} credits a photograph.",
+    "why": "It reads who it is from, when, how much, the VAT and the tax number. Nothing is written before you see it and press “Write it”. About {credits} credits a photograph.",
     "take": "Take or choose a photograph",
     "reading": "Reading it…",
     "look": "See whether it read them right. What was not clear was left empty.",
@@ -11696,7 +11700,12 @@
     "notSaved": "It was not written. The details are still here: try again.",
     "wrongAmount": "Write the amount, for example 24.50.",
     "wrongDay": "Choose the day that the receipt says.",
-    "wrongWhat": "Write what it was."
+    "wrongWhat": "Write what it was.",
+    "vat": "VAT inside the amount",
+    "taxNumber": "Tax number of whoever issued it",
+    "taxNumberOdd": "This is not a valid Greek tax number: one digit was read wrong. Look again.",
+    "wrongVat": "The VAT is less than the amount. Write for example 4.74, or leave it empty.",
+    "wrongTaxNumber": "That does not look like a tax number. Correct it, or leave it empty."
   },
   "answerBlocks": {
     "drawing": "Drawing it…",
@@ -11846,7 +11855,9 @@
       "what": "What it was",
       "category": "Category",
       "amount": "Amount (€)",
-      "note": "The categories were read from the words of each entry and may need correcting. These are not tax records."
+      "note": "The categories were read from the words of each entry and may need correcting. These are not tax records.",
+      "vat": "VAT (€)",
+      "taxNumber": "Issuer’s tax number"
     },
     "auto": {
       "sale": "Sale: {what}",
@@ -11873,7 +11884,11 @@
     "notSaved": "The category was not changed. Try again.",
     "forAccountant": "Excel for the accountant",
     "tax": "For taxes and VAT, ask your accountant.",
-    "cut": "There are too many entries to fit them all. The totals are incomplete."
+    "cut": "There are too many entries to fit them all. The totals are incomplete.",
+    "vatExpense": "VAT that the expense receipts say",
+    "vatIncome": "VAT that the income receipts say",
+    "entryVat": "VAT {amount}",
+    "entryTaxNumber": "Tax no. {number}"
   },
   "dashboardLive": {
     "columns": {
@@ -12034,7 +12049,7 @@
     },
     "accessWhy": {
       "admin": "Asks people in and takes them off, puts in and takes out anything.",
-      "member": "Sees what is in common, copies it, comments and puts in their own.",
+      "member": "Sees what is in common, copies it, comments, writes where that is allowed and puts in their own.",
       "viewer": "Sees what is in common and nothing else."
     },
     "did": {
@@ -12045,20 +12060,23 @@
       "shared": "{who} put in: {about}",
       "unshared": "{who} took out: {about}",
       "copied": "{who} made a copy: {about}",
-      "kept": "{who} kept for the team: {about}"
+      "kept": "{who} kept for the team: {about}",
+      "lets": "{who} changed what the team may do with: {about}"
     },
     "kinds": {
       "document": "Document",
       "slides": "Presentation",
       "sheet": "Sheet",
-      "dashboard": "Dashboard"
+      "whiteboard": "Whiteboard",
+      "dashboard": "Dashboard",
+      "project": "Project"
     },
     "title": "What the team has in common",
     "why": "Only what somebody puts here is here. The rest of your work, your talks and your memory stay yours.",
     "ofOwner": "Team: {name}",
     "empty": "There is nothing in common yet.",
     "add": "Put in something of yours",
-    "addNone": "You have no document, presentation, sheet or dashboard that is not here already.",
+    "addNone": "Everything you have is here already.",
     "close": "Close",
     "by": "From: {name}",
     "mine": "Yours",
@@ -12098,6 +12116,22 @@
       "write": "Write your business",
       "uses": "Your tools use the business “{name}” until you write one of your own.",
       "yours": "You have written a business of your own, and your tools use that one."
+    },
+    "lets": {
+      "see": "They see it",
+      "comment": "They comment",
+      "write": "They write"
+    },
+    "letsOf": "What the team may do with it: {what}",
+    "write": "Write in it",
+    "writeWhy": "Several of you can write at the same time. Nobody writes over anybody.",
+    "project": {
+      "goal": "What it is for",
+      "things": "What is in it",
+      "empty": "There is nothing in it yet.",
+      "unnamed": "No title",
+      "notes": "Notes",
+      "back": "Back to the project"
     }
   },
   "goalDates": {
@@ -12255,5 +12289,72 @@
     "failed": "It stopped here. What was read is kept; press “Go on”.",
     "pages": "{count, plural, one {# page} other {# pages}}",
     "unclear": "{count, plural, one {In # place it could not be made out, and it was not guessed: it is marked […].} other {In # places it could not be made out, and it was not guessed: they are marked […].}}"
+  },
+  "teamWrite": {
+    "back": "Comments and view",
+    "of": "Belongs to: {name}",
+    "here": "Here now: {names}",
+    "alone": "You are the only one writing now.",
+    "saved": "Everything is written",
+    "writing": "Writing…",
+    "away": "There is no connection. Keep writing: it stays here and goes in as soon as it is back.",
+    "closed": "You can no longer write here. Whatever had been sent is in it.",
+    "gone": "It is not in the space any more.",
+    "who": "Who changed what",
+    "whoNone": "Nothing has changed yet.",
+    "whoFailed": "It was not read. Close it and open it again.",
+    "you": "You",
+    "somebody": "Somebody",
+    "more": "{count, plural, one {# more change} other {# more changes}}",
+    "putBack": "As before",
+    "putBackWhy": "All of it goes back to what it was before these changes. What everybody wrote after them goes too. It stays in the list and can be brought back.",
+    "putBackYes": "Yes, go back",
+    "putBackDone": "It is as it was before.",
+    "putBackFailed": "It did not go back. Try again.",
+    "leave": "Leave it",
+    "onSlide": "On slide {n} with you: {names}"
+  },
+  "apiKeys": {
+    "title": "Ionexa in your own program",
+    "why": "With a key, a program or a site of yours asks Ionexa and gets an answer. It is charged like a message in Chat. Your conversations and your files are never in it.",
+    "name": "What is it for? For example, the shop",
+    "make": "Make a key",
+    "once": "This is the key. Keep it somewhere safe now: you will not see it again.",
+    "copy": "Copy the key",
+    "kept": "I kept it",
+    "used": "Last used {date}",
+    "unused": "Not used yet",
+    "stop": "Stop it",
+    "stopOne": "Stop the key «{name}»",
+    "stopAsk": "Whatever uses it will stop working.",
+    "keep": "Leave it",
+    "full": "You have ten keys, which is the most. Stop one that you no longer need.",
+    "notReady": "It is not ready yet: a step in the database is missing.",
+    "failed": "That didn't work. Try again.",
+    "how": "How it is used",
+    "copyExample": "Copy the example",
+    "exampleAsk": "What time do you open on Saturday?",
+    "howBusiness": "\"business\": true lets it answer with what you wrote in My business. Whoever asks can read it, so leave it out if they should not.",
+    "howMore": "\"messages\" in place of \"question\" carries a whole conversation, \"instructions\" says how to answer, and \"web\": true looks on the internet.",
+    "howLimits": "Up to 120 questions an hour and 1,000 a day. /api/v1/account says how many credits are left.",
+    "howSafe": "The key stays on your server. Never put it in a page or in an app that others download."
+  },
+  "shop": {
+    "online": "Buy online",
+    "buy": "Buy",
+    "buyOne": "Buy: {name}",
+    "pay": "Pay {price}",
+    "aMonth": "a month",
+    "aYear": "a year",
+    "stripe": "You pay on Stripe's page. Your card details do not pass through us.",
+    "cancelled": "Nothing was paid. You can try again whenever you want.",
+    "problem": "The payment page did not open. Try again in a little while.",
+    "gone": "This is no longer sold",
+    "goneWhy": "What you are looking for is not available. Ask the shop.",
+    "paid": "Your payment went through",
+    "paidWhy": "Thank you. You can close this page.",
+    "looked": "All done",
+    "lookedWhy": "You can close this page.",
+    "madeWith": "Made with Ionexa"
   }
 }

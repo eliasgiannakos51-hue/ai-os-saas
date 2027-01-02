@@ -212,6 +212,16 @@ const askedNothing = routes.filter((f) => {
 // is built before this object exists and never reads it.
 // ---------------------------------------------------------------------
 const OUTSIDE_EVERY_POPULATION = {
+  "src/app/api/v1/ask/route.ts": {
+    has: [],
+    why:
+      "the same program's question, with the same key: callerOf() in lib/api/keys-store.ts says whose it is before the body is read, and refuses a key that was taken back, an account that is suspended and a plan without the API. It names nobody's row and inserts none. What it spends is one chargedStep() from lib/billing/charged-step.ts, which holds the credits before the model and settles them after it, with mayAsk() of lib/api/limits.ts as its limit; neither detector follows an import, so both read as absent here.",
+  },
+  "src/app/api/v1/account/route.ts": {
+    has: [],
+    why:
+      "a program of somebody's own asks it, with a key and no browser, so no screen in src does. Identity is callerOf() in lib/api/keys-store.ts, which the identity detector cannot see from this file: the key's SHA-256 finds its row, and the account of that row is the only one read. It names no id, writes nothing, and the key's own checkRateLimit with scope \"api_key\", sixty a minute, is asked inside callerOf().",
+  },
   "src/app/api/telegram/webhook/route.ts": {
     has: ["bound:rate_limit"],
     why:

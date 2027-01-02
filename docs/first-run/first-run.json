@@ -1,6 +1,6 @@
 {
-  "total": 9777,
-  "onPath": 709,
+  "total": 9868,
+  "onPath": 710,
   "thresholds": {
     "sentenceWords": 12,
     "readDepth": 1
@@ -16,7 +16,7 @@
       "n": 2,
       "title": "The labels — skim these",
       "note": "On the same screens, shorter than a sentence. Buttons, headings, menu items. A wrong one is usually obvious; you are looking for the one that means something else in your language.",
-      "count": 406
+      "count": 407
     },
     {
       "n": 3,
@@ -2090,6 +2090,12 @@
         },
         {
           "key": "sidebar.items.campaigns",
+          "depth": 1,
+          "tier": 2,
+          "file": "src/components/dashboard/sidebar.tsx"
+        },
+        {
+          "key": "sidebar.items.canvases",
           "depth": 1,
           "tier": 2,
           "file": "src/components/dashboard/sidebar.tsx"

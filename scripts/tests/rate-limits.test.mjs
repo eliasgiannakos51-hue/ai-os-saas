@@ -185,6 +185,8 @@ console.log("== 5. every endpoint a stranger can reach has a limit ==");
     return (
       !/auth\.getUser\(\)|requireUser|getAuthedUser|requireAuth/.test(s) &&
       !/checkCronAuth/.test(s) &&
+      // A key to the Ionexa API, which is counted where it is asked (the check under this one).
+      !/callerOf\(request\)/.test(s) &&
       !/constructEvent|x-telegram-bot-api-secret|STRIPE_WEBHOOK_SECRET/.test(s)
     );
   };
@@ -200,6 +202,8 @@ console.log("== 5. every endpoint a stranger can reach has a limit ==");
     .map((f) => f.replace(`${API}/`, "").replace("/route.ts", ""));
   check("no unauthenticated endpoint is unlimited", open.length === 0,
     `unlimited and reachable by anyone: ${open.join(", ")}`);
+  const caller = /export async function callerOf[\s\S]*$/.exec(read("src/lib/api/keys-store.ts"))?.[0] ?? "";
+  check("a key is counted by the minute, and an address that sends wrong ones too", /checkRateLimit\(\{ scope: "api_key"/.test(caller) && /countRateLimitHits\(/.test(caller) && /recordRateLimitHit\(/.test(caller));
 }
 
 console.log("== 6. which routes can reach a provider call, and what bounds them ==");

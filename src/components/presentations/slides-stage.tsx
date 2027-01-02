@@ -33,6 +33,7 @@ export function SlidesStage({
   sourceText,
   wide,
   busy,
+  own = true,
 }: {
   deck: Deck;
   at: number;
@@ -48,6 +49,8 @@ export function SlidesStage({
   wide: boolean;
   /** A change by words is under way: nothing is changed by hand under it. */
   busy: boolean;
+  /** False for a presentation that somebody else has (components/team/team-slides.tsx): the file its chart is drawn from is not theirs to open. */
+  own?: boolean;
 }) {
   const t = useTranslations("presentations");
   const strip = useRef<HTMLOListElement>(null);
@@ -156,19 +159,19 @@ export function SlidesStage({
               onWrite={busy ? undefined : (patch) => onChange(writeOn(deck, at, patch))}
             />
           </div>
-          {slide.chart && (
+          {slide.chart && own && (
             <Link href={`/dashboard/data-analysis?id=${encodeURIComponent(slide.chart.source.dataId)}`} className="inline-flex min-h-[44px] items-center self-start text-xs text-muted underline underline-offset-2 hover:text-foreground">
               {t("chart.openFile")}
             </Link>
           )}
 
-          <NotesField key={`n${at}`} value={slide.notes} label={t("result.notes")} hint={t("stage.notesHint")} disabled={busy} onDone={(notes) => onChange(writeOn(deck, at, { notes }))} />
+          <NotesField value={slide.notes} label={t("result.notes")} hint={t("stage.notesHint")} disabled={busy} onDone={(notes) => onChange(writeOn(deck, at, { notes }))} />
 
           {/* THE SAME WORDS, IN FIELDS, on a phone: on a slide 350 pixels
               wide the points are 7 pixels tall, too small to press or type in. */}
           <details className="rounded-card bg-panel px-4 lg:hidden" data-testid="slide-fields">
             <summary className="flex min-h-[44px] cursor-pointer items-center text-sm text-foreground">{t("stage.words")}</summary>
-            <SlideFields key={`${at}-${slide.title}-${slide.bullets.join("|")}`} slide={slide} disabled={busy} onDone={(patch) => onChange(writeOn(deck, at, patch))} />
+            <SlideFields slide={slide} disabled={busy} onDone={(patch) => onChange(writeOn(deck, at, patch))} />
           </details>
         </div>
       )}
@@ -177,12 +180,14 @@ export function SlidesStage({
 }
 
 function NotesField({ value, label, hint, disabled, onDone }: { value: string; label: string; hint: string; disabled: boolean; onDone: (v: string) => void }) {
-  const [text, setText] = useState(value);
-  useEffect(() => setText(value), [value]);
+  const [text, setText] = useState(value), box = useRef<HTMLTextAreaElement>(null);
+  // Never under the hand of whoever is writing in it: another may have written in the same notes.
+  useEffect(() => { if (document.activeElement !== box.current) setText(value); }, [value]);
   return (
     <label className="flex flex-col gap-1 rounded-card border border-border bg-panel px-3.5 py-3">
       <span className="text-xs text-muted">{label}</span>
       <textarea
+        ref={box}
         value={text}
         disabled={disabled}
         rows={2}
@@ -201,9 +206,11 @@ function SlideFields({ slide, disabled, onDone }: { slide: Slide; disabled: bool
   const tStage = useTranslations("presentations.stage");
   const [title, setTitle] = useState(slide.title);
   const [points, setPoints] = useState(slide.bullets.join("\n"));
+  const all = useRef<HTMLDivElement>(null), stored = slide.bullets.join("\n");
+  useEffect(() => { if (!all.current?.contains(document.activeElement)) { setTitle(slide.title); setPoints(stored); } }, [slide.title, stored]);
   const box = "w-full rounded-item bg-background px-3 py-2 text-foreground outline-none focus-visible:ring-2 focus-visible:ring-foreground/40";
   return (
-    <div className="flex flex-col gap-3 pb-4">
+    <div ref={all} className="flex flex-col gap-3 pb-4">
       <label className="flex flex-col gap-1 text-xs text-muted">
         {tStage("titleWords")}
         <input value={title} disabled={disabled} maxLength={MAX_TITLE_CHARS} data-testid="slide-field-title" onChange={(e) => setTitle(e.target.value)} onBlur={() => title !== slide.title && onDone({ title })} className={`${box} min-h-[44px]`} />

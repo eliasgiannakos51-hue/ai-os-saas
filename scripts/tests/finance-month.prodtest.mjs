@@ -22,7 +22,7 @@ const noon = (back, day) => { const d = new Date(); return new Date(d.getFullYea
 // The first of the month, so that the walk is the same on any day of it.
 const line = (n, description, type, amount, back = 0) => ({ id: id(n), user_id: ME, description, type, amount, occurred_at: noon(back, 1), created_at: noon(back, 1), updated_at: noon(back, 1), counterparty: null, import_id: null, category: null, source_ref: null });
 const fresh = () => ({
-  finance_entries: [line(11, "Πώληση τούρτας", "income", 1250.5), line(12, "Ενοίκιο μαγαζιού", "expense", 600), line(13, "ΔΕΗ", "expense", 142.3), line(14, "Αγορά από Νίκο", "expense", 80), line(15, "αγορά από νίκο", "expense", 20), line(21, "Ενοίκιο μαγαζιού", "expense", 600, 1), line(22, "ΔΕΗ", "expense", 90, 1), line(23, "Πώληση", "income", 900, 1)],
+  finance_entries: [line(11, "Πώληση τούρτας", "income", 1250.5), line(12, "Ενοίκιο μαγαζιού", "expense", 600), { ...line(13, "ΔΕΗ", "expense", 142.3), vat: 8.05, tax_number: "090000045" }, line(14, "Αγορά από Νίκο", "expense", 80), line(15, "αγορά από νίκο", "expense", 20), line(21, "Ενοίκιο μαγαζιού", "expense", 600, 1), line(22, "ΔΕΗ", "expense", 90, 1), line(23, "Πώληση", "income", 900, 1)],
   payments_products: [{ id: id(90), user_id: ME, name: "Σεμινάριο ζαχαροπλαστικής", price_cents: 4000, currency: "eur" }], payments_transactions: [],
 });
 const store = fresh();
@@ -45,6 +45,7 @@ try {
     const changes = euro(await page.getByTestId("month-changes").innerText());
     check("what changed since the month before, in words", changes.includes(`${T.names.sales}: 350,50 € περισσότερα`) && changes.includes(`${T.names.utilities}: 52,30 € περισσότερα`) && !changes.includes(T.names.rent), changes);
     check("taxes are the accountant's", (await card.innerText()).includes(T.tax));
+    check("the VAT that the receipts say, added, and no word on what is owed", euro(await text("month-vat-expense")).replace(/\s+/g, " ").trim() === `${T.vatExpense} 8,05 €` && (await page.getByTestId("month-vat-income").count()) === 0, await text("month-vat-expense"));
     await card.evaluate((e) => e.scrollIntoView({ block: "start" }));
     await p.shot(`finance-month-${tag}`);
     check("as wide as the screen, and as big as a finger", (await p.sideways()) <= 0 && (await page.getByTestId("month-previous").boundingBox()).height >= 44 && (await page.getByTestId("month-excel").boundingBox()).height >= 44);
@@ -55,6 +56,7 @@ try {
     await nikos.selectOption("goods");
     await until(() => store.finance_entries[3].category === "goods", 8_000);
     check("written on that entry, and the same words follow it with nothing written on them", store.finance_entries[3].category === "goods" && Boolean(await until(async () => (await shares()).includes("goods") && !(await shares()).includes("other"), 8_000)) && store.finance_entries[4].category === null, await shares());
+    check("a receipt's entry says its VAT and who issued it", euro((await page.getByTestId("month-entry").allInnerTexts()).join("\n")).includes("ΦΠΑ 8,05 € · ΑΦΜ 090000045"));
     await nikos.scrollIntoViewIfNeeded();
     await p.shot(`finance-month-entries-${tag}`);
     check("still as wide as the screen", (await p.sideways()) <= 0);
@@ -63,7 +65,7 @@ try {
     const href = await page.getByTestId("month-excel").getAttribute("href"), got = await page.context().request.get(`${origin}${href}`), at = join(mkdtempSync(join(tmpdir(), "month-")), "m.xlsx");
     writeFileSync(at, await got.body());
     const read = JSON.parse(execFileSync("python3", ["-I", "-c", "import json,sys,zipfile,re\nz=zipfile.ZipFile(sys.argv[1])\nx=lambda n:z.read(n).decode()\nprint(json.dumps([x('xl/workbook.xml'),x('xl/worksheets/sheet1.xml'),x('xl/worksheets/sheet2.xml'),''.join(x(n) for n in z.namelist() if 'sharedStrings' in n)]))", at], { encoding: "utf8" }));
-    check("an Excel file of this month: a summary of formulas, already worked out, and every entry", got.status() === 200 && /\.xlsx/.test(got.headers()["content-disposition"]) && read[0].includes(T.file.summary) && read[0].includes(T.file.entries) && read[1].includes("SUMIFS(") && read[1].includes("1250.5") && read[1].includes("408.2") && (read[2] + read[3]).includes("Ενοίκιο μαγαζιού"), [got.status(), read[1].slice(900, 1900)]);
+    check("an Excel file of this month: a summary of formulas, already worked out, and every entry", got.status() === 200 && /\.xlsx/.test(got.headers()["content-disposition"]) && read[0].includes(T.file.summary) && read[0].includes(T.file.entries) && read[1].includes("SUMIFS(") && read[1].includes("1250.5") && read[1].includes("408.2") && (read[2] + read[3]).includes("Ενοίκιο μαγαζιού") && (read[2] + read[3]).includes("090000045") && read[2].includes("8.05"), [got.status(), read[1].slice(900, 1900)]);
 
     console.log(`\n== ${tag}: another month ==`);
     check("no month after this one", await page.getByTestId("month-next").isDisabled());

@@ -4,7 +4,7 @@ import { detectDelimiter, stripBom } from "@/lib/data-analysis/csv";
 import { evaluateBook, type CellValue, type SheetData } from "@/lib/sheets/engine";
 import { parseRef, refOf } from "@/lib/sheets/refs";
 import { readDelimited, readsOf, shiftFormula, typed } from "@/lib/sheets/move";
-import { MAX_CELLS_PER_BOOK, MAX_CELL_CHARS } from "@/lib/sheets/saved";
+import { MAX_CELLS_PER_BOOK, MAX_SHEET_CELL_CHARS } from "@/lib/sheets/saved";
 
 /**
  * AN EXCEL FILE OR A CSV, OPENED AS A WORKBOOK: every sheet, with its formulas alive
@@ -51,8 +51,8 @@ export function openXlsx(bytes: Buffer): Opened {
       }
       // What Excel writes before a function it added later: it is read without it.
       formula = formula.replace(/\b_xlfn\.(?:_xlws\.)?/g, "");
-      if (formula && formula.length < MAX_CELL_CHARS) { data[ref] = `=${formula}`; came[ref] = value.v; }
-      else if (value.text !== "") data[ref] = value.text.slice(0, MAX_CELL_CHARS);
+      if (formula && formula.length < MAX_SHEET_CELL_CHARS) { data[ref] = `=${formula}`; came[ref] = value.v; }
+      else if (value.text !== "") data[ref] = value.text.slice(0, MAX_SHEET_CELL_CHARS);
       else continue;
       left--;
     }
@@ -130,7 +130,7 @@ export function openCsv(text: string, comma: boolean): Opened {
     if (raw.trim() === "") return;
     if (r >= OPEN_ROWS || c >= OPEN_COLS || n >= MAX_CELLS_PER_BOOK) { cut = true; return; }
     const v = typed(raw, decimals);
-    data[refOf(r + 1, c + 1)] = (v.startsWith("=") ? ` ${v}` : v).slice(0, MAX_CELL_CHARS);
+    data[refOf(r + 1, c + 1)] = (v.startsWith("=") ? ` ${v}` : v).slice(0, MAX_SHEET_CELL_CHARS);
     n++;
   }));
   return n === 0 ? { ok: false, reason: "empty" } : { ok: true, names: [], sheets: [data], kept: 0, cut };

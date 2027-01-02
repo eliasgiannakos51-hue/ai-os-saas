@@ -6,11 +6,11 @@ import { useLocale, useTranslations } from "next-intl";
 import { CopyButton } from "@/components/ui/copy-button";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { useToast } from "@/components/toast/toast-context";
-import { ACCESS, mayInviteAs, mayRemove, type Access, type Act, type Standing, type TeamKind } from "@/lib/team/space";
+import { ACCESS, letsFor, mayInviteAs, mayRemove, type Access, type Act, type Lets, type Standing, type TeamKind } from "@/lib/team/space";
 
-type Item = { id: string; kind: TeamKind; title: string; by: string; mine: boolean; at: string };
+type Item = { id: string; kind: TeamKind; title: string; by: string; mine: boolean; at: string; /** Null before it can be changed. */ lets: Lets | null };
 type Person = { id: string; name: string; email: string; access: Access; joined: boolean };
-type Space = { standing: Standing; may: Act[]; owner: string; items: Item[]; people: Person[]; log: { id: string; who: string; what: "invited" | "joined" | "access" | "removed" | "shared" | "unshared" | "copied" | "kept"; about: string; at: string }[]; business: { shared: boolean; name: string; written: boolean; own: boolean } };
+type Space = { standing: Standing; may: Act[]; owner: string; items: Item[]; people: Person[]; log: { id: string; who: string; what: "invited" | "joined" | "access" | "removed" | "shared" | "unshared" | "copied" | "kept" | "lets"; about: string; at: string }[]; business: { shared: boolean; name: string; written: boolean; own: boolean } };
 type Own = { kind: TeamKind; id: string; title: string; at: string };
 
 /** THE TEAM'S SPACE (docs/QUEUE.md TM46; the switch "team-space"; lib/team/space.ts): what is in common, who is in the team and what each may do, a link that asks somebody in, and what happened. Each part is drawn only for whom it does something; the routes ask again. */
@@ -19,8 +19,9 @@ export function TeamSpace() {
   const [space, setSpace] = useState<Space | null>(null), [own, setOwn] = useState<Own[] | null>(null), [busy, setBusy] = useState<string | null>(null), [leaving, setLeaving] = useState<string | null>(null), [as, setAs] = useState<Access>("member"), [link, setLink] = useState<string | null>(null);
   const read = useCallback(async () => { const d = await fetch("/api/team/space").then((r) => r.json()).catch(() => null); if (d?.ok) setSpace(d as Space); }, []);
   useEffect(() => { void read(); }, [read]);
-  const kinds: Record<TeamKind, string> = { document: t("kinds.document"), slides: t("kinds.slides"), sheet: t("kinds.sheet"), dashboard: t("kinds.dashboard") };
+  const kinds: Record<TeamKind, string> = { document: t("kinds.document"), slides: t("kinds.slides"), sheet: t("kinds.sheet"), dashboard: t("kinds.dashboard"), whiteboard: t("kinds.whiteboard"), project: t("kinds.project") };
   const access: Record<Standing, string> = { owner: t("access.owner"), admin: t("access.admin"), member: t("access.member"), viewer: t("access.viewer") }, why: Record<Access, string> = { admin: t("accessWhy.admin"), member: t("accessWhy.member"), viewer: t("accessWhy.viewer") };
+  const letsName: Record<Lets, string> = { see: t("lets.see"), comment: t("lets.comment"), write: t("lets.write") };
   const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }), moment = new Intl.DateTimeFormat(locale, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
   async function send(key: string, url: string, method: string, body: unknown): Promise<Record<string, unknown> | null> {
@@ -40,7 +41,7 @@ export function TeamSpace() {
   }
   if (!space) return null;
   const can = (act: Act) => space.may.includes(act), field = "min-h-[44px] rounded-item bg-panel-hover px-3 text-sm text-foreground";
-  const line = (l: Space["log"][number]) => { const v = { who: l.who, about: l.about }; return { invited: t("did.invited", v), joined: t("did.joined", v), access: t("did.access", v), removed: t("did.removed", v), shared: t("did.shared", v), unshared: t("did.unshared", v), copied: t("did.copied", v), kept: t("did.kept", v) }[l.what]; };
+  const line = (l: Space["log"][number]) => { const v = { who: l.who, about: l.about }; return { invited: t("did.invited", v), joined: t("did.joined", v), access: t("did.access", v), removed: t("did.removed", v), shared: t("did.shared", v), unshared: t("did.unshared", v), copied: t("did.copied", v), lets: t("did.lets", v), kept: t("did.kept", v) }[l.what]; };
   return (
     <div data-testid="team-space" data-standing={space.standing} className="mb-6 flex flex-col gap-6">
       <section aria-labelledby="team-common" className="surface">
@@ -60,6 +61,9 @@ export function TeamSpace() {
                   <span dir="auto" className="break-words text-sm text-foreground">{i.title || kinds[i.kind]}</span>
                   <span className="text-[13px] text-muted">{[kinds[i.kind], i.mine ? t("mine") : t("by", { name: i.by }), day.format(new Date(i.at))].join(" · ")}</span>
                 </Link>
+                {i.lets && (can(i.mine ? "take_back_own" : "take_back_any") ? (
+                  <select value={i.lets} disabled={busy !== null} aria-label={t("letsOf", { what: i.title })} data-testid="team-lets" onChange={async (e) => { if (await send(i.id, "/api/team/space", "PATCH", { item: i.id, lets: e.target.value })) await read(); }} className={field}>{letsFor(i.kind).map((l) => <option key={l} value={l}>{letsName[l]}</option>)}</select>
+                ) : <span className="text-[13px] text-muted">{letsName[i.lets]}</span>)}
                 {can(i.mine ? "take_back_own" : "take_back_any") && <button type="button" disabled={busy !== null} aria-label={t("takeBack", { what: i.title })} title={t("takeBack", { what: i.title })} data-testid="team-take-back" onClick={async () => { if (await send(i.id, "/api/team/space", "DELETE", { id: i.id })) await read(); }} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-item text-muted hover:bg-panel-hover hover:text-foreground disabled:opacity-40">{busy === i.id ? <ThinkingIndicator size="sm" /> : "✕"}</button>}
               </li>
             ))}

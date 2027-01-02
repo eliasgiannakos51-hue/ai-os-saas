@@ -68,7 +68,7 @@ const LATIN_WORD = /^[A-Za-z]+$/;
 const TELL = /[uvwyjcUVWYJC]/;
 
 /** One Latin word, read on the Greek layout, folded for comparison. */
-function foldWord(word: string): string {
+function foldTyped(word: string): string {
   let out = "";
   for (const ch of word) out += FOLD[ch] ?? ch;
   return out;
@@ -89,7 +89,7 @@ export function looksLikeGreekKeyboard(text: string): boolean {
   let hits = 0;
   let tells = 0;
   for (const w of latin) {
-    if (!COMMON.has(foldWord(w))) continue;
+    if (!COMMON.has(foldTyped(w))) continue;
     hits++;
     if (TELL.test(w) && !ENGLISH_TWINS.has(w.replace(/[A-Z]/g, (c) => c.toLowerCase()))) tells++;
   }

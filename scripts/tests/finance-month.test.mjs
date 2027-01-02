@@ -39,7 +39,7 @@ check("a month before January is December, and only a month is a month", M.month
 check("the month is the person's own, and an entry with no day is of the day it was written", /startOf\(`\$\{monthBy\(month, -1\)\}-01`, timezone\)/.test(load) && /localNow\(new Date\(iso\), timezone\)\.date/.test(load) && /and\(occurred_at\.is\.null,created_at\.gte\.\$\{from\},created_at\.lt\.\$\{to\}\)/.test(load) && entry({ ...row("x", "α", "expense", 1), occurred_at: null, created_at: "2027-01-09T10:00:00Z" }).day === "2027-01-09");
 
 console.log("\n== 3. the file for the accountant ==");
-const names = Object.fromEntries([...M.INCOME_KINDS, ...M.EXPENSE_KINDS].map((k) => [k, `Κ «${k}» "x"`])), words = { summary: "Σύνοψη", entries: "Εγγραφές d'été", income: "Έσοδα", expense: "Έξοδα", left: "Μένουν", day: "Ημέρα", kind: "Είδος", what: "Τι", category: "Κατηγορία", amount: "Ποσό", note: "Σημείωση", names };
+const names = Object.fromEntries([...M.INCOME_KINDS, ...M.EXPENSE_KINDS].map((k) => [k, `Κ «${k}» "x"`])), words = { summary: "Σύνοψη", entries: "Εγγραφές d'été", income: "Έσοδα", expense: "Έξοδα", left: "Μένουν", day: "Ημέρα", kind: "Είδος", what: "Τι", category: "Κατηγορία", amount: "Ποσό", note: "Σημείωση", names, vat: "ΦΠΑ", taxNumber: "ΑΦΜ", vatIncome: "ΦΠΑ εσόδων", vatExpense: "ΦΠΑ εξόδων" };
 const sheets = M.monthSheets([...now, entry(row("z", "=HYPERLINK(\"http://x\")", "expense", 1))], M.monthOf([...now, entry(row("z", "=HYPERLINK(\"http://x\")", "expense", 1))]), words);
 // As lib/sheets/xlsx.ts buildXlsx works it out: a cell that is only words is not read by a formula.
 const worth = evaluateBook(sheets.map((s) => ({ name: s.name, data: Object.fromEntries(Object.entries(s.data).filter(([ref]) => !s.text.has(ref))) })));
@@ -47,6 +47,14 @@ const shown = (label) => { const ref = Object.keys(sheets[0].data).find((r) => r
 check("its sums are formulas over the entries, and come to what the screen says", sheets[0].data.B2.startsWith("=SUMIFS(") && shown(names.sales) === 100.3 && shown(names.utilities) === 30.1 && shown("Έσοδα") === 100.3 && shown("Έξοδα") === 71.1 && shown("Μένουν") === 29.2, worth[0]);
 check("the entries by day, and what somebody wrote is never a formula", sheets[1].data.A2 === "2027-01-05" && Object.entries(sheets[1].data).every(([ref, v]) => !v.startsWith("=") || sheets[1].text.has(ref)) && /buildXlsx\(monthSheets\(/.test(file));
 check("taxes are left to the accountant, on the screen and in the file", /t\("tax"\)/.test(card) && /note: t\("file\.note"\)/.test(file) && ["el", "en", "ar", "zh"].every((l) => { const w = JSON.parse(readFileSync(`messages/${l}.json`, "utf8")).financeMonth; return w.tax.length > 5 && w.file.note.length > 5; }));
+
+// What the receipts say of VAT and who issued them (src/lib/finance/receipt.ts).
+const papers = [["p", 30.1, 5.83, "090000045"], ["q", 40, null, ""], ["r", 12.4, 2.4, "094014201"]].map(([id, amount, vat, tax_number]) => entry({ ...row(id, "Χαρτικά", "expense", amount), vat, tax_number }));
+const withTax = M.monthSheets(papers, M.monthOf(papers), words), cells = withTax[1].data, said = evaluateBook(withTax.map((s) => ({ name: s.name, data: Object.fromEntries(Object.entries(s.data).filter(([ref]) => !s.text.has(ref))) })));
+const vatLine = Object.keys(withTax[0].data).find((r) => withTax[0].data[r] === "ΦΠΑ εξόδων");
+check("the VAT and the tax number of each receipt, each in its own column, with its first zero", cells.F1 === "ΦΠΑ" && cells.G1 === "ΑΦΜ" && [2, 3, 4].map((r) => `${cells[`F${r}`] ?? ""}:${cells[`G${r}`] ?? ""}`).sort().join() === "2.4:094014201,5.83:090000045,:" .split(",").sort().join() && [...withTax[1].text].includes("G2"), cells);
+check("...their VAT added by a formula, once, for the expenses alone", withTax[0].data[vatLine.replace("A", "B")].startsWith("=SUMIFS(") && Number(said[0][vatLine.replace("A", "B")]) === 8.23 && !Object.values(withTax[0].data).includes("ΦΠΑ εσόδων") && M.vatOf(papers) === 8.23);
+check("with no receipt the file is as it was", !("F1" in sheets[1].data) && !Object.values(sheets[0].data).includes("ΦΠΑ εξόδων") && M.vatOf(now) === 0);
 
 console.log("\n== 4. a sale writes itself ==");
 check("the payment, its fee, and its refund, once each whatever is delivered twice", /source_ref: `payment:\$\{s\.session\}`/.test(sales) && /source_ref: `payment:\$\{s\.session\}:fee`/.test(sales) && /source_ref: `payment:\$\{s\.session\}:refund`/.test(sales) && /error\.code !== "23505"/.test(sales) && /create unique index if not exists finance_entries_source_idx on public\.finance_entries \(user_id, source_ref\) where source_ref is not null/.test(sql));

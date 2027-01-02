@@ -15,6 +15,8 @@ const WRITE = "src/lib/footage/write.ts";
 const SHOOT = "src/app/api/footage/[id]/shoot/route.ts";
 const HOOK = "src/app/api/webhooks/footage/route.ts";
 
+const PAPER = "src/app/api/footage/[id]/pdf/route.ts", SCRIPT = "src/lib/footage/script-pdf.ts";
+
 const MUTANTS = [
   { name: "any path may be one of the person's photos", file: PLAN, from: 'typeof p === "string" && p.length < 300 && mayHold(p)', to: 'typeof p === "string" && p.length < 300', expect: "a photo that is not the person's own is not in it" },
   { name: "the scenes come to another length", file: PLAN, from: "base + (i < total - base * n ? 1 : 0)", to: "base", expect: "add up to what was asked for" },
@@ -34,6 +36,9 @@ const MUTANTS = [
   { name: "a price that grew is taken anyway", file: SHOOT, from: 'if (typeof body?.credits === "number" && price > body.credits) return', to: 'if (false) return', expect: "a price that grew since the press" },
   { name: "a clip without the approved picture", file: SHOOT, from: 'if (what === "clip" && !now.picture) return', to: 'if (false) return', expect: "no clip without the picture" },
   { name: "anybody may say a clip is ready", file: HOOK, from: 'if (!UUID.test(id) || !isTheirCall(id, request.headers.get("x-webhook-secret")))', to: "if (!UUID.test(id))", expect: "a call that is not the provider's does nothing" },
+  { name: "what was added is not told apart on paper", file: SCRIPT, from: "l.own || l.kind === \"scene\" ?", to: "true ?", expect: "the script on paper" },
+  { name: "anybody's script on paper", file: PAPER, from: '.eq("user_id", user.id).eq("kind", "film")', to: '.eq("kind", "film")', expect: "for its owner, behind the switch" },
+  { name: "the paper does not say AI", file: PAPER, from: '      footerNote: t("scriptMadeWith"),\n', to: "", expect: "for its owner, behind the switch" },
 ];
 
-runMutations({ name: "footage", gate: "scripts/tests/footage.test.mjs", targets: [PLAN, MODELS, WORDS, MARK, MAKE, WRITE, SHOOT, HOOK], mutants: MUTANTS });
+runMutations({ name: "footage", gate: "scripts/tests/footage.test.mjs", targets: [PLAN, MODELS, WORDS, MARK, MAKE, WRITE, SHOOT, HOOK, PAPER, SCRIPT], mutants: MUTANTS });

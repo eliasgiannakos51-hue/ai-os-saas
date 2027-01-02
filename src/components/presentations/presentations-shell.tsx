@@ -46,6 +46,7 @@ import {
 import type { DeckRow, NoteRow } from "@/lib/presentations/rows";
 import { MAX_UPLOAD_BYTES } from "@/lib/data-analysis/limits";
 import { WorkController, stopWork } from "@/lib/work/client";
+import { keepForTeam } from "@/components/team/use-thing";
 
 /** What a spreadsheet given to Slides is, while it is read and after. */
 type DataFile = { name: string; state: "reading" | "ready" | "failed"; id?: string; rows?: number; error?: string };
@@ -146,9 +147,17 @@ export function PresentationsShell({
   // opening either must not bring back slides that were since changed by hand.
   const newest = useRef(new Map<string, Deck>());
   const [before, setBefore] = useState<Deck[]>([]);
-  const { saving, later: saveLater, now: saveNow, clear: clearSaving } = useHandSave<Deck>(async (id, deck) =>
-    (await fetch(`/api/presentations/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deck }), keepalive: true })).ok
-  );
+  // What the account has of each, by id: for one that a team writes too, what was changed here is put together with theirs from it.
+  const inAccount = useRef(new Map<string, Deck>());
+  const { saving, later: saveLater, now: saveNow, clear: clearSaving } = useHandSave<Deck>(async (id, deck) => {
+    const res = await fetch(`/api/presentations/${id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ deck }), keepalive: true });
+    if (res.ok) inAccount.current.set(id, deck);
+    const item = res.status === 409 ? ((await res.json().catch(() => null)) as { item?: string } | null)?.item : undefined;
+    if (!item) return res.ok;
+    keepForTeam(item, { base: inAccount.current.get(id) ?? decks.find((d) => d.id === id)?.deck ?? deck, mine: deck });
+    router.push(`/dashboard/team?item=${item}&write=1`);
+    return true;
+  });
   const setOpen = (next: Open | null) => {
     void saveNow();
     setOpenDeck(next && stage && next.id ? { id: next.id, deck: newest.current.get(next.id) ?? next.deck } : next);
@@ -367,7 +376,7 @@ export function PresentationsShell({
       // The deck is made from the file; the next one starts without it.
       setDataFile(null);
       if (body?.images && body.images.wanted > 0 && body.images.found === 0 && imageSource !== "none") say("tool", t("result.noPhotoFound"));
-      if (made.id) newest.current.set(made.id, made.deck);
+      if (made.id) { newest.current.set(made.id, made.deck); inAccount.current.set(made.id, made.deck); }
       setOpen(made);
       setPane("deck");
       router.refresh();
@@ -417,6 +426,7 @@ export function PresentationsShell({
       if (stage && changed.id) {
         setBefore((list) => [...list.slice(-(MOST_UNDO - 1)), open.deck]);
         newest.current.set(changed.id, changed.deck);
+        inAccount.current.set(changed.id, changed.deck);
         setAt((v) => Math.min(at ?? v, changed.deck.slides.length - 1));
       }
       setOpenDeck(changed);
@@ -502,6 +512,7 @@ export function PresentationsShell({
                     const deck = parseStoredDeck(content);
                     if (!deck || !open.id) return;
                     newest.current.set(open.id, deck);
+                    inAccount.current.set(open.id, deck);
                     setBefore((list) => [...list.slice(-(MOST_UNDO - 1)), open.deck]);
                     setOpenDeck({ id: open.id, deck });
                     setAt((v) => Math.min(v, deck.slides.length - 1));

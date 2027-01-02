@@ -35,6 +35,7 @@ export type ProjectDetailData = {
   rowsPerModule: number;
 };
 
+const SAYS_KIND: ReadonlySet<string> = new Set(["footage_projects", "user_canvases"]);
 const dayOf = (table: string) => (table === "user_files" ? "uploaded_at" : "created_at");
 
 export async function loadProjectDetail(
@@ -81,10 +82,10 @@ export async function loadProjectDetail(
     if (!config) continue;
     const { data, error } = await supabase
       .from(table)
-      // The studios share one table, and there the row says which of them it is. A file's day is
+      // The studios share one table, and a whiteboard and a dashboard another: there the row says which it is. A file's day is
       // `uploaded_at`: asked for a `created_at` it has not, the database refused the whole read, and a
       // file put in a project was never seen there (found 2027-01-01).
-      .select(`id, ${config.headlineKey}, ${dayOf(table)}${table === "footage_projects" ? ", kind" : ""}`)
+      .select(`id, ${config.headlineKey}, ${dayOf(table)}${SAYS_KIND.has(table) ? ", kind" : ""}`)
       .eq("user_id", ownerId)
       .in("id", ids)
       .limit(ids.length);

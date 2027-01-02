@@ -22,27 +22,34 @@ export async function runWith(file, around) {
   return import(`data:text/javascript;base64,${Buffer.from(own).toString("base64")}`);
 }
 
-/** A table that remembers, for the few words of PostgREST that one module says: select, insert, update, delete, eq, is, order, limit, maybeSingle. */
-export function smallTables(store) {
+/** A table that remembers, for the few words of PostgREST that one module says: select, insert, upsert, update, delete, eq, neq, gte, is, order, limit, maybeSingle, single. `before`: what a trigger of the real table does to a row that is updated. */
+export function smallTables(store, before = {}) {
   const from = (table) => {
     const rows = (store[table] ??= []), tests = [];
-    let change = null, gone = false;
-    const hit = () => rows.filter((r) => tests.every((t) => t(r)));
+    let change = null, gone = false, made = [], sort = null;
+    const hit = () => { const all = rows.filter((r) => tests.every((t) => t(r))); return sort ? all.sort((a, b) => (sort.up ? 1 : -1) * String(a[sort.by]).localeCompare(String(b[sort.by]))) : all; };
     const run = () => {
       const found = hit();
       if (gone) for (const r of found) rows.splice(rows.indexOf(r), 1);
-      if (change) for (const r of found) Object.assign(r, structuredClone(change));
+      for (const r of made) { const there = made.key ? rows.find((x) => made.key.every((k) => x[k] === r[k])) : undefined; if (there) Object.assign(there, structuredClone(r)); else rows.push({ id: `${table}-${rows.length + 1}`, ...structuredClone(r) }); }
+      if (made.length > 0 && !made.key) return { data: structuredClone(rows.slice(-made.length)), error: null };
+      if (change) for (const r of found) { const was = structuredClone(r); Object.assign(r, structuredClone(change)); before[table]?.(was, r); }
       return { data: structuredClone(found), error: null };
     };
     const q = {
       select: () => q,
       eq: (k, v) => (tests.push((r) => (r[k] ?? null) === v), q),
       is: (k, v) => (tests.push((r) => (r[k] ?? null) === v), q),
-      order: () => q,
+      neq: (k, v) => (tests.push((r) => (r[k] ?? null) !== v), q),
+      gte: (k, v) => (tests.push((r) => String(r[k]) >= String(v)), q),
+      order: (by, o) => ((sort = { by, up: o?.ascending !== false }), q),
+      insert: (v) => ((made = [v].flat()), q),
+      upsert: (v, o) => ((made = [v].flat()), (made.key = String(o?.onConflict ?? "id").split(",")), q),
       limit: () => q,
       update: (v) => ((change = v), q),
       delete: () => ((gone = true), q),
       maybeSingle: async () => { const { data } = run(); return { data: data[0] ?? null, error: null }; },
+      single: async () => { const { data } = run(); return { data: data[0] ?? null, error: data.length === 1 ? null : { code: "PGRST116" } }; },
       then: (yes, no) => Promise.resolve(run()).then(yes, no),
     };
     return q;

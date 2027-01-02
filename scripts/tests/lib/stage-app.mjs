@@ -79,7 +79,7 @@ async function startModel(answer) {
  * @param {{ store: Record<string, object[]>, answer?: (body: any) => any, handle?: Function, env?: object, rpc?: object, defaults?: object, metadata?: object, browserArgs?: string[] }} o
  *   `store`: tables that remember. `answer`: the model. `handle`: the test's own database answers, asked first.
  */
-export async function startStage({ store, answer = () => null, handle = null, env = {}, rpc = {}, defaults = {}, metadata = { subscription_tier: "growth" }, browserArgs = [] }) {
+export async function startStage({ store, answer = () => null, handle = null, env = {}, rpc = {}, defaults = {}, triggers = {}, metadata = { subscription_tier: "growth" }, browserArgs = [] }) {
   const flags = APPROVED_STAGES.map((key) => ({ key, audience: "staff" }));
   const credits = [{ user_id: MOCK_USER.id, credits_remaining: 3000, credits_total: 3000 }];
   MOCK_USER.user_metadata = { ...metadata };
@@ -94,7 +94,7 @@ export async function startStage({ store, answer = () => null, handle = null, en
     settle_reservation: (a) => { ledger.settled.push(a); credits[0].credits_remaining -= Number(a.p_credits_to_charge) || 0; return null; },
     release_reservation: (a) => { ledger.released.push(a); return null; },
   };
-  const tables = statefulTables(store, { rpc: { consume_rate_limit: () => true, ...money, ...rpc }, defaults });
+  const tables = statefulTables(store, { rpc: { consume_rate_limit: () => true, ...money, ...rpc }, defaults, triggers });
   const supa = await startMockSupabase({
     port: 54599,
     tableRows: { feature_flags: flags, user_credits: credits },

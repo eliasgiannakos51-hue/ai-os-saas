@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { commonOf } from "@/lib/team/together-store";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { logApiError } from "@/lib/log-error";
 import { checkRateLimit } from "@/lib/rate-limit";
@@ -34,7 +36,9 @@ async function opened(context: { params: Promise<{ id: string }> }) {
 export async function GET(_request: Request, context: { params: Promise<{ id: string }> }) {
   const o = await opened(context);
   if ("error" in o) return o.error;
-  return NextResponse.json({ ok: true, canvas: { ...o.row, content: readContent(o.row.kind, o.row.content) } });
+  // One that the team draws on too is opened where it is put together with what the others make (docs/QUEUE.md CO51.1).
+  const common = o.row.kind === "whiteboard" ? await commonOf(createAdminClient, o.user, "whiteboard", o.row.id) : null;
+  return NextResponse.json({ ok: true, canvas: { ...o.row, content: readContent(o.row.kind, o.row.content) }, ...(common ? { item: common.id } : {}) });
 }
 
 export async function PUT(request: Request, context: { params: Promise<{ id: string }> }) {
@@ -44,6 +48,8 @@ export async function PUT(request: Request, context: { params: Promise<{ id: str
   const { allowed } = await checkRateLimit({ scope: "canvases_save", identifier: o.user.id, maxAttempts: 1200, windowMinutes: 60 });
   if (!allowed) return NextResponse.json({ ok: false, code: "rate_limited" }, { status: 429 });
   const body = (await request.json().catch(() => null)) as { title?: unknown; content?: unknown } | null;
+  const common = o.row.kind === "whiteboard" ? await commonOf(createAdminClient, o.user, "whiteboard", o.row.id) : null;
+  if (common) return NextResponse.json({ ok: false, code: "together", item: common.id }, { status: 409 });
   const content = readContent(o.row.kind, body?.content);
   const title = typeof body?.title === "string" ? body.title.trim().slice(0, MAX_CANVAS_TITLE) : o.row.title;
   const { data, error } = await o.supabase

@@ -19,17 +19,17 @@ export async function loadProfile(supabase: SupabaseClient, userId: string): Pro
   return { profile: data ? cleanProfile(data.profile) : EMPTY_PROFILE, slug: typeof data?.card_slug === "string" ? data.card_slug : null, published: data?.card_published === true, ready: !error };
 }
 
-const KEPT_MS = 60_000;
-const known = new Map<string, { on: boolean; at: number }>();
+const PROFILE_KEPT_MS = 60_000;
+const profileKnown = new Map<string, { on: boolean; at: number }>();
 /** Whether the switch is open to this account; asked only for one that has a profile. Kept for a minute, as lib/ai/next/uses-next.ts keeps its own. */
 async function isOn(userId: string): Promise<boolean> {
-  const before = known.get(userId);
-  if (before && Date.now() - before.at < KEPT_MS) return before.on;
+  const before = profileKnown.get(userId);
+  if (before && Date.now() - before.at < PROFILE_KEPT_MS) return before.on;
   const [{ createAdminClient }, { isFeatureOn }] = await Promise.all([import("@/lib/supabase/admin"), import("@/lib/flags/flags")]);
   const { data } = await createAdminClient().auth.admin.getUserById(userId);
   const on = data?.user ? await isFeatureOn("business-profile", data.user) : false;
-  if (known.size > 5_000) known.clear();
-  known.set(userId, { on, at: Date.now() });
+  if (profileKnown.size > 5_000) profileKnown.clear();
+  profileKnown.set(userId, { on, at: Date.now() });
   return on;
 }
 

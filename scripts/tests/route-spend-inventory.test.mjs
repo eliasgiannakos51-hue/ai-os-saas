@@ -246,6 +246,8 @@ const DECLARED = {
   "admin/reports": { bound: "none", why: "the owner's own list and the owner's own answers: everybody else gets a 404 before anything is read. An answer sends one mail, to who wrote, when the owner presses" },
   // A team's space (2027-01-01, lib/team/space-store.ts): it reads documents and presentations to show or to copy them, and the
   // «compute» is the reader that the PDFs share (lib/pdf/blocks.ts). No model, and nothing is made that was not there.
+  "team/write": { bound: "limited", scope: "team_write", why: "a document that several people write at once: what one of them changed is joined to what is there (lib/team/merge.ts, in this process) and one row is written. No model; the page asks every second and a half while others are on it and every five seconds alone, which is what the six thousand an hour are for" },
+  "team/thing": { bound: "limited", scope: "team_write", why: "a sheet or a presentation that several people write at once: joined to what is there (lib/team/things.ts, in this process) and kept. No model, no outside call" },
   "team/space": { bound: "limited", scope: "team_share", why: "what a team has in common: rows of names, and one row for each thing put in, a hundred and twenty an hour and three hundred in all" },
   "team/copy": { bound: "limited", scope: "team_copy", why: "one row copied from one account of a team to another, sixty an hour" },
   "team/comments": { bound: "limited", scope: "team_comment", why: "a comment beside something common: one row of text, and a line in the bell of whoever it is for, at most three hundred on a thing; a hundred and twenty an hour" },
@@ -268,6 +270,7 @@ const DECLARED = {
   // --- free because it was already paid for, bounded so it stays free ---
   "mission/[id]/pdf": { bound: "limited", scope: "document_export", why: "a plan already paid for, re-rendered; lib/export-guard.ts" },
   "research/[id]/pdf": { bound: "limited", scope: "document_export", why: "a report already paid for, re-rendered; lib/export-guard.ts" },
+  "footage/[id]/pdf": { bound: "limited", scope: "document_export", why: "a film's script already paid for, as a PDF; lib/export-guard.ts" },
   "presentations/[id]/pdf": { bound: "limited", scope: "document_export", why: "a deck already paid for; downloads its own slide photos first" },
   "presentations/[id]/pptx": { bound: "limited", scope: "document_export", why: "same deck, other format; pptxgenjs builds it in this process" },
   "posts/[id]/image": { bound: "limited", scope: "post_image", why: "cuts the set's one picture to a platform's size with sharp, in this process; every view counts against post_image (240 an hour, a set shows up to five), and a download also against document_export" },
@@ -276,6 +279,10 @@ const DECLARED = {
   "data-analysis/[id]/report": { bound: "limited", scope: "document_export", why: "the answers already paid for, as a PDF or an Excel file, or written into a document or a deck; no row is read again and no model asked; lib/export-guard.ts" },
 
   // --- free because the user is spending their own quota, not ours ---
+  "weekly-digest": { bound: "none", why: "cron, guarded by CRON_SECRET, once a week (vercel.json, Monday 08:00 UTC); one letter to each person who had a week worth telling (lib/notify/digest.ts) and one to the owner (lib/admin/week.ts). Written from the tables by code, no model" },
+  "canvases/[id]": { bound: "limited", scope: "canvases_save", why: "a whiteboard or dashboard read, saved and deleted by whoever has it; the service client is asked whether their team draws on it too, and then nothing is written here. No model" },
+  "sheets/[id]": { bound: "limited", scope: "sheets_save", why: "a sheet read, saved and deleted by whoever has it; the service client is asked one thing, whether their team writes it too (lib/team/together-store.ts, commonOf), and then nothing is written here. No model" },
+  "presentations/[id]": { bound: "limited", scope: "deck_by_hand", why: "a presentation saved as it was changed by hand; the service client is asked whether their team writes it too, and then nothing is written here. No model" },
   "documents/[id]": { bound: "none", why: "DELETE removes the person's own document, its versions and the pictures it kept (lib/documents/images.ts). Deleting is the cheap direction, a second one finds no row, and refusing it costs them the storage they pay for. PATCH writes the row they typed." },
   "documents/image": { bound: "limited", scope: "document_picture", why: "one picture of the person's own, from their own folder, read on their own client; cached a day by the browser" },
   "files/upload": { bound: "limited", scope: "file_upload", why: "storage counts against the plan's own quota (lib/files), not against credits" },

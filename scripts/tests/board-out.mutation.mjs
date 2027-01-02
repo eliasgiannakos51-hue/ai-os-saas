@@ -21,7 +21,9 @@ const MUTANTS = [
   { name: "printed as the screen is", file: SHELL, from: "const c = await picture(true), jpeg", to: "const c = await picture(false), jpeg", expect: "dark on white" },
   { name: "anybody's board", file: ROUTE, from: '.eq("id", body.id).eq("user_id", user.id)', to: '.eq("id", body.id)', expect: "the person's own board" },
   { name: "the last change is left behind", file: SHELL, from: "const id = await saveNow();\n    const d = id", to: "const id = savedIdRef.current;\n    const d = id", expect: "stored before it is sent" },
-  { name: "a pinch moves a box", file: SHELL, from: "return o ? { ...i, x: o.x, y: o.y } : i; }) }); setPast((p) => p.slice(0, -1)); }", to: "return i; }) }); }", expect: "leave no box moved" },
+  { name: "a step back of the words is a step to nowhere", file: SHELL, from: "    writing.current ??= board;\n", to: "", expect: "the words typed on a thing are one step back" },
+  { name: "a press alone is a step", file: SHELL, from: 'd?.kind === "move" && d.moved && board && d.from', to: 'd?.kind === "move" && board && d.from', expect: "one that was only pressed is none" },
+  { name: "a pinch moves a box", file: SHELL, from: "{ setBoard(team ? team.now() : drag.current.from); }", to: "{ }", expect: "leave no box moved" },
   { name: "opened at the list", file: PAGE, from: "openId={readRequestedId((await props.searchParams).record)} ", to: "", expect: "opens at its own address" },
   { name: "for everybody", file: PAGE, from: 'out={await isFeatureOn("board-out", user)}', to: "out", expect: "behind its switch" },
 ];

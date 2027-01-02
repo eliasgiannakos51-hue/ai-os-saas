@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { commonDocument, writeOver } from "@/lib/team/together-store";
 import { logApiError } from "@/lib/log-error";
 import { SITTING_MINUTES, keepVersion } from "@/lib/work/versions";
 import { htmlToBlocks } from "@/lib/pdf/blocks";
@@ -33,12 +35,13 @@ export async function PATCH(request: Request, props: { params: Promise<{ id: str
     }
 
     let title: string | undefined;
-    let html: string | undefined;
+    let html: string | undefined, rev = -1;
     try {
       const body = await request.json();
       if (typeof body?.title === "string") {
         title = body.title.trim().slice(0, MAX_TITLE_LENGTH) || "Untitled";
       }
+      if (Number.isInteger(body?.rev)) rev = Number(body.rev);
       if (typeof body?.content?.html === "string") {
         html = body.content.html.slice(0, MAX_CONTENT_LENGTH);
       }
@@ -48,6 +51,15 @@ export async function PATCH(request: Request, props: { params: Promise<{ id: str
 
     if (title === undefined && html === undefined) {
       return NextResponse.json({ ok: false, error: "Nothing to update." }, { status: 400 });
+    }
+
+    // A DOCUMENT THAT THEIR TEAM WRITES TOO (docs/QUEUE.md CO51.1) is never written over: the page is given what it has become, puts
+    // the two together and sends again (components/documents/documents-shell.tsx).
+    const common = html === undefined ? null : await commonDocument(createAdminClient, user, params.id);
+    if (common && html !== undefined) {
+      const done = await writeOver(createAdminClient(), { item: common, user, rev, html, title });
+      if (done === null) return notFound();
+      if (done !== "not_ready") return NextResponse.json({ ok: done.ok, ...done.now }, { status: done.ok ? 200 : 409 });
     }
 
     const update: Record<string, unknown> = { updated_at: new Date().toISOString() };

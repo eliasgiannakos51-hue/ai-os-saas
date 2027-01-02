@@ -442,7 +442,10 @@ console.log("\n== 14. projects are created, and site history written, by the ser
     userWrites.length === 0,
     userWrites.map((w) => `${w.file}: ${w.receiver} ${w.verb} ${w.table}`).join("\n        ")
   );
-  const unstamped = writes.filter((w) => w.verb === "insert" && !/user_id: user\.id/.test(w.tail.split(/\}\)/)[0]));
+  // A project that somebody had put in their team's space is copied to the team's owner when they leave: whose, the one caller says, and no request.
+  const TO_THE_OWNER = { "src/lib/team/project.ts": /user_id: toUser, name: detail\.header\.name/ };
+  const unstamped = writes.filter((w) => w.verb === "insert" && !(TO_THE_OWNER[w.file] ?? /user_id: user\.id/).test(w.tail.split(/\}\)/)[0]));
+  ok("...and the one that goes to somebody else goes to the team's owner", /await keepProject\(admin, i, ownerId\)/.test(read("src/lib/team/space-store.ts")));
   ok("...each insert stamped with the session's user", unstamped.length === 0, unstamped.map((w) => w.file).join(", "));
   const historyDeletes = writes.filter((w) => w.table === "site_versions" && w.verb === "delete");
   ok(

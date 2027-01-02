@@ -41,6 +41,9 @@ import { memoryActiveFor } from "@/lib/memory/memory-policy";
 import { PRESENTATION_MODEL } from "@/lib/presentations/prompt";
 import { resolveOwnImages, resolveUnsplashImages } from "@/lib/presentations/images";
 import { workSignal } from "@/lib/work/stop";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { commonOf } from "@/lib/team/together-store";
+import { putThingAround } from "@/lib/team/things-store";
 
 export const dynamic = "force-dynamic";
 // The same one long Sonnet call the generator makes, plus the same
@@ -295,6 +298,16 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       },
     });
 
+    // One that the team writes too is put in around what they wrote in the half minute that the model took (docs/QUEUE.md CO51.1).
+    const common = await commonOf(createAdminClient, user, "slides", params.id);
+    if (common) {
+      const put = await putThingAround(createAdminClient(), { item: common, kind: "slides", user, was: stored, made: deck, said: { tab: String } });
+      if (!put) {
+        logApiError("/api/presentations/[id]/edit", new Error("not put together"), { stage: "together" });
+        return NextResponse.json({ error: "not_saved", creditsCharged: settlement.creditsCharged }, { status: 500 });
+      }
+      return NextResponse.json({ ok: true, id: params.id, deck: put, creditsCharged: settlement.creditsCharged, images: { wanted, found, unsplashConfigured: isUnsplashConfigured() } });
+    }
     await keepVersion(supabase, { userId: user.id, tool: "slides", itemId: params.id, title: stored.title, content: stored, note: instruction });
     const { error: saveError } = await supabase
       .from("ai_presentations")

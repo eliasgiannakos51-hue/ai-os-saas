@@ -54,7 +54,7 @@ export function withExtras(books: Books, extras: Extras): Books {
   return Object.keys(cells).length > 0 ? { ...next, [HIDDEN_SHEET]: cells } : next;
 }
 
-const words = (v: CellValue | undefined) => (typeof v === "string" ? v.trim() : "");
+const wordIn = (v: CellValue | undefined) => (typeof v === "string" ? v.trim() : "");
 export type Box = { top: number; bottom: number; left: number; right: number };
 /** The table a cell stands in: as far as there are cells beside it that are not empty. */
 export function tableAround(at: { row: number; col: number }, values: Record<string, CellValue>): Box {
@@ -86,16 +86,16 @@ export function endsInTotal(top: number, bottom: number, col: number, values: Re
 export function chartOf(range: Box, values: Record<string, CellValue>, id: string, sheet: number): KeptChart | null {
   const at = (r: number, c: number) => values[cellName(r, c)] ?? null, cols = Array.from({ length: Math.min(26, range.right - range.left + 1) }, (_, i) => range.left + i);
   const count = (c: number, test: (v: CellValue) => boolean) => { let n = 0; for (let r = range.top; r <= range.bottom; r++) if (test(at(r, c))) n++; return n; };
-  const numbers = cols.filter((c) => count(c, (v) => typeof v === "number") >= 2).at(-1), names = cols.find((c) => c !== numbers && count(c, (v) => words(v ?? undefined) !== "") >= 2) ?? cols.find((c) => c !== numbers);
+  const numbers = cols.filter((c) => count(c, (v) => typeof v === "number") >= 2).at(-1), names = cols.find((c) => c !== numbers && count(c, (v) => wordIn(v ?? undefined) !== "") >= 2) ?? cols.find((c) => c !== numbers);
   if (numbers === undefined || names === undefined) return null;
   const headed = typeof at(range.top, numbers) !== "number", top = headed ? range.top + 1 : range.top;
   let bottom = range.bottom;
   while (bottom > top && at(bottom, numbers) === null && at(bottom, names) === null) bottom--;
   if (endsInTotal(top, bottom, numbers, values)) bottom--;
   if (bottom - top + 1 < 2) return null;
-  const ref = (c: number) => `${cellName(top, c)}:${cellName(bottom, c)}`, name = headed ? words(at(range.top, numbers)) : "";
+  const ref = (c: number) => `${cellName(top, c)}:${cellName(bottom, c)}`, name = headed ? wordIn(at(range.top, numbers)) : "";
   // Time goes along a line; groups stand beside each other.
-  const first = words(at(top, names));
+  const first = wordIn(at(top, names));
   return { id, sheet, kind: /^\d{4}(-\d{2}){0,2}$/.test(first) ? "line" : "column", title: name, categories: ref(names), series: [{ name, values: ref(numbers) }] };
 }
 

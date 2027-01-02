@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
 import { useToast } from "@/components/toast/toast-context";
 import { resolveBrowserTimeZone } from "@/lib/agents/cron-expression";
-import { kindsOf, monthBy, type Category, type Entry, type Month } from "@/lib/finance/month";
+import { kindsOf, monthBy, vatOf, type Category, type Entry, type Month } from "@/lib/finance/month";
 
 type Loaded = Month & { month: string; ready: boolean; entries: Entry[]; before: { income: number; expense: number } | null; changes: { category: Category; type: "income" | "expense"; by: number }[]; cut: boolean };
 /** This month where the person is, as «2027-01». */
@@ -80,6 +80,10 @@ export function FinanceMonth({ stamp }: { stamp: string }) {
               </div>
             );
           })}
+          {(["expense", "income"] as const).map((type) => {
+            const vat = vatOf(shown.entries.filter((e) => e.type === type));
+            return vat > 0 && <p key={type} data-testid={`month-vat-${type}`} className="mt-4 flex items-baseline justify-between gap-3 text-sm text-body"><span className="min-w-0">{type === "income" ? t("vatIncome") : t("vatExpense")}</span><span className="shrink-0 tabular-nums text-foreground">{euro(vat)}</span></p>;
+          })}
           {shown.changes.length > 0 && (
             <div className="mt-5">
               <h3 className="text-[13px] font-medium text-muted">{t("changed")}</h3>
@@ -96,7 +100,7 @@ export function FinanceMonth({ stamp }: { stamp: string }) {
                 const what = e.description || t("unnamed");
                 return (
                   <li key={e.id} data-testid="month-entry" data-category={e.category} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5 text-sm">
-                    <span className="min-w-0 flex-1 basis-40"><span dir="auto" className="block break-words text-foreground">{what}</span><span className="text-xs text-muted">{day.format(new Date(`${e.day}T00:00:00Z`))}</span></span>
+                    <span className="min-w-0 flex-1 basis-40"><span dir="auto" className="block break-words text-foreground">{what}</span><span className="text-xs text-muted">{[day.format(new Date(`${e.day}T00:00:00Z`)), e.vat !== null && t("entryVat", { amount: euro(e.vat) }), e.taxNumber && t("entryTaxNumber", { number: e.taxNumber })].filter(Boolean).join(" · ")}</span></span>
                     <span className="shrink-0 tabular-nums text-foreground">{e.type === "income" ? "+" : "−"}{euro(e.amount)}</span>
                     {shown.ready ? (
                       <select value={e.category} disabled={busy !== null} onChange={(x) => void put(e, x.target.value)} aria-label={t("categoryOf", { what })} data-testid="month-category" className="input disabled:opacity-60 sm:w-56">

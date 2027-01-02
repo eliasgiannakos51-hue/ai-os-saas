@@ -125,6 +125,11 @@ console.log("\nmaking, keeping, charging");
   ok("no clip without the picture that was approved", /what === "clip" && !now\.picture\) return refuse\("no_picture"/.test(shoot));
   const write = code("src/lib/footage/write.ts");
   ok("a photo with somebody in it, or that was not looked at, is not used", /seen\[i\]\?\.person === false \? \[\] : \[i\]/.test(write) && /people\.includes\(s\.photo\) \? \{ \.\.\.s, photo: undefined \}/.test(write));
+  const paper = code("src/app/api/footage/[id]/pdf/route.ts"), S = await loadTs("src/lib/footage/script-pdf.ts"), blocks = S.scriptBlocks([
+    { kind: "scene", who: "", text: "Φούρνος, νύχτα", own: false }, { kind: "action", who: "", text: "Μια γιαγιά ανάβει τον φούρνο.", own: true },
+    { kind: "line", who: "Γιαγιά", text: "Τελευταία φορά.", own: false }, { kind: "action", who: "", text: "  ", own: true }, { kind: "scene", who: "", text: "Δρόμος, πρωί", own: false }]);
+  ok("the script on paper: scenes numbered, who speaks by name, and what was added in italics", blocks.length === 4 && blocks[0].runs[0].text === "1. Φούρνος, νύχτα" && blocks[3].runs[0].text === "2. Δρόμος, πρωί" && blocks[1].runs[0].italic !== true && blocks[2].runs[0].text === "Γιαγιά: " && blocks[2].runs[1].italic === true);
+  ok("...for its owner, behind the switch, with a limit, and said to be AI", /\.eq\("user_id", user\.id\)\.eq\("kind", "film"\)/.test(paper) && /isFeatureOn\("film-stage", user\)/.test(paper) && /if \(!\(await allowExport\(user\.id\)\)\) return/.test(paper) && /footerNote: t\("scriptMadeWith"\)/.test(paper));
   const files = { list: "src/app/api/footage/route.ts", one: "src/app/api/footage/[id]/route.ts", change: "src/app/api/footage/[id]/change/route.ts", shoot: "src/app/api/footage/[id]/shoot/route.ts" };
   for (const [name, file] of Object.entries(files)) { const text = code(file); ok(`${name}: the owner's row only, behind the switch`, /auth\.getUser\(\)/.test(text) && /\.eq\("user_id", (?:m\.)?user\.id\)/.test(text) && /isFeatureOn\((?:kind|film|project\.kind)/.test(text)); }
 }

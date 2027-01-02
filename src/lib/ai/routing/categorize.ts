@@ -58,6 +58,7 @@ export const CONFIDENCE_FLOOR = 0.6;
 export const FEATURE_CATEGORIES: Record<string, Category> = {
   // A free-text box: the feature does not decide, the text does.
   chat_message: "chat",
+  api_ask: "chat",
   chat_free: "chat",
   chat_clarify: "chat",
 

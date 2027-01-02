@@ -11,8 +11,8 @@
 export const INCOME_KINDS = ["sales", "other_income"] as const;
 export const EXPENSE_KINDS = ["goods", "rent", "utilities", "staff", "taxes", "marketing", "travel", "equipment", "services", "other"] as const;
 export type Category = (typeof INCOME_KINDS)[number] | (typeof EXPENSE_KINDS)[number];
-export type Entry = { id: string; description: string; type: "income" | "expense"; amount: number; day: string; category: Category; /** Read from its words, and not yet said by the person. */ guessed: boolean };
-export type Row = { id: string; description: string | null; type: string; amount: number | string; occurred_at: string | null; created_at: string; category?: string | null };
+export type Entry = { id: string; description: string; type: "income" | "expense"; amount: number; day: string; category: Category; /** Read from its words, and not yet said by the person. */ guessed: boolean; /** What its receipt says (src/lib/finance/receipt.ts). */ vat: number | null; taxNumber: string };
+export type Row = { id: string; description: string | null; type: string; amount: number | string; occurred_at: string | null; created_at: string; category?: string | null; vat?: number | string | null; tax_number?: string | null };
 export const MOST_ENTRIES = 5_000;
 
 export const kindsOf = (type: "income" | "expense"): readonly Category[] => (type === "income" ? INCOME_KINDS : EXPENSE_KINDS);
@@ -57,7 +57,7 @@ export function toEntry(r: Row, learned: ReadonlyMap<string, Category>, dayOf: (
   const amount = Number(r.amount);
   if ((r.type !== "income" && r.type !== "expense") || !Number.isFinite(amount)) return null;
   const own = isCategory(r.category, r.type) ? r.category : null, description = (r.description ?? "").trim();
-  return { id: r.id, description, type: r.type, amount: Math.round(amount * 100) / 100, day: dayOf(r.occurred_at ?? r.created_at), category: own ?? learned.get(`${r.type}:${foldWords(description)}`) ?? categoryOf(description, r.type), guessed: own === null };
+  return { id: r.id, description, type: r.type, amount: Math.round(amount * 100) / 100, day: dayOf(r.occurred_at ?? r.created_at), category: own ?? learned.get(`${r.type}:${foldWords(description)}`) ?? categoryOf(description, r.type), guessed: own === null, vat: Number(r.vat) > 0 ? Math.round(Number(r.vat) * 100) / 100 : null, taxNumber: r.tax_number ?? "" };
 }
 
 const cents = (n: number) => Math.round(n * 100);
@@ -88,15 +88,23 @@ export function monthBy(month: string, by: number): string {
   return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, "0")}`;
 }
 
-export type FileWords = { summary: string; entries: string; income: string; expense: string; left: string; day: string; kind: string; what: string; category: string; amount: string; note: string; names: Record<Category, string> };
+/** What the receipts say their VAT is: read off the papers and added, and no word on what anybody owes. */
+export const vatOf = (entries: readonly Pick<Entry, "vat">[]): number => sumOf(entries.flatMap((e) => (e.vat === null ? [] : [{ amount: e.vat }])));
+
+export type FileWords = { vat: string; taxNumber: string; vatIncome: string; vatExpense: string; summary: string; entries: string; income: string; expense: string; left: string; day: string; kind: string; what: string; category: string; amount: string; note: string; names: Record<Category, string> };
 /** The two sheets of the file: every entry, and a summary whose sums are formulas over them, so the accountant who corrects one sees the other follow. */
 export function monthSheets(entries: readonly Entry[], month: Month, w: FileWords): { name: string; data: Record<string, string>; text: Set<string> }[] {
   const list: Record<string, string> = { A1: w.day, B1: w.kind, C1: w.what, D1: w.category, E1: w.amount }, words = new Set<string>();
+  // The two columns are there when a receipt has filled one of them.
+  const tax = entries.some((e) => e.vat !== null || e.taxNumber);
+  if (tax) Object.assign(list, { F1: w.vat, G1: w.taxNumber });
   [...entries].sort((a, b) => a.day.localeCompare(b.day)).forEach((e, i) => {
     const r = i + 2;
     Object.assign(list, { [`A${r}`]: e.day, [`B${r}`]: e.type === "income" ? w.income : w.expense, [`C${r}`]: e.description, [`D${r}`]: w.names[e.category], [`E${r}`]: String(e.amount) });
-    // What somebody wrote is never a formula. The kind and the category are words of ours, and the sums read them.
-    for (const c of ["A", "C"]) words.add(`${c}${r}`);
+    if (e.vat !== null) list[`F${r}`] = String(e.vat);
+    if (e.taxNumber) list[`G${r}`] = e.taxNumber;
+    // What somebody wrote is never a formula, and a tax number keeps its first zero. The kind and the category are words of ours, and the sums read them.
+    for (const c of ["A", "C", "G"]) words.add(`${c}${r}`);
   });
   const last = Math.max(2, entries.length + 1), sheet = `'${w.entries.replace(/'/g, "''")}'`, range = (c: string) => `${sheet}!$${c}$2:$${c}$${last}`;
   const sum: Record<string, string> = { A1: w.category, B1: w.amount }, said = new Set<string>();
@@ -109,6 +117,9 @@ export function monthSheets(entries: readonly Entry[], month: Month, w: FileWord
     totals.push(line(of, `=SUMIFS(${range("E")},${range("B")},"${of.replace(/"/g, '""')}")`));
   }
   line(w.left, `=B${totals[0]}-B${totals[1]}`);
+  for (const type of ["income", "expense"] as const) {
+    if (entries.some((e) => e.type === type && e.vat !== null)) line(type === "income" ? w.vatIncome : w.vatExpense, `=SUMIFS(${range("F")},${range("B")},"${(type === "income" ? w.income : w.expense).replace(/"/g, '""')}")`);
+  }
   sum[`A${r + 1}`] = w.note; said.add(`A${r + 1}`);
   return [{ name: w.summary, data: sum, text: said }, { name: w.entries, data: list, text: words }];
 }

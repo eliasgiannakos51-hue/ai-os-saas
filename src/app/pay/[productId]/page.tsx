@@ -1,135 +1,47 @@
 import type { Metadata } from "next";
-import { redirect, notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { PayPage } from "@/components/payments/pay-page";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { CreditCard, Shield, ArrowRight } from "lucide-react";
+import { soldPrice, type Sold } from "@/lib/payments/shop";
 
 /**
- * PUBLIC PAY PAGE — /pay/[productId]
+ * WHERE A CUSTOMER PAYS, /pay/<product> (docs/QUEUE.md PAR-19). Opened by whoever has the address: from a site, from a business card, from a message.
+ * It says what is paid, how much and to whom, in the reader's own language, and the one button opens Stripe's page, where the card is written.
  *
- * This is the page a customer (NOT an Ionexa user) lands on when they
- * click a payment link. It shows the product name, price, description,
- * and a "Pay" button that redirects to Stripe Checkout.
- *
- * NO AUTH REQUIRED — this is a public page. The product owner's identity
- * comes from the database, not from a session.
- *
- * NO SESSION BY DESIGN: the CUSTOMER paying has no Ionexa account and
- * never will. Stripe handles the whole checkout, including card
- * collection, 3D Secure and receipts.
+ * NO SESSION: who pays has no account here. The product and its account are in tables that no browser reads, so the server reads them, and takes
+ * out what the page says and nothing else.
  */
-
-export async function generateMetadata({
-  params,
-}: {
-  params: Promise<{ productId: string }>;
-}): Promise<Metadata> {
-  const { productId } = await params;
-  const admin = createAdminClient();
-  const { data: product } = await admin
-    .from("payments_products")
-    .select("name")
-    .eq("id", productId)
-    .eq("is_active", true)
-    .maybeSingle();
-  return {
-    title: product?.name ?? "Pay",
-    robots: "noindex",
-  };
-}
-
 export const dynamic = "force-dynamic";
+const ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+type Shown = Sold & { payments_accounts: { business_name: string | null; charges_enabled: boolean } | null };
 
-function formatPrice(cents: number, currency: string): string {
-  return new Intl.NumberFormat("en", {
-    style: "currency",
-    currency: currency.toUpperCase(),
-    minimumFractionDigits: 2,
-  }).format(cents / 100);
+async function load(id: string): Promise<Shown | null> {
+  if (!ID.test(id)) return null;
+  const { data } = await createAdminClient().from("payments_products").select("id, name, description, price_cents, currency, is_recurring, recurring_interval, payments_accounts!inner(business_name, charges_enabled)").eq("id", id).eq("is_active", true).maybeSingle();
+  const one = data as unknown as Shown | null;
+  return one?.payments_accounts?.charges_enabled ? one : null;
 }
 
-export default async function PayPage({
-  params,
-}: {
-  params: Promise<{ productId: string }>;
-}) {
-  const { productId } = await params;
-  const admin = createAdminClient();
+export async function generateMetadata({ params }: { params: Promise<{ productId: string }> }): Promise<Metadata> {
+  const product = await load((await params).productId).catch(() => null);
+  return { title: product?.name ?? (await getTranslations("shop"))("gone"), robots: { index: false, follow: false } };
+}
 
-  // Load the product AND its owner's account in one go.
-  const { data: product } = await admin
-    .from("payments_products")
-    .select("*, payments_accounts!inner(stripe_account_id, business_name, charges_enabled)")
-    .eq("id", productId)
-    .eq("is_active", true)
-    .maybeSingle();
-
-  if (!product || !product.payments_accounts?.charges_enabled) {
-    notFound();
-  }
-
-  const businessName = product.payments_accounts.business_name;
-
+export default async function PayProductPage({ params, searchParams }: { params: Promise<{ productId: string }>; searchParams: Promise<{ cancelled?: string; problem?: string }> }) {
+  const [{ productId }, was, t, locale] = [await params, await searchParams, await getTranslations("shop"), await getLocale()];
+  const product = await load(productId);
+  // A product that is no longer sold is a page that says so, and not «404»: the address is on a site or in a message that somebody trusted.
+  if (!product) return <PayPage title={t("gone")} madeWith={t("madeWith")}><p className="mt-3 text-base leading-relaxed text-body">{t("goneWhy")}</p></PayPage>;
+  const price = soldPrice(product, locale), every = product.is_recurring ? t(product.recurring_interval === "year" ? "aYear" : "aMonth") : "";
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <div className="w-full max-w-md">
-        <div className="rounded-card border border-divider bg-panel p-8">
-          {/* Business name */}
-          {businessName && (
-            <p className="mb-4 text-center text-xs text-muted">{businessName}</p>
-          )}
-
-          {/* Product icon */}
-          <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-workspace">
-            <CreditCard className="h-7 w-7 text-foreground" />
-          </div>
-
-          {/* Product name */}
-          <h1 className="mb-2 text-center text-xl font-semibold text-foreground">
-            {product.name}
-          </h1>
-
-          {/* Description */}
-          {product.description && (
-            <p className="mb-4 text-center text-sm text-muted leading-relaxed">
-              {product.description}
-            </p>
-          )}
-
-          {/* Price */}
-          <div className="mb-6 text-center">
-            <span className="text-3xl font-bold text-foreground">
-              {formatPrice(product.price_cents, product.currency)}
-            </span>
-            {product.is_recurring && (
-              <span className="ms-1 text-sm text-muted">
-                /{product.recurring_interval === "year" ? "year" : "month"}
-              </span>
-            )}
-          </div>
-
-          {/* Pay button — form submits to the checkout API */}
-          <form action={`/api/pay/${productId}`} method="POST">
-            <button
-              type="submit"
-              className="flex w-full items-center justify-center gap-2 rounded-item bg-button px-6 py-3.5 text-sm font-medium text-button-ink hover:opacity-90"
-            >
-              Pay {formatPrice(product.price_cents, product.currency)}
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </form>
-
-          {/* Security note */}
-          <div className="mt-4 flex items-center justify-center gap-1.5 text-xs text-muted">
-            <Shield className="h-3.5 w-3.5" />
-            <span>Secured by Stripe</span>
-          </div>
-        </div>
-
-        {/* Powered by */}
-        <p className="mt-4 text-center text-xs text-muted">
-          Powered by Ionexa Payments
-        </p>
-      </div>
-    </div>
+    <PayPage from={product.payments_accounts?.business_name} title={product.name} madeWith={t("madeWith")}>
+      {product.description && <p className="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-body">{product.description}</p>}
+      <p data-testid="pay-price" className="mt-6 text-3xl font-semibold tabular-nums text-foreground">{price}{every && <span className="ms-2 text-base font-normal text-muted">{every}</span>}</p>
+      {(was.cancelled || was.problem) && <p role="status" data-testid="pay-note" className="mt-4 text-sm text-body">{t(was.problem ? "problem" : "cancelled")}</p>}
+      <form action={`/api/pay/${product.id}`} method="POST" className="mt-6">
+        <button type="submit" data-testid="pay-go" className="inline-flex min-h-[48px] w-full items-center justify-center rounded-item bg-button px-5 text-base font-semibold text-button-ink hover:opacity-90">{t("pay", { price })}</button>
+      </form>
+      <p className="mt-4 text-[13px] leading-relaxed text-muted">{t("stripe")}</p>
+    </PayPage>
   );
 }

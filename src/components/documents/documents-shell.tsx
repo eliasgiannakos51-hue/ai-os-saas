@@ -13,8 +13,9 @@ import { ToolShell, ChosenBox, OPTION, ACTION, workIsBeside, type ShellTurn } fr
 import { useEditorShell } from "@/components/shell/editor-shell-context";
 import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
 import { DocumentPdfButton } from "@/components/documents/document-pdf-button";
-import { DocumentPage, type PickedPart } from "@/components/documents/document-page";
+import { DocumentPage, type PageHands, type PickedPart } from "@/components/documents/document-page";
 import { useHandSave } from "@/components/shell/use-hand-save";
+import { together } from "@/lib/team/merge";
 import { ClientLinkMenu } from "@/components/client-link/client-link-menu";
 import { VersionsMenu } from "@/components/shell/versions-menu";
 import { TranslateButton } from "@/components/translate/translate-button";
@@ -105,12 +106,37 @@ export function DocumentsShell({
   // Each document as it is now, by id: the page's own list and a card of the
   // conversation both hold what it was, and opening one must not bring that back.
   const newest = useRef(new Map<string, Open>());
+  /** What the account has of each, as far as this page knows: what its next save is made from. */
+  const account = useRef(new Map<string, { rev: number; html: string }>());
+  const given = (d: Open) => account.current.set(d.id, { rev: account.current.get(d.id)?.rev ?? -1, html: blocksToHtml(d.blocks) });
+  const hands = useRef<PageHands>(null), openNow = useRef<string | null>(null);
+  openNow.current = open?.id ?? null;
   const { saving, later: saveLater, now: saveNow, clear: clearSaving } = useHandSave<{ title: string; html: string }>(async (id, value) => {
-    const res = await fetch(`/api/documents/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: value.title, content: { html: value.html } }), keepalive: value.html.length < 60_000 });
-    return res.ok;
+    let html = value.html, from = account.current.get(id) ?? { rev: -1, html: value.html };
+    for (let n = 0; n < 5; n++) {
+      const res = await fetch(`/api/documents/${id}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ title: value.title, content: { html }, rev: from.rev }), keepalive: html.length < 60_000 });
+      if (res.ok) {
+        const d = (await res.json().catch(() => null)) as { rev?: number; html?: string } | null;
+        account.current.set(id, { rev: d?.rev ?? -1, html: d?.html ?? html });
+        return true;
+      }
+      // THE TEAM WRITES IT TOO (docs/QUEUE.md CO51.1), and somebody was first: theirs goes in around what is typed here, and it is sent again.
+      const now = res.status === 409 ? ((await res.json().catch(() => null)) as { rev?: number; html?: string } | null) : null;
+      if (typeof now?.html !== "string" || typeof now.rev !== "number") return false;
+      html = together(from.html, html, now.html);
+      if (openNow.current === id && hands.current?.put(together(from.html, hands.current.read(), now.html))) {
+        const blocks = htmlToBlocks(hands.current.read());
+        setOpenDoc((d) => (d?.id === id ? { ...d, blocks } : d));
+        newest.current.set(id, { id, title: value.title, blocks });
+      }
+      from = { rev: now.rev, html: now.html };
+      account.current.set(id, from);
+    }
+    return false;
   }, 900);
   const setOpen = (next: Open | null) => {
     if (stage) void saveNow();
+    if (next && !account.current.has(next.id)) given(next);
     setOpenDoc(next && stage ? (newest.current.get(next.id) ?? next) : next);
     setBox(null);
     setPart(null);
@@ -121,6 +147,7 @@ export function DocumentsShell({
    *  written out from their blocks, so no browser's own markup is stored. */
   function typed(change: { title?: string; html?: string }) {
     if (!open) return;
+    if (!account.current.has(open.id)) given(open);
     const next: Open = { ...open, ...(change.title === undefined ? {} : { title: change.title }), ...(change.html === undefined ? {} : { blocks: htmlToBlocks(change.html) }) };
     setOpenDoc(next);
     newest.current.set(open.id, next);
@@ -292,6 +319,7 @@ export function DocumentsShell({
       say("tool", stage && at ? tPage("partChanged", { name: at.name || tPage("start") }) : box === null ? t("changed") : t("blockChanged", { n: box + 1 }), changed);
       if (stage) {
         newest.current.set(changed.id, changed);
+        given(changed);
         // The same part stays picked, as long as it now is.
         if (at) setPart({ ...at, to: at.to + changed.blocks.length - open.blocks.length });
         setRevision((v) => v + 1);
@@ -395,6 +423,7 @@ export function DocumentsShell({
                     const html = (content as { html?: unknown } | null)?.html;
                     const back: Open = { id: open.id, title: title || open.title, blocks: htmlToBlocks(typeof html === "string" ? html : "") };
                     newest.current.set(back.id, back);
+                    given(back);
                     setOpenDoc(back);
                     setPart(null);
                     setRevision((v) => v + 1);
@@ -415,6 +444,7 @@ export function DocumentsShell({
               onChange={(html) => typed({ html })}
               picked={part}
               onPick={setPart}
+              hands={hands}
               addPicture={addPicture}
               disabled={running}
               extra={

@@ -6,6 +6,8 @@ import { checkRateLimit } from "@/lib/rate-limit";
 import { parseStoredDeck } from "@/lib/presentations/deck";
 import { acceptByHand, sameDeck } from "@/lib/presentations/by-hand";
 import { SITTING_MINUTES, keepVersion } from "@/lib/work/versions";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { commonOf } from "@/lib/team/together-store";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +45,9 @@ export async function PUT(request: Request, props: { params: Promise<{ id: strin
     if (!verdict.ok) return NextResponse.json({ error: verdict.reason }, { status: 400 });
     const { deck } = verdict;
     if (sameDeck(stored, deck)) return NextResponse.json({ ok: true, deck });
+    // One that the team writes too is written where it is put together with what the others make (docs/QUEUE.md CO51.1).
+    const common = await commonOf(createAdminClient, user, "slides", id);
+    if (common) return NextResponse.json({ error: "together", item: common.id }, { status: 409 });
     await keepVersion(supabase, { userId: user.id, tool: "slides", itemId: id, title: stored.title, content: stored, everyMinutes: SITTING_MINUTES });
     const { error: saveError } = await supabase
       .from("ai_presentations")

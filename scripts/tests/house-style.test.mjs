@@ -65,8 +65,8 @@ const SOURCE = new Map(routes.map((f) => [f, strip(readFileSync(f, "utf8"))]));
 check(`routes walked (${routes.length})`, routes.length >= 100, "the walk found almost nothing");
 
 const HABITS = {
-  /** Knows who is asking, by any of the four means this tree uses. */
-  identity: /auth\s*\.\s*getUser\s*\(|getCurrentUser(?:Result)?\s*\(|checkCronAuth\s*\(|constructEvent\s*\(/,
+  /** Knows who is asking, by any of the five means this tree uses: a session, a cron secret, a signature, or a key (lib/api/keys-store.ts). */
+  identity: /auth\s*\.\s*getUser\s*\(|getCurrentUser(?:Result)?\s*\(|checkCronAuth\s*\(|constructEvent\s*\(|callerOf\s*\(/,
   /** Can say no, with a status a caller can act on. */
   refuses: /status:\s*40[0-9]|status:\s*503/,
   /** An unexpected failure reaches production_errors instead of vanishing. */
@@ -92,6 +92,8 @@ for (const habit of Object.keys(HABITS)) {
 // believes rather than a question about shape.
 // ---------------------------------------------------------------------
 const OFF_THE_PATH = {
+  "src/app/api/pay/[productId]/route.ts":
+    "where a customer's press on «Πλήρωσε» goes. They have no account here and never will, so there is no session to ask for; what is paid is fixed by the price at Stripe and by nothing in the request; and it is a form on a page, so whatever goes wrong sends them back to that page with a sentence, and not a status with a line of code. It keeps the limit by address, the log and the guard.",
   "src/app/r/[code]/route.ts":
     "the affiliate share link. The visitor is a stranger by definition — requiring a session would defeat the only thing the URL is for. It touches NO database, so there is nothing to fail or log; it never validates the code against the table, because that would make it an oracle for enumerating real codes; and it always redirects to /signup rather than anywhere the code asks for. Two of six, and every one of the four it drops is dropped on purpose.",
   "src/app/api/mcp/oauth/client/route.ts":

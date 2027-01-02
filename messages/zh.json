@@ -243,6 +243,7 @@
       "footage": "视频与声音",
       "translations": "译文",
       "sheets": "表格",
+      "canvases": "白板和仪表板",
       "business": "我的生意",
       "usage": "积分用在了哪里",
       "waiting": "待批准事项",
@@ -7793,7 +7794,10 @@
           "a": "祖母让面包店再开最后一夜",
           "b": "两个陌生人错过了同一班末班车",
           "c": "灯塔守护人发现了瓶中信"
-        }
+        },
+        "scriptPdf": "剧本 PDF",
+        "scriptNote": "斜体为 Ionexa 补充的内容。",
+        "scriptMadeWith": "使用 IONEXA 以 AI 撰写"
       }
     },
     "speech": {
@@ -11725,7 +11729,7 @@
   },
   "receipt": {
     "title": "拍照记录收据",
-    "why": "读取开具方、日期和金额。在你确认并点击“记录”之前不会写入。每张照片约 {credits} 积分。",
+    "why": "读取开具方、日期、金额、税额和税号。在你确认并点击“记录”之前不会写入。每张照片约 {credits} 积分。",
     "take": "拍照或选择照片",
     "reading": "正在读取…",
     "look": "请检查是否读取正确。不清楚的内容已留空。",
@@ -11749,7 +11753,12 @@
     "notSaved": "未记录。内容仍在，请重试。",
     "wrongAmount": "请填写金额，例如 24.50。",
     "wrongDay": "请选择收据上的日期。",
-    "wrongWhat": "请填写事项。"
+    "wrongWhat": "请填写事项。",
+    "vat": "金额中包含的增值税",
+    "taxNumber": "开票方的税号",
+    "taxNumberOdd": "这不是有效的希腊税号：有一位数字读错了。请再看一遍。",
+    "wrongVat": "税额要小于总金额。例如写 4.74，或者留空。",
+    "wrongTaxNumber": "这看起来不像税号。请改正，或者留空。"
   },
   "answerBlocks": {
     "drawing": "正在绘制…",
@@ -11899,7 +11908,9 @@
       "what": "事项",
       "category": "分类",
       "amount": "金额 (€)",
-      "note": "分类是从每条记录的文字中读出的，可能需要修正。这不是税务凭证。"
+      "note": "分类是从每条记录的文字中读出的，可能需要修正。这不是税务凭证。",
+      "vat": "税额 (€)",
+      "taxNumber": "开票方税号"
     },
     "auto": {
       "sale": "销售：{what}",
@@ -11926,7 +11937,11 @@
     "notSaved": "分类未更改。请重试。",
     "forAccountant": "给会计的 Excel",
     "tax": "税务和增值税问题，请咨询你的会计。",
-    "cut": "记录太多，无法全部显示。合计不完整。"
+    "cut": "记录太多，无法全部显示。合计不完整。",
+    "vatExpense": "支出收据上写的税额",
+    "vatIncome": "收入收据上写的税额",
+    "entryVat": "税 {amount}",
+    "entryTaxNumber": "税号 {number}"
   },
   "dashboardLive": {
     "columns": {
@@ -12087,7 +12102,7 @@
     },
     "accessWhy": {
       "admin": "可邀请和移出成员，放入和移出任何内容。",
-      "member": "可查看、复制、评论共享内容，并放入自己的内容。",
+      "member": "可查看、复制、评论共享内容，在允许的地方编写，并放入自己的内容。",
       "viewer": "只能查看共享内容。"
     },
     "did": {
@@ -12098,20 +12113,23 @@
       "shared": "{who} 放入了：{about}",
       "unshared": "{who} 移出了：{about}",
       "copied": "{who} 复制了：{about}",
-      "kept": "{who} 为团队保留了：{about}"
+      "kept": "{who} 为团队保留了：{about}",
+      "lets": "{who} 更改了团队对此的权限：{about}"
     },
     "kinds": {
       "document": "文档",
       "slides": "演示文稿",
       "sheet": "表格",
-      "dashboard": "仪表板"
+      "whiteboard": "白板",
+      "dashboard": "仪表板",
+      "project": "项目"
     },
     "title": "团队共享",
     "why": "这里只有大家放进来的内容。你的其他工作、聊天和记忆仍只属于你。",
     "ofOwner": "团队：{name}",
     "empty": "还没有共享内容。",
     "add": "放入你的内容",
-    "addNone": "你没有尚未放在这里的文档、演示、表格或仪表板。",
+    "addNone": "你拥有的内容都已经在这里了。",
     "close": "关闭",
     "by": "来自：{name}",
     "mine": "你的",
@@ -12151,6 +12169,22 @@
       "write": "填写企业信息",
       "uses": "在你填写自己的企业之前，你的工具会使用“{name}”。",
       "yours": "你已填写自己的企业，你的工具会使用它。"
+    },
+    "lets": {
+      "see": "查看",
+      "comment": "评论",
+      "write": "编写"
+    },
+    "letsOf": "团队可以对它做什么：{what}",
+    "write": "一起编写",
+    "writeWhy": "多人可以同时编写，谁也不会覆盖别人写的内容。",
+    "project": {
+      "goal": "用途",
+      "things": "里面有什么",
+      "empty": "里面还没有内容。",
+      "unnamed": "无标题",
+      "notes": "备注",
+      "back": "返回项目"
     }
   },
   "goalDates": {
@@ -12308,5 +12342,72 @@
     "failed": "在此中断。已读取的内容会保留；请点“继续”。",
     "pages": "{count, plural, other {# 页}}",
     "unclear": "{count, plural, other {有 # 处无法辨认，没有猜测，已标为 […]。}}"
+  },
+  "teamWrite": {
+    "back": "评论和预览",
+    "of": "属于：{name}",
+    "here": "现在在这里：{names}",
+    "alone": "现在只有你在写。",
+    "saved": "已全部保存",
+    "writing": "正在保存…",
+    "away": "没有网络连接。继续写吧：内容会留在这里，恢复后自动写入。",
+    "closed": "你不能再在这里编写了。已发送的内容都在里面。",
+    "gone": "已不在共享空间。",
+    "who": "谁改了什么",
+    "whoNone": "还没有任何更改。",
+    "whoFailed": "未能读取。请关闭后重新打开。",
+    "you": "你",
+    "somebody": "某人",
+    "more": "{count, plural, other {还有 # 处更改}}",
+    "putBack": "恢复原样",
+    "putBackWhy": "全部内容会回到这些更改之前的样子，之后大家写的内容也会去掉。它们会留在列表里，可以再找回来。",
+    "putBackYes": "是的，恢复",
+    "putBackDone": "已恢复到之前的样子。",
+    "putBackFailed": "未能恢复，请再试一次。",
+    "leave": "算了",
+    "onSlide": "和你一起在第 {n} 张幻灯片：{names}"
+  },
+  "apiKeys": {
+    "title": "在你自己的程序里使用 Ionexa",
+    "why": "有了密钥，你的程序或网站就可以向 Ionexa 提问并得到回答。费用与 Chat 中的一条消息相同。你的对话和文件绝不会包含在内。",
+    "name": "用来做什么？例如：我的店铺",
+    "make": "创建密钥",
+    "once": "这就是密钥。请现在就保存到安全的地方：之后不会再显示。",
+    "copy": "复制密钥",
+    "kept": "我已保存",
+    "used": "上次使用：{date}",
+    "unused": "尚未使用",
+    "stop": "撤销",
+    "stopOne": "撤销密钥“{name}”",
+    "stopAsk": "使用它的程序将停止工作。",
+    "keep": "保留",
+    "full": "你已有十个密钥，这是上限。请撤销一个不再需要的。",
+    "notReady": "尚未就绪：数据库还缺一个步骤。",
+    "failed": "没有成功，请再试一次。",
+    "how": "如何使用",
+    "copyExample": "复制示例",
+    "exampleAsk": "你们星期六几点开门？",
+    "howBusiness": "\"business\": true 会让它用你在“我的生意”里写的内容回答。提问的人都能看到这些内容，不该让他们看到时请不要加。",
+    "howMore": "用 \"messages\" 代替 \"question\" 可发送整段对话，\"instructions\" 说明如何回答，\"web\": true 会上网查找。",
+    "howLimits": "每小时最多 120 个问题，每天最多 1,000 个。/api/v1/account 会告诉你还剩多少积分。",
+    "howSafe": "密钥只放在你的服务器上。绝不要放进网页或供他人下载的应用里。"
+  },
+  "shop": {
+    "online": "在线购买",
+    "buy": "购买",
+    "buyOne": "购买：{name}",
+    "pay": "支付 {price}",
+    "aMonth": "每月",
+    "aYear": "每年",
+    "stripe": "付款在 Stripe 的页面上进行，你的银行卡信息不会经过我们。",
+    "cancelled": "没有扣款。你可以随时再试。",
+    "problem": "付款页面没有打开，请稍后再试。",
+    "gone": "此商品已停售",
+    "goneWhy": "你要找的商品目前没有，请询问店家。",
+    "paid": "付款成功",
+    "paidWhy": "谢谢。你可以关闭此页面。",
+    "looked": "已完成",
+    "lookedWhy": "你可以关闭此页面。",
+    "madeWith": "由 Ionexa 制作"
   }
 }

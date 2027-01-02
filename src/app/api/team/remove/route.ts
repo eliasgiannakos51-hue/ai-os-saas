@@ -7,6 +7,7 @@ import { mergeUserMetadata } from "@/lib/auth/user-metadata";
 import type { User } from "@supabase/supabase-js";
 import { mayRemove, type Access } from "@/lib/team/space";
 import { keepFor, note, teamOf } from "@/lib/team/space-store";
+import { keepProject } from "@/lib/team/project";
 
 export const dynamic = "force-dynamic";
 
@@ -181,7 +182,7 @@ export async function POST(request: Request) {
     // always taken back above, before the row that records it goes.
     // WHAT THEY HAD PUT IN THE SPACE STAYS WITH THE TEAM, as the owner's copies, and their own stays theirs
     // (TM46.5). Before the row goes: if it fails, the same request again finishes it.
-    if (leaving.member_user_id) await keepFor(createAdminClient(), ownerId, leaving.member_user_id);
+    if (leaving.member_user_id) await keepFor(createAdminClient(), ownerId, leaving.member_user_id, keepProject);
     const { error: deleteError } = await createAdminClient()
       .from("team_members")
       .delete()

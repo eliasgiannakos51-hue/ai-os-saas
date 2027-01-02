@@ -119,7 +119,7 @@ const MUTANTS = [
   {
     name: "Posts stops showing the price before sending",
     file: POSTS,
-    from: "          {!running && length > 0 && <CostEstimateHint credits={editing ? editEstimate.credits : estimate.credits} />}\n",
+    from: "          {!running && length > 0 && <CostEstimateHint credits={planning ? monthEstimate.credits : editing ? editEstimate.credits : estimate.credits} />}\n",
     to: "",
     expect: "the price shows before sending",
   },

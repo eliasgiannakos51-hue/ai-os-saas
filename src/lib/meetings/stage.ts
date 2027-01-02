@@ -1,5 +1,6 @@
 import type { ProposedAction } from "@/lib/meetings/meeting-analysis";
 import type { PdfBlock } from "@/lib/pdf/blocks";
+import type { Outcome } from "@/lib/meetings/outcome";
 
 /**
  * A MEETING AS LINES (docs/design/approved/03-Meetings.png), behind the switch
@@ -72,11 +73,14 @@ export const REMIND_DAYS = [1, 3, 7, 30] as const;
 export function remindAt(days: number, now = new Date()): Date { const d = new Date(now); d.setDate(d.getDate() + days); d.setHours(9, 0, 0, 0); return d; }
 
 /** The meeting as pages: for the Word file, and for a document of the person's own. */
-export function minutesOf(m: { summary: string | null; actions: readonly (ProposedAction & { done?: boolean })[]; lines: readonly Line[]; names: readonly string[]; facts: string }, t: { summary: string; actions: string; transcript: string; unnamed: (letter: string) => string }): PdfBlock[] {
+export function minutesOf(m: { summary: string | null; actions: readonly (ProposedAction & { done?: boolean })[]; outcome?: Outcome | null; lines: readonly Line[]; names: readonly string[]; facts: string }, t: { summary: string; decisions?: string; open?: string; actions: string; transcript: string; unnamed: (letter: string) => string }): PdfBlock[] {
   const run = (text: string, bold = false) => ({ text, ...(bold ? { bold: true } : {}) });
+  const part = (title: string | undefined, list: readonly string[] | undefined) => (title && list?.length ? [{ kind: "heading", level: 2, runs: [run(title)] }, ...list.map((s) => ({ kind: "listItem", marker: "•", runs: [run(s)] }))] : []);
   return [
     { kind: "paragraph", runs: [run(m.facts)] },
     ...(m.summary ? [{ kind: "heading", level: 2, runs: [run(t.summary)] }, ...m.summary.split(/\n+/).map((p) => ({ kind: "paragraph", runs: [run(p)] }))] : []),
+    ...part(t.decisions, m.outcome?.decisions),
+    ...part(t.open, m.outcome?.open),
     ...(m.actions.length > 0 ? [{ kind: "heading", level: 2, runs: [run(t.actions)] }, ...m.actions.map((a) => ({ kind: "listItem", marker: a.done ? "✓" : "•", runs: [run([a.who ? `${a.who}:` : "", a.what, a.when ? `(${a.when})` : ""].filter(Boolean).join(" "))] }))] : []),
     ...(m.lines.length > 0 ? [{ kind: "heading", level: 2, runs: [run(t.transcript)] }, ...m.lines.map((l) => ({ kind: "paragraph", runs: [run(`${clockOf(l.start)}  `), run(`${nameOf(m.names, l.who, t.unnamed)}: `, true), run(l.text)] }))] : []),
   ] as PdfBlock[];

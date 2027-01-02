@@ -150,6 +150,10 @@ export const USER_DATA_TABLES: UserDataTable[] = [
   { table: "ready_answers", label: "ready_answers", scope: "user_content", serverExportColumns: ["id", "answer", "credits", "created_at", "expires_at"] },
   // What they said others may begin from, as it was given (20270126000000_shared_templates.sql).
   { table: "offered_templates", label: "offered_templates", scope: "user_content", serverExportColumns: ["id", "kind", "name", "about", "body", "status", "created_at", "decided_at"] },
+  // The months of posts they planned (20270128000000_post_plans.sql).
+  { table: "post_plans", label: "post_plans", scope: "user_content" },
+  // The number of each of their goals (20270201000000_goal_measures.sql).
+  { table: "goal_measures", label: "goal_measures", scope: "user_content" },
   // For a lost phone (20270127000000_second_step.sql): when each code was made and used. What it hashes to is nobody's to have.
   { table: "recovery_codes", label: "recovery_codes", scope: "sensitive_redacted", redactColumns: ["hash"], serverExportColumns: ["created_at", "used_at"] },
   // business_contacts (the 2026-11-07 market round, docs/QUEUE.md «ΤΟ

@@ -46,6 +46,14 @@ const LOCALES = ["el", "es", "fr", "de", "it", "pt", "zh", "ja", "ar"];
 // German, "Ideas" in Spanish). Scoped per locale on purpose: "Documents"
 // being correct French says nothing about whether Greek was translated.
 const LOCALE_ALLOWED = new Set([
+  // The trading log (2027-01-02): traders say «Long», «Short» and «Trades» in these, and what is left after costs is «Net» in French.
+  "el:tradeLog.long", "el:tradeLog.short", "fr:tradeLog.long", "fr:tradeLog.short", "de:tradeLog.long", "de:tradeLog.short", "it:tradeLog.long", "it:tradeLog.short", "pt:tradeLog.long", "pt:tradeLog.short", "fr:tradeLog.trades", "fr:tradeLog.net", "de:tradeLog.trades",
+  // A file brought in (2027-01-02): traders say «Long» and «Short» in all of these, and a date is a «Date», notes are «Notes», a name a «Name» and a symbol a «Symbol».
+  "el:importFile.values.long", "el:importFile.values.short", "fr:importFile.values.long", "fr:importFile.values.short", "de:importFile.values.long", "de:importFile.values.short", "it:importFile.values.long", "it:importFile.values.short", "pt:importFile.values.long", "pt:importFile.values.short", "fr:importFile.fields.occurred_at", "fr:importFile.fields.notes", "de:importFile.fields.lead_name", "de:importFile.fields.symbol",
+  // Sales as a board (2027-01-02): a chance is a «Chance» in both.
+  "fr:salesBoard.chance", "de:salesBoard.chance",
+  // A month of posts (2027-01-02): a plan is a «Plan» in these three, and a version a «Version» in French.
+  "es:postsMonth.other", "fr:postsMonth.other", "de:postsMonth.other", "fr:postsMonth.version",
   // No is «No» in Spanish and in Italian.
   "es:chatApps.no", "it:chatApps.no",
   // A message for a contact (2027-01-01): an email is an «Email» in these three.

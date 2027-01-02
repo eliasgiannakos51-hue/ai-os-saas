@@ -311,6 +311,8 @@ console.log("\n== the OTHER shape: functions scoped by the CALLER'S client ==");
   // same argument the allowlist above uses and is just as invisible
   // without being stated.
   const ADMIN_CALLERS_ARGUED = {
+    "tellQuiet@src/app/api/cron/lead-reminders/route.ts":
+      "The run is the scheduler's and has no session. It asks for every contact that has gone quiet, whoever's it is, and that is the job; each row carries its user_id, the rows are put together by it, and a person is told only of their own, through a switch and a pause that are read for that account.",
     "authenticateDevice@src/app/api/iowork/device/poll/route.ts":
       "The caller has no session — it is the desktop app — so there is no user client to pass. authenticateDevice looks the device up by the SHA-256 of the bearer token it was sent, an equality on a unique column, and returns that one device or null; iowork_devices has no RLS insert/update for clients, so only the service role can stamp last_seen_at.",
     "authenticateDevice@src/app/api/iowork/device/step/route.ts":

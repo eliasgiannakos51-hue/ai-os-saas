@@ -41,6 +41,7 @@
 // this file's to assume is ASCII. foldForMatch is what the rest of the
 // tree matches with.
 import { foldForMatch } from "@/lib/text/unicode-patterns";
+import { readOutcome, type Outcome } from "@/lib/meetings/outcome";
 
 export type ProposedAction = {
   /** The person the meeting named. Absent when the meeting named nobody. */
@@ -54,6 +55,8 @@ export type ProposedAction = {
 export type MeetingAnalysis = {
   summary: string;
   actions: ProposedAction[];
+  /** What was settled and what was left open (lib/meetings/outcome.ts); only when it was asked for. */
+  outcome?: Outcome;
 };
 
 /** Guards against a transcript that is mostly silence or one word. */
@@ -191,7 +194,8 @@ export function parseAnalysis(raw: string | null | undefined): MeetingAnalysis |
     actions.push(action);
   }
 
-  return { summary, actions };
+  const outcome = readOutcome(obj);
+  return { summary, actions, ...(outcome ? { outcome } : {}) };
 }
 
 /**

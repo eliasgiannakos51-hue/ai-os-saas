@@ -11,6 +11,8 @@ import { UpgradeRequired } from "@/components/billing/upgrade-required";
 import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { PREDICTIONS_ICON } from "@/lib/module-icons";
+import { NextMonths } from "@/components/finance/next-months";
+import { isFeatureOn } from "@/lib/flags/flags";
 import { PredictionsPanel } from "@/components/predictions/predictions-panel";
 import type { Insight } from "@/components/onboarding/insight-list";
 
@@ -73,6 +75,7 @@ export default async function PredictionsPage() {
   return (
     <div className="space-y-6">
       <PageHeader icon={PREDICTIONS_ICON} title={t("title")} description={t("description")} helpKey="help.predictions" />
+      {(await isFeatureOn("next-months", user)) && <NextMonths currency="EUR" />}
       <PredictionsPanel initial={(data ?? []) as unknown as Insight[]} />
     </div>
   );

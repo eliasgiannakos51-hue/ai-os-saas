@@ -157,7 +157,7 @@ const MUTANTS = [
     dimension: "E. what spends money",
     name: "a paid feature is relabelled free",
     file: CATALOG,
-    from: '    routes: ["posts/generate", "posts/[id]", "posts/[id]/edit", "posts/[id]/image"],\n    charges: true,',
+    from: '    routes: ["posts/generate", "posts/[id]", "posts/[id]/edit", "posts/[id]/image", "posts/month", "posts/[id]/versions"],\n    charges: true,',
     to: '    routes: ["posts/generate", "posts/[id]", "posts/[id]/edit", "posts/[id]/image"],\n    charges: false,',
     expect: "no charging route belongs to an entry declared free",
   },

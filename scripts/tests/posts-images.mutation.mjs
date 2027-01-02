@@ -130,7 +130,7 @@ const MUTANTS = [
   {
     name: "the «+» is offered whatever the choice",
     file: SHELL,
-    from: '        pictures && !editing && pictureSource === "own"\n          ? { accept: ACCEPTED_ATTACHMENT_IMAGE_TYPES.join(","), label: t("picture.attach"), onFiles: addOwnPhoto }',
+    from: '        pictures && !editing && !planning && pictureSource === "own"\n          ? { accept: ACCEPTED_ATTACHMENT_IMAGE_TYPES.join(","), label: t("picture.attach"), onFiles: addOwnPhoto }',
     to: '        pictures\n          ? { accept: ACCEPTED_ATTACHMENT_IMAGE_TYPES.join(","), label: t("picture.attach"), onFiles: addOwnPhoto }',
     expect: "the field's «+» is there only for the person's own photo",
   },

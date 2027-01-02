@@ -7,6 +7,7 @@ import { recordOrigin } from "@/lib/origin/store";
 import { logApiError } from "@/lib/log-error";
 import type { ProposedAction } from "@/lib/meetings/meeting-analysis";
 import { UNNAMED, clockOf, minutesOf, readLines, readNames } from "@/lib/meetings/stage";
+import { readOutcome } from "@/lib/meetings/outcome";
 import { isUuid } from "@/lib/projects/project";
 import { checkRateLimit } from "@/lib/rate-limit";
 
@@ -27,9 +28,11 @@ export async function POST(_request: Request, props: { params: Promise<{ id: str
     if (error) throw error;
     if (!m) return NextResponse.json({ ok: false, code: "not_found" }, { status: 404 });
     const locale = String(m.language ?? "en"), say = emailTranslator(locale);
+    // By itself: before its column is there the minutes are the ones they always were.
+    const { data: more } = (await isFeatureOn("meeting-outcome", user)) ? await supabase.from("meetings").select("outcome").eq("id", id).eq("user_id", user.id).maybeSingle() : { data: null };
     const html = blocksToHtml(minutesOf(
-      { summary: m.summary as string | null, actions: (Array.isArray(m.proposed_actions) ? m.proposed_actions : []) as ProposedAction[], lines: readLines(m.lines), names: readNames(m.speakers), facts: `${new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(String(m.created_at)))} · ${clockOf(Number(m.duration_seconds) || 0)}` },
-      { summary: say("dashboard.meeting.summary"), actions: say("dashboard.meeting.actions"), transcript: say("dashboard.meeting.transcript"), unnamed: UNNAMED(m.language as string | null) },
+      { summary: m.summary as string | null, outcome: readOutcome(more?.outcome), actions: (Array.isArray(m.proposed_actions) ? m.proposed_actions : []) as ProposedAction[], lines: readLines(m.lines), names: readNames(m.speakers), facts: `${new Intl.DateTimeFormat(locale, { dateStyle: "long" }).format(new Date(String(m.created_at)))} · ${clockOf(Number(m.duration_seconds) || 0)}` },
+      { summary: say("dashboard.meeting.summary"), decisions: say("meetingOutcome.decisions"), open: say("meetingOutcome.open"), actions: say("dashboard.meeting.actions"), transcript: say("dashboard.meeting.transcript"), unnamed: UNNAMED(m.language as string | null) },
     ));
     const { data: made, error: failed } = await supabase.from("user_documents").insert({ user_id: user.id, title: String(m.title ?? "").slice(0, 200), content: { html, source: "meeting", locale } }).select("id").single();
     if (failed || !made) throw failed ?? new Error("no row");

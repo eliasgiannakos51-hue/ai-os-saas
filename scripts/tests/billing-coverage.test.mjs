@@ -252,6 +252,9 @@ const ROUTED = {
   "src/lib/files/scan-read.ts": {
     note: "Up to three pages of a scanned PDF (2027-01-01): one forced-tool write_pages call with the pages' pictures, reached only through POST api/files/[id]/scan, which reserves on the readScan estimate before the model and settles as file_scan on what was used (lib/billing/charged-step.ts). Counting the pages is done in the browser and spends nothing.",
   },
+  "src/lib/posts/month-call.ts": {
+    note: "The plan of a month of posts, and two other versions of one post (2027-01-02): one forced-tool call, reached only through POST api/posts/month and POST api/posts/[id]/versions, which reserve on the postsMonth and postVersions estimates before the model and settle as posts_generate on what was used (lib/billing/charged-step.ts). Changing a plan by hand, deleting it and putting a version in its post's place ask no model and spend nothing.",
+  },
   "src/lib/sales/write-message.ts": {
     note: "A message for a contact (2027-01-01): one forced-tool write_message call, reached only through POST api/sales/[id]/message, which reserves on the salesMessage estimate before the model and settles as sales_message on what was used (lib/billing/charged-step.ts). Keeping it on the contact is PUT on the same route and spends nothing; nothing is sent by either.",
   },

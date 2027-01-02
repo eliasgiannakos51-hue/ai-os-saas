@@ -70,7 +70,7 @@ const MUTANTS = [
   {
     name: "a hidden tool stops saying why",
     file: GROUPS,
-    from: '    "the name promises forecasts; today it finds patterns in the account\'s own rows, with the sample each rests on, and forecasts nothing",',
+    from: '    "the name promises forecasts; it finds patterns in the account\'s own rows, with the sample each rests on, and behind the switch next-months it works out the next three months of Finances; it is not one of the squares of the final grid",',
     to: '    "",',
     expect: "every hidden tool says why",
   },

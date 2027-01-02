@@ -107,7 +107,9 @@ const BOUNDS = {
     // /api/documents and /api/delete-account/request unbounded, which is
     // this file's own subject one level down: the check was sound about
     // the spelling it had met.
-    (/if\s*\(\s*!\s*[A-Za-z_$][\w$]*\.allowed\s*\)/.test(src) || /if\s*\(\s*!\s*allowed\s*\)/.test(src)),
+    (/if\s*\(\s*!\s*[A-Za-z_$][\w$]*\.allowed\s*\)/.test(src) || /if\s*\(\s*!\s*allowed\s*\)/.test(src) ||
+      // The third, where the door of a route answers for all of its methods (2027-01-02): what it gives back is the person, or the refusal.
+      /return\s+allowed\s*\?[^;]*:\s*no\(/.test(src)),
   own_limiter: /countRateLimitHits\s*\(|recordRateLimitHit\s*\(/,
   cron_secret: /checkCronAuth\s*\(/,
   // ...or a shared paid step the route calls that reserves in its own body

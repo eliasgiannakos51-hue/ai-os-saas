@@ -208,7 +208,7 @@ const supa = http.createServer((req, res) => {
       // of them is still recorded as unexpected, which is what this mock
       // exists to catch.
       const READ_ONLY_EMPTY = [
-        "user_credits", "user_favorites", "user_energy_checkins", "user_notifications",
+        "user_credits", "billing_problems", "user_favorites", "user_energy_checkins", "user_notifications",
         "ai_cost_log", "rate_limit_log", "user_onboarding", "entity_links", "user_achievements",
         "team_members", "user_agents", "user_websites", "user_files", "user_documents",
         "chat_conversations", "user_automations", "research_reports", "user_insights",

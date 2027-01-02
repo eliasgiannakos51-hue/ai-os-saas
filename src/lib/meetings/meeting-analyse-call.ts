@@ -1,5 +1,6 @@
 import { runCompletion } from "@/lib/ai/providers/complete";
 import { logApiError } from "@/lib/log-error";
+import { OUTCOME_RULES } from "@/lib/meetings/outcome";
 import type { CostAccumulator } from "@/lib/billing/cost-accumulator";
 import {
   languageNameFor,
@@ -59,14 +60,14 @@ export type AnalyseOutcome =
 export async function analyseMeeting(
   transcript: string,
   detectedLanguage: string | null | undefined,
-  options: { costs: CostRecorder; userId?: string; signal?: AbortSignal }
+  options: { costs: CostRecorder; userId?: string; signal?: AbortSignal; /** What was decided and what was left open too (lib/meetings/outcome.ts). */ outcome?: boolean }
 ): Promise<AnalyseOutcome> {
   try {
     const outcome = await runCompletion(
       {
         purpose: "summarisation",
         model: MODEL,
-        system: [{ type: "text", text: systemPrompt(languageNameFor(detectedLanguage)) }],
+        system: [{ type: "text", text: systemPrompt(languageNameFor(detectedLanguage)) + (options.outcome ? OUTCOME_RULES : "") }],
         messages: [{ role: "user", content: transcript }],
         maxTokens: MAX_TOKENS,
         temperature: 0,

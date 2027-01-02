@@ -5,6 +5,8 @@ import { logApiError } from "@/lib/log-error";
 import { suspendedIn, suspendedUserIds } from "@/lib/auth/suspended-accounts";
 import { sendMorning, type Row, type Went } from "@/lib/morning/send";
 import { sendEvening, type EveningRow } from "@/lib/evening/send";
+import { sendWeek } from "@/lib/week/send";
+import type { WeekRow } from "@/lib/week/note";
 import { isMissingColumn } from "@/lib/assistant/missing-table";
 
 export const dynamic = "force-dynamic";
@@ -35,7 +37,7 @@ export async function GET(request: Request) {
         went[await sendMorning(row, now).catch((err): "failed" => { logApiError("/api/cron/morning", err, { userId: row.user_id }); return "failed"; })]++;
       }
     }));
-    return NextResponse.json({ ok: true, ...went, evenings: await evenings(admin, suspended, now, started) });
+    return NextResponse.json({ ok: true, ...went, evenings: await evenings(admin, suspended, now, started), weeks: await weeks(admin, suspended, now, started) });
   } catch (err) {
     logApiError("/api/cron/morning", err);
     return NextResponse.json({ ok: false }, { status: 500 });
@@ -53,6 +55,23 @@ async function evenings(admin: ReturnType<typeof createAdminClient>, suspended: 
     while (next < rows.length && Date.now() - started < STOP_MS) {
       const row = rows[next++];
       if ((await sendEvening(row, now).catch((err) => { logApiError("/api/cron/morning", err, { userId: row.user_id, stage: "evening" }); return "failed" as const; })) === "sent") sent++;
+    }
+  }));
+  return sent;
+}
+
+/** And the weeks (lib/week/send.ts), last: before 20270202000000_week_note.sql has been run there are none. Only those whose day it is somewhere on earth are read. */
+async function weeks(admin: ReturnType<typeof createAdminClient>, suspended: Awaited<ReturnType<typeof suspendedUserIds>>, now: Date, started: number): Promise<number> {
+  const today = now.getUTCDay();
+  const { data, error } = await admin.from("morning_notes").select("user_id, weekly, weekly_day, weekly_hour, timezone, telegram, last_week, week_talk").eq("weekly", true).in("weekly_day", [(today + 6) % 7, today, (today + 1) % 7]).not("user_id", "in", suspendedIn(suspended)).order("last_week", { ascending: true, nullsFirst: true }).limit(MOST_ROWS);
+  if (isMissingColumn(error)) return 0;
+  if (error) throw error;
+  const rows = (data ?? []) as WeekRow[];
+  let next = 0, sent = 0;
+  await Promise.all(Array.from({ length: AT_ONCE }, async () => {
+    while (next < rows.length && Date.now() - started < STOP_MS) {
+      const row = rows[next++];
+      if ((await sendWeek(row, now).catch((err) => { logApiError("/api/cron/morning", err, { userId: row.user_id, stage: "week" }); return "failed" as const; })) === "sent") sent++;
     }
   }));
   return sent;

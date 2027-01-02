@@ -202,6 +202,11 @@ const CLASSIFIED = {
     // A message for a contact (2027-01-01): 900 tokens of one forced tool call where at most 120 words are asked for; a cut answer has
     // no whole input, readDraft returns null, and the screen says that it did not work.
     "src/lib/sales/write-message.ts",
+    // A month of posts, a sentence over it, and other versions of a post (2027-01-02): one forced tool call each; a cut answer has no whole
+    // input, its reader finds no row (readMonth, readChange, readVersions), nothing is charged and the screen says that it did not work.
+    "src/lib/posts/month-call.ts",
+    "src/app/api/posts/month/route.ts",
+    "src/app/api/posts/[id]/versions/route.ts",
     // Three pages of a scan (2027-01-01): 7500 tokens of one forced tool call; a cut answer has no whole input, readWritten returns
     // null, nothing is put with the file, and the screen says where it stopped.
     "src/lib/files/scan-read.ts",

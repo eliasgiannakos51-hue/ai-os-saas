@@ -115,7 +115,7 @@ export default async function MissionPage() {
   ]);
 
   // Days for a goal's steps, its plan changed with words, and the calendar (docs/QUEUE.md GO45.1, GO45.2).
-  const [withToday, withDates] = await Promise.all([isFeatureOn("goals-today", user), isFeatureOn("goal-dates", user)]);
+  const [withToday, withDates, withMeasure] = await Promise.all([isFeatureOn("goals-today", user), isFeatureOn("goal-dates", user), isFeatureOn("goal-measure", user)]);
   const sessionDegraded = countError !== null || ownedCount === null;
 
   diagLog(`[mission-diag ${reqId}] ownership count -> count=${ownedCount ?? "null"} error=${
@@ -172,6 +172,7 @@ export default async function MissionPage() {
           <MissionList
             energyLevel={energyCheckIn?.energyLevel ?? null}
             withDates={withDates}
+            withMeasure={withMeasure}
             missions={missionRows}
             scheduledStepIndicesByMission={scheduledStepIndicesByMission}
             favoritedIds={favoritedMissionIds}

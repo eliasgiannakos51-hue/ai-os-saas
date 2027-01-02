@@ -24,6 +24,7 @@ import { ExportDataButton } from "@/components/settings/export-data-button";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { MorningSettings } from "@/components/settings/morning-settings";
 import { EveningSettings } from "@/components/settings/evening-settings";
+import { WeekSettings } from "@/components/settings/week-settings";
 import { getSiteUrl } from "@/lib/site-url";
 import { ApiKeys } from "@/components/settings/api-keys";
 import { mayHaveKeys } from "@/lib/api/keys-store";
@@ -375,6 +376,7 @@ export default async function SettingsPage() {
 
         {(await isFeatureOn("morning", user)) && <MorningSettings />}
         {(await isFeatureOn("evening-note", user)) && <EveningSettings />}
+        {(await isFeatureOn("week-note", user)) && <WeekSettings />}
 
         <EmailNotificationSettings
           userId={user.id}

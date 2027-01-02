@@ -11,6 +11,13 @@ import { FinanceQuickEntry } from "@/components/finance/finance-quick-entry";
 import { ReceiptPhoto } from "@/components/finance/receipt-photo";
 import { FinanceMonth } from "@/components/finance/finance-month";
 import { SalesStages, type StagedLead } from "@/components/sales/sales-stages";
+import { SalesBoard } from "@/components/sales/sales-board";
+import { ImportFile } from "@/components/import/import-file";
+import { isFileTarget } from "@/lib/import/file-read";
+import { NextMonths } from "@/components/finance/next-months";
+import { readChances, type BoardLead } from "@/lib/sales/pipeline";
+import { isLeadStage } from "@/lib/sales/stages";
+import { profileFor } from "@/lib/business/store";
 import { getModule } from "@/lib/modules";
 import { RECORD_CAP } from "@/lib/record-cap";
 import { MODULE_ICONS } from "@/lib/module-icons";
@@ -158,9 +165,14 @@ export default async function ModulePage(
   const financeSales =
     (moduleConfig.slug === "finance" || moduleConfig.slug === "sales") && (await isFeatureOn("finance-sales", user));
 
+  // SALES AS A BOARD (lib/sales/pipeline.ts), behind "sales-board", once 20270130000000_lead_board.sql has run:
+  // a row that has no `touched_at` comes from a table without it, and then Sales is the list it always was.
+  const rows = (records as Record<string, unknown>[] | null) ?? [];
+  const board = financeSales && moduleConfig.slug === "sales" && rows.length > 0 && "touched_at" in rows[0]! && (await isFeatureOn("sales-board", user));
+
   return (
     <div className="min-h-full">
-      <div className="mx-auto max-w-3xl px-4 py-8 sm:px-6">
+      <div className={`mx-auto px-4 py-8 sm:px-6 ${board ? "max-w-[112rem]" : "max-w-3xl"}`}>
         <PageHeader
           icon={MODULE_ICONS[moduleConfig.slug]}
           title={t(moduleConfig.titleKey)}
@@ -172,12 +184,30 @@ export default async function ModulePage(
           <ErrorMessage detail={`loading ${moduleConfig.table}: ${error.message}`} />
         )}
 
+        {isFileTarget(moduleConfig.slug) && (await isFeatureOn("import-file", user)) ? <ImportFile into={moduleConfig.slug} /> : null}
         {isAutomationModule && <AutomationActiveList automations={userAutomations} />}
         {isAutomationModule && <AutomationRealizeList records={(records as ModuleRecord[]) ?? []} />}
         {financeSales && moduleConfig.slug === "finance" ? <FinanceQuickEntry /> : null}
         {moduleConfig.slug === "finance" && (await isFeatureOn("receipt-photo", user)) ? <ReceiptPhoto /> : null}
         {moduleConfig.slug === "finance" && (await isFeatureOn("finance-month", user)) ? <FinanceMonth stamp={((records as ModuleRecord[] | null) ?? []).slice(0, 50).map((r) => `${r.id}${r.updated_at ?? ""}`).join()} /> : null}
-        {financeSales && moduleConfig.slug === "sales" ? (
+        {moduleConfig.slug === "finance" && (await isFeatureOn("next-months", user)) ? <NextMonths currency="EUR" stamp={((records as ModuleRecord[] | null) ?? []).slice(0, 50).map((r) => `${r.id}${r.updated_at ?? ""}`).join()} /> : null}
+        {board ? (
+          <SalesBoard
+            drafts={await isFeatureOn("sales-drafts", user)}
+            chances={readChances(user.user_metadata?.sales_chances)}
+            currency={(await profileFor(supabase, user.id))?.currency ?? "EUR"}
+            leads={rows.map((r): BoardLead => ({
+              id: String(r.id),
+              lead_name: String(r.lead_name ?? ""),
+              stage: isLeadStage(r.stage) ? r.stage : "new",
+              value: r.value === null || r.value === undefined ? null : Number(r.value),
+              remind_at: (r.remind_at as string | null) ?? null,
+              touched_at: (r.touched_at as string | null) ?? null,
+              next_steps: (r.next_steps as string | null) ?? null,
+              income_id: (r.income_id as string | null) ?? null,
+            }))}
+          />
+        ) : financeSales && moduleConfig.slug === "sales" ? (
           <SalesStages
             drafts={await isFeatureOn("sales-drafts", user)}
             leads={((records as ModuleRecord[] | null) ?? []).map((r) => ({

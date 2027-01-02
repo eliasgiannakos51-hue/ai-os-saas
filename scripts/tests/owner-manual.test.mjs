@@ -200,6 +200,7 @@ const FAILOVER_NAMES = {
   "src/lib/safety/seen.ts": "η ματιά σε κάθε εικόνα πριν εμφανιστεί",
   "src/lib/files/scan-read.ts": "η ανάγνωση σαρωμένων PDF",
   "src/lib/sales/write-message.ts": "τα προσχέδια μηνυμάτων στις Πωλήσεις",
+  "src/lib/posts/month-call.ts": "το πλάνο μήνα και οι εκδοχές των Posts",
   "src/lib/goals/change.ts": "οι αλλαγές ενός πλάνου με λόγια",
   "src/app/api/chat/private/route.ts": "η ιδιωτική συνομιλία",
   "src/lib/business/desk-answer.ts": "οι απαντήσεις της κάρτας σε πελάτες",

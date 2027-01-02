@@ -35,7 +35,7 @@
 | Εικόνα, βίντεο, ήχος | `images`, `video`, `footage`, `editing`, `avatars`, `audio`, `three-d` |
 | Αριθμοί | `data-analysis`, `sheets`, `dashboards`, `canvases`, `whiteboard` |
 | Επιχείρηση | `business`, `brand`, `finance`, `sales`, `trading`, `insights`, `client-link`, `reports` |
-| Δουλειά και χρόνος | `projects`, `flows`, `goals`, `meetings`, `waiting`, `work`, `morning`, `evening`, `team` |
+| Δουλειά και χρόνος | `projects`, `flows`, `goals`, `meetings`, `waiting`, `work`, `morning`, `evening`, `week`, `team` |
 | Αυτόματα | `automations`, `templates`, `agents`, `jobs`, `integrations`, `mcp`, `api`, `telegram`, `discord`, `iowork`, `pilot` |
 | Ό,τι έφτιαξες | `my-stuff`, `origin`, `library`, `search`, `sample-data` |
 | Η οθόνη | `ui`, `nav`, `overview`, `onboarding`, `landing`, `transitions`, `pwa`, `i18n`, `ideas` |
@@ -56,7 +56,7 @@
 | `/api/cron/automation-flows` | κάθε 15 λεπτά | αυτοματισμοί που ήρθε η ώρα τους |
 | `/api/cron/scheduled-runs` | κάθε μέρα στις 9 | οι παλιότεροι, μίας πρότασης |
 | `/api/cron/footage` | κάθε 5 λεπτά | τελειώνει βίντεο, ταινίες και παρουσιαστές με κλειστή σελίδα |
-| `/api/cron/morning` | κάθε 15 λεπτά | πρωινή και βραδινή ενημέρωση, την ώρα του καθενός |
+| `/api/cron/morning` | κάθε 15 λεπτά | πρωινή και βραδινή ενημέρωση, και η εβδομάδα στο Chat, τη μέρα και την ώρα του καθενός |
 | `/api/cron/assistant-reminders` | κάθε λεπτό | υπενθυμίσεις του Βοηθού |
 | `/api/cron/lead-reminders` | κάθε 15 λεπτά | επαφές για τηλέφωνο |
 | `/api/cron/meeting-action-reminders` | κάθε 15 λεπτά | ό,τι συμφωνήθηκε σε συνάντηση |

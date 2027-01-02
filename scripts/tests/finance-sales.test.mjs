@@ -101,7 +101,7 @@ console.log("\n== 3. the routes, and the reminder job ==");
 console.log("\n== 4. the screens ==");
 {
   const page = read("src/app/dashboard/[module]/page.tsx");
-  ok("Finances and Sales get their part only with the switch", /\(moduleConfig\.slug === "finance" \|\| moduleConfig\.slug === "sales"\) && \(await isFeatureOn\("finance-sales", user\)\)/.test(page) && /\{financeSales && moduleConfig\.slug === "finance" \? <FinanceQuickEntry \/> : null\}/.test(page) && /\{financeSales && moduleConfig\.slug === "sales" \? \(\s*<SalesStages/.test(page));
+  ok("Finances and Sales get their part only with the switch", /\(moduleConfig\.slug === "finance" \|\| moduleConfig\.slug === "sales"\) && \(await isFeatureOn\("finance-sales", user\)\)/.test(page) && /\{financeSales && moduleConfig\.slug === "finance" \? <FinanceQuickEntry \/> : null\}/.test(page) && /\) : financeSales && moduleConfig\.slug === "sales" \? \(\s*<SalesStages/.test(page));
   const quick = read("src/components/finance/finance-quick-entry.tsx");
   ok("the sentence is sent as written, and what was missing is said", /body: JSON\.stringify\(\{ text: sentence \}\)/.test(quick) && /missing\.includes\("amount"\) && missing\.includes\("type"\) \? t\("missingBoth"\)/.test(quick));
   ok("...and what was recorded is said, one press from the entry", /t\(body\.entry\.type === "income" \? "doneIncome" : "doneExpense"/.test(quick) && /href: `\/dashboard\/finance\?record=\$\{encodeURIComponent\(String\(body\.entry\.id\)\)\}`/.test(quick));

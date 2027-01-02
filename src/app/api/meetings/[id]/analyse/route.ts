@@ -22,6 +22,7 @@ import {
   recordAiCallForDailySpend,
 } from "@/lib/ai-circuit-breaker";
 import { logApiError } from "@/lib/log-error";
+import { isFeatureOn } from "@/lib/flags/flags";
 import { analyseMeeting } from "@/lib/meetings/meeting-analyse-call";
 import { isAnalysable } from "@/lib/meetings/meeting-analysis";
 
@@ -45,7 +46,7 @@ export const maxDuration = 300; // @function-limit 300
  * api/meetings/[id]/actions/route.ts, which requires the user to have
  * chosen.
  */
-export async function POST(_request: Request, props: { params: Promise<{ id: string }> }) {
+export async function POST(request: Request, props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const meetingId = params.id;
   try {
@@ -59,6 +60,8 @@ export async function POST(_request: Request, props: { params: Promise<{ id: str
         { status: 401 }
       );
     }
+    // The two lists of lib/meetings/outcome.ts: with the summary, or alone for a meeting that has one already.
+    const withOutcome = await isFeatureOn("meeting-outcome", user), onlyOutcome = withOutcome && ((await request.json().catch(() => null)) as { only?: unknown } | null)?.only === "outcome";
 
     const limited = await checkRateLimit({
       scope: "meeting_analyse",
@@ -180,6 +183,7 @@ export async function POST(_request: Request, props: { params: Promise<{ id: str
     const outcome = await analyseMeeting(transcript, meeting.language, {
       costs,
       userId: user.id,
+      outcome: withOutcome,
     });
     // THE PLATFORM-WIDE COUNTER SEES THIS CALL. Recorded whatever the
     // outcome: a provider that answered unusably still cost money, and a
@@ -224,6 +228,21 @@ export async function POST(_request: Request, props: { params: Promise<{ id: str
       metadata: { meetingId, actions: outcome.analysis.actions.length },
     });
 
+    // WHAT WAS DECIDED AND WHAT WAS LEFT OPEN goes in by itself: before
+    // 20270129000000_meeting_outcome.sql has run there is no column for it,
+    // and that must not take the summary with it.
+    const found = withOutcome ? outcome.analysis.outcome ?? { decisions: [], open: [] } : null;
+    let outcomeKept = false;
+    if (found) {
+      const { error: outcomeError } = await supabase.from("meetings").update({ outcome: found }).eq("id", meetingId).eq("user_id", user.id);
+      outcomeKept = !outcomeError;
+      if (outcomeError) logApiError("/api/meetings/[id]/analyse", outcomeError, { stage: "outcome" });
+    }
+    const usage = buildUsageReceipt({ creditsCharged: settlement.creditsCharged, bypass: bypassCredits, wouldHaveCharged: null });
+    // ASKED FOR ALONE, of a meeting from before: its summary and its actions
+    // stay as they are, for some of them are ticked and ring already.
+    if (onlyOutcome) return NextResponse.json({ ok: true, meeting: { id: meetingId, outcome: found }, kept: outcomeKept, usage });
+
     const { data: row, error: writeError } = await supabase
       .from("meetings")
       .update({
@@ -249,12 +268,9 @@ export async function POST(_request: Request, props: { params: Promise<{ id: str
 
     return NextResponse.json({
       ok: true,
-      meeting: row,
-      usage: buildUsageReceipt({
-        creditsCharged: settlement.creditsCharged,
-        bypass: bypassCredits,
-        wouldHaveCharged: null,
-      }),
+      meeting: found ? { ...row, outcome: found } : row,
+      kept: outcomeKept || !found,
+      usage,
     });
   } catch (err) {
     logApiError("/api/meetings/[id]/analyse", err);

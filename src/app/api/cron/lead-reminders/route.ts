@@ -7,6 +7,7 @@ import { sendPushToUser } from "@/lib/push/web-push";
 import { createPushBatch } from "@/lib/push/delivery";
 import { emailLocaleFor, emailTranslator } from "@/lib/email/email-locale";
 import { isLeadStage } from "@/lib/sales/stages";
+import { tellQuiet } from "@/lib/sales/quiet";
 import { suspendedIn, suspendedUserIds } from "@/lib/auth/suspended-accounts";
 
 export const dynamic = "force-dynamic";
@@ -81,7 +82,9 @@ export async function GET(request: Request) {
     if (pushed.abandoned > 0) {
       logApiError("/api/cron/lead-reminders", new Error(`${pushed.abandoned} push(es) still in flight at the deadline`), { stage: "push" });
     }
-    return NextResponse.json({ ok: true, due: due?.length ?? 0, sent });
+    // And who has been left alone for two weeks; what goes wrong there keeps no reminder from being told.
+    const quiet = await tellQuiet(admin, new Date(now), suspended).catch((err) => { logApiError("/api/cron/lead-reminders", err, { stage: "quiet" }); return 0; });
+    return NextResponse.json({ ok: true, due: due?.length ?? 0, sent, quiet });
   } catch (err) {
     logApiError("/api/cron/lead-reminders", err);
     return NextResponse.json({ ok: false, error: "failed" }, { status: 500 });

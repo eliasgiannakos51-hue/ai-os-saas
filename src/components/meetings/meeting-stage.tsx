@@ -10,6 +10,8 @@ import type { KeptAction, MeetingQuestion, MeetingRow } from "@/lib/meetings/row
 import { FieldCost } from "@/components/shell/editor-shell-context";
 import { MeetingContact } from "@/components/meetings/meeting-contact";
 import { noteFor } from "@/lib/meetings/meeting-contact";
+import type { Hit } from "@/lib/meetings/inside";
+import type { Outcome } from "@/lib/meetings/outcome";
 import { MoreMenu } from "@/components/shell/more-menu";
 import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
 import { ChosenBox, ToolShell, type ShellTurn } from "@/components/shell/tool-shell";
@@ -33,13 +35,14 @@ import { useFormatRelativeTime } from "@/lib/use-relative-time";
  * in, and neither starts without it. The sound is made small here, listened to, and kept
  * only in this browser (lib/meetings/meeting-audio.ts).
  */
-export type StageMeeting = MeetingRow & { lines: Line[]; speakers: string[]; told: boolean };
+export type StageMeeting = MeetingRow & { lines: Line[]; speakers: string[]; told: boolean; /** What it decided and left open; null when nobody looked (lib/meetings/outcome.ts). */ outcome?: Outcome | null };
 type Chosen = { what: "name"; who: number } | { what: "line"; i: number } | { what: "title" } | null;
 type Busy = { what: "pack" | "listen" | "sum" | "ask" | "send"; share?: number } | null;
 
-export function MeetingStage({ limits, price, meetings, keptActions, questions, projects, openId: asked, contact = false }: { /** The meeting may tell a contact in Sales (the switch "meeting-contact"). */ contact?: boolean; limits: MeetingLimits; price: MeetingPrice; meetings: StageMeeting[]; keptActions: KeptAction[]; questions: MeetingQuestion[]; /** The person's active projects, for a goal; null while goals from a meeting are off. */ projects: { id: string; name: string }[] | null; /** One of them, opened as the page arrives. */ openId?: string | null }) {
+export function MeetingStage({ limits, price, meetings, keptActions, questions, projects, openId: asked, contact = false, outcomes = false }: { /** What was decided and what was left open, and a word inside every meeting (the switch "meeting-outcome"). */ outcomes?: boolean; /** The meeting may tell a contact in Sales (the switch "meeting-contact"). */ contact?: boolean; limits: MeetingLimits; price: MeetingPrice; meetings: StageMeeting[]; keptActions: KeptAction[]; questions: MeetingQuestion[]; /** The person's active projects, for a goal; null while goals from a meeting are off. */ projects: { id: string; name: string }[] | null; /** One of them, opened as the page arrives. */ openId?: string | null }) {
   const t = useTranslations("dashboard.meeting");
   const tContact = useTranslations("meetingContact");
+  const tOut = useTranslations("meetingOutcome");
   const tOld = useTranslations("dashboard.meetings");
   const tError = useTranslations("errors.codes");
   const tNames = useTranslations("dashboard.tools.names");
@@ -154,14 +157,35 @@ export function MeetingStage({ limits, price, meetings, keptActions, questions, 
       setBusy(null);
     }
   }
+  /** A word inside every meeting: each place it was said, with the second it was said at. */
+  async function inside(q: string): Promise<{ id: string; rowId: string; title: string; line: string }[] | null> {
+    const d = (await fetch(`/api/meetings/search?q=${encodeURIComponent(q)}`).then((r) => r.json()).catch(() => null)) as { ok?: boolean; hits?: Hit[] } | null;
+    return d?.ok ? (d.hits ?? []).map((h, i) => ({ id: `${h.id}:${h.at ?? ""}:${i}`, rowId: h.id, title: h.title, line: h.at === null ? h.text : `${clockOf(h.at)} · ${h.text}` })) : null;
+  }
+  function openHit(hit: { id: string; rowId: string }) {
+    if (!rows.some((m) => m.id === hit.rowId)) return window.location.assign(`/dashboard/meetings?record=${hit.rowId}`);
+    const at = Number(hit.id.split(":")[1] || Number.NaN), i = rows.find((m) => m.id === hit.rowId)?.lines.findIndex((l) => l.start === at) ?? -1;
+    show(hit.rowId);
+    if (window.innerWidth < 768) setHistoryOpen(false);
+    if (i >= 0) { setChosen({ what: "line", i }); requestAnimationFrame(() => document.querySelector(`[data-line="${i}"]`)?.scrollIntoView({ block: "center" })); }
+  }
+  /** The two lists of a meeting from before they were asked for: its summary and its actions stay as they are. */
+  async function decide(id: string) {
+    setBusy({ what: "sum" });
+    const data = await json(`/api/meetings/${id}/analyse`, "POST", { only: "outcome" });
+    setBusy(null);
+    if (!data) return;
+    void reportUsage(data as never);
+    set(id, { outcome: (data.meeting as { outcome?: Outcome }).outcome ?? null });
+  }
   async function sum(id: string) {
     setBusy({ what: "sum" });
     const data = await json(`/api/meetings/${id}/analyse`, "POST");
     setBusy(null);
-    const made = data?.meeting as { summary?: string; proposed_actions?: MeetingRow["proposed_actions"] } | undefined;
+    const made = data?.meeting as { summary?: string; proposed_actions?: MeetingRow["proposed_actions"]; outcome?: Outcome } | undefined;
     if (!data || !made) return;
     void reportUsage(data as never);
-    set(id, { summary: made.summary ?? null, proposed_actions: made.proposed_actions ?? [], analysis_error: null });
+    set(id, { summary: made.summary ?? null, proposed_actions: made.proposed_actions ?? [], analysis_error: null, ...(made.outcome ? { outcome: made.outcome } : {}) });
     say("tool", t("ready", { count: made.proposed_actions?.length ?? 0 }));
   }
 
@@ -226,7 +250,7 @@ export function MeetingStage({ limits, price, meetings, keptActions, questions, 
   const facts = open ? t("facts", { day: day.format(new Date(open.created_at)), minutes: Math.max(1, Math.round(open.duration_seconds / 60)), speakers: Math.max(1, speakersIn(lines).length) }) : "";
   function download() {
     if (!open) return;
-    const blocks = minutesOf({ summary: open.summary, actions: actions.map((a) => ({ ...a, done: a.own?.done })), lines, names: open.speakers, facts }, { summary: t("summary"), actions: t("actions"), transcript: t("transcript"), unnamed });
+    const blocks = minutesOf({ summary: open.summary, outcome: open.outcome, actions: actions.map((a) => ({ ...a, done: a.own?.done })), lines, names: open.speakers, facts }, { summary: t("summary"), decisions: tOut("decisions"), open: tOut("open"), actions: t("actions"), transcript: t("transcript"), unnamed });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(new Blob([new Uint8Array(renderDocx(open.title, blocks, open.language ?? locale))], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
     a.download = `${file(open.title)}.docx`;
@@ -255,6 +279,7 @@ export function MeetingStage({ limits, price, meetings, keptActions, questions, 
     </p>
   );
   const speaking = sound ? lines.findLastIndex((l) => l.start <= now + 0.05) : -1;
+  const decidePrice = estimateForAction("meetingAnalyse", { model: "claude-sonnet-4-6", inputChars: open?.transcript.length ?? 0, planSlug }, DEFAULTS, accountCreditPriceEur ?? undefined).estimatedCredits;
   const askPrice = open && !chosen ? estimateForAction("meetingAsk", { model: "claude-sonnet-4-6", inputChars: open.transcript.length + (open.summary?.length ?? 0) + length, planSlug }, DEFAULTS, accountCreditPriceEur ?? undefined).estimatedCredits : null;
 
   const work = open ? {
@@ -291,6 +316,12 @@ export function MeetingStage({ limits, price, meetings, keptActions, questions, 
                 : busy?.what === "sum" ? null
                 : <button type="button" onClick={() => void sum(open.id)} disabled={busy !== null} data-testid="meeting-sum" className="btn-outline w-fit text-[13px]">{t("sum")}</button>}
             </section>
+            {outcomes && open.summary && (open.outcome ? (
+              <>
+                <OutcomeList title={tOut("decisions")} none={tOut("noDecisions")} list={open.outcome.decisions} testId="meeting-decisions" />
+                <OutcomeList title={tOut("open")} none={tOut("noOpen")} list={open.outcome.open} testId="meeting-open" />
+              </>
+            ) : busy?.what === "sum" ? null : <button type="button" onClick={() => void decide(open.id)} disabled={busy !== null} data-testid="meeting-decide" className="btn-outline w-fit text-[13px]">{tOut("find", { credits: decidePrice })}</button>)}
             {actions.length > 0 && (
               <section aria-label={t("actions")} className="flex flex-col gap-1">
                 <h2 className="text-sm font-semibold text-foreground">{t("actions")}</h2>
@@ -325,7 +356,7 @@ export function MeetingStage({ limits, price, meetings, keptActions, questions, 
             {lines.length === 0 ? <p dir="auto" className="whitespace-pre-wrap text-[14px] leading-relaxed text-body">{open.transcript}</p> : (
               <ol data-testid="meeting-lines">
                 {lines.map((l, i) => (
-                  <li key={i} className="meeting-row items-baseline" data-speaking={i === speaking}>
+                  <li key={i} className="meeting-row items-baseline" data-speaking={i === speaking} data-line={i}>
                     <button type="button" onClick={() => { if (sound) setSeekTo({ at: l.start, n: Date.now() }); }} disabled={!sound} aria-label={t("from", { time: clockOf(l.start) })} data-testid="meeting-time" className="w-12 shrink-0 text-start text-[13px] tabular-nums text-muted transition-colors duration-150 enabled:hover:text-foreground">{clockOf(l.start)}</button>
                     <button type="button" aria-pressed={chosen?.what === "name" && chosen.who === l.who} onClick={() => { setChosen((was) => (was?.what === "name" && was.who === l.who ? null : { what: "name", who: l.who })); composer.current?.focus(); }} data-testid="meeting-speaker" className="w-20 shrink-0 truncate text-start text-[13px] font-semibold text-foreground underline-offset-4 hover:underline aria-pressed:underline sm:w-24">{nameOf(open.speakers, l.who, unnamed)}</button>
                     <button type="button" dir="auto" aria-pressed={chosen?.what === "line" && chosen.i === i} onClick={() => { setChosen((was) => (was?.what === "line" && was.i === i ? null : { what: "line", i })); if (sound) setSeekTo({ at: l.start, n: Date.now() }); }} data-testid="meeting-line" className={`min-w-0 flex-1 text-start text-[14px] leading-relaxed transition-colors duration-150 hover:text-foreground aria-pressed:text-foreground ${i === speaking ? "text-foreground" : "text-body"}`}>{l.text}</button>
@@ -390,11 +421,21 @@ export function MeetingStage({ limits, price, meetings, keptActions, questions, 
           onToggle: () => setHistoryOpen((v) => !v),
           onNew: () => show(null),
           newLabel: t("new"),
-          column: <ShellHistoryColumn rows={rows.map((m) => ({ id: m.id, title: m.title, status: relative(m.created_at) }))} activeId={openId} onOpen={(id) => { show(id); if (window.innerWidth < 768) setHistoryOpen(false); }} onDelete={remove} onNavigate={() => { if (window.innerWidth < 768) setHistoryOpen(false); }} />,
+          column: <ShellHistoryColumn rows={rows.map((m) => ({ id: m.id, title: m.title, status: relative(m.created_at) }))} activeId={openId} inside={outcomes ? { find: inside, open: openHit, title: tOut("inside"), none: tOut("nowhere"), failed: tOut("notSearched") } : undefined} onOpen={(id) => { show(id); if (window.innerWidth < 768) setHistoryOpen(false); }} onDelete={remove} onNavigate={() => { if (window.innerWidth < 768) setHistoryOpen(false); }} />,
         }}
         work={work}
         onCloseWork={() => show(null)}
       />
     </>
+  );
+}
+
+/** One of the two lists; one that is empty says so, for «nothing was decided» is an answer. */
+function OutcomeList({ title, none, list, testId }: { title: string; none: string; list: string[]; testId: string }) {
+  return (
+    <section aria-label={title} className="flex flex-col gap-1" data-testid={testId}>
+      <h2 className="text-sm font-semibold text-foreground">{title}</h2>
+      {list.length === 0 ? <p className="text-[14px] text-muted">{none}</p> : <ul className="list-disc space-y-1 ps-5 text-[14px] leading-snug text-body">{list.map((s) => <li key={s} dir="auto">{s}</li>)}</ul>}
+    </section>
   );
 }

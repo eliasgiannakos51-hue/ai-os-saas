@@ -74,6 +74,7 @@ export function ShellHistoryColumn({
   linkTable,
   deleteUndoWindowMs,
   deleteQuestion,
+  inside,
 }: {
   rows: readonly ShellHistoryRow[];
   activeId: string | null;
@@ -95,6 +96,8 @@ export function ShellHistoryColumn({
   deleteUndoWindowMs?: number;
   /** What is asked before it, when more goes with the row than its name says. */
   deleteQuestion?: (title: string) => string;
+  /** What was typed, looked for inside the work too, under the titles that have it (Meetings, 2027-01-02: lib/meetings/inside.ts). */
+  inside?: InsideSearch;
 }) {
   const t = useTranslations("dashboard.toolShell.history");
   const [query, setQuery] = useState("");
@@ -285,7 +288,40 @@ export function ShellHistoryColumn({
             ))}
           </ul>
         )}
+        {inside && query.trim().length >= 3 && <InsideHits query={query.trim()} inside={inside} />}
       </div>
     </div>
+  );
+}
+
+export type InsideHit = { id: string; rowId: string; title: string; line: string };
+export type InsideSearch = { find: (query: string) => Promise<InsideHit[] | null>; open: (hit: InsideHit) => void; title: string; none: string; failed: string };
+
+/** What was found inside the work, a third of a second after the typing stops; an answer to an older word is thrown away. */
+function InsideHits({ query, inside }: { query: string; inside: InsideSearch }) {
+  const [found, setFound] = useState<{ query: string; hits: InsideHit[] | null } | null>(null);
+  const ask = useRef(inside.find);
+  ask.current = inside.find;
+  useEffect(() => {
+    let live = true;
+    const timer = setTimeout(() => void ask.current(query).then((hits) => { if (live) setFound({ query, hits }); }), 300);
+    return () => { live = false; clearTimeout(timer); };
+  }, [query]);
+  return (
+    <section aria-label={inside.title} data-testid="shell-history-inside" className="mt-3">
+      <h3 className="px-3 pb-1 text-[11px] text-muted">{inside.title}</h3>
+      {found?.query === query && (!found.hits || found.hits.length === 0 ? <p role="status" className="px-3 text-xs text-muted">{found.hits ? inside.none : inside.failed}</p> : (
+        <ul className="space-y-0.5">
+          {found.hits.map((h) => (
+            <li key={h.id}>
+              <button type="button" onClick={() => inside.open(h)} data-testid="shell-history-hit" className="min-h-[44px] w-full rounded-item px-3 py-1.5 text-start hover:bg-panel-hover">
+                <span className="block truncate text-sm text-foreground">{h.title}</span>
+                <span dir="auto" className="line-clamp-2 block text-[12px] leading-snug text-muted">{h.line}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      ))}
+    </section>
   );
 }

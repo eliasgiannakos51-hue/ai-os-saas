@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { arrived } from "@/lib/origin/carry";
 import { useLocale, useTranslations } from "next-intl";
-import { CalendarCheck, ChevronDown, Clock, Download, ImageIcon, Trash2, X } from "lucide-react";
+import { CalendarCheck, CalendarDays, ChevronDown, Clock, Download, ImageIcon, Trash2, X } from "lucide-react";
 import { useToast } from "@/components/toast/toast-context";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { CopyButton } from "@/components/ui/copy-button";
@@ -18,6 +18,8 @@ import { ClientLinkMenu } from "@/components/client-link/client-link-menu";
 import { VersionsMenu } from "@/components/shell/versions-menu";
 import { PriceCheck } from "@/components/business/price-check";
 import { ApprovePosts, PostsBoard } from "@/components/posts/posts-board";
+import { MonthChoices, MonthPlan, useMonth } from "@/components/posts/month-plan";
+import { MAX_WORDS as MONTH_WORDS } from "@/lib/posts/month";
 import { saveBlob } from "@/components/ui/download-pdf-button";
 import { byTime, postsCalendar, readTyped, swapTimes, unapproved, withOfferedTimes } from "@/lib/posts/plan";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
@@ -73,6 +75,7 @@ export function PostsShell({
   unsplashConfigured = false,
   stage = false,
   client = false,
+  month: monthly = false,
 }: {
   history: PostRow[];
   initialDescription?: string;
@@ -88,12 +91,15 @@ export function PostsShell({
   stage?: boolean;
   /** «Στον πελάτη» (the switch "client-link", components/client-link/client-link-menu.tsx). */
   client?: boolean;
+  /** A month planned ahead, and other versions of a post (the switch "posts-month", lib/posts/month.ts). */
+  month?: boolean;
 }) {
   const t = useTranslations("posts");
   const editor = useEditorShell();
   const tShell = useTranslations("dashboard.toolShell");
   const tNames = useTranslations("dashboard.tools.names");
   const tSteps = useTranslations("aiSteps");
+  const tMonth = useTranslations("postsMonth");
   const locale = useLocale();
   const router = useRouter();
   const { addToast } = useToast();
@@ -108,7 +114,7 @@ export function PostsShell({
   const [running, setRunning] = useState(false);
   const [turns, setTurns] = useState<{ id: string; role: "user" | "tool"; text: string; shown?: Shown }[]>([]);
   const asked = initialOpenId ? history.find((row) => row.id === initialOpenId && row.set) : undefined;
-  const [open, setOpen] = useState<"posts" | "recent" | null>(asked ? "posts" : null);
+  const [open, setOpen] = useState<"posts" | "recent" | "month" | null>(asked ? "posts" : null);
   const [shown, setShownSet] = useState<Shown | null>(() => (asked?.set ? timed({ id: asked.id, set: asked.set, platforms: asked.platforms }) : null));
 
   // THE BOARD (`stage`). The picked post, a number that changes when words come
@@ -251,10 +257,71 @@ export function PostsShell({
     saveBlob(new Blob([text], { type: "text/calendar" }), "posts.ics");
   }
   const editing = stage && open === "posts" && Boolean(shown?.id);
+  // THE MONTH (components/posts/month-plan.tsx): with it open the field plans a new one, or changes the one that is there.
+  // On a phone the work is the whole screen, so with no plan yet there is no work to open: the field is what is needed.
+  const [monthMode, setMonthMode] = useState(false), planning = monthly && monthMode && open !== "posts" && open !== "recent";
+  const backToMonth = useRef(false);
+  const month = useMonth({
+    on: planning,
+    platforms: platforms.length > 0 ? platforms : [...POST_PLATFORMS],
+    onWritten: (w) => {
+      newest.current.set(w.id, w.set);
+      arrived({ kind: "posts", id: w.id }, w.set.posts[0]?.text ?? "");
+      router.refresh();
+    },
+  });
+  // A plan that is there, or has just been made, is on the screen.
+  const planShown = planning && Boolean(month.plan), planKey = `${month.plan?.id ?? ""}${month.plan?.at ?? ""}`;
+  useEffect(() => { if (planShown) setOpen("month"); }, [planShown, planKey]);
+  async function plan(words: string) {
+    if (running) return;
+    setTurns((prev) => [...prev, { id: `u${prev.length}`, role: "user", text: words }]);
+    setRunning(true);
+    const controller = new WorkController(), had = Boolean(month.plan);
+    abortRef.current = controller;
+    const refused = await month.ask(words, controller).finally(() => { if (abortRef.current === controller) abortRef.current = null; setRunning(false); });
+    if (!refused) setOpen("month");
+    setTurns((prev) => [...prev, { id: `t${prev.length}`, role: "tool", text: !refused ? (had ? tMonth("changed") : tMonth("ready")) : controller.signal.aborted || refused === "stopped" ? tSteps("stopped") : refusal(refused === "invalid" ? "too_short" : refused) }]);
+  }
+  /** Posts that were written from the month: as they are on the account, for they may be older than the list. */
+  async function openWritten(id: string) {
+    const { data } = await supabase.from("generated_posts").select("id, platforms, posts").eq("id", id).maybeSingle();
+    const set = parseStoredPostSet(data?.posts);
+    if (!set) return addToast(tMonth("gone"), "error");
+    newest.current.set(id, set);
+    setShown({ id, set, platforms: set.posts.map((p) => p.platform) });
+    backToMonth.current = true;
+    setOpen("posts");
+  }
+  /** Two other versions of one post, or another of them put in its place (lib/posts/versions.ts). */
+  async function versions(platform: PostPlatform, letter: string | null) {
+    if (!shown?.id || running) return;
+    setRunning(true);
+    const controller = new WorkController();
+    abortRef.current = controller;
+    try {
+      if (!(await saveNow())) throw new Error("not_saved");
+      const res = letter
+        ? await fetch(`/api/posts/${shown.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ posts: [{ platform, letter }] }) })
+        : await fetch(`/api/posts/${shown.id}/versions`, { method: "POST", headers: controller.headers({ "Content-Type": "application/json" }), signal: controller.signal, body: JSON.stringify({ platform }) });
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body?.ok) throw new Error(String(body?.code ?? "failed"));
+      newest.current.set(shown.id, body.set as PostSet);
+      setShownSet({ ...shown, set: body.set as PostSet });
+      setRevision((v) => v + 1);
+    } catch (err) {
+      if (!controller.signal.aborted) addToast(refusal(err instanceof Error ? err.message : ""), "error");
+    } finally {
+      if (abortRef.current === controller) abortRef.current = null;
+      setRunning(false);
+    }
+  }
 
   const estimate = useCostEstimate("postsGenerate", { inputChars: postsEstimateInputChars(length, platforms) });
   const touched = editing ? (shown?.set.posts.filter((p) => !picked || p.platform === picked) ?? []) : [];
   const editEstimate = useCostEstimate("postsGenerate", { inputChars: touched.length > 0 ? postsEstimateInputChars(length + touched.reduce((n, p) => n + postClipboardText(p).length, 0), touched.map((p) => p.platform)) : 0 });
+
+  const monthEstimate = useCostEstimate("postsMonth", { inputChars: 2_600 + length + (month.plan ? month.plan.rows.length * 260 : 1_200) }), versionsEstimate = useCostEstimate("postVersions", { inputChars: 2_200 });
 
   const abortRef = useRef<AbortController | null>(null);
 
@@ -473,6 +540,7 @@ export function PostsShell({
               picture={(platform) => (shown.id && shown.set.image ? <PostPicture id={shown.id} platform={platform} image={shown.set.image} label={PLATFORMS[platform].label} /> : null)}
               disabled={running}
               editor={editor}
+              versions={monthly ? { onAsk: (p) => void versions(p, null), onChoose: (p, letter) => void versions(p, letter), credits: versionsEstimate.credits } : null}
               note={
                 <p role="status" data-testid="posts-saved" data-state={saving ?? "none"} className={`min-h-4 text-center text-xs ${saving === "failed" ? "text-danger" : "text-muted"}`}>
                   {saving === "saving" ? t("stage.saving") : saving === "saved" ? t("stage.saved") : saving === "failed" ? t("stage.notSaved") : missing.length > 0 ? missing.map((p) => t("result.missing", { platform: PLATFORMS[p].label })).join(" ") : <>{t("stage.hint")} <span className="hidden lg:inline">{t("stage.hintDrag")}</span></>}
@@ -514,6 +582,12 @@ export function PostsShell({
             </ol>
           ),
         }
+      : planning && open === "month" && month.plan
+        ? {
+            title: tMonth("title"),
+            actions: <button type="button" disabled={running || month.writing !== null} data-testid="month-new" onClick={() => { month.setPlan(null); setOpen(null); composerRef.current?.focus(); }} className={OPTION}>{tMonth("new")}</button>,
+            body: <MonthPlan month={month} busy={running} onOpen={(id) => void openWritten(id)} />,
+          }
       : open === "recent"
         ? {
             title: t("history.title"),
@@ -576,6 +650,7 @@ export function PostsShell({
               open: listOpen,
               onToggle: () => setListOpen((v) => !v),
               onNew: () => {
+                setMonthMode(false);
                 setShown(null);
                 setOpen(null);
                 composerRef.current?.focus();
@@ -588,6 +663,7 @@ export function PostsShell({
                   onOpen={(id) => {
                     const row = history.find((r) => r.id === id);
                     if (!row?.set) return;
+                    setMonthMode(false);
                     setShown({ id: row.id, set: row.set, platforms: row.platforms });
                     setOpen("posts");
                   }}
@@ -615,23 +691,23 @@ export function PostsShell({
         running ? (
           <span className="inline-flex items-center gap-2 text-xs text-muted">
             <ThinkingIndicator size="sm" />
-            {editing ? t("stage.changing") : t("form.generating")}
+            {planning ? tMonth("planning") : editing ? t("stage.changing") : t("form.generating")}
           </span>
         ) : null
       }
-      placeholder={editing ? (picked ? (editor ? tShell("editor.changeThis") : tShell("box.placeholder", { name: PLATFORMS[picked].label })) : t("stage.changeAll")) : t("form.shortPlaceholder")}
+      placeholder={planning ? (month.plan ? tMonth("change") : tMonth("about")) : editing ? (picked ? (editor ? tShell("editor.changeThis") : tShell("box.placeholder", { name: PLATFORMS[picked].label })) : t("stage.changeAll")) : t("form.shortPlaceholder")}
       sending={running}
-      onSend={(text) => void (editing ? change(text) : write(text))}
+      onSend={(text) => void (planning ? plan(text.slice(0, month.plan ? MONTH_WORDS : MAX_DESCRIPTION_CHARS / 2)) : editing ? change(text) : write(text))}
       onStop={() => stopWork(abortRef.current)}
       initialText={initialDescription}
       onLengthChange={setLength}
       attach={
-        pictures && !editing && pictureSource === "own"
+        pictures && !editing && !planning && pictureSource === "own"
           ? { accept: ACCEPTED_ATTACHMENT_IMAGE_TYPES.join(","), label: t("picture.attach"), onFiles: addOwnPhoto }
           : undefined
       }
       tray={
-        pictures && !editing && pictureSource === "own" ? (
+        pictures && !editing && !planning && pictureSource === "own" ? (
           ownPhoto ? (
             <p data-testid="posts-photo-chip" className="mb-2 flex min-h-[44px] max-w-full items-center gap-2 rounded-item bg-panel px-2 py-1 text-xs text-foreground">
               <Image src={ownPhoto.preview} alt="" width={36} height={36} unoptimized className="h-9 w-9 shrink-0 rounded-item object-cover" />
@@ -680,7 +756,14 @@ export function PostsShell({
             </fieldset>
           )}
         </span>,
-        ...(pictures
+        ...(monthly
+          ? [
+              <button key="month" type="button" aria-pressed={planning} data-testid="posts-month" onClick={() => { setChoosing(null); setMonthMode(!planning); setOpen(!planning && month.plan ? "month" : null); }} className={OPTION}><CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />{tMonth("title")}</button>,
+              // In the place of the picture: one of the two is there, never both.
+              ...(planning && !month.plan ? [<MonthChoices key="picture" month={month} />] : []),
+            ]
+          : []),
+        ...(pictures && !planning
           ? [
               <span key="picture" className="relative">
                 <button
@@ -731,12 +814,13 @@ export function PostsShell({
       footer={
         <>
           {editing && picked && <ChosenBox label={PLATFORMS[picked].label} onClear={() => setPicked(null)} />}
-          {!running && length > 0 && <CostEstimateHint credits={editing ? editEstimate.credits : estimate.credits} />}
+          {!running && length > 0 && <CostEstimateHint credits={planning ? monthEstimate.credits : editing ? editEstimate.credits : estimate.credits} />}
+          {planning && !month.plan && month.plans && <p data-testid="month-none" className="mt-1.5 text-[13px] text-muted">{tMonth("none")}</p>}
           {!editing && <p className="mt-1.5 text-[11px] text-muted">{t("limits.no_publish")}</p>}
         </>
       }
       work={work}
-      onCloseWork={() => setOpen(null)}
+      onCloseWork={() => { setOpen(backToMonth.current && open === "posts" ? "month" : null); backToMonth.current = false; }}
     />
     </>
   );

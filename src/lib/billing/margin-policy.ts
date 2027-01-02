@@ -299,6 +299,10 @@ export const ACTION_TO_FEATURE: Record<string, string> = {
   businessRead: "business_read",
   // A business put into other languages (2027-01-01, lib/business/other-languages.ts).
   businessTranslate: "business_translate",
+  // A MONTH OF POSTS PLANNED, OR CHANGED WITH WORDS (api/posts/month, 2027-01-02): days in, a topic and a sentence for each out.
+  postsMonth: "posts_generate",
+  // TWO OTHER VERSIONS OF ONE POST (api/posts/[id]/versions, 2027-01-02).
+  postVersions: "posts_generate",
   // A goal's plan, changed with a sentence (2027-01-01, lib/goals/change.ts).
   goalChange: "mission_change",
   // A message for a contact (2027-01-01, lib/sales/write-message.ts).

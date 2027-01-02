@@ -98,6 +98,16 @@ const NONE_IS_FINE = {
     "accent shadows forbidden at 0. Settled twice — one added border (582) and one added " +
     "shadow (1): RED both times. (It walks src with a private recursive function, which is " +
     "why the scan does not see DISK.)",
+  "import-file.test.mjs":
+    "the RULES RUN over files made as the programs write them (MetaTrader, Trading 212, Interactive Brokers, a bank's " +
+    "statement in two encodings; scripts/tests/fixtures/import-files.mjs), loaded through loadTsLinked, which the scan does " +
+    "not count as EXECUTION. Settled 2027-01-02 by import-file.mutation.mjs: 20 of 20.",
+  "meeting-outcome.test.mjs":
+    "the RULES RUN (what was decided, what was left open, a word inside every meeting), loaded through loadTsLinked, which the " +
+    "scan does not count as EXECUTION. Settled 2027-01-02 by meeting-outcome.mutation.mjs: 19 of 19.",
+  "next-months.test.mjs":
+    "the ARITHMETIC RUN over histories whose answer is known, loaded through loadTsLinked, which the scan does not count as " +
+    "EXECUTION. Settled 2027-01-02 by next-months.mutation.mjs: 14 of 14.",
   "language-reachable.test.mjs":
     "a RELATION between six files. Rendered exactly once in the top nav, outside any " +
     "`hidden` wrapper, and NOT rendered in the sidebar or the account menu — no single " +

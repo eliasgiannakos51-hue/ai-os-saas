@@ -1,5 +1,5 @@
 -- ============================================================================
--- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (46, από 20261208000000).
+-- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (52, από 20261208000000).
 -- Επικόλλησέ το όλο στο Supabase SQL editor και πάτα Run, μία φορά.
 -- Τρέχει όλο ή τίποτα (begin … commit). Στο τέλος βγαίνει ένας πίνακας:
 -- μία γραμμή ανά migration, με «ok» δίπλα σε όσα είναι πια στη βάση.
@@ -2992,6 +2992,229 @@ notify pgrst, 'reload config';
 comment on table public.recovery_codes is 'For a lost phone: what each recovery code of an account hashes to, and when it was used (src/lib/auth/recovery-codes.ts).';
 comment on function guard.second_step_gate() is 'Asked by the Data API before every request (pgrst.db_pre_request): an account that asks for a second code is not read with the password alone.';
 
+-- ───────────────────────────── 20270128000000_post_plans.sql ─────────────────────────────
+-- ============================================================================
+-- A MONTH OF POSTS, PLANNED (docs/BUILD-SPECS.md 3Α Posts, scenario 4; 2027-01-02):
+-- which day, on which network, about what, and which posts were written from each line.
+-- ============================================================================
+--
+-- NO POST IS IN HERE. The posts are in generated_posts as they always were; a line keeps
+-- only the id of the one that was written from it, and a post that is deleted leaves its
+-- line behind to be written again.
+--
+-- WRITTEN BY THE SERVER (src/app/api/posts/month/route.ts), for the plan is paid for and its
+-- shape is checked there; the person reads their own and deletes their own.
+--
+-- BEFORE THIS IS RUN a plan is made and shown, and the screen says that it was not kept.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop table if exists public.post_plans;
+--              (the plans go; the posts that were written from them stay)
+-- ============================================================================
+
+create table if not exists public.post_plans (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  about text not null check (length(about) between 1 and 1500),
+  locale text not null default 'el' check (length(locale) between 2 and 10),
+  rows jsonb not null default '[]'::jsonb check (jsonb_typeof(rows) = 'array' and jsonb_array_length(rows) <= 24),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists post_plans_user_idx on public.post_plans (user_id, created_at desc);
+
+alter table public.post_plans enable row level security;
+revoke all on public.post_plans from anon, authenticated;
+grant select, delete on public.post_plans to authenticated;
+
+drop policy if exists "own_post_plans_read" on public.post_plans;
+create policy "own_post_plans_read" on public.post_plans for select using (auth.uid() = user_id);
+drop policy if exists "own_post_plans_delete" on public.post_plans;
+create policy "own_post_plans_delete" on public.post_plans for delete using (auth.uid() = user_id);
+
+-- ───────────────────────────── 20270129000000_meeting_outcome.sql ─────────────────────────────
+-- ============================================================================
+-- WHAT A MEETING DECIDED, AND WHAT IT LEFT OPEN (docs/BUILD-SPECS.md 3Γ Συναντήσεις,
+-- scenario 3; 2027-01-02): each on its own, beside the summary that had them in one text.
+-- ============================================================================
+--
+-- NULL SAYS THAT NOBODY LOOKED: a meeting from before this has its summary and no list, and
+-- the screen offers to find them. An empty list says that it was looked for and there was none.
+--
+-- BEFORE THIS IS RUN the two lists are shown once, when the meeting is summed up, and are
+-- gone when the page closes; the summary and the actions are kept as they always were.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: alter table public.meetings drop column if exists outcome;
+--              (the lists go; the meetings, their text and their actions stay)
+-- ============================================================================
+
+alter table public.meetings add column if not exists outcome jsonb;
+alter table public.meetings drop constraint if exists meetings_outcome_check;
+alter table public.meetings add constraint meetings_outcome_check
+  check (outcome is null or (jsonb_typeof(outcome) = 'object' and jsonb_typeof(outcome -> 'decisions') = 'array' and jsonb_typeof(outcome -> 'open') = 'array'));
+
+-- ───────────────────────────── 20270130000000_lead_board.sql ─────────────────────────────
+-- ============================================================================
+-- SALES AS A BOARD (docs/BUILD-SPECS.md 3Δ Πωλήσεις, scenarios 1, 3, 6 and 7; 2027-01-02):
+-- what a contact is worth, when anything was last done with it, and what of it is written
+-- in the finances.
+-- ============================================================================
+--
+-- TOUCHED BY ANYBODY WHO CHANGES IT. `touched_at` is moved by the trigger below when the
+-- contact's own words, stage or worth change, whichever screen or import does it, and not by
+-- the reminders that the server marks. A contact that nobody touched for two weeks is told
+-- of once (src/app/api/cron/lead-reminders/route.ts), and again only after it was touched.
+--
+-- BEFORE THIS IS RUN Sales is the list it always was.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop trigger if exists leads_touched on public.leads; drop function if exists
+--              public.lead_touched(); alter table public.leads drop column if exists value,
+--              drop column if exists touched_at, drop column if exists quiet_told_at,
+--              drop column if exists income_id;
+--              (the contacts, their stages and what is in the finances stay)
+-- ============================================================================
+
+alter table public.leads add column if not exists value numeric(14, 2);
+alter table public.leads drop constraint if exists leads_value_check;
+alter table public.leads add constraint leads_value_check check (value is null or value >= 0);
+alter table public.leads add column if not exists touched_at timestamptz;
+alter table public.leads add column if not exists quiet_told_at timestamptz;
+alter table public.leads add column if not exists income_id uuid references public.finance_entries(id) on delete set null;
+
+update public.leads set touched_at = coalesce(stage_changed_at, updated_at, created_at) where touched_at is null;
+alter table public.leads alter column touched_at set default now();
+alter table public.leads alter column touched_at set not null;
+
+create or replace function public.lead_touched() returns trigger
+language plpgsql security invoker set search_path = public, pg_temp as $$
+begin
+  if (new.lead_name, new.stage, new.value, new.next_steps, new.cold_email, new.follow_up_email)
+     is distinct from (old.lead_name, old.stage, old.value, old.next_steps, old.cold_email, old.follow_up_email) then
+    new.touched_at := now();
+    new.quiet_told_at := null;
+  end if;
+  return new;
+end;
+$$;
+revoke all on function public.lead_touched() from public, anon, authenticated;
+
+drop trigger if exists leads_touched on public.leads;
+create trigger leads_touched before update on public.leads for each row execute function public.lead_touched();
+
+create index if not exists leads_quiet_idx on public.leads (touched_at)
+  where quiet_told_at is null and stage in ('new', 'contacted', 'meeting', 'proposal');
+
+-- ───────────────────────────── 20270131000000_trade_picture.sql ─────────────────────────────
+-- ============================================================================
+-- A PICTURE OF THE CHART BESIDE A TRADE (docs/BUILD-SPECS.md 3Δ Trading, scenario 4; 2027-01-02).
+-- ============================================================================
+--
+-- THE PICTURE IS A FILE OF THE PERSON'S OWN, in Files as every other (public.user_files), so it
+-- is counted, shown, exported and deleted with them; a trade only says which one it is. One
+-- that is deleted there leaves the trade as it was without it.
+--
+-- BEFORE THIS IS RUN the log has its notes and says nothing of pictures.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: alter table public.trades drop column if exists picture_file;
+--              (the trades and the pictures both stay; only which is whose goes)
+-- ============================================================================
+
+alter table public.trades add column if not exists picture_file uuid references public.user_files(id) on delete set null;
+
+-- ───────────────────────────── 20270201000000_goal_measures.sql ─────────────────────────────
+-- ============================================================================
+-- A GOAL WITH A NUMBER (docs/BUILD-SPECS.md 3Γ Στόχοι, scenarios 2 and 3; 2027-01-02): what is
+-- measured, where it began, where it has to get, and what it was each time somebody looked.
+-- ============================================================================
+--
+-- ONE FOR EACH GOAL, gone with it. What comes from Finances or from Sales is not written here:
+-- it is counted from there each time the goal opens (src/lib/goals/measure.ts), so it cannot
+-- disagree with them.
+--
+-- BEFORE THIS IS RUN a goal is its steps, as it always was.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop table if exists public.goal_measures;
+--              (the numbers go; the goals and their steps stay)
+-- ============================================================================
+
+create table if not exists public.goal_measures (
+  goal_id uuid primary key references public.ai_missions(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  name text not null check (length(name) between 1 and 80),
+  source text not null default 'typed' check (source in ('typed', 'income', 'won')),
+  start_value numeric(16, 2) not null default 0,
+  target_value numeric(16, 2) not null,
+  by_day date,
+  readings jsonb not null default '[]'::jsonb check (jsonb_typeof(readings) = 'array' and jsonb_array_length(readings) <= 400),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint goal_measures_somewhere check (target_value <> start_value)
+);
+
+create index if not exists goal_measures_user_idx on public.goal_measures (user_id);
+
+alter table public.goal_measures enable row level security;
+revoke all on public.goal_measures from anon, authenticated;
+grant select, insert, update, delete on public.goal_measures to authenticated;
+
+-- The goal has to be theirs too: a measure on somebody else's would say that it is there.
+drop policy if exists "own_goal_measures" on public.goal_measures;
+create policy "own_goal_measures" on public.goal_measures for all
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id and exists (select 1 from public.ai_missions m where m.id = goal_id and m.user_id = auth.uid()));
+
+-- ───────────────────────────── 20270202000000_week_note.sql ─────────────────────────────
+-- ============================================================================
+-- YOUR WEEK, IN CHAT (docs/BUILD-SPECS.md 3Γ Εβδομάδα, scenarios 1 to 4; 2027-01-02): who wants
+-- it, on which day and at what hour of their own, and the last one that went out.
+-- ============================================================================
+--
+-- NOTHING IS IN HERE BUT THE WISH, as with the morning and the evening
+-- (20270112000000_morning_notes.sql). What a week says is read from the account's own tables
+-- when it is sent (src/lib/week/send.ts) and is a message of a talk in Chat, which the person
+-- may answer, and delete as every other.
+--
+-- OFF UNTIL SOMEBODY TURNS IT ON. `last_week` and `week_talk` are the server's.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: alter table public.morning_notes drop column if exists weekly,
+--                drop column if exists weekly_day, drop column if exists weekly_hour,
+--                drop column if exists last_week, drop column if exists week_talk;
+--              (nobody gets a week; the ones that were sent stay in Chat)
+-- ============================================================================
+
+alter table public.morning_notes add column if not exists weekly boolean not null default false;
+alter table public.morning_notes add column if not exists weekly_day smallint not null default 1;
+alter table public.morning_notes add column if not exists weekly_hour smallint not null default 9;
+alter table public.morning_notes add column if not exists last_week date;
+alter table public.morning_notes add column if not exists week_talk uuid references public.chat_conversations(id) on delete set null;
+alter table public.morning_notes drop constraint if exists morning_notes_weekly_check;
+alter table public.morning_notes add constraint morning_notes_weekly_check check (weekly_day between 0 and 6 and weekly_hour between 5 and 22);
+
+create index if not exists morning_notes_weekly_idx on public.morning_notes (weekly_day, weekly_hour) where weekly;
+
+grant insert (weekly, weekly_day, weekly_hour), update (weekly, weekly_day, weekly_hour) on public.morning_notes to authenticated;
+
+comment on column public.morning_notes.weekly is 'Whether the week is wanted as a message in Chat (src/lib/week/note.ts). 0 is Sunday in weekly_day.';
+comment on column public.morning_notes.last_week is 'The last day a week was made for: the server''s alone.';
+
 commit;
 
 -- Ο ΕΛΕΓΧΟΣ: μία γραμμή ανά migration.
@@ -3041,4 +3264,10 @@ union all select 43 as n, '20270124000000_memory_care.sql' as migration, case wh
 union all select 44 as n, '20270125000000_ready_answers.sql' as migration, case when to_regclass('public.ready_counts') is not null and to_regprocedure('public.ready_hit(uuid, uuid, integer)') is not null and not has_table_privilege('authenticated', 'public.ready_answers', 'select') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 45 as n, '20270126000000_shared_templates.sql' as migration, case when to_regclass('public.shared_templates') is not null and to_regprocedure('public.template_decide(uuid, boolean)') is not null and not has_table_privilege('authenticated', 'public.offered_templates', 'select') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 46 as n, '20270127000000_second_step.sql' as migration, case when to_regprocedure('guard.second_step_gate()') is not null and to_regclass('public.recovery_codes') is not null and exists (select 1 from pg_roles where rolname = 'authenticator' and array_to_string(rolconfig, ',') like '%second_step_gate%') and exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and permissive = 'RESTRICTIVE') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 47 as n, '20270128000000_post_plans.sql' as migration, case when to_regclass('public.post_plans') is not null and not has_table_privilege('authenticated', 'public.post_plans', 'insert') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 48 as n, '20270129000000_meeting_outcome.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'meetings' and column_name = 'outcome') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 49 as n, '20270130000000_lead_board.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'leads' and column_name = 'income_id') and exists (select 1 from pg_trigger where tgname = 'leads_touched') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 50 as n, '20270131000000_trade_picture.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trades' and column_name = 'picture_file') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 51 as n, '20270201000000_goal_measures.sql' as migration, case when to_regclass('public.goal_measures') is not null and exists (select 1 from pg_policies where schemaname = 'public' and tablename = 'goal_measures') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 52 as n, '20270202000000_week_note.sql' as migration, case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'morning_notes' and column_name = 'week_talk') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 order by n;

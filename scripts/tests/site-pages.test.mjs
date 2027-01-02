@@ -173,7 +173,7 @@ check("the Site page gives the shell no switch for pages", !/pages=\{/.test(code
 const shell = code("src/components/website-builder/website-shell.tsx");
 check("a new site's brief carries the page request",
   /applyDesignBrief\(text\.slice\(0, MAX_DESCRIPTION_LENGTH\), \{ \.\.\.design, imageCount: paths\.length \}\) \+ pageRequestBrief\(pageCount\)/.test(shell));
-check("the fourth option offers «as many as needed», one, three, five", /\[null, \.\.\.PAGE_COUNT_CHOICES\]\.map\(\(n\) =>/.test(shell) && /data-testid="site-page-count"/.test(shell));
+check("the fourth option offers «as many as needed», one, three, five", /\[null, \.\.\.PAGE_COUNT_CHOICES\]\.map\(\(n\) =>/.test(shell) && /data-testid="site-page-count-choice"/.test(shell) && !/className="[^"]*\bhidden\b[^"]*"[^>]*>\s*\{\[null, \.\.\.PAGE_COUNT_CHOICES\]/.test(shell));
 check("a site's pages are tabs over the preview", /\[\{ slug: "", label: t\("pageHome"\) \}, \.\.\.sitePages\]\.map\(\(p\) =>/.test(shell) && /onClick=\{\(\) => setOpenPage\(\{ siteId: current\.id, slug: p\.slug \}\)\}/.test(shell));
 check("the preview and its parts are the open page's", /const html = pageSlug \? sitePages\.find\(\(p\) => p\.slug === pageSlug\)!\.html : current\?\.html_content \?\? "";/.test(shell) && /const boxes = useMemo\(\(\) => \(complete \? findPageBoxes\(html\) : \[\]\), \[complete, html\]\);/.test(shell));
 check("a chosen part belongs to its page: another page forgets it", /box\.siteId === current\.id && box\.slug === pageSlug && box\.index < boxes\.length/.test(shell));
@@ -217,7 +217,7 @@ check("a refusal to make a site is said through the shared error sentences", /if
 check("...and so is a refused change, after its own four reasons",
   /outcome\.reason === "held"\s*\?\s*`\$\{tShell\("site\.held"\)\} \$\{tErrors\("credits\.notCharged"\)\}`\s*:\s*outcome\.reason === "busy"\s*\?\s*`\$\{tShell\("site\.busy"\)\} \$\{tErrors\("credits\.notCharged"\)\}`\s*:\s*describe\(outcome\.error\)\.text/.test(shell));
 check("no server sentence reaches the conversation: not error_message, not getErrorMessage", !/\berror_message\b/.test(shell) && !/getErrorMessage/.test(shell));
-check("a site that was not made is said from its status and notes", /say\(\{ role: "tool", text: failedText\(record\) \}\);/.test(shell) && /\{running\(current\) \? t\("generating"\) : current\.status === "flagged" \? t\("flaggedBody"\) : failedText\(current\)\}/.test(shell));
+check("a site that was not made is said from its status and notes", /say\(\{ role: "tool", text: failedText\(record\) \}\);/.test(shell) && /current\.status === "flagged" \? <FlaggedSite /.test(shell) && /\{running\(current\) \? t\("generating"\) : failedText\(current\)\}/.test(shell));
 check("...free only when no whole document was written; a stop says what it cost",
   /if \(stopped\) return describeNote\(stopped\);\s*const written = looksLikeCompleteHtmlDocument\(record\.html_content \?\? ""\);\s*return `\$\{t\("generateFailed"\)\} \$\{written \? tErrors\("credits\.unverified"\) : tErrors\("credits\.notCharged"\)\}`;/.test(shell));
 check("a refusal carries the route's status and code", /if \(!res\.ok \|\| !data\?\.ok\) return \{ kind: "refused", error: refusal\(res\.status, data, data\?\.error\), \.\.\.routeSaid\(data\) \};/.test(requests));

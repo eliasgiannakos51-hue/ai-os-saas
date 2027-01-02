@@ -32,7 +32,9 @@ export function readColour(raw: unknown): string | null {
   return typeof raw === "string" && HEX.test(raw.trim()) ? raw.trim().toLowerCase() : null;
 }
 
-export function briefFor(kind: FlowKind, said: string, colour: string | null, business: string | null = null): string {
+// `inTheirWords` is the sentence about the colour in the reader's own language. A set of pictures keeps what it was asked with and shows it
+// under them, so a Greek account read an English sentence that it had never written (found 2027-01-02, by walking the page).
+export function briefFor(kind: FlowKind, said: string, colour: string | null, business: string | null = null, inTheirWords: string | null = null): string {
   const text = said.trim();
   // What each of these two is, of everything that the sentence asks for. The rest of it is the same words.
   if (kind === "letter") return `${text}\n\nOf all this, write only the email to the customers: its subject as the title, then a short message with what is offered, until when, and one thing to do.`;
@@ -44,6 +46,6 @@ export function briefFor(kind: FlowKind, said: string, colour: string | null, bu
     const design = buildDesignBrief({ ...DEFAULT_DESIGN_CHOICES, primaryColor: colour }).trim();
     return design ? `${text}\n\n${design}` : text;
   }
-  if (kind === "images") return `${text}\n\nMain colour of the pictures: ${colour}, as the brand's own colour.`;
+  if (kind === "images") return `${text}\n\n${inTheirWords ?? `Main colour of the pictures: ${colour}, as the brand's own colour.`}`;
   return text;
 }

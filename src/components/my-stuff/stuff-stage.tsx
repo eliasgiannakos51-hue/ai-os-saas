@@ -16,6 +16,7 @@ import type { LinkedEntity } from "@/lib/entity-links";
 import { KIND_ICON } from "@/components/my-stuff/kind-icon";
 import { MADE_WITH, useMadeWith } from "@/components/my-stuff/made-with";
 import { MyStuffUpload } from "@/components/my-stuff/my-stuff-upload";
+import { StuffDelete } from "@/components/my-stuff/stuff-delete";
 import { StuffPreview } from "@/components/my-stuff/stuff-preview";
 import { useStuff, type StuffStart } from "@/components/my-stuff/use-stuff";
 import { MORE_BUCKETS, TOP_BUCKETS, type MyStuffBucket } from "@/lib/my-stuff/buckets";
@@ -147,7 +148,7 @@ export function StuffStage({ start, projects, askPrice, sendable, toVideo, liste
 
         {open && (
           <aside aria-label={open.title || untitled} className="stuff-panel" data-testid="stuff-panel" data-key={open.key}>
-            <Panel key={open.key} item={open} project={s.inProjects[open.key]} made={madeWith(open.kind)} sendable={sendable} toVideo={toVideo} listen={listen} onBack={wide ? null : () => setChosen(null)} onChanged={s.refresh} toast={(text) => addToast(text, "error")} moreLabel={tShell("editor.more")} />
+            <Panel key={open.key} item={open} project={s.inProjects[open.key]} made={madeWith(open.kind)} sendable={sendable} toVideo={toVideo} listen={listen} onBack={wide ? null : () => setChosen(null)} onChanged={s.refresh} onDeleted={() => { setChosen(null); s.gone(open.key); }} toast={(text) => addToast(text, "error")} moreLabel={tShell("editor.more")} />
           </aside>
         )}
         {history && (
@@ -197,7 +198,7 @@ function Row({ item, on, made, project, day, untitled, onPress }: { item: MyStuf
 
 const clock = (seconds: number) => `${Math.floor(seconds / 60)}:${String(Math.round(seconds % 60)).padStart(2, "0")}`;
 
-function Panel({ item, project, made, sendable, toVideo, listen, onBack, onChanged, toast, moreLabel }: { item: MyStuffItem; project: { id: string; name: string } | undefined; made: string; sendable: readonly SendTarget["id"][]; toVideo: boolean; listen: boolean; onBack: (() => void) | null; onChanged: () => void; toast: (text: string) => void; moreLabel: string }) {
+function Panel({ item, project, made, sendable, toVideo, listen, onBack, onChanged, onDeleted, toast, moreLabel }: { onDeleted: () => void; item: MyStuffItem; project: { id: string; name: string } | undefined; made: string; sendable: readonly SendTarget["id"][]; toVideo: boolean; listen: boolean; onBack: (() => void) | null; onChanged: () => void; toast: (text: string) => void; moreLabel: string }) {
   const t = useTranslations("dashboard.stuff"), tOld = useTranslations("dashboard.myStuff"), tNames = useTranslations("dashboard.tools.names"), tListen = useTranslations("dashboard.speech");
   const locale = useLocale();
   const [known, setKnown] = useState<Known | null>(null);
@@ -252,6 +253,7 @@ function Panel({ item, project, made, sendable, toVideo, listen, onBack, onChang
         {table && <button type="button" onClick={() => setDialog("project")} data-testid="stuff-to-project" className="btn-outline"><FolderPlus className="h-4 w-4" aria-hidden="true" />{t("toProject")}</button>}
         {sends.length > 0 && <MoreMenu label={t("sendTo")} backLabel={moreLabel} testId="stuff-send" icon={<Share2 className="h-4 w-4" aria-hidden="true" />} items={sends} />}
         {table && <MoreMenu label={moreLabel} backLabel={moreLabel} testId="stuff-more" items={[{ id: "link", label: t("linkTo"), icon: <Link2 className="h-4 w-4" aria-hidden="true" />, onSelect: () => setDialog("link"), testId: "stuff-link" }]} />}
+        <StuffDelete item={item} title={title} onDeleted={onDeleted} />
       </div>
       {dialog === "project" && <AddToProjectModal open onClose={() => { setDialog(null); onChanged(); }} sourceTable={table} sourceId={item.id} sourceHeadline={title} />}
       {dialog === "link" && <LinkToModal open onClose={() => { setDialog(null); onChanged(); }} sourceTable={table} sourceId={item.id} sourceHeadline={title} />}

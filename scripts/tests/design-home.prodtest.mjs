@@ -36,6 +36,7 @@ import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { startMockSupabase, MOCK_USER } from "../lib/mock-supabase.mjs";
+import { OPEN_FROM_THE_START } from "./lib/first-audience.mjs";
 import { loadTs } from "./load-ts.mjs";
 
 let pass = 0;
@@ -286,7 +287,8 @@ try {
     // every registry tile is drawn and the ones that do not work yet carry
     // the «Σύντομα» mark; "only the tools that work" was the earlier rule.
     const { ALL_TOOLS, availableTools } = await loadTs("src/lib/nav/all-tools.ts");
-    const working = availableTools({ imageKey: false }).length;
+    // A customer's, with the switches that are open to everybody from the start.
+    const working = availableTools({ imageKey: false, switches: Object.fromEntries(ALL_TOOLS.flatMap((t) => (t.switch && OPEN_FROM_THE_START.has(t.switch) ? [[t.switch, true]] : []))) }).length;
     const badged = await page.locator('[data-testid="tool-tile-badge"]').count();
     check(`All tools draws every tile, and marks exactly the ones that do not work (${n} cards, ${working} working, ${badged} marked)`,
       n === ALL_TOOLS.length && badged === n - working && working >= 9);

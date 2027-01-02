@@ -47,8 +47,9 @@ check("translate button is still conditionally rendered", /<TranslateButton/.tes
 check("history toggle is still there", /data-testid="site-history-open"/.test(shell));
 check("the box picker (press a section, outline it) is still there", /data-testid="site-box"/.test(shell) && /outlineBoxes/.test(shell));
 check("page tabs are still there", /data-testid="site-page"/.test(shell));
-check("the design popover is still there", /data-testid="site-design"/.test(shell));
-check("the page-count popover is still there", /data-testid="site-page-count"/.test(shell));
+// «Still there» was true of both for three weeks while their frame said `hidden` and nobody could choose a colour (2026-12-12 to 2027-01-02).
+check("the design is still there, and is seen", /<span key="design" className="relative">\s*<button[^>]*data-testid="site-design"/.test(shell.replace(/=>/g, "")));
+check("how many pages is still asked, on the landing", /data-testid="site-page-count-choice" aria-pressed=\{!customPages && pageCount === n\}/.test(shell));
 check("publish is still there", /<PublishControl/.test(shell));
 check("reference photos are still attachable", /data-testid="site-photos"/.test(shell));
 check("unfilled/invented-number warnings are still shown", /unfilledTitle/.test(shell) && /inventedTitle/.test(shell));

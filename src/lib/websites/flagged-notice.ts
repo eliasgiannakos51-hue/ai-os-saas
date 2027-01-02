@@ -29,6 +29,30 @@ export function flaggedMessage(findings: string): string {
 /** The findings in a stored flagged message, or null. Both the current
  *  sentence and the one written before 2026-10-05 are read; their promise
  *  never is. */
+/** One thing that the check found: what it is, which the screen says in the reader's language, and the piece of the page it was found in. `other` is
+ *  a sentence of the second check, which reads the page and writes in the page's own language (lib/website-security-review.ts). */
+export type Finding = { kind: "script" | "handler" | "form" | "frame" | "code" | "password" | "other"; detail: string };
+
+// The sentences of describeSecurityScanIssue (lib/website-html-security-scan.ts), which are what the rows hold.
+const FOUND: [Exclude<Finding["kind"], "other">, string][] = [
+  ["script", "External script tag pointing to an unknown domain"], ["handler", "Inline event handler attribute"], ["form", "Form submitting to an external, non-Ionexa-AI URL"],
+  ["frame", "Iframe embedding an external domain"], ["code", "Dynamic code execution"], ["password", "A field that asks for a password"],
+];
+
+/** What was found, one by one. Until 2027-01-02 the stored English was shown as it was, on a Greek screen too. */
+export function readFindings(findings: string): Finding[] {
+  const starts = FOUND.map(([, s]) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
+  return findings.split(new RegExp(`(?:^|; )(?=(?:${starts}) \\()`)).flatMap((part) => {
+    const text = part.trim();
+    if (!text) return [];
+    const known = FOUND.find(([, s]) => text.startsWith(`${s} (`));
+    if (!known) return [{ kind: "other" as const, detail: text }];
+    const rest = text.slice(known[1].length + 2), end = rest.search(/\)(?:; |$)/), after = end < 0 ? "" : rest.slice(end + 1).replace(/^; /, "").trim();
+    const detail = (end < 0 ? rest : rest.slice(0, end)).trim();
+    return [{ kind: known[0], detail: detail === "no src" ? "" : detail }, ...(after ? [{ kind: "other" as const, detail: after }] : [])];
+  });
+}
+
 export function flaggedFindings(stored: string | null | undefined): string | null {
   if (typeof stored !== "string" || !stored.startsWith(FLAGGED_PREFIX)) return null;
   const rest = stored.slice(FLAGGED_PREFIX.length);

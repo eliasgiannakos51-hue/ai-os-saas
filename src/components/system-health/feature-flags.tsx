@@ -58,7 +58,8 @@ export function FeatureFlags({ rows }: { rows: FeatureFlagRow[] }) {
         {rows.map((row) => (
           <li key={row.key} className="surface-tight">
             <p className="text-sm text-foreground">{row.key}</p>
-            <p className="mt-0.5 text-xs text-muted">{row.description}</p>
+            {/* The names of files in it are longer than a phone is wide. */}
+            <p className="mt-0.5 break-words text-xs text-muted">{row.description}</p>
             <div role="radiogroup" aria-label={row.key} className="mt-2 flex flex-wrap gap-1.5">
               {AUDIENCES.map((a) => {
                 const on = state[row.key] === a;

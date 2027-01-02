@@ -1,5 +1,5 @@
 /*
- * DESIGN, PART 2, IN THE BUILT APP: numbered sources, the Build split, the motion.
+ * DESIGN, PART 2, IN THE BUILT APP: numbered sources, and the site beside its conversation.
  *
  * Run: node scripts/tests/design-part2.prodtest.mjs
  *      SKIP_BUILD=1 DESIGN_SHOTS=/tmp/shots node scripts/tests/design-part2.prodtest.mjs
@@ -16,10 +16,8 @@
  *   2. CHAT, RELOADED. A conversation whose stored answer carries the
  *      definitions shows the same cards — the point of keeping them in the
  *      text rather than in a field that only the live stream had.
- *   3. BUILD. An open site sits to the RIGHT of the list at 1440px and slides
- *      in; on a phone it stays above the list, as before.
- *   4. MOTION. The panel animates — and under prefers-reduced-motion it does
- *      not.
+ *   3. BUILD. An open site stands to the RIGHT of its conversation at 1440px;
+ *      on a phone it has the whole width, with a way back.
  *
  * BOTH DEVICES: 1440x900 with a mouse, 390x844 with Input.dispatchTouchEvent.
  */
@@ -62,7 +60,7 @@ const supa = await startMockSupabase({
     ],
     user_websites: [
       {
-        id: "w1",
+        id: "d0000000-0000-4000-8000-000000000001",
         user_id: MOCK_USER.id,
         name: "Καφετέρια Ακρόπολη",
         description: "site για καφετέρια",
@@ -209,43 +207,25 @@ try {
     check("a stored answer shows the same two cards after a reload", (await storedCards.count()) === 2, `${await storedCards.count()} cards`);
 
     // ---- 3. build split
-    await page.goto(`${ORIGIN}/dashboard/website-builder?project=w1`, { waitUntil: "networkidle" });
-    const panel = page.locator(".result-panel").first();
+    await page.goto(`${ORIGIN}/dashboard/website-builder?project=d0000000-0000-4000-8000-000000000001`, { waitUntil: "networkidle" });
+    // In the shared shell since 2026-10 (components/website-builder/website-shell.tsx): the conversation, and the site beside it. The page this
+    // asked about, with its list and the panel that slid in, is mounted by nothing any more.
+    const panel = page.locator('[data-testid="tool-shell-work"]:visible').first(), words = page.locator('[data-testid="tool-shell-thread"]:visible, [data-testid="tool-shell-empty"]:visible').first();
     await panel.waitFor({ state: "visible", timeout: 10000 }).catch(() => {});
-    const list = page.locator(".build-split > div").nth(1);
     const pb = await panel.boundingBox().catch(() => null);
-    const lb = await list.boundingBox().catch(() => null);
-    check("the open site's panel is on the page", Boolean(pb) && Boolean(lb));
-    if (pb && lb) {
-      if (device.label === "desktop") {
-        check("at 1440px the result sits to the RIGHT of the list", pb.x >= lb.x + lb.width - 1, `panel x=${Math.round(pb.x)}, list ends ${Math.round(lb.x + lb.width)}`);
-      } else {
-        check("on a phone it stays above the list, as before", pb.y + pb.height <= lb.y + 1, `panel ends ${Math.round(pb.y + pb.height)}, list starts ${Math.round(lb.y)}`);
-      }
+    check("the open site is on the page", Boolean(pb));
+    if (pb && device.label === "desktop") {
+      const lb = await words.boundingBox().catch(() => null);
+      check("at 1440px it stands to the RIGHT of the conversation", Boolean(lb) && pb.x >= lb.x + lb.width - 1, `site x=${Math.round(pb.x)}, conversation ends ${lb ? Math.round(lb.x + lb.width) : "?"}`);
+    } else if (pb) {
+      check("on a phone it has the whole width, and a way back", pb.width >= 380 && (await page.locator('[data-testid="tool-shell-back"]:visible').count()) === 1, `${Math.round(pb.width)}px`);
     }
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     check("...and the page does not scroll sideways", overflow <= 1, `${overflow}px`);
 
-    // ---- 4. motion
-    const anim = await panel.evaluate((n) => ({ name: getComputedStyle(n).animationName, ms: parseFloat(getComputedStyle(n).animationDuration) * 1000 })).catch(() => null);
-    check("the panel slides in", anim?.name === "result-slide" && anim.ms >= 200, JSON.stringify(anim));
     await shot("2-build-split");
     await context.close();
   }
-
-  // Reduced motion, once: the OS preference turns the movement off.
-  const calm = await browser.newContext({ viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
-  await calm.addCookies([
-    { ...supa.authCookie, domain: "127.0.0.1", path: "/", httpOnly: false, secure: false, sameSite: "Lax" },
-    { name: "NEXT_LOCALE", value: "el", domain: "127.0.0.1", path: "/" },
-  ]);
-  const calmPage = await calm.newPage();
-  await calmPage.goto(`${ORIGIN}/dashboard/website-builder?project=w1`, { waitUntil: "networkidle" });
-  const calmMs = await calmPage.locator(".result-panel").first()
-    .evaluate((n) => parseFloat(getComputedStyle(n).animationDuration) * 1000).catch(() => null);
-  console.log("\n== reduced motion ==");
-  check("under prefers-reduced-motion the panel does not move", calmMs !== null && calmMs < 1, `${calmMs}ms`);
-  await calm.close();
 } finally {
   if (browser) await browser.close().catch(() => {});
   cleanup();

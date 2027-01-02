@@ -126,6 +126,8 @@ const said = "Φτιάξε site για το camping μου";
 check("the site gets the colour in its own design form's words", brief.briefFor("site", said, "#2f6b4f").includes("- PRIMARY COLOUR: exactly #2f6b4f") && brief.briefFor("site", said, "#2f6b4f").startsWith(said));
 check("...and what the colour adds stays inside the room the price leaves for it", ["site", "images"].every((k) => brief.briefFor(k, said, "#2f6b4f").length - said.length <= brief.MAX_COLOUR_CHARS));
 check("...the pictures in a sentence, the same colour", brief.briefFor("images", said, "#2f6b4f").includes("#2f6b4f"));
+const LINES = ["ar", "de", "el", "en", "es", "fr", "it", "ja", "pt", "zh"].map((l) => JSON.parse(readFileSync(`messages/${l}.json`, "utf8")).projects.stage.brandColour);
+check("...in the reader's own words, which the pictures keep and show under them, in ten languages", LINES.every((l) => l?.includes("{colour}") && l.length + 10 <= brief.MAX_COLOUR_CHARS) && new Set(LINES).size === 10 && brief.briefFor("images", said, "#2f6b4f", null, "Το χρώμα #2f6b4f.") === `${said}\n\nΤο χρώμα #2f6b4f.` && /briefFor\([^;]*tStage\("brandColour"/.test(readFileSync("src/components/projects/project-flow-field.tsx", "utf8")));
 check("...posts and decks get the sentence", brief.briefFor("posts", said, "#2f6b4f") === said && brief.briefFor("slides", said, "#2f6b4f") === said);
 check("a colour is a colour or nothing", brief.readColour("#2F6B4F") === "#2f6b4f" && brief.readColour("red") === null && brief.readColour("#2f6b4f;}") === null);
 check("the site's memory brief does not override a colour said here", /!\/PRIMARY COLOUR:\/\.test\(description\)/.test(code("src/lib/memory/brand.ts")));

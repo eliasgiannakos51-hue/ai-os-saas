@@ -30,6 +30,7 @@ import { label } from "./lib/label.mjs";
 import { spawn } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import path from "node:path";
+import { askForAgent } from "./lib/ask-agent.mjs";
 
 const outDir = path.resolve(
   process.argv.includes("--out") ? process.argv[process.argv.indexOf("--out") + 1] : "agent-shots"
@@ -413,7 +414,7 @@ const counter = () => page.locator("text=/\\d+ of \\d+ agents/").first();
  *  coarse to catch labels that live for a second or two. */
 async function buildOnce(requestText) {
   await page.locator("button", { hasText: "New agent" }).first().click();
-  await page.fill("#agent-request", requestText);
+  await askForAgent(page, requestText);
   await page.evaluate(() => {
     window.__stepsSeen = [];
     // WHEN each label was on screen, not merely THAT it was. The third
@@ -566,7 +567,7 @@ try {
   // the UI rendered NOTHING for the whole build. It must now say so.
   jobsInvisibleToOwner = true;
   await page.locator("button", { hasText: "New agent" }).first().click();
-  await page.fill("#agent-request", "Every day at nine, check my metrics");
+  await askForAgent(page, "Every day at nine, check my metrics");
   await page.getByTestId("agent-design").first().click();
   const watchLost = await page
     .waitForSelector('[data-testid="ai-progress-watch-lost"]', { timeout: 30000 })

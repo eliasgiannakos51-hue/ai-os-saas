@@ -118,7 +118,7 @@ export function MyStuffUpload({ onUploaded, bar = false }: { onUploaded: () => v
 
   return (
     <div
-      className={`mx-3 mb-2 flex items-center justify-between gap-2 rounded-item border border-dashed px-3 py-2 text-xs ${
+      className={`mx-3 my-2 flex items-center justify-between gap-2 rounded-item border border-dashed px-3 py-2 text-xs ${
         dragOver ? "border-foreground bg-panel" : "border-divider"
       }`}
       data-testid="my-stuff-upload"

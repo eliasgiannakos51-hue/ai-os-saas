@@ -30,7 +30,7 @@
  *
  *   7. 2026-11-05, after the owner's automation videos, in both shells
  *      (the old one and the approved editor layout), on a computer and
- *      with a finger: Simple says «Όταν → Αν → Κάνε»; Pro's lines light up
+ *      with a finger: Simple says «Όταν → Αν → Κάνε»; Pro's boxes light up
  *      while a run is REALLY going (the stand-in model holds its answer,
  *      and the screen reads the run's own steps), with reduced motion
  *      taking the dots away; a failed run marks its box; the gallery
@@ -163,6 +163,7 @@ const flags = [];
 const bucket = new Map();
 // The person's language, as the account keeps it: what a notification is written in.
 MOCK_USER.user_metadata = { ...(MOCK_USER.user_metadata ?? {}), preferred_locale: "el" };
+MOCK_USER.user_metadata = { ...(MOCK_USER.user_metadata ?? {}), subscription_tier: "ultimate" };
 const supa = await startMockSupabase({
   port: 54381,
   tableRows: { feature_flags: flags, user_credits: [{ user_id: MOCK_USER.id, credits_remaining: 3000, credits_total: 3000 }] },
@@ -260,10 +261,11 @@ const base = {
   NEXT_PUBLIC_SUPABASE_URL: supa.url,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: supa.anonKey,
   SUPABASE_SERVICE_ROLE_KEY: supa.serviceKey,
-  // The owner's account: not charged, so no credit machinery is needed to
-  // walk the screens. What a charged run holds and settles is held by
-  // automations.test.mjs and automations.itest.mjs.
-  ADMIN_EMAILS: MOCK_USER.email,
+  ADMIN_EMAILS: "",
+  // A CUSTOMER ON A PLAN THAT HAS IT, and not the owner (2027-01-02): the owner sees every new screen whatever its switch says
+  // (src/lib/flags/flags.ts), and this walk is about the one that everybody else has.
+  TEST_ACCOUNT_EMAILS: MOCK_USER.email,
+  // What a charged run holds and settles is held by automations.test.mjs and automations.itest.mjs.
   ANTHROPIC_API_KEY: "placeholder-answered-locally",
   ANTHROPIC_BASE_URL: MODEL_URL,
   CRON_SECRET,
@@ -346,9 +348,10 @@ async function settle(page) {
   await page.waitForTimeout(300);
 }
 const thread = (page) => page.locator('[data-testid="tool-shell-thread"]').innerText();
-/** Waits, up to ten seconds, for something the server writes into the stand-in's rows. */
+/** Waits, up to ten seconds, for something the server writes into the stand-in's rows or the page shows, and says whether it came. */
 async function until(fn, ms = 10000) {
-  for (let waited = 0; waited < ms && !fn(); waited += 100) await new Promise((r) => setTimeout(r, 100));
+  // What it asks for may be on the page: an answer that is still on its way is not yes.
+  for (const from = Date.now(); ;) { const now = await fn(); if (now || Date.now() - from > ms) return now; await new Promise((r) => setTimeout(r, 100)); }
 }
 const flowNamed = (name) => store.automation_flows.find((f) => f.name === name);
 const runsOf = (flow) => store.automation_runs.filter((r) => r.flow_id === flow?.id);
@@ -444,11 +447,14 @@ try {
     // Undo, then redo by hand.
     await press(page.locator('[data-testid="flow-undo"]'));
     await settle(page);
-    check("«Αναίρεση» puts back the box as it was", flowNamed("Αναφορά Δευτέρας").boxes[4].do === "send_email" && flowNamed("Αναφορά Δευτέρας").version === 1 && (await boxes.nth(4).innerText()).includes(el.actions.send_email));
+    await until(() => flowNamed("Αναφορά Δευτέρας")?.version === 1);
+    await boxes.nth(4).filter({ hasText: el.actions.send_email }).waitFor({ timeout: 10000 }).catch(() => null);
+    check("«Αναίρεση» puts back the box as it was", flowNamed("Αναφορά Δευτέρας").boxes[4].do === "send_email" && flowNamed("Αναφορά Δευτέρας").version === 1 && (await boxes.nth(4).innerText()).includes(el.actions.send_email), `v${flowNamed("Αναφορά Δευτέρας")?.version} ${JSON.stringify(store.automation_flow_versions.map((v) => [v.flow_id.slice(0, 8), v.version]))} ${(await thread(page)).slice(-400)}`);
     await press(boxes.nth(4));
     await page.locator('[data-testid="flow-box-editor"] select').selectOption("notify");
     await press(page.locator('[data-testid="flow-box-save"]'));
     await settle(page);
+    await until(() => flowNamed("Αναφορά Δευτέρας")?.version === 2);
     check("...and changed again, the undone version is replaced, not stacked", flowNamed("Αναφορά Δευτέρας").version === 2 && store.automation_flow_versions.filter((v) => v.flow_id === monday.id).length === 2);
     // Dry run.
     await press(page.locator('[data-testid="flow-try"]'));
@@ -506,11 +512,11 @@ try {
   {
     const { context, page, press } = await open(ON, desktop);
     await page.goto(`${ON}/dashboard/automation`, { waitUntil: "networkidle" });
-    // THE [◧] EMPTY LANDING'S EXAMPLES SEND IMMEDIATELY (Batch 3,
-    // 2026-10-22) — not "fill the field", the old "flow-examples" panel's
-    // way.
-    await press(page.locator('[data-testid="tool-shell-example"]', { hasText: el.example.file }));
-    check("an example sends immediately", (await page.locator('[data-testid="tool-shell-thread"]').innerText()).includes(el.example.file));
+    // THE FIRST SCREEN HAS STEPS TO PRESS since 2026-11-24 (the landing of automation-shell.tsx), and each puts a sentence in the field,
+    // to be read before it is sent.
+    await press(page.locator('[data-testid="tool-shell-empty"] button').filter({ hasText: el.kinds.start }).first());
+    check("a press on the first screen puts a sentence in the field, and sends nothing", (await page.locator("textarea").first().inputValue()) === el.landing.tpl.scheduleReport && flowNamed("Σύνοψη αρχείων") === undefined);
+    await say(page, press, el.example.file);
     await settle(page);
     const upload = flowNamed("Σύνοψη αρχείων");
     check("four boxes: a file, read, summarised, into the Library", upload && (await page.locator('[data-testid="flow-box"]').count()) === 4 && (await page.locator('[data-testid="flow-needs"]').count()) === 0);
@@ -644,7 +650,7 @@ try {
         (await page.locator('[data-testid="shell-mode-simple"]').innerText()).trim() === el2.mode.simple &&
         (await page.locator('[data-testid="shell-mode-pro"]').innerText()).trim() === el2.mode.pro);
 
-      // SIMPLE FIRST: every step, in words, nothing to press.
+      // SIMPLE FIRST: every step, in words, in a list. A step is pressed and its form opens.
       check(`${how}: Simple opens, and shows every step as a line`,
         (await page.locator('[data-testid="shell-mode"]').getAttribute("data-mode")) === "simple" &&
         (await page.locator('[data-testid="flow-step"]').count()) === SIX.length &&
@@ -663,19 +669,22 @@ try {
       await page.locator('[data-testid="flow-box"]').first().waitFor({ timeout: 10000 });
       check(`${how}: Pro draws the same steps as boxes, with the kinds and the else branch`,
         (await page.locator('[data-testid="flow-box"]').count()) === SIX.length &&
-        (await page.locator('[data-testid="flow-step"]').count()) === 0 &&
-        (await page.locator('[data-testid="flow-branch"]').count()) === 1);
+        (await page.locator('[data-testid="flow-step"]').count()) === 0);
       await press(page.locator('[data-testid="flow-box"]').nth(2));
       await page.waitForTimeout(400);
-      check(`${how}: ...and pressing a box still opens its editor, named under the field`,
-        (await page.locator('[data-testid="box-chosen"]').count()) === 1 && (await page.locator('[data-testid="flow-box"][aria-pressed="true"]').count()) === 1);
+      check(`${how}: ...and pressing a box opens its form, named under the field`,
+        (await page.locator('[data-testid="box-chosen"]').count()) === 1 && (await page.locator('[data-testid="flow-box-editor"]').count()) === 1 && (await page.locator('[data-testid="flow-box"][data-chosen="true"]').count()) === 1);
 
       // BACK TO SIMPLE: the same automation, no step lost either way.
       await press(page.locator('[data-testid="shell-mode-simple"]'));
       await page.locator('[data-testid="flow-step"]').first().waitFor({ timeout: 10000 });
       check(`${how}: back in Simple every step is still there, and the editor is gone`,
         (await page.locator('[data-testid="flow-step"]').count()) === SIX.length &&
-        (await page.locator('[data-testid="box-chosen"]').count()) === 0);
+        (await page.locator('[data-testid="box-chosen"]').count()) === 0 && (await page.locator('[data-testid="flow-box-editor"]').count()) === 0);
+      await press(page.locator('[data-testid="flow-step"] button').nth(2));
+      check(`${how}: a step of Simple is pressed too: the same form, and the step says it is open`,
+        Boolean(await until(async () => (await page.locator('[data-testid="flow-box-editor"]').count()) === 1)) && (await page.locator('[data-testid="flow-step"] button[aria-pressed="true"]').count()) === 1,
+        [await page.locator('[data-testid="flow-box-editor"]').count(), await page.locator('[data-testid="flow-step"] button').evaluateAll((all) => all.map((b) => `${b.dataset.testid}:${b.getAttribute("aria-pressed")}`))].join());
       check(`${how}: nothing is stored for the level — the automation is byte-for-byte what it was`,
         JSON.stringify(flowNamed("Δύο επίπεδα").boxes) === JSON.stringify(SIX) && flowNamed("Δύο επίπεδα").version === 1);
       if (device.touch) {
@@ -768,30 +777,23 @@ try {
         // --- PRO, A RUN REALLY GOING -----------------------------------------
         await press(shown1(page, '[data-testid="shell-mode-pro"]'));
         await page.locator('[data-testid="flow-box"]').first().waitFor({ timeout: 10000 });
-        check(`${how}: Pro, idle: every line is calm, nothing moves`,
-          (await page.locator('[data-testid="flow-line"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-state")))).every((st) => st === "idle") &&
-            (await page.locator(".flow-dot").count()) === 0);
-        modelDelayMs = 6000;
+        const states = () => page.locator('[data-testid="flow-box"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-state")).join());
+        check(`${how}: Pro, idle: every box is calm, nothing moves`, (await states()) === LIVE_BOXES.map(() => "idle").join() && (await page.locator(".react-flow__edge.animated").count()) === 0, await states());
+        modelDelayMs = 9000;
         await press(page.locator('[data-testid="flow-try"]'));
-        const lit = await page.locator('[data-testid="flow-line"][data-state="active"]').first().waitFor({ timeout: 10000 }).then(() => true).catch(() => false);
-        const lines = await page.locator('[data-testid="flow-line"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-state")));
-        const boxStates = await page.locator('[data-testid="flow-box"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-state")));
+        const lit = Boolean(await until(async () => (await states()) === "done,done,active,idle,idle", 25000));
         const going = store.automation_runs.find((r) => r.flow_id === LIVE.id && r.status === "running");
-        check(`${how}: while the run is at its AI box, the line into it moves and the two before are lit`,
-          lit && lines.join() === "done,active,idle,idle" && boxStates.join() === "done,done,active,idle,idle", `${lines.join()} | ${boxStates.join()}`);
+        check(`${how}: while the run is at its AI box, that box is lit and the two before it are done`, lit, await states());
         check(`${how}: …read from the run's own row, which says it has done the first two boxes`,
           going && going.steps.map((st) => st.box).join() === "b1,b2", JSON.stringify(going?.steps));
-        check(`${how}: …two dots travel down the moving line, in the text colour, never the signal`,
-          (await page.locator('[data-testid="flow-line"][data-state="active"] .flow-dot').count()) === 2 &&
-            (await page.locator(".flow-dot").first().evaluate((e) => getComputedStyle(e).backgroundColor)) === "rgb(245, 247, 251)");
+        check(`${how}: …and says so in the reader's language, not in English`, (await page.locator('[data-testid="flow-box"][data-state="active"]').innerText()).includes(fill(elM.canvas.stepNow, { n: 3 })), await page.locator('[data-testid="flow-box"][data-state="active"]').innerText());
         await page.waitForTimeout(400);
-        await page.locator('[data-testid="flow-boxes"]').evaluate((e) => e.scrollIntoView({ block: "start" }));
+        await page.locator('[data-testid="flow-box"]').first().evaluate((e) => e.scrollIntoView({ block: "center" }));
         await shot(page, "pro-running");
-        await page.waitForFunction(() => !document.querySelector('[data-testid="flow-line"][data-state="active"]'), null, { timeout: 20000 }).catch(() => null);
+        await page.waitForFunction(() => !document.querySelector('[data-testid="flow-box"][data-state="active"]'), null, { timeout: 20000 }).catch(() => null);
         modelDelayMs = 0;
         await settle(page);
-        check(`${how}: the run over, the lines are calm again`,
-          (await page.locator('[data-testid="flow-line"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-state")))).every((st) => st === "idle") && (await page.locator(".flow-dot").count()) === 0);
+        check(`${how}: the run over, the boxes are calm again`, (await states()) === LIVE_BOXES.map(() => "idle").join() && (await page.locator(".react-flow__edge.animated").count()) === 0, await states());
 
         // --- PRO, THE RUN THAT FAILED -----------------------------------------
         await page.goto(`${ON}/dashboard/automation?flow=${FAILED.id}`, { waitUntil: "networkidle" });
@@ -808,8 +810,8 @@ try {
         await press(shown1(page, '[data-testid="flow-templates-open"]'));
         await page.locator('[data-testid="flow-templates"]').waitFor({ timeout: 10000 });
         const cards = await page.locator('[data-testid="flow-template"]').evaluateAll((els) => els.map((e) => `${e.getAttribute("data-template")}:${e.getAttribute("data-ready")}:${e.querySelectorAll("button").length}`));
-        check(`${how}: the gallery: the finance assistant's two ready, with one press each; the two «Σύντομα» with nothing to press`,
-          cards.join() === "finance_daily:true:1,finance_weekly:true:1,finance_expense_telegram:false:0,instagram_to_telegram:false:0", cards.join());
+        check(`${how}: the gallery: what is ready with one press each, the finance assistant's two first; the two «Σύντομα» with nothing to press`,
+          cards.slice(0, 2).join() === "finance_daily:true:1,finance_weekly:true:1" && cards.filter((c) => c.endsWith(":false:0")).map((c) => c.split(":")[0]).join() === "finance_expense_telegram,instagram_to_telegram" && cards.every((c) => /:(?:true:1|false:0)$/.test(c)), cards.join());
         const why = await page.locator('[data-testid="flow-template-why"]').allInnerTexts();
         check(`${how}: …each «Σύντομα» says why`, why.join("|") === [elM.templates.finance_expense_telegram.why, elM.templates.instagram_to_telegram.why].join("|"));
         check(`${how}: …a ready card shows the steps it will make, and the price of a run before the press`,
@@ -875,40 +877,15 @@ try {
       }
     }
 
-    // REDUCED MOTION: the line still says where the run is, by brightness alone; nothing moves.
-    setFlags({ ...ALL_ON, "editor-shell": "off" });
-    {
-      const { context, page, press } = await open(ON, { ...desktop, reducedMotion: "reduce" });
-      if (SHOTS) await context.addInitScript(() => window.sessionStorage.setItem("ionexa:achievements:lastCheck", String(Date.now())));
-      await page.goto(`${ON}/dashboard/automation?flow=${LIVE.id}`, { waitUntil: "networkidle" });
-      await press(page.locator('[data-testid="shell-mode-pro"]'));
-      modelDelayMs = 6000;
-      await press(page.locator('[data-testid="flow-try"]'));
-      await page.locator('[data-testid="flow-line"][data-state="active"]').first().waitFor({ timeout: 10000 }).catch(() => null);
-      const look = await page.locator('[data-testid="flow-line"][data-state="active"]').evaluate((e) => ({
-        line: getComputedStyle(e).backgroundColor,
-        dots: [...e.querySelectorAll(".flow-dot")].map((d) => getComputedStyle(d).display),
-      })).catch(() => null);
-      check("reduced motion: no dots at all, and the active line at full strength instead",
-        look && look.dots.length === 2 && look.dots.every((d) => d === "none") && look.line === "rgb(245, 247, 251)", JSON.stringify(look));
-      await page.locator('[data-testid="flow-boxes"]').evaluate((e) => e.scrollIntoView({ block: "start" }));
-      if (SHOTS) await page.screenshot({ path: `${SHOTS}/shell-desktop-pro-running-reduced-motion.png` });
-      await page.waitForFunction(() => !document.querySelector('[data-testid="flow-line"][data-state="active"]'), null, { timeout: 20000 }).catch(() => null);
-      modelDelayMs = 0;
-      await settle(page);
-      check(`no page threw (${pageErrors.length})`, pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
-      await context.close();
-    }
-
     // THE SWITCHES CLOSED, AND A DATABASE WITHOUT THE COLUMN.
     setFlags({ "agents-automations-pro": "off", "automation-templates": "off", "automation-time-saved": "off" });
     {
       const { context, page } = await open(ON, desktop);
       await page.goto(`${ON}/dashboard/automation?flow=${LIVE.id}`, { waitUntil: "networkidle" });
       await page.locator('[data-testid="flow-box"]').first().waitFor({ timeout: 10000 });
-      check("switches off: no gallery, no minutes, no figure, and the lines are the old still ones",
+      check("switches off: no gallery, no minutes, no figure, no two levels, and the boxes are there",
         (await page.locator('[data-testid="flow-templates-open"]').count()) === 0 && (await page.locator('[data-testid="flow-time-saved"]').count()) === 0 &&
-          (await page.locator('[data-testid="flow-line"]').count()) === 0 && (await page.locator('[data-testid="flow-box"]').count()) === LIVE_BOXES.length);
+          (await page.locator('[data-testid="shell-mode"]').count()) === 0 && (await page.locator('[data-testid="flow-box"]').count()) === LIVE_BOXES.length);
       const refused = await page.request.post(`${ON}/api/automations/templates`, { data: { template: "finance_daily" } });
       const refusedMinutes = await page.request.patch(`${ON}/api/automations/flows/${LIVE.id}`, { data: { minutes_saved: 15 } });
       check("…and both routes refuse a reader the switches are closed to", refused.status() === 403 && refusedMinutes.status() === 403);

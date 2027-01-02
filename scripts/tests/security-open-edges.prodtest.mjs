@@ -259,7 +259,12 @@ try {
       const name = run.locale === "el" ? "Ταβέρνα στη Νάξο" : "Taverna in Naxos";
       await page.locator("#project-name").fill(name);
       await press(page.getByRole("button", { name: P.form.create }));
-      const made = await shows(page, name);
+      // Made, it opens: its name stands in the field of the project itself, and on a phone the list waits behind «back» (components/projects/projects-shell.tsx).
+      const title = page.locator('[data-testid="projects-detail-name"]');
+      await title.waitFor({ timeout: 15_000 }).catch(() => null);
+      const opened = (await title.inputValue().catch(() => "")) === name, back = page.locator('[data-testid="projects-detail-back"]:visible');
+      if (await back.count()) await press(back);
+      const made = opened && (await shows(page, name));
       const created = writes.filter((w) => w.table === "projects" && w.method === "POST");
       check(`${run.label}: the project is made and listed`, made && projects.length === 1, JSON.stringify(projects));
       check(
@@ -283,8 +288,9 @@ try {
     credits[0].credits_remaining = 0;
     writes.splice(0);
     await each(run.label, CUSTOMER, run, async ({ page, press }) => {
-      await page.goto(`${CUSTOMER}/dashboard/website-builder`, { waitUntil: "networkidle" });
+      await page.goto(`${CUSTOMER}/dashboard/website-builder?project=${SID}`, { waitUntil: "networkidle" });
       const body = page.locator('[data-testid="flagged-body"]');
+      await body.waitFor({ timeout: 15_000 }).catch(() => null);
       check(`${run.label}: the flagged site says what happened, in its language`, (await body.count()) === 1 && (await body.innerText()).trim() === W.flaggedBody, (await body.count()) ? await body.innerText() : "no panel");
       const text = await page.evaluate(() => document.body.innerText);
       check(`${run.label}: ...and never the stored promise`, !text.includes(OLD_PROMISE), OLD_PROMISE);

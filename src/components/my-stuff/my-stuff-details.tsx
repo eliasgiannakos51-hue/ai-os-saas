@@ -8,6 +8,7 @@ import { formatDateTime } from "@/lib/format-number";
 import type { MyStuffItem } from "@/lib/my-stuff/load";
 import { sourceForKind } from "@/lib/my-stuff/sources";
 import { KIND_ICON } from "@/components/my-stuff/kind-icon";
+import { StuffDelete } from "@/components/my-stuff/stuff-delete";
 import { AddToProjectButton } from "@/components/entity-links/add-to-project-button";
 import { LinkToButton } from "@/components/entity-links/link-to-button";
 import { LinkedEntities } from "@/components/entity-links/linked-entities";
@@ -27,7 +28,7 @@ import type { LinkedEntity } from "@/lib/entity-links";
  * for ANY tool yet; what ships here is the real, generic "Link to…"
  * picker (entity-links), not a renamed stand-in for the real thing.
  */
-export function MyStuffDetails({ item }: { item: MyStuffItem | null }) {
+export function MyStuffDetails({ item, onDeleted }: { item: MyStuffItem | null; /** It is gone: the list is read again. */ onDeleted: () => void }) {
   const t = useTranslations("dashboard.myStuff");
   const locale = useLocale();
 
@@ -103,6 +104,7 @@ export function MyStuffDetails({ item }: { item: MyStuffItem | null }) {
             <LinkToButton variant="action" sourceTable={table} sourceId={item.id} sourceHeadline={item.title || t("browse.untitled")} />
           </>
         )}
+        <StuffDelete key={item.key} item={item} title={item.title || t("browse.untitled")} onDeleted={onDeleted} />
       </div>
 
       {/* USED IN — lib/entity-links.ts's own bidirectional read, the
@@ -114,11 +116,10 @@ export function MyStuffDetails({ item }: { item: MyStuffItem | null }) {
         <LinkedEntities entities={usedIn} />
       </div>
 
-      {/* WHO SEES THIS — static and honest, not a stub for a feature
-          that does not exist. No row in this product has a "shared
-          with" concept yet (checked: team seats share nothing, a
-          project is single-owner RLS) — the true answer today, for
-          every one of the fifteen kinds, is "only you". */}
+      {/* WHO SEES THIS — one sentence that is true of every kind: nobody, unless the
+          person gave a link to it (client_links) or put it in their team's
+          space (team_items). It said that sharing does not exist until
+          2027-01-02, and it did. */}
       <div className="mt-auto flex items-start gap-2 border-t border-divider pt-4 text-xs text-muted" data-testid="my-stuff-viewers">
         <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>

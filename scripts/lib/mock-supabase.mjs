@@ -14,6 +14,15 @@ const jwt = (claims) => `${b64u({ alg: "HS256", typ: "JWT" })}.${b64u(claims)}.t
 /** The switches of the owner-approved tool screens (src/lib/flags/flags.ts). */
 export const APPROVED_STAGES = ["slides-stage", "document-stage", "posts-stage", "analyze-stage", "research-stage", "games-stage", "connect-stage", "coding-stage", "translate-stage", "image-stage", "video-stage", "film-stage", "audio-stage", "avatar-stage", "edit-stage", "meeting-stage", "stuff-stage", "projects-stage", "rebuild-stage", "apps-stage", "site-stage", "chat-stage", "skills-stage", "sheets-stage"];
 
+/** Every switch that starts at «the owner and the test account», and was added after most of the walks were written. */
+export const CLOSED_UNLESS_SAID = [...APPROVED_STAGES, "editor-shell", "next-models", "business-profile", "fair-credits", "client-link", "morning", "waiting-list", "card-desk", "receipt-photo", "campaign", "self-knowledge", "view-link", "own-helpers", "meeting-contact", "listen-doc", "research-sources", "goals-today", "finance-month", "dashboard-live", "board-out", "private-chat", "backtest", "business-today", "team-space", "goal-dates", "sales-drafts", "chat-apps", "read-scan", "made-check", "coding-helpers", "voice-sight", "research-parallel", "evening-note", "help-desk", "content-check"];
+/**
+ * The switches a walk spoke of, and every other one closed: what a CUSTOMER has. Nearly every walk signs its user in as the test
+ * account, to whom a switch that nobody spoke of is open; so each new screen quietly took the place of the one that the
+ * walk was written for. A walk about the switches themselves puts AS_THEY_START among its rows (scripts/tests/lib/first-audience.mjs). Forty-eight of the walks were red on the night of 2027-01-01, and this was the cause of many.
+ */
+export const withTheRestClosed = (rows) => rows.some((r) => r?.key === "as-they-start") ? rows.filter((r) => r.key !== "as-they-start") : [...rows, ...CLOSED_UNLESS_SAID.filter((key) => !rows.some((r) => r?.key === key)).map((key) => ({ key, audience: "off" }))];
+
 export const MOCK_USER = {
   id: "00000000-0000-4000-8000-000000000001",
   aud: "authenticated",
@@ -88,6 +97,17 @@ export async function startMockSupabase({ port: askedPort = 54341, tableRows = {
       // A TEST'S OWN ANSWERS, asked first. The Image tool's prodtest signs
       // and serves pictures from the ai-images bucket this way; everything
       // it does not answer falls through to the stand-in below.
+      // The switches are the one table that is finished here even when the test answers it itself: a walk names the ones it is
+      // about, and the rest are closed (withTheRestClosed above).
+      if (handle && req.method === "GET" && url.pathname === "/rest/v1/feature_flags") {
+        const write = res.end.bind(res);
+        res.end = (out) => {
+          res.end = write;
+          let rows = null;
+          try { rows = JSON.parse(String(out ?? "")); } catch {}
+          return write(Array.isArray(rows) ? JSON.stringify(withTheRestClosed(rows)) : out);
+        };
+      }
       if (handle && handle({ req, res, url, body, raw: Buffer.concat(chunks), json })) return;
       // updateUser({ data }) is a PUT here, and GoTrue MERGES `data` into
       // user_metadata. Kept, so a preference the app writes on the
@@ -103,6 +123,11 @@ export async function startMockSupabase({ port: askedPort = 54341, tableRows = {
       if (url.pathname.startsWith("/auth/v1/")) return json(200, { user: MOCK_USER, session: null });
       if (url.pathname.startsWith("/rest/v1/")) {
         const table = url.pathname.slice("/rest/v1/".length).split("?")[0];
+        // A HOLD ON CREDITS, as the real one answers it, for a walk that is about something else: with no answer a customer's press was
+        // refused as «no credits», and the walks went around it by signing in as the owner, who is charged nothing and who has every new
+        // screen. A walk about money answers these itself (scripts/tests/lib/stage-app.mjs).
+        if (table === "rpc/reserve_credits") return json(200, [{ reservation_id: "stand-in-hold", available: rowsFor.user_credits?.[0]?.credits_remaining ?? 0 }]);
+        if (table === "rpc/settle_reservation" || table === "rpc/release_reservation") return json(200, null);
         let rows = rowsFor[table] ?? [];
         // THE EDITOR LAYOUT IS OFF HERE UNLESS A TEST SAYS OTHERWISE.
         // "editor-shell" (src/lib/flags/flags.ts) starts at 'staff', and
@@ -114,10 +139,9 @@ export async function startMockSupabase({ port: askedPort = 54341, tableRows = {
         // own "editor-shell" row in `feature_flags`
         // (scripts/tests/editor-shell.prodtest.mjs does). Goes when the
         // switch goes to 'everyone' and the old shell is deleted.
-        if (table === "feature_flags" && !rows.some((r) => r?.key === "editor-shell")) rows = [...rows, { key: "editor-shell", audience: "off" }];
         // The approved screens (2027-01-01) the same, for the same reason:
         // scripts/tests/lib/stage-app.mjs turns them on for its own files.
-        if (table === "feature_flags") rows = [...rows, ...APPROVED_STAGES.concat("next-models", "business-profile", "fair-credits", "client-link", "morning", "waiting-list", "card-desk", "receipt-photo", "campaign", "self-knowledge", "view-link", "own-helpers", "meeting-contact", "listen-doc", "research-sources", "goals-today", "finance-month", "dashboard-live", "board-out", "private-chat", "backtest", "business-today", "team-space", "goal-dates", "sales-drafts", "chat-apps", "read-scan", "made-check", "coding-helpers", "voice-sight", "research-parallel", "evening-note", "help-desk", "content-check").filter((key) => !rows.some((r) => r?.key === key)).map((key) => ({ key, audience: "off" }))];
+        if (table === "feature_flags") rows = withTheRestClosed(rows);
         // Counts come back in a HEADER. supabase-js reports count:null when
         // Content-Range is absent, and pages read that as a degraded
         // session — so omitting it does not answer less, it answers wrong.

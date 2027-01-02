@@ -18,6 +18,7 @@ import http from "node:http";
 import { containsUi, uiFormat, uiRe, uiTextStrict } from "./lib/ui-text.mjs";
 import { label } from "./lib/label.mjs";
 import { spawn } from "node:child_process";
+import { askForAgent } from "./lib/ask-agent.mjs";
 
 let pass = 0,
   fail = 0;
@@ -295,7 +296,6 @@ try {
   let body = await text();
 
   checkTrue("the agent's name is on screen", body.includes("Nvidia Daily News"), body.slice(0, 400));
-  checkTrue("...with its description", body.includes("The most important Nvidia news"));
   // The schedule is stored as "0 8 * * *". A user must never be shown a
   // cron expression — this is the whole point of useScheduleLabel() in
   // components/agents/schedule-editor.tsx. It said "describeSchedule"
@@ -337,11 +337,10 @@ try {
   // -------------------------------------------------------------------
   console.log("\n== the run history opens and shows real outcomes ==");
   // -------------------------------------------------------------------
-  // exact:true — the card's "..." menu is also a button whose accessible
-  // name CONTAINS the agent name ("Actions for Nvidia Daily News").
-  await page.getByRole("button", { name: "Nvidia Daily News", exact: true }).click();
+  await page.getByTestId("shell-history-row").filter({ hasText: "Nvidia Daily News" }).click();
   await page.waitForTimeout(400);
   body = await text();
+  checkTrue("what it is for is under its name", body.includes("The most important Nvidia news"), body.slice(0, 800));
   checkTrue("the history section appears", containsUi(body, await uiTextStrict(page, "dashboard.agents.historyTitle")), body.slice(-800));
   checkTrue("a successful run is listed", containsUi(body, await uiTextStrict(page, "dashboard.agents.runSucceeded")));
   checkTrue("a failed run is listed too", containsUi(body, await uiTextStrict(page, "dashboard.agents.runFailedLabel")));
@@ -358,18 +357,13 @@ try {
   // -------------------------------------------------------------------
   console.log("\n== the create flow opens ==");
   // -------------------------------------------------------------------
-  await page.getByRole("button", { name: "New agent" }).click();
+  await page.getByRole("button", { name: "New agent" }).first().click();
   await page.waitForTimeout(300);
-  const textarea = page.locator("#agent-request");
-  check("the one-sentence input appears", await textarea.count(), 1);
-  // One test id for both states of the button: "Design your agent" while
-  // the box is empty, "Build new · N credits" once something is typed.
   const designButton = page.getByTestId("agent-design");
-  check("the design button appears", await designButton.count(), 1);
-  checkTrue("...and is disabled until something is typed", await designButton.isDisabled());
-  await textarea.fill("Every morning, send me the latest news about Nvidia");
-  await page.waitForTimeout(150);
-  checkTrue("...and enabled once it is", !(await designButton.isDisabled()));
+  check("nothing that spends is on the screen before something is asked for", await designButton.count(), 0);
+  await askForAgent(page, "Every morning, send me the latest news about Nvidia");
+  check("the design button appears with what was asked", await designButton.count(), 1);
+  checkTrue("...and can be pressed, with its price on it", !(await designButton.isDisabled()) && /\d/.test(await designButton.innerText()));
   body = await text();
   checkTrue(
     "the destination address is stated before anything is created",
@@ -393,7 +387,8 @@ try {
     JSON.stringify(overflow)
   );
   // Selecting an agent on a phone must not push the detail panel off-screen.
-  await phone.getByRole("button", { name: "Nvidia Daily News", exact: true }).click();
+  await phone.getByTestId("tool-shell-history-toggle").click();
+  await phone.getByTestId("shell-history-row").filter({ hasText: "Nvidia Daily News" }).click();
   await phone.waitForTimeout(400);
   const overflowOpen = await phone.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,

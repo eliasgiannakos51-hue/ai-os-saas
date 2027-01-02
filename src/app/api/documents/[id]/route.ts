@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { logApiError } from "@/lib/log-error";
 import { SITTING_MINUTES, keepVersion } from "@/lib/work/versions";
+import { htmlToBlocks } from "@/lib/pdf/blocks";
+import { CREATE_ATTACHMENT_BUCKET } from "@/lib/create-attachment-image";
 
 export const dynamic = "force-dynamic";
 
@@ -99,12 +101,14 @@ export async function DELETE(_request: Request, props: { params: Promise<{ id: s
       return NextResponse.json({ ok: false, error: "Not authenticated." }, { status: 401 });
     }
 
+    // What goes with it: its earlier versions, and the pictures that only they and it pointed at, in the person's own folder.
+    const { data: kept } = await supabase.from("work_versions").select("content").eq("user_id", user.id).eq("tool", "document").eq("item_id", params.id);
     const { data, error } = await supabase
       .from("user_documents")
       .delete()
       .eq("id", params.id)
       .eq("user_id", user.id)
-      .select("id")
+      .select("id, content")
       .maybeSingle();
 
     if (error) {
@@ -118,6 +122,14 @@ export async function DELETE(_request: Request, props: { params: Promise<{ id: s
       return notFound();
     }
 
+    const html = [data, ...(kept ?? [])].map((v) => String((v.content as { html?: unknown } | null)?.html ?? ""));
+    const pictures = [...new Set(html.flatMap(htmlToBlocks).flatMap((b) => (b.kind === "image" && b.path.startsWith(`${user.id}/`) ? [b.path] : [])))];
+    const { error: left } = await supabase.from("work_versions").delete().eq("user_id", user.id).eq("tool", "document").eq("item_id", params.id);
+    if (left && left.code !== "42P01" && left.code !== "PGRST205") logApiError("/api/documents/[id]", left, { stage: "delete-versions" });
+    if (pictures.length > 0) {
+      const { error: stayed } = await supabase.storage.from(CREATE_ATTACHMENT_BUCKET).remove(pictures);
+      if (stayed) logApiError("/api/documents/[id]", stayed, { stage: "delete-pictures" });
+    }
     return NextResponse.json({ ok: true });
   } catch (err) {
     logApiError("/api/documents/[id]", err, { stage: "unhandled" });

@@ -377,7 +377,6 @@ export function MeetingStage({ limits, price, meetings, keptActions, questions, 
         placeholder={chosen?.what === "name" ? t("sayName", { name: open ? nameOf(open.speakers, chosen.who, unnamed) : "" }) : chosen?.what === "line" ? t("sayLine") : chosen?.what === "title" ? t("sayTitle") : open ? t("ask") : t("placeholder")}
         sending={busy !== null && busy.what === "ask"}
         onSend={(text) => void send(text)}
-        onStop={() => {}}
         onLengthChange={setLength}
         empty={{ heading: t("heading"), why: t("why"), examples: [], below: start }}
         footer={

@@ -109,6 +109,8 @@ function reset({ tier = "growth", credits = 3000, freeChat = true, locale = "el"
   telegram.length = 0;
   model.calls.length = 0;
   model.down = false;
+  // The boxes of the canvas are pressed all through this file, which is Pro: what everybody has while the two levels are the staff's alone.
+  setFlags({ "agents-automations-pro": "off" });
 }
 function setFlags(audiences) {
   tables.set("feature_flags", Object.entries(audiences).map(([key, audience]) => ({ key, audience })));
@@ -1010,10 +1012,9 @@ try {
     // closes it the way the product offers: the scrim beside it.
     await page.locator('[data-testid="tool-shell-history-scrim"]').click({ position: { x: 370, y: 400 } });
     await page.goto(`${ON}/dashboard/automation`, { waitUntil: "networkidle" });
-    // THE EMPTY LANDING'S EXAMPLES SEND IMMEDIATELY (Batch 3, 2026-10-22) —
-    // not "fill the field", the old "flow-examples" panel's way.
-    await press(page.locator('[data-testid="tool-shell-example"]', { hasText: A.example.file }));
-    check("an example sends immediately", (await page.locator('[data-testid="tool-shell-thread"]').innerText()).includes(A.example.file));
+    // The first screen's own steps put a sentence in the field (automations.prodtest.mjs §3 presses one); this one is written.
+    await page.locator("textarea").first().fill(A.example.file);
+    await press(page.locator('button[type="submit"]').first());
     await page.locator('[data-testid="flow-box"]').first().waitFor({ timeout: 20000 }).catch(() => null);
     await sleep(400);
     const boxes = page.locator('[data-testid="flow-box"]');
@@ -1053,6 +1054,9 @@ try {
     await press(page.locator('button[type="submit"]').first());
     await page.locator('[data-testid="flow-box"]').nth(4).waitFor({ timeout: 20000 }).catch(() => null);
     const monday = page.locator('[data-testid="flow-box"]');
+    // The fifth box is off the side of a phone: the canvas's own «all of it» brings it in, as a finger would.
+    await press(page.locator(".react-flow__controls-fitview"));
+    await page.waitForTimeout(500);
     await press(monday.nth(4));
     await backToField(page, press);
     await page.locator("textarea").first().fill(SAID.notify);

@@ -124,7 +124,15 @@ const base = {
   SUPABASE_SERVICE_ROLE_KEY: supa.serviceKey,
   ADMIN_EMAILS: "",
 };
-const EL = JSON.parse(readFileSync("messages/el.json", "utf8")).dashboard.iowork;
+const WORDS = JSON.parse(readFileSync("messages/el.json", "utf8")).dashboard, EL = WORDS.iowork;
+/** The square opens the chat since 2026-12-03 (app/dashboard/iowork/page.tsx): first what it does and «Ξεκίνα», once in each browser; then the computers are one press away in its header. */
+const openComputers = async (page, press) => {
+  const start = page.getByRole("button", { name: WORDS.pilot.grant, exact: true }).first();
+  if (await start.waitFor({ timeout: 8_000 }).then(() => true).catch(() => false)) await press(start);
+  const button = page.getByRole("button", { name: WORDS.pilot.computers, exact: true }).first();
+  await button.waitFor({ timeout: 15_000 });
+  if ((await button.getAttribute("aria-expanded")) !== "true") await press(button);
+};
 
 const servers = [];
 const pageErrors = [];
@@ -223,6 +231,7 @@ try {
     const tile = page.locator('[data-testid="tool-tile"][href="/dashboard/iowork"]').first();
     await tile.waitFor({ timeout: 15_000 });
     await press(tile);
+    await openComputers(page, press);
     await page.locator('[data-testid="iowork-empty"]').waitFor({ timeout: 15_000 });
     check("the real screen opened, not Coming Soon", (await page.locator('[data-testid="coming-soon"]').count()) === 0);
     const body = await page.locator("body").innerText();
@@ -328,6 +337,7 @@ try {
     pairings.length = 0;
     const { context, page, press } = await open(APP, { viewport: { width: 1440, height: 900 }, touch: false });
     await page.goto(`${APP}/dashboard/iowork`, { waitUntil: "load" });
+    await openComputers(page, press);
     await page.locator("#iowork-code").waitFor({ timeout: 15_000 });
     await page.locator("#iowork-code").fill("ABCD-2345");
     await press(page.locator('[data-testid="iowork-connect"]'));

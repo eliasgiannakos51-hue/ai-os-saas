@@ -186,8 +186,8 @@ console.log(`        ...MOVES the page, mouse only: ${MOUSE_ONLY_MOTION.length} 
 //
 // These may only go DOWN. Lower one in the same commit that adds the
 // device; never raise one.
-const SINGLE_VIEWPORT_CEILING = 14;
-const MOUSE_ONLY_CEILING = 24;
+const SINGLE_VIEWPORT_CEILING = 13;
+const MOUSE_ONLY_CEILING = 23;
 
 reportBaseline("SINGLE_VIEWPORT_CEILING", SINGLE_VIEWPORT_CEILING, SINGLE_VIEWPORT_DRIVERS.length);
 check(

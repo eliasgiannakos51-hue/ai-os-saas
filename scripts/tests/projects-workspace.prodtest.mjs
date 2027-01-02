@@ -192,6 +192,7 @@ function handleProjects({ req, res, url, body, json }) {
   return false;
 }
 
+MOCK_USER.user_metadata = { ...(MOCK_USER.user_metadata ?? {}), subscription_tier: "ultimate" };
 const supa = await startMockSupabase({
   port: 54416,
   tableRows: { projects: PROJECTS, entity_links: ENTITY_LINKS, generated_images: IMAGES, user_websites: WEBSITES, generated_posts: POSTS, user_documents: DOCUMENTS, project_flows: PROJECT_FLOWS },
@@ -279,12 +280,13 @@ const base = {
   NEXT_PUBLIC_SUPABASE_ANON_KEY: supa.anonKey,
   SUPABASE_SERVICE_ROLE_KEY: supa.serviceKey,
   ANTHROPIC_API_KEY: "placeholder-unused-by-this-screen",
-  // Κομμάτι 6's own field: isAdmin makes every flow step available
-  // regardless of plan (lib/flows/availability.ts), the same shortcut
-  // flows.prodtest.mjs already takes; the pictures step ALSO needs a
+  // Κομμάτι 6's own field: the plan above has every step of a flow (lib/flows/plan-includes.ts); the pictures step ALSO needs a
   // non-empty provider key to read as configured, never actually called
   // since /api/images/generate is page.route()'d in that section.
-  ADMIN_EMAILS: MOCK_USER.email,
+  ADMIN_EMAILS: "",
+  // A CUSTOMER ON A PLAN THAT HAS IT, and not the owner (2027-01-02): the owner sees every new screen whatever its switch says
+  // (src/lib/flags/flags.ts), and this walk is about the one that everybody else has.
+  TEST_ACCOUNT_EMAILS: MOCK_USER.email,
   GEMINI_API_KEY: "placeholder-never-called",
   // The real free-plan cap is 1 (project-limits.ts) and this account's
   // own plan resolves to free (no subscription row in this mock) — the

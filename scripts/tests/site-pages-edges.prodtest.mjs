@@ -43,6 +43,7 @@ import { readFileSync } from "node:fs";
 import { randomUUID } from "node:crypto";
 import { chromium } from "playwright";
 import { chromiumPath } from "./lib/chromium.mjs";
+import { withTheRestClosed } from "../lib/mock-supabase.mjs";
 
 let pass = 0;
 const failures = [];
@@ -101,6 +102,9 @@ function resetDb(credits) {
     website_versions: [],
     published_sites: [],
     site_versions: [],
+    // The screen this walk was written for, with every newer one closed: the editor's is walked in
+    // scripts/tests/site-stage.prodtest.mjs and scripts/tests/editor-shell.prodtest.mjs.
+    feature_flags: withTheRestClosed([]),
   };
 }
 resetDb(3000);
@@ -608,17 +612,12 @@ try {
       await page.goto(`${ORIGIN}/dashboard/website-builder`, { waitUntil: "networkidle" });
       check("the empty Site is the shell, with its field", (await page.locator('[data-testid="tool-shell"]').count()) === 1 && (await field.count()) === 1);
       const options = page.locator('[data-testid="tool-shell-options"] > *');
-      // DESIGN AND PAGES ONLY (2, not 4): «sites made before» and «new
-      // site» moved into the [◧] history column's own top-bar buttons
-      // (Batch 1, 2026-10-21), always enabled rather than waiting for a
-      // first site — opening the column on an empty account just shows
-      // its own «nothing here yet».
-      check(`...two options, the pages among them (${await options.count()})`, (await options.count()) === 2 && (await page.locator('[data-testid="site-page-count"]').count()) === 1);
+      // ONE OPTION UNDER THE FIELD, the design; how many pages is asked on the landing (2026-12-12).
+      check(`...one option under the field, and the pages on the landing (${await options.count()})`, (await options.count()) === 1 && (await page.locator('[data-testid="site-page-count-choice"]:visible').count()) >= 4);
       check("...and nothing is open beside it", (await page.locator('[data-testid="tool-shell-work"]').count()) === 0);
       sameLanguage(locale, "the empty Site", await mainText());
 
       // ---- FIVE PAGES, made by the real routes ------------------------
-      await press(page.locator('[data-testid="site-page-count"]'));
       await press(page.locator('[data-testid="site-page-count-choice"]').filter({ hasText: "5" }));
       await field.fill(site.brief);
       await sleep(200);

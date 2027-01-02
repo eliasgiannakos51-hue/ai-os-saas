@@ -276,6 +276,7 @@ const DECLARED = {
   "data-analysis/[id]/report": { bound: "limited", scope: "document_export", why: "the answers already paid for, as a PDF or an Excel file, or written into a document or a deck; no row is read again and no model asked; lib/export-guard.ts" },
 
   // --- free because the user is spending their own quota, not ours ---
+  "documents/[id]": { bound: "none", why: "DELETE removes the person's own document, its versions and the pictures it kept (lib/documents/images.ts). Deleting is the cheap direction, a second one finds no row, and refusing it costs them the storage they pay for. PATCH writes the row they typed." },
   "documents/image": { bound: "limited", scope: "document_picture", why: "one picture of the person's own, from their own folder, read on their own client; cached a day by the browser" },
   "files/upload": { bound: "limited", scope: "file_upload", why: "storage counts against the plan's own quota (lib/files), not against credits" },
   "files/register": { bound: "limited", scope: "file_upload", why: "metadata for an object already uploaded; the quota was charged there" },

@@ -91,7 +91,8 @@ const SITE_ID = "a6666666-6666-4666-8666-666666666666";
 // project's own Storage and its stock photos from Unsplash's CDN, and the
 // preview inherits the app's CSP — so the seeded site carries one of each.
 // The port is the stand-in's own, fixed below.
-const SUPA_PORT = 54611;
+// The port it is really on: with MOCK_SUPABASE_PORT set, one build serves every walk (scripts/lib/mock-supabase.mjs).
+const SUPA_PORT = Number(process.env.MOCK_SUPABASE_PORT) || 54611;
 const SITE_STORAGE_PHOTO = `http://127.0.0.1:${SUPA_PORT}/storage/v1/object/public/website-reference-images/${MOCK_USER.id}/hero.png`;
 const SITE_UNSPLASH_PHOTO = "https://images.unsplash.com/photo-1509440159596-0249088772ff?w=640";
 const SITE_HTML = `<!doctype html><html lang="el"><head><meta charset="utf-8"><title>Φούρνος της Γειτονιάς</title>
@@ -318,13 +319,8 @@ try {
     await page.locator('[data-testid="tool-shell-empty"]').waitFor({ timeout: 10_000 });
     await settle();
     {
-      const examples = page.locator('[data-testid="tool-shell-example"]');
-      const n = await examples.count();
-      const boxes = [];
-      for (let i = 0; i < n; i++) boxes.push(await examples.nth(i).boundingBox());
+      // Image brings its own start screen since 2026-12 (components/images/image-shell.tsx `empty.extra`); the common one is asked of Posts, below.
       const column = await page.locator('[data-testid="tool-shell-empty"]').boundingBox();
-      check(`${device.label}: start — three examples, as full-width rows of their column, not pills (${boxes.map((b) => Math.round(b.w ?? b.width)).join(", ")}px)`,
-        n === 3 && boxes.every((b) => near(b.width, column.width, 1) && b.height >= 44) && column.width <= 561);
       const l = await layout(page);
       check(`${device.label}: start — the field is at most 680px and centred under the column (${Math.round(l.field.w)}px)`,
         l.field.w <= 681 && near(l.field.x + l.field.w / 2, column.x + column.width / 2, 2));
@@ -335,6 +331,19 @@ try {
       check(`${device.label}: start — «Make anything» in the top bar is not a white button`, l.headerWhite === 0, String(l.headerWhite));
     }
     await shot("image-1-start");
+    await page.goto(`${ON}/dashboard/posts`, { waitUntil: "networkidle" });
+    await page.locator('[data-testid="tool-shell-empty"]').waitFor({ timeout: 10_000 });
+    await settle();
+    {
+      const examples = page.locator('[data-testid="tool-shell-example"]');
+      const n = await examples.count();
+      const boxes = [];
+      for (let i = 0; i < n; i++) boxes.push(await examples.nth(i).boundingBox());
+      const column = await page.locator('[data-testid="tool-shell-empty"]').boundingBox();
+      check(`${device.label}: start — three examples, as full-width rows of their column, not pills (${boxes.map((b) => Math.round(b.w ?? b.width)).join(", ")}px)`,
+        n === 3 && boxes.every((b) => near(b.width, column.width, 1) && b.height >= 44) && column.width <= 561);
+    }
+    await shot("posts-1-start");
 
     // ---- IMAGE, THE WORK WITH THE PANEL (14-Image.png / M14-Image.png) -------
     await page.goto(`${ON}/dashboard/images?record=${IMAGE_ID}`, { waitUntil: "networkidle" });

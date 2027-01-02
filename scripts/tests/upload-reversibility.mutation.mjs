@@ -27,6 +27,7 @@ const DECK_UI = "src/components/presentations/presentations-workspace.tsx";
 const INGEST = "src/lib/files/ingest.ts";
 const SWEEPER = "src/lib/websites/storage-cleanup.ts";
 const SWEEP_CRON = "src/app/api/cron/website-storage-cleanup/route.ts";
+const DOC_ROUTE = "src/app/api/documents/[id]/route.ts", DOC_UI = "src/components/documents/documents-shell.tsx";
 
 const MUTANTS = [
   {
@@ -71,11 +72,25 @@ const MUTANTS = [
     to: 'const runStorageCleanup = async (..._: unknown[]) => ({ ok: true as const });',
     expect: "declared sweeper exists, removes",
   },
+  {
+    name: "a deleted document leaves its pictures behind",
+    file: DOC_ROUTE,
+    from: "await supabase.storage.from(CREATE_ATTACHMENT_BUCKET).remove(pictures);",
+    to: "{ error: null as Error | null };",
+    expect: "every upload that goes with its thing",
+  },
+  {
+    name: "the page deletes the row by itself, and the route is never asked",
+    file: DOC_UI,
+    from: 'await fetch(`/api/documents/${id}`, { method: "DELETE" }).then((r) => r.ok).catch(() => false);',
+    to: 'await createClient().from("user_documents").delete().eq("id", id).then((r) => !r.error);',
+    expect: "every upload that goes with its thing",
+  },
 ];
 
 runMutations({
   name: "upload-reversibility",
   gate: GATE,
-  targets: [FILES_UI, CREATE_UI, DECK_UI, INGEST, SWEEPER, SWEEP_CRON],
+  targets: [FILES_UI, CREATE_UI, DECK_UI, INGEST, SWEEPER, SWEEP_CRON, DOC_ROUTE, DOC_UI],
   mutants: MUTANTS,
 });

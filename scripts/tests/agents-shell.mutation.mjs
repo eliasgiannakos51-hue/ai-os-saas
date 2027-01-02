@@ -416,7 +416,7 @@ const MUTANTS = [
     file: "scripts/tests/agents-shell.prodtest.mjs",
     from: "    await locator.tap();",
     to: "    await locator.click();",
-    expect: "mouse-only interaction tests: 25, ceiling 24",
+    expect: "mouse-only interaction tests: 24, ceiling 23",
     gate: "scripts/tests/interaction-coverage.test.mjs",
   },
   {

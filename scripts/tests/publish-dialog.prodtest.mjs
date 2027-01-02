@@ -240,31 +240,24 @@ console.log(`production server up on :${PORT}\n`);
 const { chromium } = await import("playwright");
 const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium" });
 
-async function openDialog(width, height) {
+async function openDialog(width, height, id = WEBSITE.id) {
   const context = await browser.newContext({
     viewport: { width, height },
     storageState: { cookies: [{ ...AUTH_COOKIE, domain: "127.0.0.1", path: "/" }], origins: [] },
   });
   const page = await context.newPage();
-  await page.goto(`http://127.0.0.1:${PORT}/dashboard/website-builder`, {
+  // By its own address, as My Stuff opens it: its bar exists once it is open.
+  await page.goto(`http://127.0.0.1:${PORT}/dashboard/website-builder?project=${id}`, {
     waitUntil: "networkidle",
     timeout: 60000,
   });
-  // The finished site has to be selected before its toolbar exists.
-  const card = page.locator(`text=${WEBSITE.name}`).first();
-  if (await card.count()) await card.click().catch(() => {});
   await page.waitForTimeout(1200);
   return { context, page };
 }
 
-// aria-pressed alone was not enough: the builder's design controls use it
-// too ("You choose", "Animated gradient"), so the first match was a
-// background picker and the click did nothing. The toggle is identified by
-// its accessible NAME, exactly — "Publish changes" must not match — and
-// scrolled to, because the preview panel pushes the toolbar below the fold
-// on a 900px-tall viewport.
+// By its accessible NAME, exactly: «Publish changes» must not match.
 async function publishToggle(page) {
-  const btn = page.getByRole("button", { name: "Publish", exact: true }).first();
+  const btn = page.locator("button:visible").filter({ hasText: /^\s*Publish\s*$/ }).first();
   await btn.scrollIntoViewIfNeeded();
   return btn;
 }
@@ -622,31 +615,22 @@ try {
     [1280, 900, "1280"],
     [375, 812, "375"],
   ]) {
-    const { context: cf, page: pf } = await openDialog(w, h);
-    const flaggedCard = pf.locator(`text=${FLAGGED_WEBSITE.name}`).first();
-    if (await flaggedCard.count()) await flaggedCard.click().catch(() => {});
-    await pf.waitForTimeout(1200);
+    const { context: cf, page: pf } = await openDialog(w, h, FLAGGED_WEBSITE.id);
+    const toggle = pf.locator("button:visible").filter({ hasText: /^\s*Publish\s*$/ }).first();
+    check(`${label}px: it cannot be published`, (await toggle.count()) === 0 || !(await toggle.isEnabled()));
 
-    const toggle = pf.getByRole("button", { name: "Publish", exact: true }).first();
-    await toggle.scrollIntoViewIfNeeded().catch(() => {});
-    check(`${label}px: the Publish toggle is present but disabled`, !(await toggle.isEnabled()));
-
-    // The reason has to be READABLE, not a title attribute.
-    const reason = pf.getByRole("status").filter({ hasText: /safety review/i }).first();
-    const visible = (await reason.count()) > 0 && (await reason.isVisible());
-    check(
-      `${label}px: and a visible sentence says why`,
-      visible,
-      visible ? "" : "no visible reason next to the disabled toggle"
-    );
+    // The reason has to be READABLE, not a title attribute (components/website-builder/flagged-site.tsx).
+    const held = pf.getByTestId("flagged-site"), body = held.getByTestId("flagged-body");
+    const visible = (await body.count()) === 1 && (await body.isVisible()) && (await body.innerText()).trim().length > 40;
+    check(`${label}px: and a visible sentence says why`, visible, visible ? "" : (await pf.locator("main").innerText()).slice(0, 400));
     if (visible) {
-      const box = await reason.boundingBox();
+      const box = await held.boundingBox();
       check(`${label}px: the reason is on screen, not clipped`, box && box.x >= 0 && box.x + box.width <= w + 1);
     }
 
     // And the next step the user still has.
-    const regen = pf.getByRole("button", { name: /Regenerate/i }).first();
-    check(`${label}px: the free regeneration is offered`, (await regen.count()) > 0 && (await regen.isVisible()));
+    const regen = held.getByTestId("flagged-again");
+    check(`${label}px: making it again is offered`, (await regen.count()) === 1 && (await regen.isEnabled()));
 
     const overflow = await pf.evaluate(() => ({
       scrollWidth: document.documentElement.scrollWidth,

@@ -33,8 +33,8 @@ const MUTANTS = [
   {
     name: "a task not built names a check, which would measure nothing of it",
     file: DOC,
-    from: "- Αυτόματα: χειροκίνητο: το πακέτο δεν έχει φτιαχτεί\n- Σήμερα: δεν φτιάχτηκε (βήμα Η της σειράς)\n\n### Α21.",
-    to: "- Αυτόματα: `scripts/tests/routes-smoke.prodtest.mjs`\n- Σήμερα: δεν φτιάχτηκε (βήμα Η της σειράς)\n\n### Α21.",
+    from: "- Αυτόματα: χειροκίνητο: δεν έχει φτιαχτεί\n- Σήμερα: δεν φτιάχτηκε\n\n### Α48.",
+    to: "- Αυτόματα: `scripts/tests/routes-smoke.prodtest.mjs`\n- Σήμερα: δεν φτιάχτηκε\n\n### Α48.",
     expect: "a task not built names no check to run",
   },
   {

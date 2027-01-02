@@ -46,7 +46,9 @@ function check(name, cond, detail) {
 
 const ROUTE = "src/app/api/websites/[id]/regenerate/route.ts";
 const WORKER = "src/app/api/websites/generate/process/route.ts";
-const WORKSPACE = "src/components/website-builder/website-builder-workspace.tsx";
+// The Site page of today. Until 2027-01-02 this read website-builder-workspace.tsx, which no page opens any more, and stayed green while a held
+// site had no price and no press at all (scripts/tests/stuff-remove.test.mjs §3).
+const WORKSPACE = "src/components/website-builder/flagged-site.tsx";
 const route = stripComments(readFileSync(ROUTE, "utf8"));
 const worker = stripComments(readFileSync(WORKER, "utf8"));
 const workspace = stripComments(readFileSync(WORKSPACE, "utf8"));
@@ -83,7 +85,7 @@ check(
 );
 check(
   "the button is priced, from the same estimator",
-  /t\("regeneratePaid",\s*\{\s*count:\s*estimateForAction\(\s*"websiteGenerate"/.test(workspace),
+  /const price = useCostEstimate\("websiteGenerate", \{ inputChars: site\.description\?\.length \?\? 0, imageCount: 0 \}\)\.credits/.test(workspace) && /t\("regeneratePaid", \{ count: price \}\)/.test(workspace),
 );
 check("...and no longer says free", !workspace.includes("regenerateFree"));
 check("the stored flag message does not promise a free run", !/regenerate it once at no extra charge/i.test(worker));
@@ -120,21 +122,22 @@ console.log("\n== 3. a site flagged before the fix promises nothing either ==");
   check("a row written before 2026-10-05 gives its findings", findings === "an external script tag; a form posting off-site", String(findings));
   check("...and never its promise", findings !== null && !/charge|regenerate/i.test(findings));
   check("the sentence the worker writes today reads back the same way", flaggedFindings(flaggedMessage("x; y")) === "x; y");
+  // WHAT WAS FOUND, IN THE READER'S LANGUAGE (2027-01-02): every sentence that the scan can write is known to the screen, in ten languages.
+  const scan = await loadTs("src/lib/website-html-security-scan.ts"), { readFindings = () => [] } = await loadTs(NOTICE);
+  const issues = [{ type: "external_script", src: "https://x.example/a.js; b" }, { type: "inline_event_handler", attribute: 'onclick="go(1)"' }, { type: "external_form_target", action: "https://y.example" }, { type: "external_iframe", src: "" }, { type: "dynamic_code_execution", snippet: "eval(" }, { type: "credential_field", snippet: "password" }];
+  const read = readFindings([...issues.map(scan.describeSecurityScanIssue), "Μιμείται τράπεζα; ζητά κάρτα"].join("; "));
+  check("everything that the scan can find has a name of its own, and its piece of the page", read.map((f) => f.kind).join() === "script,handler,form,frame,code,password,other" && read[0].detail === "https://x.example/a.js; b" && read[3].detail === "" && read[6].detail === "Μιμείται τράπεζα; ζητά κάρτα", JSON.stringify(read));
+  check("...in ten languages", langs.every((f) => { const w = JSON.parse(readFileSync(`messages/${f}`, "utf8")).dashboard.websiteBuilder.flaggedFound ?? {}; return ["script", "handler", "form", "frame", "code", "password"].every((k) => w[k]?.trim()); }) && /readFindings\(found\)\.map\(/.test(workspace) && /\{kinds\[f\.kind\]\}/.test(workspace) && !/\{found\}/.test(workspace));
   check("a stored message in a shape nobody wrote shows nothing", flaggedFindings("Anything else at all. Free!") === null && flaggedFindings(null) === null);
   check("the worker writes the flag sentence from that one definition", /error_message: isFlagged \? flaggedMessage\(flaggedSummary\) : null/.test(worker));
 
-  // The flagged branch of the workspace, from its condition to the button.
-  const at = workspace.indexOf('previewWebsite.status === "flagged" ? (');
-  const branch = at >= 0 ? workspace.slice(at, workspace.indexOf("regeneratePaid", at)) : "";
-  check("the workspace's flagged panel was found", branch.length > 0);
-  check("...it says what happened in the reader's language", /t\("flaggedBody"\)/.test(branch));
-  check("...and never puts the stored sentence on the screen", branch.length > 0 && !/previewWebsite\.error_message\}/.test(branch) && /flaggedFindings\(previewWebsite\.error_message\)/.test(branch));
-  check("the flagged toast is the reader's language too", /record\.status === "flagged"\) \{\s*addToast\(`⚠ \$\{t\("flaggedTitle"\)\}`/.test(workspace));
+  check("the page says what happened in the reader's language", /t\("flaggedBody"\)/.test(workspace));
+  check("...and never puts the stored sentence on the screen", !/\{site\.error_message\}/.test(workspace) && /found = flaggedFindings\(site\.error_message\)/.test(workspace));
   const shell = stripComments(readFileSync(SHELL, "utf8"));
   check(
     "the tool shell says a flagged site in the reader's language, everywhere it lists one",
     /record\.status === "flagged"\) \{\s*say\(\{ role: "tool", text: `\$\{t\("flaggedTitle"\)\}\. \$\{t\("flaggedBody"\)\}` \}\)/.test(shell) &&
-      /current\.status === "flagged" \? t\("flaggedBody"\)/.test(shell) &&
+      /current\.status === "flagged" \? <FlaggedSite /.test(shell) &&
       /w\.status === "flagged" \? t\("flaggedTitle"\)/.test(shell)
   );
   // Chat's site pane (src/components/chat/site-pane.tsx) reported a held
@@ -163,6 +166,10 @@ console.log("\n== 3. a site flagged before the fix promises nothing either ==");
       poll.indexOf('record.status === "flagged"') < poll.indexOf("record.error_message"),
     poll.slice(0, 600)
   );
+  // AN OLD SITE MADE AGAIN IS NOT «STUCK» (2027-01-02). The status route calls a site dead when it has been in the works longer than
+  // the limit since created_at; a held one pressed the day after was failed on the first look, while the worker went on.
+  const regen = stripComments(readFileSync("src/app/api/websites/[id]/regenerate/route.ts", "utf8")), look = stripComments(readFileSync("src/app/api/websites/status/route.ts", "utf8"));
+  check("making it again starts the clock again, which is the clock that the status route reads", /\.update\(\{ status: "pending", error_message: null, created_at: new Date\(\)\.toISOString\(\) \}\)/.test(regen) && /isGenerationJobStale\(\s*typedRecord\.status,\s*typedRecord\.created_at,/.test(look));
   // Every locale, every key of the builder that speaks about the flag or
   // the regenerate: none offers it for nothing.
   const FREE = /\bfree\b|δωρεάν|gratis|gratuit|kostenlos|gratuito|grátis|免费|無料|مجان/i;

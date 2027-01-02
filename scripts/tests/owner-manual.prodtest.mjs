@@ -129,8 +129,10 @@ function rest({ req, url, body, json }) {
   return false;
 }
 const supa = await startMockSupabase({ port: 54458, handle: rest });
-// A new account, for the switch to be seen working on.
-const newAccount = () => onboarding.splice(0);
+/** The switch that is turned here: one that a whole page depends on («first-task», which stood here, has been for everybody since 2026-10-22). */
+const SWITCH = "ionexa-payments";
+/** The server keeps what a switch said for a while. */
+async function until(f, ms = 90_000) { for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 2_000))) if (await f()) return true; return false; }
 // An account that has been through it, for every other page.
 const settledAccount = () => {
   onboarding.splice(0);
@@ -280,7 +282,7 @@ try {
     const choose = async (word) => {
       settledAccount();
       await page.goto(`${OWNER}/dashboard/system-health`, { waitUntil: "load" });
-      const group = page.getByRole("radiogroup", { name: "first-task" });
+      const group = page.getByRole("radiogroup", { name: SWITCH });
       await group.waitFor({ timeout: 30000 });
       const choice = group.getByRole("radio", { name: word, exact: true });
       const saved = page.waitForResponse((r) => r.url().endsWith("/api/system-health/flags") && r.request().method() === "POST", { timeout: 15000 });
@@ -288,30 +290,24 @@ try {
       const res = await saved.catch(() => null);
       return { ok: res?.ok() === true, checked: (await choice.getAttribute("aria-checked")) === "true" };
     };
-    const firstTaskShown = async (origin, ctxPage) => {
-      newAccount();
-      await ctxPage.goto(`${origin}/dashboard/overview`, { waitUntil: "load" });
-      await ctxPage.waitForTimeout(300);
-      return { path: new URL(ctxPage.url()).pathname, firstTask: (await ctxPage.locator('[data-testid="first-task"]').count()) === 1 };
-    };
+    // A page that is there only while its switch says so; for everybody else it is the not-found screen. The owner sees every
+    // tool whatever its switch says (src/lib/flags/flags.ts), so it is a customer's screen that is looked at.
+    const opens = async (who) => { const seen = await visit(who.page, CUSTOMER, "/dashboard/payments"); return !seen.text.includes(el.pageTitle.notFoundBody); };
 
     let turned = await choose(FLAG_WORDS.off);
-    check(`«${FLAG_WORDS.off}», pressed with a finger on the switch "first-task": saved, and shown as chosen`, turned.ok && turned.checked && flags.get("first-task")?.audience === "off", JSON.stringify([turned, flags.get("first-task")]));
-    let shown = await firstTaskShown(OWNER, page);
-    check("...it holds at once, without a deploy: a new account meets the questionnaire, not the first task", shown.path === "/onboarding" && !shown.firstTask, JSON.stringify(shown));
+    check(`«${FLAG_WORDS.off}», pressed with a finger on the switch "${SWITCH}": saved, and shown as chosen`, turned.ok && turned.checked && flags.get(SWITCH)?.audience === "off", JSON.stringify([turned, flags.get(SWITCH)]));
+    const customer = await open(CUSTOMER, desktop);
+    check("...and a customer does not have it", !(await opens(customer)));
 
     turned = await choose(FLAG_WORDS.everyone);
-    check(`«${FLAG_WORDS.everyone}»: saved`, turned.ok && flags.get("first-task")?.audience === "everyone");
-    const customer = await open(CUSTOMER, desktop);
-    shown = await firstTaskShown(CUSTOMER, customer.page);
-    check("...and an account that is not his meets the first task", shown.path === "/onboarding" && shown.firstTask, JSON.stringify(shown));
+    check(`«${FLAG_WORDS.everyone}»: saved`, turned.ok && flags.get(SWITCH)?.audience === "everyone");
+    check("...it holds without a deploy: the customer has it", await until(() => opens(customer)));
 
     turned = await choose(FLAG_WORDS.staff);
-    check(`«${FLAG_WORDS.staff}»: saved`, turned.ok && flags.get("first-task")?.audience === "staff");
-    shown = await firstTaskShown(CUSTOMER, customer.page);
-    check("...and that account no longer does", shown.path === "/onboarding" && !shown.firstTask, JSON.stringify(shown));
-    shown = await firstTaskShown(OWNER, page);
-    check("...while he still does", shown.path === "/onboarding" && shown.firstTask, JSON.stringify(shown));
+    check(`«${FLAG_WORDS.staff}»: saved`, turned.ok && flags.get(SWITCH)?.audience === "staff");
+    check("...and the customer no longer does", await until(async () => !(await opens(customer))));
+    const still = await visit(page, OWNER, "/dashboard/payments");
+    check("...while the owner still does", !still.text.includes(el.pageTitle.notFoundBody));
     check(`no page threw (${pageErrors.length + customer.pageErrors.length})`, pageErrors.length + customer.pageErrors.length === 0, [...pageErrors, ...customer.pageErrors].slice(0, 3).join(" | "));
     await customer.context.close();
     await context.close();
@@ -343,8 +339,8 @@ try {
         check(`${path}: the same as a page that does not exist (${seen.status}, the not-found screen)`, seen.status === nowhere.status && seen.text.includes(el.pageTitle.notFoundBody) && shown.length === 0, `${shown.join(" | ")} ${seen.text.slice(0, 200)}`);
       }
     }
-    const res = await page.request.post(`${CUSTOMER}/api/system-health/flags`, { data: { key: "first-task", audience: "everyone" } });
-    check(`...and the switches cannot be turned by him (${res.status()})`, res.status() === 404 && flags.get("first-task")?.audience === "staff");
+    const res = await page.request.post(`${CUSTOMER}/api/system-health/flags`, { data: { key: SWITCH, audience: "everyone" } });
+    check(`...and the switches cannot be turned by him (${res.status()})`, res.status() === 404 && flags.get(SWITCH)?.audience === "staff");
     check(`no page threw (${pageErrors.length})`, pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
     await context.close();
   }

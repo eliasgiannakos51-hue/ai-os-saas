@@ -149,6 +149,7 @@ function handleMeetings({ req, res, url, body, json }) {
   return json(200, removed), true;
 }
 
+MOCK_USER.user_metadata = { ...(MOCK_USER.user_metadata ?? {}), subscription_tier: "ultimate" };
 const supa = await startMockSupabase({
   port: 54418,
   tableRows: { meetings: MEETINGS, meeting_actions: MEETING_ACTIONS, projects: [] },
@@ -233,10 +234,12 @@ const base = {
   // not_configured branch never fires and blocks the upload.
   OPENAI_API_KEY: "placeholder-never-called",
   ANTHROPIC_API_KEY: "placeholder-never-called",
-  // Bypasses the plan wall (voiceMinutesForPlan<=0) and turns the
-  // "meeting-goal" switch on (package 17's own default: ADMIN_EMAILS +
-  // TEST_ACCOUNT_EMAILS) so the goal panel's own markup is reachable too.
-  ADMIN_EMAILS: MOCK_USER.email,
+  // The plan has the minutes (voiceMinutesForPlan), and the "meeting-goal" switch is open to the test account (package 17's own default),
+  // so the goal panel's own markup is reachable too.
+  ADMIN_EMAILS: "",
+  // A CUSTOMER ON A PLAN THAT HAS IT, and not the owner (2027-01-02): the owner sees every new screen whatever its switch says
+  // (src/lib/flags/flags.ts), and this walk is about the one that everybody else has.
+  TEST_ACCOUNT_EMAILS: MOCK_USER.email,
 };
 
 try {

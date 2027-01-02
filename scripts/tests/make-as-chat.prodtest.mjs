@@ -276,6 +276,7 @@ try {
       // ON A PHONE, THE FINGER. A tap on the box that does not focus it
       // is the failure a person meets and no desktop run can see.
       if (device.touch) {
+        if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/make-${screen.href.split("/").pop()}-phone.png` });
         const tagAfterTap = await touchTapFocused(page);
         check(`${id}: a finger on the box puts the cursor in it (${tagAfterTap ?? "no box"})`,
           tagAfterTap === "textarea" || tagAfterTap === "input",

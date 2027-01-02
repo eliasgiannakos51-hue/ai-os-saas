@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
-import { Download, ExternalLink, EyeOff, Files, Globe, History, Languages, Link2, Monitor, Palette, Smartphone, Sparkles, Square, Undo2, X } from "lucide-react";
+import { Download, ExternalLink, EyeOff, Globe, History, Languages, Link2, Monitor, Palette, Smartphone, Sparkles, Square, Undo2, X } from "lucide-react";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { useCredits } from "@/components/credits/credits-context";
 import { useToast } from "@/components/toast/toast-context";
@@ -42,12 +43,14 @@ import { appendClarificationAnswers } from "@/lib/clarification-client";
 import { applyDesignBrief, DEFAULT_DESIGN_CHOICES, type WebsiteDesignChoices } from "@/lib/website-design-brief";
 import { estimateForAction } from "@/lib/billing/estimate";
 import { WEBSITE_BUILDER_MODEL } from "@/lib/ai-models";
+import { FlaggedSite } from "@/components/website-builder/flagged-site";
 import { DEFAULTS } from "@/lib/billing/pricing-config";
 import { findUnfilledPlaceholders } from "@/lib/website-placeholders";
 import { findInventedNumbers } from "@/lib/website-invented-numbers";
 import { looksLikeCompleteHtmlDocument } from "@/lib/html-document-check";
 import { findPageBoxes, outlineBoxes, type PageBox } from "@/lib/website-boxes";
 import { useErrorText } from "@/lib/errors/use-error-text";
+import { createClient } from "@/lib/supabase/client";
 import type { UserWebsite, WebsiteVersion } from "@/types/user-website";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 
@@ -146,6 +149,7 @@ export function WebsiteShell({
   const tPub = useTranslations("dashboard.publishing");
   const tTranslate = useTranslations("dashboard.translate");
   const describe = useErrorText();
+  const router = useRouter();
   const { refresh: refreshCredits, reportUsage, accountCreditPriceEur, planSlug } = useCredits();
   const { addToast } = useToast();
 
@@ -196,7 +200,6 @@ export function WebsiteShell({
   const [box, setBox] = useState<{ siteId: string; slug: string; index: number } | null>(null);
   // How many pages the next site is asked for; null lets the site decide.
   const [pageCount, setPageCount] = useState<number | null>(null);
-  const [choosingPages, setChoosingPages] = useState(false);
   const [siteStyle, setSiteStyle] = useState<"Modern" | "Minimal" | "3D Premium" | "Glassmorphism" | "Dark Luxury" | "Neon" | "Animated">("Modern");
   // The style's value is what the generator reads; only its NAME is translated. Every key written out for the message slicer.
   const styleName: Record<string, string> = {
@@ -273,6 +276,15 @@ export function WebsiteShell({
         }
       },
     });
+  }
+
+  /** A site deleted from the list: its pages, its versions and its public address go with the row (on delete cascade). */
+  async function removeSite(id: string): Promise<void> {
+    const { data, error } = await createClient().from("user_websites").delete().eq("id", id).select("id");
+    if (error || !data?.length) { addToast(tShell("site.deleteFailed"), "error"); return; }
+    setWebsites((prev) => prev.filter((w) => w.id !== id));
+    if (currentId === id) { setCurrentId(null); setPane(null); }
+    router.refresh();
   }
 
   // Anything still building when the page loaded is watched again.
@@ -827,7 +839,8 @@ export function WebsiteShell({
                   )}
                 </BrowserFrame>
               ) : (
-                <p className="text-xs text-muted">{running(current) ? t("generating") : current.status === "flagged" ? t("flaggedBody") : failedText(current)}</p>
+                current.status === "flagged" ? <FlaggedSite key={current.id} site={current} onStarted={() => { setWebsites((prev) => prev.map((w) => (w.id === current.id ? { ...w, status: "pending", created_at: new Date().toISOString() } : w))); poll(current.id); }} />
+                  : <p className="text-xs text-muted">{running(current) ? t("generating") : failedText(current)}</p>
               )}
               {stage && editor && !shown && complete && <SiteCheckNote check={check} busy={busy} cost={tEstimate("approx", { count: changeCost(html) })} onFix={(found) => { say({ role: "user", text: tStage("fixing") }); void change(repairWords(found), true); }} />}
               {editor && <AiGeneratedNotice variant="line" />}
@@ -942,7 +955,9 @@ export function WebsiteShell({
       // so in the editor layout they leave the field then, and it is the
       // approved one-row field (08-Site.png). They come back with «New».
       options={editor && current?.status === "completed" && !pending ? [] : [
-        <span key="design" className="relative hidden">
+        // The colours, the logo and what the photographs are for: what the landing under it does not ask. It was hidden with the
+        // pages from 2026-12-12 to 2027-01-02, and nobody could choose a colour for a new site.
+        <span key="design" className="relative">
           <button type="button" onClick={() => setChoosingDesign((v) => !v)} aria-expanded={choosingDesign} data-testid="site-design" className={OPTION}>
             <Palette className="h-3.5 w-3.5" aria-hidden="true" />
             {tShell("site.design")}
@@ -956,44 +971,6 @@ export function WebsiteShell({
               </div>
             </>
           )}
-        </span>,
-        // HOW MANY PAGES (package 10): hidden — pages selector is in the landing.
-        <span key="pages" className="relative hidden">
-                <button
-                  type="button"
-                  onClick={() => setChoosingPages((v) => !v)}
-                  aria-expanded={choosingPages}
-                  disabled={current?.status === "completed" && !pending}
-                  data-testid="site-page-count"
-                  className={`${OPTION} disabled:opacity-40`}
-                >
-                  <Files className="h-3.5 w-3.5" aria-hidden="true" />
-                  {pageCount === null ? tShell("pages.auto") : tShell("pages.count", { count: pageCount })}
-                </button>
-                {choosingPages && (
-                  <>
-                    {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions -- dismiss overlay */}
-                    <div className="fixed inset-0 z-[9]" onClick={() => setChoosingPages(false)} />
-                    <div role="menu" className="surface absolute bottom-full start-0 z-10 mb-2 flex w-56 flex-col gap-1">
-                      {[null, ...PAGE_COUNT_CHOICES].map((n) => (
-                        <button
-                          key={n ?? "auto"}
-                          type="button"
-                          role="menuitemradio"
-                          aria-checked={pageCount === n}
-                          data-testid="site-page-count-choice"
-                          onClick={() => {
-                            setPageCount(n);
-                            setChoosingPages(false);
-                          }}
-                          className={`${OPTION} justify-start ${pageCount === n ? "border-foreground text-foreground" : ""}`}
-                        >
-                          {n === null ? tShell("pages.auto") : tShell("pages.count", { count: n })}
-                        </button>
-                      ))}
-                    </div>
-                  </>
-                )}
         </span>,
       ]}
       empty={{
@@ -1010,7 +987,7 @@ export function WebsiteShell({
               <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">{t("landing.design")}</span>
               <div className="flex flex-wrap items-center justify-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
                 {(["Modern", "Minimal", "3D Premium", "Glassmorphism", "Dark Luxury", "Neon", "Animated"] as const).map((s) => (
-                  <button key={s} type="button" onClick={() => setSiteStyle(s)} className={`rounded-full px-3.5 py-2 text-xs font-medium transition-all duration-200 ${siteStyle === s ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{styleName[s]}</button>
+                  <button key={s} type="button" aria-pressed={siteStyle === s} onClick={() => setSiteStyle(s)} className={`min-h-[44px] rounded-full px-3.5 py-2 sm:min-h-0 text-xs font-medium transition-all duration-200 ${siteStyle === s ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{styleName[s]}</button>
                 ))}
               </div>
             </div>
@@ -1020,12 +997,12 @@ export function WebsiteShell({
               <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">{t("landing.pages")}</span>
               <div className="flex items-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
                 {[null, ...PAGE_COUNT_CHOICES].map((n) => (
-                  <button key={n ?? "auto"} type="button" onClick={() => { setPageCount(n); setCustomPages(false); }} className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${!customPages && pageCount === n ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{n === null ? t("landing.auto") : n}</button>
+                  <button key={n ?? "auto"} type="button" data-testid="site-page-count-choice" aria-pressed={!customPages && pageCount === n} onClick={() => { setPageCount(n); setCustomPages(false); }} className={`min-h-[44px] rounded-full px-4 py-2 sm:min-h-0 text-xs font-medium transition-all duration-200 ${!customPages && pageCount === n ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{n === null ? t("landing.auto") : n}</button>
                 ))}
-                <button type="button" onClick={() => setCustomPages(true)} className={`rounded-full px-3.5 py-2 text-xs font-medium transition-all duration-200 ${customPages ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{t("landing.other")}</button>
+                <button type="button" aria-pressed={customPages} onClick={() => setCustomPages(true)} className={`min-h-[44px] rounded-full px-3.5 py-2 sm:min-h-0 text-xs font-medium transition-all duration-200 ${customPages ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{t("landing.other")}</button>
               </div>
               {customPages && (
-                <input type="number" min={1} max={5} defaultValue={pageCount ?? 2} onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 5) setPageCount(v); }} className="mt-1 w-16 rounded-field bg-panel px-2 py-1.5 text-center text-xs text-foreground" style={{ border: "1px solid rgb(var(--border) / 0.3)" }} placeholder="1-5" />
+                <input type="number" min={1} max={5} defaultValue={pageCount ?? 2} onChange={(e) => { const v = parseInt(e.target.value, 10); if (v >= 1 && v <= 5) setPageCount(v); }} aria-label={t("landing.pages")} className="mt-1 min-h-[44px] w-16 rounded-field bg-panel px-2 py-1.5 text-center text-base text-foreground sm:text-xs" style={{ border: "1px solid rgb(var(--border) / 0.3)" }} placeholder="1-5" />
               )}
             </div>
 
@@ -1034,7 +1011,7 @@ export function WebsiteShell({
               <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">{t("landing.background")}</span>
               <div className="flex flex-wrap items-center justify-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
                 {(["auto", "solid", "gradient", "photo", "pattern", "own-photo"] as const).map((bg) => (
-                  <button key={bg} type="button" onClick={() => setDesign((d) => ({ ...d, background: bg }))} className={`rounded-full px-3.5 py-2 text-xs font-medium transition-all duration-200 ${design.background === bg ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{bgName[bg]}</button>
+                  <button key={bg} type="button" aria-pressed={design.background === bg} onClick={() => setDesign((d) => ({ ...d, background: bg }))} className={`min-h-[44px] rounded-full px-3.5 py-2 sm:min-h-0 text-xs font-medium transition-all duration-200 ${design.background === bg ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{bgName[bg]}</button>
                 ))}
               </div>
             </div>
@@ -1044,7 +1021,7 @@ export function WebsiteShell({
               <span className="text-[10px] font-semibold uppercase tracking-widest text-muted">{t("landing.photos")}</span>
               <div className="flex items-center gap-1 rounded-full p-1" style={{ background: "rgb(var(--panel) / 0.6)", border: "1px solid rgb(var(--border) / 0.3)" }}>
                 {(["stock", "own", "none"] as const).map((ps) => (
-                  <button key={ps} type="button" onClick={() => setDesign((d) => ({ ...d, photoSource: ps }))} className={`rounded-full px-4 py-2 text-xs font-medium transition-all duration-200 ${design.photoSource === ps ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{ps === "own" ? t("landing.ownPhotos") : ps === "none" ? t("landing.noPhotos") : t("landing.stock")}</button>
+                  <button key={ps} type="button" aria-pressed={design.photoSource === ps} onClick={() => setDesign((d) => ({ ...d, photoSource: ps }))} className={`min-h-[44px] rounded-full px-4 py-2 sm:min-h-0 text-xs font-medium transition-all duration-200 ${design.photoSource === ps ? "bg-foreground text-background" : "text-muted hover:text-foreground"}`}>{ps === "own" ? t("landing.ownPhotos") : ps === "none" ? t("landing.noPhotos") : t("landing.stock")}</button>
                 ))}
               </div>
               {design.photoSource === "own" && (
@@ -1086,6 +1063,8 @@ export function WebsiteShell({
               if (typeof window !== "undefined" && window.innerWidth < 768) toggleHistory();
             }}
             linkTable="user_websites"
+            onDelete={removeSite}
+            deleteQuestion={(title) => tShell("site.deleteQuestion", { title })}
           />
         ),
       }}

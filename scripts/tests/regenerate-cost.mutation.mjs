@@ -10,7 +10,7 @@ import { runMutations } from "./lib/mutation-runner.mjs";
 
 const GATE = "scripts/tests/regenerate-cost.test.mjs";
 const ROUTE = "src/app/api/websites/[id]/regenerate/route.ts";
-const WORKSPACE = "src/components/website-builder/website-builder-workspace.tsx";
+const WORKSPACE = "src/components/website-builder/flagged-site.tsx";
 const NOTICE = "src/lib/websites/flagged-notice.ts";
 const SHELL = "src/components/website-builder/website-shell.tsx";
 const WORKER = "src/app/api/websites/generate/process/route.ts";
@@ -18,6 +18,27 @@ const CHAT_PANE = "src/components/chat/site-pane.tsx";
 const STUDIO = "src/lib/create-studio/use-create-studio.ts";
 
 const MUTANTS = [
+  {
+    name: "what the scan found is shown in English again",
+    file: WORKSPACE,
+    from: "{readFindings(found).map((f, i) =>",
+    to: "{[{ kind: \"other\" as const, detail: found }].map((f, i) =>",
+    expect: "...in ten languages",
+  },
+  {
+    name: "a sentence of the scan is not known to the screen",
+    file: NOTICE,
+    from: '["code", "Dynamic code execution"], ',
+    to: "",
+    expect: "everything that the scan can find has a name of its own",
+  },
+  {
+    name: "an old site made again is called stuck on the first look",
+    file: ROUTE,
+    from: ", created_at: new Date().toISOString() })",
+    to: " })",
+    expect: "making it again starts the clock again",
+  },
   {
     name: "the regenerate starts without asking the balance",
     file: ROUTE,
@@ -42,15 +63,15 @@ const MUTANTS = [
   {
     name: "the button says free again",
     file: WORKSPACE,
-    from: '                      {t("regeneratePaid", {',
-    to: '                      {t("regenerateFree")}{false && t("regeneratePaid", {',
+    from: '{t("regeneratePaid", { count: price })}',
+    to: '{t("regenerateFree")}{t("regeneratePaid", { count: price })}',
     expect: "...and no longer says free",
   },
   {
     name: "the flagged panel shows the stored sentence again",
     file: WORKSPACE,
-    from: 'data-testid="flagged-body">{t("flaggedBody")}</p>',
-    to: 'data-testid="flagged-body">{previewWebsite.error_message}</p>',
+    from: 'className="mt-1 text-sm text-body">{t("flaggedBody")}</p>',
+    to: 'className="mt-1 text-sm text-body">{site.error_message}</p>',
     expect: "...and never puts the stored sentence on the screen",
   },
   {
@@ -68,17 +89,17 @@ const MUTANTS = [
     expect: "a stored message in a shape nobody wrote shows nothing",
   },
   {
-    name: "the flagged toast shows the stored sentence again",
-    file: WORKSPACE,
-    from: 'addToast(`⚠ ${t("flaggedTitle")}`, "error");',
-    to: 'addToast(`⚠ ${record.error_message ?? t("flaggedTitle")}`, "error");',
-    expect: "the flagged toast is the reader's language too",
+    name: "the conversation shows the stored sentence again",
+    file: SHELL,
+    from: 'say({ role: "tool", text: `${t("flaggedTitle")}. ${t("flaggedBody")}` });',
+    to: 'say({ role: "tool", text: record.error_message ?? t("flaggedTitle") });',
+    expect: "the tool shell says a flagged site in the reader's language",
   },
   {
     name: "the tool shell's preview says a flagged site as any failed one",
     file: SHELL,
-    from: 'current.status === "flagged" ? t("flaggedBody") : failedText(current)',
-    to: 'failedText(current)',
+    from: 'current.status === "flagged" ? <FlaggedSite key={current.id}',
+    to: 'running(current) ? <FlaggedSite key={current.id}',
     expect: "the tool shell says a flagged site in the reader's language",
   },
   {

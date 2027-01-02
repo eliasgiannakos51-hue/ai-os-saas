@@ -9,7 +9,9 @@
 //   1. the example renders as a <button> (not a <p> — the exact
 //      regression reported),
 //   2. clicking it puts the example text into a real form field on the
-//      page (or, for Documents, creates the document outright).
+//      page, or, on a page that is a conversation (components/shell/
+//      tool-shell.tsx), says it there: it stands in the thread as what the
+//      person asked. Five of the seventeen surfaces are of that kind.
 //
 // The expected text is read from the button itself, so the test needs no
 // copy of the i18n catalogue and a reworded example cannot break it.
@@ -45,17 +47,18 @@ if (MODULE_SLUGS.length < 10) {
   process.exit(1);
 }
 
-// Every surface with a create form. kind "fill": the press writes the
-// example into a field. kind "create": Documents creates the document
-// directly, so the assertion is the INSERT, not a field.
+// kind "fill": a create form, and the press writes the example into a
+// field. kind "say": a conversation, and the press says the example in it.
+// kind "draw": Automations, whose example is a flow drawn on the empty page;
+// a box of it puts its sentence into the field, to be changed before it is sent.
 const SURFACES = [
   { path: "/dashboard", label: "ideas (dashboard home)", kind: "fill" },
-  ...MODULE_SLUGS.map((slug) => ({ path: `/dashboard/${slug}`, label: `module: ${slug}`, kind: "fill" })),
-  { path: "/dashboard/agents", label: "agents", kind: "fill" },
+  ...MODULE_SLUGS.map((slug) => ({ path: `/dashboard/${slug}`, label: `module: ${slug}`, kind: slug === "automation" ? "draw" : "fill" })),
+  { path: "/dashboard/agents", label: "agents", kind: "say" },
   { path: "/dashboard/mission", label: "mission", kind: "fill" },
-  { path: "/dashboard/deep-research", label: "deep research", kind: "fill" },
-  { path: "/dashboard/website-builder", label: "website builder", kind: "fill" },
-  { path: "/dashboard/documents", label: "documents", kind: "create" },
+  { path: "/dashboard/deep-research", label: "deep research", kind: "say" },
+  { path: "/dashboard/website-builder", label: "website builder", kind: "say" },
+  { path: "/dashboard/documents", label: "documents", kind: "say" },
 ];
 
 const USER_ID = "00000000-0000-4000-8000-000000000001";
@@ -252,10 +255,11 @@ try {
         waitUntil: "networkidle",
         timeout: 60000,
       });
-      const example = page.locator('[data-testid="empty-example"]');
-      const count = await example.count();
-      check("the worked example is on the page", count === 1, `count=${count}`);
-      if (count !== 1) {
+      const talk = surface.kind === "say", drawn = surface.kind === "draw", all = drawn ? page.getByTestId("tool-shell-empty").locator("button") : page.getByTestId(talk ? "tool-shell-example" : "empty-example");
+      const count = await all.count(), there = drawn ? count >= 5 : talk ? count >= 1 && count <= 4 : count === 1;
+      const example = all.first();
+      check("the worked example is on the page", there, `count=${count}`);
+      if (!there) {
         await page.close();
         continue;
       }
@@ -264,10 +268,12 @@ try {
       check(`it is a BUTTON, not text (got <${tag.toLowerCase()}>)`, tag === "BUTTON");
       // The button text is “example” in typographic quotes; strip them.
       const text = (await example.innerText()).trim().replace(/^[“"]/, "").replace(/[”"]$/, "");
-      const insertsBefore = inserts.length;
       await example.click();
 
-      if (surface.kind === "fill") {
+      if (drawn) {
+        const field = page.locator("textarea").last(), words = await field.inputValue();
+        check(`pressing «${text}» puts a whole sentence into the field`, words.trim().split(/\s+/).length >= 3, `the field has: ${words}`);
+      } else if (surface.kind === "fill") {
         // The press must land the text in a real, visible form control.
         const landed = await page
           .waitForFunction(
@@ -292,16 +298,9 @@ try {
                 .evaluateAll((els) => els.map((e) => e.value).filter(Boolean).join(" | "))}`
         );
       } else {
-        // Documents: the press CREATES the document with that title.
-        await page.waitForTimeout(1500);
-        const created = inserts
-          .slice(insertsBefore)
-          .find((i) => i.table === "user_documents" && i.row.title === text);
-        check(
-          `clicking created a document titled "${text.slice(0, 40)}..."`,
-          Boolean(created),
-          `inserts seen: ${JSON.stringify(inserts.slice(insertsBefore).map((i) => i.table))}`
-        );
+        // What was pressed is what the person said, word for word.
+        const said = await page.locator('[data-role="user"]').filter({ hasText: text }).first().waitFor({ state: "visible", timeout: 10_000 }).then(() => true).catch(() => false);
+        check(`clicking said "${text.slice(0, 40)}..." in the conversation`, said, (await page.locator("main").innerText()).replace(/\s+/g, " ").slice(0, 300));
       }
     } catch (err) {
       failures.push(`${surface.label}: unhandled`);

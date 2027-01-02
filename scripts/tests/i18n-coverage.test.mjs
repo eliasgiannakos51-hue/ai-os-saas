@@ -235,7 +235,8 @@ check(
 // 39 -> 42: automation notification labels (t("notifications") ?? "Notifications" etc.).
 // 42 -> 43: showResponse button in run history.
 // 43 -> 60 -> 43: Pilot (2026-12-01) added fallbacks; 2026-12-02 removed them (t() never returns null).
-const INDIRECT_ENGLISH_BASELINE = 43;
+// 43 -> 40: 2027-01-02, the English states of an automation's run are read from messages/.
+const INDIRECT_ENGLISH_BASELINE = 40;
 reportBaseline("INDIRECT_ENGLISH_BASELINE", INDIRECT_ENGLISH_BASELINE, indirect.length);
 checkTrue(
   `English reached through a ternary or ?? has not grown (${indirect.length} <= ${INDIRECT_ENGLISH_BASELINE})`,
@@ -1145,7 +1146,8 @@ const AUTOMATION_CANVAS_BASELINE = {
   // 16 -> 0 on 2026-12-24: its chrome went into the messages, in ten languages.
   "src/components/automations/automation-shell.tsx": 0,
   "src/components/automations/flow-boxes.tsx": 1,
-  "src/components/automations/flow-canvas.tsx": 1,
+  // 1 -> 0 on 2027-01-02: the marks of a run («Βήμα 2», «Τρέχει…», «Απέτυχε») and the yes / no of a condition.
+  "src/components/automations/flow-canvas.tsx": 0,
 };
 const BARE_TEXT_BASELINE = { ...LEGAL_BASELINE, ...OWNER_ONLY_BASELINE, ...ATTRIBUTION_BASELINE, ...PUBLIC_PAY_BASELINE, ...TOOL_PREVIEW_BASELINE, ...AUTOMATION_CANVAS_BASELINE };
 

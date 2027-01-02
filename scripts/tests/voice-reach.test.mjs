@@ -346,6 +346,12 @@ check(
 );
 check("Listen refuses to render when speech is unavailable", /speakAvailable/.test(player));
 
+// FROM THE FIRST PAINT (2027-01-02): the server says which keys are here and what the plan includes, and the button does not come later and
+// push the row aside. A plan without voice, or a key that is missing, still shows none.
+const providerSrc = readFileSync("src/components/voice/voice-availability.tsx", "utf8"), layoutSrc = readFileSync("src/app/dashboard/layout.tsx", "utf8");
+check("the server says it before the page asks", /<VoiceAvailabilityProvider first=\{\{ transcribe: transcriptionConfigured\(\), speak: speechConfigured\(\), minutes: voiceMinutesForPlan\(plan\.slug\) \}\}>/.test(layoutSrc) && /useState\(\(\) => fromTheServer\(first\)\)/.test(providerSrc));
+check("...and a plan without voice has no button, not even at first", /if \(!first \|\| first\.minutes <= 0\) return EMPTY;/.test(providerSrc));
+
 console.log(`\n${failures.length === 0 ? "OK" : "FAILED"}: ${pass} passed, ${failures.length} failed`);
 if (failures.length) for (const f of failures) console.log(`  - ${f}`);
 process.exit(failures.length === 0 ? 0 : 1);

@@ -23,6 +23,7 @@
 import http from "node:http";
 import { label } from "./lib/label.mjs";
 import { spawn } from "node:child_process";
+import { askForAgent } from "./lib/ask-agent.mjs";
 
 let pass = 0;
 const failures = [];
@@ -719,7 +720,7 @@ try {
 
     await pageA.goto(AGENTS, { waitUntil: "networkidle", timeout: 60000 });
     await pageA.getByRole("button", { name: label("dashboard.agents.newAgent") }).click();
-    await pageA.locator("#agent-request").fill("Every morning, summarise the most important Nvidia news.");
+    await askForAgent(pageA, "Every morning, summarise the most important Nvidia news.");
     const jobsBefore = jobs.size;
     await pageA.getByTestId("agent-design").click();
 
@@ -754,8 +755,8 @@ try {
     const previewBody = await bodyText();
     check("   showing the agent that was designed", previewBody.includes("Nvidia Daily News"), previewBody.slice(0, 500));
     check(
-      "   and the sentence that was typed, so the panel is not blank",
-      (await pageA.locator("#agent-request").inputValue()).includes("Nvidia")
+      "   and the sentence that was typed, where it was said",
+      (await pageA.locator('[data-role="user"]').first().innerText()).includes("the most important Nvidia news")
     );
 
     // Rendering it IS the sighting — nothing was clicked.
@@ -801,7 +802,7 @@ try {
     const AGENTS = `http://127.0.0.1:${PORT}/dashboard/agents`;
     await pageQ.goto(AGENTS, { waitUntil: "networkidle", timeout: 60000 });
     await pageQ.getByRole("button", { name: label("dashboard.agents.newAgent") }).click();
-    await pageQ.locator("#agent-request").fill("Keep me updated on my competitors");
+    await askForAgent(pageQ, "Keep me updated on my competitors");
     await pageQ.getByTestId("agent-design").click();
 
     const asked = await pageQ

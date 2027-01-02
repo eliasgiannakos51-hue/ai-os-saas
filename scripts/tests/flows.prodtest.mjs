@@ -20,15 +20,15 @@
  * in what order, with what words and colour, and that every result ends
  * up in one project.
  *
- *   1. 6.3 #2, the camping: the plan, the prices, the colour changed, the
- *      approval, three tools side by side, one project with all three.
+ *   1. 6.3 #2, the camping, written inside a project (2026-10-28): the plan, the prices, the colour changed,
+ *      the approval, three tools side by side, the project with all three.
  *   2. 6.3 #1: the research first, the deck made FROM it after.
  *   3. 6.3 #3: a sales file, priced from its columns before approval.
  *   4. What no tool makes yet (a video): nothing starts.
  *   5. A step refused for credits, then pressed again.
  *   6. A flow left half-way: followed again, and what was cut off says so.
  *   7. Another person's row, and a step that has to wait, refused.
- *   8. A phone; then the switch off.
+ *   8. A phone; then an account with no switch set.
  */
 import http from "node:http";
 import { spawn } from "node:child_process";
@@ -124,6 +124,7 @@ function rest({ req, res, url, body, json }) {
 }
 
 const flags = [];
+MOCK_USER.user_metadata = { ...(MOCK_USER.user_metadata ?? {}), subscription_tier: "ultimate" };
 const supa = await startMockSupabase({
   port: 54391,
   tableRows: { feature_flags: flags, user_credits: [{ user_id: MOCK_USER.id, credits_remaining: 3000, credits_total: 3000 }] },
@@ -145,7 +146,10 @@ const base = {
   NEXT_PUBLIC_SUPABASE_URL: supa.url,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: supa.anonKey,
   SUPABASE_SERVICE_ROLE_KEY: supa.serviceKey,
-  ADMIN_EMAILS: MOCK_USER.email,
+  ADMIN_EMAILS: "",
+  // A CUSTOMER ON A PLAN THAT HAS IT, and not the owner (2027-01-02): the owner sees every new screen whatever its switch says
+  // (src/lib/flags/flags.ts), and this walk is about the one that everybody else has.
+  TEST_ACCOUNT_EMAILS: MOCK_USER.email,
   // The pictures are offered only where their provider is configured
   // (lib/flows/availability.ts); nothing here calls it.
   GEMINI_API_KEY: "placeholder-never-called",
@@ -284,9 +288,16 @@ async function open(origin, device) {
   }
   return { context, page, press };
 }
+// SINCE 2026-10-28 A FLOW IS WRITTEN INSIDE A PROJECT (app/dashboard/projects/page.tsx, «Κομμάτι 6»), so each section opens one of its own first.
+async function inProject(page, name) {
+  const project = own("projects", { name, goal: null, status: "active" });
+  await page.goto(`${ON}/dashboard/projects?id=${project.id}`, { waitUntil: "networkidle" });
+  await page.locator('[data-testid="project-flow-said"]').waitFor({ timeout: 15000 });
+  return project;
+}
 async function say(page, press, words) {
-  await page.locator("textarea").first().fill(words);
-  await press(page.locator('button[type="submit"]').first());
+  await page.locator('[data-testid="project-flow-said"]').fill(words);
+  await press(page.locator('[data-testid="project-flow-plan"]'));
 }
 /** Presses «Έγκριση», and «Συνέχεια» when the total is large enough to be asked again. */
 async function approve(page, press) {
@@ -306,6 +317,7 @@ async function allFinished(page, count, timeout = 60000) {
     )
     .catch(() => null);
 }
+let ON = "";
 const statuses = async (page) => (await page.locator('[data-testid="flow-step"]').evaluateAll((els) => els.map((e) => `${e.getAttribute("data-kind")}:${e.getAttribute("data-status")}`))).join();
 const linksInto = (projectId) => store.entity_links.filter((l) => l.target_table === "projects" && l.target_id === projectId && l.relationship_type === "in_project");
 const flowOf = (said) => store.project_flows.find((f) => f.said === said);
@@ -331,7 +343,7 @@ try {
       process.exit(1);
     }
   }
-  const ON = await start(base);
+  ON = await start(base);
   browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || "/opt/pw-browsers/chromium" });
   setFlags({ flows: "staff" });
 
@@ -339,8 +351,8 @@ try {
   console.log("\n== 1. 6.3 #2: a site, pictures and posts, in one project ==");
   {
     const { context, page, press } = await open(ON, desktop);
-    await page.goto(`${ON}/dashboard/projects`, { waitUntil: "networkidle" });
-    check("the Projects page is where a flow is written", (await page.locator('[data-testid="tool-shell"]').count()) === 1);
+    const camping = await inProject(page, "Το camping");
+    check("a project is where a flow is written", (await page.locator('[data-testid="project-flow-field"]').count()) === 1);
     await say(page, press, CAMPING);
     await page.locator('[data-testid="flow-plan"]').waitFor({ timeout: 10000 });
     const kinds = await page.locator('[data-testid="flow-plan-step"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-kind")));
@@ -350,7 +362,7 @@ try {
     check("each step says its price", credits.length === 3 && credits.every((n) => Number.isFinite(n) && n > 0), stepTexts.join(" | "));
     const total = Number(((await page.locator('[data-testid="flow-total"]').innerText()).match(/(\d[\d.]*)/)?.[1] ?? "").replace(/\./g, ""));
     check("...and the total is their sum", total === credits.reduce((a, b) => a + b, 0), `${total} vs ${credits.join("+")}`);
-    check("nothing has started before «Έγκριση»", store.projects.length === 0 && asked.length === 0);
+    check("nothing has started before «Έγκριση»", store.projects.length === 1 && linksInto(camping.id).length === 0 && store.project_flows.length === 0 && asked.length === 0);
     await page.locator('[data-testid="flow-colour"]').fill("#1d4ed8");
     await approve(page, press);
     await page.locator('[data-testid="flow-step"]').first().waitFor({ timeout: 15000 });
@@ -358,7 +370,7 @@ try {
     check("all three made, side by side", (await statuses(page)) === "site:done,images:done,posts:done", await statuses(page));
     const flow = flowOf(CAMPING);
     const project = store.projects.find((p) => p.id === flow?.project_id);
-    check("one project, named by the sentence", Boolean(project) && project.name.length <= 60 && CAMPING.startsWith(project.name.replace(/…$/, "").trim()), project?.name);
+    check("in the project it was written in, and no other was made", project?.id === camping.id && store.projects.length === 1, project?.name);
     check("...holding all three", linksInto(project?.id).map((l) => l.source_table).sort().join() === "generated_images,generated_posts,user_websites");
     check("the flow is done", flow?.status === "done");
     const site = askedOf("site")[0]?.body, images = askedOf("images")[0]?.body, posts = askedOf("posts")[0]?.body;
@@ -370,9 +382,11 @@ try {
     check("each result opens in its own tool", opens.length === 3 && opens[0].startsWith("/dashboard/website-builder?project=") && opens[1].startsWith("/dashboard/images?record=") && opens[2].startsWith("/dashboard/posts?record="), opens.join(" "));
     check("the summary says three of three", (await page.locator('[data-testid="flow-summary"]').innerText()) === fill(el.doneOf, { done: 3, total: 3 }));
     await press(page.locator('[data-testid="flow-project"]'));
-    await page.waitForURL(/\/dashboard\/projects\/[0-9a-f-]{36}$/, { timeout: 15000 });
+    await page.waitForURL(/\/dashboard\/projects\?id=[0-9a-f-]{36}$/, { timeout: 15000 });
     await page.locator('[data-testid="project-member-open"]').first().waitFor({ timeout: 10000 }).catch(() => null);
-    check("the project page shows the three, each opening its tool", (await page.locator('[data-testid="project-member-open"]').count()) === 3);
+    const members = () => page.locator('[data-testid="project-member-open"]').evaluateAll((all) => [...new Set(all.map((e) => e.getAttribute("href")))]);
+    for (let n = 0; n < 40 && (await members()).length < 3; n++) await page.waitForTimeout(250);
+    check("the project page shows the three, each opening its tool", (await members()).length === 3, `${(await members()).join(" | ")} :: ${(await page.locator("main").innerText()).slice(0, 400)}`);
     check(`no page threw (${pageErrors.length})`, pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
     await context.close();
   }
@@ -381,7 +395,7 @@ try {
   console.log("\n== 2. 6.3 #1: the research, then the deck made from it ==");
   {
     const { context, page, press } = await open(ON, desktop);
-    await page.goto(`${ON}/dashboard/projects`, { waitUntil: "networkidle" });
+    await inProject(page, "Έρευνα");
     await say(page, press, RESEARCH);
     await page.locator('[data-testid="flow-plan"]').waitFor({ timeout: 10000 });
     check("the plan: the research, the deck after it", (await page.locator('[data-testid="flow-plan-step"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-kind")))).join() === "research,slides");
@@ -406,7 +420,7 @@ try {
   console.log("\n== 3. 6.3 #3: a sales file, priced before approval ==");
   {
     const { context, page, press } = await open(ON, desktop);
-    await page.goto(`${ON}/dashboard/projects`, { waitUntil: "networkidle" });
+    await inProject(page, "Πωλήσεις");
     await say(page, press, SALES);
     await page.locator('[data-testid="flow-plan"]').waitFor({ timeout: 10000 });
     check("the plan: the analysis", (await page.locator('[data-testid="flow-plan-step"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-kind")))).join() === "analysis");
@@ -432,11 +446,12 @@ try {
   console.log("\n== 4. what no tool makes yet ==");
   {
     const { context, page, press } = await open(ON, desktop);
-    await page.goto(`${ON}/dashboard/projects`, { waitUntil: "networkidle" });
+    await inProject(page, "Βίντεο");
     const projects = store.projects.length, before = asked.length;
     await say(page, press, "Φτιάξε ένα βίντεο για το site του camping μου");
-    await page.waitForTimeout(800);
-    const thread = await page.locator('[data-testid="tool-shell-thread"]').innerText();
+    const notice = page.locator('[data-testid="project-flow-notice"]');
+    await notice.waitFor({ timeout: 10000 }).catch(() => null);
+    const thread = await notice.innerText().catch(() => "");
     check("a video: it says so, and offers no plan", thread.includes(fill(el.notYet, { names: el.notYetNames.video })) && (await page.locator('[data-testid="flow-plan"]').count()) === 0, thread.slice(-300));
     const r = await page.request.post(`${ON}/api/flows`, { data: { said: "Φτιάξε ένα βίντεο για το site του camping μου" } });
     check("...and the route, asked anyway, makes nothing", r.status() === 422 && (await r.json()).code === "not_yet" && store.projects.length === projects && asked.length === before);
@@ -448,7 +463,7 @@ try {
   console.log("\n== 5. a step refused for credits, pressed again ==");
   {
     const { context, page, press } = await open(ON, desktop);
-    await page.goto(`${ON}/dashboard/projects`, { waitUntil: "networkidle" });
+    await inProject(page, "Εικόνες");
     tools.imagesRefuseOnce = true;
     const said = "Φτιάξε εικόνες για το camping μου";
     await say(page, press, said);
@@ -484,11 +499,8 @@ try {
     });
     const researchStarts = askedOf("research").length;
     const { context, page, press } = await open(ON, desktop);
-    await page.goto(`${ON}/dashboard/projects`, { waitUntil: "networkidle" });
-    const mine = (await page.locator('[data-testid="flow-mine"]').innerText()).trim();
-    check("«Τα έργα μου» says a flow is running", mine !== el.mine && /1/.test(mine), mine);
-    await press(page.locator('[data-testid="flow-mine"]'));
-    await press(page.locator('[data-testid="flow-running"] button').first());
+    // The project itself shows it: nothing has to be looked for.
+    await page.goto(`${ON}/dashboard/projects?id=${project.id}`, { waitUntil: "networkidle" });
     await page.locator('[data-testid="flow-step"]').first().waitFor({ timeout: 10000 });
     await page.waitForFunction(() => document.querySelector('[data-testid="flow-step"][data-kind="research"]')?.getAttribute("data-status") === "done", null, { timeout: 20000 }).catch(() => null);
     check("the research was followed from its row, not started again", (await statuses(page)).startsWith("research:done") && askedOf("research").length === researchStarts && linksInto(project.id).some((l) => l.source_id === report.id), await statuses(page));
@@ -536,7 +548,7 @@ try {
   console.log("\n== 8. a phone, then the switch off ==");
   {
     const { context, page, press } = await open(ON, { viewport: { width: 390, height: 844 }, touch: true });
-    await page.goto(`${ON}/dashboard/projects`, { waitUntil: "networkidle" });
+    await inProject(page, "Στο κινητό");
     await say(page, press, CAMPING);
     await page.locator('[data-testid="flow-plan"]').waitFor({ timeout: 10000 });
     check("on a phone the plan fits the screen", (await page.evaluate(() => document.documentElement.scrollWidth)) <= 390);
@@ -551,8 +563,8 @@ try {
     // and the route answers it instead of refusing it.
     setFlags({});
     const { context, page } = await open(ON, desktop);
-    await page.goto(`${ON}/dashboard/projects`, { waitUntil: "networkidle" });
-    check("with no switch set the Projects page is the flow shell, for everybody", (await page.locator('[data-testid="tool-shell"]').count()) === 1 && (await page.locator("main").count()) === 1);
+    await inProject(page, "Χωρίς διακόπτη");
+    check("with no switch set a project has the field, for everybody", (await page.locator('[data-testid="project-flow-field"]').count()) === 1 && (await page.locator("main").count()) === 1);
     const r = await page.request.post(`${ON}/api/flows`, { data: { said: CAMPING } });
     check("...and the route answers instead of refusing", r.status() !== 403 && (await r.json().catch(() => ({}))).code !== "not_enabled", String(r.status()));
     check(`no page threw (${pageErrors.length})`, pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));

@@ -9,9 +9,8 @@
  * on its own plan and its own credits — on a computer with a mouse and a
  * phone with a finger, in Greek and in English:
  *
- *   EMPTY     a new account with no project: the shell, its name, its two
- *             options; «Τα έργα μου» says there is none; an example is
- *             one press into the field.
+ *   EMPTY     a project with nothing in it: the field a flow is written in, and
+ *             what it does, said beside it (inside a project since 2026-10-28).
  *   WALK      6.3 #2, #1 and #3, each from its sentence to its project:
  *             the plan, the price of each step and the total, one colour,
  *             «Έγκριση», the steps, the project holding what they made.
@@ -406,20 +405,18 @@ try {
         await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
         await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
       }
-      const field = page.locator("main textarea").first();
+      // Inside a project since 2026-10-28 (components/projects/project-flow-field.tsx).
+      const field = page.locator('[data-testid="project-flow-said"]');
       async function say(words) {
         await field.fill(words);
-        await press(page.locator('main button[type="submit"]').first());
+        await press(page.locator('[data-testid="project-flow-plan"]'));
       }
-      const toolTurns = () => page.locator('[data-testid="tool-shell-thread"] [data-role="tool"]').count();
-      async function lastToolTurn(before, timeout = 10000) {
-        const turns = page.locator('[data-testid="tool-shell-thread"] [data-role="tool"]');
-        const deadline = Date.now() + timeout;
-        while (Date.now() < deadline) {
-          if ((await turns.count()) > before) return (await turns.last().innerText()).trim();
-          await page.waitForTimeout(200);
-        }
-        return null;
+      /** What it says in the place of a plan, once it has said it. */
+      async function saidInstead(timeout = 10000) {
+        const line = page.locator('[data-testid="project-flow-notice"]');
+        await line.waitFor({ timeout }).catch(() => null);
+        await page.waitForTimeout(200);
+        return (await line.innerText().catch(() => "")).trim() || null;
       }
       const planKinds = () => page.locator('[data-testid="flow-plan-step"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-kind")).join());
       const statuses = async () => (await page.locator('[data-testid="flow-step"]').evaluateAll((els) => els.map((e) => `${e.getAttribute("data-kind")}:${e.getAttribute("data-status")}`))).join();
@@ -443,7 +440,7 @@ try {
       }
       const stepText = (kind) => page.locator(`[data-testid="flow-step"][data-kind="${kind}"]`).innerText().catch(() => "");
       async function screenChecks(label, { lowBalance = false } = {}) {
-        const text = (await page.locator('[data-testid="tool-shell"]').innerText().catch(() => "")) || "";
+        const text = (await page.locator("main").innerText().catch(() => "")) || "";
         const wrong = foreign(text, locale);
         check(`${run}: ${label} — nothing in the other language`, text.length > 0 && wrong.length === 0, JSON.stringify(wrong.slice(0, 4)));
         if (!lowBalance) {
@@ -458,12 +455,12 @@ try {
         const past = await page.evaluate(() => [...document.querySelectorAll("main *")].filter((e) => e.getBoundingClientRect().right > window.innerWidth + 1 && getComputedStyle(e).position !== "fixed").map((e) => e.getAttribute("data-testid") ?? e.tagName).slice(0, 4));
         check(`${run}: ${label} — nothing on this screen reaches past its edge`, past.length === 0, past.join(", "));
       }
-      async function open() {
-        await page.goto(`${APP}/dashboard/projects`, { waitUntil: "load" });
-        // One shell: while the page streams in, React holds the next one hidden beside it.
-        await page.waitForFunction(() => document.querySelectorAll('[data-testid="tool-shell"]').length === 1, null, { timeout: 15000 });
+      async function open(project = own("projects", { name: "Camping 1", goal: null, status: "active" })) {
+        await page.goto(`${APP}/dashboard/projects?id=${project.id}`, { waitUntil: "load" });
+        await field.filter({ visible: true }).first().waitFor({ timeout: 15000 });
         // Quiet, when it gets quiet: a flow followed on this page keeps asking.
         await page.waitForLoadState("networkidle", { timeout: 5000 }).catch(() => null);
+        return project;
       }
 
       // ================================================================
@@ -472,27 +469,15 @@ try {
       setFlags(ON);
       stubbed.clear();
       for (const k of ["site", "images", "posts", "research", "slides", "analysis"]) stubbed.add(k);
-      await open();
-      check(`${run}: the Projects page is the flow's shell, named «${F.name}»`, (await page.locator('[data-testid="tool-shell"] h1').innerText()).trim() === F.name);
-      check(`${run}: ...with what it does said under the field`, (await page.locator('[data-testid="tool-shell"]').innerText()).includes(F.help));
-      const options = await page.locator('[data-testid="tool-shell-options"] > *').count();
-      check(`${run}: one field and at most four options (${options})`, (await page.locator("main textarea").count()) === 1 && options >= 1 && options <= 4);
-      await press(page.locator('[data-testid="flow-mine"]'));
-      const work = page.locator('[data-testid="tool-shell-work"]');
-      await work.waitFor({ state: "visible", timeout: 5000 }).catch(() => null);
-      check(`${run}: «${F.mine}» with nothing made says so`, (await work.innerText().catch(() => "")).includes(M.projects.list.empty) && (await page.locator('[data-testid="flow-running"]').count()) === 0, await work.innerText().catch(() => "no work area"));
+      const camp1 = await open();
+      const place = page.locator('[data-testid="project-flow-field"]');
+      check(`${run}: a project has the field, with what it does said beside it`, (await place.count()) === 1 && (await place.innerText()).includes(F.help));
       await screenChecks("empty");
-      await press(page.locator(device.touch ? '[data-testid="tool-shell-back"]' : '[data-testid="flow-mine"]'));
-      await press(page.locator('[data-testid="flow-examples-open"]'));
-      const examples = await page.locator('[data-testid="flow-examples"] button').allInnerTexts().catch(() => []);
-      check(`${run}: three examples, the three flows of 6.3 this can make`, examples.map((s) => s.trim()).join("|") === [F.example.research, F.example.site, F.example.analysis].join("|"), examples.join(" | "));
-      await press(page.locator('[data-testid="flow-examples"] button', { hasText: F.example.site }));
-      check(`${run}: one press puts an example in the field`, (await field.inputValue()) === F.example.site);
       check(`no page threw (${pageErrors.length})`, pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
 
       // ================================================================
       console.log("-- walk: 6.3 #2, the site, the pictures and the posts");
-      await press(page.locator('main button[type="submit"]').first());
+      await say(F.example.site);
       await page.locator('[data-testid="flow-plan"]').waitFor({ timeout: 10000 });
       check(`${run}: the plan: the site, the pictures, the posts`, (await planKinds()) === "site,images,posts", await planKinds());
       const stepTexts = await page.locator('[data-testid="flow-plan-step"]').allInnerTexts();
@@ -500,7 +485,7 @@ try {
       check(`${run}: each step says its price`, credits.length === 3 && credits.every((n) => Number.isFinite(n) && n > 0), stepTexts.join(" | "));
       const total = Number(((await page.locator('[data-testid="flow-total"]').innerText()).match(/(\d[\d.,]*)/)?.[1] ?? "").replace(/[.,]/g, ""));
       check(`${run}: ...and the total is their sum`, total === credits.reduce((a, b) => a + b, 0), `${total} vs ${credits.join("+")}`);
-      check(`${run}: nothing made before «Έγκριση»`, store.projects.length === 0 && asked.length === 0);
+      check(`${run}: nothing made before «Έγκριση»`, store.project_flows.length === 0 && linksInto(camp1.id).length === 0 && asked.length === 0);
       await page.locator('[data-testid="flow-colour"]').fill("#1d4ed8");
       check(`${run}: «Έγκριση» is a full-size press`, ((await page.locator('[data-testid="flow-approve"]').boundingBox())?.height ?? 0) >= 44);
       await screenChecks("the plan");
@@ -515,9 +500,12 @@ try {
       check(`${run}: «${fill(F.doneOf, { done: 3, total: 3 })}»`, (await page.locator('[data-testid="flow-summary"]').innerText()).trim() === fill(F.doneOf, { done: 3, total: 3 }));
       await screenChecks("three made");
       await press(page.locator('[data-testid="flow-project"]'));
-      await page.waitForURL(/\/dashboard\/projects\/[0-9a-f-]{36}$/, { timeout: 15000 }).catch(() => null);
+      await page.waitForURL(/\/dashboard\/projects\?id=[0-9a-f-]{36}$/, { timeout: 15000 }).catch(() => null);
       await page.locator('[data-testid="project-member-open"]').first().waitFor({ timeout: 10000 }).catch(() => null);
-      check(`${run}: the project opens, with the three in it`, (await page.locator('[data-testid="project-member-open"]').count()) === 3);
+      // The page reads itself again when the last one is done: a moment, not a press of the person's.
+      const inIt = async () => new Set(await page.locator('[data-testid="project-member-open"]').evaluateAll((all) => all.map((e) => e.getAttribute("href")))).size;
+      for (let i = 0; i < 40 && (await inIt()) !== 3; i++) await page.waitForTimeout(250);
+      check(`${run}: the project opens, with the three in it`, new Set(await page.locator('[data-testid="project-member-open"]').evaluateAll((all) => all.map((e) => e.getAttribute("href")))).size === 3, `${page.url()} ${JSON.stringify(await page.locator("main a").evaluateAll((all) => all.map((e) => e.getAttribute("href"))))} ${(await page.locator("main").innerText()).slice(0, 600)}`);
       check(`no page threw (${pageErrors.length})`, pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
 
       console.log("-- walk: 6.3 #1, the research, then the deck made from it");
@@ -551,23 +539,20 @@ try {
       console.log("-- walk: 6.3 #5, a video");
       await open();
       const projectsBefore = store.projects.length, askedBefore = asked.length;
-      let before = await toolTurns();
       await say(SAID[locale].video);
-      check(`${run}: a video: it says what is missing, offers no plan, makes nothing`, (await lastToolTurn(before)) === fill(F.notYet, { names: F.notYetNames.video }) && (await page.locator('[data-testid="flow-plan"]').count()) === 0 && store.projects.length === projectsBefore && asked.length === askedBefore);
+      check(`${run}: a video: it says what is missing, offers no plan, makes nothing`, (await saidInstead()) === fill(F.notYet, { names: F.notYetNames.video }) && (await page.locator('[data-testid="flow-plan"]').count()) === 0 && store.projects.length === projectsBefore && asked.length === askedBefore);
       check(`no page threw (${pageErrors.length})`, pageErrors.length === 0, pageErrors.slice(0, 3).join(" | "));
 
       // ================================================================
       console.log("-- free: only what Free includes, said before approval");
       reset({ tier: "free", credits: 100, total: 100 });
       await open();
-      before = await toolTurns();
       await say(F.example.site);
-      const freeCamping = await lastToolTurn(before);
+      const freeCamping = await saidInstead();
       check(`${run}: Free, 6.3 #2: no plan, and it says the three are not for this account — «${fill(F.unavailable, { names: names("site", "images", "posts") })}»`,
         freeCamping === fill(F.unavailable, { names: names("site", "images", "posts") }) && (await page.locator('[data-testid="flow-plan"]').count()) === 0, freeCamping ?? "nothing said");
-      before = await toolTurns();
       await say(F.example.research);
-      const freeResearch = await lastToolTurn(before);
+      const freeResearch = await saidInstead();
       check(`${run}: Free, 6.3 #1: no plan, the research and the deck named`, freeResearch === fill(F.unavailable, { names: names("research", "slides") }) && (await page.locator('[data-testid="flow-plan"]').count()) === 0, freeResearch ?? "nothing said");
       await say(SAID[locale].mixed);
       await page.locator('[data-testid="flow-plan"]').waitFor({ timeout: 10000 }).catch(() => null);
@@ -577,16 +562,16 @@ try {
       const camp = await page.request.post(`${APP}/api/flows`, { data: { said: F.example.site } });
       const campBody = await camp.json().catch(() => ({}));
       check(`${run}: Free, the route asked anyway: refused, nothing made, no tool asked`,
-        camp.status() === 422 && campBody.code === "unavailable" && (campBody.unavailable ?? []).join() === "site,images,posts" && store.projects.length === 0 && store.project_flows.length === 0 && asked.length === 0, `${camp.status()} ${JSON.stringify(campBody)}`);
+        camp.status() === 422 && campBody.code === "unavailable" && (campBody.unavailable ?? []).join() === "site,images,posts" && store.projects.length === 1 && store.project_flows.length === 0 && asked.length === 0, `${camp.status()} ${JSON.stringify(campBody)}`);
       const research = await page.request.post(`${APP}/api/flows`, { data: { said: F.example.research } });
-      check(`${run}: ...the research and the deck too`, research.status() === 422 && ((await research.json().catch(() => ({}))).unavailable ?? []).join() === "research,slides" && store.projects.length === 0);
+      check(`${run}: ...the research and the deck too`, research.status() === 422 && ((await research.json().catch(() => ({}))).unavailable ?? []).join() === "research,slides" && store.projects.length === 1);
       // A flow made while the plan had posts, its step never started, opened
       // on Free: the page runs what was left, and the tool's own route answers.
       stubbed.clear();
       const leftProject = own("projects", { name: "Posts", status: "active" });
       const left = own("project_flows", { project_id: leftProject.id, said: SAID[locale].posts, colour: null, plan: { steps: [{ id: "posts", kind: "posts", after: [] }], notYet: [] }, steps: {}, status: "running", updated_at: stamp() });
       const callsBefore = model.calls;
-      await open();
+      await open(leftProject);
       for (let i = 0; i < 50 && left.status === "running"; i++) await page.waitForTimeout(200);
       check(`${run}: Free, a posts step left from a paid plan: its own route refuses it as not included, and the flow says so`,
         askedOf("posts").length === 1 && left.steps?.posts?.status === "failed" && left.steps?.posts?.error === "not_included" && left.status === "failed", JSON.stringify(left.steps));

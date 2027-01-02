@@ -78,7 +78,7 @@ export const ABSENT_ON_PURPOSE = {
       "guide and the acceptance list. The handbook and the acceptance list exist since 2026-10-07 (package 40). " +
       "Part 18 (2026-10-08) is built on a market study the owner says he gives as docs/MARKET.md; it has " +
       "not arrived, and the entry goes stale the day it does.",
-    paths: ["docs/CATALOG.md", "docs/PACKAGES.md", "docs/ARCHITECTURE.md", "docs/MARKET.md"],
+    paths: ["docs/CATALOG.md", "docs/PACKAGES.md", "docs/MARKET.md"],
   },
   "docs/BUILD-SPECS.md": {
     reason:

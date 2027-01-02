@@ -134,7 +134,11 @@ function rest({ req, res, url, body, json }) {
 const credits = [{ user_id: MOCK_USER.id, credits_remaining: 5000, credits_total: 5000 }];
 const onboarding = [{ user_id: MOCK_USER.id, completed_at: "2026-01-02T00:00:00Z", skipped_at: null }];
 MOCK_USER.user_metadata = { subscription_tier: "ultimate" };
-const supa = await startMockSupabase({ port: 54411, tableRows: { user_credits: credits, user_onboarding: onboarding }, handle: rest });
+const supa = await startMockSupabase({ port: 54411, tableRows: {
+  user_credits: credits, user_onboarding: onboarding,
+  // The conversation by turns. With "voice-live" open to this account the live one stands in its place (scripts/tests/voice-live.test.mjs).
+  feature_flags: [{ key: "voice-live", audience: "off" }],
+}, handle: rest });
 
 // ---------------------------------------------------------------------
 // The three providers.

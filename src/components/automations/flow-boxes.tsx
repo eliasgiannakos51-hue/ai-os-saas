@@ -842,7 +842,7 @@ export function BoxRow({
               </span>
             </button>
             {box.kind === "condition" && <span data-testid="flow-branch" className="mt-1 text-[11px] text-muted">{t("conditionElse")}</span>}
-            {failed && <p data-testid="flow-failed" className="mt-1 ps-3 text-xs text-danger">{t("failedHere", { reason: noteWords({ box: failed.box, status: "failed", note: failed.note }) })}</p>}
+            {failed && <p data-testid="flow-box-failed" className="mt-1 ps-3 text-xs text-danger">{t("failedHere", { reason: noteWords({ box: failed.box, status: "failed", note: failed.note }) })}</p>}
             {missing.map((need) => (
               <p key={need} data-testid="flow-needs" className="mt-1 flex flex-wrap items-center gap-2 ps-3 text-xs text-warning">
                 {t("needsConnection", { name: needs[need] })}
@@ -892,6 +892,21 @@ export function BoxRow({
   );
 }
 
+/** WHERE THE LAST RUN STOPPED, AND WHY, over the steps in either level. The vertical boxes said it on the box; the canvas that replaced them turned
+ *  the box red and left the reason in another tab (found 2027-01-02). */
+export function FailedHere({ failed }: { failed: RunProgress["failed"] }) {
+  const t = useTranslations("dashboard.automations");
+  const noteWords = useNoteWords();
+  return failed && <p data-testid="flow-failed" className="mb-2 text-sm text-danger">{t("failedHere", { reason: noteWords({ box: failed.box, status: "failed", note: failed.note }) })}</p>;
+}
+
+/** A step of Simple: something to read on a template's card, something to press in an automation of one's own. */
+function StepPlate({ pressed, onPress, children }: { pressed: boolean; onPress?: () => void; children: React.ReactNode }) {
+  const look = `flex min-h-[56px] w-full items-center gap-3 rounded-item bg-panel px-3 py-2 text-start ${pressed ? "ring-2 ring-inset ring-foreground" : ""}`;
+  if (!onPress) return <div data-testid="flow-step-plate" className={look}>{children}</div>;
+  return <button type="button" aria-pressed={pressed} onClick={onPress} data-testid="flow-step-plate" className={`${look} transition-colors duration-150 hover:bg-panel-hover`}>{children}</button>;
+}
+
 /**
  * THE SAME AUTOMATION, IN PLAIN WORDS: Simple's half of the «Simple | Pro»
  * switch (the owner's «55. AGENTS ΚΑΙ AUTOMATIONS: SIMPLE ΚΑΙ PRO»,
@@ -906,9 +921,12 @@ export function BoxRow({
  * WHAT SIMPLE LEAVES OUT IS THE MECHANISM, NOT THE AUTOMATION: no kind
  * labels (ΕΝΑΡΞΗ/ΑΝΑΓΝΩΣΗ/ΣΥΝΘΗΚΗ are the words Pro teaches), no branch
  * drawn beside a condition — the condition says both halves in one
- * sentence instead — and nothing to press, because configuring a step is
- * what Pro is for. Every step is still shown: a reader of Simple who
- * counts the lines gets the same number Pro draws boxes.
+ * sentence instead. Every step is still shown: a reader of Simple who
+ * counts the lines gets the same number Pro draws boxes. A step is pressed
+ * and changed by hand here too, in the same form (since 2026-11-23).
+ *
+ * From 2026-11-23 to 2027-01-02 both levels drew the canvas, so the switch
+ * changed nothing that anybody could see: found by walking the page.
  *
  * A BOX THAT NEEDS A CONNECTION STILL SAYS SO. It is not mechanism, it is
  * the reason the automation cannot be switched on, and hiding it in
@@ -916,7 +934,7 @@ export function BoxRow({
  * anywhere saying why (the `flow-needs` line `BoxRow` draws, same text,
  * same press to the connection).
  */
-export function FlowSteps({ boxes, connected, preview = false }: { boxes: Box[]; connected: Connected; /** A template's card (components/automations/template-gallery.tsx): the same steps, without the line that says Pro is where to change them. */ preview?: boolean }) {
+export function FlowSteps({ boxes, connected, preview = false, chosen = null, onChoose }: { boxes: Box[]; connected: Connected; /** The step whose form is open. */ chosen?: string | null; /** A step is pressed and changed by hand, in Simple as in Pro. Absent on a template's card. */ onChoose?: (id: string) => void; /** A template's card (components/automations/template-gallery.tsx): the same steps, without the line that says Pro is where to change them. */ preview?: boolean }) {
   const { t, kind, part, needs, describe } = useWords();
   function sentence(box: Box): string {
     switch (box.kind) {
@@ -942,25 +960,19 @@ export function FlowSteps({ boxes, connected, preview = false }: { boxes: Box[];
           const missing = connectionsNeeded([box]).filter((need) => !connected[need]);
           const theme = NODE_THEME[box.kind];
           return (
-            <li key={box.id} data-testid="flow-step" data-kind={box.kind} data-part={partOf(box)} className="relative flex w-full flex-col items-center" style={{ maxWidth: 240 }}>
-              {/* Vertical connector with arrow */}
-              {i > 0 && <VArrow />}
-              <div
-                data-testid="flow-box"
-                data-kind={box.kind}
-                className="flex w-full items-center gap-2.5 rounded-item bg-panel px-3 py-2"
-                style={{ border: "1px solid rgb(var(--border) / 0.5)", boxShadow: "0 1px 4px rgba(0,0,0,0.12)" }}
-              >
+            <li key={box.id} data-testid="flow-step" data-kind={box.kind} data-part={partOf(box)} className="relative flex w-full flex-col items-center" style={{ maxWidth: preview ? 280 : 440 }}>
+              {i > 0 && <span aria-hidden="true" className="block h-4 w-px bg-border" />}
+              <StepPlate pressed={chosen === box.id} onPress={onChoose ? () => onChoose(box.id) : undefined}>
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-item" style={{ background: theme.icon }}>
                   <span style={{ color: theme.iconText }}><BoxIconInner box={box} /></span>
                 </div>
                 <span className="min-w-0 flex-1">
-                  <span data-testid="flow-step-part" className="block text-[9px] font-semibold uppercase tracking-wider" style={{ color: theme.label }}>{kind[box.kind]}</span>
-                  <span title={sentence(box)} className="mt-0.5 block truncate text-[11px] leading-tight text-foreground">{sentence(box)}</span>
+                  <span data-testid="flow-step-part" className="block text-xs text-muted">{part[partOf(box)]}</span>
+                  <span title={sentence(box)} className={`mt-0.5 text-[13px] leading-snug text-foreground ${preview ? "line-clamp-2" : "block"}`}>{sentence(box)}</span>
                 </span>
-              </div>
+              </StepPlate>
               {missing.map((need) => (
-                <p key={need} data-testid="flow-needs" className="mt-1 text-center text-[9px] text-warning">
+                <p key={need} data-testid="flow-step-needs" className="mt-1 text-center text-xs text-warning">
                   <Link href={CONNECT_AT[need]} className="underline underline-offset-2">
                     {t("connect")}
                   </Link>

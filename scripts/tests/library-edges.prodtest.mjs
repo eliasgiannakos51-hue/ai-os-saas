@@ -201,14 +201,14 @@ try {
       check("...and says nothing was made yet, and where things will come from", (await page.getByText(L.empty.title).count()) === 1 && (await page.getByText(L.empty.why).count()) === 1);
       await language("new account");
 
-      // ---- 2. made in three tools, arriving from the All tools square
+      // ---- 2. made in three tools, arriving from the records hub (the Library is no square of All tools since 2026-10-23: src/lib/nav/all-tools.ts)
       state.made = MADE;
-      await page.goto(`${ON}/dashboard/tools`, { waitUntil: "networkidle" });
-      await press(page.locator('[data-testid="tool-tile"][href="/dashboard/timeline"]'));
+      await page.goto(`${ON}/dashboard/records`, { waitUntil: "networkidle" });
+      await press(page.locator('main a[href="/dashboard/timeline"]'));
       await page.waitForURL(/\/dashboard\/timeline$/);
       await page.waitForLoadState("networkidle");
       await page.locator('[data-testid="library-items"]').waitFor({ timeout: 15000 }).catch(() => null);
-      check("from the All tools square: the Library, with the three things made in three tools", (await kinds()) === "posts,site,slides", await kinds());
+      check("from the records hub: the Library, with the three things made in three tools", (await kinds()) === "posts,site,slides", await kinds());
       check("...on the Library tab, the square's name", (await page.getByRole("tab", { name: M.dashboard.tools.names.library }).getAttribute("aria-selected")) === "true");
       check("...each says which tool made it", (await items.filter({ hasText: L.kinds.site }).count()) === 1 && (await items.filter({ hasText: L.kinds.slides }).count()) === 1 && (await items.filter({ hasText: L.kinds.posts }).count()) === 1);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
@@ -248,8 +248,7 @@ try {
 
       // ---- 6. its name, wherever it is shown
       await page.goto(`${ON}/dashboard/tools`, { waitUntil: "networkidle" });
-      const square = page.locator('[data-testid="tool-tile"][href="/dashboard/timeline"]');
-      check(`the All tools square says «${NAME[locale]}»`, (await square.innerText()).split("\n").map((l) => l.trim()).includes(NAME[locale]), await square.innerText());
+      check("the grid of All tools has no square for it, as the owner asked", (await page.locator('[data-testid="tool-tile"]').count()) > 10 && (await page.locator('[data-testid="tool-tile"][href="/dashboard/timeline"]').count()) === 0);
       await page.goto(`${ON}/dashboard/records`, { waitUntil: "networkidle" });
       const row = page.locator('main a[href="/dashboard/timeline"]');
       const rowName = ((await row.locator("span > span").first().innerText().catch(() => "")) || "").trim();

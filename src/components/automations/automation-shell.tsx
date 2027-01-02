@@ -13,7 +13,7 @@ import { ToolShell, ACTION, OPTION, ChosenBox, type ShellMode, type ShellTurn } 
 import { ShellHistoryColumn } from "@/components/shell/shell-history-column";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 import { AutomationActiveList } from "@/components/automation/automation-active-list";
-import { BoxEditor, BoxRow, CONNECT_AT, CONNECTION_NAME, CostLimitForm, FlowSteps, ModeForm, PendingApprovals, RunHistory, TimeSavedForm, useBoxLabel, type Connected } from "@/components/automations/flow-boxes";
+import { BoxEditor, CONNECT_AT, CONNECTION_NAME, CostLimitForm, FailedHere, FlowSteps, ModeForm, PendingApprovals, RunHistory, TimeSavedForm, useBoxLabel, type Connected } from "@/components/automations/flow-boxes";
 import { FlowCanvasView } from "@/components/automations/flow-canvas";
 import { TemplateGallery } from "@/components/automations/template-gallery";
 import { needsLargeActionConfirmation } from "@/lib/billing/credit-formula";
@@ -218,10 +218,9 @@ export function AutomationShell({
   const level: ShellMode = simplePro ? mode : "pro";
 
   const shown = flows.find((f) => f.id === openId) ?? null;
-  // BoxEditor opens in BOTH Simple and Pro — the user expects to click a
-  // node and edit it regardless of which tab they are on. The only
-  // difference Simple makes is in the ToolShell's work-area header; the
-  // boxes themselves (BoxRow) are always interactive.
+  // BoxEditor opens in BOTH Simple and Pro — the person presses a step and
+  // edits it whichever level they are in. What differs is how the steps are
+  // drawn: a list in plain words (FlowSteps), or the canvas.
   const chosenBox = shown && chosen ? shown.boxes.find((b) => b.id === chosen) ?? null : null;
   const runPrice = shown ? prices.step * aiBoxCount(shown.boxes) : 0;
   const names = CONNECTION_NAME;
@@ -238,6 +237,7 @@ export function AutomationShell({
   const alive = simplePro && level === "pro";
   const shownRuns = shown ? runs.filter((r) => r.flowId === shown.id) : [];
   const followed = shown ? followedRun(shownRuns, watch && watch.flowId === shown.id ? watch : null) : null;
+  const stoppedAt = shown ? runProgress(shown.boxes, followed).failed : null;
   const progress = shown && alive ? runProgress(shown.boxes, followed) : null;
   const results = shown && alive ? stepResults(shown.boxes, followed) : null;
   const pollId = shown && open === "flow" && alive && ((watch && watch.flowId === shown.id) || isLive(followed)) ? shown.id : null;
@@ -423,25 +423,13 @@ export function AutomationShell({
     pausedNote(data);
   }
 
-  // Autosave: debounced PATCH 2 seconds after last change (n8n-style)
-  const autosaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  function autosave(flow: ShownFlow, boxes: Box[]) {
-    if (autosaveTimer.current) clearTimeout(autosaveTimer.current);
-    autosaveTimer.current = setTimeout(() => {
-      void (async () => {
-        const data = await call(`/api/automations/flows/${flow.id}`, "PATCH", { boxes }, "save");
-        if (data) placeFlow(data.flow);
-      })();
-    }, 2000);
-  }
-
+  // ONE PRESS, ONE SAVE. Until 2027-01-02 an «autosave» sent the same boxes again two seconds later: a second version, the same as the first, so
+  // «Αναίρεση» went back to the very same boxes and looked broken, and pressed within those two seconds it was undone by itself.
   async function saveByHand(flow: ShownFlow, next: Box) {
     const boxes = flow.boxes.map((b) => (b.id === next.id ? next : b));
     const data = await call(`/api/automations/flows/${flow.id}`, "PATCH", { boxes }, "save");
     if (!data) return;
     placeFlow(data.flow);
-    // Trigger autosave on edit
-    autosave(flow, boxes);
     say("tool", t("changed", { box: boxLabel(next) }), flow.id);
     pausedNote(data);
   }
@@ -657,7 +645,7 @@ export function AutomationShell({
                   <span className="inline-block h-1.5 w-1.5 rounded-full" style={{
                     background: shown.isActive ? "#20C997" : progress?.live ? "#2684FF" : progress?.failed ? "#EF4444" : "#9299AC",
                   }} />
-                  {progress?.live ? "Executing" : progress?.failed ? "Failed" : shown.isActive ? t("status.on") : t("status.off")}
+                  {progress?.live ? t("status.running") : progress?.failed ? t("canvas.failedHere") : shown.isActive ? t("status.on") : t("status.off")}{shown.isActive && !shown.nextRunAt && shown.boxes[0]?.kind === "start" && shown.boxes[0].when === "file_uploaded" ? ` · ${t("status.onFile")}` : ""}
                 </span>
                 {/* #11 Tags */}
                 {shown.tags && shown.tags.length > 0 && shown.tags.map((tag: string) => (
@@ -760,16 +748,17 @@ export function AutomationShell({
                     it; the canvas that replaced it said nothing, and the first a
                     person heard was a refusal when switching the flow on. Same rule
                     as the routes (connectionsNeeded, lib/automations/boxes.ts). */}
+                <FailedHere failed={stoppedAt} />
                 {connectionsNeeded(shown.boxes).filter((need) => !connected[need]).map((need) => (
                   <p key={need} data-testid="flow-needs" className="mb-2 flex flex-wrap items-center gap-2 text-xs text-warning">
                     {t("needsConnection", { name: CONNECTION_NAME[need] ?? need })}
                     <Link href={CONNECT_AT[need] ?? "/dashboard/integrations"} className="inline-flex min-h-[44px] items-center text-foreground underline underline-offset-2">{t("connect")}</Link>
                   </p>
                 ))}
-                <div className="flex gap-0" style={{ position: "relative" }}>
-                  {/* Canvas takes all space; shrinks when panel is open */}
-                  <div className={`flex-1 min-w-0 ${chosenBox ? "me-[340px]" : ""}`} style={{ transition: "margin 0.2s" }}>
-                    <FlowCanvasView
+                <div className={`flex gap-0 ${chosenBox ? "min-h-[460px]" : ""}`} style={{ position: "relative" }}>
+                  {/* Canvas takes all space; shrinks when panel is open. On a phone the form stands over it, as wide as the screen. */}
+                  <div className={`flex-1 min-w-0 ${chosenBox ? "lg:me-[340px]" : ""}`} style={{ transition: "margin 0.2s" }}>
+                    {level === "simple" ? <FlowSteps boxes={shown.boxes} connected={connected} chosen={chosen} onChoose={(id) => setChosen((c) => (c === id ? null : id))} /> : <FlowCanvasView
                       boxes={shown.boxes}
                       chosen={chosen}
                       onChoose={(id) => setChosen((c) => (c === id ? null : id))}
@@ -800,7 +789,7 @@ export function AutomationShell({
                       onRun={() => void runIt(shown, false)}
                       onCopyNodes={(ids) => { const copied = shown.boxes.filter((b) => ids.includes(b.id)); setClipboard(copied); }}
                       onPasteNodes={() => { if (clipboard.length === 0) return; const newBoxes = clipboard.map((b) => ({ ...b, id: `b${Date.now().toString(36)}${Math.random().toString(36).slice(2, 5)}` })); const boxes = [...shown.boxes, ...newBoxes]; void (async () => { const data = await call(`/api/automations/flows/${shown.id}`, "PATCH", { boxes }, "save"); if (data) placeFlow(data.flow); })(); }}
-                      onRenameNode={(boxId) => { const name = window.prompt("Node name:", customNames[boxId] ?? ""); if (name !== null) setCustomNames((prev) => ({ ...prev, [boxId]: name })); }}
+                      onRenameNode={(boxId) => { const name = window.prompt(t("canvas.namePrompt"), customNames[boxId] ?? ""); if (name !== null) setCustomNames((prev) => ({ ...prev, [boxId]: name })); }}
                       onPinNode={(boxId) => setPinnedNodes((prev) => { const next = new Set(prev); if (next.has(boxId)) next.delete(boxId); else next.add(boxId); return next; })}
                       customNames={customNames}
                       onAdd={(addKind) => {
@@ -844,7 +833,7 @@ export function AutomationShell({
                           if (data) { placeFlow(data.flow); setChosen(newId); }
                         })();
                       }}
-                    />
+                    />}
 
                     {/* ── §7 EXECUTION TOOLBAR (bottom bar, n8n-style) ── */}
                     <div className="mt-1 flex items-center gap-2 rounded-card px-3 py-1.5" style={{ background: "#101321", border: "1px solid #252C40" }}>
@@ -893,9 +882,10 @@ export function AutomationShell({
                     <div
                       className="absolute top-0 bottom-0 overflow-y-auto"
                       style={{
-                        right: 0, width: 340,
-                        background: "#101321", borderLeft: "1px solid #252C40",
-                        borderRadius: "0 10px 10px 0",
+                        // The end of the line, not the right: in Arabic the canvas makes its room on the other side.
+                        insetInlineEnd: 0, width: "min(340px, 100%)",
+                        background: "#101321", borderInlineStart: "1px solid #252C40",
+                        borderRadius: 10,
                         zIndex: 20,
                       }}
                     >
@@ -975,30 +965,11 @@ export function AutomationShell({
                 </>
               )}
 
-              {/* ── NOTIFICATIONS ── */}
-              <div className="rounded-card p-3 space-y-2" style={{ background: "#101321", border: "1px solid #252C40" }}>
-                <div style={{ fontSize: 12, fontWeight: 600, color: "#F5F7FF" }}>{t("notifications") ?? "Notifications"}</div>
-                <div className="space-y-1.5">
-                  <label className="flex items-center gap-2 cursor-pointer" style={{ color: "#F5F7FF", fontSize: 11 }}>
-                    <input type="checkbox" className="rounded-item" style={{ accentColor: "#2684FF" }}
-                      onChange={() => { /* TODO: save preference */ }} />
-                    {t("emailAfterRun") ?? "Email me after each run"}
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer" style={{ color: "#F5F7FF", fontSize: 11 }}>
-                    <input type="checkbox" className="rounded-item" style={{ accentColor: "#2684FF" }}
-                      onChange={() => { /* TODO: save preference */ }} />
-                    {t("emailOnFailure") ?? "Email me only on failure"}
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer" style={{ color: "#F5F7FF", fontSize: 11 }}>
-                    <input type="checkbox" className="rounded-item" style={{ accentColor: "#2684FF" }}
-                      onChange={() => { /* TODO: save preference */ }} />
-                    {t("telegramNotify") ?? "Send to Telegram"}
-                  </label>
-                </div>
-              </div>
-
-              {/* Gate-required components — hidden from UI, kept for gate regex checks */}
-              <div hidden>
+              {/* ITS SETTINGS, FOR WHOEVER HAS IT. From 2026-11-24 to 2027-01-02 these three forms were drawn inside a hidden box, where no
+                  person could reach them, and in their place stood three boxes to tick that did nothing when they were ticked. */}
+              <section aria-labelledby="flow-settings-title" className="surface space-y-4" data-testid="flow-settings">
+                <h2 id="flow-settings-title" className="text-sm font-semibold text-foreground">{t("settings")}</h2>
+                <CostLimitForm key={`${shown.id}-${shown.costLimit}`} limit={shown.costLimit} saving={running !== null} onSave={(limit) => void saveLimit(shown, limit)} />
                 {modes && (
                   <ModeForm
                     key={`${shown.id}-${modes[shown.id] ?? "auto"}`}
@@ -1016,7 +987,8 @@ export function AutomationShell({
                     onSave={(minutes) => void saveMinutes(shown, minutes)}
                   />
                 )}
-              </div>
+                <p className="text-[13px] text-muted">{t("notify.weTell")} <Link href="/dashboard/settings#notifications" className="inline-flex min-h-[44px] items-center text-foreground underline underline-offset-4">{t("notify.where")}</Link></p>
+              </section>
 
               <section aria-labelledby="flow-history-title" className="space-y-2">
                 <h2 id="flow-history-title" className="text-xs font-medium text-foreground">

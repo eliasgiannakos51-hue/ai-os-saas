@@ -57,6 +57,7 @@ import { spawn } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { startMockSupabase, MOCK_USER } from "../lib/mock-supabase.mjs";
+import { AS_THEY_START, OPEN_FROM_THE_START } from "./lib/first-audience.mjs";
 import { chromiumPath } from "./lib/chromium.mjs";
 import { loadTs } from "./load-ts.mjs";
 import { createRequire } from "node:module";
@@ -220,7 +221,8 @@ const GROUPED = ALL_TOOLS_GROUPS.flatMap((g) => g.hrefs);
 // A Greek screen may carry the names of products and the word the product
 // itself uses for its currency; nothing else in Latin letters.
 // "IOWork" and "D" (of "3D"): product names, as all-tools-final-grid.prodtest.mjs keeps them.
-const PRODUCT_WORDS = new Set(["Ionexa", "IOWork", "D", "AI", "PDF", "PowerPoint", "Word", "Excel", "Unsplash", "K", "credits", "credit", "Google", "Calendar", "Gmail", "Drive", "Slack"]);
+// "Edit" and "Assistant" are the owner's own names for two squares (2026-12-29).
+const PRODUCT_WORDS = new Set(["Edit", "Assistant", "Ionexa", "IOWork", "D", "AI", "PDF", "PowerPoint", "Word", "Excel", "Unsplash", "K", "credits", "credit", "Google", "Calendar", "Gmail", "Drive", "Slack"]);
 const latinWords = (text) => [...new Set((text.match(/[A-Za-z][A-Za-z&]*/g) ?? []).filter((w) => !PRODUCT_WORDS.has(w)))];
 const greekLetters = (text) => [...new Set(text.match(/[Ͱ-Ͽἀ-῿]+/g) ?? [])];
 const wrongLanguage = (locale, text) => (locale === "el" ? latinWords(text) : greekLetters(text));
@@ -370,10 +372,10 @@ try {
       // ---- a tool behind a switch: always drawn (the owner's final grid,
       // 2026-10-24), live exactly when the switch is on, «Σύντομα» otherwise
       for (const who of [
-        { label: "a member, the switches at their default (staff)", email: MEMBER, flags: [], shown: false },
-        { label: "the test account, the switches at their default (staff)", email: STAFF, flags: [], shown: true },
-        { label: "the test account, the switches off", email: STAFF, flags: SWITCHED.map((s) => ({ key: s.flag, audience: "off" })), shown: false },
-        { label: "a member, the switches open to everyone", email: MEMBER, flags: SWITCHED.map((s) => ({ key: s.flag, audience: "everyone" })), shown: true },
+        { label: "a member, the switches at their default (staff)", email: MEMBER, flags: [AS_THEY_START], marked: (s) => !OPEN_FROM_THE_START.has(s.flag) },
+        { label: "the test account, the switches at their default (staff)", email: STAFF, flags: [AS_THEY_START], marked: () => false },
+        { label: "the test account, the switches off", email: STAFF, flags: SWITCHED.map((s) => ({ key: s.flag, audience: "off" })), marked: () => true },
+        { label: "a member, the switches open to everyone", email: MEMBER, flags: SWITCHED.map((s) => ({ key: s.flag, audience: "everyone" })), marked: () => false },
       ]) {
         account({ email: who.email, tier: "growth", flags: who.flags });
         await page.goto(`${ORIGIN}/dashboard/tools`, { waitUntil: "networkidle" });
@@ -383,9 +385,10 @@ try {
           if (await page.locator(`li:has([data-testid="tool-tile"][href="${s.href}"]) [data-testid="tool-tile-badge"]`).count()) marked.push(s.href);
         }
         const drawnAll = SWITCHED.every((s) => now.some((t) => t.href === s.href && t.name === L.dashboard.tools.names?.[s.name]));
-        check(`${tag}: ${who.label}: ${who.shown ? "every switched tool is live" : "every switched tool is drawn, marked «Σύντομα»"}`,
-          drawnAll && (who.shown ? marked.length === 0 : marked.length === SWITCHED.length),
-          `marked: ${marked.join(", ")}`);
+        const should = SWITCHED.filter(who.marked).map((s) => s.href);
+        check(`${tag}: ${who.label}: every switched tool is drawn, and «Σύντομα» stands on the ${should.length} that do not open`,
+          drawnAll && marked.join() === should.join(),
+          `marked: ${marked.join(", ")}; should be: ${should.join(", ")}`);
       }
       await shot("2-all-tools-switched");
 

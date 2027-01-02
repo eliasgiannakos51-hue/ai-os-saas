@@ -169,7 +169,7 @@ export function ProjectFlowField({
       }
       const outcome = await runStep({
         kind: step.kind,
-        brief: briefFor(step.kind, flow.said, flow.colour, available.business),
+        brief: briefFor(step.kind, flow.said, flow.colour, available.business, flow.colour ? tStage("brandColour", { colour: flow.colour }) : null),
         name: projectName,
         locale,
         researchId: flowsRef.current[flowId]?.states.research?.row ?? null,

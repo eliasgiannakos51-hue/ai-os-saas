@@ -1533,6 +1533,8 @@ export function AgentsShell({
                     <AiJobTimeline job={ownRunJob} />
                   )}
 
+                  {/* Changed through the field (`fieldTarget`), so it is seen where it is changed. */}
+                  {selected.description && <p dir="auto" className="text-sm leading-relaxed text-muted" data-testid="agents-description">{selected.description}</p>}
                   <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground" data-testid="agents-task">
                     {selected.prompt}
                   </p>

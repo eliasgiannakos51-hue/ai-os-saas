@@ -2077,6 +2077,14 @@
         "onComputer": "パソコンで。",
         "fix": "直す",
         "fixing": "確認で見つかったことを直して。"
+      },
+      "flaggedFound": {
+        "script": "知らないアドレスから読み込まれる外部のコード",
+        "handler": "ボタンや画像の中に隠れたコード",
+        "form": "訪問者が書いた内容を別の場所へ送るフォーム",
+        "frame": "あなたのページの中に表示される他人のページ",
+        "code": "自分でさらにコードを書くコード",
+        "password": "パスワードを求める入力欄"
       }
     },
     "marketplace": {
@@ -3775,7 +3783,9 @@
         "liveVersions": "公開したバージョン",
         "undid": "取り消し: {change}",
         "version": "バージョン {n} · {live, select, yes {公開中} other {未公開}}",
-        "publishState": "{live, select, yes {公開中} other {未公開}}"
+        "publishState": "{live, select, yes {公開中} other {未公開}}",
+        "deleteQuestion": "「{title}」を削除しますか？ページ、バージョン、公開アドレスも一緒に消え、元には戻せません。",
+        "deleteFailed": "サイトを削除できませんでした。もう一度試してください。"
       },
       "box": {
         "only": "変更するのはここだけ: {name}",
@@ -3936,7 +3946,7 @@
         "back": "一覧に戻る",
         "madeFrom": "作成元",
         "viewers": "誰が見られるか",
-        "viewersAnswer": "あなただけです。他の人と共有する機能はまだありません。"
+        "viewersAnswer": "あなただけです。リンクを渡した場合や、チームの共有に入れた場合を除きます。"
       },
       "history": {
         "title": "これまでの質問",
@@ -4002,6 +4012,15 @@
         "stopped": "停止しました。",
         "failed": "問題が発生しました。",
         "offline": "接続がありません。再試行してください。"
+      },
+      "remove": {
+        "delete": "削除",
+        "sure": "「{title}」を削除しますか？",
+        "forGood": "完全に消え、元には戻せません。",
+        "site": "ページ、バージョン、公開アドレスも一緒に消えます。元には戻せません。",
+        "yes": "はい、削除します",
+        "leave": "やめる",
+        "failed": "削除できませんでした。まだここにあります。もう一度試してください。"
       }
     },
     "images": {
@@ -4484,7 +4503,8 @@
         "on": "オン",
         "off": "オフ",
         "next": "次回:{when}",
-        "onFile": "アップロードしたファイルごとに実行"
+        "onFile": "アップロードしたファイルごとに実行",
+        "running": "実行中"
       },
       "turnOn": "オンにする",
       "turnOff": "一時停止",
@@ -4591,7 +4611,10 @@
       },
       "notConfigured": "オートメーションはまだ有効になっていません。料金はかかりません。",
       "notify": {
-        "approval": "オートメーション「{name}」が内容を作成し、あなたの承認を待っています。"
+        "approval": "オートメーション「{name}」が内容を作成し、あなたの承認を待っています。",
+        "failed": "完了しませんでした：{reason}。",
+        "weTell": "いない間に失敗したら、お知らせします。",
+        "where": "届け先：設定の通知"
       },
       "errors": {
         "empty": "何をしてほしいか、もう少し詳しく書いてください。",
@@ -4838,10 +4861,6 @@
         "conditionHint": "例：データに「緊急」が含まれる"
       },
       "export": "エクスポート",
-      "notifications": "通知",
-      "emailAfterRun": "実行後にメール通知",
-      "emailOnFailure": "失敗時のみメール通知",
-      "telegramNotify": "Telegramに送信",
       "showResponse": "応答を表示",
       "canvas": {
         "addTag": "+ タグ",
@@ -4919,8 +4938,12 @@
           "llm_chain": "AI への指示",
           "retrieval_qa": "AI に質問",
           "summarization_chain": "AI 要約"
-        }
-      }
+        },
+        "stepNow": "ステップ {n}",
+        "failedHere": "失敗",
+        "namePrompt": "このボックスの名前："
+      },
+      "settings": "設定"
     },
     "flows": {
       "name": "プロジェクト",
@@ -6669,7 +6692,7 @@
       "computerRefused": "コンピューターは実行しませんでした: {reason}",
       "computerOldApp": "この応答はコンピューター上の古い IOWork から来ました。完全に終了し（⌘Q）、アプリケーションからすべての IOWork を削除して、ダウンロードボタンから新しいものを入れてください。",
       "computerFailed": "実行できませんでした。{reason}",
-      "computerExpired": "コンピューターが応答しませんでした。IOWork を開き、「Connect」と表示されていれば Computers から接続し直して、もう一度送ってください。",
+      "computerExpired": "コンピューターが応答しませんでした。IOWork を開き、「Connect」と表示されていれば 「コンピューター」 から接続し直して、もう一度送ってください。",
       "computerStop": "停止",
       "nearbyAsks": "コンピューター「{name}」があなたのアカウントへの接続を求めています。そこであなたの作業を行うためです。",
       "nearbyConnect": "接続",
@@ -6677,8 +6700,8 @@
       "nearbyDone": "接続しました。数秒で「接続中」と表示されます。",
       "nearbyFailed": "接続できませんでした。少ししてからもう一度お試しください。",
       "computerLive": "コンピューター「{name}」は接続中です",
-      "computerAsleep": "コンピューター「{name}」は {when} から応答していません。そこで IOWork を開き、「Connect」と表示されていれば Computers から接続してください",
-      "computerNone": "接続されたコンピューターはありません。Computers を開いてください",
+      "computerAsleep": "コンピューター「{name}」は {when} から応答していません。そこで IOWork を開き、「Connect」と表示されていれば 「コンピューター」 から接続してください",
+      "computerNone": "接続されたコンピューターはありません。「コンピューター」 を開いてください",
       "computerNeverSeen": "待っている間、コンピューターの IOWork は IONEXA に一度も接続しませんでした。",
       "history": "履歴",
       "newChat": "新しいチャット",
@@ -6693,7 +6716,7 @@
       "openingDone": "開きました",
       "openingFailed": "開けませんでした",
       "computerStopped": "停止しました。",
-      "computerNotPicked": "コンピューターの IOWork がまだ受け取っていません。IOWork を開き、「Connect」と表示されていれば押して、ここの Computers でコードを入力してください。",
+      "computerNotPicked": "コンピューターの IOWork がまだ受け取っていません。IOWork を開き、「Connect」と表示されていれば押して、ここの 「コンピューター」 でコードを入力してください。",
       "computerLastSeen": "IOWork が最後に IONEXA と通信した時刻: {when}。",
       "noComputer": "これはあなたのコンピューターで行います。まず上の「コンピューター」から接続してください。",
       "computerRunning": "IOWork があなたのコンピューターを操作しています… マウスを動かすか、そこで「停止」を押すと止まります。",
@@ -10105,7 +10128,7 @@
       "hint": "このプロジェクトに基づいたオートメーションを作成します — 中の内容と上の目標を読み取ります。"
     },
     "notes": {
-      "heading": "What Ionexa knows",
+      "heading": "Ionexa が知っていること",
       "placeholder": "事実、決定、好みなど — ここに書いたことは、このプロジェクトのチャット、作成、プラン、エージェント作成だけが読み取ります。",
       "hint": "このプロジェクト内の生成だけに反映されます。外部からは読み取られません。"
     },
@@ -10146,7 +10169,8 @@
       "nothing": "まだ何もありません。下で頼むか、「マイデータ」から追加してください。",
       "field": "質問する、またはこのプロジェクトのために作る…",
       "brandKit": "ブランドキット",
-      "priceFirst": "実行する前に料金が表示されます"
+      "priceFirst": "実行する前に料金が表示されます",
+      "brandColour": "メインの色は {colour}、私たちのブランドカラーです。"
     }
   },
   "finance": {

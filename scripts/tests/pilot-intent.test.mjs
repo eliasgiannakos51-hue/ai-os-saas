@@ -110,5 +110,12 @@ check("…and the phone is read from the browser after mount, never assumed", /s
 check("it never waits on a timer to pretend", (shell.match(/setTimeout\(resolve,/g) ?? []).length === 1 && /await pauseBeforeAsking\(\);\s*const poll = await fetch\(`\/api\/iowork\/commands\?id=/.test(shell) && !/setTimeout\(r,/.test(shell));
 check("the permission is remembered, and a storage failure does not break the page", /localStorage/.test(shell) && /try \{[\s\S]{0,120}localStorage/.test(shell));
 
+// «Άνοιξε το Computers», next to a button that says «Υπολογιστές»: nine languages sent a person to a word that is not on the screen (found 2027-01-02).
+const ELSEWHERE = ["ar", "de", "el", "es", "fr", "it", "ja", "pt", "zh"].flatMap((l) => {
+  const words = JSON.parse(readFileSync(`messages/${l}.json`, "utf8")).dashboard.pilot;
+  return ["computerExpired", "computerAsleep", "computerNone", "computerNotPicked"].filter((k) => !words[k].includes(words.computers) || /Computers/.test(words[k])).map((k) => `${l}.${k}`);
+});
+check("a sentence that sends you to the computers names the button as the button names itself", ELSEWHERE.length === 0 || console.log(ELSEWHERE.join(", ")));
+
 console.log(`\n${fail === 0 ? "ALL PASS" : "FAILURES"}: ${pass} passed, ${fail} failed`);
 process.exit(fail === 0 ? 0 : 1);

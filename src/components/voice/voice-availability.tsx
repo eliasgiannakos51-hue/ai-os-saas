@@ -79,8 +79,18 @@ const EMPTY: Omit<VoiceAvailability, "refresh"> = {
 
 const VoiceAvailabilityContext = createContext<VoiceAvailability | null>(null);
 
-export function VoiceAvailabilityProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState(EMPTY);
+/** WHAT THE SERVER KNOWS BEFORE THE PAGE ASKS (docs/QUEUE.md D.11b): which keys are here and what the plan includes. With it the microphone is in
+ *  the field from the first paint; without it the button came when the answer did, and pushed the field's row aside. */
+export type FirstVoice = { transcribe: boolean; speak: boolean; minutes: number };
+
+function fromTheServer(first: FirstVoice | undefined): typeof EMPTY {
+  if (!first || first.minutes <= 0) return EMPTY;
+  // The minutes that are left are not known yet: the route that transcribes counts them, whatever is said here.
+  return { ...EMPTY, included: true, hasMinutes: true, limitMinutes: first.minutes, remainingSeconds: first.minutes * 60, configured: { transcribe: first.transcribe, speak: first.speak }, transcribeAvailable: first.transcribe, speakAvailable: first.speak };
+}
+
+export function VoiceAvailabilityProvider({ first, children }: { first?: FirstVoice; children: React.ReactNode }) {
+  const [state, setState] = useState(() => fromTheServer(first));
   const [nonce, setNonce] = useState(0);
 
   const refresh = useCallback(() => setNonce((n) => n + 1), []);
@@ -126,7 +136,8 @@ export function VoiceAvailabilityProvider({ children }: { children: React.ReactN
           dictation: data.dictation === true,
         });
       } catch {
-        if (!cancelled) setState({ ...EMPTY, loaded: true });
+        // No answer is no reason to take away what the server said at first.
+        if (!cancelled) setState((was) => ({ ...was, loaded: true }));
       }
     })();
     return () => {

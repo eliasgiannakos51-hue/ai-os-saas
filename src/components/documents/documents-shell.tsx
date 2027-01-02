@@ -138,20 +138,13 @@ export function DocumentsShell({
     if (error) addToast(tPage("pictureFailed"), "error");
     return error ? null : path;
   }
-  /** A document deleted from the list goes with its earlier versions and with the pictures only they and it pointed at. */
+  /** A document deleted from the list: its versions and its pictures go with it (src/app/api/documents/[id]/route.ts). */
   async function removeDocument(id: string) {
-    const supabase = createClient();
-    const { data: kept } = await supabase.from("work_versions").select("content").eq("tool", "document").eq("item_id", id);
-    const { error } = await supabase.from("user_documents").delete().eq("id", id);
-    if (error) {
+    const gone = await fetch(`/api/documents/${id}`, { method: "DELETE" }).then((r) => r.ok).catch(() => false);
+    if (!gone) {
       addToast(t("errors.failed"), "error");
       return;
     }
-    const html = (kept ?? []).map((v) => String((v.content as { html?: unknown } | null)?.html ?? ""));
-    const blocks = [...(newest.current.get(id)?.blocks ?? docs.find((d) => d.id === id)?.blocks ?? []), ...html.flatMap(htmlToBlocks)];
-    const pictures = [...new Set(blocks.flatMap((b) => (b.kind === "image" ? [b.path] : [])))];
-    await supabase.from("work_versions").delete().eq("tool", "document").eq("item_id", id);
-    if (pictures.length > 0) await supabase.storage.from(CREATE_ATTACHMENT_BUCKET).remove(pictures);
     newest.current.delete(id);
     if (open?.id === id) {
       setOpen(null);
@@ -583,7 +576,7 @@ export function DocumentsShell({
               setOpen({ id: row.id, title: row.title, blocks: row.blocks });
               setPane("doc");
             }}
-            onDelete={stage ? removeDocument : undefined}
+            onDelete={removeDocument}
             onNavigate={() => {
               if (typeof window !== "undefined" && window.innerWidth < 768) toggleHistory();
             }}

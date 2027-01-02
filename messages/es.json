@@ -2077,6 +2077,14 @@
         "onComputer": "En un ordenador.",
         "fix": "Corregirlo",
         "fixing": "Corrige lo que encontró la revisión."
+      },
+      "flaggedFound": {
+        "script": "Código de otro sitio, de una dirección que no conocemos",
+        "handler": "Código escondido en un botón o una imagen",
+        "form": "Un formulario que envía a otro sitio lo que escriben los visitantes",
+        "frame": "Una página ajena dentro de la tuya",
+        "code": "Código que escribe más código por sí solo",
+        "password": "Un campo que pide una contraseña"
       }
     },
     "marketplace": {
@@ -3775,7 +3783,9 @@
         "liveVersions": "Versiones publicadas",
         "undid": "Deshecho: {change}",
         "version": "Versión {n} · {live, select, yes {publicada} other {sin publicar}}",
-        "publishState": "{live, select, yes {Publicado} other {Sin publicar}}"
+        "publishState": "{live, select, yes {Publicado} other {Sin publicar}}",
+        "deleteQuestion": "¿Eliminar «{title}»? Se van también sus páginas, sus versiones y su dirección pública, y no vuelven.",
+        "deleteFailed": "El sitio no se eliminó. Inténtalo de nuevo."
       },
       "box": {
         "only": "Solo cambia: {name}",
@@ -3936,7 +3946,7 @@
         "back": "Volver a la lista",
         "madeFrom": "Hecho a partir de",
         "viewers": "Quién lo ve",
-        "viewersAnswer": "Solo tú. Compartir un elemento con otra persona aún no existe."
+        "viewersAnswer": "Solo tú, salvo que hayas dado un enlace o lo hayas puesto en lo común de tu equipo."
       },
       "history": {
         "title": "Preguntas anteriores",
@@ -4002,6 +4012,15 @@
         "stopped": "Detenido.",
         "failed": "Algo salió mal.",
         "offline": "Sin conexión. Inténtalo de nuevo."
+      },
+      "remove": {
+        "delete": "Eliminar",
+        "sure": "¿Eliminar «{title}»?",
+        "forGood": "Se va para siempre y no vuelve.",
+        "site": "Se van también sus páginas, sus versiones y su dirección pública. No vuelven.",
+        "yes": "Sí, eliminar",
+        "leave": "Déjalo",
+        "failed": "No se eliminó. Sigue aquí: inténtalo de nuevo."
       }
     },
     "images": {
@@ -4484,7 +4503,8 @@
         "on": "Activada",
         "off": "Apagada",
         "next": "próxima: {when}",
-        "onFile": "se ejecuta con cada archivo que subes"
+        "onFile": "se ejecuta con cada archivo que subes",
+        "running": "En ejecución"
       },
       "turnOn": "Activar",
       "turnOff": "Pausar",
@@ -4591,7 +4611,10 @@
       },
       "notConfigured": "Las automatizaciones aún no están activas. No se cobra nada.",
       "notify": {
-        "approval": "La automatización «{name}» ha preparado algo y espera tu aprobación."
+        "approval": "La automatización «{name}» ha preparado algo y espera tu aprobación.",
+        "failed": "No terminó: {reason}.",
+        "weTell": "Si falla mientras no estás, te avisamos.",
+        "where": "Dónde: Ajustes, Notificaciones"
       },
       "errors": {
         "empty": "Escribe unas palabras más sobre lo que debe pasar.",
@@ -4838,10 +4861,6 @@
         "conditionHint": "p. ej. los datos contienen «urgente»"
       },
       "export": "Exportar",
-      "notifications": "Notificaciones",
-      "emailAfterRun": "Enviarme email después de cada ejecución",
-      "emailOnFailure": "Email solo si falla",
-      "telegramNotify": "Enviar a Telegram",
       "showResponse": "Ver Respuesta",
       "canvas": {
         "addTag": "+ etiqueta",
@@ -4919,8 +4938,12 @@
           "llm_chain": "Instrucción de IA",
           "retrieval_qa": "Pregunta a la IA",
           "summarization_chain": "Resumen de IA"
-        }
-      }
+        },
+        "stepNow": "Paso {n}",
+        "failedHere": "Falló",
+        "namePrompt": "Un nombre para esta caja:"
+      },
+      "settings": "Ajustes"
     },
     "flows": {
       "name": "Proyectos",
@@ -6669,7 +6692,7 @@
       "computerRefused": "El ordenador no lo hizo: {reason}",
       "computerOldApp": "Esta respuesta vino de un IOWork antiguo en tu ordenador. Ciérralo del todo (⌘Q), borra todos los IOWork de Aplicaciones e instala el nuevo desde los botones de descarga.",
       "computerFailed": "No se hizo. {reason}",
-      "computerExpired": "El ordenador no respondió. Abre IOWork; si dice «Connect», vuelve a conectarlo desde Computers y envíalo otra vez.",
+      "computerExpired": "El ordenador no respondió. Abre IOWork; si dice «Connect», vuelve a conectarlo desde «Ordenadores» y envíalo otra vez.",
       "computerStop": "Detener",
       "nearbyAsks": "El ordenador «{name}» pide conectarse a tu cuenta para hacer tu trabajo allí.",
       "nearbyConnect": "Conectar",
@@ -6677,8 +6700,8 @@
       "nearbyDone": "Conectado. En unos segundos dirá «conectado».",
       "nearbyFailed": "No se conectó. Inténtalo de nuevo en un momento.",
       "computerLive": "El ordenador «{name}» está conectado",
-      "computerAsleep": "El ordenador «{name}» no escucha desde {when}: abre IOWork allí y, si dice «Connect», conéctalo desde Computers",
-      "computerNone": "Ningún ordenador conectado: abre Computers",
+      "computerAsleep": "El ordenador «{name}» no escucha desde {when}: abre IOWork allí y, si dice «Connect», conéctalo desde «Ordenadores»",
+      "computerNone": "Ningún ordenador conectado: abre «Ordenadores»",
       "computerNeverSeen": "El IOWork del ordenador no contactó con IONEXA mientras esperaba.",
       "history": "Historial",
       "newChat": "Nueva conversación",
@@ -6693,7 +6716,7 @@
       "openingDone": "abierto",
       "openingFailed": "no se abrió",
       "computerStopped": "Detenido.",
-      "computerNotPicked": "IOWork en el ordenador aún no lo ha recogido. Abre IOWork; si dice «Connect», púlsalo e introduce el código aquí, en Computers.",
+      "computerNotPicked": "IOWork en el ordenador aún no lo ha recogido. Abre IOWork; si dice «Connect», púlsalo e introduce el código aquí, en «Ordenadores».",
       "computerLastSeen": "Último contacto de IOWork con IONEXA: {when}.",
       "noComputer": "Esto se hace en tu ordenador: conéctalo primero desde «Ordenadores», arriba.",
       "computerRunning": "IOWork está usando tu ordenador… Mueve el ratón o pulsa «Detener» allí para pararlo.",
@@ -10105,7 +10128,7 @@
       "hint": "Crea una automatización centrada en este proyecto — lee lo que contiene y el objetivo de arriba."
     },
     "notes": {
-      "heading": "What Ionexa knows",
+      "heading": "Lo que sabe Ionexa",
       "placeholder": "Hechos, decisiones, preferencias — escritos aquí, leídos solo por los chats, creaciones, planes y creaciones de agentes de este proyecto.",
       "hint": "Alimenta solo la creación dentro de este proyecto. Nada fuera de él lo lee."
     },
@@ -10146,7 +10169,8 @@
       "nothing": "Aún no hay nada. Pide algo abajo o añade cosas desde Lo tuyo.",
       "field": "Pregunta o crea algo para este proyecto…",
       "brandKit": "Brand Kit",
-      "priceFirst": "Ves el precio antes de que se ejecute nada"
+      "priceFirst": "Ves el precio antes de que se ejecute nada",
+      "brandColour": "El color principal es {colour}, el color de nuestra marca."
     }
   },
   "finance": {

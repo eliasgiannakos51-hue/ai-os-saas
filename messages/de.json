@@ -2077,6 +2077,14 @@
         "onComputer": "Am Computer.",
         "fix": "In Ordnung bringen",
         "fixing": "Bring in Ordnung, was gefunden wurde."
+      },
+      "flaggedFound": {
+        "script": "Code von woanders, von einer Adresse, die wir nicht kennen",
+        "handler": "Code, der in einer Schaltfläche oder einem Bild steckt",
+        "form": "Ein Formular, das Eingaben der Besucher woandershin schickt",
+        "frame": "Eine fremde Seite in deiner",
+        "code": "Code, der selbst weiteren Code schreibt",
+        "password": "Ein Feld, das nach einem Passwort fragt"
       }
     },
     "marketplace": {
@@ -3775,7 +3783,9 @@
         "liveVersions": "Veröffentlichte Versionen",
         "undid": "Rückgängig gemacht: {change}",
         "version": "Version {n} · {live, select, yes {veröffentlicht} other {nicht veröffentlicht}}",
-        "publishState": "{live, select, yes {Veröffentlicht} other {Nicht veröffentlicht}}"
+        "publishState": "{live, select, yes {Veröffentlicht} other {Nicht veröffentlicht}}",
+        "deleteQuestion": "„{title}“ löschen? Seiten, Versionen und öffentliche Adresse verschwinden mit und kommen nicht zurück.",
+        "deleteFailed": "Die Website wurde nicht gelöscht. Versuch es noch einmal."
       },
       "box": {
         "only": "Nur ändern: {name}",
@@ -3936,7 +3946,7 @@
         "back": "Zurück zur Liste",
         "madeFrom": "Erstellt aus",
         "viewers": "Wer das sieht",
-        "viewersAnswer": "Nur Sie. Das Teilen eines Eintrags mit jemand anderem gibt es noch nicht."
+        "viewersAnswer": "Nur du, außer du hast einen Link weitergegeben oder es mit deinem Team geteilt."
       },
       "history": {
         "title": "Frühere Fragen",
@@ -4002,6 +4012,15 @@
         "stopped": "Gestoppt.",
         "failed": "Etwas ist schiefgelaufen.",
         "offline": "Keine Verbindung. Versuch es erneut."
+      },
+      "remove": {
+        "delete": "Löschen",
+        "sure": "„{title}“ löschen?",
+        "forGood": "Es ist endgültig weg und kommt nicht zurück.",
+        "site": "Seiten, Versionen und öffentliche Adresse verschwinden mit. Sie kommen nicht zurück.",
+        "yes": "Ja, löschen",
+        "leave": "Lass es",
+        "failed": "Es wurde nicht gelöscht und ist noch da: Versuch es noch einmal."
       }
     },
     "images": {
@@ -4484,7 +4503,8 @@
         "on": "An",
         "off": "Aus",
         "next": "nächster Lauf: {when}",
-        "onFile": "läuft bei jeder Datei, die du hochlädst"
+        "onFile": "läuft bei jeder Datei, die du hochlädst",
+        "running": "Läuft"
       },
       "turnOn": "Einschalten",
       "turnOff": "Pausieren",
@@ -4591,7 +4611,10 @@
       },
       "notConfigured": "Automationen sind noch nicht aktiv. Es wird nichts berechnet.",
       "notify": {
-        "approval": "Die Automation „{name}“ hat etwas erstellt und wartet auf deine Freigabe."
+        "approval": "Die Automation „{name}“ hat etwas erstellt und wartet auf deine Freigabe.",
+        "failed": "Sie wurde nicht fertig: {reason}.",
+        "weTell": "Wenn sie fehlschlägt, während du weg bist, sagen wir es dir.",
+        "where": "Wo: Einstellungen, Benachrichtigungen"
       },
       "errors": {
         "empty": "Schreib noch ein paar Worte dazu, was passieren soll.",
@@ -4838,10 +4861,6 @@
         "conditionHint": "z. B. Daten enthalten „dringend“"
       },
       "export": "Exportieren",
-      "notifications": "Benachrichtigungen",
-      "emailAfterRun": "E-Mail nach jedem Lauf",
-      "emailOnFailure": "E-Mail nur bei Fehler",
-      "telegramNotify": "An Telegram senden",
       "showResponse": "Antwort zeigen",
       "canvas": {
         "addTag": "+ Tag",
@@ -4919,8 +4938,12 @@
           "llm_chain": "KI-Anweisung",
           "retrieval_qa": "Frage an die KI",
           "summarization_chain": "KI-Zusammenfassung"
-        }
-      }
+        },
+        "stepNow": "Schritt {n}",
+        "failedHere": "Fehlgeschlagen",
+        "namePrompt": "Ein Name für dieses Kästchen:"
+      },
+      "settings": "Einstellungen"
     },
     "flows": {
       "name": "Projekte",
@@ -6669,7 +6692,7 @@
       "computerRefused": "Der Computer hat es nicht ausgeführt: {reason}",
       "computerOldApp": "Diese Antwort kam von einer alten IOWork-Version auf deinem Computer. Beende sie ganz (⌘Q), lösche jedes IOWork aus „Programme“ und installiere die neue über die Download-Buttons.",
       "computerFailed": "Es hat nicht geklappt. {reason}",
-      "computerExpired": "Der Computer hat nicht geantwortet. Öffne IOWork; steht dort „Connect“, verbinde es unter „Computers“ neu und sende es noch einmal.",
+      "computerExpired": "Der Computer hat nicht geantwortet. Öffne IOWork; steht dort „Connect“, verbinde es unter „Computer“ neu und sende es noch einmal.",
       "computerStop": "Stopp",
       "nearbyAsks": "Der Computer „{name}“ möchte sich mit deinem Konto verbinden, um dort deine Aufgaben zu erledigen.",
       "nearbyConnect": "Verbinden",
@@ -6677,8 +6700,8 @@
       "nearbyDone": "Verbunden. In ein paar Sekunden steht dort „verbunden“.",
       "nearbyFailed": "Die Verbindung hat nicht geklappt. Versuch es gleich noch einmal.",
       "computerLive": "Computer „{name}“ ist verbunden",
-      "computerAsleep": "Computer „{name}“ hört seit {when} nicht zu: öffne dort IOWork und verbinde es bei Bedarf unter „Computers“",
-      "computerNone": "Kein Computer verbunden: öffne „Computers“",
+      "computerAsleep": "Computer „{name}“ hört seit {when} nicht zu: öffne dort IOWork und verbinde es bei Bedarf unter „Computer“",
+      "computerNone": "Kein Computer verbunden: öffne „Computer“",
       "computerNeverSeen": "IOWork auf dem Computer hat IONEXA in dieser Zeit gar nicht kontaktiert.",
       "history": "Verlauf",
       "newChat": "Neuer Chat",
@@ -6693,7 +6716,7 @@
       "openingDone": "geöffnet",
       "openingFailed": "nicht geöffnet",
       "computerStopped": "Gestoppt.",
-      "computerNotPicked": "IOWork auf dem Computer hat es noch nicht abgeholt. Öffne IOWork; steht dort „Connect“, drück es und gib den Code hier unter „Computers“ ein.",
+      "computerNotPicked": "IOWork auf dem Computer hat es noch nicht abgeholt. Öffne IOWork; steht dort „Connect“, drück es und gib den Code hier unter „Computer“ ein.",
       "computerLastSeen": "Letzter Kontakt von IOWork mit IONEXA: {when}.",
       "noComputer": "Das passiert auf deinem Computer: verbinde ihn zuerst oben über „Computer“.",
       "computerRunning": "IOWork bedient deinen Computer… Bewege die Maus oder drücke dort „Stopp“, um es anzuhalten.",
@@ -10105,7 +10128,7 @@
       "hint": "Erstellt eine Automatisierung für dieses Projekt — sie liest dessen Inhalt und das Ziel oben."
     },
     "notes": {
-      "heading": "What Ionexa knows",
+      "heading": "Was Ionexa weiß",
       "placeholder": "Fakten, Entscheidungen, Vorlieben — hier geschrieben, nur von den eigenen Chats, Erstellungen, Plänen und Agent-Builds dieses Projekts gelesen.",
       "hint": "Fließt nur in die Erstellung innerhalb dieses Projekts ein. Nichts außerhalb liest es."
     },
@@ -10146,7 +10169,8 @@
       "nothing": "Noch nichts. Bitte unten um etwas oder füge Dinge aus Deine Sachen hinzu.",
       "field": "Frag etwas oder erstelle etwas für dieses Projekt…",
       "brandKit": "Brand Kit",
-      "priceFirst": "Du siehst den Preis, bevor etwas läuft"
+      "priceFirst": "Du siehst den Preis, bevor etwas läuft",
+      "brandColour": "Die Hauptfarbe ist {colour}, die Farbe unserer Marke."
     }
   },
   "finance": {

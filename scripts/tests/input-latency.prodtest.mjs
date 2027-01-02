@@ -349,13 +349,14 @@ try {
 
   console.log("\n== 3. files question box, 24 cards on the page ==");
   {
+    // Files is Analyze since 2026-10-22 (components/analyze/analyze-shell.tsx): this address goes there, and its one box is the question.
     const page = await context.newPage();
     await page.goto(`http://127.0.0.1:${PORT}/dashboard/files`, {
       waitUntil: "networkidle",
       timeout: 60000,
     });
-    await page.waitForSelector('[data-testid="files-question"]', { timeout: 15000 });
-    const m = await measureTyping(page, '[data-testid="files-question"]', SENTENCE);
+    await page.waitForSelector('main textarea', { timeout: 15000 });
+    const m = await measureTyping(page, 'main textarea', SENTENCE);
     console.log(`  ${m.n} keystrokes (${m.slow} over one frame): main-thread p50 ${m.mainP50.toFixed(0)}ms p95 ${m.mainP95.toFixed(0)}ms · to-paint p50 ${m.p50.toFixed(0)}ms p95 ${m.p95.toFixed(0)}ms`);
     check(`files question: all keystrokes measured (${m.n})`, m.n >= SENTENCE.length);
     check(`files question: main-thread p95 ${m.mainP95.toFixed(0)}ms <= ${BUDGET_MAIN_P95}ms`, m.mainP95 <= BUDGET_MAIN_P95);

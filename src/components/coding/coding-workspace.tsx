@@ -241,10 +241,13 @@ export function CodingWorkspace({ sessions, initialTask, isAdmin = false, github
   useEffect(() => {
     try {
       const stored = window.localStorage.getItem("ionexa.codingHistoryColumn");
-      if (stored === "open" || stored === "closed") setHistoryOpen(stored === "open");
+      if (stored === "open" || stored === "closed") return setHistoryOpen(stored === "open");
     } catch {
       // private window or storage off: the open-by-default start stands
     }
+    // With no session there is no list: on a phone «Nothing here yet» lay over the one field that makes the first (found 2027-01-02).
+    if (sessions.length === 0 && window.matchMedia("(max-width: 767px)").matches) setHistoryOpen(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- what there was when the page opened
   }, []);
   function toggleHistory() {
     setHistoryOpen((open) => {

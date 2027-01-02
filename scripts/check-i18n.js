@@ -230,7 +230,6 @@ const LOCALE_ALLOWED = new Set([
   // «Notifications» is the French word too (automation notification settings,
   // 2026-12-01) — every other locale has its own (Ειδοποιήσεις, Benachrichtigungen,
   // Notificaciones, Notifiche, 通知, 通知, إشعارات), so it is this one.
-  "fr:dashboard.automations.notifications",
   // The admin Revenue tab (2026-11-04, οδηγία 42 Κομμάτι 6): "Status" is
   // the German noun, and "Date" and "Net" are the French ones, for these
   // senses — a column heading, a date, and a net change. Per locale, NOT in
@@ -1452,13 +1451,6 @@ const INTENTIONALLY_IDENTICAL = new Set([
   "auth.login.email",
   "auth.signup.email",
   "auth.forgotPassword.email",
-  // Projects Κομμάτι 4, 2026-10-28: «What Ionexa knows» is the owner's own
-  // quoted name for this field, written in English guillemets in his own
-  // Greek directive, not a sentence someone forgot to translate — the
-  // same treatment "Project" itself already gets inside Greek prose
-  // elsewhere on this screen (automateIt.hint). The placeholder and hint
-  // around it ARE translated in all ten locales; only the heading is not.
-  "projects.notes.heading",
   // "Ionexa Payments" is a brand name — identical in every language.
   "pricing.rows.ionexaPayments",
   // "RSS feed" is the technical term, used unchanged in el/de/es/it/pt

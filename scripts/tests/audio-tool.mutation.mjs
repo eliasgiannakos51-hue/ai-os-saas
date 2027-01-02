@@ -16,6 +16,7 @@ const SHELL = "src/components/audio/audio-shell.tsx";
 const PAGE = "src/app/dashboard/audio/page.tsx";
 
 const MUTANTS = [
+  { name: "a song in the manner of a real artist", file: SCORE, from: " and never imitate a named artist, band or composer.", to: ".", expect: "no real artist is imitated" },
   { name: "an unknown instrument is kept", file: SCORE, from: "    if (!(MELODIC as readonly string[]).includes(String(x.instrument)) && !(DRUMS as readonly string[]).includes(String(x.instrument))) continue;\n", to: "", expect: "an unknown instrument and an empty track are dropped" },
   { name: "a note before the start is moved, not dropped", file: SCORE, from: "      if (!Number.isFinite(at) || at < 0 || at >= maxBeats) continue;", to: "      if (!Number.isFinite(at)) continue;", expect: "a note before the start is dropped" },
   { name: "the note cap is gone", file: SCORE, from: "notes >= MAX_NOTES) continue;", to: "false) continue;", expect: "at most" },

@@ -112,7 +112,17 @@ const SWEPT = {
   },
 };
 
-const unhandled = uploaders.filter((f) => !undoesItsUpload(source.get(f)) && !SWEPT[f]);
+/** A file that lives as long as the thing it was put in, and goes with it: `route` is asked to delete the thing, by the page that uploads. */
+const GOES_WITH = {
+  "src/components/documents/documents-shell.tsx": {
+    constant: "CREATE_ATTACHMENT_BUCKET",
+    route: "src/app/api/documents/[id]/route.ts",
+    asks: "fetch(`/api/documents/${id}`, { method: \"DELETE\" })",
+    why: "a picture belongs to its document: «Undo» and an earlier version may bring it back after it was taken out of the page, so it stays until the document is deleted, and the route then removes every picture that it or a version of it held",
+  },
+};
+
+const unhandled = uploaders.filter((f) => !undoesItsUpload(source.get(f)) && !SWEPT[f] && !GOES_WITH[f]);
 check(
   "every upload is undone in its own file, or swept by a named cron",
   unhandled.length === 0,
@@ -169,6 +179,18 @@ for (const [file, entry] of Object.entries(SWEPT)) {
   }
 }
 check("every declared sweeper exists, removes, and covers that bucket", brokenSweepers.length === 0, brokenSweepers.join("\n        "));
+
+// The same for one that goes with its thing: the page asks that route, and the route removes from that bucket.
+const keptForEver = Object.entries(GOES_WITH).flatMap(([file, entry]) => {
+  const page = source.get(file) ?? "", route = existsSync(entry.route) ? strip(readFileSync(entry.route, "utf8")) : "", wrong = [];
+  if (!uploaders.includes(file)) wrong.push("declared here but no longer uploads anything");
+  if (undoesItsUpload(page)) wrong.push("undoes its own upload now — drop the entry");
+  if (!page.includes(entry.asks)) wrong.push(`does not ask ${entry.route} to delete it`);
+  if (!/export async function DELETE\b/.test(route) || !route.slice(route.search(/export async function DELETE\b/)).includes(`.from(${entry.constant}).remove(`)) wrong.push(`${entry.route} removes nothing from ${entry.constant}`);
+  if (entry.why.length < 40) wrong.push("the reason is too short to be an argument");
+  return wrong.map((w) => `${file}: ${w}`);
+});
+check("every upload that goes with its thing is removed when the thing is deleted", Object.keys(GOES_WITH).length > 0 && keptForEver.length === 0, keptForEver.join("\n        "));
 
 // ---------------------------------------------------------------------
 // CONTROLS. They drive the same two regexes the scan runs on, over files

@@ -248,11 +248,62 @@ const MUTANTS = [
     expect: "the start is «Όταν»; the condition and the approval are «Αν»",
   },
   {
-    name: "Simple stops saying what kind of step each one is",
+    name: "Simple stops saying «Όταν», «Αν», «Κάνε»",
     file: FLOW_BOXES,
-    from: '>{kind[box.kind]}</span>\n                  <span title={sentence(box)}',
+    from: '>{part[partOf(box)]}</span>\n                  <span title={sentence(box)}',
     to: '>{i + 1}</span>\n                  <span title={sentence(box)}',
     expect: "Simple draws each step's part, from the box's own kind, before its sentence",
+  },
+  {
+    // From 2026-11-23 to 2027-01-02 it was exactly this, and the gate agreed.
+    name: "Simple draws the canvas too, so the switch changes nothing",
+    file: AUTO_SHELL,
+    from: 'level === "simple" ? <FlowSteps',
+    to: "false ? <FlowSteps",
+    expect: "Simple and Pro are drawn from the same boxes, not two stores",
+  },
+  {
+    name: "its settings go back into a hidden box",
+    file: AUTO_SHELL,
+    from: '              <section aria-labelledby="flow-settings-title" className="',
+    to: '              <div hidden></div><section aria-labelledby="flow-settings-title" className="',
+    expect: "the limit, how it runs and the minutes it saves are on the screen",
+  },
+  {
+    name: "an automation that fails says so every quarter of an hour",
+    file: "src/lib/automations/tell-failed.ts",
+    from: 'if (before && worthTelling("time",',
+    to: 'if (false && before && worthTelling("time",',
+    expect: "...once until it works again",
+  },
+  {
+    name: "a day with nothing in it is told as a failure",
+    file: "src/lib/automations/failed-run.ts",
+    from: 'run.status === "stopped" && last(run.steps) !== undefined',
+    to: 'run.status === "stopped"',
+    expect: "a run that nobody watched and that did not do its work is told",
+  },
+  {
+    // Until 2027-01-02 it did, and the walk in a browser was the one that saw it.
+    name: "the same boxes are saved again two seconds later",
+    file: AUTO_SHELL,
+    from: '    const data = await call(`/api/automations/flows/${flow.id}`, "PATCH", { boxes }, "save");\n    if (!data) return;\n    placeFlow(data.flow);\n    say("tool", t("changed", { box: boxLabel(next) }), flow.id);',
+    to: '    const data = await call(`/api/automations/flows/${flow.id}`, "PATCH", { boxes }, "save");\n    if (!data) return;\n    placeFlow(data.flow);\n    setTimeout(() => void call(`/api/automations/flows/${flow.id}`, "PATCH", { boxes }, "save"), 2000);\n    say("tool", t("changed", { box: boxLabel(next) }), flow.id);',
+    expect: "a box changed by hand is saved once",
+  },
+  {
+    name: "a run that failed says why only in another tab",
+    file: AUTO_SHELL,
+    from: "                <FailedHere failed={stoppedAt} />\n",
+    to: "",
+    expect: "where the last run stopped is said over the steps",
+  },
+  {
+    name: "a step of Simple cannot be pressed",
+    file: AUTO_SHELL,
+    from: "chosen={chosen} onChoose={(id) => setChosen((c) => (c === id ? null : id))} /> :",
+    to: "chosen={chosen} /> :",
+    expect: "a step of Simple is pressed and opens the same form",
   },
   // The live canvas: a position invented, a run brought back, a moving
   // line nobody can switch off, a failure blamed on nothing.
@@ -459,6 +510,6 @@ const MUTANTS = [
 runMutations({
   name: "automations",
   gate: GATE,
-  targets: [BOXES, ANSWERS, RUNNER, ACCESS, APPROVE, CRON, INGEST, MIGRATION, SHELL, AUTO_SHELL, FLOW_BOXES, PAGE, PROGRESS, TEMPLATES, TEMPLATE_ROUTE, GALLERY, TIME_SAVED, PAGE_DATA, EDIT, MINUTES_SQL, CSS],
+  targets: [BOXES, ANSWERS, RUNNER, ACCESS, APPROVE, CRON, INGEST, MIGRATION, SHELL, AUTO_SHELL, FLOW_BOXES, PAGE, PROGRESS, TEMPLATES, TEMPLATE_ROUTE, GALLERY, TIME_SAVED, PAGE_DATA, EDIT, MINUTES_SQL, CSS, "src/lib/automations/tell-failed.ts", "src/lib/automations/failed-run.ts"],
   mutants: MUTANTS,
 });

@@ -9,6 +9,7 @@ import { resolveEffectivePlan } from "@/lib/billing/credits";
 import type { Plan } from "@/lib/billing/plans";
 import { finishRun, runFlow, type FlowRow, type RunContext, type RunResult } from "@/lib/automations/runner";
 import { effectiveDry, DEFAULT_FLOW_MODE } from "@/lib/automations/boxes";
+import { tellIfItFailed } from "@/lib/automations/tell-failed";
 
 /**
  * STARTING A RUN, FROM WHEREVER IT IS STARTED (MASTER 16, package 30):
@@ -103,6 +104,7 @@ export async function startRun(params: {
       .eq("user_id", params.user.id);
     if (lastError) logApiError("automations:start", lastError, { stage: "last_run" });
   }
+  await tellIfItFailed({ flowId: params.flow.id, flowName: params.flow.name, runId, userId: params.user.id, startedBy: params.startedBy, result });
   return { runId, result };
 }
 

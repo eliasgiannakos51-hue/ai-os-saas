@@ -135,6 +135,8 @@ const NOT_LIVE = ALL_TOOLS.filter((t) => !LIVE_HREFS.has(t.href));
 // "Flashcards" are the quick-ready jobs' own words (lib/nav/quick-jobs.ts).
 const PRODUCT_WORDS = new Set([
   "Ionexa", "AI", "PDF", "PowerPoint", "Word", "Excel", "GitHub", "iowork", "IOWork", "MCP", "K",
+  // The owner's own names for two squares: «να λέγεται Edit και … Assistant» (2026-12-29).
+  "Edit", "Assistant",
   "sites", "trading", "social", "Podcast", "podcasts", "Voice", "over", "Post", "Email", "Quiz", "Flashcards",
   // "3D" (the owner's "23. 3D: ΝΕΟ ΕΡΓΑΛΕΙΟ", 2026-10-31, kept
   // identical in el per check-i18n.js's own INTENTIONALLY_IDENTICAL —

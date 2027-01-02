@@ -2077,6 +2077,14 @@
         "onComputer": "在电脑上。",
         "fix": "修好它们",
         "fixing": "把检查发现的问题修好。"
+      },
+      "flaggedFound": {
+        "script": "来自我们不认识的地址的外部代码",
+        "handler": "藏在按钮或图片里的代码",
+        "form": "把访客填写的内容发送到别处的表单",
+        "frame": "嵌在你页面里的他人网页",
+        "code": "会自行生成更多代码的代码",
+        "password": "要求输入密码的字段"
       }
     },
     "marketplace": {
@@ -3775,7 +3783,9 @@
         "liveVersions": "已发布的版本",
         "undid": "已撤销：{change}",
         "version": "版本 {n} · {live, select, yes {已发布} other {未发布}}",
-        "publishState": "{live, select, yes {已发布} other {未发布}}"
+        "publishState": "{live, select, yes {已发布} other {未发布}}",
+        "deleteQuestion": "删除“{title}”？它的页面、版本和公开网址会一起删除，无法恢复。",
+        "deleteFailed": "网站未能删除。请再试一次。"
       },
       "box": {
         "only": "只改：{name}",
@@ -3936,7 +3946,7 @@
         "back": "返回列表",
         "madeFrom": "来源于",
         "viewers": "谁能看到",
-        "viewersAnswer": "只有你。与他人共享一项内容的功能还没有。"
+        "viewersAnswer": "只有你，除非你给出了链接，或把它放进了团队的共享空间。"
       },
       "history": {
         "title": "以前的问题",
@@ -4002,6 +4012,15 @@
         "stopped": "已停止。",
         "failed": "出了点问题。",
         "offline": "没有网络连接。请再试一次。"
+      },
+      "remove": {
+        "delete": "删除",
+        "sure": "删除“{title}”？",
+        "forGood": "将永久删除，无法恢复。",
+        "site": "它的页面、版本和公开网址会一起删除，无法恢复。",
+        "yes": "是的，删除",
+        "leave": "算了",
+        "failed": "未能删除。它还在这里，请再试一次。"
       }
     },
     "images": {
@@ -4484,7 +4503,8 @@
         "on": "已开启",
         "off": "已关闭",
         "next": "下次:{when}",
-        "onFile": "你每上传一个文件就运行一次"
+        "onFile": "你每上传一个文件就运行一次",
+        "running": "正在执行"
       },
       "turnOn": "开启",
       "turnOff": "暂停",
@@ -4591,7 +4611,10 @@
       },
       "notConfigured": "自动化尚未启用。不会收取任何费用。",
       "notify": {
-        "approval": "自动化“{name}”已生成内容,正在等待你批准。"
+        "approval": "自动化“{name}”已生成内容,正在等待你批准。",
+        "failed": "没有完成：{reason}。",
+        "weTell": "如果你不在时失败了，我们会告诉你。",
+        "where": "接收方式：设置里的通知"
       },
       "errors": {
         "empty": "再多写几个字,说明应该发生什么。",
@@ -4838,10 +4861,6 @@
         "conditionHint": "例如：数据包含“紧急”"
       },
       "export": "导出",
-      "notifications": "通知",
-      "emailAfterRun": "每次运行后发邮件",
-      "emailOnFailure": "仅失败时发邮件",
-      "telegramNotify": "发送到Telegram",
       "showResponse": "查看响应",
       "canvas": {
         "addTag": "+ 标签",
@@ -4919,8 +4938,12 @@
           "llm_chain": "AI 指令",
           "retrieval_qa": "向 AI 提问",
           "summarization_chain": "AI 摘要"
-        }
-      }
+        },
+        "stepNow": "第 {n} 步",
+        "failedHere": "失败",
+        "namePrompt": "给这个方框起个名字："
+      },
+      "settings": "设置"
     },
     "flows": {
       "name": "项目",
@@ -6669,7 +6692,7 @@
       "computerRefused": "电脑没有执行:{reason}",
       "computerOldApp": "这个回复来自你电脑上的旧版 IOWork。请完全退出（⌘Q），从“应用程序”中删除所有 IOWork，再用下载按钮安装新版。",
       "computerFailed": "未能完成。{reason}",
-      "computerExpired": "电脑没有回应。请打开 IOWork；如果显示「Connect」，请在 Computers 中重新连接，然后再发送一次。",
+      "computerExpired": "电脑没有回应。请打开 IOWork；如果显示「Connect」，请在 「电脑」 中重新连接，然后再发送一次。",
       "computerStop": "停止",
       "nearbyAsks": "电脑「{name}」请求连接到你的账户，以便在那里完成你的工作。",
       "nearbyConnect": "连接",
@@ -6677,8 +6700,8 @@
       "nearbyDone": "已连接。几秒后会显示「已连接」。",
       "nearbyFailed": "连接失败。请稍后再试。",
       "computerLive": "电脑「{name}」已连接",
-      "computerAsleep": "电脑「{name}」自 {when} 起没有响应：请在那台电脑上打开 IOWork，若显示「Connect」，请在 Computers 中连接",
-      "computerNone": "没有已连接的电脑：请打开 Computers",
+      "computerAsleep": "电脑「{name}」自 {when} 起没有响应：请在那台电脑上打开 IOWork，若显示「Connect」，请在 「电脑」 中连接",
+      "computerNone": "没有已连接的电脑：请打开 「电脑」",
       "computerNeverSeen": "等待期间，电脑上的 IOWork 完全没有联系 IONEXA。",
       "history": "历史",
       "newChat": "新对话",
@@ -6693,7 +6716,7 @@
       "openingDone": "已打开",
       "openingFailed": "未打开",
       "computerStopped": "已停止。",
-      "computerNotPicked": "电脑上的 IOWork 还没有接收。请打开 IOWork；如果显示「Connect」，点击它并在这里的 Computers 中输入代码。",
+      "computerNotPicked": "电脑上的 IOWork 还没有接收。请打开 IOWork；如果显示「Connect」，点击它并在这里的 「电脑」 中输入代码。",
       "computerLastSeen": "IOWork 最后一次联系 IONEXA：{when}。",
       "noComputer": "这需要在你的电脑上完成:请先从上方的「电脑」连接它。",
       "computerRunning": "IOWork 正在操作你的电脑… 移动鼠标或在那里点击「停止」即可让它停下。",
@@ -10105,7 +10128,7 @@
       "hint": "创建一个基于此项目的自动化——读取其中的内容和上面的目标。"
     },
     "notes": {
-      "heading": "What Ionexa knows",
+      "heading": "Ionexa 所了解的",
       "placeholder": "事实、决定、偏好——写在这里，只有这个项目自己的对话、创建、任务计划和智能体构建会读取。",
       "hint": "只影响这个项目内部的生成。此外没有任何东西会读取它。"
     },
@@ -10146,7 +10169,8 @@
       "nothing": "还没有内容。在下方提出需求，或从“我的资料”中添加。",
       "field": "提问，或为这个项目制作内容…",
       "brandKit": "品牌套件",
-      "priceFirst": "运行之前你会先看到价格"
+      "priceFirst": "运行之前你会先看到价格",
+      "brandColour": "主色是 {colour}，我们的品牌色。"
     }
   },
   "finance": {

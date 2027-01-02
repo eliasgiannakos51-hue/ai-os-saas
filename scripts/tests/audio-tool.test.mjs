@@ -120,5 +120,7 @@ console.log("== 6. the screen ==");
   }));
 }
 
+ok("no real artist is imitated and no piece that exists is written again (the owner's «ΔΕΝ ΚΑΝΕΙ», MU44.X)", /Never write the melody, the riff or the words of a piece that exists/.test(S.composeSystemPrompt("el")) && /never imitate a named artist/.test(S.composeSystemPrompt("el")));
+
 console.log(failures.length ? `\nFAILURES: ${pass} passed, ${failures.length} failed` : `\nALL PASS: ${pass} passed, 0 failed`);
 process.exit(failures.length === 0 ? 0 : 1);

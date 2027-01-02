@@ -321,15 +321,30 @@ check("both words are on screen at once, and neither is ever shortened",
   /\{ mode: "simple", label: t\("mode\.simple"\) \}/.test(shellWork) &&
   /\{ mode: "pro", label: proLabel \?\? t\("mode\.pro"\) \}/.test(shellWork));
 
-// ONE VISUAL: BoxRow (n8n-style cards) is used in BOTH Simple and Pro.
-// FlowSteps still exists for template preview cards but the main flow
-// always shows BoxRow. The editor opens when you click a box in either mode.
-// Since «Clean UI» (2026-11-23) both levels draw the canvas, so the one call
-// that takes the boxes is <FlowCanvasView boxes={shown.boxes}> — the list view
-// (BoxRow, FlowSteps) is still the template gallery's and the tests below read it there.
-const boxRowCall = /<FlowCanvasView\s+boxes=\{(shown\.boxes)\}/.exec(shell);
+// TWO LEVELS THAT LOOK LIKE TWO. Simple is the owner's «βλέπεις τα βήματα σε
+// λίστα, με απλά λόγια» (55, Κομμάτι 1), Pro the canvas. From 2026-11-23 to
+// 2027-01-02 both drew the canvas, and the switch changed nothing anybody could see.
 check("Simple and Pro are drawn from the same boxes, not two stores",
-  Boolean(boxRowCall) && boxRowCall[1] === "shown.boxes");
+  /level === "simple" \? <FlowSteps boxes=\{shown\.boxes\}[\s\S]{0,160}: <FlowCanvasView\s+boxes=\{shown\.boxes\}/.test(shell));
+check("where the last run stopped is said over the steps, with why, for everybody and in both levels",
+  /const stoppedAt = shown \? runProgress\(shown\.boxes, followed\)\.failed : null;/.test(shell) && /<FailedHere failed=\{stoppedAt\} \/>/.test(shell) && /data-testid="flow-failed"[^>]*>\{t\("failedHere", \{ reason: noteWords\(/.test(flowBoxes));
+const byHand = shell.slice(shell.indexOf("async function saveByHand("), shell.indexOf("async function saveLimit("));
+check("a box changed by hand is saved once: a second copy is a version that «Αναίρεση» goes back to and nothing changes",
+  byHand.length > 100 && (byHand.match(/"PATCH"/g) ?? []).length === 1 && !/autosave|setTimeout/.test(byHand) && !/autosave/i.test(shell));
+// ITS SETTINGS CAN BE REACHED (2027-01-02). For five weeks they stood in a hidden box «kept for the gate», and this gate was green.
+const settings = shell.slice(shell.indexOf('data-testid="flow-settings"'), shell.indexOf('aria-labelledby="flow-history-title"'));
+check("the limit, how it runs and the minutes it saves are on the screen, with who hears of a failure",
+  ["<CostLimitForm ", "<ModeForm", "<TimeSavedForm", 't("notify.weTell")', "/dashboard/settings#notifications"].every((w) => settings.includes(w)) && !/<div hidden/.test(shell));
+const R2 = await loadTs("src/lib/automations/failed-run.ts"), ok2 = { note: "sent", status: "ok" }, no = (note) => ({ note, status: "failed" });
+check("a run that nobody watched and that did not do its work is told, and one that had nothing to do is not",
+  R2.worthTelling("time", { status: "failed", steps: [ok2, no("not_connected")] }) && R2.worthTelling("event", { status: "stopped", steps: [no("no_credits")] }) && !R2.worthTelling("time", { status: "stopped", steps: [{ note: "condition_empty", status: "stopped" }] }) &&
+    !R2.worthTelling("manual", { status: "failed", steps: [no("failed")] }) && !R2.worthTelling("dry", { status: "failed", steps: [no("failed")] }) && !R2.worthTelling("time", { status: "done", steps: [ok2] }));
+check("...with why, in words that exist", R2.whyItFailed([ok2, no("delivery")]) === "delivery" && R2.whyItFailed([]) === "failed");
+const tell = code("src/lib/automations/tell-failed.ts"), startRun = code("src/lib/automations/start-run.ts");
+check("...once until it works again, through the roads the person chose, and never in the way of the run",
+  /if \(before && worthTelling\("time",/.test(tell) && /type: "error_needs_attention"/.test(tell) && /catch \(err\) \{\s*logApiError\("automations:tell"/.test(tell) && /await tellIfItFailed\(\{[^}]*startedBy: params\.startedBy, result \}\);\s*return \{ runId, result \};/.test(startRun));
+check("a step of Simple is pressed and opens the same form, one at a time",
+  /<FlowSteps boxes=\{shown\.boxes\} connected=\{connected\} chosen=\{chosen\} onChoose=\{\(id\) => setChosen\(\(c\) => \(c === id \? null : id\)\)\} \/>/.test(shell) && /if \(!onPress\) return <div data-testid="flow-step-plate"/.test(flowBoxes));
 check("Simple shows EVERY step: it maps the array whole, with no filter and no cap",
   /boxes\.map\(\(box, i\) => \{/.test(flowBoxes.slice(flowBoxes.indexOf("export function FlowSteps"))) &&
   !/boxes\.(filter|slice)\(/.test(flowBoxes.slice(flowBoxes.indexOf("export function FlowSteps"), flowBoxes.indexOf("export function BoxEditor"))));
@@ -409,10 +424,8 @@ check("it is a way of saying the row, not part of it: a box read back carries no
     !/part/.test(code("src/lib/automations/flow-access.ts").match(/FLOW_COLUMNS = "[^"]*"/)?.[0] ?? "x"));
 const stepsBlock = flowBoxes.slice(flowBoxes.indexOf("export function FlowSteps"), flowBoxes.indexOf("export function BoxEditor"));
 check("Simple draws each step's part, from the box's own kind, before its sentence",
-  // The «Όταν / Αν / Κάνε» word was removed from the card with «Clean UI»; the
-  // card now carries the box's kind label above its sentence (SENTENCE_PART stays in boxes.ts).
-  /data-testid="flow-step-part"[\s\S]{0,400}\{kind\[box\.kind\]\}/.test(stepsBlock) &&
-    stepsBlock.indexOf("{kind[box.kind]}") < stepsBlock.indexOf("{sentence(box)}"));
+  /data-testid="flow-step-part"[^>]*>\{part\[partOf\(box\)\]\}/.test(stepsBlock) &&
+    stepsBlock.indexOf("{part[partOf(box)]}") < stepsBlock.indexOf("{sentence(box)}"));
 check("…the three words are literal keys, so the message slicer sees them",
   /const part: Record<SentencePart, string> = \{ when: t\("parts\.when"\), if: t\("parts\.if"\), do: t\("parts\.do"\) \};/.test(flowBoxes));
 for (const file of LOCALES) {

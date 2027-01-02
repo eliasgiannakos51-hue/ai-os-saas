@@ -24,9 +24,9 @@ export type ShellHistoryRow = {
  * as the "Coding, as a conversation" redesign's own history column
  * (its own PR, not yet on main as this is written), generalised for
  * every tool that moves into `ToolShell`'s `history` prop rather than
- * copied per tool: search, open, delete. A tool with nothing to delete
- * from this list (Site, Document, as today) omits `onDelete` and the
- * row draws no trash button at all.
+ * copied per tool: search, open, delete. Every tool gives
+ * `onDelete` since 2027-01-02: Site gave none, and a site could be made
+ * and never deleted.
  *
  * search is TITLES ONLY, through the same matchesSearch every other
  * search box in the product uses — a Greek title has to be found by its
@@ -73,12 +73,13 @@ export function ShellHistoryColumn({
   onNavigate,
   linkTable,
   deleteUndoWindowMs,
+  deleteQuestion,
 }: {
   rows: readonly ShellHistoryRow[];
   activeId: string | null;
   onOpen: (id: string) => void;
   /** Deletes through the tool's own route; resolves once it is gone.
-   *  Omit for a tool whose list has no delete (Site, Document today). */
+   *  Every tool gives it: a thing that can be made can be deleted (scripts/tests/stuff-remove.test.mjs). */
   onDelete?: (id: string) => Promise<void>;
   /** Renames through the tool's own route; resolves with nothing once
    *  saved (the caller owns reflecting the new title in `rows`). Only
@@ -92,6 +93,8 @@ export function ShellHistoryColumn({
   linkTable?: string;
   /** See the doc comment above. Omitted: delete is immediate, as before. */
   deleteUndoWindowMs?: number;
+  /** What is asked before it, when more goes with the row than its name says. */
+  deleteQuestion?: (title: string) => string;
 }) {
   const t = useTranslations("dashboard.toolShell.history");
   const [query, setQuery] = useState("");
@@ -132,7 +135,7 @@ export function ShellHistoryColumn({
   }
 
   async function remove(id: string, title: string) {
-    if (!onDelete || !window.confirm(t("deleteConfirm", { title }))) return;
+    if (!onDelete || !window.confirm(deleteQuestion?.(title) ?? t("deleteConfirm", { title }))) return;
     if (deleteUndoWindowMs) {
       setPendingDelete((prev) => new Map(prev).set(id, title));
       const timer = setTimeout(() => {
@@ -251,7 +254,7 @@ export function ShellHistoryColumn({
                   </button>
                 )}
                 {linkTable && !pendingDelete.has(r.id) && (
-                  <span className="opacity-0 focus-within:opacity-100 group-hover:opacity-100">
+                  <span className="focus-within:opacity-100 group-hover:opacity-100 [@media(hover:hover)]:opacity-0">
                     <AddToProjectButton variant="icon" sourceTable={linkTable} sourceId={r.id} sourceHeadline={r.title} />
                   </span>
                 )}
@@ -272,7 +275,7 @@ export function ShellHistoryColumn({
                         disabled={deletingId === r.id}
                         aria-label={`${t("delete")}: ${r.title}`}
                         data-testid="shell-history-delete"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-item text-muted opacity-0 hover:bg-panel-hover hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 disabled:opacity-40"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-item text-muted hover:bg-panel-hover hover:text-foreground focus-visible:opacity-100 group-hover:opacity-100 disabled:opacity-40 [@media(hover:hover)]:h-9 [@media(hover:hover)]:w-9 [@media(hover:hover)]:opacity-0"
                       >
                         <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>

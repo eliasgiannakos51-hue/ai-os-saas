@@ -98,6 +98,8 @@ export function useStuff(start: StuffStart) {
 
   return {
     items, failed, inProjects, loading, query, setQuery, bucket, setBucket, project, setProject, refresh: () => setRound((n) => n + 1),
+    /** It was deleted: out of the list at once, and the list is read again. */
+    gone: (key: string) => { setItems((all) => all.filter((i) => i.key !== key)); setRound((n) => n + 1); },
     ask, asking, problem, answer, sessions,
     /** The answer is put away, and the next question is a new conversation. */
     dismiss: () => { setAnswer(null); setProblem(null); session.current = null; },

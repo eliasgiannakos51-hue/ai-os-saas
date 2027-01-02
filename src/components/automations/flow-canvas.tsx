@@ -348,6 +348,7 @@ function brandAccent(box: Box): string | null {
 /* ───────────────────── STATUS BADGE ───────────────────── */
 
 function StatusBadge({ state, count, index }: { state: BoxState; count?: number; index?: number }) {
+  const t = useTranslations("dashboard.automations");
   if (state === "idle") return null;
   if (state === "done") return (
     <div style={{ position: "absolute", top: -6, right: -6, display: "flex", alignItems: "center", gap: 2, background: C.green, color: "#fff", borderRadius: 10, padding: "1px 5px 1px 3px", fontSize: 9, fontWeight: 700, lineHeight: "14px", zIndex: 2 }}>
@@ -358,12 +359,12 @@ function StatusBadge({ state, count, index }: { state: BoxState; count?: number;
   if (state === "active") return (
     <div style={{ position: "absolute", top: -6, right: -6, display: "flex", alignItems: "center", gap: 2, background: C.blue, color: "#fff", borderRadius: 10, padding: "1px 6px", fontSize: 9, fontWeight: 700, lineHeight: "14px", zIndex: 2, animation: "nodePulse 1.5s infinite" }}>
       <style>{`@keyframes nodePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.8;transform:scale(1.05)}}`}</style>
-      {index != null ? `Step ${index + 1}` : "Running…"}
+      {index != null ? t("canvas.stepNow", { n: index + 1 }) : t("canvas.running")}
     </div>
   );
   if (state === "failed") return (
     <div style={{ position: "absolute", top: -6, right: -6, display: "flex", alignItems: "center", gap: 2, background: C.red, color: "#fff", borderRadius: 10, padding: "1px 5px", fontSize: 9, fontWeight: 700, zIndex: 2 }}>
-      <XIcon style={{ width: 10, height: 10 }} /> Failed
+      <XIcon style={{ width: 10, height: 10 }} /> {t("canvas.failedHere")}
     </div>
   );
   return null;
@@ -406,7 +407,7 @@ function AutomationNode({ data, selected }: NodeProps) {
   if (disabled) { borderStyle = "dashed"; }
 
   return (
-    <div style={{ cursor: "grab", position: "relative" }}
+    <div style={{ cursor: "grab", position: "relative" }} data-testid="flow-box" data-kind={box.kind} data-state={boxState} data-chosen={selected}
       title={description && description !== displayName ? `${displayName}: ${description}` : displayName}>
 
       {/* Wide card: icon LEFT, title+subtitle RIGHT — always readable */}
@@ -487,8 +488,8 @@ function AutomationNode({ data, selected }: NodeProps) {
       {/* IF true/false labels */}
       {IF_KINDS.has(box.kind) && (
         <>
-          <div style={{ position: "absolute", right: -30, top: 10, fontSize: 8, fontWeight: 600, color: "#16a34a" }}>true</div>
-          <div style={{ position: "absolute", right: -30, bottom: 8, fontSize: 8, fontWeight: 600, color: "#dc2626" }}>false</div>
+          <div style={{ position: "absolute", right: -30, top: 10, fontSize: 8, fontWeight: 600, color: "#16a34a" }}>{tNode("canvas.port.yes")}</div>
+          <div style={{ position: "absolute", right: -30, bottom: 8, fontSize: 8, fontWeight: 600, color: "#dc2626" }}>{tNode("canvas.port.no")}</div>
         </>
       )}
     </div>

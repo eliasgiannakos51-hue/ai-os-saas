@@ -2077,6 +2077,14 @@
         "onComputer": "On a computer.",
         "fix": "Put them right",
         "fixing": "Put right what the look-over found."
+      },
+      "flaggedFound": {
+        "script": "Code from somewhere else, from an address we do not know",
+        "handler": "Code hidden inside a button or a picture",
+        "form": "A form that sends what visitors write to somewhere else",
+        "frame": "A page of somebody else shown inside yours",
+        "code": "Code that writes more code by itself",
+        "password": "A field that asks for a password"
       }
     },
     "marketplace": {
@@ -3775,7 +3783,9 @@
         "liveVersions": "Published versions",
         "undid": "Undid: {change}",
         "version": "Version {n} · {live, select, yes {published} other {not published}}",
-        "publishState": "{live, select, yes {Published} other {Not published}}"
+        "publishState": "{live, select, yes {Published} other {Not published}}",
+        "deleteQuestion": "Delete “{title}”? Its pages, its versions and its public address go with it, and do not come back.",
+        "deleteFailed": "The site was not deleted. Try again."
       },
       "box": {
         "only": "Changing only: {name}",
@@ -3936,7 +3946,7 @@
         "back": "Back to the list",
         "madeFrom": "Made from",
         "viewers": "Who sees this",
-        "viewersAnswer": "Only you. Sharing one record with someone else isn't built yet."
+        "viewersAnswer": "Only you, unless you gave somebody a link or put it in what your team has in common."
       },
       "history": {
         "title": "Previous questions",
@@ -4002,6 +4012,15 @@
         "stopped": "Stopped.",
         "failed": "Something went wrong.",
         "offline": "No connection. Try again."
+      },
+      "remove": {
+        "delete": "Delete",
+        "sure": "Delete “{title}”?",
+        "forGood": "It goes for good and does not come back.",
+        "site": "Its pages, its versions and its public address go with it. They do not come back.",
+        "yes": "Yes, delete it",
+        "leave": "Leave it",
+        "failed": "It was not deleted. It is still here: try again."
       }
     },
     "images": {
@@ -4484,7 +4503,8 @@
         "on": "On",
         "off": "Off",
         "next": "next: {when}",
-        "onFile": "runs on every file you upload"
+        "onFile": "runs on every file you upload",
+        "running": "Executing"
       },
       "turnOn": "Switch on",
       "turnOff": "Pause",
@@ -4591,7 +4611,10 @@
       },
       "notConfigured": "Automations are not active yet. Nothing is charged.",
       "notify": {
-        "approval": "The automation “{name}” made something and is waiting for your approval."
+        "approval": "The automation “{name}” made something and is waiting for your approval.",
+        "failed": "It did not finish: {reason}.",
+        "weTell": "If it fails while you are away, we tell you.",
+        "where": "Where: Settings, Notifications"
       },
       "errors": {
         "empty": "Write a few more words about what should happen.",
@@ -4838,10 +4861,6 @@
         "conditionHint": "e.g. data contains ‘urgent’"
       },
       "export": "Export",
-      "notifications": "Notifications",
-      "emailAfterRun": "Email me after each run",
-      "emailOnFailure": "Email me only on failure",
-      "telegramNotify": "Send to Telegram",
       "showResponse": "Show Response",
       "canvas": {
         "addTag": "+ tag",
@@ -4919,8 +4938,12 @@
           "llm_chain": "AI prompt",
           "retrieval_qa": "Ask the AI",
           "summarization_chain": "AI summary"
-        }
-      }
+        },
+        "stepNow": "Step {n}",
+        "failedHere": "Failed",
+        "namePrompt": "A name for this box:"
+      },
+      "settings": "Settings"
     },
     "flows": {
       "name": "Projects",
@@ -10146,7 +10169,8 @@
       "nothing": "Nothing yet. Ask for something below, or add things from My Stuff.",
       "field": "Ask, or make something for this project…",
       "brandKit": "Brand Kit",
-      "priceFirst": "You see the price before anything runs"
+      "priceFirst": "You see the price before anything runs",
+      "brandColour": "The main colour is {colour}, our brand colour."
     }
   },
   "finance": {

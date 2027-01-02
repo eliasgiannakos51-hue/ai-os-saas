@@ -254,7 +254,8 @@ try {
     // ---- four from one description, in the chosen shape
     if (device.touch) await press(page.locator('[data-testid="tool-shell-back"]')).catch(() => null);
     await press(page.locator('[data-testid="image-aspect"]'));
-    await press(page.getByText(el.aspects.wide, { exact: true }));
+    // The landing under it has the same shapes as its own buttons.
+    await press(page.getByTestId("tool-shell-options").getByText(el.aspects.wide, { exact: true }));
     await say(page, press, "Βάρκα στο λιμάνι");
     await page.waitForTimeout(300);
     await confirmIfAsked(page, press);
@@ -360,6 +361,9 @@ try {
     let sent = 0;
     await page.route("**/api/images/**", (r) => { sent++; return r.continue(); });
     await page.goto(`${NOKEY}/dashboard/images`, { waitUntil: "networkidle" });
+    // Without it the page opens on the drawn designs, which need no provider; a photograph is asked for by its own press.
+    check("without the key it opens on what it can make", (await page.locator('[data-testid="image-not-configured"]').count()) === 0);
+    await press(page.locator('[data-testid="image-kind-landing"] button').filter({ hasText: el.design.photo }).first());
     check("without the provider's key the page says so", (await page.locator('[data-testid="image-not-configured"]').innerText()) === el.notConfigured);
     await say(page, press, "Βάρκα στο λιμάνι");
     await page.waitForTimeout(500);

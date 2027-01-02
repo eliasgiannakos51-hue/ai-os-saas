@@ -44,7 +44,7 @@ const REVIEW_TOOL: AiToolSpec = {
       concerns: {
         type: "array",
         items: { type: "string" },
-        description: "If isSafe is false: one short phrase per concern found. Empty array if isSafe is true.",
+        description: "If isSafe is false: one short phrase per concern found, in plain words and in the language the page itself is written in, because the page's owner reads it. Empty array if isSafe is true.",
       },
     },
     required: ["isSafe", "concerns"],

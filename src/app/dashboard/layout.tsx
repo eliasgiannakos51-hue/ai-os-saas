@@ -14,6 +14,8 @@ import { CommandPalette } from "@/components/dashboard/command-palette";
 import { CommandPaletteProvider } from "@/components/dashboard/command-palette-context";
 import { CreditsProvider } from "@/components/credits/credits-context";
 import { VoiceAvailabilityProvider } from "@/components/voice/voice-availability";
+import { speechConfigured, transcriptionConfigured } from "@/lib/voice/voice-providers";
+import { voiceMinutesForPlan } from "@/lib/voice/voice-pricing";
 import { TopNav } from "@/components/dashboard/top-nav";
 import { acceptPendingTeamInvite } from "@/lib/team/accept-pending-invite";
 import { getOrInitCredits, resolveEffectivePlan, packCreditPriceEurFromRow } from "@/lib/billing/credits";
@@ -182,7 +184,7 @@ export default async function DashboardLayout({
                 fetch per button would be a fetch per button. Mounted
                 inside CreditsProvider because the voice controls show a
                 price and refresh the balance after spending it. */}
-            <VoiceAvailabilityProvider>
+            <VoiceAvailabilityProvider first={{ transcribe: transcriptionConfigured(), speak: speechConfigured(), minutes: voiceMinutesForPlan(plan.slug) }}>
             {/* The editor layout's switch, read above, for every tool shell
                 below (components/shell/editor-shell-context.tsx). */}
             <EditorShellProvider on={editorShell}>

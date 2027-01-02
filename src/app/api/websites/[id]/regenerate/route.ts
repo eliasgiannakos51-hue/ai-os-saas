@@ -118,7 +118,10 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
     // "Regenerate" can only ever win this update once.
     const { data: claimedRows, error: claimError } = await createAdminClient()
       .from("user_websites")
-      .update({ status: "pending", error_message: null })
+      // THE HOUR IS THE HOUR OF THIS PRESS. api/websites/status counts from created_at whether the work has died, so a site that was held
+      // yesterday was called failed on the first look, with «no credits were charged», while the worker went on and charged them
+      // (found 2027-01-02 by pressing the button on an old site). A held site was never delivered: its making begins again here.
+      .update({ status: "pending", error_message: null, created_at: new Date().toISOString() })
       .eq("id", websiteId)
       .eq("user_id", user.id)
       .eq("status", "flagged")

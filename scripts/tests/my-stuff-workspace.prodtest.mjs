@@ -16,20 +16,13 @@
  * Zero spent here, same as scripts/tests/document-writer.prodtest.mjs's
  * own stand-in.
  *
- * ADMIN_EMAILS (below) is what api/my-stuff/ask actually reads for its
- * bypass — isAdminEmail(), not TEST_ACCOUNT_EMAILS (that env var is read
- * by lib/flags/flags.ts and lib/memory/memory-window.ts, nothing in the
- * billing path). Setting it to MOCK_USER's own address makes `bypass`
- * true, which skips hasEnoughCredits/reserveCredits entirely — the same
- * ON-path document-writer.prodtest.mjs itself uses (its own `ON` server,
- * not its `CHARGED` one, which deliberately leaves ADMIN_EMAILS unset to
- * exercise the real reserve/settle round trip instead).
+ * The account is a customer's, on the largest plan; the hold on its credits is answered by the stand-in
+ * (scripts/lib/mock-supabase.mjs).
  *
- * Κομμάτι 5 (upload, below) needs BOTH of those: the admin account to
- * prove every file type is accepted, and a SECOND server with
- * ADMIN_EMAILS unset — the same ON/CHARGED idea, same reason — to prove
+ * Κομμάτι 5 (upload, below) needs two plans: the largest, to prove every
+ * file type is accepted, and the free one with a small ceiling, to prove
  * the real per-plan storage cap (lib/files/limits.ts) is actually
- * enforced, not just infinite for whoever happens to be testing it.
+ * enforced, not just large for whoever happens to be testing it.
  *
  * Run: node scripts/tests/my-stuff-workspace.prodtest.mjs
  *      SKIP_BUILD=1 node scripts/tests/my-stuff-workspace.prodtest.mjs
@@ -290,6 +283,7 @@ const model = http.createServer((req, res) => {
 });
 await new Promise((r) => model.listen(0, "127.0.0.1", r));
 
+MOCK_USER.user_metadata = { ...(MOCK_USER.user_metadata ?? {}), subscription_tier: "ultimate" };
 const supa = await startMockSupabase({
   port: 54415,
   tableRows: {
@@ -381,7 +375,10 @@ const base = {
   NEXT_PUBLIC_SUPABASE_URL: supa.url,
   NEXT_PUBLIC_SUPABASE_ANON_KEY: supa.anonKey,
   SUPABASE_SERVICE_ROLE_KEY: supa.serviceKey,
-  ADMIN_EMAILS: MOCK_USER.email,
+  // A CUSTOMER ON THE LARGEST PLAN, and not the owner (2027-01-02): the owner sees every new screen whatever its switch says
+  // (src/lib/flags/flags.ts), and this walk is about the one that everybody else has.
+  ADMIN_EMAILS: "",
+  TEST_ACCOUNT_EMAILS: MOCK_USER.email,
   ANTHROPIC_API_KEY: "placeholder-answered-locally",
   ANTHROPIC_BASE_URL: `http://127.0.0.1:${model.address().port}`,
 };
@@ -774,14 +771,12 @@ try {
     await context.close();
   }
 
-  console.log("\n== a SECOND, non-admin server: the real per-plan storage cap ==");
-  // The same reason document-writer.prodtest.mjs runs an ON server and a
-  // CHARGED one: ADMIN_EMAILS above makes this account's caps infinite,
-  // so the only way to see the REAL number lib/files/limits.ts computes
-  // for an actual plan — and a REAL refusal for crossing it — is an
-  // account this env does not bypass. Free has no subscription_tier in
-  // user_metadata, so resolvePlanSlug (lib/billing/plan-resolution.ts)
-  // resolves it to "free" with no seeding needed.
+  console.log("\n== the same account on the free plan: the real per-plan storage cap ==");
+  MOCK_USER.user_metadata = { ...(MOCK_USER.user_metadata ?? {}), subscription_tier: undefined };
+  // The largest plan's ceiling is far above what a walk can upload, so the
+  // REAL number lib/files/limits.ts computes — and a REAL refusal for
+  // crossing it — is asked of the free plan: an account with no
+  // subscription_tier in user_metadata (lib/billing/plan-resolution.ts).
   //
   // FILE_STORAGE_MB_FREE overrides ONLY the free-plan ceiling (lib/
   // files/limits.ts's own env escape hatch, STORAGE_LIMIT_ENV_VARS) to
@@ -792,17 +787,17 @@ try {
   {
     const FREE_CAP_BYTES = 1 * 1024 * 1024;
     const { formatBytes } = await loadTs("src/lib/format-bytes.ts");
-    const APP2 = await start({ ...base, ADMIN_EMAILS: "", FILE_STORAGE_MB_FREE: "1" });
+    const APP2 = await start({ ...base, FILE_STORAGE_MB_FREE: "1" });
     const { context, page } = await open(APP2, { viewport: { width: 1440, height: 900 }, touch: false });
     await page.goto(`${APP2}/dashboard/my-stuff`, { waitUntil: "load" });
     await page.locator('[data-testid="my-stuff-list-item"]').first().waitFor({ timeout: 15_000 });
 
     // THE SAME ACCOUNT, THE SAME STORAGE — this server reads the SAME
-    // mock Supabase as the admin one above, so the one real file already
+    // mock Supabase as the one above, so the one real file already
     // uploaded there (2048 bytes) is this account's own real usage too.
     const usageBefore = await page.locator('[data-testid="my-stuff-upload-usage"]').innerText();
     check(
-      `the real 1MB free-plan cap is shown, not hidden by admin bypass ("${usageBefore}")`,
+      `the real 1MB free-plan cap is shown, not the larger plan's ("${usageBefore}")`,
       containsUi(usageBefore, await uiFormat(page, "dashboard.files.storage", { used: formatBytes(2048), cap: formatBytes(FREE_CAP_BYTES) }))
     );
 

@@ -14,6 +14,7 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { stripComments } from "../check-mutation-markers.mjs";
 import { loadTs } from "./load-ts.mjs";
+import { CLOSED_UNLESS_SAID, withTheRestClosed } from "../lib/mock-supabase.mjs";
 
 let pass = 0;
 const failures = [];
@@ -93,6 +94,17 @@ function walk(d, out = []) {
 const readers = walk("src").filter((f) => !f.startsWith(join("src", "lib", "flags")) && !f.includes("system-health"));
 const unread = Object.keys(flags.FLAGS).filter((k) => !readers.some((f) => stripComments(readFileSync(f, "utf8")).includes(`isFeatureOn("${k}"`)));
 check(`every declared switch is read with isFeatureOn somewhere (${Object.keys(flags.FLAGS).length})`, unread.length === 0, unread.join(", "));
+
+console.log("\n== the walks have what a customer has ==");
+// A switch that is added closes itself in the stand-in database, or every older walk, which signs in as the test account, meets
+// the new screen in the place of its own (scripts/lib/mock-supabase.mjs withTheRestClosed). These are the ones from before that
+// rule: walks were written that need them open, and say nothing of it. NOTHING IS ADDED HERE.
+const BEFORE_THE_RULE = new Set("translate video-tool audio-tool agent-teams data-clean translate-tool apps-tool avatars-tool whiteboard-tool dashboards-tool cine-edit assistant-tool memory-import learn-tool contracts-tool apps-public editing-tool films-tool 3d-tool public-home billing-retries sheets-tool skills-tool telegram-bot background-work iowork-tool export-all finance-sales meeting-goal posts-images slides-charts chat-work-area chat-attachments chat-charts deferred-deletion help-tool-articles agents-automations-pro automation-templates automation-time-saved discord-bot admin-dashboard business-contact-memory voice-live ionexa-payments automation-advanced-nodes automation-canvas-cards automation-real-logic automation-run-outputs automation-groups-subflows user-notes cinematic-sites".split(" "));
+const open = Object.keys(flags.FLAGS).filter((k) => !CLOSED_UNLESS_SAID.includes(k) && !BEFORE_THE_RULE.has(k));
+check("every switch since is closed in the stand-in unless a walk says otherwise", open.length === 0, `add to CLOSED_UNLESS_SAID in scripts/lib/mock-supabase.mjs: ${open.join(", ")}`);
+const gone = [...CLOSED_UNLESS_SAID, ...BEFORE_THE_RULE].filter((k) => !Object.hasOwn(flags.FLAGS, k));
+check("and none of them is a switch that is no longer there", gone.length === 0, gone.join(", "));
+check("a walk that names one has it as it says, and the rest closed", JSON.stringify(withTheRestClosed([{ key: "chat-stage", audience: "staff" }]).filter((r) => ["chat-stage", "image-stage"].includes(r.key))) === JSON.stringify([{ key: "chat-stage", audience: "staff" }, { key: "image-stage", audience: "off" }]));
 
 console.log(failures.length === 0 ? `\nALL PASS: ${pass} passed, 0 failed` : `\n${failures.length} FAILED, ${pass} passed`);
 process.exit(failures.length === 0 ? 0 : 1);

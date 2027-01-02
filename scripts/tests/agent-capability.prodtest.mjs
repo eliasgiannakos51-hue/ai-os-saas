@@ -24,6 +24,7 @@ import http from "node:http";
 import { label, labelPattern } from "./lib/label.mjs";
 import { uiRe } from "./lib/ui-text.mjs";
 import { spawn } from "node:child_process";
+import { askForAgent } from "./lib/ask-agent.mjs";
 
 let pass = 0,
   fail = 0;
@@ -266,7 +267,7 @@ function newContext(locale, viewport = { width: 1280, height: 900 }) {
 
 const URL_AGENTS = `http://127.0.0.1:${PORT}/dashboard/agents`;
 
-/** Opens the create panel and submits `text`, returning the page. */
+/** The page with something asked for on it, and nothing spent. */
 async function openCreate(page) {
   // Each scenario starts from a clean slate. Left set, the previous
   // scenario's "running" job makes the page resume that build on mount
@@ -274,18 +275,15 @@ async function openCreate(page) {
   // state this test has no business inheriting.
   TABLE_ROWS.ai_jobs = [];
   await page.goto(URL_AGENTS, { waitUntil: "networkidle" });
-  if (!(await page.locator("#agent-request").isVisible())) {
-    // Both locales this test drives. Matched on the real translated
-    // labels rather than a test id: a button the user cannot find by its
-    // name is a button they cannot find.
-    await page.getByRole("button", { name: labelPattern("dashboard.agents.newAgent") }).click();
-  }
-  await page.locator("#agent-request").waitFor({ state: "visible", timeout: 10000 });
+  // What an agent can and cannot do is said under what was asked for, beside the button that spends: nothing is asked of a model before it.
+  await askForAgent(page, ASKED);
 }
 
+const ASKED = "Something for my shop";
 async function submit(page, text) {
-  await page.locator("#agent-request").fill(text);
-  // The button is "Design your agent" while the box is empty and "Build new · N credits" once something is typed — one stable test id for both.
+  await askForAgent(page, text);
+  // What was asked before is not what is designed: the button waits for the new sentence.
+  await page.locator('[data-role="user"]').filter({ hasText: text.slice(0, 40) }).last().waitFor({ state: "visible", timeout: 10_000 });
   await page.getByTestId("agent-design").click();
 }
 
@@ -306,7 +304,7 @@ function watch(page) {
 
 try {
   // -------------------------------------------------------------------
-  console.log("\n== 1. the user SEES what an agent can and cannot do, before describing one ==");
+  console.log("\n== 1. the user SEES what an agent can and cannot do, before anything is spent ==");
   // -------------------------------------------------------------------
   const ctxEn = await newContext("en");
   const page = await ctxEn.newPage();

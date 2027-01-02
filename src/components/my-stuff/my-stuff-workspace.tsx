@@ -353,7 +353,7 @@ export function MyStuffWorkspace({
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </button>
           )}
-          <MyStuffDetails item={selected} />
+          <MyStuffDetails item={selected} onDeleted={() => { setItems((all) => all.filter((i) => i.key !== selected?.key)); setSelected(null); setRefreshTick((n) => n + 1); }} />
         </div>
 
         {historyOpen && (

@@ -192,6 +192,13 @@ async function open(origin, device, locale = "el") {
 }
 
 const DESCRIPTION = "εφαρμογή κρατήσεων για κομμωτήριο";
+/** The app opens on its preview since 2026-10-29; the four boxes are one tab away. On a phone the app stands behind its own tab first. */
+const openPlan = async (page, press) => {
+  const tab = page.locator('[data-testid="app-tab"][data-tab="plan"]').filter({ visible: true }).first();
+  await tab.waitFor({ timeout: 60_000 }).catch(async () => { throw new Error(`no app on the page: ${(await page.locator("main").innerText()).slice(-700)}`); });
+  await press(tab);
+  await page.locator('[data-testid="app-plan"]').waitFor({ timeout: 10_000 });
+};
 const boxTexts = (page) => page.locator('[data-testid="app-box"]').allInnerTexts();
 
 try {
@@ -234,7 +241,7 @@ try {
     const askedBefore = modelAsked.length;
     await page.locator("textarea").first().fill(DESCRIPTION);
     await press(page.locator('button[type="submit"]'));
-    await page.locator('[data-testid="app-plan"]').waitFor({ timeout: 60_000 });
+    await openPlan(page, press);
     const boxes = await boxTexts(page);
     check("four boxes, no more and no fewer", boxes.length === 4);
     check("the data box names the collections the plan has", boxes[0].includes("Ραντεβού") && boxes[0].includes("Υπηρεσίες"));
@@ -258,7 +265,7 @@ try {
     await page.locator('[data-testid="tool-shell-empty"]').waitFor({ timeout: 15_000 });
     await page.locator("textarea").first().fill(DESCRIPTION);
     await press(page.locator('button[type="submit"]'));
-    await page.locator('[data-testid="app-plan"]').waitFor({ timeout: 60_000 });
+    await openPlan(page, press);
     const before = await boxTexts(page);
 
     await press(page.locator('[data-testid="app-box"][data-box="notifications"]'));
@@ -288,7 +295,7 @@ try {
     await page.locator('[data-testid="tool-shell-empty"]').waitFor({ timeout: 15_000 });
     await page.locator("textarea").first().fill(DESCRIPTION);
     await press(page.locator('button[type="submit"]'));
-    await page.locator('[data-testid="app-plan"]').waitFor({ timeout: 60_000 });
+    await openPlan(page, press);
     const asked = modelAsked.length;
     const held = reserved.length;
     await press(page.locator('[data-testid="app-approve"]'));

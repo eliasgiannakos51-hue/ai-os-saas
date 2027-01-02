@@ -215,16 +215,14 @@ try {
     await page.goto(`${ON}/dashboard/website-builder`, { waitUntil: "networkidle" });
     check("the Site is in the shell", (await page.locator('[data-testid="tool-shell"]').count()) === 1);
     const options = await page.locator('[data-testid="tool-shell-options"] > *').count();
-    // DESIGN AND PAGES ONLY (2, not 4): «what was made before» and «new
-    // site» moved into the [◧] history column's own top-bar buttons
-    // (Batch 1, 2026-10-21) and are no longer options under the field.
-    check(`...with two options, the pages among them (${options})`, options === 2 && (await page.locator('[data-testid="site-page-count"]').count()) === 1);
+    // ONE OPTION UNDER THE FIELD, the design; how many pages is asked on the landing beside it (2026-12-12), and what was made
+    // before and «new site» are in the [◧] history column.
+    check(`...with the design under the field, and the pages on the landing (${options})`, options === 1 && (await page.locator('[data-testid="site-design"]:visible').count()) === 1 && (await page.locator('[data-testid="site-page-count-choice"]:visible').count()) >= 4);
 
     // ---- five pages, with one press
-    await press(page.locator('[data-testid="site-page-count"]'));
     const fiveChoice = page.locator('[data-testid="site-page-count-choice"]').filter({ hasText: "5" });
     await press(fiveChoice);
-    check("five pages chosen, and the option says so", (await page.locator('[data-testid="site-page-count"]').innerText()).includes("5"));
+    check("five pages chosen, and the choice says so", (await fiveChoice.getAttribute("aria-pressed")) === "true" && (await page.locator('[data-testid="site-page-count-choice"][aria-pressed="true"]').count()) === 1);
     const field = page.locator("main textarea");
     await field.fill("Site για την ταβέρνα και τα δωμάτια Αύρα στη Νάξο.");
     await field.press("Enter");

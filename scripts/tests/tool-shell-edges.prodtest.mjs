@@ -432,7 +432,15 @@ try {
       async function press(locator) {
         await locator.scrollIntoViewIfNeeded();
         if (!cdp) return locator.click();
-        const box = await locator.boundingBox();
+        // A finger lands where the thing IS: wait out a slide (the history column takes 200ms to come in) before taking its place from the page.
+        let box = await locator.boundingBox();
+        for (let i = 0; i < 20; i++) {
+          await page.waitForTimeout(60);
+          const next = await locator.boundingBox();
+          const still = next && box && Math.abs(next.x - box.x) < 0.5 && Math.abs(next.y - box.y) < 0.5;
+          box = next;
+          if (still) break;
+        }
         const x = box.x + box.width / 2, y = box.y + box.height / 2;
         await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y }] });
         await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
@@ -490,6 +498,7 @@ try {
         await row.waitFor({ state: "visible", timeout: 10000 });
         await press(row);
         await page.waitForTimeout(500);
+        if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/stored-file-${run.replace(/\W+/g, "-")}.png` });
         await backToField();
       }
       function inLanguage(label, text) {
@@ -553,8 +562,10 @@ try {
       check(`${run}: analyze — a question with no file says to give it a file`, noFileSaid === M.dashboard.toolShell.analyze.needFile || noFileSaid === M.dashboard.files.selectFirst, String(noFileSaid));
       await page.goto(`${TEST}/dashboard/files`, { waitUntil: "networkidle" });
       if (!device.touch) {
-        check(`${run}: files — with no file, the files beside the conversation say there are none`,
-          (await page.locator('[data-testid="tool-shell-work"]').innerText().catch(() => "")).includes(M.dashboard.files.empty));
+        const text = await page.locator("main").innerText().catch(() => "");
+        // Files is Analyze since 2026-10-22, and an account with nothing opens on what it is for (components/analyze/analyze-shell.tsx `empty`), not on an empty list beside an empty conversation.
+        check(`${run}: files — with no file, the page says what it is for, with three things to ask`,
+          [M.dataAnalysis.empty.heading, ...Object.values(M.dataAnalysis.empty.examples)].every((words) => text.includes(words)), text.slice(0, 300));
       }
       await say(locale === "el" ? "Τι λέει για την ακύρωση;" : "What does it say about cancelling?");
       // A phone opens the merged shell on nothing, so it is Analyze's "give it a file".

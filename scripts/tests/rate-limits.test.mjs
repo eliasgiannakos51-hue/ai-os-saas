@@ -302,6 +302,7 @@ console.log("== 6. which routes can reach a provider call, and what bounds them 
     [path.join("templates", "offer"), "bounded by checkRateLimit, thirty in an hour for an account, and by what it reads: one automation or one helper that already ran five times, once"],
     [path.join("agents", "[id]", "run"), "checkRateLimit + the agent runner's own checkAiCallAllowed in lib/agents/execute-agent.ts"],
     [path.join("import", "csv", "apply"), "checkRateLimit on the route"],
+    [path.join("import", "file"), "checkRateLimit on the route; no model is asked (lib/import/map-columns.ts holds the question of import/csv/analyse)"],
     [path.join("websites", "[id]", "submit-form"), "public: two checkRateLimit scopes, per-IP and per-website"],
     [path.join("iowork", "device", "make"), "device token + checkRateLimit (iowork_device_make, 100/hour per command) + checkDailyPlatformCap; reserved and settled per file on the device's account"],
     [path.join("iowork", "device", "research"), "device token + checkRateLimit (iowork_device_research, 200/hour per command) + checkDailyPlatformCap; reserved and settled per step on the device's account"],

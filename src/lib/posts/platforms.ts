@@ -134,7 +134,12 @@ export type Post = {
   approvedAt?: string;
   /** The reminder that rings at its hour (assistant_tasks). */
   reminderId?: string;
+  /** Which of its versions this is, and the others (lib/posts/versions.ts). */
+  letter?: PostVersion["letter"];
+  versions?: PostVersion[];
 };
+/** The same post said another way. */
+export type PostVersion = { letter: "A" | "B" | "C"; text: string; hashtags: string[] };
 
 export type PostSet = {
   version: 1;
@@ -226,6 +231,18 @@ export function parsePostsToolInput(
   return { ok: true, set: { version: 1, locale: context.locale, posts }, imageQuery: query || null };
 }
 
+/** The other versions of a stored post, each through the post's own clamps and each letter once; nothing where there are none. */
+function storedVersions(row: Record<string, unknown>, platform: PostPlatform): Pick<Post, "letter" | "versions"> {
+  const letter = (v: unknown): v is PostVersion["letter"] => v === "A" || v === "B" || v === "C", own = letter(row.letter) ? row.letter : "A", seen = new Set<string>([own]);
+  const versions = (Array.isArray(row.versions) ? row.versions.slice(0, 2) : []).flatMap((one): PostVersion[] => {
+    const v = (one ?? {}) as Record<string, unknown>, read = parsePostsToolInput({ posts: [{ ...v, platform }] }, { platforms: [platform], locale: "en" }), post = read.ok ? read.set.posts[0] : undefined;
+    if (!post || !letter(v.letter) || seen.has(v.letter)) return [];
+    seen.add(v.letter);
+    return [{ letter: v.letter, text: post.text, hashtags: post.hashtags }];
+  });
+  return versions.length > 0 ? { letter: own, versions } : {};
+}
+
 /**
  * A stored set, read back from the database, through the same clamps.
  */
@@ -244,7 +261,7 @@ export function parseStoredPostSet(raw: unknown): PostSet | null {
     const row = (input.posts as unknown[]).find((p) => (p as { platform?: unknown } | null)?.platform === post.platform) as Record<string, unknown>;
     const at = iso(row.at);
     const approvedAt = iso(row.approvedAt);
-    return { ...post, ...(at ? { at } : {}), ...(at && approvedAt ? { approvedAt } : {}), ...(typeof row.reminderId === "string" && /^[0-9a-f-]{36}$/i.test(row.reminderId) ? { reminderId: row.reminderId } : {}) };
+    return { ...post, ...(at ? { at } : {}), ...(at && approvedAt ? { approvedAt } : {}), ...(typeof row.reminderId === "string" && /^[0-9a-f-]{36}$/i.test(row.reminderId) ? { reminderId: row.reminderId } : {}), ...storedVersions(row, post.platform) };
   });
   // The picture as stored, checked again: a row is not a type.
   const image = parsePostImage(input.image);

@@ -22,7 +22,14 @@ export async function runWith(file, around) {
   return import(`data:text/javascript;base64,${Buffer.from(own).toString("base64")}`);
 }
 
-/** A table that remembers, for the few words of PostgREST that one module says: select, insert, upsert, update, delete, eq, neq, gt, gte, lt, is, not, order, limit, maybeSingle, single. `before`: what a trigger of the real table does to a row that is updated. */
+/** What PostgREST says in `or`: column.op.value, apart by commas, with and(…) inside it. */
+function either(said) {
+  const parts = said.match(/and\([^)]*\)|[^,]+/g) ?? [], one = (p) => { const [, k, op, v] = /^([a-z_]+)\.(is|eq|neq|gt|gte|lt|lte)\.(.*)$/.exec(p); return (r) => { const x = r[k] ?? null, s = String(x); return op === "is" ? x === null : x !== null && { eq: s === v, neq: s !== v, gt: s > v, gte: s >= v, lt: s < v, lte: s <= v }[op]; }; };
+  const tests = parts.map((p) => (p.startsWith("and(") ? ((all) => (r) => all.every((t) => t(r)))(p.slice(4, -1).split(",").map(one)) : one(p)));
+  return (r) => tests.some((t) => t(r));
+}
+
+/** A table that remembers, for the few words of PostgREST that one module says: select, insert, upsert, update, delete, eq, neq, gt, gte, lt, lte, in, or, is, not, order, limit, maybeSingle, single. `before`: what a trigger of the real table does to a row that is updated. */
 export function smallTables(store, before = {}) {
   const from = (table) => {
     const rows = (store[table] ??= []), tests = [];
@@ -44,6 +51,9 @@ export function smallTables(store, before = {}) {
       gte: (k, v) => (tests.push((r) => String(r[k]) >= String(v)), q),
       gt: (k, v) => (tests.push((r) => String(r[k]) > String(v)), q),
       lt: (k, v) => (tests.push((r) => String(r[k]) < String(v)), q),
+      lte: (k, v) => (tests.push((r) => String(r[k]) <= String(v)), q),
+      in: (k, all) => (tests.push((r) => all.includes(r[k])), q),
+      or: (said) => (tests.push(either(said)), q),
       not: (k, op, v) => (tests.push((r) => op === "is" && (r[k] ?? null) !== v), q),
       order: (by, o) => ((sort = { by, up: o?.ascending !== false }), q),
       insert: (v) => ((made = [v].flat()), q),

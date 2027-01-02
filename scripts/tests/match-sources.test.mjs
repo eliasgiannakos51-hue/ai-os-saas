@@ -344,6 +344,12 @@ console.log("\n== 5. no matcher was added without an entry above ==");
     // forty-four requests in two languages (personal-check.test.mjs, docs/PERSONAL-DATA-CHECK.md); and which older memory a new one may replace is a rule that only
     // chooses what a model is asked about (memory-care.test.mjs).
     "src/lib/ready/key.ts",
+    // WHAT WAS SAID IN A MEETING, AND THE HEADER OF A STATEMENT (2027-01-02). A search inside the meetings goes through the matcher every search uses
+    // (meeting-outcome.test.mjs); two decisions that are the same but for an accent are one; and a header of a bank's or a broker's file is looked up
+    // in a list of names folded the same way, on files made as those programs write them (import-file.test.mjs), with the person's yes before a row is written.
+    "src/lib/meetings/inside.ts",
+    "src/lib/meetings/outcome.ts",
+    "src/lib/import/file-read.ts",
     "src/lib/ready/personal.ts",
     "src/lib/memory/care.ts",
     "src/lib/mcp/chat-app.ts",

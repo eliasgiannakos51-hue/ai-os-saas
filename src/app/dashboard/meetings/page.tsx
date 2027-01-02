@@ -20,6 +20,7 @@ import { effectiveCreditPriceEurForAccount } from "@/lib/billing/credit-formula"
 import { resolveMarginFor } from "@/lib/billing/margin-policy";
 import { estimateForAction } from "@/lib/billing/estimate";
 import { CHARS_PER_SPOKEN_MINUTE, meetingLimits } from "@/lib/meetings/meeting-limits";
+import { readOutcome } from "@/lib/meetings/outcome";
 import { MeetingStage, type StageMeeting } from "@/components/meetings/meeting-stage";
 import { MeetingsWorkspace, type MeetingRow } from "@/components/meetings/meetings-workspace";
 import { readLines, readNames } from "@/lib/meetings/stage";
@@ -163,11 +164,16 @@ export default async function MeetingsPage(props: { searchParams: Promise<{ reco
   // THE APPROVED SCREEN (docs/design/approved/03-Meetings.png) for whoever "meeting-stage"
   // is open to, once 20270104000000_meeting_lines.sql has run.
   if (stage && !stage.error) {
-    const more = new Map(((stage.data ?? []) as { id: string; lines: unknown; speakers: unknown; told: unknown }[]).map((m) => [m.id, m]));
-    const rows = ((data ?? []) as MeetingRow[]).map((m): StageMeeting => ({ ...m, lines: readLines(more.get(m.id)?.lines), speakers: readNames(more.get(m.id)?.speakers), told: more.get(m.id)?.told === true }));
+    const asked = readRequestedId((await props.searchParams).record), outcomes = await isFeatureOn("meeting-outcome", user);
+    // A MEETING OLDER THAN THE THIRTY IN THE LIST, opened from a search or from My Stuff: read by itself, as its owner.
+    const list = (data ?? []) as MeetingRow[], far = asked && !list.some((m) => m.id === asked) ? (await supabase.from("meetings").select("id, title, language, transcript, summary, proposed_actions, duration_seconds, credits_charged, analysis_error, analysed_at, created_at, lines, speakers, told").eq("id", asked).eq("user_id", user.id).maybeSingle()).data : null;
+    // What they decided, by itself: its column may not be there yet.
+    const decided = new Map(outcomes ? (((await supabase.from("meetings").select("id, outcome").in("id", [...list.map((m) => m.id), ...(far ? [far.id] : [])])).data ?? []) as { id: string; outcome: unknown }[]).map((m) => [m.id, readOutcome(m.outcome)]) : []);
+    const more = new Map(([...(stage.data ?? []), ...(far ? [far] : [])] as { id: string; lines: unknown; speakers: unknown; told: unknown }[]).map((m) => [m.id, m]));
+    const rows = [...list, ...(far ? [far as MeetingRow] : [])].map((m): StageMeeting => ({ ...m, outcome: decided.get(m.id) ?? null, lines: readLines(more.get(m.id)?.lines), speakers: readNames(more.get(m.id)?.speakers), told: more.get(m.id)?.told === true }));
     return (
       <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
-        <MeetingStage limits={meetingLimits()} price={price} meetings={rows} keptActions={actions ?? []} questions={questions ?? []} projects={goals?.projects ?? null} contact={(await isFeatureOn("meeting-contact", user)) && (await isFeatureOn("finance-sales", user))} openId={readRequestedId((await props.searchParams).record)} />
+        <MeetingStage limits={meetingLimits()} price={price} meetings={rows} keptActions={actions ?? []} questions={questions ?? []} projects={goals?.projects ?? null} contact={(await isFeatureOn("meeting-contact", user)) && (await isFeatureOn("finance-sales", user))} outcomes={outcomes} openId={asked} />
       </div>
     );
   }

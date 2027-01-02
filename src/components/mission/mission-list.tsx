@@ -33,6 +33,7 @@ export function MissionList({
   favoritedIds = [],
   energyLevel = null,
   withDates = false,
+  withMeasure = false,
 }: {
   missions: Mission[];
   // Keyed by mission id — see dashboard/mission/page.tsx, passed straight
@@ -46,6 +47,8 @@ export function MissionList({
   energyLevel?: number | null;
   /** The switch "goal-dates". */
   withDates?: boolean;
+  /** A number for each goal (the switch "goal-measure"). */
+  withMeasure?: boolean;
 }) {
   const t = useTranslations("dashboard.mission");
   const tModule = useTranslations("module");
@@ -134,6 +137,7 @@ export function MissionList({
             initialTab={selected?.tab ?? "steps"}
             energyLevel={energyLevel}
             withDates={withDates}
+            withMeasure={withMeasure}
             onClose={() => setSelected(null)}
           />
         </div>

@@ -408,7 +408,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     pages: ["posts"],
     // "posts/[id]" is the plan by hand (words, hours, approval): free. Its
     // edit asks the model for one post and charges, on the plan that writes them.
-    routes: ["posts/generate", "posts/[id]", "posts/[id]/edit", "posts/[id]/image"],
+    routes: ["posts/generate", "posts/[id]", "posts/[id]/edit", "posts/[id]/image", "posts/month", "posts/[id]/versions"],
     charges: true,
     enforcedIn: "src/app/api/posts/generate/route.ts",
     enforcedSymbol: 'accountHasCapability(await resolveEffectivePlanSlug(user), "posts"',
@@ -440,6 +440,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       // document of the person's own. No model, no charge.
       "meetings/[id]/actions/[actionId]",
       "meetings/[id]/document",
+      "meetings/search",
       "cron/meeting-action-reminders",
       // Κομμάτι 6, a question about one meeting: settles under the same
       // feature the meeting's own analysis does (lib/billing/margin-policy.ts).
@@ -577,6 +578,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       "import/csv/analyse",
       "import/csv/apply",
       "import/paste",
+      "import/file",
       "search",
       "entity-links/suggest",
     ],
@@ -748,6 +750,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       "achievements/check",
       "trading/rules",
       "trading/guardian",
+      "trading/[id]",
       "templates/apply",
       "sample-data",
       "nav/track",
@@ -758,6 +761,8 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       "finance/quick",
       "finance/month",
       "finance/month/export",
+      "finance/ahead",
+      "sales/[id]",
       "sales/[id]/stage",
       "sales/[id]/message",
       "cron/lead-reminders",
@@ -924,6 +929,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
       "goals/today",
       "goals/plan",
       "goals/month",
+      "goals/measure",
       "mission/plan",
       "mission/review",
       "mission/schedule-step",
@@ -1628,7 +1634,7 @@ export const FEATURE_CATALOG: FeatureEntry[] = [
     minPlan: "free",
     pages: [],
     sidebar: [],
-    routes: ["morning", "evening", "cron/morning"],
+    routes: ["morning", "evening", "week", "cron/morning"],
     charges: false,
     notSold: "Not sold and not reachable: the setting is not drawn and the address answers 404 for anyone the switch 'morning' is not open to, which starts with the owner and the test account.",
     enforcedIn: "src/app/api/morning/route.ts",

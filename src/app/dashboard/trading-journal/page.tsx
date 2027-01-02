@@ -8,6 +8,8 @@ import { createClient } from "@/lib/supabase/server";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { TradingDisclaimer } from "@/components/trading/trading-disclaimer";
 import { BacktestCard } from "@/components/trading/backtest-card";
+import { TradeLog } from "@/components/trading/trade-log";
+import { toLog } from "@/lib/trading/habits";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { JournalStats } from "@/components/trading/journal-stats";
 import { RuleEditor } from "@/components/trading/rule-editor";
@@ -61,6 +63,9 @@ export default async function TradingJournalPage(
 
   const accountId = searchParams.account ?? null;
   const { trades, rules } = await loadJournal(supabase, { accountId });
+
+  // THE LOG (lib/trading/habits.ts), behind "trade-log": the rows as they are, for what a trade is not sure of the numbers above fill in and this does not.
+  const log = trades.length > 0 && (await isFeatureOn("trade-log", user)) ? (((await supabase.from("trades").select("*").eq("user_id", user.id).order("exited_at", { ascending: true, nullsFirst: false }).order("created_at", { ascending: true }).limit(2000)).data ?? []) as Record<string, unknown>[]) : null;
 
   // THE ACCOUNT FILTER IS GONE, and it never worked. Nothing in this
   // application writes to trading_accounts, so the list was always empty:
@@ -128,6 +133,7 @@ export default async function TradingJournalPage(
           )}
         </div>
       )}
+      {log && <TradeLog trades={log.map(toLog)} pictures={log.length > 0 && "picture_file" in log[0]!} currency={currency} />}
       {(await isFeatureOn("backtest", user)) && <BacktestCard />}
     </div>
   );

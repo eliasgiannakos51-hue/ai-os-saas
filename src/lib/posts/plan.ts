@@ -13,9 +13,10 @@
  */
 import { PLATFORMS, POST_PLATFORMS, cutToLength, normaliseHashtag, postClipboardText, type Post, type PostPlatform, type PostSet } from "./platforms";
 import { POST_IMAGE_SIZES } from "./post-images";
+import { choose } from "./versions";
 
 /** The hour a new set offers each network, by the person's own clock: spread over the next day, never all at once. The person changes any of them. */
-const OFFERED: Record<PostPlatform, [hour: number, minute: number]> = { linkedin: [9, 0], x: [12, 30], facebook: [18, 0], instagram: [19, 0], threads: [20, 30] };
+export const OFFERED: Record<PostPlatform, [hour: number, minute: number]> = { linkedin: [9, 0], x: [12, 30], facebook: [18, 0], instagram: [19, 0], threads: [20, 30] };
 
 /** A time for every post that has none: tomorrow, at the hour above. */
 export function withOfferedTimes(posts: readonly Post[], now: Date): Post[] {
@@ -67,6 +68,7 @@ export function acceptPosts(stored: PostSet, raw: unknown, approve: readonly Pos
       const p = sent.get(before.platform);
       let next: Post = { ...before };
       if (p) {
+        if (p.letter !== undefined) next = choose(next, p.letter);
         if (typeof p.typed === "string") {
           const words = readTyped(before.platform, p.typed);
           // A post with no words is not a post: the ones it had stay.

@@ -71,6 +71,7 @@ const PART_OF_ANOTHER = {
   website_form_submissions: "what a visitor sent through a published site, not something made here",
   data_analysis_questions: "a question asked of an analysis, shown with it",
   data_analysis_charts: "a chart of an analysis, shown with it",
+  post_plans: "a month of posts to come, on the Posts screen: each that is written is a set of posts of its own",
   work_versions: "an earlier version of a document, a deck, a set of posts or a report, reached from it",
   file_collections: "a folder of files, not a file",
   file_collection_items: "a file's place in a folder",

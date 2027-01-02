@@ -413,8 +413,8 @@ export function coerceEnum(raw: string, options: string[], synonyms: Record<stri
 /** The synonym tables, kept next to the enums they serve. */
 export const ENUM_SYNONYMS: Record<string, Record<string, string[]>> = {
   direction: {
-    long: ["buy", "b", "bought", "l", "call", "bull", "buy to open"],
-    short: ["sell", "s", "sold", "sh", "put", "bear", "sell to open"],
+    long: ["buy", "b", "bought", "l", "call", "bull", "buy to open", "αγορά", "αγορα"],
+    short: ["sell", "s", "sold", "sh", "put", "bear", "sell to open", "πώληση", "πωληση"],
   },
   result: {
     win: ["won", "w", "profit", "winner", "tp", "take profit", "+"],
@@ -422,8 +422,8 @@ export const ENUM_SYNONYMS: Record<string, Record<string, string[]>> = {
     breakeven: ["be", "break even", "break-even", "flat", "scratch"],
   },
   type: {
-    income: ["in", "credit", "cr", "sale", "sales", "revenue", "receipt", "deposit", "invoice", "paid in"],
-    expense: ["out", "debit", "dr", "purchase", "cost", "spend", "payment", "bill", "paid out"],
+    income: ["in", "credit", "cr", "sale", "sales", "revenue", "receipt", "deposit", "invoice", "paid in", "πίστωση", "πιστωση", "π", "έσοδο", "εσοδο", "+"],
+    expense: ["out", "debit", "dr", "purchase", "cost", "spend", "payment", "bill", "paid out", "χρέωση", "χρεωση", "χ", "έξοδο", "εξοδο", "-"],
   },
   sentiment: {
     positive: ["good", "happy", "pos", "promoter", "5", "4"],

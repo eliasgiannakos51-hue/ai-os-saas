@@ -119,6 +119,20 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       "receipt",
       // A link for the customer: the panel in four tools' bars (2027-01-01).
       "clientLink",
+      // A month of posts and the versions of one (2027-01-02).
+      "postsMonth",
+      // What a meeting decided and left open, and a word inside all of them (2027-01-02).
+      "meetingOutcome",
+      // Sales as a board (2027-01-02).
+      "salesBoard",
+      // The next three months, on Finances and on Predictions (2027-01-02).
+      "nextMonths",
+      // A file of a bank, a broker or a customer list, on Finances, Sales and Trading (2027-01-02).
+      "importFile",
+      // The log of the trading journal (2027-01-02).
+      "tradeLog",
+      // The number of a goal (2027-01-02).
+      "goalMeasure",
       // «Σήμερα» on top of Goals (2027-01-01).
       "goalsToday",
       "financeMonth",
@@ -135,6 +149,8 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       "chatApps",
       "readScan",
       "evening",
+      // «Η εβδομάδα σου» in Settings (2027-01-02).
+      "week",
       // A meeting tells the contact (2027-01-01).
       "meetingContact",
       // Helpers of one's own: their page, the Chat's column and the name beside a talk (2027-01-01).
@@ -256,7 +272,7 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
     // 80 -> 83 on 2027-01-01: My Stuff and Projects on their approved screens name a
     // filter, an order and a fact by its id (`filters.${b}`), each out of a fixed list.
     // 83 -> 84 on 2027-01-01: waiting-list.tsx says what a yes does by its kind (`yes.${item.kind}`).
-    unbounded: 84,
+    unbounded: 85,
   },
   {
     name: "onboarding",

@@ -29,8 +29,8 @@ export type Forecast =
 
 export type DatedValue = { date: string; value: number };
 
-const monthNo = (iso: string) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7)) - 1;
-const monthName = (n: number) => `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, "0")}`;
+export const monthNo = (iso: string) => Number(iso.slice(0, 4)) * 12 + Number(iso.slice(5, 7)) - 1;
+export const monthName = (n: number) => `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, "0")}`;
 const daysIn = (n: number) => new Date(Date.UTC(Math.floor(n / 12), (n % 12) + 1, 0)).getUTCDate();
 
 /** Eighty in a hundred, for a line through n months: Student's t at n − 2. */
@@ -62,7 +62,7 @@ export function wholeMonths(dates: readonly string[]): { from: number; to: numbe
 }
 
 /** One series, month by month: added up, or averaged. A month with no row is a zero when adding and unknown when averaging. */
-function byMonth(values: readonly DatedValue[], span: { from: number; to: number }, average: boolean): { month: number; value: number }[] {
+export function byMonth(values: readonly DatedValue[], span: { from: number; to: number }, average: boolean): { month: number; value: number }[] {
   const sums = new Map<number, { sum: number; n: number }>();
   for (const { date, value } of values) {
     const m = monthNo(date);

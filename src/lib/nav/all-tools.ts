@@ -262,7 +262,7 @@ export const HIDDEN_FROM_ALL_TOOLS: Readonly<Record<string, string>> = {
   "/dashboard/mission":
     "Goals is inside Projects (2026-10-23: \"οι στόχοι μέσα του\"); the Goals page and address are unchanged",
   "/dashboard/predictions":
-    "the name promises forecasts; today it finds patterns in the account's own rows, with the sample each rests on, and forecasts nothing",
+    "the name promises forecasts; it finds patterns in the account's own rows, with the sample each rests on, and behind the switch next-months it works out the next three months of Finances; it is not one of the squares of the final grid",
   "/dashboard/chat":
     "Ask me is a row of the sidebar itself (MASTER 14.1), so a square here would be a second door to the same room",
   "/dashboard/voice":

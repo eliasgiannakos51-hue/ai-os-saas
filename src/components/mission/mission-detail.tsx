@@ -24,6 +24,7 @@ import { MissionDeleteButton } from "@/components/mission/mission-delete-button"
 import { DownloadPdfButton } from "@/components/ui/download-pdf-button";
 import { EnergySuggestion } from "@/components/mission/energy-suggestion";
 import { GoalDates, StepDay } from "@/components/goals/goal-dates";
+import { GoalMeasure } from "@/components/goals/goal-measure";
 import { getErrorMessage } from "@/lib/get-error-message";
 import { useToast } from "@/components/toast/toast-context";
 import { createViaJob } from "@/lib/create-studio/create-via-job";
@@ -95,6 +96,7 @@ export function MissionDetail({
   initialTab = "steps",
   energyLevel = null,
   withDates = false,
+  withMeasure = false,
   onClose,
 }: {
   mission: Mission;
@@ -111,6 +113,8 @@ export function MissionDetail({
   energyLevel?: number | null;
   /** Days for the steps, and the plan changed with words (the switch "goal-dates"). */
   withDates?: boolean;
+  /** A number for the goal (the switch "goal-measure", lib/goals/measure.ts). */
+  withMeasure?: boolean;
   onClose: () => void;
 }) {
   const formatRelativeTime = useFormatRelativeTime();
@@ -526,6 +530,7 @@ export function MissionDetail({
             </div>
           )}
 
+          {withMeasure && <GoalMeasure goalId={mission.id} until={(mission.plan_steps?.steps ?? []).reduce<string | null>((last, s) => (s.due && (!last || s.due > last) ? s.due : last), null)} />}
           {withDates && <GoalDates mission={mission} />}
           <EnergySuggestion steps={steps} energyLevel={energyLevel} />
           {steps.length === 0 ? (

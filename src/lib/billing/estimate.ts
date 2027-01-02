@@ -544,6 +544,20 @@ export const ACTION_PROFILES = {
     baseOutputChars: 3500,
     outputCharsPerInputChar: 0.25,
   },
+  // A MONTH OF POSTS PLANNED, OR CHANGED WITH WORDS (api/posts/month, 2027-01-02): days in, a topic and a sentence for each out.
+  postsMonth: {
+    systemPromptTokens: 600,
+    auxiliaryCalls: [],
+    baseOutputChars: 5200,
+    outputCharsPerInputChar: 0,
+  },
+  // TWO OTHER VERSIONS OF ONE POST (api/posts/[id]/versions, 2027-01-02).
+  postVersions: {
+    systemPromptTokens: 250,
+    auxiliaryCalls: [],
+    baseOutputChars: 2000,
+    outputCharsPerInputChar: 0,
+  },
   // A GOAL'S PLAN CHANGED WITH ONE SENTENCE (api/goals/plan, 2027-01-01): the steps in, a short list of changes out.
   goalChange: {
     systemPromptTokens: 700,

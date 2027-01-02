@@ -262,7 +262,7 @@ for (const [label, routeFile, clientFile] of PAIRS) {
   // The status poll returns `{ ok, record: withClientTimeline(...), usage }`
   // since the website timeline (lib/websites/website-timeline.ts), so the
   // shorthand is matched as the object's last property, not after `record`.
-  checkTrue(`${label}: returned under \`usage\``, /usage: buildUsageReceipt\(|record(?:: [^\n]*?)?, usage \}/.test(route));
+  checkTrue(`${label}: returned under \`usage\``, /usage: buildUsageReceipt\(|record(?:: [^\n]*?)?, usage \}|const usage = buildUsageReceipt\([\s\S]*?return NextResponse\.json\(\{[^;]*\busage\b/.test(route));
   checkTrue(`${label}: client reports it`, /reportUsage\(/.test(client));
 }
 // The streaming clients must capture the terminal event, or reportUsage

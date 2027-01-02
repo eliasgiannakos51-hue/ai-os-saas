@@ -44,6 +44,7 @@ export function PostsBoard({
   disabled,
   editor,
   note,
+  versions = null,
 }: {
   posts: readonly Post[];
   /** Changes when the words are not the ones typed here: an answer, an older version, other posts. */
@@ -59,6 +60,8 @@ export function PostsBoard({
   /** The editor layout has room for a column each; the old pane shows two. */
   editor: boolean;
   note: ReactNode;
+  /** Other versions of a post (lib/posts/versions.ts): asked for, and one of them put in its place. */
+  versions?: { onAsk: (platform: PostPlatform) => void; onChoose: (platform: PostPlatform, letter: string) => void; credits: number } | null;
 }) {
   const t = useTranslations("posts.stage");
   const hour = useHour();
@@ -134,6 +137,7 @@ export function PostsBoard({
                 </button>
                 {picture(post.platform)}
                 <Words post={post} revision={revision} disabled={disabled} label={t("wordsOf", { platform: spec.label })} onTyped={(words) => onTyped(post.platform, words)} />
+                {versions && <Versions post={post} disabled={disabled} {...versions} />}
                 <p className="text-[11px] tabular-nums text-muted" data-testid="post-chars">
                   {postClipboardText(post).length} / {spec.maxChars}
                 </p>
@@ -160,6 +164,20 @@ export function PostsBoard({
           );
         })}
       </ol>
+    </div>
+  );
+}
+
+/** The letters of a post's versions with the one that is there pressed; or the press that asks for two more, with its price. */
+function Versions({ post, disabled, onAsk, onChoose, credits }: { post: Post; disabled: boolean; onAsk: (platform: PostPlatform) => void; onChoose: (platform: PostPlatform, letter: string) => void; credits: number }) {
+  const tMonth = useTranslations("postsMonth");
+  if (!post.versions?.length)
+    return <button type="button" disabled={disabled} data-testid="post-versions" onClick={(e) => { e.stopPropagation(); onAsk(post.platform); }} className="btn-quiet self-start">{tMonth("versions", { credits })}</button>;
+  return (
+    <div role="group" aria-label={tMonth("versionsOf", { platform: PLATFORMS[post.platform].label })} className="flex gap-1">
+      {[{ letter: post.letter ?? "A" }, ...post.versions].map((v) => v.letter).sort().map((letter) => (
+        <button key={letter} type="button" disabled={disabled} aria-pressed={letter === (post.letter ?? "A")} aria-label={tMonth("version", { letter })} data-testid="post-version" onClick={(e) => { e.stopPropagation(); if (letter !== (post.letter ?? "A")) onChoose(post.platform, letter); }} className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-item text-sm text-muted hover:text-foreground aria-pressed:bg-panel-hover aria-pressed:text-foreground lg:min-h-9 lg:min-w-9">{letter}</button>
+      ))}
     </div>
   );
 }

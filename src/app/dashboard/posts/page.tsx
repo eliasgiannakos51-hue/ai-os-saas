@@ -107,6 +107,7 @@ export default async function PostsPage(
         unsplashConfigured={isUnsplashConfigured()}
         stage={await isFeatureOn("posts-stage", user)}
         client={await isFeatureOn("client-link", user)}
+        month={await isFeatureOn("posts-month", user)}
       />
     </div>
   );

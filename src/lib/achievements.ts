@@ -1,4 +1,5 @@
 import "server-only";
+import { MADE_FROM } from "@/lib/origin/origin";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { CLASSIFIER_MODULES } from "@/lib/classifier-modules";
 import {
@@ -213,6 +214,7 @@ export async function checkAndUnlockAchievements(
           .from("entity_links")
           .select("id", { count: "exact", head: true })
           .eq("user_id", userId)
+          .neq("relationship_type", MADE_FROM)
           .limit(1);
         if (error) {
           logApiError("achievements:checkAndUnlockAchievements", error, { stage: "entity_links" });

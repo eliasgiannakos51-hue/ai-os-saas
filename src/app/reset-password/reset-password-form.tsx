@@ -12,6 +12,7 @@ import { PasswordStrengthChecklist } from "@/components/auth/password-strength-c
 import { GeneratePasswordButton } from "@/components/auth/generate-password-button";
 import { Earth } from "@/components/brand/earth";
 import { signOutAndForget } from "@/lib/auth/sign-out";
+import { RESET_PAGE, SECOND_STEP_PAGE } from "@/lib/auth/second-step";
 
 type Status = "checking" | "ready" | "invalid";
 
@@ -79,9 +80,17 @@ export function ResetPasswordForm() {
     // session before allowing a password change — the Supabase client's own
     // automatic URL detection is disabled above specifically so there's only
     // ever one consumer of the (single-use) token/code.
+    // AN ACCOUNT WITH A SECOND CODE (lib/auth/second-step.ts): Supabase changes its password only from a session that gave the code too, so the
+    // code is asked first (/second-step), and the way back here (?again=1) finds that session and no link to read.
+    async function welcome() {
+      const { data } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (data && data.nextLevel === "aal2" && data.currentLevel !== "aal2") return window.location.assign(`${SECOND_STEP_PAGE}?next=${encodeURIComponent(RESET_PAGE)}`);
+      setStatus("ready");
+    }
     async function verifyRecoveryLink() {
       try {
         const url = new URL(window.location.href);
+        if (url.searchParams.get("again") === "1" && (await supabase.auth.getSession()).data.session) return await welcome();
         const hashParams = new URLSearchParams(
           url.hash.startsWith("#") ? url.hash.slice(1) : ""
         );
@@ -106,7 +115,7 @@ export function ResetPasswordForm() {
             setInvalidReason(getErrorMessage(error, t("linkInvalid")));
             setStatus("invalid");
           } else {
-            setStatus("ready");
+            await welcome();
           }
           return;
         }
@@ -118,7 +127,7 @@ export function ResetPasswordForm() {
             setInvalidReason(getErrorMessage(error, t("linkInvalid")));
             setStatus("invalid");
           } else {
-            setStatus("ready");
+            await welcome();
           }
           return;
         }
@@ -134,7 +143,7 @@ export function ResetPasswordForm() {
             setInvalidReason(getErrorMessage(error, t("linkInvalid")));
             setStatus("invalid");
           } else {
-            setStatus("ready");
+            await welcome();
           }
           return;
         }

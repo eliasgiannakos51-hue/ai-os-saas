@@ -372,7 +372,7 @@ export async function executeAgent(params: {
     user,
     planLimit: memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin),
   })
-    ? await memoryPromptFor(admin, userId, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin))
+    ? await memoryPromptFor(admin, userId, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin), { user, surface: "agent" })
     : "";
   // THE PERSON'S OWN PROCEDURES, where the task is one of them (lib/skills/use.ts,
   // the switch "skills-stage"). Read by this account's id like the memories above.

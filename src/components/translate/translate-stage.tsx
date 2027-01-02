@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useOpenRecord } from "@/lib/use-open-record";
+import { arrived, tie } from "@/lib/origin/carry";
 import { useLocale, useTranslations } from "next-intl";
 import { Check, Download, FileText, FolderUp, Languages, Plus, SquareArrowOutUpRight, X } from "lucide-react";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
@@ -232,6 +233,7 @@ export function TranslateStage({ rows: given, initialText, openId }: { rows: Tra
         setShown(language);
         done++;
         if (data.id) {
+          if (!keepId) arrived({ kind: "translation", id: String(data.id) }, from.pieces.map((piece) => piece.text).join(" "));
           if (data.id !== keepId) setRows((prev) => [{ id: data.id, title: from.name, updatedAt: new Date().toISOString() }, ...prev.filter((r) => r.id !== data.id)]);
           keepId = data.id;
           setId(data.id);
@@ -377,6 +379,7 @@ export function TranslateStage({ rows: given, initialText, openId }: { rows: Tra
       const newId = made?.id ?? made?.document?.id;
       const saved = newId ? await fetch(`/api/documents/${newId}`, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ content: { html, locale: shown } }) }) : null;
       if (!saved?.ok) throw new Error("document");
+      if (id) tie({ kind: "document", id: String(newId) }, { kind: "translation", id });
       router.push(`/dashboard/documents/${newId}`);
     } catch {
       addToast(tOld("errors.failed"), "error");

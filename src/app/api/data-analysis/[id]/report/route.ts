@@ -5,6 +5,8 @@ import { createClient } from "@/lib/supabase/server";
 import { emailTranslator } from "@/lib/email/email-locale";
 import { allowExport } from "@/lib/export-guard";
 import { isFeatureOn } from "@/lib/flags/flags";
+import { recordOrigin } from "@/lib/origin/store";
+import type { User } from "@supabase/supabase-js";
 import { logApiError } from "@/lib/log-error";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { reportBlocks, reportDeck, reportSheets, type ReportInput } from "@/lib/data-analysis/report";
@@ -18,7 +20,7 @@ import { buildXlsx } from "@/lib/sheets/xlsx";
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-type Opened = { ok: false; response: NextResponse } | { ok: true; supabase: Awaited<ReturnType<typeof createClient>>; userId: string; input: ReportInput };
+type Opened = { ok: false; response: NextResponse } | { ok: true; supabase: Awaited<ReturnType<typeof createClient>>; user: User; userId: string; input: ReportInput };
 
 async function openReport(id: string): Promise<Opened> {
   const refuse = (error: string, status: number): Opened => ({ ok: false, response: NextResponse.json({ error }, { status }) });
@@ -34,7 +36,7 @@ async function openReport(id: string): Promise<Opened> {
   if (error ?? askedError) throw error ?? askedError;
   if (!analysis) return refuse("not_found", 404);
   const questions: AskRecord[] = (asked ?? []).map((q) => ({ id: String(q.id), question: String(q.question ?? ""), answer: (q.answer as string | null) ?? null, evidence: (q.evidence as AskRecord["evidence"]) ?? null }));
-  return { ok: true, supabase, userId: user.id, input: { id: String(analysis.id), title: String(analysis.title ?? ""), fileName: String(analysis.file_name ?? ""), rowCount: Number(analysis.row_count ?? 0), questions } };
+  return { ok: true, supabase, user, userId: user.id, input: { id: String(analysis.id), title: String(analysis.title ?? ""), fileName: String(analysis.file_name ?? ""), rowCount: Number(analysis.row_count ?? 0), questions } };
 }
 
 const localeOf = (v: unknown) => (typeof v === "string" && (SUPPORTED_LOCALES as readonly string[]).includes(v) ? v : "en");
@@ -91,6 +93,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       if (blocks.length < 2) return NextResponse.json({ error: "not_ready" }, { status: 409 });
       const { data, error } = await open.supabase.from("user_documents").insert({ user_id: open.userId, title: open.input.title, content: { html: blocksToHtml(blocks), source: "analysis", locale } }).select("id").single();
       if (error || !data) throw error ?? new Error("no row");
+      await recordOrigin(open.supabase, open.user, { kind: "document", id: String(data.id) }, { kind: "analysis", id });
       return NextResponse.json({ ok: true, href: `/dashboard/documents?record=${data.id}` });
     }
     const deck = reportDeck(open.input, locale, say);
@@ -101,6 +104,7 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
       .select("id")
       .single();
     if (error || !data) throw error ?? new Error("no row");
+    await recordOrigin(open.supabase, open.user, { kind: "slides", id: String(data.id) }, { kind: "analysis", id });
     return NextResponse.json({ ok: true, href: `/dashboard/presentations?record=${data.id}` });
   } catch (err) {
     logApiError("/api/data-analysis/[id]/report", err, { stage: "send" });

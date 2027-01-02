@@ -240,6 +240,12 @@ const ROUTED = {
   "src/lib/safety/content-check.ts": {
     note: "Whether a picture, a video, a film, a presenter or a recording may be made (2027-01-01, docs/QUEUE.md CM43.1): one forced-tool judge call of at most 200 tokens on the smallest model, before the hold. It is never charged, whether the answer is yes or no: the owner asked that a refusal costs nothing, and a charge for being asked would be a charge for nothing. What bounds it is what bounds the nine routes that call it: each has the account's own rate limit or breaker, and a plan, in front of it.",
   },
+  "src/lib/memory/settle.ts": {
+    note: "Which older line of the memory a new one replaced (2027-01-02, docs/QUEUE.md 1.2): one call of at most 40 tokens on the smallest model, only when the rules find a line about the same thing. Its usage goes into the message's own CostAccumulator and is settled with it.",
+  },
+  "src/lib/ready/second-look.ts": {
+    note: "Whether somebody is in what its maker gives to others (2027-01-02, docs/QUEUE.md E.6 and E.8): one forced-tool call of at most 200 tokens on the smallest model. Never charged: it is the product's own care, like the question before a picture. Bounded by templates/offer, thirty in an hour.",
+  },
   "src/lib/safety/seen.ts": {
     note: "Whether a picture that was just made may be shown (2027-01-01, docs/QUEUE.md CM43.2): one forced-tool look of at most 120 tokens on the smallest model, after the picture and before it is kept. Never charged, whether it is shown or held back: it is ours to pay, as the question before the picture is. What bounds it is what bounds the picture: one look for each one that was made and would have been paid for.",
   },

@@ -15,7 +15,8 @@ import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 import { AutomationActiveList } from "@/components/automation/automation-active-list";
 import { BoxEditor, CONNECT_AT, CONNECTION_NAME, CostLimitForm, FailedHere, FlowSteps, ModeForm, PendingApprovals, RunHistory, TimeSavedForm, useBoxLabel, type Connected } from "@/components/automations/flow-boxes";
 import { FlowCanvasView } from "@/components/automations/flow-canvas";
-import { TemplateGallery } from "@/components/automations/template-gallery";
+import { TemplateGallery, type SharedFlow } from "@/components/automations/template-gallery";
+import { OfferTemplate } from "@/components/templates/offer-template";
 import { needsLargeActionConfirmation } from "@/lib/billing/credit-formula";
 import { DEFAULTS } from "@/lib/billing/pricing-config";
 import { aiBoxCount, connectionsNeeded, type Box, type FlowMode } from "@/lib/automations/boxes";
@@ -65,6 +66,7 @@ export function AutomationShell({
   initialSaid,
   simplePro = false,
   templates = false,
+  shared = null,
   canvasCards = false,
   groupsSubflows = false,
   initialMinutesSaved = null,
@@ -100,6 +102,8 @@ export function AutomationShell({
    *  switch "automation-templates"): the «Έτοιμες αυτοματοποιήσεις»
    *  option under the field, and the gallery it opens. */
   templates?: boolean;
+  /** What worked for others and the owner said may be begun from, and with it the question under one's own that worked five times; null while "shared-templates" is closed to this reader. */
+  shared?: SharedFlow[] | null;
   /** The switch "automation-canvas-cards" (read in app/dashboard/[module]/page.tsx):
    *  closed, the canvas gets no saved edges and no saved positions and draws
    *  from the order of the boxes, as before. */
@@ -154,7 +158,7 @@ export function AutomationShell({
   // THE RUN THIS SCREEN STARTED, while its request is in flight: which run
   // the canvas follows (lib/automations/run-progress.ts followedRun).
   const [watch, setWatch] = useState<(Watch & { flowId: string }) | null>(null);
-  const [starting, setStarting] = useState<TemplateId | null>(null);
+  const [starting, setStarting] = useState<string | null>(null);
   // LANDING TIER (n8n-style landing, 2026-11-20): cosmetic only — the
   // tier selection is shown on the landing and passed to the builder
   // as a hint. "simple" is the default; "premium" tells the builder to
@@ -488,10 +492,10 @@ export function AutomationShell({
     }
   }
 
-  async function startTemplate(id: TemplateId) {
-    setStarting(id);
+  async function startTemplate(id: TemplateId | { shared: string }) {
+    setStarting(typeof id === "string" ? id : id.shared);
     try {
-      const data = await call("/api/automations/templates", "POST", { template: id, timeZone: resolveBrowserTimeZone() }, "template");
+      const data = await call("/api/automations/templates", "POST", { ...(typeof id === "string" ? { template: id } : id), timeZone: resolveBrowserTimeZone() }, "template");
       if (!data) return;
       const flow = placeFlow(data.flow);
       if (!flow) return;
@@ -990,6 +994,8 @@ export function AutomationShell({
                 <p className="text-[13px] text-muted">{t("notify.weTell")} <Link href="/dashboard/settings#notifications" className="inline-flex min-h-[44px] items-center text-foreground underline underline-offset-4">{t("notify.where")}</Link></p>
               </section>
 
+              {shared ? <OfferTemplate key={`offer-${shown.id}`} kind="automation" id={shown.id} /> : null}
+
               <section aria-labelledby="flow-history-title" className="space-y-2">
                 <h2 id="flow-history-title" className="text-xs font-medium text-foreground">
                   {t("history")}
@@ -1013,7 +1019,7 @@ export function AutomationShell({
       : open === "templates" && templates
         ? {
             title: t("templates.title"),
-            body: <TemplateGallery stepPrice={prices.step} starting={starting} disabled={running !== null || !configured} connected={connected} onStart={(id) => void startTemplate(id)} />,
+            body: <TemplateGallery stepPrice={prices.step} starting={starting} disabled={running !== null || !configured} connected={connected} onStart={(id) => void startTemplate(id)} shared={shared ?? []} onStartShared={(id) => void startTemplate({ shared: id })} />,
           }
         : open === "approvals"
           ? {

@@ -1,4 +1,5 @@
 import "server-only";
+import { MADE_FROM } from "@/lib/origin/origin";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { LINKABLE_MODULES, getLinkableModuleByTable, moduleHref } from "@/lib/knowledge-graph";
 import { logApiError } from "@/lib/log-error";
@@ -86,6 +87,7 @@ export async function computeNextAction(
       .from("entity_links")
       .select("source_table, source_id, target_table, target_id")
       .eq("user_id", userId)
+      .neq("relationship_type", MADE_FROM)
       .lt("created_at", staleThresholdIso)
       .order("created_at", { ascending: false })
       .limit(1);

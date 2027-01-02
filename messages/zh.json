@@ -1640,6 +1640,12 @@
       "selectOne": "选择“{title}”",
       "chart": {
         "cardTitle": "计算方式"
+      },
+      "ready": {
+        "said": "现成的回答：你以前问过。消耗了 {count} 积分",
+        "saidFree": "现成的回答：你以前问过，没有消耗积分",
+        "again": "重新提问（{count} 积分）",
+        "againFree": "重新提问"
       }
     },
     "create": {
@@ -3212,6 +3218,33 @@
         "noRecipients": "未发送：未设置 ADMIN_EMAILS。",
         "rateLimited": "本小时测试次数过多，请稍后再试。",
         "failed": "未发送，请重试。"
+      },
+      "ready": {
+        "title": "现成的回答",
+        "hint": "最近三十天。每个人只会得到自己的回答，不会在用户之间共享。",
+        "given": "直接给出的次数",
+        "saved": "在供应商处节省",
+        "credits": "为此收取的积分",
+        "again": "点击“重新提问”",
+        "disliked": "不满意",
+        "waiting": "目前保留",
+        "clear": "全部删除",
+        "sure": "所有账户的现成回答都会删除，下一个问题会交给模型。",
+        "yes": "删除",
+        "no": "保留",
+        "gone": "{count, plural, other {已删除 # 条现成的回答}}",
+        "failed": "无法删除，请重试。"
+      },
+      "offered": {
+        "title": "提供给他人的内容",
+        "hint": "作者同意让他人从中开始的自动化和助手。不显示作者是谁。在你同意之前，没有人能看到。",
+        "none": "没有待处理的内容。",
+        "automation": "自动化",
+        "helper": "助手",
+        "notLooked": "第二道检查（由模型进行）未能完成或不确定。请仔细阅读。",
+        "yes": "让别人也能用",
+        "no": "不",
+        "failed": "未成功，请重试。"
       }
     },
     "ideas": {
@@ -4773,7 +4806,8 @@
           "name": "智能线索管道",
           "description": "表单或Telegram触发 → AI评分 → 保存到Notion + Sheets → 通知Slack + Telegram → 热门线索个性化邮件 → 3天跟进 → 周报。28个步骤。",
           "instruction": "根据公司规模、预算和参与度，为此线索评分1到10分。用一句话解释你的理由。"
-        }
+        },
+        "shared": "对别人有效的"
       },
       "timeSaved": {
         "label": "手动做这件事需要多少分钟?",
@@ -8160,7 +8194,10 @@
         "posts": "{count, plural, other {# 篇帖子}}",
         "scenes": "{count, plural, other {# 个场景}}",
         "rows": "{count, plural, other {# 行}}"
-      }
+      },
+      "usedFor": "用于",
+      "originChanged": "原内容在那之后有改动。",
+      "makeAgain": "按现在的内容重新制作"
     }
   },
   "module": {
@@ -10423,6 +10460,19 @@
       "tooLong": "文字太长：最多 {max} 个字符。",
       "failed": "未能完成。请重试。",
       "privacy": "密码、银行卡和账户号码、证件号码、电话和邮箱永远不会被保存，即使它们出现在文字中。"
+    },
+    "care": {
+      "old": "{count, plural, other {# 条可能已改变}}",
+      "all": "显示全部",
+      "mayHaveChanged": "这可能已经变了，六个月没有再提到过。",
+      "holds": "仍然如此",
+      "confirmed": "你于 {date} 确认",
+      "told": "已被以下工具读取：{tools}",
+      "past": "以前知道的内容",
+      "pastWhy": "这些已被更新的内容取代，任何工具都不再读取。",
+      "replacedBy": "{date} 被“{line}”取代",
+      "replaced": "{date} 被取代",
+      "bringBack": "还是这条对"
     }
   },
   "email": {
@@ -11855,7 +11905,8 @@
         "a": "给店门写几句话",
         "b": "把这段文字缩短："
       }
-    }
+    },
+    "shared": "这些对别人有效："
   },
   "meetingContact": {
     "send": "给销售中的联系人",
@@ -12409,5 +12460,59 @@
     "looked": "已完成",
     "lookedWhy": "你可以关闭此页面。",
     "madeWith": "由 Ionexa 制作"
+  },
+  "secondStep": {
+    "title": "第二个验证码",
+    "hint": "输入验证器应用中的六位数字。",
+    "recoveryHint": "输入你保存的一个恢复码。它只能用一次，之后第二个验证码会关闭，以便你重新设置。",
+    "enter": "继续",
+    "checking": "正在检查…",
+    "lost": "手机不在身边",
+    "haveApp": "手机在身边",
+    "leave": "退出登录",
+    "wrong": "验证码不正确。请输入应用现在显示的数字。",
+    "wrongRecovery": "恢复码不正确或已经用过。",
+    "tooMany": "尝试次数过多，请等十五分钟。",
+    "failed": "出了点问题，请重试。",
+    "settings": {
+      "title": "登录时的第二个验证码",
+      "isOff": "已关闭。开启后，即使有人知道你的密码，没有你的手机也无法登录。",
+      "isOn": "已开启。{count, plural, =0 {没有剩余的恢复码} other {还剩 # 个恢复码}}。",
+      "turnOn": "开启",
+      "scan": "用验证器应用（Google Authenticator、1Password、Authy 等）扫描，然后输入显示的六位数字。",
+      "pictureAlt": "供验证器应用扫描的图片",
+      "byHand": "无法扫描？在应用中输入：",
+      "digits": "应用中的六位数字",
+      "go": "确认",
+      "cancel": "取消",
+      "keep": "已开启。请把这十个恢复码保存在手机以外的地方：丢失手机时，每个可登录一次。它们不会再次显示。",
+      "copy": "全部复制",
+      "copied": "已复制",
+      "kept": "我已保存",
+      "newCodes": "新的恢复码",
+      "codesWhy": "旧的恢复码将失效。请输入应用中的六位数字。",
+      "turnOff": "关闭",
+      "offWhy": "之后只用密码就能登录。请输入应用中的六位数字。",
+      "notYet": "暂时还不能使用。"
+    }
+  },
+  "offer": {
+    "ask": "它已经成功运行 {count} 次。也让别人从它开始吗？",
+    "see": "看看会给出什么",
+    "no": "不",
+    "what": "会给出的就是这些",
+    "left": "你的地址、账户、文件和设置都不会给出，里面也没有你的名字。请读一遍，按需修改，然后等待 IONEXA 同意。",
+    "name": "名称",
+    "about": "用途",
+    "words": "说明 {n}",
+    "somebody": "标出的行可能指向某个人：姓名、地址或号码。请先修改。",
+    "empty": "每一栏都需要填写。",
+    "failed": "未能发送，请重试。",
+    "send": "给出",
+    "close": "以后再说",
+    "waiting": "你已给出，正在等待 IONEXA 同意。",
+    "approved": "别人可以从它开始，里面没有你的名字。",
+    "refused": "没有提供给别人，你自己的保持不变。",
+    "back": "收回"
   }
 }

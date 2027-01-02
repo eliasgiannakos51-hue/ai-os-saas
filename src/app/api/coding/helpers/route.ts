@@ -73,7 +73,7 @@ export async function POST(request: Request) {
       const { sent, left } = pickFiles(source, pieceWords(piece), piece.files[0]), message = projectMessage(sent, pieceAsk(job, at), left), model = modelForPower(power);
       const isAdmin = isAdminEmail(user.email), plan = await resolveEffectivePlan(user), memories = memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin);
       // How they like their code goes to every helper, as it goes to every change (api/coding/change).
-      const memory = memoryActiveFor({ surface: "coding", user, planLimit: memories }) ? await memoryPromptFor(supabase, user.id, memories) : "", system = [projectSystem(language(job.ask)), memory].filter((part) => part.trim() !== "");
+      const memory = memoryActiveFor({ surface: "coding", user, planLimit: memories }) ? await memoryPromptFor(supabase, user.id, memories, { user, surface: "coding" }) : "", system = [projectSystem(language(job.ask)), memory].filter((part) => part.trim() !== "");
       const step = await chargedStep({ ...common, model, inputChars: system.reduce((n, s) => n + s.length, 0) + message.length, fingerprint: `piece:${id ?? "new"}:${at}:${piece.what}:${source.reduce((n, f) => n + f.content.length, 0)}`, metadata: { sessionId: id, helpers: "piece", piece: at }, run: (costs) => changeFiles({ model, system, message, files: sent, costs, userId: user.id, signal }) });
       if (!step.ok) return step.response;
       const own = ownOnly(step.value, piece.files);

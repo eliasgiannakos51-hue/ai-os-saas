@@ -35,7 +35,8 @@ import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-const SCHEMAS = ["public", "auth", "storage"];
+// "guard" has the question that the database asks before a request (20270127000000_second_step.sql): a policy on storage.objects names it, and a copy without it does not go back whole.
+const SCHEMAS = ["public", "auth", "storage", "guard"];
 const args = process.argv.slice(2);
 const flag = (name) => {
   const at = args.indexOf(name);

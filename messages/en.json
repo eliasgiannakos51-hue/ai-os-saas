@@ -1640,6 +1640,12 @@
       "selectOne": "Select {title}",
       "chart": {
         "cardTitle": "How this was computed"
+      },
+      "ready": {
+        "said": "Ready answer: you asked this before. It took {count, plural, one {# credit} other {# credits}}",
+        "saidFree": "Ready answer: you asked this before, and it took nothing",
+        "again": "Ask again ({count, plural, one {# credit} other {# credits}})",
+        "againFree": "Ask again"
       }
     },
     "create": {
@@ -3212,6 +3218,33 @@
         "noRecipients": "Not sent: ADMIN_EMAILS is not set.",
         "rateLimited": "Too many tests this hour. Try again later.",
         "failed": "Not sent. Try again."
+      },
+      "ready": {
+        "title": "Ready answers",
+        "hint": "The last thirty days. Each person is given only their own; none is shared between people.",
+        "given": "Given ready",
+        "saved": "Saved at the providers",
+        "credits": "Credits charged for them",
+        "again": "«Ask again» pressed",
+        "disliked": "Disliked",
+        "waiting": "Kept now",
+        "clear": "Delete all of them",
+        "sure": "Every ready answer of every account goes. The next question is asked of the model.",
+        "yes": "Delete",
+        "no": "Keep them",
+        "gone": "{count, plural, one {# ready answer deleted} other {# ready answers deleted}}",
+        "failed": "They could not be deleted. Try again."
+      },
+      "offered": {
+        "title": "Offered to others",
+        "hint": "Automations and helpers whose makers said others may begin from them. Who made them is not shown. Nobody sees any before your yes.",
+        "none": "Nothing is waiting.",
+        "automation": "automation",
+        "helper": "helper",
+        "notLooked": "The second check, by a model, could not be made for this one, or it was not sure. Read it with care.",
+        "yes": "Let others have it",
+        "no": "No",
+        "failed": "That did not go through. Try again."
       }
     },
     "ideas": {
@@ -4773,7 +4806,8 @@
           "name": "Smart Lead Pipeline",
           "description": "Form or Telegram trigger → AI scoring → save to Notion + Sheets → notify Slack + Telegram → personalized email for hot leads → 3-day follow-up → weekly report. 28 steps.",
           "instruction": "Score this lead from 1 to 10 based on their company size, budget and engagement. Explain your reasoning in one sentence."
-        }
+        },
+        "shared": "Worked for others"
       },
       "timeSaved": {
         "label": "How many minutes did this take you by hand?",
@@ -8160,7 +8194,10 @@
         "posts": "{count, plural, one {# post} other {# posts}}",
         "scenes": "{count, plural, one {# scene} other {# scenes}}",
         "rows": "{count, plural, one {# row} other {# rows}}"
-      }
+      },
+      "usedFor": "Used for",
+      "originChanged": "What it was made from has changed since.",
+      "makeAgain": "Make it again from what it says now"
     }
   },
   "module": {
@@ -10423,6 +10460,19 @@
       "tooLong": "Text too long: up to {max} characters.",
       "failed": "That did not finish. Try again.",
       "privacy": "Passwords, card and account numbers, ID numbers, phone numbers and emails are never kept, even if they are in the text."
+    },
+    "care": {
+      "old": "{count, plural, one {# may have changed} other {# may have changed}}",
+      "all": "Show all",
+      "mayHaveChanged": "This may have changed. Nobody has said it for six months.",
+      "holds": "It still holds",
+      "confirmed": "you confirmed it {date}",
+      "told": "read by {tools}",
+      "past": "What it used to know",
+      "pastWhy": "Something newer took the place of these. No tool reads them any more.",
+      "replacedBy": "Replaced on {date} by “{line}”",
+      "replaced": "Replaced on {date}",
+      "bringBack": "This one holds"
     }
   },
   "email": {
@@ -11802,7 +11852,8 @@
         "a": "Write a few words for the shop door",
         "b": "Make this text shorter:"
       }
-    }
+    },
+    "shared": "These worked for others:"
   },
   "meetingContact": {
     "send": "To a contact in Sales",
@@ -12356,5 +12407,59 @@
     "looked": "All done",
     "lookedWhy": "You can close this page.",
     "madeWith": "Made with Ionexa"
+  },
+  "secondStep": {
+    "title": "Second code",
+    "hint": "Write the six digits from your authenticator app.",
+    "recoveryHint": "Write one of the recovery codes you kept. It works once, and the second code is turned off so that you can set it again.",
+    "enter": "Continue",
+    "checking": "Checking…",
+    "lost": "I don’t have my phone",
+    "haveApp": "I have my phone",
+    "leave": "Sign out",
+    "wrong": "That code isn’t right. Write the one the app shows now.",
+    "wrongRecovery": "That recovery code isn’t right, or it has been used.",
+    "tooMany": "Too many tries. Wait a quarter of an hour.",
+    "failed": "Something went wrong. Try again.",
+    "settings": {
+      "title": "Second code at sign-in",
+      "isOff": "Off. With it on, whoever has your password still cannot get in without your phone.",
+      "isOn": "On. {count, plural, =0 {No recovery codes left} one {# recovery code left} other {# recovery codes left}}.",
+      "turnOn": "Turn on",
+      "scan": "Scan this with an authenticator app (Google Authenticator, 1Password, Authy…), then write the six digits it shows.",
+      "pictureAlt": "Picture to scan with the authenticator app",
+      "byHand": "Can’t scan? Write this in the app:",
+      "digits": "Six digits from the app",
+      "go": "Confirm",
+      "cancel": "Cancel",
+      "keep": "It is on. Keep these ten codes somewhere outside your phone: each one lets you in once if you lose it. They are not shown again.",
+      "copy": "Copy all",
+      "copied": "Copied",
+      "kept": "I kept them",
+      "newCodes": "New recovery codes",
+      "codesWhy": "The old ones stop working. Write the six digits from the app.",
+      "turnOff": "Turn off",
+      "offWhy": "The password alone will be enough again. Write the six digits from the app.",
+      "notYet": "This is not ready yet."
+    }
+  },
+  "offer": {
+    "ask": "It has worked {count, plural, one {# time} other {# times}}. Shall others be able to begin from it too?",
+    "see": "See what would go",
+    "no": "No",
+    "what": "This is all that would go",
+    "left": "Your addresses, accounts, files and settings stay behind. Your name is nowhere in it. Read it, change what you like, and then it waits for IONEXA’s yes.",
+    "name": "Name",
+    "about": "What it does",
+    "words": "Instructions {n}",
+    "somebody": "The marked lines may show somebody: a name, an address, a number. Change them first.",
+    "empty": "Every field needs something in it.",
+    "failed": "It could not be sent. Try again.",
+    "send": "Give it",
+    "close": "Not now",
+    "waiting": "You gave it to others. It waits for IONEXA’s yes.",
+    "approved": "Others can begin from it. Your name is nowhere in it.",
+    "refused": "It was not taken up for others. Yours is as it was.",
+    "back": "Take it back"
   }
 }

@@ -22,7 +22,7 @@ export async function runWith(file, around) {
   return import(`data:text/javascript;base64,${Buffer.from(own).toString("base64")}`);
 }
 
-/** A table that remembers, for the few words of PostgREST that one module says: select, insert, upsert, update, delete, eq, neq, gte, is, order, limit, maybeSingle, single. `before`: what a trigger of the real table does to a row that is updated. */
+/** A table that remembers, for the few words of PostgREST that one module says: select, insert, upsert, update, delete, eq, neq, gt, gte, lt, is, not, order, limit, maybeSingle, single. `before`: what a trigger of the real table does to a row that is updated. */
 export function smallTables(store, before = {}) {
   const from = (table) => {
     const rows = (store[table] ??= []), tests = [];
@@ -34,7 +34,7 @@ export function smallTables(store, before = {}) {
       for (const r of made) { const there = made.key ? rows.find((x) => made.key.every((k) => x[k] === r[k])) : undefined; if (there) Object.assign(there, structuredClone(r)); else rows.push({ id: `${table}-${rows.length + 1}`, ...structuredClone(r) }); }
       if (made.length > 0 && !made.key) return { data: structuredClone(rows.slice(-made.length)), error: null };
       if (change) for (const r of found) { const was = structuredClone(r); Object.assign(r, structuredClone(change)); before[table]?.(was, r); }
-      return { data: structuredClone(found), error: null };
+      return { data: structuredClone(found), error: null, count: found.length };
     };
     const q = {
       select: () => q,
@@ -42,6 +42,9 @@ export function smallTables(store, before = {}) {
       is: (k, v) => (tests.push((r) => (r[k] ?? null) === v), q),
       neq: (k, v) => (tests.push((r) => (r[k] ?? null) !== v), q),
       gte: (k, v) => (tests.push((r) => String(r[k]) >= String(v)), q),
+      gt: (k, v) => (tests.push((r) => String(r[k]) > String(v)), q),
+      lt: (k, v) => (tests.push((r) => String(r[k]) < String(v)), q),
+      not: (k, op, v) => (tests.push((r) => op === "is" && (r[k] ?? null) !== v), q),
       order: (by, o) => ((sort = { by, up: o?.ascending !== false }), q),
       insert: (v) => ((made = [v].flat()), q),
       upsert: (v, o) => ((made = [v].flat()), (made.key = String(o?.onConflict ?? "id").split(",")), q),

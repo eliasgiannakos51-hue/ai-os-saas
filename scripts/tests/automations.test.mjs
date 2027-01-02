@@ -547,15 +547,15 @@ check("what the product cannot do yet is not a template: no id, no boxes, nothin
 check("WhatsApp is not drawn at all: it needs Meta's WhatsApp Business API, the owner's to obtain",
   !/whatsapp/i.test(readFileSync("src/lib/automations/templates.ts", "utf8").replace(/\/\*[\s\S]*?\*\//g, "")) && /WhatsApp Business/.test(readFileSync("docs/NEEDS-FROM-ELIAS.md", "utf8")));
 const gallery = code("src/components/automations/template-gallery.tsx");
-const soonBlock = gallery.slice(gallery.indexOf("{g.soon.map("), gallery.indexOf("</ul>"));
+const soonBlock = gallery.slice(gallery.indexOf("{g.soon.map("), gallery.indexOf("</ul>", gallery.indexOf("{g.soon.map(")));
 check("a «Σύντομα» card has nothing to press", soonBlock.length > 100 && !/<button|onClick|<Link/.test(soonBlock) && /t\("templates\.soon"\)/.test(soonBlock) && /\{words\.why\}/.test(soonBlock));
 check("a ready card shows the automation itself and what each run costs, before the press",
   /<FlowSteps boxes=\{boxes\} connected=\{connected\} preview \/>/.test(gallery) && /const runPrice = stepPrice \* aiBoxCount\(boxes\);/.test(gallery) && /onClick=\{\(\) => onStart\(id\)\}/.test(gallery));
 const tplRoute = code("src/app/api/automations/templates/route.ts");
 check("templates: signs in, then the gate, then its own switch",
-  /if \(!user\) return refuse\("not_signed_in", 401\);\s*const gate = await flowGate\(user\);\s*if \(gate instanceof NextResponse\) return gate;\s*if \(!\(await isFeatureOn\("automation-templates", user\)\)\) return refuse\("not_enabled", 403\);/.test(tplRoute));
+  /if \(!user\) return refuse\("not_signed_in", 401\);\s*const gate = await flowGate\(user\);\s*if \(gate instanceof NextResponse\) return gate;\s*if \(!\(await isFeatureOn\("automation-templates", user\)\) \|\| \(sharedId && !\(await isFeatureOn\("shared-templates", user\)\)\)\) return refuse\("not_enabled", 403\);/.test(tplRoute));
 check("…the browser names a template, never boxes: the rows are this product's own list",
-  /if \(!isTemplateId\(body\.template\)\) return refuse\("bad_template", 400\);/.test(tplRoute) && !/body\.boxes/.test(tplRoute) && /const boxes = templateFlow\(template, instruction\);/.test(tplRoute));
+  /if \(!sharedId && !isTemplateId\(body\.template\)\) return refuse\("bad_template", 400\);/.test(tplRoute) && !/body\.boxes/.test(tplRoute) && /boxes = templateFlow\(template, own\.instruction\);/.test(tplRoute) && /takeShared\("automation", sharedId\)/.test(tplRoute));
 check("…no model is called and nothing is held: it writes boxes out", !/runCompletion|buildFlow|reserveCredits|lib\/automations\/builder/.test(tplRoute));
 check("…bounded as a free insert is: a limit per hour per account, and the person's MAX_FLOWS",
   /const limited = await checkRateLimit\(\{ scope: "automation_template", identifier: user\.id, maxAttempts: 20, windowMinutes: 60 \}\);\s*if \(!limited\.allowed\) return refuse\("rate_limited", 429\);/.test(tplRoute) && /if \(\(count \?\? 0\) >= MAX_FLOWS\) return refuse\("too_many", 409, \{ limit: MAX_FLOWS \}\);/.test(tplRoute));

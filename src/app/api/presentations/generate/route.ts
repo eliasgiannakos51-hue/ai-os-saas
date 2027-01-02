@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { recordOrigin } from "@/lib/origin/store";
 import { logApiError } from "@/lib/log-error";
 import { isAdminEmail } from "@/lib/auth/admin-emails";
 import { memoryWindowFor } from "@/lib/memory/memory-window";
@@ -298,7 +299,7 @@ export async function POST(request: Request) {
       user,
       planLimit: memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin),
     })
-      ? await memoryPromptFor(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin))
+      ? await memoryPromptFor(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin), { user, surface: "presentation" })
       : "") + (await businessBlock(supabase, user.id));
     const outcome = await generateDeck({
       description,
@@ -400,6 +401,7 @@ export async function POST(request: Request) {
       .select("id")
       .single();
     if (saveError) logApiError("/api/presentations/generate", saveError, { stage: "save" });
+    if (row && (researchId ?? dataId)) await recordOrigin(supabase, user, { kind: "slides", id: String(row.id) }, researchId ? { kind: "research", id: researchId } : { kind: "analysis", id: String(dataId) });
 
     return NextResponse.json({
       ok: true,

@@ -199,7 +199,7 @@ export async function POST(request: Request) {
       user,
       planLimit: memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin),
     })
-      ? await memoryPromptFor(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin))
+      ? await memoryPromptFor(supabase, user.id, memoryWindowFor(plan?.capabilities.chatMemoryLimit ?? 0, isAdmin), { user, surface: "posts" })
       : "") + (await businessBlock(supabase, user.id));
     const outcome = await generatePosts({
       description,

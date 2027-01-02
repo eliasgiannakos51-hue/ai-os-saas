@@ -1640,6 +1640,12 @@
       "selectOne": "Selecionar «{title}»",
       "chart": {
         "cardTitle": "Como isto foi calculado"
+      },
+      "ready": {
+        "said": "Resposta pronta: já tinhas perguntado isto. Usou {count, plural, one {# crédito} many {# créditos} other {# créditos}}",
+        "saidFree": "Resposta pronta: já tinhas perguntado isto, e não usou nada",
+        "again": "Perguntar outra vez ({count, plural, one {# crédito} many {# créditos} other {# créditos}})",
+        "againFree": "Perguntar outra vez"
       }
     },
     "create": {
@@ -3212,6 +3218,33 @@
         "noRecipients": "Não enviado: ADMIN_EMAILS não está definido.",
         "rateLimited": "Demasiados testes nesta hora. Tente mais tarde.",
         "failed": "Não enviado. Tente novamente."
+      },
+      "ready": {
+        "title": "Respostas prontas",
+        "hint": "Os últimos trinta dias. Cada pessoa recebe só as suas; nenhuma é partilhada.",
+        "given": "Dadas já prontas",
+        "saved": "Poupado nos fornecedores",
+        "credits": "Créditos cobrados por elas",
+        "again": "«Perguntar outra vez» premido",
+        "disliked": "Não agradaram",
+        "waiting": "Guardadas agora",
+        "clear": "Apagar todas",
+        "sure": "Desaparecem todas as respostas prontas de todas as contas. A próxima pergunta vai ao modelo.",
+        "yes": "Apagar",
+        "no": "Guardá-las",
+        "gone": "{count, plural, one {# resposta pronta apagada} many {# respostas prontas apagadas} other {# respostas prontas apagadas}}",
+        "failed": "Não foi possível apagá-las. Tenta outra vez."
+      },
+      "offered": {
+        "title": "Oferecidos a outros",
+        "hint": "Automatizações e ajudantes de que, por vontade de quem os fez, outros podem partir. Quem os fez não é mostrado. Ninguém os vê antes do teu sim.",
+        "none": "Nada à espera.",
+        "automation": "automatização",
+        "helper": "ajudante",
+        "notLooked": "A segunda verificação, por um modelo, não pôde ser feita ou não teve certeza. Lê com atenção.",
+        "yes": "Que outros o tenham",
+        "no": "Não",
+        "failed": "Não foi possível. Tenta outra vez."
       }
     },
     "ideas": {
@@ -4773,7 +4806,8 @@
           "name": "Pipeline Inteligente de Leads",
           "description": "Formulário ou Telegram → pontuação AI → salvar no Notion + Sheets → notificar Slack + Telegram → email personalizado para leads quentes → follow-up em 3 dias → relatório semanal. 28 passos.",
           "instruction": "Pontue este lead de 1 a 10 com base no tamanho da empresa, orçamento e envolvimento. Explique o seu raciocínio numa frase."
-        }
+        },
+        "shared": "Funcionaram para outros"
       },
       "timeSaved": {
         "label": "Quantos minutos isso levava para você fazer à mão?",
@@ -8160,7 +8194,10 @@
         "posts": "{count, plural, one {# publicação} other {# publicações}}",
         "scenes": "{count, plural, one {# cena} other {# cenas}}",
         "rows": "{count, plural, one {# linha} other {# linhas}}"
-      }
+      },
+      "usedFor": "Usado em",
+      "originChanged": "O original mudou desde então.",
+      "makeAgain": "Fazer de novo a partir do que diz agora"
     }
   },
   "module": {
@@ -10423,6 +10460,19 @@
       "tooLong": "Texto demasiado longo: até {max} caracteres.",
       "failed": "Não terminou. Tente outra vez.",
       "privacy": "Palavras-passe, números de cartão e de conta, números de identificação, telefones e emails nunca são guardados, mesmo que estejam no texto."
+    },
+    "care": {
+      "old": "{count, plural, one {# pode ter mudado} many {# podem ter mudado} other {# podem ter mudado}}",
+      "all": "Mostrar tudo",
+      "mayHaveChanged": "Pode ter mudado. Ninguém o diz há seis meses.",
+      "holds": "Ainda é assim",
+      "confirmed": "confirmado por ti a {date}",
+      "told": "lido por {tools}",
+      "past": "O que sabia antes",
+      "pastWhy": "Algo mais recente tomou o lugar destas. Nenhuma ferramenta as lê.",
+      "replacedBy": "A {date} foi substituída por «{line}»",
+      "replaced": "Substituída a {date}",
+      "bringBack": "É esta que está certa"
     }
   },
   "email": {
@@ -11855,7 +11905,8 @@
         "a": "Escreve umas palavras para a porta da loja",
         "b": "Encurta este texto:"
       }
-    }
+    },
+    "shared": "Estes funcionaram para outros:"
   },
   "meetingContact": {
     "send": "A um contacto, nas Vendas",
@@ -12409,5 +12460,59 @@
     "looked": "Tudo pronto",
     "lookedWhy": "Podes fechar esta página.",
     "madeWith": "Feita com o Ionexa"
+  },
+  "secondStep": {
+    "title": "Segundo código",
+    "hint": "Escreve os seis dígitos da tua app de códigos.",
+    "recoveryHint": "Escreve um dos códigos de recuperação que guardaste. Serve uma vez, e o segundo código é desligado para o configurares de novo.",
+    "enter": "Continuar",
+    "checking": "A verificar…",
+    "lost": "Não tenho o telemóvel",
+    "haveApp": "Tenho o telemóvel",
+    "leave": "Terminar sessão",
+    "wrong": "O código não está certo. Escreve o que a app mostra agora.",
+    "wrongRecovery": "Esse código de recuperação não está certo ou já foi usado.",
+    "tooMany": "Demasiadas tentativas. Espera um quarto de hora.",
+    "failed": "Algo correu mal. Tenta outra vez.",
+    "settings": {
+      "title": "Segundo código ao entrar",
+      "isOff": "Desligado. Com ele, quem tiver a tua palavra-passe não entra sem o teu telemóvel.",
+      "isOn": "Ligado. {count, plural, =0 {Não restam códigos de recuperação} one {Resta # código de recuperação} many {Restam # códigos de recuperação} other {Restam # códigos de recuperação}}.",
+      "turnOn": "Ligar",
+      "scan": "Lê-o com uma app de códigos (Google Authenticator, 1Password, Authy…) e escreve os seis dígitos que mostra.",
+      "pictureAlt": "Imagem para ler com a app de códigos",
+      "byHand": "Não consegues ler? Escreve isto na app:",
+      "digits": "Seis dígitos da app",
+      "go": "Confirmar",
+      "cancel": "Cancelar",
+      "keep": "Está ligado. Guarda estes dez códigos fora do telemóvel: cada um deixa-te entrar uma vez se o perderes. Não voltam a ser mostrados.",
+      "copy": "Copiar todos",
+      "copied": "Copiados",
+      "kept": "Guardei-os",
+      "newCodes": "Novos códigos de recuperação",
+      "codesWhy": "Os antigos deixam de servir. Escreve os seis dígitos da app.",
+      "turnOff": "Desligar",
+      "offWhy": "A palavra-passe volta a bastar sozinha. Escreve os seis dígitos da app.",
+      "notYet": "Ainda não está pronto."
+    }
+  },
+  "offer": {
+    "ask": "Funcionou {count, plural, one {# vez} many {# vezes} other {# vezes}}. Outros também podem começar a partir daqui?",
+    "see": "Ver o que seguiria",
+    "no": "Não",
+    "what": "Isto é tudo o que seguiria",
+    "left": "As tuas moradas, contas, ficheiros e definições ficam aqui. O teu nome não aparece em lado nenhum. Lê, muda o que quiseres, e depois espera pelo sim da IONEXA.",
+    "name": "Nome",
+    "about": "O que faz",
+    "words": "Instruções {n}",
+    "somebody": "As linhas marcadas podem mostrar alguém: um nome, uma morada, um número. Muda-as primeiro.",
+    "empty": "Todos os campos precisam de alguma coisa.",
+    "failed": "Não foi possível enviar. Tenta outra vez.",
+    "send": "Dar",
+    "close": "Agora não",
+    "waiting": "Deste-o a outros. Espera pelo sim da IONEXA.",
+    "approved": "Outros podem começar a partir daqui. O teu nome não aparece em lado nenhum.",
+    "refused": "Não ficou disponível para outros. O teu continua como estava.",
+    "back": "Retirar"
   }
 }

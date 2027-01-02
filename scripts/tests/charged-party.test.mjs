@@ -197,6 +197,8 @@ const GRANT_WITHOUT_A_CALLER = {
   "src/app/api/webhooks/stripe/route.ts": "authenticated by Stripe's signature, not a cookie. The account is the one Stripe names as having paid, which is the only source of truth for who bought credits.",
   "src/app/auth/callback/route.ts":
     "the OAuth landing bootstraps an account api/signup would normally have set up, and grants the same starting allowance — to `user.id`, the account the single-use code exchange just returned. There is no other account in scope.",
+  "src/lib/ready/give.ts":
+    "the REFUND path of a ready answer: when it cannot be saved after the deduction, the same `userId` it was taken from a line above gets it back. api/chat passes the session's own id, and no request names an account.",
   "src/lib/publishing/badge-credits-store.ts":
     "the REFUND path: when a badge-removal purchase fails after the deduction, the same `userId` it was taken from gets it back. A refund that could name another account would be the mint this rule exists to forbid.",
   // THE FIRST SITE HERE WHERE A CALLER REALLY DOES NAME THE ACCOUNT, so it

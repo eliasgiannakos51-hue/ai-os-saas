@@ -1,6 +1,6 @@
 import { pageTitle } from "@/lib/page-title";
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { notFound, redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +22,8 @@ import { AutomationActiveList } from "@/components/automation/automation-active-
 import type { UserAutomation } from "@/types/user-automation";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { AutomationShell } from "@/components/automations/automation-shell";
+import { sharedFor } from "@/lib/templates/store";
+import type { FlowBody } from "@/lib/templates/strip";
 import { loadAutomationPage } from "@/lib/automations/page-data";
 import { readExampleParam } from "@/lib/overview/first-screen-examples";
 
@@ -90,6 +92,8 @@ export default async function ModulePage(
       isFeatureOn("automation-canvas-cards", user),
       isFeatureOn("automation-groups-subflows", user),
     ]);
+    const sharedOn = await isFeatureOn("shared-templates", user);
+    const shared = sharedOn ? (await sharedFor("automation", await getLocale())).map((s) => ({ id: s.id, name: s.name, about: s.about, body: s.body as FlowBody })) : null;
     const data = await loadAutomationPage(user, searchParams.run, searchParams.flow, searchParams.projectId, timeSavedOn, simplePro, canvasCardsOn);
     return (
       <div className="h-[calc(100dvh-8rem)] md:h-[calc(100vh-4rem)]">
@@ -106,6 +110,7 @@ export default async function ModulePage(
           initialSaid={readExampleParam(searchParams.said)}
           simplePro={simplePro}
           templates={templatesOn}
+          shared={shared}
           canvasCards={canvasCardsOn}
           groupsSubflows={groupsSubflowsOn}
           initialMinutesSaved={data.minutesSaved}

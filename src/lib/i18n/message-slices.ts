@@ -89,6 +89,9 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
     namespaces: [
       "answerBlocks",
       "achievements",
+      // What worked, offered to others (2027-01-02), and the second code of the sign-in, which Settings turns on and off.
+      "offer",
+      "secondStep",
       // Directive 42's admin dashboard: every tab (users/costs/revenue/
       // auditLog) and its three modals (credit-adjust, refund, suspend)
       // calls useTranslations("adminDashboard.<tab>") — one root, several
@@ -303,7 +306,8 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
     // (src/app/c/[token]/page.tsx) and the slide drawn there by the tool's own component (2027-01-01);
     // "reports" is the form of src/app/report/page.tsx.
     // "answerBlocks" is a drawing or a card in a talk somebody was given to read (2027-01-01);
-    namespaces: ["answerBlocks", "auth", "cardDesk", "clientLink", "common", "contact", "cookies", "landing", "language", "presentations", "pricing", "reports", "suspended"],
+    // "secondStep" is the second code of a sign-in, src/app/second-step/page.tsx (2027-01-02);
+    namespaces: ["answerBlocks", "auth", "cardDesk", "clientLink", "common", "contact", "cookies", "landing", "language", "presentations", "pricing", "reports", "secondStep", "suspended"],
     unbounded: 0,
   },
 ];

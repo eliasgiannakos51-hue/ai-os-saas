@@ -339,6 +339,13 @@ console.log("\n== 5. no matcher was added without an entry above ==");
     // Chat (2027-01-01). Each folds both sides alike and then looks at the letters beside what it found, and each is measured
     // where its cases are: team-comments.test.mjs («@Ανναμπέλα» is not Άννα) and chat-apps.test.mjs.
     "src/lib/team/comments.ts",
+    // THE SAME QUESTION, AND WHETHER SOMEBODY IS IN IT (2027-01-02). A ready answer is given only for the whole question folded alike on both sides, so a miss asks
+    // the model as always (ready-answers.test.mjs); the check for personal data folds what it reads against lists of its own and is measured over a hundred and
+    // forty-four requests in two languages (personal-check.test.mjs, docs/PERSONAL-DATA-CHECK.md); and which older memory a new one may replace is a rule that only
+    // chooses what a model is asked about (memory-care.test.mjs).
+    "src/lib/ready/key.ts",
+    "src/lib/ready/personal.ts",
+    "src/lib/memory/care.ts",
     "src/lib/mcp/chat-app.ts",
   ]);
   const unaccounted = users.filter((f) => !ACCOUNTED.has(f));

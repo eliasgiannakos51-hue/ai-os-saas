@@ -173,6 +173,8 @@ Removing one from the product is always allowed.
 <!-- USERVOICE:START -->
 | key | who is speaking |
 |---|---|
+| secondStep.lost | what the person says of themselves at the sign-in |
+| secondStep.haveApp | what the person says of themselves at the sign-in |
 | dashboard.editing.cine.fromComputer | the Assistant, telling the person what it will do with the folder they pick |
 | dashboard.assistant.say.ideas | a sentence the person says to the Assistant |
 | dashboard.assistant.look.screen | a sentence the person says to the Assistant |

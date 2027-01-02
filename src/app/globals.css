@@ -406,7 +406,15 @@ body {
      tree in the same commit as a feature — that is a separate change
      with its own before-and-after, and mixing the two would make
      neither reviewable. */
-  .btn-outline {
+  /* THE ONE WHITE BUTTON OF A FORM, and its quiet neighbour. Both names were used on the Memory page from 2026-09 to 2027-01-02 and were
+     declared nowhere, so its buttons were bare words; scripts/tests/design-tokens.test.mjs holds every `btn-` name to a rule here. */
+  .btn-primary {
+    @apply inline-flex min-h-[44px] items-center gap-2 rounded-card bg-button px-5 text-sm font-semibold text-button-ink
+           transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-outline,
+  .btn-secondary {
     @apply inline-flex min-h-[44px] items-center gap-2 rounded-card border border-border bg-panel px-4
            text-sm font-medium text-foreground transition-colors duration-150
            hover:border-foreground/40 disabled:opacity-50;

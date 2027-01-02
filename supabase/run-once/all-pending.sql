@@ -1,5 +1,5 @@
 -- ============================================================================
--- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (42, από 20261208000000).
+-- ΟΛΑ ΤΑ MIGRATIONS ΠΟΥ ΠΕΡΙΜΕΝΟΥΝ, ΣΕ ΕΝΑ ΑΡΧΕΙΟ (46, από 20261208000000).
 -- Επικόλλησέ το όλο στο Supabase SQL editor και πάτα Run, μία φορά.
 -- Τρέχει όλο ή τίποτα (begin … commit). Στο τέλος βγαίνει ένας πίνακας:
 -- μία γραμμή ανά migration, με «ok» δίπλα σε όσα είναι πια στη βάση.
@@ -2507,6 +2507,491 @@ revoke all on public.api_keys from anon, authenticated;
 
 comment on table public.api_keys is 'Keys to the Ionexa API: what each hashes to and its first letters, never the key (src/lib/api/keys-store.ts).';
 
+-- ───────────────────────────── 20270124000000_memory_care.sql ─────────────────────────────
+-- ============================================================================
+-- A MEMORY THAT KNOWS WHAT MAY HAVE CHANGED (docs/QUEUE.md 1.2, 2027-01-02;
+-- the switch "memory-care").
+-- ============================================================================
+--
+-- 1. public.chat_memory_past: what somebody's memory said until something newer
+--    took its place («lives in Athens», then «lives in Patras»). The old line
+--    LEAVES public.chat_memory, so that no tool that reads it, today's or next
+--    year's, can be told both. It is kept here, for its person to read, to
+--    bring back or to delete.
+-- 2. public.chat_memory_uses: which tool was told which line, and when last.
+-- 3. Four functions, because chat_memory has no update policy on purpose:
+--    memory_confirm()     «this still holds», by its person
+--    memory_put_aside()   the older lines that a newer one replaced
+--    memory_bring_back()  «no, the older one holds»
+--    memory_told()        written by the server alone, after a tool has read
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: insert into public.chat_memory (user_id, memory_text, memory_fold, surface, kind, times_seen, created_at, last_seen_at)
+--                select user_id, memory_text, memory_fold, surface, kind, times_seen, learned_at, last_seen_at from public.chat_memory_past
+--                on conflict do nothing;
+--              drop function if exists public.memory_confirm(uuid), public.memory_put_aside(uuid[], uuid), public.memory_bring_back(uuid), public.memory_told(uuid, uuid[], text);
+--              drop table if exists public.chat_memory_uses, public.chat_memory_past;
+-- ============================================================================
+
+create table if not exists public.chat_memory_past (
+  id uuid primary key,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  memory_text text not null,
+  memory_fold text,
+  surface text not null default 'chat',
+  kind text not null default 'fact',
+  times_seen integer not null default 1,
+  learned_at timestamptz not null,
+  last_seen_at timestamptz not null,
+  source_conversation_id uuid references public.chat_conversations(id) on delete set null,
+  replaced_by uuid references public.chat_memory(id) on delete set null,
+  put_aside_at timestamptz not null default now()
+);
+create index if not exists chat_memory_past_user_idx on public.chat_memory_past (user_id, put_aside_at desc);
+create index if not exists chat_memory_past_replaced_idx on public.chat_memory_past (replaced_by);
+
+create table if not exists public.chat_memory_uses (
+  memory_id uuid not null references public.chat_memory(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  surface text not null check (surface in ('chat', 'website', 'presentation', 'posts', 'coding', 'agent', 'document')),
+  last_used_at timestamptz not null default now(),
+  primary key (memory_id, surface)
+);
+create index if not exists chat_memory_uses_user_idx on public.chat_memory_uses (user_id);
+
+alter table public.chat_memory_past enable row level security;
+alter table public.chat_memory_uses enable row level security;
+revoke all on public.chat_memory_past, public.chat_memory_uses from anon, authenticated;
+grant select, delete on public.chat_memory_past to authenticated;
+grant select on public.chat_memory_uses to authenticated;
+
+drop policy if exists "select_own_chat_memory_past" on public.chat_memory_past;
+create policy "select_own_chat_memory_past" on public.chat_memory_past for select using (auth.uid() = user_id);
+drop policy if exists "delete_own_chat_memory_past" on public.chat_memory_past;
+create policy "delete_own_chat_memory_past" on public.chat_memory_past for delete using (auth.uid() = user_id);
+drop policy if exists "select_own_chat_memory_uses" on public.chat_memory_uses;
+create policy "select_own_chat_memory_uses" on public.chat_memory_uses for select using (auth.uid() = user_id);
+
+-- «This still holds.»
+create or replace function public.memory_confirm(p_id uuid)
+returns timestamptz
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $fn$
+declare
+  v_at timestamptz;
+begin
+  if auth.uid() is null then
+    raise exception 'memory_confirm: no authenticated user' using errcode = '28000';
+  end if;
+  update public.chat_memory set confirmed_at = now() where id = p_id and user_id = auth.uid() returning confirmed_at into v_at;
+  return v_at;
+end;
+$fn$;
+
+-- What a newer line replaced. Nothing that is not the caller's moves, and the newer line must be theirs and not one of the older ones.
+create or replace function public.memory_put_aside(p_old uuid[], p_new uuid)
+returns integer
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $fn$
+declare
+  v_user uuid := auth.uid();
+  v_count integer := 0;
+begin
+  if v_user is null then
+    raise exception 'memory_put_aside: no authenticated user' using errcode = '28000';
+  end if;
+  if not exists (select 1 from public.chat_memory where id = p_new and user_id = v_user) then
+    return 0;
+  end if;
+  with gone as (
+    delete from public.chat_memory
+     where user_id = v_user and id = any (coalesce(p_old, '{}')) and id <> p_new
+    returning *
+  )
+  insert into public.chat_memory_past (id, user_id, memory_text, memory_fold, surface, kind, times_seen, learned_at, last_seen_at, source_conversation_id, replaced_by)
+  select id, user_id, memory_text, memory_fold, surface, kind, times_seen, created_at, last_seen_at, source_conversation_id, p_new from gone
+  on conflict (id) do nothing;
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$fn$;
+
+-- «No, the older one holds»: it comes back confirmed, and what had taken its place steps aside for it.
+create or replace function public.memory_bring_back(p_id uuid)
+returns uuid
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $fn$
+declare
+  v_user uuid := auth.uid();
+  v_old public.chat_memory_past%rowtype;
+  v_id uuid;
+begin
+  if v_user is null then
+    raise exception 'memory_bring_back: no authenticated user' using errcode = '28000';
+  end if;
+  delete from public.chat_memory_past where id = p_id and user_id = v_user returning * into v_old;
+  if v_old.id is null then
+    return null;
+  end if;
+  insert into public.chat_memory (id, user_id, memory_text, memory_fold, surface, kind, times_seen, created_at, last_seen_at, confirmed_at, source_conversation_id)
+  values (v_old.id, v_user, v_old.memory_text, v_old.memory_fold, v_old.surface, v_old.kind, v_old.times_seen, v_old.learned_at, now(), now(), v_old.source_conversation_id)
+  -- It was said again in the meantime: that line is this one.
+  on conflict (user_id, memory_fold) where memory_fold is not null
+  do update set confirmed_at = now(), last_seen_at = now(), times_seen = chat_memory.times_seen + excluded.times_seen
+  returning id into v_id;
+  if v_old.replaced_by is not null and v_old.replaced_by <> v_id then
+    perform public.memory_put_aside(array[v_old.replaced_by], v_id);
+  end if;
+  return v_id;
+end;
+$fn$;
+
+-- Which lines a tool was told. By the server, for the person it works for.
+create or replace function public.memory_told(p_user uuid, p_ids uuid[], p_surface text)
+returns integer
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $fn$
+declare
+  v_count integer := 0;
+begin
+  insert into public.chat_memory_uses (memory_id, user_id, surface)
+  select m.id, m.user_id, p_surface from public.chat_memory m where m.user_id = p_user and m.id = any (coalesce(p_ids, '{}'))
+  on conflict (memory_id, surface) do update set last_used_at = now();
+  get diagnostics v_count = row_count;
+  return v_count;
+end;
+$fn$;
+
+revoke all on function public.memory_confirm(uuid), public.memory_put_aside(uuid[], uuid), public.memory_bring_back(uuid), public.memory_told(uuid, uuid[], text) from public, anon, authenticated;
+grant execute on function public.memory_confirm(uuid), public.memory_put_aside(uuid[], uuid), public.memory_bring_back(uuid) to authenticated, service_role;
+grant execute on function public.memory_told(uuid, uuid[], text) to service_role;
+
+comment on table public.chat_memory_past is 'What a memory said until something newer took its place (src/lib/memory/care.ts). No tool reads it.';
+comment on table public.chat_memory_uses is 'Which tool was told which line of a memory, and when last. Written by memory_told() alone.';
+
+-- ───────────────────────────── 20270125000000_ready_answers.sql ─────────────────────────────
+-- ============================================================================
+-- THE SAME QUESTION TWICE (docs/BUILD-SPECS.md 2.14, the PERSONAL space only;
+-- docs/QUEUE.md E.7, 2027-01-02; the switch "ready-answers").
+-- ============================================================================
+--
+-- 1. public.ready_answers: what somebody was answered in Chat, by what they
+--    asked and what the model knew when it answered. Asked again by the SAME
+--    person within its days, it is given at once, for a quarter of the price.
+--    Nobody else is ever given it: every row is one account's, every read names
+--    it, and it goes with the account.
+-- 2. public.ready_counts: one row for each day, for the owner: how many times,
+--    what it saved, how often somebody asked again all the same. Nobody is in it.
+--
+-- THERE IS NO SPACE SHARED BY PEOPLE. The owner's own rule is that he sees what
+-- the check for personal data does (docs/PERSONAL-DATA-CHECK.md) before there is.
+--
+-- Written and read by the server alone. Idempotent. No DROP TABLE, no TRUNCATE,
+-- no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop function if exists public.ready_hit(uuid, uuid, integer), public.ready_count(integer, integer, integer);
+--              drop table if exists public.ready_answers, public.ready_counts;
+-- ============================================================================
+
+create table if not exists public.ready_answers (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  key text not null check (key ~ '^[0-9a-f]{64}$'),
+  message_id uuid references public.chat_messages(id) on delete cascade,
+  answer text not null,
+  credits integer not null check (credits >= 0),
+  cost_usd numeric not null default 0 check (cost_usd >= 0),
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null,
+  unique (user_id, key)
+);
+create index if not exists ready_answers_message_idx on public.ready_answers (message_id);
+create index if not exists ready_answers_expires_idx on public.ready_answers (expires_at);
+
+create table if not exists public.ready_counts (
+  day date primary key default current_date,
+  given integer not null default 0,
+  credits integer not null default 0,
+  saved_usd numeric not null default 0,
+  asked_again integer not null default 0,
+  disliked integer not null default 0,
+  kept integer not null default 0
+);
+
+alter table public.ready_answers enable row level security;
+alter table public.ready_counts enable row level security;
+revoke all on public.ready_answers, public.ready_counts from anon, authenticated;
+
+-- One was given: counted, with what it took and what it saved.
+create or replace function public.ready_hit(p_id uuid, p_user uuid, p_credits integer)
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $fn$
+declare
+  v_cost numeric;
+begin
+  select cost_usd into v_cost from public.ready_answers where id = p_id and user_id = p_user;
+  if v_cost is null then
+    return false;
+  end if;
+  insert into public.ready_counts (day, given, credits, saved_usd) values (current_date, 1, greatest(p_credits, 0), v_cost)
+  on conflict (day) do update set given = ready_counts.given + 1, credits = ready_counts.credits + excluded.credits, saved_usd = ready_counts.saved_usd + excluded.saved_usd;
+  return true;
+end;
+$fn$;
+
+-- The rest of what the owner reads.
+create or replace function public.ready_count(p_again integer, p_disliked integer, p_kept integer)
+returns void
+language sql
+volatile
+security definer
+set search_path = public, pg_temp
+as $fn$
+  insert into public.ready_counts (day, asked_again, disliked, kept) values (current_date, greatest(p_again, 0), greatest(p_disliked, 0), greatest(p_kept, 0))
+  on conflict (day) do update set asked_again = ready_counts.asked_again + excluded.asked_again, disliked = ready_counts.disliked + excluded.disliked, kept = ready_counts.kept + excluded.kept;
+$fn$;
+
+revoke all on function public.ready_hit(uuid, uuid, integer), public.ready_count(integer, integer, integer) from public, anon, authenticated;
+grant execute on function public.ready_hit(uuid, uuid, integer), public.ready_count(integer, integer, integer) to service_role;
+
+comment on table public.ready_answers is 'What one person was answered in Chat, to be given to THEM again when they ask the same (src/lib/ready/store.ts). Never to anybody else.';
+comment on table public.ready_counts is 'How ready answers went, by day. Nobody is in it.';
+
+-- ───────────────────────────── 20270126000000_shared_templates.sql ─────────────────────────────
+-- ============================================================================
+-- WHAT WORKED, FOR OTHERS TOO (docs/BUILD-SPECS.md 2.14 Ζ.2; docs/QUEUE.md E.8,
+-- 2027-01-02; the switch "shared-templates").
+-- ============================================================================
+--
+-- 1. public.offered_templates: an automation or a helper that worked five times
+--    and that its maker SAID may be given to others, as it will be given: with
+--    the addresses, the accounts, the files and the names taken out, and read by
+--    them before they press. It waits for the owner. It goes with the account.
+-- 2. public.shared_templates: the ones the owner said yes to. WHO MADE IT IS NOT
+--    IN IT, and nothing in it says so. The only line between the two is the
+--    offer's own (shared_id), which its maker needs to take it back, and which is
+--    gone when the account is.
+--
+-- Written and read by the server alone. Idempotent. No DROP TABLE, no TRUNCATE,
+-- no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: drop function if exists public.template_decide(uuid, boolean), public.template_taken(uuid);
+--              drop table if exists public.offered_templates, public.shared_templates;
+-- ============================================================================
+
+create table if not exists public.shared_templates (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null check (kind in ('automation', 'helper')),
+  locale text not null,
+  name text not null check (char_length(name) between 1 and 60),
+  about text not null check (char_length(about) between 1 and 300),
+  body jsonb not null,
+  taken integer not null default 0,
+  created_at timestamptz not null default now()
+);
+create index if not exists shared_templates_shown_idx on public.shared_templates (kind, locale, taken desc);
+
+create table if not exists public.offered_templates (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  kind text not null check (kind in ('automation', 'helper')),
+  source_id uuid not null,
+  locale text not null,
+  name text not null check (char_length(name) between 1 and 60),
+  about text not null check (char_length(about) between 1 and 300),
+  body jsonb not null,
+  -- Whether the second layer (a small model) read it and found nobody in it. False: it could not be asked, and the owner is told.
+  looked boolean not null default false,
+  status text not null default 'waiting' check (status in ('waiting', 'approved', 'refused')),
+  shared_id uuid references public.shared_templates(id) on delete set null,
+  created_at timestamptz not null default now(),
+  decided_at timestamptz,
+  unique (user_id, kind, source_id)
+);
+create index if not exists offered_templates_waiting_idx on public.offered_templates (created_at) where status = 'waiting';
+
+alter table public.shared_templates enable row level security;
+alter table public.offered_templates enable row level security;
+revoke all on public.shared_templates, public.offered_templates from anon, authenticated;
+
+-- The owner's yes or no, once: with a yes, what was offered is copied without its maker.
+create or replace function public.template_decide(p_offer uuid, p_yes boolean)
+returns text
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $fn$
+declare
+  v public.offered_templates%rowtype;
+  v_shared uuid;
+begin
+  select * into v from public.offered_templates where id = p_offer and status = 'waiting' for update;
+  if v.id is null then
+    return 'none';
+  end if;
+  if p_yes then
+    insert into public.shared_templates (kind, locale, name, about, body) values (v.kind, v.locale, v.name, v.about, v.body) returning id into v_shared;
+  end if;
+  update public.offered_templates set status = case when p_yes then 'approved' else 'refused' end, shared_id = v_shared, decided_at = now() where id = v.id;
+  return case when p_yes then 'approved' else 'refused' end;
+end;
+$fn$;
+
+create or replace function public.template_taken(p_id uuid)
+returns void
+language sql
+volatile
+security definer
+set search_path = public, pg_temp
+as $fn$
+  update public.shared_templates set taken = taken + 1 where id = p_id;
+$fn$;
+
+revoke all on function public.template_decide(uuid, boolean), public.template_taken(uuid) from public, anon, authenticated;
+grant execute on function public.template_decide(uuid, boolean), public.template_taken(uuid) to service_role;
+
+comment on table public.shared_templates is 'Automations and helpers that worked for somebody and that the owner said others may begin from. Who made them is not here.';
+comment on table public.offered_templates is 'What its maker said may be given to others, as it would be given; it waits for the owner (src/lib/templates/store.ts).';
+
+-- ───────────────────────────── 20270127000000_second_step.sql ─────────────────────────────
+-- ============================================================================
+-- A SECOND CODE AT THE SIGN-IN, FOR WHOEVER TURNS IT ON (docs/SECURITY-REPORT.md
+-- ΑΣ2-1.1; docs/QUEUE.md SA3, 2027-01-02; the switch "second-step").
+-- ============================================================================
+--
+-- The code itself is Supabase's own (an authenticator app, TOTP; auth.mfa_factors).
+-- What is here:
+--
+-- 1. public.recovery_codes: ten codes that are shown once, for a lost phone. Only
+--    their hashes are kept. One that is used turns the second code off, so that
+--    its person comes in and sets it again; nobody is locked out.
+-- 2. guard.second_step_ok(): false for a session that has only the password, of
+--    an account that asks for the code too. THE DATABASE ASKS IT, and not the
+--    pages alone: whoever had the password could otherwise read everything with
+--    it straight from the Data API. For tables and functions it is asked once for
+--    each request (pgrst.db_pre_request), and for files by a restrictive policy on
+--    storage.objects.
+--
+-- AN ACCOUNT WITHOUT A SECOND CODE IS NOT TOUCHED BY ANY OF IT: the question is
+-- one look by user in auth.mfa_factors, and its answer is yes.
+--
+-- Idempotent. No DROP TABLE, no TRUNCATE, no unqualified DELETE.
+--
+-- How to check it after running: npm run db:pending
+-- How to undo: alter role authenticator reset pgrst.db_pre_request; notify pgrst, 'reload config';
+--              drop policy if exists "second_step_on_files" on storage.objects;
+--              drop function if exists guard.second_step_gate(), guard.second_step_ok(), public.recovery_use(uuid, text); drop schema if exists guard;
+--              drop table if exists public.recovery_codes;
+-- If its owner lost the phone AND the codes, in the SQL editor: delete from auth.mfa_factors where user_id = (select id from auth.users where email = '…');
+-- ============================================================================
+
+create table if not exists public.recovery_codes (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  hash text not null check (hash ~ '^[0-9a-f]{64}$'),
+  created_at timestamptz not null default now(),
+  used_at timestamptz,
+  primary key (user_id, hash)
+);
+alter table public.recovery_codes enable row level security;
+revoke all on public.recovery_codes from anon, authenticated;
+
+-- A SCHEMA THAT THE DATA API DOES NOT SHOW: whoever asks anything has to be able to run the question, signed out too, and in public that would be a function
+-- that anybody can call. Here nobody calls it but the Data API itself, before their request.
+create schema if not exists guard;
+revoke all on schema guard from public;
+grant usage on schema guard to anon, authenticated, service_role;
+
+create or replace function guard.second_step_ok()
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $fn$
+declare
+  v jsonb := coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb;
+begin
+  if coalesce(v->>'role', '') <> 'authenticated' or coalesce(v->>'aal', '') = 'aal2' or coalesce(v->>'sub', '') !~ '^[0-9a-fA-F-]{36}$' then
+    return true;
+  end if;
+  return not exists (select 1 from auth.mfa_factors f where f.user_id = (v->>'sub')::uuid and f.status::text = 'verified');
+end;
+$fn$;
+
+create or replace function guard.second_step_gate()
+returns void
+language plpgsql
+stable
+security definer
+set search_path = ''
+as $fn$
+declare
+  v_ok boolean;
+begin
+  -- It stands before EVERY request of the site, so a fault of its own lets the request through and is written to the database's log: the pages and the
+  -- routes ask for the code as well (src/proxy.ts). A session cannot cause one: its claims are signed.
+  begin
+    v_ok := guard.second_step_ok();
+  exception when others then
+    raise log 'second_step_gate: %', sqlerrm;
+    v_ok := true;
+  end;
+  if not v_ok then
+    raise sqlstate 'PT403' using message = 'second_step_needed';
+  end if;
+end;
+$fn$;
+
+-- One recovery code, used once.
+create or replace function public.recovery_use(p_user uuid, p_hash text)
+returns boolean
+language plpgsql
+volatile
+security definer
+set search_path = public, pg_temp
+as $fn$
+begin
+  update public.recovery_codes set used_at = now() where user_id = p_user and hash = p_hash and used_at is null;
+  return found;
+end;
+$fn$;
+
+revoke all on function guard.second_step_ok(), guard.second_step_gate(), public.recovery_use(uuid, text) from public, anon, authenticated;
+-- The Data API asks it as whoever is asking, before their request.
+grant execute on function guard.second_step_ok(), guard.second_step_gate() to anon, authenticated, service_role;
+grant execute on function public.recovery_use(uuid, text) to service_role;
+
+drop policy if exists "second_step_on_files" on storage.objects;
+create policy "second_step_on_files" on storage.objects as restrictive for all to authenticated
+  using ((select guard.second_step_ok())) with check ((select guard.second_step_ok()));
+
+alter role authenticator set pgrst.db_pre_request = 'guard.second_step_gate';
+notify pgrst, 'reload config';
+
+comment on table public.recovery_codes is 'For a lost phone: what each recovery code of an account hashes to, and when it was used (src/lib/auth/recovery-codes.ts).';
+comment on function guard.second_step_gate() is 'Asked by the Data API before every request (pgrst.db_pre_request): an account that asks for a second code is not read with the password alone.';
+
 commit;
 
 -- Ο ΕΛΕΓΧΟΣ: μία γραμμή ανά migration.
@@ -2552,4 +3037,8 @@ union all select 39 as n, '20270120000000_receipt_tax.sql' as migration, case wh
 union all select 40 as n, '20270121000000_team_write.sql' as migration, case when to_regclass('public.team_edits') is not null and to_regclass('public.team_here') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'team_items' and column_name = 'lets') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'user_documents' and column_name = 'rev') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 41 as n, '20270122000000_team_things.sql' as migration, case when (select count(*) from information_schema.columns where table_schema = 'public' and table_name in ('user_sheets', 'ai_presentations', 'user_canvases') and column_name = 'rev') = 3 and exists (select 1 from pg_constraint where conname = 'team_items_kind_check' and pg_get_constraintdef(oid) like '%whiteboard%') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 union all select 42 as n, '20270123000000_api_keys.sql' as migration, case when to_regclass('public.api_keys') is not null and not has_table_privilege('authenticated', 'public.api_keys', 'select') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 43 as n, '20270124000000_memory_care.sql' as migration, case when to_regprocedure('public.memory_told(uuid, uuid[], text)') is not null and to_regprocedure('public.memory_bring_back(uuid)') is not null and to_regclass('public.chat_memory_uses') is not null then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 44 as n, '20270125000000_ready_answers.sql' as migration, case when to_regclass('public.ready_counts') is not null and to_regprocedure('public.ready_hit(uuid, uuid, integer)') is not null and not has_table_privilege('authenticated', 'public.ready_answers', 'select') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 45 as n, '20270126000000_shared_templates.sql' as migration, case when to_regclass('public.shared_templates') is not null and to_regprocedure('public.template_decide(uuid, boolean)') is not null and not has_table_privilege('authenticated', 'public.offered_templates', 'select') then 'ok' else 'ΛΕΙΠΕΙ' end as status
+union all select 46 as n, '20270127000000_second_step.sql' as migration, case when to_regprocedure('guard.second_step_gate()') is not null and to_regclass('public.recovery_codes') is not null and exists (select 1 from pg_roles where rolname = 'authenticator' and array_to_string(rolconfig, ',') like '%second_step_gate%') and exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and permissive = 'RESTRICTIVE') then 'ok' else 'ΛΕΙΠΕΙ' end as status
 order by n;

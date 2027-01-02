@@ -25,13 +25,15 @@ import type { Fact, Shown } from "@/lib/my-stuff/preview";
 import { SEND_TARGETS, WORDED, putSent, type SendTarget } from "@/lib/my-stuff/send";
 import { sourceForKind, type MyStuffKind } from "@/lib/my-stuff/sources";
 import { dayWord, hourWord } from "@/lib/my-stuff/when";
+import { carry } from "@/lib/origin/carry";
+import type { OriginLine } from "@/lib/origin/store";
 
 const AddToProjectModal = dynamic(() => import("@/components/entity-links/add-to-project-modal").then((m) => m.AddToProjectModal), { ssr: false });
 const LinkToModal = dynamic(() => import("@/components/entity-links/link-to-modal").then((m) => m.LinkToModal), { ssr: false });
 
 const SEND_ICON = { document: FileText, slides: Presentation, posts: Megaphone, translate: Languages, audio: AudioLines, site: Globe } as const;
 const SORTS: readonly SortOrder[] = ["newest", "oldest", "az", "za"];
-type Known = Shown & { usedIn: LinkedEntity[]; madeFrom: { title: string; href: string } | null };
+type Known = Shown & { usedIn: LinkedEntity[]; /** What it was made from, and what was made from it (lib/origin/store.ts). */ from: OriginLine[]; into: OriginLine[] };
 
 /**
  * MY STUFF ON THE SCREEN THE OWNER APPROVED (docs/design/approved/01-MyStuff.png,
@@ -209,26 +211,29 @@ function Panel({ item, project, made, sendable, toVideo, listen, onBack, onChang
   useEffect(() => {
     const stop = new AbortController(), at = `kind=${encodeURIComponent(item.kind)}&id=${encodeURIComponent(item.id)}`;
     const read = <T,>(url: string): Promise<T | null> => fetch(url, { signal: stop.signal }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-    void Promise.all([read<Shown>(`/api/my-stuff/preview?${at}`), read<{ usedIn?: LinkedEntity[]; madeFrom?: Known["madeFrom"] }>(`/api/my-stuff/details?${at}`)]).then(([shown, links]) => {
+    void Promise.all([read<Shown>(`/api/my-stuff/preview?${at}`), read<{ usedIn?: LinkedEntity[]; from?: OriginLine[]; into?: OriginLine[] }>(`/api/my-stuff/details?${at}`)]).then(([shown, links]) => {
       if (stop.signal.aborted) return;
-      setKnown({ preview: shown?.preview ?? null, facts: shown?.facts ?? [], usedIn: links?.usedIn ?? [], madeFrom: links?.madeFrom ?? null });
+      setKnown({ preview: shown?.preview ?? null, facts: shown?.facts ?? [], usedIn: links?.usedIn ?? [], from: links?.from ?? [], into: links?.into ?? [] });
       setLooking(false);
     });
     return () => stop.abort();
   }, [item.kind, item.id]);
 
   const fact = (f: Fact) => (f.what === "bytes" ? formatBytes(f.n) : f.what === "seconds" ? clock(f.n) : t(`facts.${f.what}`, { count: f.n }));
-  async function send(target: SendTarget) {
-    const data = (await fetch(`/api/my-stuff/preview?words=1&kind=${item.kind}&id=${encodeURIComponent(item.id)}`).then((r) => r.json()).catch(() => null)) as { ok?: boolean; words?: string } | null;
+  async function send(target: SendTarget, of: { kind: MyStuffKind; id: string } = item) {
+    const data = (await fetch(`/api/my-stuff/preview?words=1&kind=${of.kind}&id=${encodeURIComponent(of.id)}`).then((r) => r.json()).catch(() => null)) as { ok?: boolean; words?: string } | null;
     if (!data?.ok || !data.words) { toast(t("noWords")); return; }
     if (!putSent(target, data.words)) { toast(t("notSent")); return; }
+    carry(target.page, of, data.words);
     window.location.assign(target.page);
   }
+  // What it was made from was changed after that: its words go again to the tool that made this one (docs/QUEUE.md Β.1).
+  const stale = known?.from.find((o) => o.changed) ?? null, maker = item.kind === "chat" || item.kind === "file" ? null : MADE_WITH[item.kind], again = stale && WORDED.includes(stale.kind) ? SEND_TARGETS.find((x) => x.id === maker && sendable.includes(x.id)) ?? null : null;
   const url = known?.preview?.as === "picture" ? known.preview.url : null;
   const heard = table === "user_files" ? "file" : table === "user_documents" ? "document" : null;
   const sends: MoreItem[] = [
     ...(listen && heard ? [{ id: "listen", label: tListen("listen"), icon: <Headphones className="h-4 w-4" aria-hidden="true" />, onSelect: () => window.location.assign(`/dashboard/audio?from=${heard}:${encodeURIComponent(item.id)}`), testId: "stuff-send-listen" }] : []),
-    ...(toVideo && url && item.kind === "images" ? [{ id: "video", label: t("toVideo"), icon: <Film className="h-4 w-4" aria-hidden="true" />, onSelect: () => window.location.assign(`/dashboard/video-studio?photo=${encodeURIComponent(url)}`), testId: "stuff-send-video" }] : []),
+    ...(toVideo && url && item.kind === "images" ? [{ id: "video", label: t("toVideo"), icon: <Film className="h-4 w-4" aria-hidden="true" />, onSelect: () => { carry("/dashboard/video-studio", item); window.location.assign(`/dashboard/video-studio?photo=${encodeURIComponent(url)}`); }, testId: "stuff-send-video" }] : []),
     ...(WORDED.includes(item.kind) ? SEND_TARGETS.filter((x) => sendable.includes(x.id) && x.id !== (item.kind === "chat" || item.kind === "file" ? null : MADE_WITH[item.kind])).map((x) => { const Icon = SEND_ICON[x.id]; return { id: x.id, label: tNames(x.id), icon: <Icon className="h-4 w-4" aria-hidden="true" />, onSelect: () => void send(x), testId: `stuff-send-${x.id}` }; }) : []),
   ];
 
@@ -243,7 +248,9 @@ function Panel({ item, project, made, sendable, toVideo, listen, onBack, onChang
         <p className="pt-0.5 text-[13px] text-muted" data-testid="stuff-facts" suppressHydrationWarning>{[made, ...(known?.facts ?? []).map(fact), `${dayWord(item.createdAt, locale)} ${hourWord(item.createdAt, locale)}`.trim()].join(" · ")}</p>
         {item.snippet && <p dir="auto" className="pt-3 text-sm text-body">{item.snippet}</p>}
         <dl className="grid grid-cols-[6.5rem_1fr] items-baseline gap-x-3 gap-y-3 pt-5 text-[13px]">
-          {known?.madeFrom && <><dt className="text-muted">{tOld("details.madeFrom")}</dt><dd><Link href={known.madeFrom.href} className="stuff-tag" data-testid="stuff-made-from">{known.madeFrom.title || tOld("browse.untitled")}</Link></dd></>}
+          {known && known.from.length > 0 && <><dt className="text-muted">{tOld("details.madeFrom")}</dt><dd className="flex flex-wrap items-center gap-1.5">{known.from.map((o) => <Link key={o.href} href={o.href} className="stuff-tag" data-testid="stuff-made-from">{o.title || tOld("browse.untitled")}</Link>)}
+            {stale && <span className="w-full" data-testid="stuff-origin-changed">{t("originChanged")} {again && <button type="button" onClick={() => void send(again, stale)} data-testid="stuff-make-again" className="inline-flex min-h-[44px] items-center text-foreground underline underline-offset-4 hover:no-underline">{t("makeAgain")}</button>}</span>}</dd></>}
+          {known && known.into.length > 0 && <><dt className="text-muted">{t("usedFor")}</dt><dd className="flex flex-wrap gap-1.5" data-testid="stuff-used-for">{known.into.map((o) => <Link key={o.href} href={o.href} className="stuff-tag">{o.title || tOld("browse.untitled")}</Link>)}</dd></>}
           {(project || (known && known.usedIn.length > 0)) && <><dt className="text-muted">{t("usedIn")}</dt><dd className="flex flex-wrap gap-1.5" data-testid="stuff-used-in">{project && <Link href={`/dashboard/projects?id=${encodeURIComponent(project.id)}`} className="stuff-tag">{t("inProject", { name: project.name })}</Link>}{known?.usedIn.map((e) => <Link key={`${e.table}${e.id}`} href={e.href} className="stuff-tag">{e.headline || tOld("browse.untitled")}</Link>)}</dd></>}
           <dt className="text-muted">{t("shared")}</dt><dd className="text-foreground" data-testid="stuff-shared">{t("onlyYou")}</dd>
         </dl>

@@ -6,6 +6,7 @@ import { MessageCircle, Pencil, Plus, Trash2 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { ThinkingIndicator } from "@/components/ui/thinking-indicator";
 import { useToast } from "@/components/toast/toast-context";
+import { OfferTemplate } from "@/components/templates/offer-template";
 import { MAX_HELPER_ASK, MAX_HELPER_ASKS, MAX_HELPER_DOCS, MAX_HELPER_DOES, MAX_HELPER_NAME, type Helper, type HelperBody } from "@/lib/helpers/helper";
 
 const QUIET = "inline-flex min-h-[44px] items-center gap-2 rounded-item px-3 text-sm text-foreground hover:bg-panel-hover disabled:opacity-50", FIELD = "w-full rounded-item bg-panel px-3 text-base text-foreground placeholder:text-muted";
@@ -16,7 +17,7 @@ const EMPTY: HelperBody = { name: "", does: "", asks: [], knows: [] };
  * Nothing is asked of a model here. What is written is stored as it is on the screen, but for a line
  * with a password or a key, which is not stored and is said.
  */
-export function HelpersDesk({ ready, initial, documents }: { ready: boolean; initial: Helper[]; documents: { id: string; title: string }[] }) {
+export function HelpersDesk({ ready, initial, documents, shared = null }: { /** Helpers that worked for others, to begin from; null while the switch is closed, and then nothing of one's own is asked for either. */ shared?: { id: string; name: string; about: string; does: string; asks: string[] }[] | null; ready: boolean; initial: Helper[]; documents: { id: string; title: string }[] }) {
   const t = useTranslations("helpers"), { addToast } = useToast(), name = useRef<HTMLInputElement>(null);
   const [helpers, setHelpers] = useState(initial), [open, setOpen] = useState<(HelperBody & { id: string | null }) | null>(null), [busy, setBusy] = useState(false), [wrong, setWrong] = useState(""), [sure, setSure] = useState<string | null>(null);
   const begin = (from: HelperBody, id: string | null = null) => { setWrong(""); setSure(null); setOpen({ ...from, id }); window.setTimeout(() => name.current?.focus(), 0); };
@@ -96,6 +97,7 @@ export function HelpersDesk({ ready, initial, documents }: { ready: boolean; ini
             <button type="button" data-testid="helper-edit" onClick={() => begin(h, h.id)} className={QUIET}><Pencil className="h-4 w-4" aria-hidden="true" />{t("edit")}</button>
             <button type="button" data-testid="helper-remove" disabled={busy} onClick={() => void remove(h.id)} className={`${QUIET} ${sure === h.id ? "text-danger" : "text-muted"}`}><Trash2 className="h-4 w-4" aria-hidden="true" />{sure === h.id ? t("removeSure") : t("remove")}</button>
           </div>
+          {shared ? <OfferTemplate kind="helper" id={h.id} /> : null}
         </section>
       ))}
       <button type="button" data-testid="helper-new" onClick={() => begin(EMPTY)} className={`${QUIET} self-start font-semibold`}><Plus className="h-4 w-4" aria-hidden="true" />{t("make")}</button>
@@ -104,6 +106,14 @@ export function HelpersDesk({ ready, initial, documents }: { ready: boolean; ini
         <div className="mt-2 flex flex-wrap gap-2">
           {ideas.map((i) => <button key={i.name} type="button" data-testid="helper-idea" onClick={() => begin(i)} className="min-h-[44px] rounded-item bg-panel px-3.5 py-2 text-start text-sm text-foreground hover:bg-panel-hover">{i.name}</button>)}
         </div>
+        {shared && shared.length > 0 ? (
+          <div className="mt-4" data-testid="shared-helpers">
+            <p className="text-sm text-muted">{t("shared")}</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {shared.map((s) => <button key={s.id} type="button" data-testid="shared-helper" title={s.about} onClick={() => begin({ name: s.name, does: s.does, asks: s.asks, knows: [] })} className="min-h-[44px] rounded-item bg-panel px-3.5 py-2 text-start text-sm text-foreground hover:bg-panel-hover">{s.name}</button>)}
+            </div>
+          </div>
+        ) : null}
       </div>
     </div>
   );

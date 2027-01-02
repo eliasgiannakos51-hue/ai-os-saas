@@ -516,6 +516,7 @@ console.log("\n== 6c. «What Ionexa knows» (Κομμάτι 4) ACTUALLY REACHES 
       const api = {
         select(_cols, opts) { if (opts?.head) headCount = 0; return api; },
         eq() { return api; },
+        neq() { return api; },
         in() { return api; },
         or() { return api; },
         gte() { return api; },

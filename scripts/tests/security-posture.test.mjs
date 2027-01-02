@@ -220,6 +220,12 @@ const ADMIN_ONLY_TABLES = new Set([
   "team_here",
   // Keys to the Ionexa API (20270123000000_api_keys.sql): what each hashes to. Its person is given the name and the days by src/lib/api/keys-store.ts.
   "api_keys",
+  // 2027-01-02, 20270125000000_ready_answers.sql, 20270126000000_shared_templates.sql and 20270127000000_second_step.sql: each is given to its person by the server (src/lib/ready/store.ts, src/lib/templates/store.ts, api/account/second-step).
+  "ready_answers",
+  "ready_counts",
+  "offered_templates",
+  "shared_templates",
+  "recovery_codes",
   // Who asked for what is not made (2027-01-01): read by the server for the owner's list, and by no account.
   "content_refusals",
   "telegram_seen",

@@ -212,7 +212,8 @@ export const RULES = [
     role: "authenticated",
     facets: ["schema"],
     privileges: ["USAGE"],
-    objects: ["public", "auth", "storage"],
+    // "guard" holds the one question that the Data API asks before every request, as whoever is asking (20270127000000_second_step.sql); nothing in it is shown by the API.
+    objects: ["public", "auth", "storage", "guard"],
     why: "without it PostgREST cannot resolve a name, and every RLS policy calling auth.uid() errors.",
   },
   {
@@ -249,7 +250,8 @@ export const RULES = [
     role: "anon",
     facets: ["schema"],
     privileges: ["USAGE"],
-    objects: ["public", "auth", "storage"],
+    // "guard" holds the one question that the Data API asks before every request, as whoever is asking (20270127000000_second_step.sql); nothing in it is shown by the API.
+    objects: ["public", "auth", "storage", "guard"],
     why: "the same name-resolution requirement as authenticated, and no more than that.",
   },
   {

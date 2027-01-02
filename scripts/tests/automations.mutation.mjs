@@ -409,7 +409,7 @@ const MUTANTS = [
   {
     name: "the templates route stops reading its switch",
     file: TEMPLATE_ROUTE,
-    from: '  if (!(await isFeatureOn("automation-templates", user))) return refuse("not_enabled", 403);\n',
+    from: '  if (!(await isFeatureOn("automation-templates", user)) || (sharedId && !(await isFeatureOn("shared-templates", user)))) return refuse("not_enabled", 403);\n',
     to: "",
     expect: "templates: signs in, then the gate, then its own switch",
   },

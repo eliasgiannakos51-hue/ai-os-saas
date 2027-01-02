@@ -115,6 +115,11 @@ const EXPECTED = {
   // reason to be callable. Missing from this list since it landed, and
   // unnoticed because this suite runs after the mutation step in CI.
   memory_record: "records or bumps one remembered fact for the signed-in user, with where it was learned (20261007)",
+  // The three of 20270124000000_memory_care.sql, called with the person's OWN client from the Memory page and from lib/memory/settle.ts: each takes the id of
+  // a line and never of a person, and changes it only where user_id = auth.uid() (memory-care.dbtest.mjs tries another's).
+  memory_confirm: "«it still holds», for one's own line of the memory (20270124)",
+  memory_put_aside: "one's own older lines step aside for a newer one (20270124)",
+  memory_bring_back: "one's own line that was put aside comes back (20270124)",
   chat_memory_prunable: "how many remembered facts are old enough to forget — read before the Forget button is offered (20261003)",
   prune_chat_memory: "the Forget button itself; security invoker, so it deletes only the caller's own rows (20261003)",
   immutable_unaccent: "index support, wrapping unaccent()",

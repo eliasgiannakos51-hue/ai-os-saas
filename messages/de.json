@@ -1640,6 +1640,12 @@
       "selectOne": "„{title}“ auswählen",
       "chart": {
         "cardTitle": "Wie das berechnet wurde"
+      },
+      "ready": {
+        "said": "Fertige Antwort: Das hast du schon gefragt. Sie hat {count, plural, one {# Credit} other {# Credits}} gekostet",
+        "saidFree": "Fertige Antwort: Das hast du schon gefragt, und sie hat nichts gekostet",
+        "again": "Noch einmal fragen ({count, plural, one {# Credit} other {# Credits}})",
+        "againFree": "Noch einmal fragen"
       }
     },
     "create": {
@@ -3212,6 +3218,33 @@
         "noRecipients": "Nicht gesendet: ADMIN_EMAILS ist nicht gesetzt.",
         "rateLimited": "Zu viele Tests in dieser Stunde. Versuche es später erneut.",
         "failed": "Nicht gesendet. Versuche es erneut."
+      },
+      "ready": {
+        "title": "Fertige Antworten",
+        "hint": "Die letzten dreißig Tage. Jeder bekommt nur seine eigenen; keine wird geteilt.",
+        "given": "Fertig gegeben",
+        "saved": "Bei den Anbietern gespart",
+        "credits": "Dafür berechnete Credits",
+        "again": "„Noch einmal fragen“ gedrückt",
+        "disliked": "Nicht gefallen",
+        "waiting": "Jetzt aufbewahrt",
+        "clear": "Alle löschen",
+        "sure": "Alle fertigen Antworten aller Konten verschwinden. Die nächste Frage geht an das Modell.",
+        "yes": "Löschen",
+        "no": "Behalten",
+        "gone": "{count, plural, one {# fertige Antwort gelöscht} other {# fertige Antworten gelöscht}}",
+        "failed": "Löschen nicht möglich. Versuch es noch einmal."
+      },
+      "offered": {
+        "title": "Für andere angeboten",
+        "hint": "Automatisierungen und Helfer, von denen nach dem Willen ihrer Ersteller auch andere ausgehen dürfen. Wer sie gemacht hat, steht nicht da. Niemand sieht sie vor deinem Ja.",
+        "none": "Nichts wartet.",
+        "automation": "Automatisierung",
+        "helper": "Helfer",
+        "notLooked": "Die zweite Prüfung durch ein Modell war nicht möglich oder nicht sicher. Lies es genau.",
+        "yes": "Andere sollen es haben",
+        "no": "Nein",
+        "failed": "Das hat nicht geklappt. Versuch es noch einmal."
       }
     },
     "ideas": {
@@ -4773,7 +4806,8 @@
           "name": "Intelligente Lead-Pipeline",
           "description": "Formular oder Telegram → KI-Bewertung → Speichern in Notion + Sheets → Benachrichtigung Slack + Telegram → personalisierte E-Mail für heiße Leads → Follow-up nach 3 Tagen → Wochenbericht. 28 Schritte.",
           "instruction": "Bewerte diesen Lead von 1 bis 10 anhand der Unternehmensgröße, des Budgets und des Engagements. Erkläre deine Einschätzung in einem Satz."
-        }
+        },
+        "shared": "Bei anderen bewährt"
       },
       "timeSaved": {
         "label": "Wie viele Minuten hat dich das von Hand gekostet?",
@@ -8160,7 +8194,10 @@
         "posts": "{count, plural, one {# Beitrag} other {# Beiträge}}",
         "scenes": "{count, plural, one {# Szene} other {# Szenen}}",
         "rows": "{count, plural, one {# Zeile} other {# Zeilen}}"
-      }
+      },
+      "usedFor": "Verwendet für",
+      "originChanged": "Die Vorlage wurde seitdem geändert.",
+      "makeAgain": "Aus dem jetzigen Stand neu machen"
     }
   },
   "module": {
@@ -10423,6 +10460,19 @@
       "tooLong": "Text zu lang: höchstens {max} Zeichen.",
       "failed": "Das hat nicht geklappt. Versuch es noch einmal.",
       "privacy": "Passwörter, Karten- und Kontonummern, Ausweisnummern, Telefonnummern und E-Mails werden nie gespeichert, auch wenn sie im Text stehen."
+    },
+    "care": {
+      "old": "{count, plural, one {# hat sich vielleicht geändert} other {# haben sich vielleicht geändert}}",
+      "all": "Alle zeigen",
+      "mayHaveChanged": "Das hat sich vielleicht geändert. Seit sechs Monaten hat es niemand gesagt.",
+      "holds": "Stimmt noch",
+      "confirmed": "von dir bestätigt am {date}",
+      "told": "gelesen von {tools}",
+      "past": "Was es früher wusste",
+      "pastWhy": "Etwas Neueres ist an ihre Stelle getreten. Kein Werkzeug liest sie mehr.",
+      "replacedBy": "Am {date} ersetzt durch „{line}“",
+      "replaced": "Ersetzt am {date}",
+      "bringBack": "Doch, das stimmt"
     }
   },
   "email": {
@@ -11855,7 +11905,8 @@
         "a": "Schreib ein paar Worte für die Ladentür",
         "b": "Mach diesen Text kürzer:"
       }
-    }
+    },
+    "shared": "Diese haben sich bei anderen bewährt:"
   },
   "meetingContact": {
     "send": "An einen Kontakt im Vertrieb",
@@ -12409,5 +12460,59 @@
     "looked": "Alles erledigt",
     "lookedWhy": "Du kannst diese Seite schließen.",
     "madeWith": "Erstellt mit Ionexa"
+  },
+  "secondStep": {
+    "title": "Zweiter Code",
+    "hint": "Gib die sechs Ziffern aus deiner Code-App ein.",
+    "recoveryHint": "Gib einen der Wiederherstellungscodes ein, die du aufbewahrt hast. Er gilt einmal, und der zweite Code wird ausgeschaltet, damit du ihn neu einrichtest.",
+    "enter": "Weiter",
+    "checking": "Wird geprüft…",
+    "lost": "Ich habe mein Handy nicht",
+    "haveApp": "Ich habe mein Handy",
+    "leave": "Abmelden",
+    "wrong": "Der Code stimmt nicht. Gib den ein, den die App jetzt zeigt.",
+    "wrongRecovery": "Dieser Wiederherstellungscode stimmt nicht oder wurde schon benutzt.",
+    "tooMany": "Zu viele Versuche. Warte eine Viertelstunde.",
+    "failed": "Etwas ist schiefgelaufen. Versuch es noch einmal.",
+    "settings": {
+      "title": "Zweiter Code bei der Anmeldung",
+      "isOff": "Aus. Damit kommt niemand, der dein Passwort hat, ohne dein Handy hinein.",
+      "isOn": "An. {count, plural, =0 {Kein Wiederherstellungscode mehr übrig} one {Noch # Wiederherstellungscode} other {Noch # Wiederherstellungscodes}}.",
+      "turnOn": "Einschalten",
+      "scan": "Scanne das mit einer Code-App (Google Authenticator, 1Password, Authy…) und gib die sechs Ziffern ein, die sie zeigt.",
+      "pictureAlt": "Bild zum Scannen mit der Code-App",
+      "byHand": "Scannen klappt nicht? Gib das in der App ein:",
+      "digits": "Sechs Ziffern aus der App",
+      "go": "Bestätigen",
+      "cancel": "Abbrechen",
+      "keep": "Es ist an. Bewahre diese zehn Codes außerhalb deines Handys auf: Jeder lässt dich einmal hinein, wenn du es verlierst. Sie werden nicht noch einmal gezeigt.",
+      "copy": "Alle kopieren",
+      "copied": "Kopiert",
+      "kept": "Ich habe sie aufbewahrt",
+      "newCodes": "Neue Wiederherstellungscodes",
+      "codesWhy": "Die alten gelten dann nicht mehr. Gib die sechs Ziffern aus der App ein.",
+      "turnOff": "Ausschalten",
+      "offWhy": "Dann genügt wieder das Passwort allein. Gib die sechs Ziffern aus der App ein.",
+      "notYet": "Das ist noch nicht bereit."
+    }
+  },
+  "offer": {
+    "ask": "Es hat {count, plural, one {#-mal} other {#-mal}} geklappt. Sollen auch andere davon ausgehen können?",
+    "see": "Ansehen, was weitergegeben wird",
+    "no": "Nein",
+    "what": "Das ist alles, was weitergegeben wird",
+    "left": "Deine Adressen, Konten, Dateien und Einstellungen bleiben hier. Dein Name steht nirgends. Lies es, ändere, was du willst; danach wartet es auf das Ja von IONEXA.",
+    "name": "So heißt es",
+    "about": "Was es tut",
+    "words": "Anweisungen {n}",
+    "somebody": "Die markierten Zeilen zeigen vielleicht jemanden: einen Namen, eine Adresse, eine Nummer. Ändere sie zuerst.",
+    "empty": "Jedes Feld braucht einen Inhalt.",
+    "failed": "Das Senden hat nicht geklappt. Versuch es noch einmal.",
+    "send": "Weitergeben",
+    "close": "Nicht jetzt",
+    "waiting": "Du hast es weitergegeben. Es wartet auf das Ja von IONEXA.",
+    "approved": "Andere können davon ausgehen. Dein Name steht nirgends.",
+    "refused": "Es wurde nicht für andere übernommen. Deins bleibt, wie es war.",
+    "back": "Zurücknehmen"
   }
 }

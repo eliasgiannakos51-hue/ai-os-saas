@@ -30,6 +30,13 @@ const TARGETS = [GATE, TW, CSS, STEP, EMPTY, PREFS, LAYOUT, MENU, CHART, HEADER,
 
 const MUTANTS = [
   {
+    name: "the white button's rule is gone, and its name paints nothing",
+    file: CSS,
+    from: "  .btn-primary {\n",
+    to: "  .btn-first {\n",
+    expect: "every btn- class that is used is written in globals.css",
+  },
+  {
     name: "a colour the palette does not have comes back, and paints nothing",
     file: MENU,
     from: "overflow-hidden rounded-card border border-border bg-panel p-1\"",

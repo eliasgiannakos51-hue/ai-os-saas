@@ -132,7 +132,7 @@ const MUTANTS = [
   {
     name: "again is offered under every answer",
     file: WS,
-    from: "onRetry={!sending && msg.id === lastAnswerId && retryText ? () => void handleSend(retryText) : undefined}",
+    from: "onRetry={!sending && msg.id === lastAnswerId && retryText ? () => void handleSend(retryText, msg.ready ? { again: true } : {}) : undefined}",
     to: "onRetry={retryText ? () => void handleSend(retryText) : undefined}",
     expect: "again is offered only under the latest answer",
   },

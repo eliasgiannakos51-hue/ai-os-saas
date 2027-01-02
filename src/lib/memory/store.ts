@@ -1,8 +1,9 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { logApiError } from "@/lib/log-error";
 import { memoryFold } from "@/lib/chat/memory-fold";
 import { buildMemoryPromptAddition, type RememberedFact } from "@/lib/chat/memory-prompt";
+import { tellMemories, type TellingSurface } from "./settle";
 import { isMemorySurface, type MemoryKind, type MemorySurface } from "./surfaces";
 
 /**
@@ -66,7 +67,7 @@ export async function loadMemories(
   if (limit <= 0) return [];
   const { data, error } = await supabase
     .from("chat_memory")
-    .select("id, memory_text, times_seen, last_seen_at, surface, kind")
+    .select("id, memory_text, times_seen, last_seen_at, confirmed_at, surface, kind")
     .eq("user_id", userId)
     .order("last_seen_at", { ascending: false })
     .limit(limit);
@@ -80,6 +81,7 @@ export async function loadMemories(
     text: String(row.memory_text ?? ""),
     timesSeen: Number(row.times_seen ?? 1),
     lastSeenAt: String(row.last_seen_at ?? ""),
+    confirmedAt: (row.confirmed_at as string | null) ?? null,
     surface: isMemorySurface(row.surface) ? row.surface : "chat",
     kind: (row.kind ?? "fact") as MemoryKind,
   }));
@@ -96,9 +98,12 @@ export async function loadMemories(
 export async function memoryPromptFor(
   supabase: SupabaseClient,
   userId: string,
-  limit: number = DEFAULT_MEMORY_LIMIT
+  limit: number = DEFAULT_MEMORY_LIMIT,
+  /** Who reads them, so that their person can see it beside each (lib/memory/settle.ts). */
+  reader?: { user: User; surface: TellingSurface }
 ): Promise<string> {
   const memories = await loadMemories(supabase, userId, limit);
+  if (reader) await tellMemories(reader.user, memories.map((m) => m.id), reader.surface);
   return buildMemoryPromptAddition(memories);
 }
 

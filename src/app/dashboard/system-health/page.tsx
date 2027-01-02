@@ -24,6 +24,10 @@ import { KeyChecks, type KeyInventoryRow } from "@/components/system-health/key-
 import { KEY_INVENTORY, keyVarFor } from "@/lib/ai/providers/key-inventory";
 import { getLocale } from "next-intl/server";
 import { FeatureFlags } from "@/components/system-health/feature-flags";
+import { ReadyAnswers } from "@/components/system-health/ready-answers";
+import { readyNumbers } from "@/lib/ready/store";
+import { OfferedTemplates } from "@/components/system-health/offered-templates";
+import { waitingOffers } from "@/lib/templates/store";
 import { FLAGS, readFlagAudiences, type FlagKey } from "@/lib/flags/flags";
 
 export function generateMetadata(): Promise<Metadata> {
@@ -172,6 +176,7 @@ export default async function SystemHealthPage() {
     console.error("system-health: could not read pwa_adoption_summary", err);
   }
 
+  const [ready, offered] = await Promise.all([readyNumbers(), waitingOffers()]);
   return (
     <div className="min-h-full">
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
@@ -220,6 +225,12 @@ export default async function SystemHealthPage() {
             <ErrorList rows={rows} />
           </>
         )}
+
+        {/* READY ANSWERS (docs/BUILD-SPECS.md 2.14 Θ): what they saved and what was thought of them. Not there before their migration. */}
+        {ready ? <ReadyAnswers numbers={ready} /> : null}
+
+        {/* WHAT PEOPLE OFFERED TO OTHERS (docs/BUILD-SPECS.md 2.14 Ζ.2): nobody sees any of it before a yes here. */}
+        {offered ? <OfferedTemplates rows={offered} /> : null}
 
         <KeyChecks rows={keyRows} />
 

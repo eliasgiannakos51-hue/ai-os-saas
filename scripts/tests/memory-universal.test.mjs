@@ -91,7 +91,7 @@ const readers = [];
     }
   }
 })("src");
-check(`files that read the table were found (${readers.length})`, readers.length >= 3, readers.map((r) => r.file).join(", "));
+check(`files that read the table were found (${readers.length})`, readers.length >= 3 && readers.some((r) => !r.file.includes("lib/memory/")), readers.map((r) => r.file).join(", "));
 for (const r of readers) {
   // A select without a user filter is only safe if RLS is in force, and
   // on the agent path it is not — that client is the service role.

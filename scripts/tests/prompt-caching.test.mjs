@@ -188,7 +188,7 @@ ok(
 // Context — is stable for a user across a conversation and was the
 // largest uncached block in the request. It only caches while the
 // per-MESSAGE part stays behind it.
-ok("chat route has a per-user tier", /perUserBlock: systemPerUser/.test(chatSrc));
+ok("chat route has a per-user tier", /perUserBlock: (?:isFreeMessage && integrationInstruction \? systemPerUser\.replace\(integrationInstruction, \(\) => withoutTools\(connected\)\) : )?systemPerUser,/.test(chatSrc));
 // THE PER-MESSAGE TIER IS EVERYTHING SELECTED FROM THIS MESSAGE.
 //
 // It was only the entity mentions until V4 #36 added the coding context,

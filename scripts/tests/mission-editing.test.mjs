@@ -170,7 +170,7 @@ check(
 );
 check(
   "and re-creates the removed runs",
-  /\.from\("scheduled_agent_runs"\)\.insert\(/.test(edits),
+  /runsOf\(\)\.insert\(/.test(edits),
 );
 check("a move swaps the two positions' runs", /const PARK = -1/.test(edits));
 check(

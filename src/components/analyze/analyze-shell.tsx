@@ -42,6 +42,8 @@ import type { Citation } from "@/lib/files/answer";
 import type { ChatComposerHandle } from "@/components/chat/chat-composer";
 import { HelpTip } from "@/components/ui/help-tip";
 import { shareReasonMessage, sharedReasonText } from "@/lib/files/share-outcome";
+import { ScanReader } from "@/components/files/scan-reader";
+import { isScan } from "@/lib/files/scan";
 
 /** The longest name /api/files/collections keeps (its MAX_NAME). */
 const MAX_COLLECTION_NAME = 80;
@@ -94,6 +96,7 @@ export function AnalyzeShell({
   pages = false,
   initialText,
   canClean = false,
+  scans = false,
   stage = false,
 }: {
   analyses: AnalysisSummary[];
@@ -106,6 +109,8 @@ export function AnalyzeShell({
   initialText?: string;
   /** The switch "data-clean" (lib/flags/flags.ts): a cleaned copy of the table. */
   canClean?: boolean;
+  /** A PDF that is photographs of pages may be read from them (the switch "read-scan"). */
+  scans?: boolean;
   /** The switch "analyze-stage": the approved screen (components/analyze/analysis-answers.tsx). */
   stage?: boolean;
 }) {
@@ -185,7 +190,8 @@ export function AnalyzeShell({
     // first». The editor layout keeps the field under the work on a phone too,
     // so there the file opens as it does on a computer.
     if (current) setMode("analysis");
-    if (!wide && !(stage && editor && current)) return;
+    // A file that was asked for by its address is shown at every width: on a phone the page opened as if nothing had been (2027-01-02).
+    if (!wide && !(stage && editor && current) && !(requestedFile && !current)) return;
     if (current) {
       setPane("work");
     } else if (requestedFile) {
@@ -921,7 +927,7 @@ export function AnalyzeShell({
                   {files.map((file) => {
                     const ready = file.processing_status === "ready";
                     return (
-                      <li key={file.id} className="flex items-center gap-3 py-2">
+                      <li key={file.id} className={`flex items-center gap-3 py-2 ${scans && isScan(file) ? "flex-wrap" : ""}`}>
                         <label className="flex min-h-[44px] min-w-0 flex-1 cursor-pointer items-center gap-3">
                           <input
                             type="checkbox"
@@ -951,6 +957,8 @@ export function AnalyzeShell({
                         <button type="button" onClick={() => void removeFile(file)} aria-label={tFiles("delete")} className="inline-flex h-11 w-11 items-center justify-center rounded-item text-muted hover:text-foreground">
                           <Trash2 className="h-4 w-4" aria-hidden="true" />
                         </button>
+                        {/* Photographs of pages: read from the pictures (components/files/scan-reader.tsx). */}
+                        {scans && isScan(file) && <div className="basis-full"><ScanReader file={file} onRead={(read) => { setFiles((all) => all.map((f) => (f.id === read.id ? read : f))); setSelected((chosen) => (chosen.includes(read.id) || chosen.length >= MAX_FILES_PER_QUESTION ? chosen : [...chosen, read.id])); }} /></div>}
                       </li>
                     );
                   })}

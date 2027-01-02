@@ -198,6 +198,7 @@ export default async function ChatPage(
         opensTools={opensTools}
         siteWall={siteWall}
         attachments={stage || (await isFeatureOn("chat-attachments", user))}
+        sees={await isFeatureOn("voice-sight", user)}
         stage={stage}
         skills={skills}
         askWhy={await isFeatureOn("help-desk", user)}

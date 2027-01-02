@@ -583,9 +583,9 @@ console.log("\n== 8. the wiring ==");
   // An account with no integrations must get the request it always got.
   checkTrue(
     "no tool and no instruction when nothing is connected",
-    /integrationSearchTool\s*\n?\s*\?\s*\[WEB_SEARCH_TOOL, integrationSearchTool\]\s*\n?\s*:\s*\[WEB_SEARCH_TOOL\]/.test(
-      chat
-    )
+    // Each of the two is added only when there is one, and the apps of their own are the second (2027-01-01).
+    chat.includes("[WEB_SEARCH_TOOL, ...(integrationSearchTool ? [integrationSearchTool] : []), ...(apps.length > 0 ? [appTool(apps)] : [])]") &&
+      /let integrationInstruction = ""/.test(chat) && /if \(integrationSearchTool\) \{/.test(chat) && /if \(apps\.length > 0\) integrationInstruction \+= appInstruction\(apps\);/.test(chat)
   );
 }
 {

@@ -20,6 +20,7 @@ import {
   type ImageVariant,
 } from "@/lib/images/image-studio";
 import { notAllowed } from "@/lib/safety/content-check";
+import { seen } from "@/lib/safety/seen";
 
 export const dynamic = "force-dynamic";
 // Four calls side by side, each bounded by IMAGE_CALL_TIMEOUT_MS.
@@ -85,8 +86,8 @@ export async function POST(request: Request) {
 
     const id = crypto.randomUUID();
     const outcomes = await Promise.all(
-      Array.from({ length: IMAGE_VARIANTS }, (_, index) =>
-        callImage({ apiKey, model: IMAGE_PREVIEW_MODEL, prompt: variantPrompt(description, index), aspect, signal: work })
+      Array.from({ length: IMAGE_VARIANTS }, async (_, index) =>
+        seen(user, "image", await callImage({ apiKey, model: IMAGE_PREVIEW_MODEL, prompt: variantPrompt(description, index), aspect, signal: work }))
       )
     );
 

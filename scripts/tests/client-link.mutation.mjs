@@ -20,7 +20,7 @@ const MUTANTS = [
   { name: "the page is found by a search engine", file: PAGE, from: "index: false, follow: false", to: "index: true, follow: true", expect: "no search engine keeps it" },
   { name: "the notes of a slide are shown", file: STORE, from: 'notes: "", ', to: "", expect: "no notes" },
   { name: "what a picture was asked with is read", file: STORE, from: 'image: "variants"', to: 'image: "prompt, variants"', expect: "no notes" },
-  { name: "a slide's picture by its own path", file: STORE, from: "path: pictureAt(link.token, String(i))", to: "path: s.image.path", expect: "a picture's own path is never in the page" },
+  { name: "a slide's picture by its own path", file: STORE, from: "path: at(String(i))", to: "path: s.image.path", expect: "a picture's own path is never in the page" },
   { name: "the whole row goes to the page", file: PAGE, from: "kind={link.kind}", to: "kind={link.kind} link={link}", expect: "the page is given no row" },
   { name: "a picture from another folder", file: STORE, from: 'if (!path.startsWith(`${link.user_id}/`) || path.includes("..")) return null;', to: "", expect: "a picture comes only from its owner's folder" },
   { name: "no limit for a place", file: OPEN, from: '"client_comment_ip"', to: '"x"', expect: "its limits" },

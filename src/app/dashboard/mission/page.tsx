@@ -6,6 +6,7 @@ import { getTranslations } from "next-intl/server";
 import { getCurrentUserResult } from "@/lib/auth/current-user";
 import { createClient } from "@/lib/supabase/server";
 import { TodayBand } from "@/components/goals/today-band";
+import { GoalCalendar } from "@/components/goals/goal-calendar";
 import { isFeatureOn } from "@/lib/flags/flags";
 import { PageHeader } from "@/components/dashboard/page-header";
 import { ErrorMessage } from "@/components/error-message";
@@ -113,6 +114,8 @@ export default async function MissionPage() {
     loadLatestEnergyCheckIn(supabase, user.id),
   ]);
 
+  // Days for a goal's steps, its plan changed with words, and the calendar (docs/QUEUE.md GO45.1, GO45.2).
+  const [withToday, withDates] = await Promise.all([isFeatureOn("goals-today", user), isFeatureOn("goal-dates", user)]);
   const sessionDegraded = countError !== null || ownedCount === null;
 
   diagLog(`[mission-diag ${reqId}] ownership count -> count=${ownedCount ?? "null"} error=${
@@ -146,7 +149,8 @@ export default async function MissionPage() {
 
 
         {/* Two to four things for today (docs/QUEUE.md GO45.1; the switch "goals-today"). */}
-        {(await isFeatureOn("goals-today", user)) && <TodayBand />}
+        {withToday && <TodayBand />}
+        {withDates && <GoalCalendar />}
         <ScheduledRunsList runs={pendingRuns} />
 
         {error && <ErrorMessage detail={`loading missions: ${error.message}`} />}
@@ -167,6 +171,7 @@ export default async function MissionPage() {
         {!sessionDegraded && (
           <MissionList
             energyLevel={energyCheckIn?.energyLevel ?? null}
+            withDates={withDates}
             missions={missionRows}
             scheduledStepIndicesByMission={scheduledStepIndicesByMission}
             favoritedIds={favoritedMissionIds}

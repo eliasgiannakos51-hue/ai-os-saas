@@ -276,7 +276,7 @@ const COMMITS = {
   "src/components/create/studio-chat.tsx": { varName: "accumulated", commit: "if (accumulated) {" },
   // Unconditional: setTurns runs straight after the read, which is
   // stronger than a guard and is why this one is spelled differently.
-  "src/components/voice/voice-conversation.tsx": { varName: "answer", commit: "setTurns((current) => [...current, turn]);" },
+  "src/components/voice/voice-conversation.tsx": { varName: "answer", commit: "setTurns((current) => [...current, seen ? { ...turn, seen } : turn]);" },
   // Discord's apply/undo stream (agent/discord, 2026-11-07): each event
   // commits to `live` as it arrives (made/failed/deleted), and the final
   // `done` event — cast to `finished` — decides which sentence the

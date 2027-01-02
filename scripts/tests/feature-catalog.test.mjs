@@ -230,6 +230,9 @@ check(
   `the credit scan found charging routes (${chargingRoutes.length} >= 20)`,
   chargingRoutes.length >= 20
 );
+// A charge that is taken at once has no hold, and its word is another one. modules/create is the route that has it: asked for by name since
+// 2027-01-02, when another route of its entry began to charge and the entry no longer went red without it.
+check("the scan sees a charge that is taken at once, and not only a hold", chargingRoutes.includes("modules/create") && /\bdeductCredits\s*\(/.test(readFileSync("src/app/api/modules/create/route.ts", "utf8")));
 
 // A ROUTE THAT ONLY SETTLES A HOLD ANOTHER ROUTE TOOK. Seen once the scan
 // followed one hop (2026-10-08); each carries its reason, and is checked

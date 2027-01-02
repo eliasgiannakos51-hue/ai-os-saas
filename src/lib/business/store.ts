@@ -37,7 +37,9 @@ async function isOn(userId: string): Promise<boolean> {
 export async function profileFor(supabase: SupabaseClient, userId: string): Promise<Profile | null> {
   try {
     const { profile } = await loadProfile(supabase, userId);
-    return !isBlank(profile) && (await isOn(userId)) ? profile : null;
+    if (!isBlank(profile)) return (await isOn(userId)) ? profile : null;
+    // None of their own: the one of the team they work in, if whoever has it shares it (lib/team/business.ts).
+    return await (await import("@/lib/team/business")).teamBusiness(userId);
   } catch (err) {
     logApiError("business:profileFor", err, { userId });
     return null;

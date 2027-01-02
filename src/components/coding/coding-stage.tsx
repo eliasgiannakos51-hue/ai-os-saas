@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Download, GitPullRequest, Trash2, Upload } from "lucide-react";
+import { Download, GitPullRequest, ListTree, Trash2, Upload } from "lucide-react";
 import { useOpenRecord } from "@/lib/use-open-record";
 import { useLocale, useTranslations } from "next-intl";
 import { CostEstimateHint } from "@/components/credits/cost-estimate";
@@ -19,6 +19,9 @@ import { ChangesList, RestorePoints, TestsCard } from "@/components/coding/chang
 import { Workshop } from "@/components/coding/workshop";
 import { PullRequestCard, PullRequestDialog, type OpenPull } from "@/components/coding/pull-request";
 import { useCodeTests } from "@/components/coding/use-code-tests";
+import { JobPanel, ReviewCard } from "@/components/coding/helpers-panel";
+import { useHelpers, type HelperWork } from "@/components/coding/use-helpers";
+import { findingAsk } from "@/lib/coding/job";
 import type { CodeSession } from "@/lib/coding/session";
 import { downloadTextFile, downloadZip, suggestedFileName } from "@/lib/coding/download";
 import { FOLDER_UPLOAD_MAX_FILE_BYTES, isSkippedPath, readUploadedFolder, type UploadedFile } from "@/lib/coding/folder-upload";
@@ -52,8 +55,9 @@ async function readZipped(file: File): Promise<UploadedFile[]> {
   return inside.map((f) => ({ path: f.name, text: new TextDecoder().decode(f.bytes) })).filter((f) => !f.text.includes("\u0000"));
 }
 
-export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, systemChars, openId }: { sessions: CodeSession[]; initialTask?: string; isAdmin: boolean; githubConfigured: boolean; systemChars: number; /** One of them, opened as the page arrives. */ openId?: string | null }) {
+export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, systemChars, openId, helpers = false }: { sessions: CodeSession[]; initialTask?: string; isAdmin: boolean; githubConfigured: boolean; systemChars: number; /** One of them, opened as the page arrives. */ openId?: string | null; /** A big job in pieces, and a second look at the changes: the switch "coding-helpers". */ helpers?: boolean }) {
   const t = useTranslations("coding.stage");
+  const tHelp = useTranslations("coding.helpers");
   const tCoding = useTranslations("coding");
   const tNames = useTranslations("dashboard.tools.names");
   const tPrice = useTranslations("credits.estimate");
@@ -74,7 +78,8 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
   const [openPath, setOpenPath] = useState<string | null>(null);
   const [pane, setPane] = useState(false);
   const [mode, setMode] = useState<ShellMode>("simple");
-  const [busy, setBusy] = useState<null | "change" | "open" | "read">(null);
+  const [busy, setBusy] = useState<null | "change" | "open" | "read" | Exclude<HelperWork, null>>(null);
+  const [inPieces, setInPieces] = useState(false);
   const [reading, setReading] = useState<{ done: number; of: number } | null>(null);
   const [notKept, setNotKept] = useState(false);
   const [length, setLength] = useState(0);
@@ -82,7 +87,7 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
   const [historyOpen, setHistoryOpen] = useState(false);
   const [github, setGitHub] = useState<GitHubSelection>({ repo: null, branch: null });
   const [branch, setBranch] = useState<string | null>(null);
-  const [pulling, setPulling] = useState(false);
+  const [pulling, setPulling] = useState<null | { paths: string[] | null; title: string; branch: string }>(null);
   const [pull, setPull] = useState<OpenPull | null>(null);
   const [stamp, setStamp] = useState(0);
 
@@ -200,6 +205,30 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
     }
   }
 
+  const pieces = useHelpers({
+    now, talk, files, power, locale, systemChars, abort, setTalk, setWork: setBusy, put: (next, more) => put(next, more), keep, refreshCredits, errorText,
+    onSaved: (id, title) => {
+      const at: Saved = { id, title };
+      setSaved(at);
+      setNotKept(id === null);
+      now.current = { ...now.current, saved: at };
+      setPane(true);
+      setMode("simple");
+      if (!id) return;
+      const row: CodeSession = { id, operation: "generate", title, input: "", language: null, targetLanguage: null, output: null, status: "done", source: "run", createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
+      setRows((prev) => [row, ...prev.filter((r) => r.id !== id)]);
+    },
+    onBrought: (next, first) => {
+      setStamp((v) => v + 1);
+      if (first) setOpenPath(first);
+      if (!branch) setBranch(branchName(now.current.saved.title, new Date()));
+    },
+  });
+  async function startHelpers() {
+    const whole = await pieces.start();
+    if (whole && changedFiles(now.current.files).length > 0) void testAndSay(now.current.files);
+  }
+
   function take(more: readonly { path: string; content: string }[], name: string | null) {
     const { files: next, added, left } = addFiles(now.current.files, more);
     if (added === 0) return addToast(more.length > 0 ? t("tooMuch") : tCoding("errors.folderEmpty"), "error");
@@ -292,7 +321,7 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
 
   const onGitHub = Boolean(githubConfigured && github.repo && github.branch);
   const primary = onGitHub && changed.length > 0
-    ? { label: t("openPull"), icon: <GitPullRequest className="h-4 w-4" aria-hidden="true" />, onClick: () => setPulling(true), disabled: busy !== null }
+    ? { label: t("openPull"), icon: <GitPullRequest className="h-4 w-4" aria-hidden="true" />, onClick: () => setPulling({ paths: null, title: saved.title, branch: branch ?? branchName(saved.title, new Date()) }), disabled: busy !== null }
     : { label: t("download"), icon: <Download className="h-4 w-4" aria-hidden="true" />, onClick: download, disabled: busy !== null || files.length === 0 };
   const where = onGitHub && branch ? `${github.repo!.split("/")[1] ?? github.repo!} · ${branch}` : null;
 
@@ -346,6 +375,20 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
           <div className="mx-auto w-full max-w-4xl space-y-4" data-testid="coding-stage">
             {notKept && <p role="status" className="text-xs text-warning" data-testid="coding-not-kept">{t("notKept")}</p>}
             {pull && <PullRequestCard pull={pull} onMerged={() => addToast(t("pull.merged"), "success")} />}
+            {helpers && pieces.job && (
+              <JobPanel
+                job={pieces.job}
+                working={busy === "helpers"}
+                disabled={busy !== null}
+                price={pieces.price}
+                onStart={() => void startHelpers()}
+                onStop={() => stopWork(abort.current)}
+                onLimit={pieces.limit}
+                onDrop={pieces.drop}
+                onLeave={pieces.leave}
+                onPull={onGitHub ? (at) => { const p = pieces.job!.pieces[at]; setPulling({ paths: p.files, title: p.title, branch: `${branch ?? branchName(saved.title, new Date())}-${at + 1}` }); } : null}
+              />
+            )}
             {mode === "simple" ? (
               <>
                 <ChangesList files={files} disabled={busy !== null} onAccept={(path) => put(accept(files, path))} onReject={(path) => put(reject(files, path))} onLine={(path, content) => put(byHand(files, path, content), { hand: true })} />
@@ -359,6 +402,7 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
               <Workshop files={files} open={openPath} onOpen={setOpenPath} disabled={busy !== null} onType={(path, content) => put(byHand(files, path, content), { hand: true })} onNew={(path) => { put([...files, { path, start: null, kept: "", now: "", note: "" }]); setOpenPath(path); }} />
             )}
             {testsCard}
+            {helpers && changed.length > 0 && <ReviewCard review={pieces.review} fresh={pieces.fresh} price={pieces.reviewPrice} disabled={busy !== null} onLook={() => void pieces.look()} onFix={(f) => { pieces.sent(f); void send(findingAsk(f), tHelp("fixing", { path: f.path })); }} />}
             {points}
           </div>
         ),
@@ -390,7 +434,12 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
         turns={shellTurns}
         initialText={initialTask}
         working={
-          busy === "change" ? (
+          busy === "plan" || busy === "helpers" || busy === "review" ? (
+            <span className="inline-flex items-center gap-2 text-sm text-muted" data-testid="coding-helpers-working">
+              <ThinkingIndicator size="sm" />
+              {busy === "plan" ? tHelp("planning") : busy === "review" ? tHelp("reviewing") : tHelp("helping", { count: Math.max(1, pieces.job?.pieces.filter((p) => p.state === "working").length ?? 1) })}
+            </span>
+          ) : busy === "change" ? (
             <span className="inline-flex items-center gap-2 text-sm text-muted">
               <ThinkingIndicator size="sm" />
               {files.length > 0 ? t("looking", { count: files.length }) : t("writing")}
@@ -403,9 +452,9 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
           ) : null
         }
         placeholder={tCoding("placeholder")}
-        sending={busy === "change"}
+        sending={busy === "change" || busy === "plan" || busy === "helpers" || busy === "review"}
         holdSend={busy === "open" || busy === "read"}
-        onSend={(text) => void send(text)}
+        onSend={(text) => { if (!helpers || !inPieces) return void send(text); setInPieces(false); void pieces.plan(text); }}
         onStop={() => stopWork(abort.current)}
         onLengthChange={setLength}
         attach={{ accept: TEXT_FILES, label: t("addFiles"), onFiles: (list) => void addFolder([...list]) }}
@@ -433,6 +482,7 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
                 </button>,
               ]
             : []),
+          ...(helpers ? [<button key="pieces" type="button" aria-pressed={inPieces} disabled={busy !== null} onClick={() => setInPieces((v) => !v)} aria-label={tHelp("inPieces")} title={tHelp("inPiecesWhy")} data-testid="coding-in-pieces" className={`${OPTION} ${inPieces ? "bg-panel-hover text-foreground" : ""}`}><ListTree className="h-3.5 w-3.5" aria-hidden="true" /><span className={inPieces ? "" : "hidden sm:inline"}>{tHelp("inPieces")}</span></button>] : []),
           <select key="power" value={power} onChange={(e) => setPower(e.target.value as PowerLevel)} disabled={busy !== null} aria-label={tCoding("power.label")} data-testid="coding-power" className={`${OPTION} bg-transparent outline-none`}>
             {POWER_LEVELS.map((level) => (
               <option key={level} value={level}>{tCoding(`power.${level}`)}</option>
@@ -471,16 +521,18 @@ export function CodingStage({ sessions, initialTask, isAdmin, githubConfigured, 
         <PullRequestDialog
           repo={github.repo!}
           base={github.branch!}
-          branch={branch ?? branchName(saved.title, new Date())}
-          title={saved.title}
+          branch={pulling.branch}
+          title={pulling.title}
           body={[...talk].reverse().find((turn) => turn.role === "tool" && turn.steps?.length)?.text ?? ""}
-          files={changed.map((f) => ({ path: f.path, content: f.now }))}
-          onClose={() => setPulling(false)}
+          files={changed.filter((f) => pulling.paths === null || pulling.paths.includes(f.path)).map((f) => ({ path: f.path, content: f.now }))}
+          onClose={() => setPulling(null)}
           onDone={(opened, used) => {
-            setPulling(false);
+            const sent = new Set(changed.filter((f) => pulling.paths === null || pulling.paths.includes(f.path)).map((f) => f.path));
+            setPulling(null);
             setPull(opened);
-            put(delivered(files, new Set(changed.map((f) => f.path))));
-            setBranch(used);
+            put(delivered(files, sent));
+            // One piece has a branch of its own: the rest of the work keeps the one it had.
+            if (pulling.paths === null) setBranch(used);
             setTalk((prev) => [...prev, { role: "tool", text: t("pull.opened", { number: opened.number }) }]);
           }}
         />

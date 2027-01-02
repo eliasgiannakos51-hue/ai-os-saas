@@ -22,12 +22,17 @@ import { autoTitleFromMessage } from "@/lib/chat/conversation-title";
 import { listIntegrations } from "@/lib/integrations/store";
 import { isValidTimeZone } from "@/lib/agents/cron-expression";
 import {
+  accountNames,
   buildSearchTool,
   searchToolInstruction,
   executeSearchTool,
   SEARCH_TOOL_NAME,
   MAX_TOOL_ROUNDS,
 } from "@/lib/integrations/chat-tool";
+import { APP_TOOL, appInstruction, appTool, askForLater, named, namedTools, namesOf, readAsk, saysName, usable, withoutTools, type AppAsk } from "@/lib/mcp/chat-app";
+import { askAppFromChat } from "@/lib/mcp/chat-use";
+import { listMcpServers } from "@/lib/mcp/store";
+import type { McpServerSummary } from "@/lib/mcp/types";
 import { isAdminEmail } from "@/lib/auth/admin-emails";
 import { memoryWindowFor } from "@/lib/memory/memory-window";
 import { hasActiveBetaBypass } from "@/lib/beta";
@@ -780,11 +785,12 @@ export async function POST(request: Request) {
     // request to the one it got before this feature existed: no extra tool
     // in the array, no extra text in the system prompt, and no tool loop.
     let integrationSearchTool: Anthropic.Tool | null = null;
-    let integrationInstruction = "";
+    let integrationInstruction = "", connectedAccounts: string[] = [];
     try {
       const integrations = await listIntegrations(user.id);
       integrationSearchTool = buildSearchTool(integrations);
       if (integrationSearchTool) {
+        connectedAccounts = accountNames(integrations);
         integrationInstruction = searchToolInstruction(
           integrations.filter((i) => i.status === "connected").map((i) => i.provider),
           timeZone
@@ -793,6 +799,15 @@ export async function POST(request: Request) {
     } catch (err) {
       // A failure here must never cost the user their message.
       logApiError("/api/chat", err, { stage: "integrations" });
+    }
+
+    // THE APPS THEY CONNECTED (docs/QUEUE.md PAR-5; lib/mcp/chat-app.ts), behind "chat-apps": the same rule as above, with none
+    // connected the request is the one it was. A card is kept beside the answer, in the column that package 9 added.
+    let apps: McpServerSummary[] = [];
+    const waits: { ask: AppAsk | null } = { ask: null };
+    if (attachmentsOn && (await isFeatureOn("chat-apps", user))) {
+      try { apps = usable(await listMcpServers(user.id)); } catch (err) { logApiError("/api/chat", err, { stage: "apps" }); }
+      if (apps.length > 0) integrationInstruction += appInstruction(apps);
     }
 
     // Split in two on purpose — see lib/ai/cached-system.ts.
@@ -865,7 +880,7 @@ export async function POST(request: Request) {
     const systemDynamicSuffix =
       assistantVoiceInstruction(assistantVoice) +
       aboutIonexa +
-      buildEntityMentionPromptAddition(mentionedEntities) + codingContext + deepDive.prompt + (skillsSteady ? "" : skillsText) + workModeInstruction(workMode);
+      buildEntityMentionPromptAddition(mentionedEntities) + codingContext + deepDive.prompt + (skillsSteady ? "" : skillsText) + workModeInstruction(workMode) + namedTools(apps, message);
     // Kept as the concatenation of the two halves, unchanged, because
     // every cost estimate below sizes the request with
     // `systemPrompt.length`. The split changes where the block boundary
@@ -944,8 +959,11 @@ export async function POST(request: Request) {
     // A MESSAGE WITH ATTACHMENTS IS NEVER A FREE ONE: a PDF can be forty
     // thousand tokens, and the free envelope is sized for a question. It
     // takes the paid path, with its hold and its "not enough credits".
+    // NOR IS ONE THAT NAMES AN ACCOUNT OR AN APP THEY CONNECTED: a free message has no tools, and until 2027-01-01 it was told that
+    // it had them. One that names none stays free, and is told that it cannot look there (withoutTools, below).
+    const connected = [...connectedAccounts, ...namesOf(apps).keys()], asksOneOfThem = connectedAccounts.some((name) => saysName(message, name)) || named(message, apps).length > 0;
     const freeGrant =
-      !bypassCredits && withinFreeSize && withinFreeCost && currentAttachments.length === 0
+      !bypassCredits && withinFreeSize && withinFreeCost && currentAttachments.length === 0 && !asksOneOfThem
         ? await consumeFreeChatMessage(user.id, plan?.slug ?? "free", legacy)
         : null;
     const isFreeMessage = freeGrant?.granted === true;
@@ -1063,7 +1081,7 @@ export async function POST(request: Request) {
         .eq("conversation_id", conversationId)
         .order("created_at", { ascending: false })
         .limit(HISTORY_LIMIT);
-    let { data: historyRows, error: historyError } = await readHistory(attachmentsOn ? "role, content, attachments" : "role, content");
+    let { data: historyRows, error: historyError } = await readHistory(attachmentsOn ? `role, content, attachments${apps.length > 0 ? ", provenance" : ""}` : "role, content");
     if (attachmentsOn && isMissingColumn(historyError)) {
       ({ data: historyRows, error: historyError } = await readHistory("role, content"));
     }
@@ -1077,11 +1095,16 @@ export async function POST(request: Request) {
       );
     }
 
-    const history = (historyRows ?? []).reverse() as unknown as {
+    const history = ((historyRows ?? []).reverse() as unknown as {
       role: "user" | "assistant";
       content: string;
       attachments?: unknown;
-    }[];
+      provenance?: unknown;
+    }[]).map(({ provenance: basis, ...turn }) => {
+      // What was proposed to an app under that answer, and whether it was done: «did it go?» is a fair next question.
+      const ask = apps.length > 0 && turn.role === "assistant" ? readAsk((basis as { app?: unknown } | null)?.app) : null;
+      return ask ? { ...turn, content: `${turn.content}\n\n${askForLater(ask)}` } : turn;
+    });
     // What the conversation carried before this message, within the caps,
     // read now; this message's own were read above.
     const earlierAttachments = attachmentsOn
@@ -1317,9 +1340,7 @@ export async function POST(request: Request) {
         // would not accept both.
         const effectiveTools: Anthropic.ToolUnion[] = isFreeMessage
           ? []
-          : integrationSearchTool
-            ? [WEB_SEARCH_TOOL, integrationSearchTool]
-            : [WEB_SEARCH_TOOL];
+          : [WEB_SEARCH_TOOL, ...(integrationSearchTool ? [integrationSearchTool] : []), ...(apps.length > 0 ? [appTool(apps)] : [])];
 
         const historyChars = effectiveHistory.reduce((sum, m) => sum + m.content.length, 0);
         const streamEstimate = estimateForAction(
@@ -1416,7 +1437,7 @@ export async function POST(request: Request) {
               max_tokens: effectiveMaxTokens,
               system: buildCachedSystem({
                 staticPrefix: systemStaticPrefix,
-                perUserBlock: systemPerUser,
+                perUserBlock: isFreeMessage && integrationInstruction ? systemPerUser.replace(integrationInstruction, () => withoutTools(connected)) : systemPerUser,
                 dynamicSuffix: systemDynamicSuffix,
                 model: MODEL,
               }),
@@ -1522,7 +1543,7 @@ export async function POST(request: Request) {
 
             const toolUses = finalResponse.content.filter(
               (block): block is Anthropic.ToolUseBlock =>
-                block.type === "tool_use" && block.name === SEARCH_TOOL_NAME
+                block.type === "tool_use" && (block.name === SEARCH_TOOL_NAME || (apps.length > 0 && block.name === APP_TOOL))
             );
             // Not a tool round (or the ceiling is reached) — this is the
             // final answer. On the ceiling the model simply never sees
@@ -1531,16 +1552,24 @@ export async function POST(request: Request) {
 
             conversation.push({ role: "assistant", content: finalResponse.content });
             markStep("searching_data");
-            const results = await Promise.all(
-              toolUses.map(async (toolUse) => {
+            const answerOne = async (toolUse: (typeof toolUses)[number]) => {
+                // An app is read while the answer is written; anything else waits for a press, as a card under it. One card.
+                if (toolUse.name === APP_TOOL) {
+                  const used = await askAppFromChat({ userId: user.id, input: toolUse.input, servers: apps, asked: waits.ask !== null });
+                  if (used.ask) waits.ask = used.ask;
+                  return { type: "tool_result" as const, tool_use_id: toolUse.id, content: used.content };
+                }
                 const executed = await executeSearchTool({ userId: user.id, input: toolUse.input, timeZone });
                 return {
                   type: "tool_result" as const,
                   tool_use_id: toolUse.id,
                   content: executed.content,
                 };
-              })
-            );
+            };
+            // One after the other when an app is among them, so that there is one card and not two.
+            const results: Anthropic.ToolResultBlockParam[] = [];
+            if (toolUses.some((u) => u.name === APP_TOOL)) for (const toolUse of toolUses) results.push(await answerOne(toolUse));
+            else results.push(...(await Promise.all(toolUses.map(answerOne))));
             conversation.push({ role: "user", content: results });
           }
         } catch (err) {
@@ -1723,7 +1752,7 @@ export async function POST(request: Request) {
         };
         const saveAssistant = (row: Record<string, unknown>) => supabase.from("chat_messages").insert(row).select("id").single();
         let { data: assistantRow, error: assistantMessageError } = await saveAssistant(
-          attachmentsOn ? { ...assistantInsert, provenance: { modules: hasProvenance(provenance) ? provenance : null, memories: memoriesUsed, ...(skillUsed ? { skill: skillUsed } : {}) } } : assistantInsert
+          attachmentsOn ? { ...assistantInsert, provenance: { modules: hasProvenance(provenance) ? provenance : null, memories: memoriesUsed, ...(skillUsed ? { skill: skillUsed } : {}), ...(waits.ask ? { app: waits.ask } : {}) } } : assistantInsert
         );
         if (attachmentsOn && isMissingColumn(assistantMessageError)) {
           ({ data: assistantRow, error: assistantMessageError } = await saveAssistant(assistantInsert));
@@ -1770,6 +1799,8 @@ export async function POST(request: Request) {
             // The skill it followed, and whether this work is worth one
             // (the third conversation that asks for it: lib/skills/again.ts).
             skill: skillUsed ?? undefined,
+            // What waits for a press in a connected app: only when it was kept, since the press reads it from there.
+            app: (assistantRow?.id && waits.ask) || undefined,
             suggestSkill: (skillsOn && !skillUsed && (await worthASkill(supabase, user.id, message, finalConversationId!))) || undefined,
           })
         );

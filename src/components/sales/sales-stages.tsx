@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { Bell } from "lucide-react";
+import { SalesMessage } from "@/components/sales/sales-message";
 import { LEAD_STAGES, isLeadStage, nextStage, type LeadStage } from "@/lib/sales/stages";
 
 export type StagedLead = { id: string; lead_name: string; stage: string | null; remind_at: string | null };
@@ -22,7 +23,7 @@ function dateInput(d: Date): string {
  * arrives in the bell (api/cron/lead-reminders). Reminders that are due
  * are listed first.
  */
-export function SalesStages({ leads }: { leads: StagedLead[] }) {
+export function SalesStages({ leads, drafts = false }: { leads: StagedLead[]; /** A message written for a contact (the switch "sales-drafts"). */ drafts?: boolean }) {
   const t = useTranslations("dashboard.sales");
   const locale = useLocale();
   const router = useRouter();
@@ -142,6 +143,7 @@ export function SalesStages({ leads }: { leads: StagedLead[] }) {
                       {t("move")}
                     </button>
                   </div>
+                  {drafts ? <SalesMessage key={stageOf(lead)} id={lead.id} name={lead.lead_name} stage={stageOf(lead)} /> : null}
                 </li>
               );
             })}

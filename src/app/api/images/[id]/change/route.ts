@@ -14,6 +14,7 @@ import { forModel, insideOnly, keyColour, keyedOut, marked, seeThrough, type Pic
 import { CUTOUT_PROMPT, LARGER_PROMPT, areaPrompt, backgroundPrompt, changePrompt, keyedPrompt } from "@/lib/images/picture-words";
 import { workSignal } from "@/lib/work/stop";
 import { notAllowed } from "@/lib/safety/content-check";
+import { madeAndSeen } from "@/lib/safety/seen";
 
 export const dynamic = "force-dynamic";
 // Enlarging to 8K is two pictures, one after the other.
@@ -107,7 +108,8 @@ export async function POST(request: Request, props: { params: Promise<{ id: stri
           if (!shown) return { ok: false, kind: "save", detail: "an empty mask" };
           ask = { prompt: areaPrompt(words), images: [await forModel(source.data), await forModel(shown.data)], aspect: null, signal: work };
         } else ask = { prompt: what === "background" ? backgroundPrompt(words) : changePrompt(words), images: [await forModel(source.data)], aspect: null, signal: work };
-        const made = await makePicture(steps, ask, costs);
+        // What only takes a background away or makes it larger shows nothing that has not been seen (lib/safety/seen.ts).
+        const made = larger || what === "cutout" ? await makePicture(steps, ask, costs) : await madeAndSeen(user, "image", steps, ask, costs);
         if (!made.ok) return made;
         result = { data: made.data, mime: made.mime };
         if (what === "area") result = await insideOnly(source.data, made.data, Buffer.from(mask![1], "base64"));

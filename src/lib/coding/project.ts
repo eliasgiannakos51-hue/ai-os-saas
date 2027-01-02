@@ -19,7 +19,7 @@ import { foldForMatch } from "@/lib/text/unicode-patterns";
  */
 export type SourceFile = { path: string; content: string };
 export type ChangedFile = { path: string; content: string; note: string; created: boolean };
-export type Refused = { path: string; why: "path" | "not_found" | "ambiguous" | "missing_file" | "exists" | "secret" | "empty" };
+export type Refused = { path: string; why: "path" | "not_found" | "ambiguous" | "missing_file" | "exists" | "secret" | "empty" | "not_yours" };
 
 /** What may be sent at once: a small project whole, a large one by what the request is about. */
 export const MAX_PROJECT_CHARS = 120_000;

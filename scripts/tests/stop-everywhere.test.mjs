@@ -112,7 +112,7 @@ console.log("\n== 3. the boundaries, and the money at each ==");
   check("websites: the row says what was charged", /Stopped by you\. \$\{settlement\.creditsCharged\} credits were charged/.test(proc));
 
   const research = read(RESEARCH);
-  check("research: the flag is read before each question", /while \(answered < questions\.length\) \{\s*if \(await isStopRequested\(admin, "research_reports", reportId\)\)/.test(research));
+  check("research: the flag is read before each round of questions", /await askTogether\(\{[\s\S]{0,120}?before: async \(\): Promise<ChunkOutcome \| null> => \{\s*if \(await isStopRequested\(admin, "research_reports", reportId\)\)/.test(research));
   check("research: a stop settles for the questions answered", /outcome: "stopped", questionsDone: answered/.test(research));
   check("research: ...keeps the partial findings and says stopped", /error: STOPPED_MESSAGE,\s*partial_findings: findings,/.test(research));
 

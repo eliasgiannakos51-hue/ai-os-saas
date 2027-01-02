@@ -51,6 +51,7 @@ const PROOF = {
   "20261224000000_open_memory_import.sql": "(select audience from public.feature_flags where key = 'memory-import') = 'everyone'",
   "20270107000000_billing_problems.sql": "to_regclass('public.billing_problems') is not null",
   "20270108000000_business_profile.sql": "to_regclass('public.business_profiles') is not null",
+  "20270119000000_team_space.sql": "to_regclass('public.team_log') is not null and to_regclass('public.team_comments') is not null and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'team_members' and column_name = 'access') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'team_comments' and column_name = 'proposal_state') and exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'business_profiles' and column_name = 'team_shared')",
   "20270118000000_evening_note.sql": "exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'morning_notes' and column_name = 'last_evening')",
   "20270117000000_dashboard_alerts.sql": "to_regclass('public.dashboard_alerts') is not null",
   "20270116000000_finance_month.sql": "(select count(*) from information_schema.columns where table_schema = 'public' and table_name = 'finance_entries' and column_name in ('category', 'source_ref')) = 2",

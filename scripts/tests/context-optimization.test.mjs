@@ -348,7 +348,7 @@ console.log("\n== 4b. THE vocabulary the app actually uses ==");
 console.log("\n== 5. wired in, and wired in the right order ==");
 {
   const route = readFileSync("src/app/api/chat/route.ts", "utf8");
-  ok("the system prompt has a per-user tier", /perUserBlock: systemPerUser/.test(route));
+  ok("the system prompt has a per-user tier", /perUserBlock: (?:isFreeMessage && integrationInstruction \? systemPerUser\.replace\(integrationInstruction, \(\) => withoutTools\(connected\)\) : )?systemPerUser,/.test(route));
   // ENTITY MENTIONS LAST. They are computed from THIS message, so
   // anything after them can never be cached.
   // THE PER-MESSAGE BLOCK IS EVERYTHING THAT VARIES WITH THE QUESTION,

@@ -90,7 +90,8 @@ check(
   /block\.type === "web_search_tool_result" && Array\.isArray\(block\.content\)\)\s*\{\s*chatTimeline = addChatEvidence\(chatTimeline, \{ key: "sources", count: block\.content\.length \}\)/.test(ROUTE)
 );
 check("the first word is the writing", /claudeStream\.on\("text", \(delta\) => \{\s*markStep\("writing"\);/.test(ROUTE));
-check("the data tool round is marked before it runs", /markStep\("searching_data"\);\s*const results = await Promise\.all\(/.test(ROUTE));
+const marked = ROUTE.indexOf('markStep("searching_data");');
+check("the data tool round is marked before it runs", marked > 0 && ["executeSearchTool({", "askAppFromChat({"].every((run) => ROUTE.indexOf(run) > marked));
 check("every change is sent as a timeline frame", /ndjsonLine\(\{ type: "timeline", steps: chatTimelineForClient\(chatTimeline, null\) \}\)/.test(ROUTE));
 check(
   "the done frame closes it, only for an answer worth showing",

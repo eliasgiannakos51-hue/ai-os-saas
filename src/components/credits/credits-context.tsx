@@ -49,6 +49,9 @@ type CreditsContextValue = {
 
 const CreditsContext = createContext<CreditsContextValue | null>(null);
 
+/** What is left is one number: the last one said takes the place of the one before it. */
+const BALANCE = "balance";
+
 // Seeded with a server-fetched initial value (see dashboard/layout.tsx) so
 // the top nav never flashes a loading state on first paint; refresh() is
 // called by every credit-consuming action (chat send, create anything,
@@ -112,7 +115,7 @@ export function CreditsProvider({
   const say = useCallback(async (spent: number, remaining: number | null) => {
     const said = remaining !== null ? t("usedWithRemaining", { count: spent, remaining }) : t("used", { count: spent });
     const charge = returns ? await fetch("/api/credits/returns").then((r) => r.json()).then((d): Charge | null => (d?.ok ? d.charge : null)).catch(() => null) : null;
-    addToast(said, "success", charge ? { label: t("notRight.ask"), testId: "credit-return-ask", onPress: () => setAsked({ charge }) } : undefined);
+    addToast(said, "success", charge ? { label: t("notRight.ask"), testId: "credit-return-ask", onPress: () => setAsked({ charge }) } : undefined, BALANCE);
   }, [addToast, t, returns]);
 
   // HALF THE TOOLS ONLY ASK FOR THE BALANCE AGAIN when they have finished. Less than before is
@@ -134,7 +137,7 @@ export function CreditsProvider({
       // A free chat message says how many are left, because that is the
       // number the user is actually tracking.
       if (receipt.freeRemaining !== null) {
-        addToast(t("freeMessage", { count: receipt.freeRemaining }), "success");
+        addToast(t("freeMessage", { count: receipt.freeRemaining }), "success", undefined, BALANCE);
         return;
       }
       if (receipt.bypass) {
@@ -142,7 +145,9 @@ export function CreditsProvider({
           receipt.wouldHaveCharged !== null
             ? t("unlimitedWouldHaveCost", { count: receipt.wouldHaveCharged })
             : t("unlimited"),
-          "success"
+          "success",
+          undefined,
+          BALANCE
         );
         return;
       }

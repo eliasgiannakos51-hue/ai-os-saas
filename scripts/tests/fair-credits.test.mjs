@@ -59,6 +59,8 @@ check("nothing goes back without a reason, and a press is not enough by itself",
 check("each answer of the database has its own words", ["late", "limit", "already", "often"].every((c) => new RegExp(`code === "${c}" \\? t\\("${c}"\\)`).test(dialog) && sql.includes(`'${c}'`)) && /d\.credits < charge\.credits \? t\("part"/.test(dialog));
 check("the page reads the ledger the balance is kept in, and its own rows only", /from\("credit_transactions"\)[\s\S]{0,140}\.eq\("user_id", user\.id\)\.eq\("description", WORK_CHARGE\)/.test(page) && /from\("credit_returns"\)[\s\S]{0,80}\.eq\("user_id", user\.id\)/.test(page) && !/createAdminClient/.test(page));
 check("closed, there is no page, no press and no answer", /isFeatureOn\("fair-credits", user\)\)\) notFound\(\)/.test(page) && (route.match(/isFeatureOn\("fair-credits", user\)/g) ?? []).length === 2);
+const toasts = code("src/components/toast/toast-context.tsx"), balance = code("src/components/credits/credits-context.tsx");
+check("what is left is said once: the newest takes the place of the one before, and nothing piles up over what is read", /current\.filter\(\(t\) => !about \|\| t\.about !== about\)/.test(toasts) && (balance.match(/addToast\(/g) ?? []).length === (balance.match(/BALANCE\s*\);/g) ?? []).length, balance.match(/addToast\(/g)?.length);
 check("a message with something to press stays long enough to read what was made", /const ACTION_DURATION_MS = 20_000;/.test(code("src/components/toast/toast-context.tsx")) && /action \? ACTION_DURATION_MS : VISIBLE_DURATION_MS/.test(code("src/components/toast/toast-context.tsx")));
 
 console.log("\n== 5. what nobody asked for ==");

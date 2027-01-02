@@ -209,6 +209,12 @@ const ADMIN_ONLY_TABLES = new Set([
   // What the bot asked with buttons, and which messages it has answered: the server's alone,
   // for the reasons in supabase/migrations/20270106000000_telegram_talk.sql.
   "telegram_asks",
+  // A team's space (2027-01-01, 20270119000000_team_space.sql): read and written by the server, which asks on every request who
+  // the person is in that team (src/lib/team/space-store.ts).
+  "team_items",
+  "team_invite_links",
+  "team_log",
+  "team_comments",
   // Who asked for what is not made (2027-01-01): read by the server for the owner's list, and by no account.
   "content_refusals",
   "telegram_seen",

@@ -66,7 +66,7 @@ const route = read("src/app/api/chat/route.ts");
 check("the route reads the mode through readWorkMode, never raw", /workMode = readWorkMode\(body\?\.workMode\);/.test(route) && !/body\?\.workMode(?!\))/.test(route.replace("readWorkMode(body?.workMode)", "")));
 check(
   "...and adds it at the END of the prompt, so the cached prefix is the same with or without it",
-  /const systemDynamicSuffix =[\s\S]{0,200}\+ workModeInstruction\(workMode\);/.test(route) &&
+  /const systemDynamicSuffix =[^;]*\+ workModeInstruction\(workMode\)[^;]*;/.test(route) &&
     !/systemStaticPrefix[^;]*workModeInstruction/.test(route) &&
     !/systemPerUser =[^;]*workModeInstruction/.test(route)
 );

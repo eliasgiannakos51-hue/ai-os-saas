@@ -346,14 +346,17 @@ async function runToolImplementation(
       if (!prompt) return "Error: no image prompt provided.";
       try {
         const { callImage, imageApiKey, IMAGE_CALL_TIMEOUT_MS } = await import("@/lib/images/gemini-image");
-        const { IMAGE_PREVIEW_MODEL } = await import("@/lib/images/image-pricing");
+        const { IMAGE_PREVIEW_MODEL, IMAGE_RATES_USD } = await import("@/lib/images/image-pricing");
         const { imagePath, readAspect, variantPrompt } = await import("@/lib/images/image-studio");
         const { storePicture } = await import("@/lib/images/image-access");
         const apiKey = imageApiKey();
         if (!apiKey) return "Error: image generation is not configured (no API key).";
         const aspect = readAspect(params.aspect);
-        const outcome = await callImage({ apiKey, model: IMAGE_PREVIEW_MODEL, prompt: variantPrompt(prompt, 0), aspect });
+        const { seen } = await import("@/lib/safety/seen");
+        const outcome = await seen(userId, "image", await callImage({ apiKey, model: IMAGE_PREVIEW_MODEL, prompt: variantPrompt(prompt, 0), aspect }));
         if (!outcome.ok) return `Image generation ${outcome.kind === "refused" ? "was declined by the provider's safety rules" : "failed"}: ${outcome.detail ?? outcome.kind}`;
+        // The picture is part of what the run cost, as its web searches are (2027-01-01: it was made, and written down nowhere).
+        costs?.recordExternal("generation", { provider: "google", usdCost: IMAGE_RATES_USD.preview, units: 1, unit: "image" });
         const id = crypto.randomUUID();
         const path = imagePath(userId, id, "v0", outcome.mime);
         const stored = await storePicture(path, outcome.data, outcome.mime);

@@ -143,7 +143,7 @@ export default async function DataAnalysisPage(
   // documents and collections, drawn as one conversation and one work pane
   // (components/analyze/analyze-shell.tsx). /dashboard/files redirects
   // here; this is now the one address for both.
-  const [{ data: fileRows }, { data: collectionRows }, { data: itemRows }, canClean] = await Promise.all([
+  const [{ data: fileRows }, { data: collectionRows }, { data: itemRows }, canClean, scans] = await Promise.all([
     supabase
       .from("user_files")
       .select(FILE_LIST_COLUMNS)
@@ -163,6 +163,7 @@ export default async function DataAnalysisPage(
       .limit(5000),
     // A cleaned copy of the table (components/analyze/clean-copy.tsx), behind its switch.
     isFeatureOn("data-clean", user),
+    isFeatureOn("read-scan", user),
   ]);
   const byCollection = new Map<string, string[]>();
   for (const item of itemRows ?? []) {
@@ -188,6 +189,7 @@ export default async function DataAnalysisPage(
         pages
         initialText={readExampleParam(searchParams.ask)}
         canClean={canClean}
+        scans={scans}
         stage={stage}
       />
     </div>

@@ -196,6 +196,17 @@ const CLASSIFIED = {
     // A receipt (2027-01-01): 500 tokens of one forced tool call of six short fields; a cut answer has no
     // whole input, readReceipt returns null, and the page says that it could not be read.
     "src/lib/finance/receipt-read.ts",
+    // A goal's plan changed with a sentence (2027-01-01): 1800 tokens of one forced tool call, a short list of changes by number; a cut
+    // answer has no whole input, readChanges finds nothing in it, and the screen says that nothing was understood.
+    "src/lib/goals/change.ts",
+    // A message for a contact (2027-01-01): 900 tokens of one forced tool call where at most 120 words are asked for; a cut answer has
+    // no whole input, readDraft returns null, and the screen says that it did not work.
+    "src/lib/sales/write-message.ts",
+    // Three pages of a scan (2027-01-01): 7500 tokens of one forced tool call; a cut answer has no whole input, readWritten returns
+    // null, nothing is put with the file, and the screen says where it stopped.
+    "src/lib/files/scan-read.ts",
+    // A look at a made picture (2027-01-01): 120 tokens for a yes, a no and one word; a cut answer has no whole input, and the picture is shown.
+    "src/lib/safety/seen.ts",
     // A question on a business card (2027-01-01): 400 tokens where one to three sentences are asked for;
     // a cut answer is shown to its last whole sentence (lib/business/desk.ts, readAnswer).
     "src/lib/business/desk-answer.ts",
@@ -284,6 +295,8 @@ const CLASSIFIED = {
     // (lib/coding/project.ts). One cut at the ceiling is refused as
     // "unusable", because its last piece would be half a piece.
     "src/lib/coding/change-call.ts",
+    // The plan of a big job and the look at its changes (2027-01-02): 4,000 tokens, and a cut answer is used for nothing, because half a review says that the rest is fine.
+    "src/lib/coding/job-call.ts",
     // Video and Films (2027-01-03). One forced tool call with every scene, or the
     // ones that change, at WRITER_MAX_TOKENS (lib/footage/words.ts); one cut at the
     // ceiling is "unusable", because scenes would be missing and nothing would say so.

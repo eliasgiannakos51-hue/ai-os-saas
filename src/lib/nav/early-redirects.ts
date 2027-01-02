@@ -55,6 +55,8 @@ export type TeamAccess = {
   userMetadata: Record<string, unknown> | null | undefined;
   /** ?setup= on the URL. "success" is the return from the team checkout. */
   setupParam: string | null | undefined;
+  /** ?join= on the URL: somebody was asked into a team by a link (app/api/team/join/route.ts). */
+  joinParam?: string | null;
 };
 
 /**
@@ -68,7 +70,15 @@ export type TeamAccess = {
  * real check either way.
  */
 export function teamRedirectTarget(access: TeamAccess): string | null {
-  if (access.setupParam === "success") return null;
+  if (access.setupParam === "success" || ownsTeamPlan(access)) return null;
+  // Somebody who was asked into a team has its space there (docs/QUEUE.md TM46; lib/team/space.ts), and so has who holds
+  // a link into one. The page asks the database; this only lets them through to it.
+  if (access.joinParam || typeof access.userMetadata?.team_owner_id === "string") return null;
+  return "/dashboard/settings";
+}
+
+/** Whether a team is theirs to have: an admin's, or the plan that they pay for. A plan that was lent to a member is not. */
+export function ownsTeamPlan(access: Pick<TeamAccess, "isAdmin" | "userMetadata">): boolean {
   const meta = access.userMetadata ?? {};
   const tier = access.isAdmin
     ? "enterprise"
@@ -76,6 +86,5 @@ export function teamRedirectTarget(access: TeamAccess): string | null {
       ? meta.subscription_tier
       : undefined;
   const ownsSubscription = access.isAdmin || Boolean(meta.stripe_subscription_id);
-  if (!ownsSubscription || !tier || !getPlan(tier)?.capabilities.teamCollaboration) return "/dashboard/settings";
-  return null;
+  return Boolean(ownsSubscription && tier && getPlan(tier)?.capabilities.teamCollaboration);
 }

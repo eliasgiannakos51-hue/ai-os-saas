@@ -75,6 +75,29 @@ const ALLOWED = new Map([
       "not from the request.",
   ],
   [
+    "src/app/api/team/remove/route.ts::memberForAdmin",
+    "The user is handed to teamOf, which reads who they are in which team by " +
+      "member_user_id; the row it then returns is looked up by that team's " +
+      "owner_id, and only when they are an admin of it.",
+  ],
+  [
+    "src/lib/team/space-store.ts::spaceOf",
+    "Every table is read by the owner_id of a team that teamOf has just found " +
+      "this person in; the userId only marks which of the things in it are " +
+      "their own.",
+  ],
+  [
+    "src/lib/team/business.ts::teamBusiness",
+    "Asks team_members which team this person is an active member of (the column is " +
+      "`member_user_id`), and then reads the business of that team's OWNER, which the owner " +
+      "has said is for the team (`team_shared`); nothing when they have not.",
+  ],
+  [
+    "src/lib/team/space-store.ts::note",
+    "Writes one line with the owner_id of the team it happened in and the id " +
+      "of who did it (the column is `who`, not user_id); it reads nothing.",
+  ],
+  [
     "src/app/dashboard/costs/page.tsx::CostsPage",
     "An admin-only page reading cost_alert_log GLOBALLY through the admin " +
       "client. There is no per-user scope to apply — the whole point of the " +

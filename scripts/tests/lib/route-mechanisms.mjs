@@ -110,6 +110,11 @@ export function ownershipTable(invoker) {
       /[a-zA-Z_$][\w$]*\.(user_id|owner_id)\s*!==?\s*user\.id/.test(src) ||
       /secretsMatch\s*\([^)]*user\.id/.test(src),
 
+    // A TEAM'S ROW, looked up by the owner_id of a team that teamOf (lib/team/space-store.ts) has found this person in a
+    // moment before: it belongs to none of them alone. Both halves are asked for, because a team that is found and
+    // then not used as the filter is no scope.
+    team_scoped: (src) => /\bteamOf\(admin, user,/.test(src) && /\b(?:itemIn|settle|takeBack)\((?:a\.)?admin, (?:a\.)?team\.ownerId,/.test(src),
+
     // A named helper that answers the question for a resource this app
     // has more than one way of owning.
     helper: (src) => /resolveDeliveryOwnership|referenceImagePathBelongsToUser|isProjectMemberTable/.test(src),

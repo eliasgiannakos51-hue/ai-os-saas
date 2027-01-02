@@ -25,7 +25,7 @@ const MUTANTS = [
   {
     name: "a streaming component drops out of the commits table",
     file: GATE,
-    from: '  "src/components/voice/voice-conversation.tsx": { varName: "answer", commit: "setTurns((current) => [...current, turn]);" },\n',
+    from: '  "src/components/voice/voice-conversation.tsx": { varName: "answer", commit: "setTurns((current) => [...current, seen ? { ...turn, seen } : turn]);" },\n',
     to: "",
     expect: "every streaming component is accounted for here",
   },

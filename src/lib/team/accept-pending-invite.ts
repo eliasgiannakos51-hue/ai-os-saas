@@ -1,6 +1,7 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getPlan } from "@/lib/billing/plans";
+import { isAdminEmail } from "@/lib/auth/admin-emails";
 import { logApiError } from "@/lib/log-error";
 import { mergeUserMetadata } from "@/lib/auth/user-metadata";
 import { teamSeatLimit } from "@/lib/team/team-grant-policy";
@@ -10,25 +11,29 @@ import { teamSeatLimit } from "@/lib/team/team-grant-policy";
 // of requests — only does anything when this exact email has a pending
 // ('invited') row in team_members. Uses the admin client since this reads/
 // writes another user's (the owner's) data, which RLS would otherwise block.
-export async function acceptPendingTeamInvite(userId: string, email: string): Promise<void> {
+//
+// `ownerId`: the one team a link asked them into (app/api/team/join/route.ts). Without it, whichever asked.
+export async function acceptPendingTeamInvite(userId: string, email: string, ownerId?: string): Promise<void> {
   if (!email) return;
 
   try {
     const admin = createAdminClient();
 
-    const { data: pending, error: pendingError } = await admin
+    const waiting = admin
       .from("team_members")
       .select("id, owner_id")
       .eq("member_email", email.toLowerCase())
-      .eq("status", "invited")
-      .maybeSingle();
+      .eq("status", "invited");
+    const { data: pending, error: pendingError } = await (ownerId ? waiting.eq("owner_id", ownerId) : waiting).maybeSingle();
 
     if (pendingError || !pending) return;
 
     const { data: ownerData, error: ownerError } = await admin.auth.admin.getUserById(
       pending.owner_id
     );
-    const ownerTier = ownerData?.user?.user_metadata?.subscription_tier as string | undefined;
+    // An account of ADMIN_EMAILS has the enterprise plan without paying for it, here as in api/team/invite: until
+    // 2027-01-01 it could ask people in, and nobody it asked ever came in.
+    const ownerTier = isAdminEmail(ownerData?.user?.email) ? "enterprise" : (ownerData?.user?.user_metadata?.subscription_tier as string | undefined);
     if (ownerError || !ownerTier || !getPlan(ownerTier)?.capabilities.teamCollaboration) return;
 
     // A SEAT, NOT ONLY A PLAN (2026-11-05, ΑΣ-1.16). The invitation was

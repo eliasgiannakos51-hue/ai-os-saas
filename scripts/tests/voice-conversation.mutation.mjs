@@ -73,8 +73,8 @@ const MUTANTS = [
   {
     name: "closing leaves the microphone open",
     file: CONV,
-    from: "    abandonedRef.current = true;\n    recorder.stop();\n    stopSpeaking();\n    onClose();",
-    to: "    abandonedRef.current = true;\n    stopSpeaking();\n    onClose();",
+    from: "    abandonedRef.current = true;\n    recorder.stop();\n    stopSpeaking();\n    sight.close();\n    onClose();",
+    to: "    abandonedRef.current = true;\n    stopSpeaking();\n    sight.close();\n    onClose();",
     expect: "closing stops the microphone and the voice",
   },
   {

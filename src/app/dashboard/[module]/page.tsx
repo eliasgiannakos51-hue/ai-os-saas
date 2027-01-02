@@ -174,6 +174,7 @@ export default async function ModulePage(
         {moduleConfig.slug === "finance" && (await isFeatureOn("finance-month", user)) ? <FinanceMonth stamp={((records as ModuleRecord[] | null) ?? []).slice(0, 50).map((r) => `${r.id}${r.updated_at ?? ""}`).join()} /> : null}
         {financeSales && moduleConfig.slug === "sales" ? (
           <SalesStages
+            drafts={await isFeatureOn("sales-drafts", user)}
             leads={((records as ModuleRecord[] | null) ?? []).map((r) => ({
               id: String(r.id),
               lead_name: String((r as Record<string, unknown>).lead_name ?? ""),

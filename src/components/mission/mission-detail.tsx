@@ -23,6 +23,7 @@ import { StepControls, StepUndoStrip, UNDO_WINDOW_MS, type PendingUndo } from "@
 import { MissionDeleteButton } from "@/components/mission/mission-delete-button";
 import { DownloadPdfButton } from "@/components/ui/download-pdf-button";
 import { EnergySuggestion } from "@/components/mission/energy-suggestion";
+import { GoalDates, StepDay } from "@/components/goals/goal-dates";
 import { getErrorMessage } from "@/lib/get-error-message";
 import { useToast } from "@/components/toast/toast-context";
 import { createViaJob } from "@/lib/create-studio/create-via-job";
@@ -93,6 +94,7 @@ export function MissionDetail({
   initialFavorited = false,
   initialTab = "steps",
   energyLevel = null,
+  withDates = false,
   onClose,
 }: {
   mission: Mission;
@@ -107,6 +109,8 @@ export function MissionDetail({
   /** Latest energy check-in (1-5), or null when there is none. Drives the
    *  which-step-to-pick-up suggestion above the list. */
   energyLevel?: number | null;
+  /** Days for the steps, and the plan changed with words (the switch "goal-dates"). */
+  withDates?: boolean;
   onClose: () => void;
 }) {
   const formatRelativeTime = useFormatRelativeTime();
@@ -522,6 +526,7 @@ export function MissionDetail({
             </div>
           )}
 
+          {withDates && <GoalDates mission={mission} />}
           <EnergySuggestion steps={steps} energyLevel={energyLevel} />
           {steps.length === 0 ? (
             <p className="text-sm text-muted">{t("noSteps")}</p>
@@ -535,7 +540,7 @@ export function MissionDetail({
                   <StepUndoStrip seconds={undoSeconds} onUndo={() => void undoDelete()} />
                 )}
                 <li
-                  className={`relative flex items-start gap-2.5 rounded-card border border-border bg-input px-3 py-2.5 ${
+                  className={`relative flex flex-wrap items-start gap-2.5 rounded-card border border-border bg-input px-3 py-2.5 sm:flex-nowrap ${
                     celebratingIndex === index ? "celebration-pop" : ""
                   }`}
                 >
@@ -548,7 +553,8 @@ export function MissionDetail({
                   ) : (
                     <Circle className="mt-0.5 h-4 w-4 shrink-0 text-muted" aria-hidden="true" />
                   )}
-                  <div className="min-w-0 flex-1">
+                  {/* On a phone what a step can do stands under its words: beside them it lay over them. */}
+                  <div className="min-w-0 flex-1 basis-[calc(100%-2.5rem)] sm:basis-0">
                     <p
                       className={`text-sm ${
                         step.status === "completed" ? "text-muted line-through" : "text-foreground"
@@ -593,6 +599,8 @@ export function MissionDetail({
                       </p>
                     )}
 
+                    {withDates && step.status !== "completed" && <StepDay mission={mission} step={index} due={step.due} />}
+
                     {step.substeps && step.substeps.length > 0 && (
                       <ul className="mt-2 space-y-1 border-s border-border ps-3">
                         {step.substeps.map((sub, subIndex) => {
@@ -630,7 +638,7 @@ export function MissionDetail({
                     )}
                   </div>
                   {step.status !== "completed" && (
-                    <div className="flex shrink-0 flex-col items-end gap-1.5">
+                    <div className="flex basis-full flex-wrap items-center gap-1.5 sm:shrink-0 sm:basis-auto sm:flex-col sm:items-end">
                       {stepAttemptsExhausted(step.attempts) ? (
                         <p className="max-w-[160px] text-end text-[11px] text-danger">
                           {t("stepFailedMax", { max: MAX_STEP_ATTEMPTS })}
@@ -640,7 +648,7 @@ export function MissionDetail({
                           {looksLikeWebsiteStep(step.text) && (
                             <Link
                               href="/dashboard/website-builder"
-                              className="inline-flex items-center gap-1.5 rounded-item border border-foreground/40 px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors duration-150 hover:bg-foreground/10"
+                              className="inline-flex items-center gap-1.5 min-h-[44px] rounded-item border border-foreground/40 px-2.5 py-1.5 text-xs sm:min-h-0 font-medium text-foreground transition-colors duration-150 hover:bg-foreground/10"
                             >
                               <WEBSITE_BUILDER_ICON className="h-3.5 w-3.5" aria-hidden="true" />
                               {t("openWebsiteBuilder")}
@@ -656,7 +664,7 @@ export function MissionDetail({
                             }
                             disabled={buildingIndex !== null}
                             aria-label={t("agentRoleLabel")}
-                            className="rounded-item border border-border bg-input px-2 py-1 text-[11px] text-foreground outline-none transition-colors duration-150 focus:border-foreground/60 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="min-h-[44px] rounded-item border border-border bg-input px-2 py-1 text-[11px] sm:min-h-0 text-foreground outline-none transition-colors duration-150 focus:border-foreground/60 disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {AGENT_ROLES.map((role) => (
                               <option key={role} value={role}>
@@ -668,7 +676,7 @@ export function MissionDetail({
                             type="button"
                             onClick={() => buildStep(index)}
                             disabled={buildingIndex !== null}
-                            className="inline-flex items-center gap-1.5 rounded-item border border-border px-2.5 py-1.5 text-xs font-medium text-foreground transition-colors duration-150 hover:border-foreground/40 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-item border border-border px-2.5 py-1.5 sm:min-h-0 text-xs font-medium text-foreground transition-colors duration-150 hover:border-foreground/40 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                           >
                             {buildingIndex === index ? (
                               <ThinkingIndicator size="sm" />
@@ -699,7 +707,7 @@ export function MissionDetail({
                               type="button"
                               onClick={() => scheduleStep(index)}
                               disabled={buildingIndex !== null || schedulingIndex !== null}
-                              className="inline-flex items-center gap-1.5 rounded-item border border-border px-2.5 py-1.5 text-xs font-medium text-muted transition-colors duration-150 hover:border-foreground/40 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-item border border-border px-2.5 py-1.5 sm:min-h-0 text-xs font-medium text-muted transition-colors duration-150 hover:border-foreground/40 hover:text-foreground disabled:cursor-not-allowed disabled:opacity-50"
                             >
                               {schedulingIndex === index ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />

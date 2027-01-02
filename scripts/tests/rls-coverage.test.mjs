@@ -168,6 +168,10 @@ const RLS_NOT_NEEDED = {
 // else. Each one is a table the product writes ABOUT a user rather than
 // FOR them.
 const DENY_ALL_ON_PURPOSE = {
+  team_items: "what a team has in common, by name (20270119000000_team_space.sql): read and written by src/lib/team/space-store.ts after it asked who the person is in that team at this moment. A policy would have to answer that by itself, and somebody taken off a team a second ago would still be reading",
+  team_invite_links: "the hash, the role and the end of a link into a team (20270119000000_team_space.sql); a row that an account could write would be a way into somebody else's team",
+  team_comments: "what was written beside something a team has in common (20270119000000_team_space.sql): read and written by src/lib/team/comments-store.ts after it asked who the person is in that team; an account that could write a row could sign it with another's name",
+  team_log: "who did what in a team (20270119000000_team_space.sql), shown to its people by src/app/api/team/space/route.ts; a person who could write or delete a line could hide what they did",
   content_refusals: "who asked for what is not made, and for what, and not one of their words (2027-01-01, docs/QUEUE.md CM43.5): written by src/lib/safety/content-check.ts and read by src/app/api/admin/reports for the owner. An account that could read how often it is counted would learn only where the count begins.",
   feature_flags: "the owner's switches for new tools (MASTER Μέρος 13 Β): read and written only by the server with the service role (src/lib/flags/flags.ts, src/app/api/system-health/flags/route.ts). A client that could write one could open an unfinished tool to everyone.",
   rate_limit_log: "the limiter's own ledger. A client that could read it would learn other accounts' request rates; one that could write it could clear its own limit.",

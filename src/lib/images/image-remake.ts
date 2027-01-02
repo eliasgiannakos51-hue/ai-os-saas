@@ -7,6 +7,7 @@ import { CostAccumulator } from "@/lib/billing/cost-accumulator";
 import { releaseReservation, settleReservation } from "@/lib/billing/reservations";
 import type { Plan } from "@/lib/billing/plans";
 import { callImage } from "@/lib/images/gemini-image";
+import { seen } from "@/lib/safety/seen";
 import { IMAGE_FEATURE, IMAGE_FULL_MODEL, IMAGE_PREVIEW_MODEL, IMAGE_RATES_USD } from "@/lib/images/image-pricing";
 import {
   downloadUrl,
@@ -57,7 +58,7 @@ export async function remake(params: {
       await releaseReservation(user.id, reservationId);
       return refuse("no_such_picture", 404);
     }
-    const outcome = await callImage({
+    const drawn = await callImage({
       apiKey: params.apiKey,
       model: job.kind === "full" ? IMAGE_FULL_MODEL : IMAGE_PREVIEW_MODEL,
       prompt: job.kind === "full" ? FULL_SIZE_PROMPT : editPrompt(job.instruction),
@@ -66,6 +67,8 @@ export async function remake(params: {
       source,
       signal: params.signal,
     });
+    // Made larger it shows what was seen already; changed, it may show anything.
+    const outcome = job.kind === "full" ? drawn : await seen(user, "image", drawn);
     if (!outcome.ok) {
       await releaseReservation(user.id, reservationId);
       if (outcome.kind === "aborted") return refuse("stopped", 499);

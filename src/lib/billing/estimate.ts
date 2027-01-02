@@ -544,6 +544,27 @@ export const ACTION_PROFILES = {
     baseOutputChars: 3500,
     outputCharsPerInputChar: 0.25,
   },
+  // A GOAL'S PLAN CHANGED WITH ONE SENTENCE (api/goals/plan, 2027-01-01): the steps in, a short list of changes out.
+  goalChange: {
+    systemPromptTokens: 700,
+    auxiliaryCalls: [],
+    baseOutputChars: 900,
+    outputCharsPerInputChar: 0,
+  },
+  // A MESSAGE FOR A CONTACT (api/sales/[id]/message, 2027-01-01): the business and the contact in, one short message out.
+  salesMessage: {
+    systemPromptTokens: 300,
+    auxiliaryCalls: [],
+    baseOutputChars: 1100,
+    outputCharsPerInputChar: 0,
+  },
+  // UP TO THREE PAGES OF A SCAN (api/files/[id]/scan, 2027-01-01): three pictures in, their words out.
+  readScan: {
+    systemPromptTokens: 300,
+    auxiliaryCalls: [],
+    baseOutputChars: 6_500,
+    outputCharsPerInputChar: 0,
+  },
   // A RECEIPT READ FROM A PHOTOGRAPH (api/finance/receipt, 2027-01-01): one picture in, one forced call of six short fields out.
   receiptRead: {
     systemPromptTokens: 750,

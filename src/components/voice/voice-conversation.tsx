@@ -8,6 +8,10 @@ import { useCredits } from "@/components/credits/credits-context";
 import { useChatFailureWords } from "@/components/chat/use-chat-failure-words";
 import { readNdjsonStream } from "@/lib/ndjson-stream";
 import { useRecorder } from "@/components/voice/use-recorder";
+import { useSight } from "@/components/voice/use-sight";
+import { VoiceSight } from "@/components/voice/voice-sight";
+import { uploadChatImages } from "@/lib/chat/attach-client";
+import type { ChatAttachment } from "@/lib/chat/attachment-types";
 import { useAudioLevel, type AudioLevelSource } from "@/components/voice/use-audio-level";
 import { VoiceOrb } from "@/components/voice/voice-orb";
 import { useVoiceAvailability } from "@/components/voice/voice-availability";
@@ -49,15 +53,18 @@ export function VoiceConversation({
   onExchange,
   conversationId,
   onConversationId,
+  sees = false,
 }: {
   onClose: () => void;
   /** Every completed turn, so the surface that opened this can put the
    *  exchange into its own history. */
-  onExchange?: (turn: { question: string; answer: string }) => void;
+  onExchange?: (turn: { question: string; answer: string; attachments?: ChatAttachment[] }) => void;
   /** The thread this belongs to. Without it every hands-free session
    *  would start a second conversation beside the one already open. */
   conversationId?: string | null;
   onConversationId?: (id: string) => void;
+  /** The camera or the screen may be shown to it: the switch "voice-sight". */
+  sees?: boolean;
 }) {
   const t = useTranslations("voice");
   const locale = useLocale();
@@ -70,9 +77,11 @@ export function VoiceConversation({
   const { refresh: refreshCredits, reportUsage } = useCredits();
   const availability = useVoiceAvailability();
   const voiceError = useVoiceErrorText();
+  const sight = useSight();
+  const seenRef = useRef<string[]>([]);
 
   const [state, setState] = useState<VoiceState>("idle");
-  const [turns, setTurns] = useState<{ question: string; answer: string }[]>([]);
+  const [turns, setTurns] = useState<{ question: string; answer: string; seen?: string }[]>([]);
   const [partial, setPartial] = useState("");
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const urlRef = useRef<string | null>(null);
@@ -136,6 +145,8 @@ export function VoiceConversation({
     if (abandonedRef.current) return;
     setState("thinking");
     setPartial("");
+    // WHAT WAS SHOWN WHEN THE PERSON STOPPED TALKING, and not when the words have been read: by then they may have put it down.
+    const shown = sees ? await sight.frame() : null;
     try {
       // 1. SPEECH IN.
       const form = new FormData();
@@ -160,13 +171,19 @@ export function VoiceConversation({
       // discarding in favour of a silent balance refresh.
       void reportUsage(stt);
 
+      // The one picture of this question goes up only once there is a question, and without it the question still goes.
+      const picture = shown ? await uploadChatImages([{ file: shown, name: shown.name }]).catch(() => null) : null;
+      if (abandonedRef.current) return;
+      if (shown && !picture?.ok) addToast(t("sight.notSent"), "error");
+      const attachments = picture?.ok ? picture.attachments : [];
+
       // 2. THE ANSWER, streamed, so the text is on screen while the
       //    speech is still being synthesised.
       const chatResponse = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         // Where the person is: what «αύριο» means when Chat reads their calendar.
-        body: JSON.stringify({ message: question, conversationId: conversationIdRef.current, timeZone: resolveBrowserTimeZone() }),
+        body: JSON.stringify({ message: question, conversationId: conversationIdRef.current, timeZone: resolveBrowserTimeZone(), ...(attachments.length > 0 ? { attachments } : {}) }),
       });
       // A refusal comes back as JSON, not as the stream: a limit or no
       // credits is a 200 with `rateLimited`. Read as a stream it held no
@@ -214,9 +231,12 @@ export function VoiceConversation({
       }
       refreshCredits();
       const turn = { question, answer: answer.trim() };
-      setTurns((current) => [...current, turn]);
+      const seen = attachments.length > 0 && shown ? URL.createObjectURL(shown) : null;
+      if (seen) seenRef.current.push(seen);
+      setTurns((current) => [...current, seen ? { ...turn, seen } : turn]);
       setPartial("");
-      onExchange?.(turn);
+      // The chat draws it from where it is kept: the address on this page ends with the conversation.
+      onExchange?.(attachments.length > 0 ? { ...turn, attachments } : turn);
       if (!turn.answer) {
         setState("idle");
         return;
@@ -267,6 +287,8 @@ export function VoiceConversation({
     return () => {
       abandonedRef.current = true;
       stopSpeaking();
+      for (const url of seenRef.current) URL.revokeObjectURL(url);
+      seenRef.current = [];
     };
   }, [stopSpeaking]);
 
@@ -274,11 +296,13 @@ export function VoiceConversation({
     abandonedRef.current = true;
     recorder.stop();
     stopSpeaking();
+    sight.close();
     onClose();
   }
 
+  // The phone's own bar stands over the last 4rem: without the room for it, what was said was written behind it.
   return (
-    <div data-testid="voice-conversation" data-state={state} className="fixed inset-0 z-[70] flex flex-col bg-background/85 backdrop-blur-sm">
+    <div data-testid="voice-conversation" data-state={state} className="fixed inset-0 z-[70] flex flex-col bg-background/85 pb-16 backdrop-blur-sm md:pb-0">
       <div className="flex items-center justify-between px-4 py-3">
         <p className="text-xs text-muted">{t("conversation.title")}</p>
         <button
@@ -320,6 +344,8 @@ export function VoiceConversation({
         )}
       </button>
 
+      {sees && <VoiceSight sight={sight} />}
+
       {/* THE TRANSCRIPT, ALWAYS. Voice adds to the text; it never
           replaces it. */}
       <div className="max-h-[38vh] overflow-y-auto border-t border-border px-4 py-3">
@@ -330,6 +356,8 @@ export function VoiceConversation({
             {turns.map((turn, index) => (
               <li key={index} className="space-y-1">
                 <p className="text-[11px] text-foreground">{turn.question}</p>
+                {/* eslint-disable-next-line @next/next/no-img-element -- a picture of this page's own, that has no address */}
+                {turn.seen && <img src={turn.seen} alt={t("sight.seen")} data-testid="voice-sight-seen" className="max-h-24 rounded-item" />}
                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-foreground">{turn.answer}</p>
               </li>
             ))}

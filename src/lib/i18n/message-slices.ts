@@ -124,6 +124,12 @@ export const ROUTE_GROUPS: readonly RouteGroup[] = [
       "privateChat",
       "backtest",
       "businessToday",
+      "teamSpace",
+      "teamTalk",
+      "goalDates",
+      "salesMessage",
+      "chatApps",
+      "readScan",
       "evening",
       // A meeting tells the contact (2027-01-01).
       "meetingContact",

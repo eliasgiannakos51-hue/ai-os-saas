@@ -4,14 +4,13 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { backTo } from "@/lib/nav/after-sign-in";
 import { getErrorMessage } from "@/lib/get-error-message";
 import { PasswordInput } from "@/components/ui/password-input";
 import { LoginSplash } from "@/components/auth/login-splash";
 import { SocialAuthButtons } from "@/components/auth/social-auth-buttons";
 import { Earth } from "@/components/brand/earth";
 
-/** The one `next` this form follows: IOWork's connect link with its code. */
-const IOWORK_PAIR_NEXT = /^\/dashboard\/iowork\?pair=[A-Za-z0-9-]{4,16}$/;
 
 export function LoginForm() {
   const router = useRouter();
@@ -49,13 +48,12 @@ export function LoginForm() {
   // branch whose arms say the same thing is a branch that cannot be
   // wrong and cannot be right, and the first draft of this block had
   // one.
-  // Where to go after signing in: the overview, or — only this exact shape —
-  // back to IOWork's one-press connect with its code (proxy.ts sets it).
+  // Where to go after signing in: the overview, or back to one of the two
+  // addresses of lib/nav/after-sign-in.ts (proxy.ts sets it).
   const [nextPath, setNextPath] = useState<string | undefined>(undefined);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    const next = params.get("next");
-    if (next && IOWORK_PAIR_NEXT.test(next)) setNextPath(next);
+    setNextPath(backTo(params.get("next")));
     if (params.get("reset") === "success") {
       setResetSuccess(true);
     }
@@ -213,7 +211,7 @@ export function LoginForm() {
 
         <p className="mt-4 text-center text-xs text-muted">
           {t("noAccount")}{" "}
-          <Link href="/signup" className="text-foreground underline underline-offset-2">
+          <Link href={nextPath ? `/signup?next=${encodeURIComponent(nextPath)}` : "/signup"} className="text-foreground underline underline-offset-2">
             {t("signUp")}
           </Link>
         </p>

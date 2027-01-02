@@ -79,6 +79,7 @@ export default async function CodingPage(
           githubConfigured={githubAppConfigured()}
           systemChars={projectSystem("English").length}
           openId={readRequestedId(searchParams.record)}
+          helpers={await isFeatureOn("coding-helpers", user)}
         />
       </div>
     );
